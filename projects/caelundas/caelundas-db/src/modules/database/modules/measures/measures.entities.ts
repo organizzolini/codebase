@@ -10,7 +10,7 @@ import { CatalogEntity } from "../facets/facets.entities";
 @Check("measures_aggregate", `"aggregate" in ('max', 'min', 'sum')`)
 @Check("measures_unit", `"unit" in ('count', 'duration', 'instant', 'none')`)
 @Entity()
-@Index("measures_slug", ["slug"], { unique: true })
+@Index("measures_natural_key", ["slug"], { unique: true })
 export class Measure extends CatalogEntity {
   /** `sum`, `min` or `max` of `expression` per filter; none when not stored. */
   @Column("text", { nullable: true })

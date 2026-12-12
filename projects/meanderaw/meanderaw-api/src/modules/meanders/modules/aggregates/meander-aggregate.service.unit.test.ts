@@ -25,8 +25,8 @@ const SHAPES = [
   { columns: 2, meanderCount: 6, rows: 2 },
 ];
 
-const JUNCTION = { id: 1, valueType: "number" } as Characteristic;
-const CHAIN = { id: 2, valueType: "boolean" } as Characteristic;
+const JUNCTION = { id: 1, valueType: "number" } as unknown as Characteristic;
+const CHAIN = { id: 2, valueType: "boolean" } as unknown as Characteristic;
 
 /** Builds the service over fake tables read in a fake snapshot. */
 async function buildService(

@@ -7,8 +7,8 @@ import { CalendarMonthBand } from "./components/calendar-month-band/calendar-mon
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { MONTH_CLASS_NAME } from "./month.constants";
 
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../week/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./month.types";
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ export interface MonthProperties {
   className?: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The state a bar starts in, until its own button sets it; the groups when absent.
    */
@@ -120,7 +120,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
         return (
           <div
             key={sunday}
-            className="flex shrink-0 grow flex-col border-b last:border-b-0"
+            className="flex flex-1 flex-col border-b last:border-b-0"
             data-slot="event-calendar-month-week"
           >
             <CalendarMonthBand
@@ -136,7 +136,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
               timeZone={timeZone}
             />
             <div
-              className="grid min-h-32 flex-1 grid-cols-7"
+              className="grid min-h-24 flex-1 grid-cols-7 grid-rows-[minmax(0,1fr)]"
               data-slot="event-calendar-month-row"
               role="row"
             >

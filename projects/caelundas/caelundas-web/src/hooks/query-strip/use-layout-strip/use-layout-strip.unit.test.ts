@@ -1,97 +1,86 @@
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { createSearchWrapper } from "../../../../testing/render-with-search";
 
 import { useLayoutStrip } from "./use-layout-strip";
 
+import type { RenderedSearch } from "../../../../testing/render-with-search";
 import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
 import type { UseLayoutStripResult } from "./use-layout-strip.types";
 
-const handlers = vi.hoisted(() => ({
-  handleColorsChange: vi.fn<(enabled: boolean) => void>(),
-  handleCompareChange: vi.fn<(enabled: boolean) => void>(),
-  handleLayoutChange: vi.fn<(layout: string) => void>(),
-  handleScaleChange: vi.fn<(scale: string) => void>(),
-  handleSymbolsChange: vi.fn<(symbols: string) => void>(),
-}));
-
-vi.mock(
-  import("../../layout/use-layout-parameters/use-layout-parameters"),
-  () => ({
-    useLayoutParameters: () =>
-      ({
-        ...handlers,
-        params: { "layout.scale": "month" },
-      }) as never,
-  }),
-);
-
 /**
- * Renders the hook for a layout, in UTC.
+ * Renders the hook for a layout on a link.
  */
-function render(layout: LayoutName): { current: UseLayoutStripResult } {
-  return renderHook(() => useLayoutStrip({ layout, timeZone: "UTC" })).result;
-}
+async function render(
+  layout: LayoutName,
+  search: Readonly<Record<string, unknown>> = {},
+): Promise<{
+  getHistoryLength: () => number;
+  getSearch: RenderedSearch["getSearch"];
+  result: { current: UseLayoutStripResult };
+}> {
+  const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
+    layout,
+    ...search,
+  });
+  const { result } = renderHook(() => useLayoutStrip({ layout }), { wrapper });
 
-const ANY_ARRAY: unknown = expect.any(Array);
-const ANY_FUNCTION: unknown = expect.any(Function);
-
-describe(useLayoutStrip, () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  await act(async () => {
+    await Promise.resolve();
   });
 
-  it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useLayoutStrip({ layout: "table", timeZone: "UTC" }),
-    );
+  return { getHistoryLength, getSearch, result };
+}
+
+describe(useLayoutStrip, () => {
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper({ layout: "table" });
+    const { result } = renderHook(() => useLayoutStrip({ layout: "table" }), {
+      wrapper,
+    });
 
     expect(result.current).toStrictEqual({
-      expanded: ANY_ARRAY,
-      handleExpandedChange: ANY_FUNCTION,
-      handleValueChange: ANY_FUNCTION,
-      items: ANY_ARRAY,
-      selectable: ANY_FUNCTION,
-      value: ANY_ARRAY,
+      facets: [
+        {
+          icon: expect.anything(),
+          key: "layout",
+          label: "Table",
+          menu: expect.objectContaining({ multiple: false }),
+        },
+      ],
+      hint: undefined,
+      icon: expect.anything(),
+      menu: expect.objectContaining({
+        multiple: false,
+        placeholder: "Search layouts...",
+      }),
+      names: ["Table"],
+      title: "Layout",
     });
   });
 
-  it("lists the layouts as radios, the timeline's scales nested beneath it only", () => {
-    const { items } = render("table").current;
+  it("nests the layouts under Calendar, Timeline and Database", async () => {
+    const { result } = await render("table");
+    const { items } = result.current.menu;
 
-    expect(items.every((item) => item.radio)).toBe(true);
     expect(items.map((item) => item.label)).toStrictEqual([
-      "Month",
-      "Week",
-      "Day",
+      "Calendar",
       "Timeline",
-      "Table",
-      "Charts",
-      "Totals",
+      "Database",
     ]);
-    expect(items.map((item) => item.value)).toStrictEqual([
-      "calendar:month",
-      "calendar:week",
-      "calendar:day",
-      "calendar:timeline",
-      "calendar:table",
-      "calendar:charts",
-      "calendar:totals",
+    expect(
+      items.map((item) => item.children?.map((child) => child.label)),
+    ).toStrictEqual([
+      ["Month", "Week", "Day"],
+      ["Year", "Month", "Week", "Day"],
+      ["Table", "Charts", "Totals"],
     ]);
-
-    const timeline = items.find((item) => item.value === "calendar:timeline");
-
-    expect(timeline?.children?.map((item) => item.value)).toStrictEqual([
-      "scale:day",
-      "scale:week",
-      "scale:month",
-      "scale:year",
-    ]);
-    expect(timeline?.children?.every((item) => item.radio)).toBe(true);
-    expect(items.filter((item) => item.children !== undefined)).toHaveLength(1);
   });
 
-  it("describes and draws an icon on every row", () => {
-    const { items } = render("table").current;
+  it("describes and draws an icon on every row", async () => {
+    const { result } = await render("table");
+    const { items } = result.current.menu;
     const rows = [...items, ...items.flatMap((item) => item.children ?? [])];
 
     for (const row of rows) {
@@ -100,99 +89,87 @@ describe(useLayoutStrip, () => {
     }
   });
 
-  it("lets every row be picked, the timeline's branch too", () => {
-    expect(render("table").current.selectable()).toBe(true);
+  it("names the layout shown on its one facet, without an ellipsis", async () => {
+    const { result } = await render("week");
+
+    expect(result.current.facets).toHaveLength(1);
+    expect(result.current.facets[0]?.label).toBe("Week");
+    expect(result.current.facets[0]?.ellipsis).toBeUndefined();
   });
 
-  it("ticks the layout, with the scale only on the timeline", () => {
-    expect(render("timeline").current.value).toStrictEqual([
-      "calendar:timeline",
-      "scale:month",
-    ]);
-    expect(render("table").current.value).toStrictEqual(["calendar:table"]);
+  it("ticks the layout, and the scale beneath the timeline", async () => {
+    const timeline = await render("timeline", { "layout.scale": "year" });
+    const table = await render("table");
+
+    expect(timeline.result.current.menu.value).toStrictEqual(["scale:year"]);
+    expect(table.result.current.menu.value).toStrictEqual(["layout:table"]);
   });
 
-  it("forces the timeline open only while it is the layout, once", () => {
-    const timeline = renderHook(() =>
-      useLayoutStrip({ layout: "timeline", timeZone: "UTC" }),
-    );
+  it("ticks the default scale under a timeline the link gives none", async () => {
+    const { result } = await render("timeline");
+
+    expect(result.current.menu.value).toStrictEqual(["scale:month"]);
+  });
+
+  it("writes the layout picked, from the first page, in a new history entry", async () => {
+    const { getHistoryLength, getSearch, result } = await render("table", {
+      page: 3,
+    });
+    const before = getHistoryLength();
 
     act(() => {
-      timeline.result.current.handleExpandedChange([
-        "branch:x",
-        "calendar:timeline",
-      ]);
+      result.current.menu.onValueChange(["layout:week"]);
     });
 
-    expect(timeline.result.current.expanded).toStrictEqual([
-      "branch:x",
-      "calendar:timeline",
-    ]);
-    expect(render("table").current.expanded).toStrictEqual([]);
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("week");
+    });
+
+    expect(getSearch().page).toBeUndefined();
+    expect(getHistoryLength()).toBe(before + 1);
   });
 
-  it("leaves the user's branches alone under another layout", () => {
-    const table = renderHook(() =>
-      useLayoutStrip({ layout: "table", timeZone: "UTC" }),
-    );
+  it("shows the timeline first when a scale is picked from another layout", async () => {
+    const { getSearch, result } = await render("table");
 
     act(() => {
-      table.result.current.handleExpandedChange(["branch:x"]);
+      result.current.menu.onValueChange(["scale:week"]);
     });
 
-    expect(table.result.current.expanded).toStrictEqual(["branch:x"]);
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("timeline");
+    });
+
+    expect(getSearch()["layout.scale"]).toBe("week");
   });
 
-  it("sets the layout a row names, and ignores one it does not know", () => {
-    const strip = render("timeline");
+  it("writes only the scale when the timeline is shown", async () => {
+    const { getSearch, result } = await render("timeline", {
+      "layout.date": "2026-03-01",
+    });
 
-    strip.current.handleValueChange([
-      "calendar:timeline",
-      "scale:month",
-      "calendar:week",
-    ]);
+    act(() => {
+      result.current.menu.onValueChange(["scale:year"]);
+    });
 
-    expect(handlers.handleLayoutChange).toHaveBeenCalledWith("week");
+    await waitFor(() => {
+      expect(getSearch()["layout.scale"]).toBe("year");
+    });
 
-    handlers.handleLayoutChange.mockClear();
-    strip.current.handleValueChange([
-      "calendar:timeline",
-      "scale:month",
-      "calendar:narnia",
-    ]);
-
-    expect(handlers.handleLayoutChange).not.toHaveBeenCalled();
+    expect(getSearch()["layout.date"]).toBe("2026-03-01");
   });
 
-  it("sets the scale, showing the timeline first from another layout", () => {
-    render("timeline").current.handleValueChange([
-      "calendar:timeline",
-      "scale:month",
-      "scale:year",
-    ]);
+  it("writes nothing for a row it does not know, or a branch", async () => {
+    const { getHistoryLength, result } = await render("table");
+    const before = getHistoryLength();
 
-    expect(handlers.handleScaleChange).toHaveBeenCalledWith("year");
-    expect(handlers.handleLayoutChange).not.toHaveBeenCalled();
+    act(() => {
+      result.current.menu.onValueChange(["layout:narnia"]);
+      result.current.menu.onValueChange(["scale:narnia"]);
+      result.current.menu.onValueChange(["group:calendar"]);
+      result.current.menu.onValueChange([]);
+    });
 
-    render("table").current.handleValueChange(["calendar:table", "scale:week"]);
-
-    expect(handlers.handleLayoutChange).toHaveBeenCalledWith("timeline");
-    expect(handlers.handleScaleChange).toHaveBeenLastCalledWith("week");
-  });
-
-  it("ignores a scale it does not know, and a leaf that is neither", () => {
-    render("timeline").current.handleValueChange([
-      "calendar:timeline",
-      "scale:month",
-      "scale:narnia",
-    ]);
-    render("timeline").current.handleValueChange([
-      "calendar:timeline",
-      "scale:month",
-      "colors",
-    ]);
-
-    expect(handlers.handleScaleChange).not.toHaveBeenCalled();
-    expect(handlers.handleLayoutChange).not.toHaveBeenCalled();
+    expect(getHistoryLength()).toBe(before);
   });
 });

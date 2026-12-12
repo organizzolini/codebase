@@ -2,17 +2,9 @@ import type { CalendarSymbols } from "../../../components/events/event-glyphs/ca
 import type { DayOpener } from "../../../components/layouts/month/month.types";
 import type { AllDayMode } from "../../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { QueryParameters } from "../../params/use-query-parameters/use-query-parameters.types";
 import type { LayoutName, TimelineScale } from "./layout-names.types";
 
 // 🏷️ Types
-
-/**
- * A change to the layout's keys and the page.
- */
-export type LayoutChange = Partial<
-  LayoutParameters & Pick<QueryParameters, "page">
->;
 
 /**
  * Layout parameters: which layout shows, its start day, and its look.

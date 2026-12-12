@@ -3,6 +3,7 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 
 import { Migration1795470728582 } from "../../../migrations/1795470728582-migration";
+import { Migration1796600000000 } from "../../../migrations/1796600000000-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
 import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entities";
@@ -31,7 +32,10 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** All migrations in order, for tests; the runtime runs none. */
-export const MEANDERAW_DATABASE_MIGRATIONS = [Migration1795470728582] as const;
+export const MEANDERAW_DATABASE_MIGRATIONS = [
+  Migration1795470728582,
+  Migration1796600000000,
+] as const;
 
 /** TypeORM CLI data source; reads only `MEANDERAW_POSTGRES_*`, never syncs. */
 export const databaseDataSource = createDataSource({

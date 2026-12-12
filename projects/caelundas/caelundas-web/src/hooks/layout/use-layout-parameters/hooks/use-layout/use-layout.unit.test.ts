@@ -16,6 +16,7 @@ const navigate = vi.hoisted(() =>
 
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => navigate as never,
+  useSearch: (() => ({})) as never,
 }));
 
 /**
@@ -61,6 +62,20 @@ describe(useLayout, () => {
         "layout.end": undefined,
         page: undefined,
       },
+    });
+  });
+
+  it("leaves the timeline's scale behind with any other layout", () => {
+    const { result } = renderHook(() => useLayout());
+
+    result.current.handleLayoutChange("month");
+
+    expect(readWritten({ "layout.scale": "week" }).search).toStrictEqual({
+      layout: "month",
+      "layout.ad": undefined,
+      "layout.end": undefined,
+      "layout.scale": undefined,
+      page: undefined,
     });
   });
 

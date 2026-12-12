@@ -31,7 +31,9 @@ export function tagRepository(dataSource: DataSource): TagRepository {
     create: (input) => input,
     findOneByOrFail: async (where) => tags.findOneByOrFail(where),
     save: async ({ name, parent, parents = [], slug }) => {
-      const saved = await tags.save(tags.create({ name, slug }));
+      const saved = await tags.save(
+        tags.create({ key: tagKey(parent ?? parents[0], slug), name, slug }),
+      );
 
       for (const above of [
         ...(parent === undefined ? [] : [parent]),
@@ -43,4 +45,9 @@ export function tagRepository(dataSource: DataSource): TagRepository {
       return saved;
     },
   };
+}
+
+/** The key a saved tag takes: its first parent's key, then its slug. */
+function tagKey(parent: Tag | undefined, slug: string): string {
+  return parent === undefined ? slug : `${parent.key}/${slug}`;
 }

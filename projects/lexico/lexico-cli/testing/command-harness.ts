@@ -55,14 +55,20 @@ export async function runCommandLine({
   providers,
 }: RunCommandLineOptions): Promise<void> {
   const failures: Error[] = [];
+  const options: Readonly<
+    Extract<
+      Parameters<typeof CommandFactory.createWithoutRunning>[1],
+      { bufferLogs?: boolean }
+    >
+  > = {
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     { module: CommandLineTestModule, providers },
-    {
-      logger: false,
-      serviceErrorHandler: (error) => {
-        failures.push(error);
-      },
-    },
+    options,
   );
 
   try {

@@ -2,17 +2,18 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
 import { useGroupStripChange } from "./use-group-strip-change";
 
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
-const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupStrip())
+const { labelGroupLevel, toGroupValue } = renderHook(() => useGroupLevels())
   .result.current;
 const { toGrouping, toGroupingChange } = renderHook(() => useGroupStripChange())
   .result.current;
@@ -53,9 +54,10 @@ const FIELDS = createEventGroupFields([
       }),
     ],
   }),
+  ...DERIVED_FACETS,
 ]);
-const TYPE: EventGroupLevel = { field: "tag:type" };
-const DAY: EventGroupLevel = { field: "day" };
+const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const DAY: EventGroupLevelInput = { field: "day" };
 
 describe(useGroupStripChange, () => {
   it("returns its result", () => {
@@ -141,7 +143,7 @@ describe(useGroupStripChange, () => {
     });
 
     it("gives a level of ticked tags the picks as they are now", () => {
-      const before: EventGroupLevel = {
+      const before: EventGroupLevelInput = {
         field: "tag:type",
         tags: ["ingress"],
       };

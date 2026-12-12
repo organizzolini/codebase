@@ -9,11 +9,11 @@ import {
 } from "../../literature.constants";
 import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
 
-import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type {
   ConnectionRequest,
   IdentifiedEntity,
   PageLimits,
+  PaginationParameters,
   PartitionBounds,
   PartitionCounts,
   PartitionedConnectionQuery,
@@ -117,7 +117,7 @@ export class LiteratureRelationsPagingService {
   private async findCursorPositions<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    pagination: PaginationArguments,
+    pagination: PaginationParameters,
   ): Promise<PartitionBounds> {
     const afterId = this.paginationService.readCursorId(pagination.after);
     const beforeId = this.paginationService.readCursorId(pagination.before);
@@ -204,7 +204,7 @@ export class LiteratureRelationsPagingService {
   }
 
   /** Keys one page's arguments, so requests asking the same page share a batch. */
-  private toPaginationKey(pagination: PaginationArguments): string {
+  private toPaginationKey(pagination: PaginationParameters): string {
     return JSON.stringify([
       pagination.first ?? null,
       pagination.after ?? null,
@@ -271,7 +271,7 @@ export class LiteratureRelationsPagingService {
   public createConnectionLoader<Node>(
     page: (
       parentIds: string[],
-      pagination: PaginationArguments,
+      pagination: PaginationParameters,
     ) => Promise<ReadonlyMap<string, Connection<Node>>>,
   ): DataLoader<ConnectionRequest, Connection<Node>, string> {
     return new DataLoader<ConnectionRequest, Connection<Node>, string>(
@@ -280,7 +280,7 @@ export class LiteratureRelationsPagingService {
           string,
           {
             members: { parentId: string; position: number }[];
-            pagination: PaginationArguments;
+            pagination: PaginationParameters;
           }
         >();
         for (const [position, request] of requests.entries()) {
@@ -322,7 +322,7 @@ export class LiteratureRelationsPagingService {
   public async paginateQueryByParent<Entity extends IdentifiedEntity>(
     query: PartitionedConnectionQuery<Entity>,
     parentIds: readonly string[],
-    pagination: PaginationArguments = {},
+    pagination: PaginationParameters = {},
   ): Promise<Map<string, Connection<Entity>>> {
     const parents = [...new Set(parentIds)];
     const connections = new Map<string, Connection<Entity>>();

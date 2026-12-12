@@ -12,7 +12,7 @@ import {
 
 import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 
-import type { PaginationArguments } from "../search/modules/search-arguments/pagination-arguments.entities";
+import type { PaginationParameters } from "./literature.types";
 import type { Connection } from "@codebase/interface";
 
 /**
@@ -87,7 +87,7 @@ export class LiteratureService {
    * Lists authors by name using Relay pagination.
    */
   public async listAuthorsConnection(
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Author>> {
     return this.paginationService.paginateQuery(
       {
@@ -108,7 +108,7 @@ export class LiteratureService {
       endIndex?: null | number;
       startIndex?: null | number;
     },
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Line>> {
     if (!textId) {
       return this.paginationService.createEmptyConnection<Line>();
@@ -149,7 +149,7 @@ export class LiteratureService {
   public async listTextsConnection(
     authorId?: null | string,
     parentTextId?: null | string,
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Text>> {
     return this.paginationService.paginateQuery(
       {
@@ -181,7 +181,7 @@ export class LiteratureService {
    */
   public async listTokensForLineConnection(
     lineId: string,
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Token>> {
     return this.paginationService.paginateQuery(
       {
@@ -203,7 +203,7 @@ export class LiteratureService {
   /** Searches authors by name or slug with a simple substring filter. */
   public async searchAuthors(
     query: string,
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Author>> {
     const clean = query.trim();
     if (clean.length === 0) {
@@ -230,7 +230,7 @@ export class LiteratureService {
   public async searchLines(
     query: string,
     textId?: null | string,
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Line>> {
     const clean = query.trim();
     if (clean.length === 0) {
@@ -287,7 +287,7 @@ export class LiteratureService {
   public async searchTexts(
     query: string,
     authorId?: null | string,
-    pagination?: PaginationArguments,
+    pagination?: PaginationParameters,
   ): Promise<Connection<Text>> {
     const clean = query.trim();
     if (clean.length === 0) {

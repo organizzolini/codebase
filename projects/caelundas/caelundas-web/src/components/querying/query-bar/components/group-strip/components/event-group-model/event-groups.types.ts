@@ -1,9 +1,12 @@
-import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -25,7 +28,7 @@ export interface DerivedGroupDefinition {
    */
   id: string;
   /**
-   * The edge and period, as a chip names it.
+   * The edge and period, as a facet names it.
    */
   label: string;
   period: DerivedPeriodId;
@@ -87,29 +90,11 @@ export interface EventGroupField {
   /**
    * For a tag root, its tags in filter tree order; empty for a derived field.
    */
-  options: readonly FilterOption[];
+  options: readonly EventFilterOption[];
   /**
    * For a tag root, every tag beneath it, depth first, as the API lists them; empty for a derived field.
    */
   values: readonly FacetValueFieldsFragment[];
-}
-
-/**
- * The levels events are grouped by, outermost first; empty for no grouping.
- */
-export type EventGrouping = readonly EventGroupLevel[];
-
-/**
- * One grouping level: a field and, for tags, a parent.
- */
-export interface EventGroupLevel {
-  depth?: number | undefined;
-  field: string;
-  /**
-   * The id of the tag whose children the level groups by; the root's own when absent.
-   */
-  parent?: string | undefined;
-  tags?: readonly string[] | undefined;
 }
 
 /**
@@ -176,11 +161,11 @@ export interface GroupNodeOption {
  */
 export interface ResolvedGroupLevel {
   above: null | string | undefined;
-  level: EventGroupLevel;
+  level: EventGroupLevelInput;
 }
 
 /**
- * What a chip says of the tags a level picks.
+ * What a facet says of the tags a level picks.
  */
 export interface TagSummary {
   /**

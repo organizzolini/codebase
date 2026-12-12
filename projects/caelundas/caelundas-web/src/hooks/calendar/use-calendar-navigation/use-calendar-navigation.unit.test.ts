@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarNavigation } from "./use-calendar-navigation";
 
-import type { CalendarNavigation } from "../../../components/page/calendar-navigation-group/calendar-navigation-group.types";
+import type { CalendarNavigation } from "./use-calendar-navigation.types";
 
 function renderNavigation(anchor: Date): {
   result: { current: ReturnType<typeof useCalendarNavigation> };

@@ -4,16 +4,17 @@ import {
   getLayoutDays,
   parseCalendarDate,
 } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
+import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+
 import {
   DATE_PICKER_MODES,
   LAYOUT_UNITS,
   MODE_MONTHS,
   MODE_RANKS,
   MONTH_LABELS,
-} from "../../../components/page/calendar-date-picker/calendar-date-picker.constants";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
-import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+} from "./use-calendar-date-picker.constants";
 
 import type {
   DatePickerMode,
@@ -74,6 +75,7 @@ export function useCalendarDatePicker(): UseCalendarDatePickerResult {
     getMonthCursor,
     getPeriod,
     getPickerRange,
+    getRangeMode,
     isGridMode,
     listOfferedModes,
     listPeriodCells,
@@ -266,6 +268,21 @@ function getPickerRange(
 }
 
 /**
+ * The finest mode whose span the range is, or the day mode for a range that is none of them.
+ */
+function getRangeMode(range: DateRangeValue): DatePickerMode {
+  for (const { id } of DATE_PICKER_MODES) {
+    const span = getPeriod(id, range.from);
+
+    if (span.from === range.from && span.to === range.to) {
+      return id;
+    }
+  }
+
+  return "day";
+}
+
+/**
  * Whether a mode picks by a grid of cells rather than by days.
  */
 function isGridMode(mode: DatePickerMode): mode is GridMode {
@@ -318,7 +335,7 @@ function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
 }
 
 /**
- * The weeks, Sunday to Saturday, that touch the month a cursor opens: one chip each.
+ * The weeks, Sunday to Saturday, that touch the month a cursor opens: one pill each.
  */
 function listWeekCells(cursor: string): PeriodCell[] {
   const last = getPeriod("month", cursor).to;

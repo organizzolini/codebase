@@ -55,6 +55,11 @@ updates:
       # ignore rule replaces.
       - dependency-name: eslint-plugin-unicorn
         update-types: [version-update:semver-major]
+      # domhandler is pinned to ^5.0.3 in pnpm-workspace.yaml to match cheerio's own
+      # copy, so its DOM node classes and ElementType enums unify. A newer major
+      # splits them until cheerio moves too.
+      - dependency-name: domhandler
+        update-types: [version-update:semver-major]
 
   # One lockfile covers every uv workspace member and lives in configuration/python;
   # a directory with no pyproject.toml fails every run with "No files found".

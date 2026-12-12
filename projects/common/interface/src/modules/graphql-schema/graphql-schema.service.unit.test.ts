@@ -81,7 +81,22 @@ describe(GraphqlSchemaService, () => {
 
       const { FirstResolver, OuterModule } = createFixtures();
 
-      expect(service.findResolvers(OuterModule)).toStrictEqual([FirstResolver]);
+      @ObjectType()
+      class Item {
+        @Field()
+        public id!: string;
+      }
+
+      @Resolver(() => Item)
+      class TypedResolver {}
+
+      @Module({ imports: [OuterModule], providers: [TypedResolver] })
+      class HostModule {}
+
+      expect(service.findResolvers(HostModule)).toStrictEqual([
+        TypedResolver,
+        FirstResolver,
+      ]);
     });
 
     it("follows imported modules, dynamic ones included, once each", () => {

@@ -64,3 +64,16 @@ export class EventFacetEntity {
   })
   values!: EventFacetValueEntity[];
 }
+
+/**
+ * A tag root under its new name, with every field of the facet it replaces,
+ * and whether it is derived from each event's times rather than its tags.
+ */
+@ObjectType("EventTagRoot")
+export class EventTagRootEntity extends EventFacetEntity {
+  @Field(() => Boolean, {
+    description:
+      "Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.",
+  })
+  isDerived!: boolean;
+}

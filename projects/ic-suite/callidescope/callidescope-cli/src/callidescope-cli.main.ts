@@ -4,8 +4,7 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { LoggerService } from "@codebase/observability";
-
+import { createCommandFactoryOptions } from "./callidescope-cli.constants";
 import { CallidescopeCliModule } from "./callidescope-cli.module";
 
 /**
@@ -13,17 +12,10 @@ import { CallidescopeCliModule } from "./callidescope-cli.module";
  * so errors are routed to `serviceErrorHandler`.
  */
 async function main(): Promise<void> {
-  const logger = new LoggerService();
-  logger.setContext("CommandFactory");
-
-  await CommandFactory.run(CallidescopeCliModule, {
-    bufferLogs: true,
-    logger,
-    serviceErrorHandler: (error: Error) => {
-      logger.error(error.message, error.stack);
-      process.exitCode = 1;
-    },
-  });
+  await CommandFactory.run(
+    CallidescopeCliModule,
+    createCommandFactoryOptions(),
+  );
 }
 
 void main();

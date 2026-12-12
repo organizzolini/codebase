@@ -9,6 +9,8 @@ import { createLibraryQuery } from "../../../../../testing/mappers";
 import { LIBRARY_WORKS_PAGE_SIZE } from "./library.constants";
 import { LibraryResolver } from "./library.resolver";
 import { LibraryService } from "./library.service";
+import { LibraryArguments } from "./modules/filtering/library-arguments.entities";
+import { LibraryWorksArguments } from "./modules/filtering/library-works-arguments.entities";
 import { LibraryQueryService } from "./modules/query/library-query.service";
 
 import type { LibraryPageRecord } from "./library.types";
@@ -50,11 +52,13 @@ describe(LibraryResolver, () => {
       ],
     });
 
-    const result = await instance.library({
-      page: 2,
-      pageSize: 10,
-      search: "  vergil ",
-    });
+    const result = await instance.library(
+      Object.assign(new LibraryArguments(), {
+        page: 2,
+        pageSize: 10,
+        search: "  vergil ",
+      }),
+    );
 
     expect(service.listLibraryPage).toHaveBeenCalledWith(
       expect.objectContaining({ page: 2, pageSize: 10, search: "vergil" }),
@@ -75,7 +79,9 @@ describe(LibraryResolver, () => {
       ],
     });
 
-    await expect(instance.library({ page: 0 })).rejects.toThrow("Too small");
+    await expect(
+      instance.library(Object.assign(new LibraryArguments(), { page: 0 })),
+    ).rejects.toThrow("Too small");
     expect(service.listLibraryPage).not.toHaveBeenCalled();
   });
 
@@ -117,8 +123,15 @@ describe(LibraryResolver, () => {
       ],
     });
 
-    await instance.libraryWorks({ authorId: "author-1" });
-    await instance.libraryWorks({ authorId: "author-1", pageSize: 10 });
+    await instance.libraryWorks(
+      Object.assign(new LibraryWorksArguments(), { authorId: "author-1" }),
+    );
+    await instance.libraryWorks(
+      Object.assign(new LibraryWorksArguments(), {
+        authorId: "author-1",
+        pageSize: 10,
+      }),
+    );
 
     expect(service.listLibraryWorks).toHaveBeenNthCalledWith(
       1,

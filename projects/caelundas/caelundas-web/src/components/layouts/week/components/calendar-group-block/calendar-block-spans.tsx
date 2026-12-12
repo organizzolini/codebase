@@ -1,12 +1,12 @@
 import { use } from "react";
 
-import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useEventOutline } from "../../../../../hooks/events/use-event-outline/use-event-outline";
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { useGroupBlock } from "../../../../../hooks/layout/use-group-block/use-group-block";
 import { useNameTint } from "../../../../../hooks/params/use-name-tint/use-name-tint";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { Chip } from "../../../../controls/chip/chip";
+import { Pill } from "../../../../controls/pill/pill";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 
 import { CalendarBlockEvent } from "./calendar-block-event";
@@ -15,9 +15,9 @@ import {
   GROUP_MINIMUM_MINUTES,
 } from "./calendar-group-block.constants";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,7 +25,7 @@ import type { ReactNode } from "react";
 /** A block's contents at one level: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   /**
    * The subgroups of this level, drawn instead of the events when there are some.
    */
@@ -51,7 +51,7 @@ export function CalendarBlockSpans(
   const { getSubGroups } = useOpenGroups();
   const { getNameTint } = useNameTint();
   const { getSpansOf, getSpanStyle, placeSpans } = useGroupBlock();
-  const { getGroupChipProperties } = useChip();
+  const { getGroupPillProperties } = usePill();
   const sort = use(CellGroupOrderingContext);
 
   // 🏗 Setup
@@ -97,8 +97,8 @@ export function CalendarBlockSpans(
             ...getEventOutline(),
           }}
         >
-          <Chip
-            {...getGroupChipProperties(placed.item.group, {
+          <Pill
+            {...getGroupPillProperties(placed.item.group, {
               bare: true,
               className: "h-6! shrink-0",
               count: placed.item.group.events.length,

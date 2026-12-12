@@ -54,8 +54,9 @@ views — and each feature folder holds component folders. A component folder
 that outgrows twelve entries moves its parts into child component folders
 under its own `components/`, and a hook folder into child hook folders under
 `hooks/`, the way a module nests child modules under `modules/`. The folder
-generators write all of them; the file generators add another component or
-hook to a folder that exists, so a component can still be split into parts.
+generators write all of them (pass `--directory` naming the parent's
+`components/` or `hooks/` folder for a child); the file generators add another component or
+hook to a folder that exists at any depth, so a component can still be split into parts.
 Code several components or hooks share goes in the folder that owns it most
 naturally, under its own name, such as `calendar-window.utilities.ts` inside
 `src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
@@ -308,6 +309,8 @@ function handler that grows past a few lines moves its logic to
 // ❌ WRONG: Index as key (unstable on reorder/insert)
 {users.map((user, index) => <UserCard key={index} user={user} />)}
 ```
+
+> ⚠️ **Warning:** Never key a stateful part, such as a popover with a search box, by a label that changes while the user works. A multi-select button whose label reads "Select..." then "2 selected" remounts on each pick and loses its search text and focus. Give the model a stable `id` and key by it.
 
 ### Event Handlers
 

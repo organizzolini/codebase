@@ -21,7 +21,7 @@ const descriptionSchema = z
   .refine(
     (description) => !DESCRIPTION_FORBIDDEN_LINE_PATTERN.test(description),
     {
-      message:
+      error:
         "A description may not hold a list item or an HTML comment, which would read back as part of the glossary",
     },
   );
@@ -38,7 +38,7 @@ const UNFOLDED_WORD_SCHEMA = z
   .string()
   .regex(/^[^\s*]+$/u)
   .refine((word) => word === word.toLowerCase(), {
-    message: "Expected a lowercase word",
+    error: "Expected a lowercase word",
   });
 
 const markdownOutputSchema = z.strictObject({
@@ -94,7 +94,7 @@ export const CONFIGURATION_SCHEMA: z.ZodType<CoinagerieConfiguration> =
           .union([
             z.array(excludedWordSchema),
             z.custom<Extract<ExcludedWords, () => unknown>>(isFunction, {
-              message:
+              error:
                 "Expected a list of words or regular expressions, or a function returning one",
             }),
           ])
@@ -102,7 +102,7 @@ export const CONFIGURATION_SCHEMA: z.ZodType<CoinagerieConfiguration> =
       })
       .optional(),
     fold: z
-      .custom<FoldWord>(isFunction, { message: "Expected a function" })
+      .custom<FoldWord>(isFunction, { error: "Expected a function" })
       .optional(),
     include: z.array(z.string()).optional(),
     outputs: z

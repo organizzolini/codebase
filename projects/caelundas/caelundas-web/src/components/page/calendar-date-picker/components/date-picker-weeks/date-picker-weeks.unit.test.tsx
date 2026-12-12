@@ -21,7 +21,7 @@ describe(DatePickerWeeks, () => {
     );
   });
 
-  it("lists a chip for each week of the month, across month ends", () => {
+  it("lists a pill for each week of the month, across month ends", () => {
     render(
       <DatePickerWeeks
         onSelect={() => {}}
@@ -57,7 +57,7 @@ describe(DatePickerWeeks, () => {
     ).toBeNull();
   });
 
-  it("hands over the week a chip names", () => {
+  it("hands over the week a pill names", () => {
     const onSelect = vi.fn<(range: { from: string; to: string }) => void>();
 
     render(

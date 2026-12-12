@@ -12,6 +12,7 @@ import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entiti
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSortLevelEntity } from "./event-sort-level.entities";
 import type { SortLevel, TagRanks } from "./sorting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSortable flag: it offers the tags the Sort strip may order by
@@ -45,7 +46,7 @@ export class SortingService {
   /**
    * The events ordered by the levels, ties kept in the order they came in.
    */
-  public orderEvents<Event extends CalendarEventEntity>(
+  public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(
     events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,
@@ -67,7 +68,7 @@ export class SortingService {
   /**
    * How tags rank when sorting by a tag, read from the facets.
    */
-  public rank(facets: readonly EventFacetEntity[]): TagRanks {
+  public rank(facets: readonly GraphQLData<EventFacetEntity>[]): TagRanks {
     return this.orderService.createTagRanks(facets);
   }
 
@@ -77,11 +78,16 @@ export class SortingService {
    * level names a tag.
    */
   public sanitize(
-    levels: null | readonly EventSortLevelEntity[] | undefined,
+    levels: null | readonly GraphQLData<EventSortLevelEntity>[] | undefined,
     index: TagIndex,
   ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {
-      const result = sortLevelSchema.safeParse(level);
+      const result = sortLevelSchema.safeParse({
+        direction: level.sortDirection ?? level.direction,
+        key: level.sortKey ?? level.key,
+        metric: level.metric,
+        tag: level.tag,
+      });
 
       if (!result.success) {
         throw new BadRequestException(

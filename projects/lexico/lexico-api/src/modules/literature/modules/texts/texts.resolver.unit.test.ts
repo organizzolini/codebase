@@ -1,16 +1,21 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
+import { GraphqlServerService, PageInfo } from "@codebase/interface";
 import { Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
 import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
+import { SearchTextsArguments } from "../search/search-texts-arguments.entities";
 
+import { TextArguments } from "./text-argument.entities";
+import { TextLookupInput } from "./text-lookup-input.entities";
+import { TextsArguments } from "./texts-arguments.entities";
 import { TextsResolver } from "./texts.resolver";
 
 import type { Connection } from "@codebase/interface";
@@ -75,17 +80,27 @@ describe(TextsResolver, () => {
       new GraphqlServerService(),
     );
 
-    await expect(textsResolver.text({ id: "text-1" })).resolves.toStrictEqual(
-      toTextType(text),
-    );
-    await expect(textsResolver.text({ slug: "aeneid" })).resolves.toStrictEqual(
-      toTextType(text),
-    );
     await expect(
-      textsResolver.text({ lookup: { id: "text-1" } }),
+      textsResolver.text(Object.assign(new TextArguments(), { id: "text-1" })),
     ).resolves.toStrictEqual(toTextType(text));
     await expect(
-      textsResolver.text({ lookup: { slug: "aeneid" } }),
+      textsResolver.text(
+        Object.assign(new TextArguments(), { slug: "aeneid" }),
+      ),
+    ).resolves.toStrictEqual(toTextType(text));
+    await expect(
+      textsResolver.text(
+        Object.assign(new TextArguments(), {
+          lookup: Object.assign(new TextLookupInput(), { id: "text-1" }),
+        }),
+      ),
+    ).resolves.toStrictEqual(toTextType(text));
+    await expect(
+      textsResolver.text(
+        Object.assign(new TextArguments(), {
+          lookup: Object.assign(new TextLookupInput(), { slug: "aeneid" }),
+        }),
+      ),
     ).resolves.toStrictEqual(toTextType(text));
   });
 
@@ -100,12 +115,12 @@ describe(TextsResolver, () => {
         .fn<LiteratureService["listTextsConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "t", node: text }],
-          pageInfo: {
+          pageInfo: Object.assign(new PageInfo(), {
             endCursor: "t",
             hasNextPage: false,
             hasPreviousPage: false,
             startCursor: "t",
-          },
+          }),
           totalCount: 1,
         }),
     });
@@ -118,24 +133,33 @@ describe(TextsResolver, () => {
     );
 
     await expect(
-      textsResolver.texts({
-        after: "cursor-1",
-        authorId: "author-1",
-        before: "cursor-0",
-        first: 10,
-        last: 5,
-      }),
+      textsResolver.texts(
+        Object.assign(new TextsArguments(), {
+          after: "cursor-1",
+          authorId: "author-1",
+          before: "cursor-0",
+          first: 10,
+          last: 5,
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toTextType(text) }],
       totalCount: 1,
     });
     await expect(
-      textsResolver.texts({ first: 10, parentTextId: "parent-1" }),
+      textsResolver.texts(
+        Object.assign(new TextsArguments(), {
+          first: 10,
+          parentTextId: "parent-1",
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toTextType(text) }],
       totalCount: 1,
     });
-    await expect(textsResolver.texts({ first: 10 })).resolves.toMatchObject({
+    await expect(
+      textsResolver.texts(Object.assign(new TextsArguments(), { first: 10 })),
+    ).resolves.toMatchObject({
       edges: [{ node: toTextType(text) }],
       totalCount: 1,
     });
@@ -151,12 +175,12 @@ describe(TextsResolver, () => {
     const mockService = createMock<LiteratureService>({
       searchTexts: vi.fn<LiteratureService["searchTexts"]>().mockResolvedValue({
         edges: [{ cursor: "t", node: text }],
-        pageInfo: {
+        pageInfo: Object.assign(new PageInfo(), {
           endCursor: "t",
           hasNextPage: false,
           hasPreviousPage: false,
           startCursor: "t",
-        },
+        }),
         totalCount: 1,
       }),
     });
@@ -169,20 +193,24 @@ describe(TextsResolver, () => {
     );
 
     await expect(
-      textsResolver.searchTexts({
-        after: "c-1",
-        authorId: "author-1",
-        before: "c-0",
-        first: 5,
-        last: 2,
-        query: "ene",
-      }),
+      textsResolver.searchTexts(
+        Object.assign(new SearchTextsArguments(), {
+          after: "c-1",
+          authorId: "author-1",
+          before: "c-0",
+          first: 5,
+          last: 2,
+          query: "ene",
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toTextType(text) }],
       totalCount: 1,
     });
     await expect(
-      textsResolver.searchTexts({ first: 5, query: "ene" }),
+      textsResolver.searchTexts(
+        Object.assign(new SearchTextsArguments(), { first: 5, query: "ene" }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toTextType(text) }],
       totalCount: 1,
@@ -242,9 +270,17 @@ describe(TextsResolver, () => {
       new GraphqlServerService(),
     );
 
-    await expect(textsResolver.text({})).resolves.toBeNull();
+    await expect(
+      textsResolver.text(Object.assign(new TextArguments(), {})),
+    ).resolves.toBeNull();
 
-    await expect(textsResolver.text({ lookup: {} })).resolves.toBeNull();
+    await expect(
+      textsResolver.text(
+        Object.assign(new TextArguments(), {
+          lookup: Object.assign(new TextLookupInput(), {}),
+        }),
+      ),
+    ).resolves.toBeNull();
   });
 
   it("pages a text's lines through the loader even when the relation was joined out of order", async () => {
@@ -269,9 +305,12 @@ describe(TextsResolver, () => {
       new GraphqlServerService(),
     );
 
-    const lines = await textsResolver.linesForText(toTextType(text), {
-      first: 4,
-    });
+    const lines = await textsResolver.linesForText(
+      toTextType(text),
+      Object.assign(new PaginationArguments(), {
+        first: 4,
+      }),
+    );
 
     expect(lines.edges.map((edge) => edge.node.index)).toStrictEqual([
       0, 10, 34, 49,
@@ -303,7 +342,10 @@ describe(TextsResolver, () => {
     );
 
     await expect(
-      textsResolver.childTexts(toTextType(text), {}),
+      textsResolver.childTexts(
+        toTextType(text),
+        Object.assign(new PaginationArguments(), {}),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: toTextType(child) }],
       totalCount: 1,

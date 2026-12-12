@@ -1,30 +1,21 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+
+import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { LayoutStrip } from "./layout-strip";
 
-const display = vi.hoisted(() => ({
-  handlers: {
-    handleLayoutChange: vi.fn<(layout: string) => void>(),
-    handleScaleChange: vi.fn<() => void>(),
-  },
-}));
+import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 
-vi.mock(
-  import("../../../../../hooks/layout/use-layout-parameters/use-layout-parameters"),
-  () => ({
-    useLayoutParameters: () =>
-      ({
-        ...display.handlers,
-        params: { "layout.scale": "month" },
-      }) as never,
-  }),
-);
-
-const PROPERTIES = {
-  layout: "timeline",
-  timeZone: "UTC",
-} as const;
+async function renderStrip(
+  layout: LayoutName,
+  search: Readonly<Record<string, unknown>> = {},
+): ReturnType<typeof renderWithSearch> {
+  return renderWithSearch(<LayoutStrip layout={layout} />, {
+    layout,
+    ...search,
+  });
+}
 
 describe(LayoutStrip, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
@@ -32,27 +23,27 @@ describe(LayoutStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("applies its class name", () => {
-    render(
+  it("applies its class name", async () => {
+    await renderWithSearch(
       <LayoutStrip
-        {...PROPERTIES}
         className="layout-strip"
+        layout="timeline"
       />,
     );
 
     expect(screen.getByTestId("layout-strip").className).toBe("layout-strip");
   });
 
-  it("names the view shown on a chip beside the Layout button", () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("names the layout shown on a facet beside the Layout button", async () => {
+    await renderStrip("timeline");
 
     expect(screen.getByRole("group", { name: "Layout" }).textContent).toBe(
       "LayoutTimeline",
     );
   });
 
-  it("leads the chip with the icon the layout has in the list", () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("leads the facet with the icon the layout has in the menu", async () => {
+    await renderStrip("timeline");
 
     expect(
       screen
@@ -62,8 +53,8 @@ describe(LayoutStrip, () => {
     ).toBe(true);
   });
 
-  it("leads the button with the layout icon", () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("leads the button with the layout icon", async () => {
+    await renderStrip("timeline");
 
     expect(
       screen
@@ -73,62 +64,80 @@ describe(LayoutStrip, () => {
     ).toBe(true);
   });
 
-  it("opens its list from the chip as well as the button", async () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("opens its tree from the facet as well as the button", async () => {
+    await renderStrip("timeline");
     fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
 
-    await expect(screen.findByTestId("query-cascader")).resolves.toBeDefined();
+    await expect(screen.findByTestId("query-menu-tree")).resolves.toBeDefined();
   });
 
-  it("lists the layouts at the top, the timeline's scales beneath it", async () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("draws no ellipsis beside the facet", async () => {
+    await renderStrip("table");
+
+    expect(screen.queryByTestId("query-facet-ellipsis")).toBeNull();
+  });
+
+  it("lists Calendar, Timeline and Database with their layouts open", async () => {
+    await renderStrip("table");
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
 
-    for (const label of ["Charts", "Totals", "Table", "Year"]) {
+    for (const label of [
+      "Calendar",
+      "Timeline",
+      "Database",
+      "Charts",
+      "Totals",
+      "Year",
+    ]) {
       await expect(screen.findByText(label)).resolves.toBeDefined();
     }
 
     expect(screen.queryByText("Symbols")).toBeNull();
-    expect(screen.queryByText("Skyfield")).toBeNull();
   });
 
-  it("sets a layout from the list", async () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("writes a layout picked from the menu to the link", async () => {
+    const { getSearch } = await renderStrip("table");
+
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Charts/u }));
 
-    // The timeline is shown, so its own Week scale is listed after the layout's.
-    const weeks = await screen.findAllByText("Week");
-
-    fireEvent.click(weeks.at(0) ?? document.body);
-
-    expect(display.handlers.handleLayoutChange).toHaveBeenCalledWith("week");
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("charts");
+    });
   });
 
-  it("sets a timeline scale from the choices nested beneath the Timeline layout", async () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+  it("writes a timeline scale picked beneath the Timeline, showing it first", async () => {
+    const { getSearch } = await renderStrip("table");
+
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
-    fireEvent.click(await screen.findByText("Year"));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Year/u }));
 
-    expect(display.handlers.handleScaleChange).toHaveBeenCalledWith("year");
-  });
+    await waitFor(() => {
+      expect(getSearch()["layout.scale"]).toBe("year");
+    });
 
-  it("indents the nested timeline scales beneath their parent row", () => {
-    render(<LayoutStrip {...PROPERTIES} />);
-    fireEvent.click(screen.getByRole("button", { name: "Layout" }));
-
-    expect(screen.getByTestId("query-cascader").className).toContain(
-      "--cascader-indent,0px)*2",
-    );
+    expect(getSearch().layout).toBe("timeline");
   });
 
   it("finds a layout by searching for it", async () => {
-    render(<LayoutStrip {...PROPERTIES} />);
+    const { getSearch } = await renderStrip("month");
+
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
     fireEvent.change(await screen.findByPlaceholderText("Search layouts..."), {
       target: { value: "table" },
     });
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));
 
-    expect(display.handlers.handleLayoutChange).toHaveBeenCalledWith("table");
+    await waitFor(() => {
+      expect(getSearch().layout).toBe("table");
+    });
+  });
+
+  it("keeps the menu open after a layout is picked, as it always has", async () => {
+    await renderStrip("table");
+    fireEvent.click(screen.getByRole("button", { name: "Layout" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Charts/u }));
+
+    expect(screen.queryByLabelText("Layout menu")).not.toBeNull();
   });
 });

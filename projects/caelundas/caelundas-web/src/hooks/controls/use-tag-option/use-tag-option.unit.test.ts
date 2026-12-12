@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { useTagOption } from "./use-tag-option";
 
-import type { FilterOption } from "@codebase/presentation";
+import type { EventFilterOption } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const { readAlsoUnder, readDepth, readFolder, readName } = renderHook(() =>
   useTagOption(),
 ).result.current;
 
-const PLAIN: FilterOption = { label: "Plain", value: "plain" };
-const TAG: FilterOption = {
+const PLAIN: EventFilterOption = { label: "Plain", value: "plain" };
+const TAG: EventFilterOption = {
   data: { alsoUnder: ["Benefic"], depth: 2, name: "Venus" },
   label: "Venus label",
   value: "venus",

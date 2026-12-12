@@ -654,6 +654,29 @@ describe(TagPathsService, () => {
     });
   });
 
+  describe("tagKey", () => {
+    it("slugs a tag with one parent along its path", () => {
+      expect(subject.tagKey(["Temporality", "Progressive", "Minutes"])).toBe(
+        "temporality/progressive/minutes",
+      );
+    });
+
+    it("takes the shortest path of a tag under several parents, whichever declares it", () => {
+      expect(subject.tagKey(["Sign", "Zodiac", "Aries"])).toBe(
+        "sign/zodiac/aries",
+      );
+      expect(subject.tagKey(["Sign", "Element", "Fire"])).toBe(
+        "sign/element/fire",
+      );
+    });
+
+    it("breaks a tie between equally short paths by their text", () => {
+      expect(
+        subject.tagKey(["Aspect", "Compound", "Triple", "Grand Trine"]),
+      ).toBe("aspect/compound/triple/grand-trine");
+    });
+  });
+
   describe("tagSlug", () => {
     it.each([
       ["Aspect", "aspect"],

@@ -4,13 +4,14 @@ import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { CatalogMetric } from "../measures/measures.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { MetricGroupEntity } from "./modules/results/metric-group.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
 /** A group in the making: both slots' values. */
 export interface MetricsDraft {
   current: (null | number)[] | undefined;
-  entity: MetricGroupEntity;
+  entity: GraphQLData<MetricGroupEntity>;
   parentId: string;
   previous: (null | number)[] | undefined;
 }

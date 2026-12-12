@@ -75,22 +75,31 @@ export async function runCliCommandLine({
   let exitCode = 0;
 
   try {
-    const application = await CommandFactory.createWithoutRunning(module, {
-      errorHandler: (error) => {
+    const options: Readonly<
+      Extract<
+        Parameters<typeof CommandFactory.createWithoutRunning>[1],
+        { bufferLogs?: boolean }
+      >
+    > = {
+      errorHandler: (error: Error) => {
         throw error;
       },
       logger: false,
       outputConfiguration: {
-        writeErr: (text) => stderr.push(text),
-        writeOut: (text) => stdout.push(text),
+        writeErr: (text: string) => stderr.push(text),
+        writeOut: (text: string) => stdout.push(text),
       },
-      serviceErrorHandler: (error) => {
+      serviceErrorHandler: (error: Error) => {
         // Commander's own exits (help, version) arrive here too, as errors
         // whose code is 0 and whose message is not a failure to report.
         exitCode = exitCodeOf(error);
         if (exitCode !== 0) stderr.push(`${error.message}\n`);
       },
-    });
+    };
+    const application = await CommandFactory.createWithoutRunning(
+      module,
+      options,
+    );
 
     try {
       await application

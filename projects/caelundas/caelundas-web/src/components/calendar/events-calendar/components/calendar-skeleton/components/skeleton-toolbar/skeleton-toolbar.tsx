@@ -2,7 +2,7 @@ import { Skeleton } from "@codebase/presentation";
 
 import { listKeys } from "../../calendar-skeleton.utilities";
 
-import { TOOLBAR_CHIPS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
+import { TOOLBAR_FACETS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
 import type { LayoutName } from "../../../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -20,7 +20,7 @@ export interface SkeletonToolbarProperties {
 // 🧩 Component
 
 /**
- * Draws the toolbar's chips, wrapped into the rows it holds: six on a phone, three or four on a tablet or wider by layout.
+ * Draws the toolbar's facets, wrapped into the rows it holds: six on a phone, three or four on a tablet or wider by layout.
  */
 export function SkeletonToolbar(
   properties: Readonly<SkeletonToolbarProperties>,
@@ -30,7 +30,7 @@ export function SkeletonToolbar(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const keys = listKeys("chip", TOOLBAR_CHIPS.length);
+  const keys = listKeys("facet", TOOLBAR_FACETS.length);
 
   // 💪 Handlers
 
@@ -44,7 +44,7 @@ export function SkeletonToolbar(
       className={`flex h-56 shrink-0 flex-wrap content-start gap-2 overflow-hidden p-2 ${TOOLBAR_HEIGHTS[layout]} ${className ?? ""}`}
       data-testid="skeleton-toolbar"
     >
-      {TOOLBAR_CHIPS.map((width, index) => (
+      {TOOLBAR_FACETS.map((width, index) => (
         <Skeleton
           key={keys[index]}
           className={`h-7 shrink-0 ${width}`}

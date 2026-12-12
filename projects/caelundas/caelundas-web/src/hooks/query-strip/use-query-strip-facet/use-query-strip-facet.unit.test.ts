@@ -17,7 +17,7 @@ const ITEMS: CascaderNode[] = [
   { label: "Sign", value: "sign" },
 ];
 
-const { createFacetMenu, createTagsMenu } = renderHook(() =>
+const { createFacetMenu, createMenuModel, createTagsMenu } = renderHook(() =>
   useQueryStripFacet(),
 ).result.current;
 
@@ -27,13 +27,16 @@ describe(useQueryStripFacet, () => {
 
     expect(result.current).toStrictEqual({
       createFacetMenu: expect.any(Function),
+      createMenuModel: expect.any(Function),
+      createPanel: expect.any(Function),
+      createSegmentButton: expect.any(Function),
       createTagsMenu: expect.any(Function),
       keepHiddenValues: expect.any(Function),
     });
   });
 
   describe("createFacetMenu", () => {
-    it("lists the whole tree, with the chip's values picked", () => {
+    it("lists the whole tree, with the facet's values picked", () => {
       const menu = createFacetMenu(ITEMS, {
         defaultExpanded: ["body"],
         onPick: () => {},
@@ -101,6 +104,53 @@ describe(useQueryStripFacet, () => {
       menu.onValueChange(["sign", "planet"]);
 
       expect(onPick).toHaveBeenCalledExactlyOnceWith(["sign", "planet"]);
+    });
+  });
+
+  describe("createMenuModel", () => {
+    it("makes a one-row menu a tree of round radios", () => {
+      const menu = createFacetMenu(ITEMS, {
+        onPick: () => {},
+        value: ["sign"],
+      });
+      const model = createMenuModel(menu, "Sort by...");
+
+      expect(model).toMatchObject({
+        branchBoxes: false,
+        branchTags: false,
+        cascade: false,
+        placeholder: "Sort by...",
+        radio: true,
+        value: ["sign"],
+      });
+      expect(model.items).toBe(ITEMS);
+    });
+
+    it("makes a several-tag menu a tree of boxes and branch tags", () => {
+      const menu = createTagsMenu(ITEMS, { onPick: () => {}, value: [] });
+
+      expect(createMenuModel(menu, "Group by...")).toMatchObject({
+        branchBoxes: true,
+        branchTags: true,
+        radio: false,
+      });
+    });
+  });
+
+  describe("createSegmentButton", () => {
+    const { createSegmentButton } = renderHook(() => useQueryStripFacet())
+      .result.current;
+
+    it("hands a button its class name", () => {
+      expect(
+        createSegmentButton({ className: "truncate", label: "March" }),
+      ).toMatchObject({ className: "truncate", label: "March" });
+    });
+
+    it("adds no class name when it has none", () => {
+      expect(createSegmentButton({ label: "March" })).not.toHaveProperty(
+        "className",
+      );
     });
   });
 });

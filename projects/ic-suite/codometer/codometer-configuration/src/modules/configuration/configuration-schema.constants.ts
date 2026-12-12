@@ -28,7 +28,7 @@ import type { WriteMarkdownOutput } from "./output.types";
  */
 const callbackSchema = <CallbackType>(): z.ZodType<CallbackType> =>
   z.custom<CallbackType>((value) => typeof value === "function", {
-    message: "Expected a function",
+    error: "Expected a function",
   });
 
 /** A `comment` selector: its language, kind, and budget. */
@@ -54,7 +54,7 @@ const treeSelectorSchema = z
     (tree) =>
       (tree.maximumBreadth === undefined) !== (tree.maximumDepth === undefined),
     {
-      message:
+      error:
         "A tree selector names exactly one of maximumBreadth or maximumDepth — declare a second statistic for the other ceiling.",
     },
   );
@@ -84,7 +84,7 @@ const customStatisticSchema = z
       statistic.comment !== undefined ||
       statistic.tree !== undefined,
     {
-      message:
+      error:
         "A statistic needs patterns to match files, symbols to match declarations, a comment selector to match a budget, or a tree selector to match directories — otherwise it counts nothing.",
     },
   );
@@ -100,7 +100,7 @@ const inputSchema = z
     exclude: z
       .array(
         z.string().refine((pattern) => !pattern.startsWith(NEGATION_PREFIX), {
-          message:
+          error:
             "An exclude glob already removes files, so a leading `!` has nothing to negate — write the glob without it.",
         }),
       )
@@ -148,7 +148,7 @@ const markdownOutputSchema = z
   .refine(
     (markdown) => markdown.path !== undefined || markdown.write !== undefined,
     {
-      message:
+      error:
         "Markdown output needs a path, a write function, or both — otherwise nothing names the file to write.",
     },
   );
@@ -166,7 +166,7 @@ export const codometerConfigurationSchema = z
         (statistics) =>
           new Set(statistics.map((statistic) => statistic.label)).size ===
           statistics.length,
-        { message: "Every custom statistic needs its own label." },
+        { error: "Every custom statistic needs its own label." },
       )
       .optional(),
     defaultInput: z.string().min(1).optional(),
@@ -181,7 +181,7 @@ export const codometerConfigurationSchema = z
       .refine(
         (inputs) =>
           new Set(inputs.map((input) => input.name)).size === inputs.length,
-        { message: "Every input needs its own name." },
+        { error: "Every input needs its own name." },
       )
       .optional(),
     // Two limits may name one metric on purpose — a `warn` short of a `fail` is

@@ -1,12 +1,18 @@
-import { FilterTagEditor } from "../../../../controls/filter-tag-editor/filter-tag-editor";
-
 import {
-  DATE_RANGE_EDITOR,
-  TAG_OPTIONS_EDITOR,
-} from "./components/event-filter-model/event-filters.constants";
-import { FilterDateRangeEditor } from "./components/filter-date-range-editor/filter-date-range-editor";
+  ArrowLeftRight,
+  Ban,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Equal,
+  EqualNot,
+  TextSearch,
+} from "lucide-react";
 
-import type { FilterEditorRegistry } from "@codebase/presentation";
+import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants
 
@@ -14,19 +20,22 @@ import type { FilterEditorRegistry } from "@codebase/presentation";
 
 export const TITLE = "Filter";
 
-export const EDITORS: FilterEditorRegistry = {
-  [DATE_RANGE_EDITOR]: FilterDateRangeEditor,
-  [TAG_OPTIONS_EDITOR]: FilterTagEditor,
+/**
+ * Each operator's symbol in its menu.
+ */
+export const OPERATOR_ICONS: Readonly<Record<string, LucideIcon>> = {
+  between: ArrowLeftRight,
+  contains: TextSearch,
+  eq: Equal,
+  gt: ChevronRight,
+  gte: ChevronsRight,
+  has_all_of: CheckCheck,
+  has_any_of: Check,
+  is_any_of: Check,
+  is_none_of: Ban,
+  lt: ChevronLeft,
+  lte: ChevronsLeft,
+  neq: EqualNot,
+  not_between: ArrowLeftRight,
+  not_contains: TextSearch,
 };
-
-/**
- * Joins Filter to its chips: square right, raised on focus.
- */
-export const FILTERS_BUTTON_CLASS_NAME =
-  "focus-visible:relative focus-visible:z-10";
-
-/**
- * Square right edge for the Filter button when chips follow it.
- */
-export const JOINED_BUTTON_CLASS_NAME =
-  "in-data-[slot=button-group]:rounded-r-none";

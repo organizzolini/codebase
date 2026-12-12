@@ -1,4 +1,4 @@
-import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
+import { EventPill } from "../../../../controls/pill/components/event-pill/event-pill";
 import { EventQueryNestedContext } from "../../../../events/event-query-menu/event-query-menu.constants";
 
 import type { TimelineBar } from "../../timeline.types";
@@ -61,7 +61,7 @@ export function TimelineBarContent(
     );
   } else {
     content = (
-      <EventChip
+      <EventPill
         className="sticky start-1.5 end-1.5 min-w-0 max-w-full font-medium"
         event={record}
       />

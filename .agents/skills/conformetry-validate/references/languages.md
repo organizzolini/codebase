@@ -6,21 +6,24 @@ everything the template declares — but each words its differences differently 
 each has a distinct place where a difference cannot occur.
 
 Use this to turn a reported difference into the right edit. For deciding what a
-template _should_ declare in the first place, the `conformetry-configure` skill
+template _should_ declare in the first place, the `conformetry-generate` skill
 covers the other direction.
 
-## TypeScript and JavaScript — `.ts`, `.tsx`
+## TypeScript — `.ts`, `.tsx`
+
+Other script extensions, such as `.js` and `.mjs`, are not claimed by this
+language and fall to plain text below.
 
 Differences read `Missing <Kind> "<key>"`, with a line and column on both sides.
 The key tells you what to search for:
 
-| Kind | The key is |
-| --- | --- |
-| Import or export | the module specifier |
-| Decorator | the dotted callee, so `Injectable` means `@Injectable` |
-| Call statement | the callee plus its first string argument |
-| String literal | the exact text |
-| Anything else | the declaration name |
+| Kind             | The key is                                             |
+| ---------------- | ------------------------------------------------------ |
+| Import or export | the module specifier                                   |
+| Decorator        | the dotted callee, so `Injectable` means `@Injectable` |
+| Call statement   | the callee plus its first string argument              |
+| String literal   | the exact text                                         |
+| Anything else    | the declaration name                                   |
 
 **A missing string literal is usually a pinned message, not missing logic.** The
 template declares that exact text, so the fix is to restore the wording — or to
@@ -30,8 +33,10 @@ where the template is more often wrong than the instance.
 **Class member order is never a difference.** The instance may reorder freely, so
 never rearrange members to satisfy a report.
 
-**A difference can never point inside a function body.** Bodies are not compared.
-If a report seems to be about logic, re-read it — it is about a declaration.
+**A difference can point inside a function body, but only at a statement the
+template itself put there.** The instance may add statements freely. If a
+report seems to be about logic, check whether the template pins that statement
+before touching anything else.
 
 `Missing Comment` differences are separate, and comments are compared as an
 **ordered subsequence**. So a marker that exists but sits in the wrong place
@@ -41,9 +46,9 @@ reports as missing. Check position before adding a duplicate.
 
 Differences read the same way, with a line and column on both sides.
 
-Two places a difference can never come from: **inside a function body**, and
-**inside a function at all beyond its decorators**. Classes have their bodies
-compared; functions have only their decorators compared.
+A difference can never come from **inside a function** beyond its decorators.
+Classes have their bodies compared; functions have only their decorators
+compared.
 
 **A difference saying Python is unavailable is about your machine, not the
 file.** Comparison runs in a subprocess, and a missing or broken `python3` is

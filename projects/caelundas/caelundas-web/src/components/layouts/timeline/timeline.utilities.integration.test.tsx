@@ -66,7 +66,7 @@ describe("calendar timeline", () => {
     await expect(screen.findByTestId("timeline")).resolves.toBeDefined();
     await expect(readCalendarLayout()).resolves.toBe("Timeline");
     expect(
-      within(await findToolbar()).getByRole("heading", { name: "March 2026" }),
+      within(await findToolbar()).getByRole("button", { name: "March 2026" }),
     ).toBeDefined();
   });
 
@@ -128,7 +128,7 @@ describe("calendar timeline", () => {
     await expect(findTimelineRows()).resolves.toContain("Mars1");
   });
 
-  it("collapses and expands every group of a chip's level from its menu", async () => {
+  it("collapses and expands every group of a pill's level from its menu", async () => {
     await renderCalendarRoute(
       `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );
@@ -201,7 +201,7 @@ describe("calendar timeline", () => {
 
     // The toolbar is drawn again for the new scale, so the page is searched.
     await expect(
-      screen.findByRole("heading", { name: title }),
+      screen.findByRole("button", { name: title }),
     ).resolves.toBeDefined();
   });
 

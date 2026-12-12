@@ -12,11 +12,11 @@ inner join tag_edges as quarter_edges on quarters.id = quarter_edges.target_node
 inner join tags as progressive on quarter_edges.source_node = progressive.id
 inner join tag_edges as month_edges on progressive.id = month_edges.source_node
 inner join tags as months on month_edges.target_node = months.id
-where quarters."name" = 'Quarters' and progressive."name" = 'Progressive' and months."name" = 'Months'
+where
+    quarters."name" = 'Quarters' and progressive."name" = 'Progressive' and months."name" = 'Months'
 on conflict do nothing;
 
-delete from tags as quarters
-using tag_edges as quarter_edges, tags as progressive
+delete from tags as quarters using tag_edges as quarter_edges, tags as progressive
 where
     quarters."name" = 'Quarters'
     and quarters.id = quarter_edges.target_node

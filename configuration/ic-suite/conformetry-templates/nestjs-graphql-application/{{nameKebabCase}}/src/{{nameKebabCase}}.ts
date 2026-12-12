@@ -9,7 +9,7 @@ import { environmentSchema } from "./{{nameKebabCase}}.constants";
 import { {{namePascalCase}}Module } from "./{{nameKebabCase}}.module";
 import { CorsService } from "./modules/cors/cors.service";
 
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 
 async function bootstrap(): Promise<void> {
   const environment = environmentSchema.parse(process.env);
@@ -20,10 +20,11 @@ async function bootstrap(): Promise<void> {
     port: environment.{{nameConstantCase}}_LIGHTSHIP_PORT,
   });
 
-  const application: INestApplication = await NestFactory.create({{namePascalCase}}Module, {
+  const options: Readonly<NestApplicationOptions> = {
     bufferLogs: true,
     logger,
-  });
+  };
+  const application: INestApplication = await NestFactory.create({{namePascalCase}}Module, options);
 
   application.enableCors(
     application.get(CorsService).getOptions(environment.{{nameConstantCase}}_CORS_ORIGINS),
