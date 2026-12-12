@@ -3,7 +3,7 @@ import { createElement, useCallback } from "react";
 import { EventOverflowList } from "../../../components/events/event-overflow-list/event-overflow-list";
 import { CalendarAllDay } from "../../../components/layouts/layout-calendar-week/components/calendar-all-day/calendar-all-day";
 import { WeekEvent } from "../../../components/layouts/layout-calendar-week/components/week-event/week-event";
-import { CalendarDayLink } from "../../../components/layouts/layouts/components/calendar-day-link/calendar-day-link";
+import { TimeLabel } from "../../../components/time-labels/time-label/time-label";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";
 
@@ -100,17 +100,15 @@ export function useCalendarGridRenderers(
       // The week's heading opens its day and the day's its week. No other heading is the app's.
       return onOpenDay !== undefined && (isWeek || heading.view === "day")
         ? createElement(
-            CalendarDayLink,
+            TimeLabel,
             {
               // Fills the heading's own box, so the hover is as round as the box and no ellipse.
-              className: "-mx-2 -my-0.5 block px-2 py-0.5",
+              className:
+                "-mx-2 -my-0.5 block rounded-lg px-2 py-0.5 has-[button:hover]:bg-muted dark:has-[button:hover]:bg-muted/50",
               day,
               label: `Open ${day}`,
               level: isWeek ? "week" : "day",
-              onOpen: () => {
-                onOpenDay(isWeek ? "day" : "week", day);
-              },
-              onOpenDay,
+              opener: onOpenDay,
             },
             formatDayHeading(heading.day, timeZone),
           )

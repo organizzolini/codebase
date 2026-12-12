@@ -11,7 +11,7 @@ import { useCalendarGroups } from "../../../../../hooks/query-data/use-calendar-
 import { EventOverflowList } from "../../../../events/event-overflow-list/event-overflow-list";
 import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { CalendarOpenGroups } from "../../../../querying/query-bar/components/query-data/components/data-groups/components/calendar-open-groups/calendar-open-groups";
-import { CalendarDayLink } from "../../../layouts/components/calendar-day-link/calendar-day-link";
+import { TimeLabel } from "../../../../time-labels/time-label/time-label";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_GROUP_CAP,
@@ -113,17 +113,14 @@ export function CalendarMonthCell(
         {onOpenDay === undefined ? (
           number
         ) : (
-          <CalendarDayLink
+          <TimeLabel
             day={day}
             label={`Open the week of ${day}`}
             level="month"
-            onOpen={() => {
-              onOpenDay("week", day);
-            }}
-            onOpenDay={onOpenDay}
+            opener={onOpenDay}
           >
             {number}
-          </CalendarDayLink>
+          </TimeLabel>
         )}
       </div>
       <CalendarOpenGroups

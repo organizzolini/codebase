@@ -1,5 +1,10 @@
-import { renderHook } from "@testing-library/react";
-import { isValidElement } from "react";
+import {
+  cleanup,
+  fireEvent,
+  render as renderElement,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
@@ -73,11 +78,9 @@ describe(useCalendarGridRenderers, () => {
     const day = new Date("2026-03-04T00:00:00Z");
 
     for (const view of ["week", "day"]) {
-      const heading = renderDayHeader({ day, view });
-
-      if (isValidElement<{ onOpen: () => void }>(heading)) {
-        heading.props.onOpen();
-      }
+      renderElement(renderDayHeader({ day, view }));
+      fireEvent.click(screen.getByRole("button"));
+      cleanup();
     }
 
     expect(onOpenDay.mock.calls).toStrictEqual([
