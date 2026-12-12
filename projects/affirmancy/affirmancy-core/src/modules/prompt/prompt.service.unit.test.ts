@@ -156,6 +156,46 @@ describe(PromptService, () => {
     expect(user?.content).toContain("- row-2: I will trust the unknown");
   });
 
+  it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsRewriteAffirmation({
+      affirmations: [
+        { id: "row-1", text: "CURRENT LINE ONE" },
+        { id: "row-2", text: "CURRENT LINE TWO" },
+      ],
+      avoid: ["AVOIDED WORDING"],
+      documentAnalysis: "BRIEF TEXT",
+      facets: [
+        {
+          imagery: "FIRST IMAGERY",
+          lesson: "FIRST LESSON",
+          name: "FIRST FACET",
+        },
+        {
+          imagery: "SECOND IMAGERY",
+          lesson: "SECOND LESSON",
+          name: "SECOND FACET",
+        },
+      ],
+      facetUsage: [
+        { count: 2, facetName: "FIRST FACET" },
+        { count: 0, facetName: "SECOND FACET" },
+      ],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      replacing: "REPLACED WORDING",
+      subject: SUBJECT,
+    });
+    const content = user?.content ?? "";
+
+    expect(content).toContain("FIRST IMAGERY");
+    expect(content).toContain("SECOND IMAGERY");
+    expect(content).toContain("- FIRST FACET: used 2 times");
+    expect(content).toContain("- SECOND FACET: used 0 times");
+    expect(content).toContain("AVOIDED WORDING");
+    expect(content).toContain("CURRENT LINE ONE");
+    expect(content).toContain('"REPLACED WORDING"');
+  });
+
   it("renders the grammar validation prompt with the affirmation's braces left alone", async () => {
     const service = await buildService();
 

@@ -147,6 +147,43 @@ List at least {linesWanted} facets of "{subjectName}" ({typeName}). Each must be
 
 Return a JSON object with a "facets" key containing the list.`,
   },
+  affirmationsRewriteAffirmation: {
+    system: `You are an affirmation writer specializing in spirituality and personal growth.
+You rewrite one affirmation that repeats another in the same set, so that every affirmation carries a distinct core message.
+The rewrite must match the grammar's mood, voice, tense, aspect, person, number, polarity, and form, and stay thematically connected to the subject's meaning and symbolism.
+Write from a facet that is used least so far, so the set covers the subject evenly.
+The rewrite must be 12 words or fewer and must not end with a period.
+Return a JSON object with an "affirmation" key containing the rewritten affirmation.`,
+    user: `Subject: "{subjectName}" ({typeName})
+Thematic brief: {documentAnalysis}
+
+Grammar: {grammarName}
+Grammar description: {grammarDescription}
+Example affirmations for this grammar: {grammarExamples}
+Grammatical specifiers: {grammarSpecifiers}
+Grammatical specifier descriptions — follow every rule below exactly:
+{grammarSpecifierDescriptions}
+Grammar emoji: {grammarEmoji}
+
+---
+
+Rewrite this affirmation so that it carries a core message no other affirmation in the set carries:
+"{replacing}"
+
+Facets:
+{facets}
+
+Facet usage so far:
+{facetUsage}
+
+Every current affirmation, including the one being rewritten:
+{affirmations}
+
+Do not reuse the wording of these affirmations:
+{avoid}
+
+Return a JSON object with an "affirmation" key containing the rewritten affirmation.`,
+  },
   affirmationsValidateAffirmation: {
     system: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.
 Use ONLY the provided descriptions and examples as your criteria — never invent or apply grammar rules beyond what is explicitly stated in those descriptions.

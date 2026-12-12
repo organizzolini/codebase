@@ -26,15 +26,18 @@ import {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_CONCURRENCY,
+  AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import {
   assignFacets,
+  clashRewriteInputs,
   facetsOfGrammar,
   outcomesInGrammarOrder,
   recursionLimitFor,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
+import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import {
   findNearDuplicateGroups,
   mergeClashGroups,
@@ -55,7 +58,10 @@ import type {
   IdentifiedGrammar,
   StoredAffirmation,
 } from "./affirmation-graph.types";
-import type { ClashGroup } from "./modules/distinctness/distinctness.types";
+import type {
+  ClashGroup,
+  ClashRewriteInput,
+} from "./modules/distinctness/distinctness.types";
 import type { GrammarBranchInput } from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
@@ -77,6 +83,7 @@ export class AffirmationGraphService {
     private readonly prompts: PromptService,
     private readonly researchGraph: ResearchGraphService,
     private readonly grammarBranch: GrammarBranchService,
+    private readonly distinctness: DistinctnessService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -244,14 +251,19 @@ export class AffirmationGraphService {
       lines.length === 0
         ? undefined
         : await this.judgeDistinctness(state, lines);
+    const clashGroups = mergeClashGroups(
+      deterministic,
+      judgment?.groups ?? [],
+      lines,
+    );
+    // A check past the last rewrite ends the loop, so whatever it still finds stays as known repeats.
+    const endsLoop =
+      state.distinctnessRounds + 1 > AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS;
 
     return {
-      clashGroups: mergeClashGroups(
-        deterministic,
-        judgment?.groups ?? [],
-        lines,
-      ),
+      clashGroups,
       distinctnessRounds: state.distinctnessRounds + 1,
+      knownRepeats: endsLoop ? clashGroups : [],
       modelCalls: judgment === undefined ? [] : [judgment.call],
       tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
     };
@@ -348,6 +360,9 @@ export class AffirmationGraphService {
       .addNode(nodes.checkDistinctness, async (state) =>
         this.checkDistinctness(state),
       )
+      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput) =>
+        this.distinctness.rewriteClash(input),
+      )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
@@ -377,7 +392,18 @@ export class AffirmationGraphService {
         [nodes.writeGrammar],
       )
       .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
-      .addEdge(nodes.checkDistinctness, END)
+      .addConditionalEdges(
+        nodes.checkDistinctness,
+        (state) =>
+          state.clashGroups.length > 0 &&
+          state.distinctnessRounds <= AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS
+            ? clashRewriteInputs(state).map(
+                (input) => new Send(nodes.rewriteClashes, input),
+              )
+            : END,
+        [nodes.rewriteClashes, END],
+      )
+      .addEdge(nodes.rewriteClashes, nodes.checkDistinctness)
       .compile({ checkpointer });
     const state = await invokeThread(threadId, async () =>
       graph.invoke(

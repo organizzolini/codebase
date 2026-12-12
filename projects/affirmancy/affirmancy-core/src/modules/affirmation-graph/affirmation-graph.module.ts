@@ -13,6 +13,7 @@ import { PromptModule } from "../prompt/prompt.module";
 import { ResearchGraphModule } from "../research-graph/research-graph.module";
 
 import { AffirmationGraphService } from "./affirmation-graph.service";
+import { DistinctnessModule } from "./modules/distinctness/distinctness.module";
 import { GrammarBranchModule } from "./modules/grammar-branch/grammar-branch.module";
 
 /**
@@ -28,6 +29,7 @@ import { GrammarBranchModule } from "./modules/grammar-branch/grammar-branch.mod
     InferenceModule,
     LoggerModule,
     PromptModule,
+    DistinctnessModule,
     GrammarBranchModule,
     ResearchGraphModule,
     TypeOrmModule.forFeature([Grammar, GrammarExample]),

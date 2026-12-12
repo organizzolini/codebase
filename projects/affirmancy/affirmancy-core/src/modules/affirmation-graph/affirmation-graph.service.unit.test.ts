@@ -14,12 +14,14 @@ import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 
 import { AffirmationGraphService } from "./affirmation-graph.service";
+import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 
 const moduleOptions = {
   mocks: [
+    DistinctnessService,
     GrammarBranchService,
     InferenceService,
     PromptService,
@@ -43,10 +45,12 @@ function distinctnessState(
     facets: [],
     grammarFacets: [],
     grammars: [],
+    knownRepeats: [],
     modelCalls: [],
     outcomes: [],
     query: "",
     reviews: [],
+    rewrittenCount: 0,
     sourceAnalysis: "",
     sources: "",
     storedAffirmations: [],
@@ -77,7 +81,12 @@ describe(AffirmationGraphService, () => {
       AffirmationGraphService,
       {
         ...moduleOptions,
-        mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
         providers: [...moduleOptions.providers, PromptService],
       },
     );
@@ -108,10 +117,12 @@ describe(AffirmationGraphService, () => {
       facets: [],
       grammarFacets: [],
       grammars: [grammar, { ...grammar, id: "two" }],
+      knownRepeats: [],
       modelCalls: [],
       outcomes: [],
       query: "",
       reviews: [],
+      rewrittenCount: 0,
       sourceAnalysis: "",
       sources: "",
       storedAffirmations: [],
@@ -138,7 +149,12 @@ describe(AffirmationGraphService, () => {
       AffirmationGraphService,
       {
         ...moduleOptions,
-        mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
         providers: [...moduleOptions.providers, PromptService],
       },
     );
@@ -191,7 +207,12 @@ describe(AffirmationGraphService, () => {
       AffirmationGraphService,
       {
         ...moduleOptions,
-        mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
         providers: [...moduleOptions.providers, PromptService],
       },
     );
@@ -236,7 +257,12 @@ describe(AffirmationGraphService, () => {
       AffirmationGraphService,
       {
         ...moduleOptions,
-        mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
         providers: [...moduleOptions.providers, PromptService],
       },
     );
@@ -253,6 +279,80 @@ describe(AffirmationGraphService, () => {
         modelCalls: [],
       }),
     );
+  });
+
+  it("checkDistinctness leaves the groups out of the known repeats while rewrites remain", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { groups: [] },
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    });
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({
+        distinctnessRounds: 2,
+        storedAffirmations: [
+          { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+          { grammarId: "one", id: "b", rank: 2, text: "I hold the sea" },
+        ],
+      }),
+    );
+
+    expect(update.clashGroups).toHaveLength(1);
+    expect(update.knownRepeats).toStrictEqual([]);
+  });
+
+  it("checkDistinctness records the groups still clashing after the last rewrite as known repeats", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { groups: [] },
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    });
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({
+        distinctnessRounds: 3,
+        storedAffirmations: [
+          { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+          { grammarId: "one", id: "b", rank: 2, text: "I hold the sea" },
+        ],
+      }),
+    );
+
+    expect(update.knownRepeats).toStrictEqual(update.clashGroups);
+    expect(update.knownRepeats).toStrictEqual([
+      expect.objectContaining({ keeperId: "a", memberIds: ["a", "b"] }),
+    ]);
   });
 
   it("sets logger context", async () => {

@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **distinctness**: The check, after every grammar branch joins, that groups clashing affirmations, run as the `check_distinctness` node; it records the groups and rewrites nothing.
 - **exhaust**: To use every allowed attempt for a grammar without a passing affirmation, which the graph reports as `exhausted` without failing the thread.
 - **family**: The IP version of an address, 4 or 6, as `node:dns` reports it for each address a host resolves to; `isForbiddenAddress` in `source-download.utilities.ts` picks the matching range list by it.
+- **flight**:
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.

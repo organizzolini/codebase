@@ -30,6 +30,7 @@ import {
   distinctnessVerdictSchema,
   facetPlanSchema,
   generatedAffirmationsSchema,
+  rewrittenAffirmationSchema,
   validationResultSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
@@ -38,9 +39,13 @@ import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 import { ThreadsService } from "../threads/threads.service";
 
-import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
+import {
+  AFFIRMATION_RETRY_DELAY,
+  AFFIRMATIONS_PER_GRAMMAR,
+} from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
+import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { ResearchSource } from "../research/research.types";
@@ -125,6 +130,10 @@ function answerEveryGrammar(
     async (_tier, schema, messages) => {
       await Promise.resolve();
 
+      if (schema === rewrittenAffirmationSchema) {
+        return rewritten();
+      }
+
       if (schema === distinctnessVerdictSchema) {
         return judgesNothing();
       }
@@ -150,6 +159,10 @@ function answerWithFailingGrammar(
     async (_tier, schema, messages) => {
       await Promise.resolve();
       const text = JSON.stringify(messages);
+
+      if (schema === rewrittenAffirmationSchema) {
+        return rewritten();
+      }
 
       if (schema === distinctnessVerdictSchema) {
         return judgesNothing();
@@ -241,6 +254,72 @@ function waitedMilliseconds(): number[] {
   return retryDelay.mock.calls.map(([milliseconds]) => milliseconds);
 }
 
+let rewriteNumber = 0;
+const REWRITTEN_PREFIX = "I rest in calm";
+
+interface SlotAnswers {
+  /** Whether both validators reject the rewritten texts, which carry the `rewrittenPrefix`. */
+  readonly rejectRewrites?: boolean;
+  /** What the rewrite model answers, once per rewrite attempt. */
+  readonly rewrite?: () =>
+    | Promise<ReturnType<typeof rewritten>>
+    | ReturnType<typeof rewritten>;
+}
+
+/**
+ * Answers generation by line slot; validators reject only rewrites.
+ */
+function answerWithSlots(
+  textOfSlot: (slot: number) => string,
+  { rejectRewrites = false, rewrite = () => rewritten() }: SlotAnswers = {},
+): void {
+  let nextSlot = 0;
+
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+
+      if (schema === rewrittenAffirmationSchema) {
+        return rewrite();
+      }
+
+      if (schema === distinctnessVerdictSchema) {
+        return judgesNothing();
+      }
+
+      if (schema === generatedAffirmationsSchema) {
+        const first = nextSlot;
+
+        nextSlot += AFFIRMATIONS_PER_GRAMMAR;
+
+        return written(
+          textOfSlot(first),
+          textOfSlot(first + 1),
+          textOfSlot(first + 2),
+        );
+      }
+
+      const rejected =
+        rejectRewrites && JSON.stringify(messages).includes(REWRITTEN_PREFIX);
+
+      return verdict(!rejected, rejected ? "Not about the head" : undefined);
+    },
+  );
+}
+
+/** What the rewrite answers: a text no other line has, so a rewritten line clashes with nothing. */
+function rewritten(): {
+  output: { affirmation: string };
+  usage: typeof GENERATION_USAGE;
+} {
+  rewriteNumber += 1;
+
+  return {
+    output: { affirmation: `${REWRITTEN_PREFIX} ${rewriteNumber}` },
+    usage: GENERATION_USAGE,
+  };
+}
+
 /** What the creative model answers: the affirmations it wrote. */
 function written(...affirmations: string[]): {
   output: { affirmations: string[] };
@@ -265,6 +344,7 @@ describe(AffirmationGraphService, () => {
       providers: [
         AffirmationGraphService,
         CandidateReviewService,
+        DistinctnessService,
         GenerationService,
         GrammarBranchService,
         GrammarService,
@@ -774,6 +854,10 @@ describe(AffirmationGraphService, () => {
         });
         concurrent -= 1;
 
+        if (schema === rewrittenAffirmationSchema) {
+          return rewritten();
+        }
+
         if (schema === distinctnessVerdictSchema) {
           return judgesNothing();
         }
@@ -924,6 +1008,10 @@ describe(AffirmationGraphService, () => {
             throw new Error("model unavailable");
           }
 
+          if (schema === rewrittenAffirmationSchema) {
+            return rewritten();
+          }
+
           if (schema === distinctnessVerdictSchema) {
             return judgesNothing();
           }
@@ -1059,6 +1147,154 @@ describe(AffirmationGraphService, () => {
         { rank: 2 },
         { rank: 3 },
       ]);
+    });
+  });
+
+  describe("rewriting clashes", () => {
+    /** Slot 3 repeats slot 0's text. */
+    const duplicateAtSlotThree = (slot: number): string =>
+      `I welcome code${slot === 3 ? 0 : slot}`;
+
+    it("rewriteClashes updates every non-keeper and leaves the keeper alone", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedAffirmations(result.threadId);
+      const rewrittenCalls = updateText.mock.calls;
+
+      updateText.mockRestore();
+
+      expect(rewrittenCalls).toHaveLength(1);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(1);
+      expect(stored.map(({ text }) => text)).toContain(rewrittenCalls[0]?.[1]);
+    });
+
+    it("a thread with two identical lines ends with 48 rows, the duplicate replaced, ranks unchanged", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+      const updatedIds = updateText.mock.calls.map(([id]) => id);
+
+      updateText.mockRestore();
+
+      expect(stored).toHaveLength(48);
+      expect(new Set(stored.map(({ text }) => text)).size).toBe(48);
+
+      for (const grammarId of grammarIds) {
+        expect(
+          stored
+            .filter((line) => line.grammarId === grammarId)
+            .map(({ rank }) => rank),
+        ).toStrictEqual([1, 2, 3]);
+      }
+
+      expect(updatedIds).toHaveLength(1);
+
+      const rows: { id: string }[] = await database.dataSource.query(
+        `SELECT id FROM affirmancy.affirmations WHERE thread_id = $1`,
+        [result.threadId],
+      );
+
+      expect(rows).toHaveLength(48);
+      expect(rows.map(({ id }) => id)).toContain(updatedIds[0]);
+    });
+
+    it("stops early when a round finds no clash after the rewrites", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+
+      expect(counts["check_distinctness"]).toBe(2);
+      expect(counts["rewrite_affirmation"]).toBe(1);
+    });
+
+    it("stops after three rounds with groups left and keeps all lines", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, {
+        rewrite: () => ({
+          output: { affirmation: "I welcome code0" },
+          usage: GENERATION_USAGE,
+        }),
+      });
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(counts["check_distinctness"]).toBe(4);
+      expect(counts["rewrite_affirmation"]).toBe(3);
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+    });
+
+    it("keeps the original text when every attempt fails validation", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, { rejectRewrites: true });
+      const updateText = vi.spyOn(
+        database.module.get(GenerationService),
+        "updateText",
+      );
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+      const updateCount = updateText.mock.calls.length;
+
+      updateText.mockRestore();
+
+      expect(updateCount).toBe(0);
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+    });
+
+    it("never has more than the maximum concurrency in flight across rewrites", async () => {
+      expect.hasAssertions();
+
+      let inFlight = 0;
+      let peakInFlight = 0;
+
+      answerWithSlots((slot) => `I welcome code${Math.floor(slot / 2)}`, {
+        rewrite: async () => {
+          inFlight += 1;
+          peakInFlight = Math.max(peakInFlight, inFlight);
+          await new Promise((resolve) => {
+            setImmediate(resolve);
+          });
+          inFlight -= 1;
+
+          return rewritten();
+        },
+      });
+
+      const result = await service.run(headSubject);
+      const counts = await callCounts(result.threadId);
+
+      expect(counts["rewrite_affirmation"]).toBe(24);
+      expect(peakInFlight).toBeLessThanOrEqual(4);
+      expect(peakInFlight).toBeGreaterThan(1);
     });
   });
 });

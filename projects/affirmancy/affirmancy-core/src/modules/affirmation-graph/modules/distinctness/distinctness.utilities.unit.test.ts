@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  countFacetUsage,
   findNearDuplicateGroups,
   mergeClashGroups,
   sortInGrammarOrder,
 } from "./distinctness.utilities";
 
+import type { Facet } from "../../../prompt/prompt.types";
 import type { StoredAffirmation } from "../../affirmation-graph.types";
 
 describe("distinctness utilities", () => {
@@ -135,6 +137,28 @@ describe("distinctness utilities", () => {
           memberIds: ["a", "b", "c"],
           reason: "same text; same core",
         },
+      ]);
+    });
+  });
+
+  describe(countFacetUsage, () => {
+    it("counts tagged lines per facet, and skips untagged ones", () => {
+      const facets: Facet[] = [
+        { imagery: "i0", lesson: "l0", name: "Ember" },
+        { imagery: "i1", lesson: "l1", name: "Tide" },
+        { imagery: "i2", lesson: "l2", name: "Stone" },
+      ];
+      const lines: StoredAffirmation[] = [
+        { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
+        { ...stored("b", "one", 2, "I glow again"), facetName: "Ember" },
+        { ...stored("c", "two", 1, "I rise"), facetName: "Tide" },
+        stored("d", "two", 2, "I wait with no facet"),
+      ];
+
+      expect(countFacetUsage(lines, facets)).toStrictEqual([
+        { count: 2, facetName: "Ember" },
+        { count: 1, facetName: "Tide" },
+        { count: 0, facetName: "Stone" },
       ]);
     });
   });

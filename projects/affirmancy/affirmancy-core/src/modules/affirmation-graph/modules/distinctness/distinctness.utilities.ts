@@ -3,6 +3,7 @@ import {
   NEAR_DUPLICATE_OVERLAP,
 } from "./distinctness.constants";
 
+import type { Facet } from "../../../prompt/prompt.types";
 import type {
   IdentifiedGrammar,
   StoredAffirmation,
@@ -10,6 +11,17 @@ import type {
 import type { ClashGroup, LineProfile } from "./distinctness.types";
 
 // 🌎 Public Functions
+
+/** Counts the lines tagged with each facet, one entry per facet; untagged lines count for none. */
+export function countFacetUsage(
+  lines: readonly StoredAffirmation[],
+  facets: readonly Facet[],
+): { count: number; facetName: string }[] {
+  return facets.map(({ name }) => ({
+    count: lines.filter(({ facetName }) => facetName === name).length,
+    facetName: name,
+  }));
+}
 
 /** Groups lines whose normalized text is equal, or whose content words overlap enough; a group's keeper is its earliest line. */
 export function findNearDuplicateGroups(

@@ -69,6 +69,11 @@ export const facetPlanSchema = z.object({
     .min(1),
 });
 
+/** The rewritten affirmation the model returns for one clashing line. */
+export const rewrittenAffirmationSchema = z.object({
+  affirmation: z.string(),
+});
+
 /** A validator's verdict: `valid`, and a `reason` when it is not. */
 export const validationResultSchema = z.object({
   reason: z.string().nullish(),

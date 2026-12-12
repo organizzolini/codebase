@@ -93,6 +93,24 @@ export interface PromptPlanFacetsInput {
   readonly subject: PromptSubject;
 }
 
+/** The inputs of the rewrite prompt. */
+export interface PromptRewriteAffirmationInput {
+  readonly affirmations: readonly {
+    readonly id: string;
+    readonly text: string;
+  }[];
+  /** The other lines of the clash to avoid repeating, as their text. */
+  readonly avoid: readonly string[];
+  readonly documentAnalysis: string;
+  readonly facets: readonly Facet[];
+  /** How many lines each facet has, in facet order. */
+  readonly facetUsage: readonly { count: number; facetName: string }[];
+  readonly grammar: PromptGrammar;
+  /** The text of the line being rewritten. */
+  readonly replacing: string;
+  readonly subject: PromptSubject;
+}
+
 /** The inputs of the document prompts that read a research brief. */
 export interface PromptSourceAnalysisInput {
   readonly sourceAnalysis: string;

@@ -29,6 +29,9 @@ export const AFFIRMATIONS_PER_GRAMMAR = 3;
 /** Grammars written at once; the rest wait. */
 export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 
+/** Rewrite rounds a thread runs, each followed by a distinctness check. */
+export const AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS = 3;
+
 /** The wait after the first failed attempt, in milliseconds. */
 export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
 
@@ -42,6 +45,7 @@ export const AFFIRMATION_GRAPH_NODES = {
   checkDistinctness: "check_distinctness",
   generateDocument: "generate_document",
   planFacets: "plan_facets",
+  rewriteClashes: "rewrite_clashes",
   writeGrammar: "write_grammar",
 } as const;
 
@@ -83,6 +87,16 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   distinctnessRounds: Annotation<number>({
     default: () => 0,
     reducer: (_current, update) => update,
+  }),
+  /** The clashing groups that were still there after the last distinctness round; they stay as written. */
+  knownRepeats: Annotation<readonly ClashGroup[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
+  /** How many clashing lines the rewrites have changed, summed over the rounds. */
+  rewrittenCount: Annotation<number>({
+    default: () => 0,
+    reducer: (current, update) => current + update,
   }),
   /** The analysis of the researched sources the document prompt reads. */
   sourceAnalysis: Annotation<string>(),
