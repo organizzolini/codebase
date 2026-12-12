@@ -139,6 +139,13 @@ kubectl get applications -n argocd            # Sync and Health per app
 argocd app diff --core <name>                 # the live-versus-desired diff, read from the cluster without an Argo CD server
 ```
 
+**Verify a rollout** against this cluster, not the default kubectl context, which may point elsewhere: export `KUBECONFIG` to the main checkout's `.kube/config`, which `installation` downloads. A rollout is done when the image tag equals the released project tag and every replica is ready. Test behavior through a port-forward and real fields, since the APIs set `playground: false`:
+
+```bash
+kubectl get deploy -n <namespace>                          # image tag and ready replicas
+kubectl port-forward -n <namespace> svc/<app> 18080:80     # then curl localhost:18080/graphql
+```
+
 ## Helm Chart References
 
 - Chart metadata: [helm/kubernetes-deployment/Chart.yaml](helm/kubernetes-deployment/Chart.yaml)
