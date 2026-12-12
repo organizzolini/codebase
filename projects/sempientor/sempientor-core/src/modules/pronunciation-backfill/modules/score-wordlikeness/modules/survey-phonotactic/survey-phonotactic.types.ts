@@ -17,6 +17,13 @@ export interface OccupantRow {
   wordIds: string[];
 }
 
+/** A run of segments in one slot, and its last segment. */
+export interface PhonotacticRun {
+  /** The run's last segment, or the one before the run when it is empty. */
+  last: string;
+  segments: string[];
+}
+
 /** An unattested sequence with how English it sounds. */
 export interface RankedGap {
   /** The sequence as a slashed transcription without stress. */
@@ -25,13 +32,6 @@ export interface RankedGap {
   score: number;
   /** Segments and pairs the corpus never shows. */
   unseen: number;
-}
-
-/** A run of segments in one slot, and its last segment. */
-export interface Run {
-  /** The run's last segment, or the one before the run when it is empty. */
-  last: string;
-  segments: string[];
 }
 
 /** What ranking the enumerated sequences found. */

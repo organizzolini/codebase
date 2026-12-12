@@ -15,12 +15,12 @@ import {
 import { ScoreWordlikenessService } from "../../score-wordlikeness.service";
 
 import {
-  OCCUPANCIES_SQL,
   OCCUPANTS_SQL,
   PAIRS_SQL,
+  PHONOTACTIC_OCCUPANCIES_SQL,
   PHONOTACTIC_SURVEY_KIND,
+  PHONOTACTIC_SURVEY_SQL,
   SEGMENTS_SQL,
-  SURVEY_SQL,
   surveyPhonotacticInputSchema,
 } from "./survey-phonotactic.constants";
 import {
@@ -89,11 +89,14 @@ export class SurveyPhonotacticService {
 
     for (let start = 0; start < links.length; start += BATCH_SIZE) {
       const batch = links.slice(start, start + BATCH_SIZE);
-      const added = await manager.query<{ id: string }[]>(OCCUPANCIES_SQL, [
-        surveyId,
-        batch.map(([form]) => form),
-        batch.map(([, wordId]) => wordId),
-      ]);
+      const added = await manager.query<{ id: string }[]>(
+        PHONOTACTIC_OCCUPANCIES_SQL,
+        [
+          surveyId,
+          batch.map(([form]) => form),
+          batch.map(([, wordId]) => wordId),
+        ],
+      );
 
       created += added.length;
     }
@@ -159,7 +162,7 @@ export class SurveyPhonotacticService {
         occupied: occupants,
       });
       const { id: surveyId } = onlyRow(
-        await manager.query<{ id: string }[]>(SURVEY_SQL, [
+        await manager.query<{ id: string }[]>(PHONOTACTIC_SURVEY_SQL, [
           PHONOTACTIC_SURVEY_KIND,
           JSON.stringify(parameters),
         ]),

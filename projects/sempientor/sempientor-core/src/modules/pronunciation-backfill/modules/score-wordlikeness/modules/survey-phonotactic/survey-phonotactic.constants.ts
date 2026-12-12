@@ -11,11 +11,11 @@ import { surveyKind } from "@codebase/sempientor-db";
 export const PHONOTACTIC_SURVEY_KIND = surveyKind.morphological;
 
 /** Gap candidates kept by default, highest score first. */
-export const DEFAULT_LIMIT = 10_000;
+export const PHONOTACTIC_DEFAULT_LIMIT = 10_000;
 
 /** What a phonotactic survey is told; each field defaults. */
 export const surveyPhonotacticInputSchema = z.strictObject({
-  limit: z.number().int().min(1).default(DEFAULT_LIMIT),
+  limit: z.number().int().min(1).default(PHONOTACTIC_DEFAULT_LIMIT),
   maximumCoda: z.number().int().min(0).default(3),
   maximumNucleus: z.number().int().min(1).default(2),
   maximumOnset: z.number().int().min(0).default(3),
@@ -24,7 +24,7 @@ export const surveyPhonotacticInputSchema = z.strictObject({
 
 // $1 is the kind, $2 the parameters; the natural key makes the key order irrelevant.
 /** The survey for the parameters, created once and touched on a rerun. */
-export const SURVEY_SQL = `
+export const PHONOTACTIC_SURVEY_SQL = `
   insert into surveys (kind, parameters)
   values ($1::survey_kind, $2::jsonb)
   on conflict on constraint surveys_kind_parameters
@@ -58,7 +58,7 @@ export const OCCUPANTS_SQL = `
 
 // $1 is the survey, $2 the forms and $3 the words, paired by position.
 /** Links candidates to the words whose pronunciation is their form. */
-export const OCCUPANCIES_SQL = `
+export const PHONOTACTIC_OCCUPANCIES_SQL = `
   insert into occupancies (candidate_id, word_id)
   select c.id, o.word_id
     from unnest($2::text[], $3::uuid[]) as o (form, word_id)

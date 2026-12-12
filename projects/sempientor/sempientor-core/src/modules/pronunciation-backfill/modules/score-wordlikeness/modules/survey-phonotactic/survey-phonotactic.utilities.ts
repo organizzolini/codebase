@@ -14,8 +14,8 @@ import type { WordlikenessModel } from "../../score-wordlikeness.types";
 import type {
   Inventory,
   OccupantRow,
+  PhonotacticRun,
   RankedGap,
-  Run,
   SequenceRanking,
   SlotBounds,
 } from "./survey-phonotactic.types";
@@ -64,8 +64,8 @@ export function* enumerateSyllables(
   inventory: Inventory,
   bounds: SlotBounds,
 ): Generator<Syllable> {
-  const nuclei = new Map<string, Run[]>();
-  const codas = new Map<string, Run[]>();
+  const nuclei = new Map<string, PhonotacticRun[]>();
+  const codas = new Map<string, PhonotacticRun[]>();
 
   for (const onset of runs({
     inventory,
@@ -215,12 +215,12 @@ function runs(request: {
   maximum: number;
   previous: string;
   slot: SyllableSlot;
-}): Run[] {
+}): PhonotacticRun[] {
   const { inventory, maximum, previous, slot } = request;
-  const found: Run[] = [];
+  const found: PhonotacticRun[] = [];
 
   /** Records the run, then extends it by each shown segment that may follow its last. */
-  function grow(run: Run): void {
+  function grow(run: PhonotacticRun): void {
     found.push(run);
 
     if (run.segments.length === maximum) {
