@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.36.1](https://github.com/organizzolini/codebase/compare/v6.36.0...v6.36.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 group events the same way in every layout ([#3046](https://github.com/organizzolini/codebase/issues/3046)) ([1021f56](https://github.com/organizzolini/codebase/commit/1021f56bcea861304e517153d75c65315381d462)), closes [#3045](https://github.com/organizzolini/codebase/issues/3045) [#3043](https://github.com/organizzolini/codebase/issues/3043) [#3042](https://github.com/organizzolini/codebase/issues/3042)
+
 ## [6.36.0](https://github.com/organizzolini/codebase/compare/v6.35.1...v6.36.0) (2026-12-12)
 
 ### ✨ Features

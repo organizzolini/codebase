@@ -1,3 +1,9 @@
+## 0.0.30 (2026-12-12)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 group events the same way in every layout ([#3046](https://github.com/organizzolini/codebase/pull/3046), [#3045](https://github.com/organizzolini/codebase/issues/3045))
+
 ## 0.0.29 (2026-12-12)
 
 ### 💅 Refactors
