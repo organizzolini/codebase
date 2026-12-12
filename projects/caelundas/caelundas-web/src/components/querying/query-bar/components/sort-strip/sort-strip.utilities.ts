@@ -1,31 +1,34 @@
+import { API_KEYS, METRIC_SLUGS } from "./sort-strip.constants";
+
 import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "./sort-strip.types";
 
 // 🌎 Public Functions
 
 /**
- * The sorts as the API's sort input, in order; a metric sort has none, the metric layouts order it.
+ * The API's levels: tag order is a tag with no tag; name, count, duration, start and end are metrics.
  */
-export function toEventSortInput(
-  sorts: readonly GroupSort[],
+export function toSortLevelInputs(
+  levels: readonly QuerySortLevel[],
 ): EventSortLevelInput[] {
-  const levels: EventSortLevelInput[] = [];
+  const inputs: EventSortLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const sort of sorts) {
-    if (sort.key === "metric") {
-      continue;
-    }
+  for (const level of levels) {
+    const { sortKey } = level;
 
-    levels.push({
-      direction: sort.direction,
-      key: sort.key,
-      ...(sort.metric === undefined ? {} : { metric: sort.metric }),
-      ...(sort.tag === undefined ? {} : { tag: sort.tag }),
+    inputs.push({
+      metric:
+        sortKey === "METRIC"
+          ? (level.metric ?? null)
+          : (METRIC_SLUGS[sortKey] ?? null),
+      sortDirection: level.sortDirection ?? null,
+      sortKey: API_KEYS[sortKey],
+      tag: sortKey === "TAG" ? (level.tag ?? null) : null,
     });
   }
 
-  return levels;
+  return inputs;
 }
 
 // 🔏 Private Functions

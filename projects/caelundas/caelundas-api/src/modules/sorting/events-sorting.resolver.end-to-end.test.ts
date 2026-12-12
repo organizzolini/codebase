@@ -22,8 +22,9 @@ interface GroupNode {
 
 /** One sort level variable, as a client writes it. */
 interface SortVariable {
-  direction?: "asc" | "desc";
-  key: string;
+  metric?: string;
+  sortDirection?: "ASC" | "DESC";
+  sortKey: string;
   tag?: string;
 }
 
@@ -114,14 +115,16 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
     it("orders by name, ascending and descending", async () => {
       expect.hasAssertions();
 
-      await expect(order([{ key: "name" }])).resolves.toStrictEqual([
+      await expect(
+        order([{ metric: "name", sortKey: "METRIC" }]),
+      ).resolves.toStrictEqual([
         EQUINOX_WATCH,
         MARS_RETROGRADE,
         MOON_CONJUNCT_MARS,
         SUN_ENTERS_ARIES,
       ]);
       await expect(
-        order([{ direction: "desc", key: "name" }]),
+        order([{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }]),
       ).resolves.toStrictEqual([
         SUN_ENTERS_ARIES,
         MOON_CONJUNCT_MARS,
@@ -134,7 +137,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        order([{ direction: "desc", key: "start" }]),
+        order([{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }]),
       ).resolves.toStrictEqual([
         EQUINOX_WATCH,
         SUN_ENTERS_ARIES,
@@ -148,7 +151,9 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
 
       // Equinox lasts 120 minutes and Mars 90; the other two last none.
       await expect(
-        order([{ direction: "desc", key: "duration" }]),
+        order([
+          { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+        ]),
       ).resolves.toStrictEqual([
         EQUINOX_WATCH,
         MARS_RETROGRADE,
@@ -157,8 +162,8 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       ]);
       await expect(
         order([
-          { direction: "desc", key: "duration" },
-          { direction: "desc", key: "name" },
+          { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+          { metric: "name", sortDirection: "DESC", sortKey: "METRIC" },
         ]),
       ).resolves.toStrictEqual([
         EQUINOX_WATCH,
@@ -173,14 +178,14 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
 
       const tag = `tag:${base["planet"]?.id ?? ""}`;
 
-      await expect(order([{ key: "tag", tag }])).resolves.toStrictEqual([
+      await expect(order([{ sortKey: "TAG", tag }])).resolves.toStrictEqual([
         MARS_RETROGRADE,
         MOON_CONJUNCT_MARS,
         SUN_ENTERS_ARIES,
         EQUINOX_WATCH,
       ]);
       await expect(
-        order([{ direction: "desc", key: "tag", tag }]),
+        order([{ sortDirection: "DESC", sortKey: "TAG", tag }]),
       ).resolves.toStrictEqual([
         MOON_CONJUNCT_MARS,
         SUN_ENTERS_ARIES,
@@ -189,17 +194,17 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       ]);
     });
 
-    it("rejects an unknown key", async () => {
+    it("rejects a key the enum lacks", async () => {
       expect.hasAssertions();
 
       const body = await application.query(
         `query Events($filter: EventFilterGroupInput!, $sort: [EventSortLevelInput!]) {
           events(filter: $filter, sort: $sort) { name }
         }`,
-        { filter: MARCH_FILTER, sort: [{ key: "shade" }] },
+        { filter: MARCH_FILTER, sort: [{ sortKey: "SHADE" }] },
       );
 
-      expect(body.errors?.at(0)?.message).toContain("orders by one of");
+      expect(body.errors?.at(0)?.message).toContain("SortKey");
     });
   });
 
@@ -218,24 +223,34 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       expect(
-        keysOf(await groups(["day"], [{ direction: "desc", key: "count" }])),
+        keysOf(
+          await groups(
+            ["day"],
+            [{ metric: "count", sortDirection: "DESC", sortKey: "METRIC" }],
+          ),
+        ),
       ).toStrictEqual(["2026-03-20", "2026-03-04", "2026-03-10"]);
-      expect(keysOf(await groups(["day"], [{ key: "count" }]))).toStrictEqual([
-        "2026-03-04",
-        "2026-03-10",
-        "2026-03-20",
-      ]);
+      expect(
+        keysOf(await groups(["day"], [{ metric: "count", sortKey: "METRIC" }])),
+      ).toStrictEqual(["2026-03-04", "2026-03-10", "2026-03-20"]);
     });
 
     it("orders groups by their own key", async () => {
       expect.hasAssertions();
 
       expect(
-        keysOf(await groups(["day"], [{ direction: "desc", key: "order" }])),
+        keysOf(
+          await groups(["day"], [{ sortDirection: "DESC", sortKey: "TAG" }]),
+        ),
       ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
       // By the heading the web shows ("Wednesday, March 4, 2026"), not the raw key.
       expect(
-        keysOf(await groups(["day"], [{ direction: "desc", key: "name" }])),
+        keysOf(
+          await groups(
+            ["day"],
+            [{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }],
+          ),
+        ),
       ).toStrictEqual(["2026-03-04", "2026-03-10", "2026-03-20"]);
     });
 
@@ -243,10 +258,20 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       expect(
-        keysOf(await groups(["day"], [{ direction: "desc", key: "first" }])),
+        keysOf(
+          await groups(
+            ["day"],
+            [{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }],
+          ),
+        ),
       ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
       expect(
-        keysOf(await groups(["day"], [{ direction: "desc", key: "duration" }])),
+        keysOf(
+          await groups(
+            ["day"],
+            [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
+          ),
+        ),
       ).toStrictEqual(["2026-03-20", "2026-03-04", "2026-03-10"]);
     });
 
@@ -255,7 +280,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
 
       const [month] = await groups(
         ["month", "day"],
-        [{ direction: "desc", key: "count" }],
+        [{ metric: "count", sortDirection: "DESC", sortKey: "METRIC" }],
       );
 
       expect(month).toMatchObject({ count: 4, key: "2026-03" });
@@ -289,7 +314,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         }`,
         {
           filter: MARCH_FILTER,
-          sort: [{ key: "tag", tag: base["mars"]?.id }],
+          sort: [{ sortKey: "TAG", tag: base["mars"]?.id }],
         },
       );
 

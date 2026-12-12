@@ -343,7 +343,7 @@ describe(SortingOrderService, () => {
         ).toStrictEqual(["beta", "alpha"]);
       });
 
-      it("orders by count, first start, end and duration", () => {
+      it("orders by count, start, end and duration", () => {
         expect.hasAssertions();
 
         expect(
@@ -351,11 +351,6 @@ describe(SortingOrderService, () => {
             service.orderGroups([gamma, beta, alpha], [desc("count")], RANKS),
           ),
         ).toStrictEqual(["alpha", "beta", "gamma"]);
-        expect(
-          keys(
-            service.orderGroups([alpha, beta, gamma], [asc("first")], RANKS),
-          ),
-        ).toStrictEqual(["gamma", "beta", "alpha"]);
         expect(
           keys(service.orderGroups([alpha, beta], [asc("start")], RANKS)),
         ).toStrictEqual(["beta", "alpha"]);
@@ -434,14 +429,6 @@ describe(SortingOrderService, () => {
             .orderGroups(tree, [asc("name")], RANKS)
             .map(({ label }) => label),
         ).toStrictEqual(["April 2026", "January 2026", "March 2026"]);
-      });
-
-      it("leaves the order of a metric sort to the metrics query", () => {
-        expect.hasAssertions();
-
-        expect(
-          keys(service.orderGroups([beta, alpha], [asc("metric")], RANKS)),
-        ).toStrictEqual(["beta", "alpha"]);
       });
 
       it("breaks a tie with the next level and orders every level of the tree", () => {

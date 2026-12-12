@@ -9,8 +9,8 @@ import {
 import { EventFilterCombinator } from "../rules/event-filter-combinator.entities";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleEntity } from "../rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
+import type { EventFilterRuleInputEntity } from "../rules/event-filter-rule.entities";
+import type { EventFilterGroupInputEntity } from "../rules/event-filter.entities";
 import type { BranchedPath, TagBranches } from "./filterable.types";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -36,11 +36,11 @@ export class FilterableService {
    * The filter without the tags a menu leaves out: a rule left with none of its values is dropped, silently.
    */
   private dropBlocked(
-    filter: GraphQLData<EventFilterGroupEntity>,
+    filter: GraphQLData<EventFilterGroupInputEntity>,
     blocked: ReadonlySet<string>,
-  ): GraphQLData<EventFilterGroupEntity> {
-    const rules: GraphQLData<EventFilterRuleEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupEntity>[] = [];
+  ): GraphQLData<EventFilterGroupInputEntity> {
+    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
+    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
 
     // Loops rather than callbacks keep the call stacks shallow.
     for (const rule of filter.rules ?? []) {
@@ -130,7 +130,9 @@ export class FilterableService {
   /**
    * Whether a filter holds a rule the branches could split.
    */
-  private hasBranchRule(filter: GraphQLData<EventFilterGroupEntity>): boolean {
+  private hasBranchRule(
+    filter: GraphQLData<EventFilterGroupInputEntity>,
+  ): boolean {
     return (
       (filter.rules ?? []).some((rule) => this.isBranchRule(rule)) ||
       (filter.groups ?? []).some((group) => this.hasBranchRule(group))
@@ -141,10 +143,10 @@ export class FilterableService {
    * Whether a rule picks any of several tags of one tag field, which is the only kind the branches split.
    */
   private isBranchRule(
-    rule: GraphQLData<EventFilterRuleEntity>,
-  ): rule is GraphQLData<EventFilterRuleEntity> & { values: string[] } {
+    rule: GraphQLData<EventFilterRuleInputEntity>,
+  ): rule is GraphQLData<EventFilterRuleInputEntity> & { values: string[] } {
     return (
-      rule.operator === TAG_OPERATORS.isAnyOf &&
+      rule.filterOperator === TAG_OPERATORS.isAnyOf &&
       rule.negated !== true &&
       rule.path.join(".").startsWith(TAG_FIELD_PREFIX) &&
       (rule.values?.length ?? 0) > 1
@@ -155,9 +157,9 @@ export class FilterableService {
    * A tag rule without the tags a menu leaves out, or nothing when it had values and none are left.
    */
   private keepRule(
-    rule: GraphQLData<EventFilterRuleEntity>,
+    rule: GraphQLData<EventFilterRuleInputEntity>,
     blocked: ReadonlySet<string>,
-  ): GraphQLData<EventFilterRuleEntity> | undefined {
+  ): GraphQLData<EventFilterRuleInputEntity> | undefined {
     const values = rule.values ?? [];
 
     if (
@@ -169,25 +171,18 @@ export class FilterableService {
 
     const kept = values.filter((value) => !blocked.has(value));
 
-    return kept.length === 0
-      ? undefined
-      : {
-          ...(rule.negated === undefined ? {} : { negated: rule.negated }),
-          operator: rule.operator,
-          path: rule.path,
-          values: kept,
-        };
+    return kept.length === 0 ? undefined : this.withValues(rule, kept);
   }
 
   /**
    * The filter with each any-of rule on a tag field split by branch, the branch being the child of the field's root a tag sits under: a tag of one branch is an alternative, every branch must hold.
    */
   private splitByBranch(
-    filter: GraphQLData<EventFilterGroupEntity>,
+    filter: GraphQLData<EventFilterGroupInputEntity>,
     branches: TagBranches,
-  ): GraphQLData<EventFilterGroupEntity> {
-    const rules: GraphQLData<EventFilterRuleEntity>[] = [];
-    const groups: GraphQLData<EventFilterGroupEntity>[] = [];
+  ): GraphQLData<EventFilterGroupInputEntity> {
+    const rules: GraphQLData<EventFilterRuleInputEntity>[] = [];
+    const groups: GraphQLData<EventFilterGroupInputEntity>[] = [];
 
     for (const rule of filter.rules ?? []) {
       const parts = this.isBranchRule(rule)
@@ -203,12 +198,7 @@ export class FilterableService {
         groups.push({
           combinator: EventFilterCombinator.AND,
           groups: [],
-          rules: parts.map((values) => ({
-            ...(rule.negated === undefined ? {} : { negated: rule.negated }),
-            operator: rule.operator,
-            path: rule.path,
-            values,
-          })),
+          rules: parts.map((values) => this.withValues(rule, values)),
         });
       }
     }
@@ -218,6 +208,21 @@ export class FilterableService {
     }
 
     return { combinator: filter.combinator, groups, rules };
+  }
+
+  /**
+   * A copy of a rule with other values, keeping its negation, operator and path.
+   */
+  private withValues(
+    rule: GraphQLData<EventFilterRuleInputEntity>,
+    values: string[],
+  ): GraphQLData<EventFilterRuleInputEntity> {
+    return {
+      ...(rule.negated === undefined ? {} : { negated: rule.negated }),
+      filterOperator: rule.filterOperator,
+      path: rule.path,
+      values,
+    };
   }
 
   // 🌎 Public Methods
@@ -233,9 +238,9 @@ export class FilterableService {
    * The same filter without the tags a flag keeps out, its any-of rules split by branch.
    */
   public sanitize(
-    filter: GraphQLData<EventFilterGroupEntity> | null | undefined,
+    filter: GraphQLData<EventFilterGroupInputEntity> | null | undefined,
     index: TagIndex,
-  ): GraphQLData<EventFilterGroupEntity> | null | undefined {
+  ): GraphQLData<EventFilterGroupInputEntity> | null | undefined {
     if (filter === null || filter === undefined) {
       return filter;
     }

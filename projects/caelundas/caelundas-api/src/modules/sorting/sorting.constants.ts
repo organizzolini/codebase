@@ -7,13 +7,23 @@ import { z } from "zod";
 /** The directions a sort level orders in. */
 export const SORT_DIRECTIONS = ["asc", "desc"] as const;
 
-/** What a sort level may order by: tag order, name, count, time, duration, tag or metric. */
-export const SORT_KEYS = [
+/** What a sort level names in a query: a tag, or a metric by its slug. */
+export const SORT_KEYS = ["metric", "tag"] as const;
+
+/** Metric slugs a sort on events and groups reads as what it orders by; the catalog's own `duration` metric, the total, agrees with its reading. */
+export const RESERVED_METRIC_SLUGS = [
   "count",
   "duration",
   "end",
-  "first",
-  "metric",
+  "name",
+  "start",
+] as const;
+
+/** What a validated level orders by: a tag's order, a group's own tag order, or the name, count, time or duration a reserved metric slug reads as. */
+export const SORT_LEVEL_KEYS = [
+  "count",
+  "duration",
+  "end",
   "name",
   "order",
   "start",

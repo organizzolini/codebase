@@ -5,7 +5,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex, TAGS_PROVIDERS } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
+import { SortDirection, SortKey } from "./event-sort-level.entities";
 import { SortingOrderService } from "./modules/order/sorting-order.service";
+import { RESERVED_METRIC_SLUGS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../testing/tag-index";
@@ -78,7 +80,7 @@ describe(SortingService, () => {
       expect(service.sanitize(null, index)).toStrictEqual([]);
     });
 
-    it("defaults the direction to ascending", async () => {
+    it("reads a tag sort with no tag as the groups' tag order, and defaults the direction to ascending", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -87,39 +89,55 @@ describe(SortingService, () => {
       expect(
         service.sanitize(
           [
-            { key: "count" },
-            { direction: "desc", key: "name", metric: "events" },
+            { sortKey: SortKey.TAG },
+            { sortDirection: SortDirection.DESC, sortKey: SortKey.TAG },
           ],
           index,
         ),
       ).toStrictEqual([
-        { direction: "asc", key: "count", metric: undefined, tag: undefined },
-        { direction: "desc", key: "name", metric: "events", tag: undefined },
+        { direction: "asc", key: "order", tag: undefined },
+        { direction: "desc", key: "order", tag: undefined },
       ]);
     });
 
-    it("rejects a key or a direction the sort lacks", async () => {
+    it("reads the reserved metric slugs as name, count, duration, start and end", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createTagIndex([]);
 
-      expect(() => service.sanitize([{ key: "shade" }], index)).toThrow(
-        "orders by one of",
+      expect(
+        service.sanitize(
+          RESERVED_METRIC_SLUGS.map((metric) => ({
+            metric,
+            sortDirection: SortDirection.DESC,
+            sortKey: SortKey.METRIC,
+          })),
+          index,
+        ),
+      ).toStrictEqual(
+        RESERVED_METRIC_SLUGS.map((metric) => ({
+          direction: "desc",
+          key: metric,
+          tag: undefined,
+        })),
       );
-      expect(() =>
-        service.sanitize([{ direction: "up", key: "name" }], index),
-      ).toThrow("orders by one of");
     });
 
-    it("rejects a sort by metric, which events and groups cannot yet be ordered by", async () => {
+    it("rejects a sort by a catalog metric, or by a metric with no slug, which events and groups cannot yet be ordered by", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createTagIndex([]);
 
       expect(() =>
-        service.sanitize([{ key: "metric", metric: "events" }], index),
+        service.sanitize(
+          [{ metric: "events", sortKey: SortKey.METRIC }],
+          index,
+        ),
+      ).toThrow("metric");
+      expect(() =>
+        service.sanitize([{ sortKey: SortKey.METRIC }], index),
       ).toThrow("metric");
     });
 
@@ -130,10 +148,10 @@ describe(SortingService, () => {
       const index = await createTagIndex([HIDDEN]);
 
       expect(() =>
-        service.sanitize([{ key: "tag", tag: "tag:hidden" }], index),
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:hidden" }], index),
       ).toThrow("isSortable");
       expect(() =>
-        service.sanitize([{ key: "tag", tag: "hidden" }], index),
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "hidden" }], index),
       ).toThrow("isSortable");
     });
 
@@ -144,10 +162,8 @@ describe(SortingService, () => {
       const index = await createTagIndex([SIGN, HIDDEN]);
 
       expect(
-        service.sanitize([{ key: "tag", tag: "tag:sign" }], index),
-      ).toStrictEqual([
-        { direction: "asc", key: "tag", metric: undefined, tag: "tag:sign" },
-      ]);
+        service.sanitize([{ sortKey: SortKey.TAG, tag: "tag:sign" }], index),
+      ).toStrictEqual([{ direction: "asc", key: "tag", tag: "tag:sign" }]);
     });
   });
 

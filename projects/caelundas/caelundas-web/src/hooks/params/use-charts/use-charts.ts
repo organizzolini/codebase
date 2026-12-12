@@ -22,8 +22,11 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type {
+  MetricFieldsFragment,
+  SortDirection,
+} from "../../../graphql/generated/operations";
 import type { UseMetricLayoutResult } from "../../layout/use-metric-layout/use-metric-layout.types";
 import type { UseChartsResult } from "./use-charts.types";
 
@@ -161,21 +164,21 @@ export function useCharts(): UseChartsResult {
  * The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
  */
 function cycleMetricSort(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   metric: string,
-): GroupSort[] | undefined {
+): QuerySortLevel[] | undefined {
   const current = sorts ?? [];
   const direction = findMetricSortDirection(sorts, metric);
 
   if (direction === undefined) {
-    return [...current, { direction: "asc", key: "metric", metric }];
+    return [...current, { metric, sortDirection: "ASC", sortKey: "METRIC" }];
   }
 
   const next =
-    direction === "asc"
+    direction === "ASC"
       ? current.map((sort) =>
           isMetricSort(sort, metric)
-            ? { ...sort, direction: "desc" as const }
+            ? { ...sort, sortDirection: "DESC" as const }
             : sort,
         )
       : current.filter((sort) => !isMetricSort(sort, metric));
@@ -214,10 +217,12 @@ function findChartsNotice(
  * The way a metric's sort orders the groups; none when no sort is by it.
  */
 function findMetricSortDirection(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   metric: string,
-): GroupSort["direction"] | undefined {
-  return sorts?.find((sort) => isMetricSort(sort, metric))?.direction;
+): SortDirection | undefined {
+  const found = sorts?.find((sort) => isMetricSort(sort, metric));
+
+  return found === undefined ? undefined : (found.sortDirection ?? "ASC");
 }
 
 /**
@@ -255,8 +260,8 @@ function formatShare(ratio: number): string {
 /**
  * Whether a sort orders the groups by a metric.
  */
-function isMetricSort(sort: GroupSort, metric: string): boolean {
-  return sort.key === "metric" && sort.metric === metric;
+function isMetricSort(sort: QuerySortLevel, metric: string): boolean {
+  return sort.sortKey === "METRIC" && sort.metric === metric;
 }
 
 /**

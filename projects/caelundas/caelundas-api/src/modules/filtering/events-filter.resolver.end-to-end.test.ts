@@ -26,10 +26,29 @@ interface GroupVariable {
 
 /** One rule of a filter variable, as a client writes it. */
 interface RuleVariable {
+  filterOperator: string;
   negated?: boolean;
-  operator: string;
   path: string[];
   values?: string[];
+}
+
+/** One group of a view's filter, as the views query answers it. */
+interface ViewGroup {
+  combinator: "AND" | "OR";
+  groups?: ViewGroup[];
+  rules?: (Omit<RuleVariable, "filterOperator"> & { operator: string })[];
+}
+
+/** A view's filter as a variable: each rule's operator named as the enum. */
+function toVariable(group: ViewGroup): GroupVariable {
+  return {
+    combinator: group.combinator,
+    groups: (group.groups ?? []).map((nested) => toVariable(nested)),
+    rules: (group.rules ?? []).map(({ operator, ...rule }) => ({
+      ...rule,
+      filterOperator: operator.toUpperCase(),
+    })),
+  };
 }
 
 const MARS_RETROGRADE = "Mars Retrograde";
@@ -46,7 +65,7 @@ const EVERYTHING = [
 ];
 
 /**
- * Sends the events and facets queries with filters over HTTP to the events
+ * Sends the events and tagRoots queries with filters over HTTP to the events
  * module on a Postgres built by the real migration, covering every filter the
  * calendar offers against a seeded fixture.
  */
@@ -86,7 +105,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
   ): RuleVariable {
     return {
       ...(negated === undefined ? {} : { negated }),
-      operator,
+      filterOperator: operator,
       path: [`tag:${root.id}`],
       values,
     };
@@ -115,13 +134,12 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         groups: [
           {
             combinator: "AND",
-            rules: [{ operator: "contains", path: ["text"] }],
+            rules: [{ filterOperator: "CONTAINS", path: ["text"] }],
           },
         ],
         rules: [
-          { operator: "unheard_of", path: ["weekday"], values: ["1"] },
-          { operator: "is_any_of", path: ["nonsense"], values: ["1"] },
-          { operator: "is_any_of", path: ["weekday"], values: ["12"] },
+          { filterOperator: "IS_ANY_OF", path: ["nonsense"], values: ["1"] },
+          { filterOperator: "IS_ANY_OF", path: ["weekday"], values: ["12"] },
         ],
       }),
     ).resolves.toStrictEqual(EVERYTHING);
@@ -134,8 +152,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       keep({
         combinator: "AND",
         rules: [
-          { operator: "contains", path: ["text"], values: [" "] },
-          { operator: "contains", path: ["text"], values: ["equinox"] },
+          { filterOperator: "CONTAINS", path: ["text"], values: [" "] },
+          { filterOperator: "CONTAINS", path: ["text"], values: ["equinox"] },
         ],
       }),
     ).resolves.toStrictEqual([EQUINOX_WATCH]);
@@ -148,14 +166,14 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const { aspect, direction, full, major, simple } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", [major.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [major.id])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", [simple.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [simple.id])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere(
-          tagRule(aspect, "is_any_of", [simple.id, full.id, direction.id]),
+          tagRule(aspect, "IS_ANY_OF", [simple.id, full.id, direction.id]),
         ),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -170,10 +188,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const { aspect, major, moon, sign } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "has_all_of", [major.id, moon.id])),
+        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.id, moon.id])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "has_all_of", [major.id, sign.id])),
+        keepWhere(tagRule(aspect, "HAS_ALL_OF", [major.id, sign.id])),
       ).resolves.toStrictEqual([]);
     });
 
@@ -184,10 +202,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const withoutTheMoon = [MARS_RETROGRADE, SUN_ENTERS_ARIES, EQUINOX_WATCH];
 
       await expect(
-        keepWhere(tagRule(aspect, "is_none_of", [moon.id])),
+        keepWhere(tagRule(aspect, "IS_NONE_OF", [moon.id])),
       ).resolves.toStrictEqual(withoutTheMoon);
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", [moon.id], true)),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id], true)),
       ).resolves.toStrictEqual(withoutTheMoon);
     });
 
@@ -197,10 +215,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const { aspect } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", ["no-such-tag"])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", ["no-such-tag"])),
       ).resolves.toStrictEqual([]);
       await expect(
-        keepWhere(tagRule(aspect, "is_none_of", ["no-such-tag"])),
+        keepWhere(tagRule(aspect, "IS_NONE_OF", ["no-such-tag"])),
       ).resolves.toStrictEqual(EVERYTHING);
     });
 
@@ -210,23 +228,23 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const { aspect } = tags;
 
       await expect(
-        keepWhere(tagRule(aspect, "gte", ["6"])),
+        keepWhere(tagRule(aspect, "GTE", ["6"])),
       ).resolves.toStrictEqual([SUN_ENTERS_ARIES, EQUINOX_WATCH]);
       await expect(
-        keepWhere(tagRule(aspect, "eq", ["2"])),
+        keepWhere(tagRule(aspect, "EQ", ["2"])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "between", ["3", "8"])),
+        keepWhere(tagRule(aspect, "BETWEEN", ["3", "8"])),
       ).resolves.toStrictEqual([EQUINOX_WATCH]);
       await expect(
-        keepWhere(tagRule(aspect, "neq", ["6"])),
+        keepWhere(tagRule(aspect, "NEQ", ["6"])),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
         MOON_CONJUNCT_MARS,
         SUN_ENTERS_ARIES,
       ]);
       await expect(
-        keepWhere(tagRule(aspect, "not_between", ["2", "12"])),
+        keepWhere(tagRule(aspect, "NOT_BETWEEN", ["2", "12"])),
       ).resolves.toStrictEqual([MARS_RETROGRADE]);
     });
 
@@ -234,7 +252,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        keepWhere(tagRule(tags.aspect, "lt", ["1"])),
+        keepWhere(tagRule(tags.aspect, "LT", ["1"])),
       ).resolves.toStrictEqual([]);
     });
   });
@@ -245,28 +263,28 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
-          operator: "between",
+          filterOperator: "BETWEEN",
           path: ["date"],
           values: ["2026-03-10", "2026-03-10"],
         }),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere({
-          operator: "between",
+          filterOperator: "BETWEEN",
           path: ["date"],
           values: ["2026-03-04", "2026-03-04"],
         }),
       ).resolves.toStrictEqual([MARS_RETROGRADE]);
       await expect(
         keepWhere({
-          operator: "between",
+          filterOperator: "BETWEEN",
           path: ["date"],
           values: ["2026-03-21", "2026-03-21"],
         }),
       ).resolves.toStrictEqual([EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "not_between",
+          filterOperator: "NOT_BETWEEN",
           path: ["date"],
           values: ["2026-03-04", "2026-03-19"],
         }),
@@ -277,13 +295,25 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        keepWhere({ operator: "is_any_of", path: ["weekday"], values: ["2"] }),
+        keepWhere({
+          filterOperator: "IS_ANY_OF",
+          path: ["weekday"],
+          values: ["2"],
+        }),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere({ operator: "is_any_of", path: ["weekday"], values: ["5"] }),
+        keepWhere({
+          filterOperator: "IS_ANY_OF",
+          path: ["weekday"],
+          values: ["5"],
+        }),
       ).resolves.toStrictEqual([SUN_ENTERS_ARIES, EQUINOX_WATCH]);
       await expect(
-        keepWhere({ operator: "is_none_of", path: ["weekday"], values: ["5"] }),
+        keepWhere({
+          filterOperator: "IS_NONE_OF",
+          path: ["weekday"],
+          values: ["5"],
+        }),
       ).resolves.toStrictEqual([MARS_RETROGRADE, MOON_CONJUNCT_MARS]);
     });
 
@@ -291,14 +321,18 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       await expect(
-        keepWhere({ operator: "between", path: ["hour"], values: ["8", "8"] }),
+        keepWhere({
+          filterOperator: "BETWEEN",
+          path: ["hour"],
+          values: ["8", "8"],
+        }),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere({ operator: "gt", path: ["hour"], values: ["20"] }),
+        keepWhere({ filterOperator: "GT", path: ["hour"], values: ["20"] }),
       ).resolves.toStrictEqual([MARS_RETROGRADE, EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "not_between",
+          filterOperator: "NOT_BETWEEN",
           path: ["hour"],
           values: ["0", "21"],
         }),
@@ -310,28 +344,28 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["duration"],
           values: ["instant"],
         }),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS, SUN_ENTERS_ARIES]);
       await expect(
         keepWhere({
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["duration"],
           values: ["hours"],
         }),
       ).resolves.toStrictEqual([MARS_RETROGRADE, EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "is_none_of",
+          filterOperator: "IS_NONE_OF",
           path: ["duration"],
           values: ["instant"],
         }),
       ).resolves.toStrictEqual([MARS_RETROGRADE, EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["duration"],
           values: ["months"],
         }),
@@ -343,14 +377,14 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
-          operator: "gt",
+          filterOperator: "GT",
           path: ["duration-minutes"],
           values: ["100"],
         }),
       ).resolves.toStrictEqual([EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "between",
+          filterOperator: "BETWEEN",
           path: ["duration-minutes"],
           values: ["0", "90"],
         }),
@@ -361,7 +395,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ]);
       await expect(
         keepWhere({
-          operator: "eq",
+          filterOperator: "EQ",
           path: ["duration-minutes"],
           values: ["0"],
         }),
@@ -373,14 +407,14 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
-          operator: "is_any_of",
+          filterOperator: "IS_ANY_OF",
           path: ["temporality"],
           values: ["Duration"],
         }),
       ).resolves.toStrictEqual([MARS_RETROGRADE, EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "is_none_of",
+          filterOperator: "IS_NONE_OF",
           path: ["temporality"],
           values: ["Duration"],
         }),
@@ -392,24 +426,28 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
-          operator: "contains",
+          filterOperator: "CONTAINS",
           path: ["text"],
           values: ["EQUINOX"],
         }),
       ).resolves.toStrictEqual([EQUINOX_WATCH]);
       await expect(
         keepWhere({
-          operator: "contains",
+          filterOperator: "CONTAINS",
           path: ["text"],
           values: ["description"],
         }),
       ).resolves.toStrictEqual(EVERYTHING);
       await expect(
-        keepWhere({ operator: "contains", path: ["text"], values: ["%"] }),
+        keepWhere({
+          filterOperator: "CONTAINS",
+          path: ["text"],
+          values: ["%"],
+        }),
       ).resolves.toStrictEqual([]);
       await expect(
         keepWhere({
-          operator: "not_contains",
+          filterOperator: "NOT_CONTAINS",
           path: ["text"],
           values: ["mars"],
         }),
@@ -428,13 +466,21 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
             {
               combinator: "AND",
               rules: [
-                { operator: "is_any_of", path: ["weekday"], values: ["2"] },
-                { operator: "between", path: ["hour"], values: ["8", "8"] },
+                {
+                  filterOperator: "IS_ANY_OF",
+                  path: ["weekday"],
+                  values: ["2"],
+                },
+                {
+                  filterOperator: "BETWEEN",
+                  path: ["hour"],
+                  values: ["8", "8"],
+                },
               ],
             },
           ],
           rules: [
-            { operator: "contains", path: ["text"], values: ["equinox"] },
+            { filterOperator: "CONTAINS", path: ["text"], values: ["equinox"] },
           ],
         }),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS, EQUINOX_WATCH]);
@@ -445,8 +491,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
 
       await expect(
         keepWhere({
+          filterOperator: "CONTAINS",
           negated: true,
-          operator: "contains",
           path: ["text"],
           values: ["mars"],
         }),
@@ -468,7 +514,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect(body.errors?.at(0)?.message).toMatch(/EventFilterCombinator/u);
     });
 
-    it("rejects a rule with no operator", async () => {
+    it("rejects a rule with no filter operator", async () => {
       expect.hasAssertions();
 
       const body = await application.query(
@@ -480,31 +526,31 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         },
       );
 
-      expect(body.errors?.at(0)?.message).toMatch(/operator/u);
+      expect(body.errors?.at(0)?.message).toMatch(/filterOperator/u);
     });
   });
 
-  describe("facets", () => {
-    const FACETS = `
-      query Facets($filter: EventFilterGroupInput) {
-        facets(filter: $filter) { name values { name count } }
+  describe("tag roots", () => {
+    const TAG_ROOTS = `
+      query TagRoots($filter: EventFilterGroupInput) {
+        tagRoots(filter: $filter) { name values { name count } }
       }
     `;
 
-    /** The counts of every tag a filtered facets query answers, by name. */
+    /** The counts of every tag a filtered tagRoots query answers, by name. */
     async function count(
       filter: GroupVariable | null,
     ): Promise<Record<string, number>> {
-      const body = await application.query(FACETS, { filter });
+      const body = await application.query(TAG_ROOTS, { filter });
 
       expect(body.errors).toBeUndefined();
 
-      const { facets } = (body.data ?? {}) as {
-        facets: { values: { count: number; name: string }[] }[];
+      const { tagRoots } = (body.data ?? {}) as {
+        tagRoots: { values: { count: number; name: string }[] }[];
       };
 
       return Object.fromEntries(
-        facets.flatMap(({ values }) =>
+        tagRoots.flatMap(({ values }) =>
           values.map((value) => [value.name, value.count]),
         ),
       );
@@ -516,7 +562,9 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const everything = await count(null);
       const tuesdays = await count({
         combinator: "AND",
-        rules: [{ operator: "is_any_of", path: ["weekday"], values: ["2"] }],
+        rules: [
+          { filterOperator: "IS_ANY_OF", path: ["weekday"], values: ["2"] },
+        ],
       });
 
       expect(everything).toMatchObject({ Conjunct: 1, Mars: 1, Moon: 1 });
@@ -637,7 +685,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const sorted = async (...ids: string[]): Promise<string[]> => {
-        const names = await keepWhere(tagRule(tags.sign, "is_any_of", ids));
+        const names = await keepWhere(tagRule(tags.sign, "IS_ANY_OF", ids));
 
         return names.toSorted();
       };
@@ -685,7 +733,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       const filter = views.find(({ id }) => id === "highlights")?.filter;
 
       await expect(
-        keep(structuredClone(filter) as unknown as GroupVariable),
+        keep(toVariable(filter as unknown as ViewGroup)),
       ).resolves.toStrictEqual([MARS_RETROGRADE, SUN_ENTERS_ARIES]);
     });
   });
@@ -720,13 +768,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     await refreshTagViews(application.database);
 
     await expect(
-      keepWhere(tagRule(duration, "is_any_of", [hours.id])),
+      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.id])),
     ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
     await expect(
-      keepWhere(tagRule(duration, "is_any_of", [hours.id, days.id])),
+      keepWhere(tagRule(duration, "IS_ANY_OF", [hours.id, days.id])),
     ).resolves.toStrictEqual([MARS_RETROGRADE, MOON_CONJUNCT_MARS]);
     await expect(
-      keepWhere(tagRule(duration, "is_none_of", [days.id])),
+      keepWhere(tagRule(duration, "IS_NONE_OF", [days.id])),
     ).resolves.toContain(SUN_ENTERS_ARIES);
   });
 
@@ -737,19 +785,19 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     const repository = application.database.dataSource.getRepository("Tag");
 
     await expect(
-      keepWhere(tagRule(aspect, "is_any_of", [moon.id])),
+      keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id])),
     ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
 
     await repository.update(moon.id, { isFilterable: false });
 
     try {
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", [moon.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id])),
       ).resolves.toStrictEqual(EVERYTHING);
       await expect(
-        keepWhere(tagRule(aspect, "is_any_of", [moon.id, major.id])),
+        keepWhere(tagRule(aspect, "IS_ANY_OF", [moon.id, major.id])),
       ).resolves.toStrictEqual(
-        await keepWhere(tagRule(aspect, "is_any_of", [major.id])),
+        await keepWhere(tagRule(aspect, "IS_ANY_OF", [major.id])),
       );
     } finally {
       await repository.update(moon.id, { isFilterable: true });

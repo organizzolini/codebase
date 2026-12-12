@@ -13,6 +13,15 @@
   Migrations must stay expand-only, since old pods run while the first new
   pod migrates. The squash re-timestamped the schema, so reset a local database
   that applied the earlier migrations with `nx run persistence:postgres:recreate`.
+- A local database whose `migrations` table says all applied but whose tables
+  lack a column an entity declares (a migration edited after it ran): `pg_dump`
+  each table first (`-Fc --data-only -t <table>`), run
+  `drop schema caelundas cascade; create schema caelundas`, start the API to
+  re-apply the migrations, then restore `tags` before `tag_edges` as one `psql`
+  script with `search_path` set, since the guard triggers use unqualified table
+  names and `pg_restore`'s empty path fails them. Refresh the materialized views,
+  then run `nx run caelundas-cli:start:refresh-metrics`, which takes tens of
+  minutes at 1.4M links.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 

@@ -2,6 +2,40 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.33.1](https://github.com/organizzolini/codebase/compare/v6.33.0...v6.33.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **documentation:** 📝 reword retargeted so spell-check passes on main ([#2994](https://github.com/organizzolini/codebase/issues/2994)) ([246b2b3](https://github.com/organizzolini/codebase/commit/246b2b3282916e667fc0a6851b43ad509f34542e)), closes [#2993](https://github.com/organizzolini/codebase/issues/2993)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the query-bar rebuild lessons ([#2992](https://github.com/organizzolini/codebase/issues/2992)) ([2bb774e](https://github.com/organizzolini/codebase/commit/2bb774e6cd2ab7bc10c7f63aa09df7968f99b760)), closes [#2991](https://github.com/organizzolini/codebase/issues/2991)
+
+## [6.33.0](https://github.com/organizzolini/codebase/compare/v6.32.0...v6.33.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the deprecated query fields from the API ([#2964](https://github.com/organizzolini/codebase/issues/2964)) ([f932edb](https://github.com/organizzolini/codebase/commit/f932edbf67f881e64ec08f502cc42c78fc13a994)), closes [#2897](https://github.com/organizzolini/codebase/issues/2897) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2959](https://github.com/organizzolini/codebase/issues/2959) [#2952](https://github.com/organizzolini/codebase/issues/2952) [#2915](https://github.com/organizzolini/codebase/issues/2915)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔧 override css-what to a patched version ([#2989](https://github.com/organizzolini/codebase/issues/2989)) ([5b2630e](https://github.com/organizzolini/codebase/commit/5b2630e944971c29aa9e9e4faeaa3c8e8c21d068)), closes [#2988](https://github.com/organizzolini/codebase/issues/2988)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ inline the query-bar utilities into the code that uses them ([#2959](https://github.com/organizzolini/codebase/issues/2959)) ([e83a003](https://github.com/organizzolini/codebase/commit/e83a00339945ca2fad3e78328347fa897da84a07)), closes [#2955](https://github.com/organizzolini/codebase/issues/2955) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2952](https://github.com/organizzolini/codebase/issues/2952) [#2956](https://github.com/organizzolini/codebase/issues/2956) [#2957](https://github.com/organizzolini/codebase/issues/2957) [#2958](https://github.com/organizzolini/codebase/issues/2958)
+
+## [6.32.0](https://github.com/organizzolini/codebase/compare/v6.31.2...v6.32.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas,presentation,documentation:** ✨ rebuild the query bar from shared parts ([#2952](https://github.com/organizzolini/codebase/issues/2952)) ([a079233](https://github.com/organizzolini/codebase/commit/a0792331c84ca1abb9c594870c031f1f371d79f1)), closes [#2896](https://github.com/organizzolini/codebase/issues/2896) [#2895](https://github.com/organizzolini/codebase/issues/2895) [#2898](https://github.com/organizzolini/codebase/issues/2898) [#2914](https://github.com/organizzolini/codebase/issues/2914) [#2897](https://github.com/organizzolini/codebase/issues/2897)
+
+### 📝 Documentation
+
+* **ic-suite:** 📝 add review skills and audit the shipped agent skills ([#2954](https://github.com/organizzolini/codebase/issues/2954)) ([1a0f494](https://github.com/organizzolini/codebase/commit/1a0f49488c425d94d196352fe4dc97969f6543ef)), closes [#2953](https://github.com/organizzolini/codebase/issues/2953)
+
 ## [6.31.2](https://github.com/organizzolini/codebase/compare/v6.31.1...v6.31.2) (2026-12-08)
 
 ## [6.31.1](https://github.com/organizzolini/codebase/compare/v6.31.0...v6.31.1) (2026-12-08)

@@ -396,11 +396,11 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
             combinator: "AND",
             rules: [
               {
-                operator: "is_any_of",
+                filterOperator: "IS_ANY_OF",
                 path: [`tag:${tags.aspect.id}`],
                 values: [tags.aspect.id, tags.direction.id],
               },
-              { operator: "contains", path: ["text"], values: ["mars"] },
+              { filterOperator: "CONTAINS", path: ["text"], values: ["mars"] },
             ],
           },
         },

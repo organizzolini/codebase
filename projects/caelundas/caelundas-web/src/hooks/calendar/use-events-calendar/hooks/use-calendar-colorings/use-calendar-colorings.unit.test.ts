@@ -10,7 +10,6 @@ describe(useCalendarColorings, () => {
     expect(result.current).toStrictEqual({
       colorEvents: expect.anything(),
       createColorScheme: expect.anything(),
-      createDatePicker: expect.anything(),
       createGroupColors: expect.anything(),
     });
   });

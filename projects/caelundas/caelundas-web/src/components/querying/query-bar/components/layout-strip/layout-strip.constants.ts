@@ -22,11 +22,6 @@ import type { LucideIcon } from "lucide-react";
 
 export const LAYOUT_MENU_TITLE = "Layout";
 
-/** Indents nested rows by depth. */
-export const LAYOUT_TREE_CLASS_NAME = [
-  "[&_[data-slot=cascader-item]]:ps-[calc(var(--cascader-row-inset,6px)+var(--cascader-indent,0px)*2)]!",
-].join(" ");
-
 /**
  * What each timeline scale shows.
  */
@@ -43,7 +38,7 @@ export const SCALE_DESCRIPTIONS: Readonly<Record<TimelineScale, string>> = {
 export const VIEW_DESCRIPTIONS: Readonly<Record<LayoutName, string>> = {
   charts: "Bar charts of metrics over the groups, stacked by subgroup.",
   day: "One day by the hour.",
-  month: "Every day of the month in a grid, with its events as chips.",
+  month: "Every day of the month in a grid, with its events as pills.",
   table: "Events as rows nested under their groups, with the columns you pick.",
   timeline: "Events along a time axis, in rows by group.",
   totals: "Cards of totals and unique counts over the filtered events.",

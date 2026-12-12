@@ -1,25 +1,30 @@
+import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toUrlSorts } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+import { toEventFilterInput } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
+  SEARCH_PLACEHOLDER,
+  TITLE,
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
-import { useFiltering } from "../../params/use-query-parameters/hooks/use-filtering/use-filtering";
-import { useGrouping } from "../../params/use-query-parameters/hooks/use-grouping/use-grouping";
-import { useSorting } from "../../params/use-query-parameters/hooks/use-sorting/use-sorting";
-import { useViewing } from "../../params/use-query-parameters/hooks/use-viewing/use-viewing";
+import { useFilterQuery } from "../../query/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../../query/use-group-query/use-group-query";
+import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
+import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   ViewChoice,
   ViewDefinition,
@@ -29,6 +34,7 @@ import type {
   ViewTagsReference,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 import type {
+  EventGroupLevelInput,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../graphql/generated/operations";
@@ -50,44 +56,64 @@ export function useViewStrip(
 
   // 🪝 Hooks
   const views = resolveViews(facets);
-  const { filter } = useFiltering();
-  const { sort } = useSorting();
-  const { grouping, isDefault } = useGrouping(facets, { effectiveFilter });
-  const { handleViewSelect } = useViewing();
+  const { isDefault: isDefaultFilter, value: filter } = useFilterQuery({
+    effectiveFilter,
+  });
+  const { isDefault: isDefaultSort, value: sort } = useSortQuery();
+  const { isDefault, value: grouping } = useGroupQuery(facets, {
+    effectiveFilter,
+  });
+  const { onChange: handleViewSelect } = useViewQuery();
 
   // 🏗 Setup
   const activeId = findActiveViewId(
     views,
     toLinkedSelection({
       effectiveFilter,
-      filter,
+      filter: isDefaultFilter ? undefined : filter,
       grouping,
       isDefaultGrouping: isDefault,
-      sort,
+      sort: isDefaultSort ? undefined : sort,
     }),
   );
   const { active, activeIcon, items, value } = deriveViewStrip(views, activeId);
 
   // 💪 Handlers
-  const handleValueChange = ([picked]: readonly string[]): boolean => {
-    const selection = getViewSelection(views, picked);
+  const menu: QueryMenuModel = {
+    cascade: false,
+    items,
+    multiple: false,
+    onValueChange: ([picked]) => {
+      const selection = getViewSelection(views, picked);
 
-    if (selection === undefined) {
-      return false;
-    }
-
-    handleViewSelect({
-      ...selection,
-      filter: selection.filter,
-    });
-
-    return true;
+      if (selection !== undefined) {
+        handleViewSelect({ ...selection, filter: selection.filter });
+      }
+    },
+    placeholder: SEARCH_PLACEHOLDER,
+    value,
   };
+  const label = active ?? "Custom";
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { active, activeIcon, handleValueChange, items, value, views };
+  return {
+    closeOnPick: true,
+    facets: [
+      {
+        icon: createElement(TagIcon, { name: activeIcon }),
+        key: "view",
+        label,
+        menu,
+      },
+    ],
+    hint: undefined,
+    icon: Eye,
+    menu,
+    names: [label],
+    title: TITLE,
+  };
 }
 
 // 🔏 Private Functions
@@ -235,8 +261,8 @@ function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
 function resolveGroup(
   definition: Readonly<ViewDefinition>,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevel[] | undefined {
-  const group: EventGroupLevel[] = [];
+): EventGroupLevelInput[] | undefined {
+  const group: EventGroupLevelInput[] = [];
 
   for (const reference of definition.group) {
     const picked = resolvePickedTags(reference, facets);
@@ -264,7 +290,7 @@ function resolveGroup(
 function resolvePickedTags(
   reference: Readonly<ViewLevelReference>,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevel | undefined {
+): EventGroupLevelInput | undefined {
   const facet = findRoot(facets, reference.root);
   const tags: string[] = [];
 
@@ -384,8 +410,8 @@ function resolveRules(
 function resolveSort(
   definition: Readonly<ViewDefinition>,
   facets: readonly FacetFieldsFragment[],
-): GroupSort[] | undefined {
-  const sort: GroupSort[] = [];
+): undefined | UrlSort[] {
+  const sort: UrlSort[] = [];
 
   for (const reference of definition.sort) {
     const found = resolveReference(reference, facets);
@@ -438,15 +464,15 @@ function toLinkedSelection(
   link: Readonly<{
     effectiveFilter: EventFilterQuery;
     filter: EventFilterQuery | undefined;
-    grouping: readonly EventGroupLevel[];
+    grouping: readonly EventGroupLevelInput[];
     isDefaultGrouping: boolean;
-    sort: readonly GroupSort[] | undefined;
+    sort: readonly QuerySortLevel[] | undefined;
   }>,
 ): ViewSelection {
   return {
     filter: link.filter ?? link.effectiveFilter,
     group: link.isDefaultGrouping ? undefined : [...link.grouping],
-    sort: link.sort === undefined ? undefined : [...link.sort],
+    sort: toUrlSorts(link.sort),
   };
 }
 

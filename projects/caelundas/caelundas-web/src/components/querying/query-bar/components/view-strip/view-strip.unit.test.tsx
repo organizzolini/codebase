@@ -1,4 +1,10 @@
-import { fireEvent, renderHook, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -14,9 +20,9 @@ import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-mode
 
 import { ViewStrip } from "./view-strip";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 const FACETS = [
   facet({
@@ -34,16 +40,31 @@ const FACETS = [
   }),
 ];
 
-const { wrapper: LUNAR_WRAPPER } = await createSearchWrapper({});
-const [LUNAR] = renderHook(() => useViewStrip({ facets: FACETS }), {
-  wrapper: LUNAR_WRAPPER,
-}).result.current.views;
+const LUNAR_LINK = await createSearchWrapper({});
+const { result: LUNAR_STRIP } = renderHook(
+  () => useViewStrip({ facets: FACETS }),
+  { wrapper: LUNAR_LINK.wrapper },
+);
+
+act(() => {
+  LUNAR_STRIP.current.menu.onValueChange([
+    LUNAR_STRIP.current.menu.items.find((item) => item.label === "Lunar Phases")
+      ?.value ?? "",
+  ]);
+});
+await waitFor(() => {
+  if (LUNAR_LINK.getSearch().filter === undefined) {
+    throw new Error("The link has no filter yet");
+  }
+});
+
+const LUNAR = LUNAR_LINK.getSearch();
 
 async function renderStrip(
   query: EventFilterQuery,
   selection?: Readonly<{
-    group?: EventGrouping | undefined;
-    sort?: readonly GroupSort[] | undefined;
+    group?: readonly EventGroupLevelInput[] | undefined;
+    sort?: readonly UrlSort[] | undefined;
   }>,
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(
@@ -77,12 +98,12 @@ describe(ViewStrip, () => {
   });
 
   it("names the view the filter, group and sort match", async () => {
-    await renderStrip(LUNAR?.filter ?? EMPTY_EVENT_FILTER, {
-      group: LUNAR?.group,
-      sort: LUNAR?.sort,
+    await renderStrip(LUNAR.filter ?? EMPTY_EVENT_FILTER, {
+      group: LUNAR.group,
+      sort: LUNAR.sort,
     });
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewLunar Phases",
     );
   });
@@ -90,15 +111,15 @@ describe(ViewStrip, () => {
   it("names All Events when nothing is filtered, grouped or sorted", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewAll Events",
     );
   });
 
   it("names a change away from a view Custom", async () => {
-    await renderStrip(LUNAR?.filter ?? EMPTY_EVENT_FILTER);
+    await renderStrip(LUNAR.filter ?? EMPTY_EVENT_FILTER);
 
-    expect(screen.getByRole("group", { name: "Saved view" }).textContent).toBe(
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
       "ViewCustom",
     );
   });
@@ -112,21 +133,21 @@ describe(ViewStrip, () => {
     );
 
     await waitFor(() => {
-      expect(getSearch().sort).toStrictEqual(LUNAR?.sort);
+      expect(getSearch().sort).toStrictEqual(LUNAR.sort);
     });
 
     expect(getSearch().filter).toStrictEqual(
-      LUNAR?.filter ?? EMPTY_EVENT_FILTER,
+      LUNAR.filter ?? EMPTY_EVENT_FILTER,
     );
-    expect(getSearch().group).toStrictEqual(LUNAR?.group);
+    expect(getSearch().group).toStrictEqual(LUNAR.group);
   });
 
   it("clears all three when All Events is picked", async () => {
     const { getSearch } = await renderStrip(
-      LUNAR?.filter ?? EMPTY_EVENT_FILTER,
+      LUNAR.filter ?? EMPTY_EVENT_FILTER,
       {
-        group: LUNAR?.group,
-        sort: LUNAR?.sort,
+        group: LUNAR.group,
+        sort: LUNAR.sort,
       },
     );
 
@@ -143,10 +164,44 @@ describe(ViewStrip, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("opens its list from the chip as well as the button", async () => {
+  it("opens its list from the facet as well as the button", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
     fireEvent.click(screen.getByRole("button", { name: "All Events" }));
 
-    await expect(screen.findByTestId("query-cascader")).resolves.toBeDefined();
+    await expect(screen.findByTestId("query-menu-tree")).resolves.toBeDefined();
+  });
+
+  it("searches views, and gives its one facet no ellipsis", async () => {
+    await renderStrip(EMPTY_EVENT_FILTER);
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+
+    await expect(
+      screen.findByPlaceholderText("Search views..."),
+    ).resolves.toBeDefined();
+    expect(screen.queryByTestId("query-facet-ellipsis")).toBeNull();
+  });
+
+  it("closes its menu once a view is picked", async () => {
+    await renderStrip(EMPTY_EVENT_FILTER);
+    fireEvent.click(screen.getByRole("button", { name: "View" }));
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: /Lunar Phases/u }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("View menu")).toBeNull();
+    });
+  });
+
+  it("closes the menu the facet opened once a view is picked", async () => {
+    await renderStrip(EMPTY_EVENT_FILTER);
+    fireEvent.click(screen.getByRole("button", { name: "All Events" }));
+    fireEvent.click(
+      await screen.findByRole("treeitem", { name: /Lunar Phases/u }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByLabelText("All Events menu")).toBeNull();
+    });
   });
 });

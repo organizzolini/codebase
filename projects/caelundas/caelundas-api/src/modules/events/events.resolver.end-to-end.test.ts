@@ -12,7 +12,7 @@ import { tagRepository } from "../../../testing/tag-repository";
 import type { EventsApplication } from "../../../testing/events-application";
 
 /**
- * Sends the dataset, events and facets queries over HTTP to the events
+ * Sends the dataset, events and tagRoots queries over HTTP to the events
  * module backed by a Postgres built by the real migration and a seeded
  * fixture.
  */
@@ -153,15 +153,29 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("facets", () => {
-    const FACETS = `
-      query Facets($filter: EventFilterGroupInput) {
-        facets(filter: $filter) {
+  describe("tag roots", () => {
+    const TAG_ROOTS = `
+      query TagRoots($filter: EventFilterGroupInput) {
+        tagRoots(filter: $filter) {
+          isDerived
           name
           values { name depth path count }
         }
       }
     `;
+
+    /** The roots of the tags, without the fields derived from each event's times. */
+    async function countRoots(
+      variables?: Record<string, unknown>,
+    ): Promise<{ name: string; values: unknown[] }[]> {
+      const { tagRoots } = (await query(TAG_ROOTS, variables)) as {
+        tagRoots: { isDerived: boolean; name: string; values: unknown[] }[];
+      };
+
+      return tagRoots
+        .filter(({ isDerived }) => !isDerived)
+        .map(({ name, values }) => ({ name, values }));
+    }
 
     const WHOLE_DATASET = [
       {
@@ -184,19 +198,17 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
     it("counts every event under each tag, descendants included, without a date filter", async () => {
       expect.hasAssertions();
 
-      await expect(query(FACETS)).resolves.toStrictEqual({
-        facets: WHOLE_DATASET,
-      });
+      await expect(countRoots()).resolves.toStrictEqual(WHOLE_DATASET);
     });
 
     it("counts only the events that touch the days", async () => {
       expect.hasAssertions();
 
-      const { facets } = await query(FACETS, {
+      const roots = await countRoots({
         filter: dateFilter("2026-03-01", "2026-03-05"),
       });
 
-      expect(facets).toStrictEqual([
+      expect(roots).toStrictEqual([
         {
           name: "Aspect",
           values: [
@@ -235,10 +247,10 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         .insert({ sourceNode: benefic.id, targetNode: mars.id });
       await refreshTagViews(application.database);
 
-      const { facets } = (await query(`
-        { facets { name values { id name path depth count alsoUnder } } }
+      const { tagRoots } = (await query(`
+        { tagRoots { name values { id name path depth count alsoUnder } } }
       `)) as {
-        facets: {
+        tagRoots: {
           name: string;
           values: {
             alsoUnder: string[];
@@ -248,8 +260,8 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
           }[];
         }[];
       };
-      const planet = facets.find(({ name }) => name === "Planet");
-      const under = facets.find(({ name }) => name === "Benefic");
+      const planet = tagRoots.find(({ name }) => name === "Planet");
+      const under = tagRoots.find(({ name }) => name === "Benefic");
 
       expect(planet?.values.find(({ path }) => path === "Mars")).toMatchObject({
         alsoUnder: ["Benefic"],
@@ -272,16 +284,16 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         .getRepository("Tag")
         .update(mars.id, { isFilterable: false, isSortable: false });
 
-      const { facets } = (await query(`
-        { facets { name isFilterable values { path isFilterable isGroupable isSelectable isSortable } } }
+      const { tagRoots } = (await query(`
+        { tagRoots { name isFilterable values { path isFilterable isGroupable isSelectable isSortable } } }
       `)) as {
-        facets: {
+        tagRoots: {
           isFilterable: boolean;
           name: string;
           values: Record<string, boolean | string>[];
         }[];
       };
-      const planet = facets.find(({ name }) => name === "Planet");
+      const planet = tagRoots.find(({ name }) => name === "Planet");
 
       expect(planet?.isFilterable).toBe(true);
       expect(planet?.values).toStrictEqual([
@@ -313,16 +325,16 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
         .getRepository("Tag")
         .update(planet.id, { isDefaultGroup: false });
 
-      const { facets } = (await query(`
-        { facets { name isDefaultGroup values { path isDefaultGroup } } }
+      const { tagRoots } = (await query(`
+        { tagRoots { name isDefaultGroup values { path isDefaultGroup } } }
       `)) as {
-        facets: {
+        tagRoots: {
           isDefaultGroup: boolean;
           name: string;
           values: { isDefaultGroup: boolean; path: string }[];
         }[];
       };
-      const root = facets.find(({ name }) => name === "Planet");
+      const root = tagRoots.find(({ name }) => name === "Planet");
 
       expect(mars.name).toBe("Mars");
       expect(root?.isDefaultGroup).toBe(false);

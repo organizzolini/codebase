@@ -6,8 +6,8 @@ import { CalendarOpenGroups } from "../../../../calendar/events-calendar/compone
 import { CalendarAllDayControl } from "../../../week/components/calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../week/components/calendar-all-day/calendar-all-day-icons";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../../../week/components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -22,7 +22,7 @@ export interface CalendarMonthBandProperties {
   day: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   /**
    * Whether the bar spans the month or a week.
    */

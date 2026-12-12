@@ -1,6 +1,6 @@
 import {
   AGGREGATE_SORT_KEYS,
-  EVENT_SORT_KEYS,
+  EVENT_ORDERED_SORT_KEYS,
   TAG_PATH_SEPARATOR,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
@@ -16,10 +16,10 @@ import type {
   CellGroupOrdering,
 } from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { UseCalendarGroupsResult } from "./use-calendar-groups.types";
@@ -47,7 +47,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
     options: Readonly<
       Partial<CellGroupOrdering> & {
         colors?: ReadonlyMap<string, string> | undefined;
-        grouping: EventGrouping;
+        grouping: readonly EventGroupLevelInput[];
         level?: number;
       }
     >,
@@ -81,7 +81,7 @@ export function useCalendarGroups(): UseCalendarGroupsResult {
   function collectBuckets(
     events: readonly CalendarEventRecord[],
     options: Readonly<{
-      grouping: EventGrouping;
+      grouping: readonly EventGroupLevelInput[];
       isSorted: boolean;
       level: number;
       roots: ReadonlyMap<string, number> | undefined;
@@ -283,7 +283,7 @@ function getRootPlace(
 /**
  * Whether the grouping is the default: every tag root at its first level.
  */
-function isDefaultGrouping(grouping: EventGrouping): boolean {
+function isDefaultGrouping(grouping: readonly EventGroupLevelInput[]): boolean {
   const [first] = grouping;
 
   return first?.field === ALL_TAGS_FIELD && first.depth === undefined;
@@ -293,15 +293,15 @@ function isDefaultGrouping(grouping: EventGrouping): boolean {
  * What a sort asks of a cell's groups: whether the API ordered the events, and the sorts that measure a group.
  */
 function toGroupSort(
-  sorts: readonly GroupSort[] | undefined,
+  sorts: readonly QuerySortLevel[] | undefined,
   roots: ReadonlyMap<string, number> | undefined,
 ): CellGroupOrdering {
   const levels = sorts ?? [];
-  const aggregates: GroupSort[] = [];
+  const aggregates: QuerySortLevel[] = [];
 
   // Only the levels before the first event sort count: an earlier level wins.
   for (const level of levels) {
-    if (!AGGREGATE_SORT_KEYS.has(level.key)) {
+    if (!AGGREGATE_SORT_KEYS.has(level.sortKey)) {
       break;
     }
 
@@ -310,7 +310,9 @@ function toGroupSort(
 
   return {
     aggregates,
-    isSorted: levels.some((level) => EVENT_SORT_KEYS.has(level.key)),
+    isSorted: levels.some((level) =>
+      EVENT_ORDERED_SORT_KEYS.has(level.sortKey),
+    ),
     roots,
   };
 }

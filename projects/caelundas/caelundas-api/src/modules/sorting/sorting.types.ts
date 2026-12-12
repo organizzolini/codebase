@@ -1,22 +1,20 @@
-import type { SORT_DIRECTIONS, SORT_KEYS } from "./sorting.constants";
+import type { SORT_DIRECTIONS, SORT_LEVEL_KEYS } from "./sorting.constants";
 
 // 🏷️ Types
 
 /** Which way a sort level orders. */
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];
 
-/** What a sort level orders by. */
-export type SortKey = (typeof SORT_KEYS)[number];
-
 /** One level of a sort, validated. */
 export interface SortLevel {
   direction: SortDirection;
-  key: SortKey;
-  /** For the `metric` key, the metric slug; the events read none. */
-  metric?: string | undefined;
+  key: SortLevelKey;
   /** For the `tag` key, a tag root's field id or the id of a tag. */
   tag?: string | undefined;
 }
+
+/** What a validated sort level orders by. */
+export type SortLevelKey = (typeof SORT_LEVEL_KEYS)[number];
 
 /** How tags rank when sorting by a tag. */
 export interface TagRanks {

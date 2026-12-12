@@ -15,7 +15,7 @@ import type {
   MetricGroup,
   MetricNode,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 
 const {
@@ -97,53 +97,56 @@ function toNode(
 
 describe(useCharts, () => {
   describe(cycleMetricSort, () => {
-    const ascending: GroupSort = {
-      direction: "asc",
-      key: "metric",
+    const ascending: QuerySortLevel = {
       metric: "events",
+      sortDirection: "ASC",
+      sortKey: "METRIC",
     };
 
     it("appends an ascending sort by the metric", () => {
       expect(cycleMetricSort(undefined, "events")).toStrictEqual([ascending]);
       expect(
-        cycleMetricSort([{ direction: "asc", key: "name" }], "events"),
-      ).toStrictEqual([{ direction: "asc", key: "name" }, ascending]);
+        cycleMetricSort([{ sortDirection: "ASC", sortKey: "NAME" }], "events"),
+      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "NAME" }, ascending]);
     });
 
     it("turns an ascending sort descending, and keeps the others", () => {
-      const other: GroupSort = {
-        direction: "asc",
-        key: "metric",
+      const other: QuerySortLevel = {
         metric: "progressive-events",
+        sortDirection: "ASC",
+        sortKey: "METRIC",
       };
 
       expect(cycleMetricSort([other, ascending], "events")).toStrictEqual([
         other,
-        { ...ascending, direction: "desc" },
+        { ...ascending, sortDirection: "DESC" },
       ]);
     });
 
     it("removes a descending sort, and is nothing when none is left", () => {
-      const descending: GroupSort = { ...ascending, direction: "desc" };
+      const descending: QuerySortLevel = {
+        ...ascending,
+        sortDirection: "DESC",
+      };
 
       expect(
         cycleMetricSort(
-          [{ direction: "asc", key: "name" }, descending],
+          [{ sortDirection: "ASC", sortKey: "NAME" }, descending],
           "events",
         ),
-      ).toStrictEqual([{ direction: "asc", key: "name" }]);
+      ).toStrictEqual([{ sortDirection: "ASC", sortKey: "NAME" }]);
       expect(cycleMetricSort([descending], "events")).toBeUndefined();
     });
   });
 
   describe(findMetricSortDirection, () => {
     it("is the way the metric's sort goes, or nothing without one", () => {
-      const sorts: GroupSort[] = [
-        { direction: "asc", key: "name" },
-        { direction: "desc", key: "metric", metric: "events" },
+      const sorts: QuerySortLevel[] = [
+        { sortDirection: "ASC", sortKey: "NAME" },
+        { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
       ];
 
-      expect(findMetricSortDirection(sorts, "events")).toBe("desc");
+      expect(findMetricSortDirection(sorts, "events")).toBe("DESC");
       expect(
         findMetricSortDirection(sorts, "progressive-events"),
       ).toBeUndefined();

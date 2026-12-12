@@ -1,0 +1,151 @@
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  Unique,
+} from "typeorm";
+
+import { PostgresqlUpdatableEntity } from "@codebase/persistence";
+
+import { Word } from "../lexicon/lexicon.entities";
+import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
+import { Morpheme } from "../morphemization/morphemization.entities";
+
+import type { Relation } from "typeorm";
+
+/** The kind of gap a survey looks for. */
+export const surveyKind = {
+  morphological: "morphological",
+} as const;
+
+/** Union of survey kind values. */
+export type SurveyKind = (typeof surveyKind)[keyof typeof surveyKind];
+
+/** The survey kinds, as the enum column lists them. */
+export const surveyKinds = Object.values(surveyKind);
+
+/**
+ * One run of a survey, with the parameters it ran under.
+ *
+ * The natural key is the kind and parameters, so rerunning under the same parameters finds the same survey and only touches its updated time.
+ */
+@Entity({
+  comment: "One survey of a kind, with the parameters it ran under",
+  name: "surveys",
+})
+@Unique("surveys_kind_parameters", ["kind", "parameters"])
+export class Survey extends PostgresqlUpdatableEntity {
+  @Column({
+    comment: "The kind of gap the survey looks for",
+    enum: surveyKinds,
+    enumName: "survey_kind",
+    type: "enum",
+  })
+  kind!: SurveyKind;
+
+  @Column("jsonb", { comment: "The parameters the survey ran under" })
+  parameters!: Record<string, unknown>;
+}
+
+/**
+ * One form a survey generated, whether or not a word occupies it.
+ *
+ * The natural key is the survey and form; a rerun adds forms and never rewrites one.
+ */
+@Entity({
+  comment:
+    "One form a survey generated, kept whether or not a word occupies it",
+  name: "candidates",
+})
+@Unique("candidates_survey_form", ["surveyId", "form"])
+export class Candidate extends PostgresqlUpdatableEntity {
+  @Column("text", { comment: "The generated spelling of the candidate" })
+  form!: string;
+
+  /** The morphemes composing the candidate, in word order. */
+  @OneToMany(() => CandidatePart, (part) => part.candidate)
+  parts!: CandidatePart[];
+
+  @JoinColumn({ name: "survey_id" })
+  @ManyToOne(() => Survey, { nullable: false, onDelete: "CASCADE" })
+  survey?: Relation<Survey>;
+
+  @Column("uuid", { comment: "The survey that generated the candidate" })
+  surveyId!: string;
+}
+
+/**
+ * One morpheme of a candidate, with the sense applied, at its place in word order.
+ *
+ * The natural key is the candidate and position. Deleting a sense clears the choice and keeps the part.
+ */
+@Entity({
+  comment: "One morpheme of a candidate and the sense applied, in word order",
+  name: "candidate_parts",
+})
+@Unique("candidate_parts_candidate_position", ["candidateId", "position"])
+export class CandidatePart extends PostgresqlUpdatableEntity {
+  @JoinColumn({ name: "candidate_id" })
+  @ManyToOne(() => Candidate, (candidate) => candidate.parts, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
+  candidate?: Relation<Candidate>;
+
+  @Column("uuid", { comment: "The candidate this morpheme composes" })
+  candidateId!: string;
+
+  @JoinColumn({ name: "morpheme_id" })
+  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "RESTRICT" })
+  morpheme?: Relation<Morpheme>;
+
+  @Column("uuid", { comment: "The morpheme occupying this place" })
+  @Index("candidate_parts_morpheme_id")
+  morphemeId!: string;
+
+  @Column("smallint", {
+    comment: "Zero-based place of the morpheme in word order",
+  })
+  position!: number;
+
+  @JoinColumn({ name: "sense_id" })
+  @ManyToOne(() => MorphemeSense, { nullable: true, onDelete: "SET NULL" })
+  sense?: Relation<MorphemeSense>;
+
+  @Column("uuid", {
+    comment: "The morpheme sense applied, null for a root or a deleted sense",
+    nullable: true,
+  })
+  @Index("candidate_parts_sense_id")
+  senseId?: null | string;
+}
+
+/**
+ * The record that an attested word occupies a candidate's form.
+ *
+ * The natural key is the candidate and word. Both are kept; the link records the occupancy.
+ */
+@Entity({
+  comment: "An attested word occupying a candidate's form",
+  name: "occupancies",
+})
+@Unique("occupancies_candidate_word", ["candidateId", "wordId"])
+export class Occupancy extends PostgresqlUpdatableEntity {
+  @JoinColumn({ name: "candidate_id" })
+  @ManyToOne(() => Candidate, { nullable: false, onDelete: "CASCADE" })
+  candidate?: Relation<Candidate>;
+
+  @Column("uuid", { comment: "The candidate the word occupies" })
+  candidateId!: string;
+
+  @JoinColumn({ name: "word_id" })
+  @ManyToOne(() => Word, { nullable: false, onDelete: "CASCADE" })
+  word?: Relation<Word>;
+
+  @Column("uuid", { comment: "The attested word occupying the candidate" })
+  @Index("occupancies_word_id")
+  wordId!: string;
+}

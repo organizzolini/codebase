@@ -1264,6 +1264,17 @@
             "name": "meanderaw"
           },
           {
+            "children": [
+              {
+                "ruleId": "web-application-project"
+              },
+              {
+                "ruleId": "codebase-project"
+              }
+            ],
+            "name": "sempientor"
+          },
+          {
             "ruleId": "web-application-project"
           },
           {

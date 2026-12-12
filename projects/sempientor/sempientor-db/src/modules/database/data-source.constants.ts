@@ -1,0 +1,61 @@
+import "reflect-metadata";
+
+import path from "node:path";
+
+import { createDataSource } from "@codebase/persistence";
+
+import { DATABASE_PROJECT } from "./database.constants";
+import {
+  IngestionCheckpoint,
+  Pronunciation,
+  Sense,
+  Word,
+} from "./modules/lexicon/lexicon.entities";
+import {
+  MorphemeSense,
+  MorphemeSenseMember,
+} from "./modules/morpheme-senses/morpheme-senses.entities";
+import {
+  Morpheme,
+  Morphemization,
+  MorphemizationPart,
+} from "./modules/morphemization/morphemization.entities";
+import {
+  Candidate,
+  CandidatePart,
+  Occupancy,
+  Survey,
+} from "./modules/surveys/surveys.entities";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** The lexicon, the morphemization of its words, and the surveys over them. */
+export const DATABASE_ENTITIES = [
+  Candidate,
+  CandidatePart,
+  IngestionCheckpoint,
+  Morpheme,
+  MorphemeSense,
+  MorphemeSenseMember,
+  Morphemization,
+  MorphemizationPart,
+  Occupancy,
+  Pronunciation,
+  Sense,
+  Survey,
+  Word,
+] as const;
+
+// TypeScript in the source tree, JavaScript where a build writes them.
+/** The migrations folder's files. */
+export const SEMPIENTOR_DATABASE_MIGRATIONS = [
+  path.join(import.meta.dirname, "../../../migrations/*-migration.{js,ts}"),
+] as const;
+
+export const databaseDataSource = createDataSource({
+  entities: [...DATABASE_ENTITIES],
+  migrations: ["migrations/*.ts"],
+  project: DATABASE_PROJECT,
+});

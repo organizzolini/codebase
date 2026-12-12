@@ -7,6 +7,9 @@ import type {
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
+  /** Extensions created in the project's schema as admin, such as `vector`. */
+  readonly extensions?: readonly string[];
+
   /** Overrides the images tried, in order; mainly for a private mirror. */
   readonly images?: readonly string[];
 

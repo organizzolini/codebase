@@ -19,6 +19,27 @@ variable "openwiki_model_id" {
   type        = string
 }
 
+variable "sempientor_model_id" {
+  description = "OpenRouter preset model ID (@preset/<slug>) the sempientor application calls."
+  type        = string
+}
+
+variable "sempientor_openrouter_api_key" {
+  description = "Value of the sempientor OpenRouter key, published as the SEMPIENTOR_OPENROUTER_API_KEY Actions secret."
+  type        = string
+  sensitive   = true
+}
+
+variable "sempientor_embedding_model" {
+  description = "Free OpenRouter embedding model the sempientor application calls."
+  type        = string
+}
+
+variable "sempientor_embedding_dimensions" {
+  description = "Output dimensions of the sempientor embedding model."
+  type        = number
+}
+
 variable "nx_cache_bucket" {
   description = "Object Storage bucket label for the shared Nx cache."
   type        = string

@@ -11,7 +11,7 @@ import {
 
 import { useMenuClick } from "../../../../../hooks/events/use-menu-click/use-menu-click";
 import { useQueryMenuOptionSubmenu } from "../../../../../hooks/events/use-query-menu-option-submenu/use-query-menu-option-submenu";
-import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
+import { QueryMenuTree } from "../../../../controls/query-menu-tree/query-menu-tree";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import { SECTION_LABELS } from "./query-menu-option-submenu.constants";
@@ -97,10 +97,9 @@ export function QueryMenuOptionSubmenu(
             {index === 0 ? null : <ContextMenuSeparator />}
             <ContextMenuLabel>{section.label}</ContextMenuLabel>
             {section.label === SECTION_LABELS.tags ? (
-              <QueryCascader
-                cascade={false}
+              <QueryMenuTree
                 defaultExpanded={items.tags.map((_, row) => String(row))}
-                inputProps={{ ref: searchReference }}
+                inputRef={searchReference}
                 items={tagTree}
                 onValueChange={(next) => {
                   const change = toEventTagChanges(items.tags, next)[0];

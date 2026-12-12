@@ -635,6 +635,8 @@ export default [
       "**/data/wiktionary/**",
       "**/data/library/**",
       "**/projects/lexico/lexico-cli/data/**",
+      // Genuine line-delimited JSON fixtures: one document per line, not one JSON document.
+      "**/testing/fixtures/*.jsonl",
       "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts",
       "**/projects/lexico/lexico-cli/src/modules/library/library.constants.ts",
       "**/library.json",

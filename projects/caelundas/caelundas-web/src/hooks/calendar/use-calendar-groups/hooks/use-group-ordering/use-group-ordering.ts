@@ -1,7 +1,7 @@
 import { useEventGroupOrder } from "../../../../group-strip/use-event-group-order/use-event-group-order";
 
 import type { CalendarEventGroup } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { GroupSort } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { UseGroupOrderingResult } from "./use-group-ordering.types";
 
 // 🧩 Hook
@@ -21,7 +21,7 @@ export function useGroupOrdering(): UseGroupOrderingResult {
    */
   function orderByAggregates(
     groups: CalendarEventGroup[],
-    sorts: readonly GroupSort[],
+    sorts: readonly QuerySortLevel[],
   ): CalendarEventGroup[] {
     if (sorts.length === 0) {
       return groups;
@@ -31,14 +31,15 @@ export function useGroupOrdering(): UseGroupOrderingResult {
 
     // The last sort first, each one stable, so an earlier sort decides and a later one breaks its ties.
     for (const sort of sorts.toReversed()) {
-      const sign = sort.direction === "desc" ? -1 : 1;
+      const sign = sort.sortDirection === "DESC" ? -1 : 1;
 
       ordered = ordered.toSorted(
         (left, right) =>
           sign *
-          (sort.key === "order"
+          (sort.sortKey === "ORDER"
             ? compareNatural(left.rank, right.rank)
-            : measureGroup(left, sort.key) - measureGroup(right, sort.key)),
+            : measureGroup(left, sort.sortKey === "COUNT") -
+              measureGroup(right, sort.sortKey === "COUNT")),
       );
     }
 
@@ -56,8 +57,8 @@ export function useGroupOrdering(): UseGroupOrderingResult {
 /**
  * A group's number under a count or first sort: its events, or when its first starts.
  */
-function measureGroup(group: CalendarEventGroup, key: string): number {
-  if (key === "count") {
+function measureGroup(group: CalendarEventGroup, isCount: boolean): number {
+  if (isCount) {
     return group.events.length;
   }
 

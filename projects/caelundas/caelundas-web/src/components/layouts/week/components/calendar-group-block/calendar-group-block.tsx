@@ -1,17 +1,17 @@
 import { use } from "react";
 
 import { useCalendarGroups } from "../../../../../hooks/calendar/use-calendar-groups/use-calendar-groups";
-import { useChip } from "../../../../../hooks/controls/use-chip/use-chip";
+import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { Chip } from "../../../../controls/chip/chip";
+import { Pill } from "../../../../controls/pill/pill";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { SubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -21,12 +21,12 @@ import type { ReactNode } from "react";
  */
 export interface CalendarGroupBlockProperties {
   /**
-   * Lists the events, or their subgroups, beneath the chip; the chip alone when closed.
+   * Lists the events, or their subgroups, beneath the pill; the pill alone when closed.
    */
   expanded: boolean;
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: readonly EventGroupLevelInput[] | undefined;
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }
@@ -34,7 +34,7 @@ export interface CalendarGroupBlockProperties {
 // 🧩 Component
 
 /**
- * Draws a group's events that run together: its chip and, open, a card per event or subgroup.
+ * Draws a group's events that run together: its pill and, open, a card per event or subgroup.
  */
 export function CalendarGroupBlock(
   properties: Readonly<CalendarGroupBlockProperties>,
@@ -45,7 +45,7 @@ export function CalendarGroupBlock(
   // 🪝 Hooks
   const { groupCalendarEvents } = useCalendarGroups();
   const { getSubGroups } = useOpenGroups();
-  const { getGroupChipProperties } = useChip();
+  const { getGroupPillProperties } = usePill();
   const sort = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const [whole] = expanded
@@ -66,7 +66,7 @@ export function CalendarGroupBlock(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // The box of the event carries the group's color; the chip is bare inside it.
+  // The box of the event carries the group's color; the pill is bare inside it.
   if (!expanded) {
     return (
       <span className="@container block h-full w-full">
@@ -74,8 +74,8 @@ export function CalendarGroupBlock(
           className="sticky top-0 block"
           data-testid="calendar-group-block-label"
         >
-          <Chip
-            {...getGroupChipProperties(group, {
+          <Pill
+            {...getGroupPillProperties(group, {
               bare: true,
               className: "h-6!",
               count: members.length,
@@ -94,8 +94,8 @@ export function CalendarGroupBlock(
         className="bg-background/70 sticky top-0 z-10 block shrink-0 rounded-md"
         data-testid="calendar-group-block-label"
       >
-        <Chip
-          {...getGroupChipProperties(group, {
+        <Pill
+          {...getGroupPillProperties(group, {
             bare: true,
             className: "h-6!",
             count: members.length,

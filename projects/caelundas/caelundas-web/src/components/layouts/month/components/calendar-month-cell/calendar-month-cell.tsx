@@ -12,10 +12,10 @@ import { CalendarDayLink } from "../../../../calendar/events-calendar/components
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
-import { DAY_CHIP_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
+import { DAY_PILL_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
 
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { DayOpener } from "../../month.types";
 import type { ReactNode } from "react";
 
@@ -29,7 +29,7 @@ export interface CalendarMonthCellProperties {
   day: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: readonly EventGroupLevelInput[];
   isOutside: boolean;
   isToday: boolean;
   onOpenDay?: DayOpener | undefined;
@@ -84,7 +84,7 @@ export function CalendarMonthCell(
   const hidden = groups.length - MONTH_GROUP_CAP;
   const number = (
     <span
-      className={`${DAY_CHIP_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
+      className={`${DAY_PILL_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
       data-slot="event-calendar-month-day-number"
     >
       {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}
@@ -100,7 +100,7 @@ export function CalendarMonthCell(
   // 🎨 Markup
   return (
     <div
-      className={`${className} ${isOutside ? "opacity-60" : ""} flex min-w-0 flex-col gap-0.5 border-e p-1 last:border-e-transparent`}
+      className={`${className} ${isOutside ? "opacity-60" : ""} flex min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto border-e p-1 last:border-e-transparent`}
       data-day={day}
       data-testid="calendar-month-cell"
       data-today={isToday || undefined}

@@ -1,13 +1,11 @@
+import type { ViewFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 
 // 🏷️ Types
 
 /**
- * A named filter set, with tags resolved against the data.
+ * A view with its filter as the client's tree.
  */
-export interface ResolvedView {
-  description: string;
+export type ResolvedView = Omit<ViewFieldsFragment, "filter"> & {
   filter: EventFilterQuery;
-  id: string;
-  name: string;
-}
+};

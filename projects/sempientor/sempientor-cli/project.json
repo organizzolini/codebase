@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "sempientor-cli",
+  "projectType": "application",
+  "sourceRoot": "projects/sempientor/sempientor-cli",
+  "tags": [
+    "domain:sempientor",
+    "framework:nest-commander",
+    "framework:nestjs",
+    "generator:nestjs-command-project",
+    "language:typescript",
+    "type:application"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "assets": [
+          {
+            "glob": "README.md",
+            "input": "projects/sempientor/sempientor-cli",
+            "output": "."
+          }
+        ],
+        "generatePackageJson": false,
+        "main": "projects/sempientor/sempientor-cli/src/sempientor-cli.main.ts",
+        "outputPath": "projects/sempientor/sempientor-cli/dist",
+        "tsConfig": "projects/sempientor/sempientor-cli/configuration/tsconfig.build.json"
+      },
+      "outputs": ["{options.outputPath}"]
+    },
+    "dependency-cruiser": {},
+    "deprecate-code": {},
+    "eslint": {},
+    "format-code": {},
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
+    "spell-check": {},
+    "start": {
+      "cache": false,
+      "description": "Run a Sempientor command; `ingest` reads a local lexicon snapshot into the attested words, senses and pronunciations of the Postgres database SEMPIENTOR_POSTGRES_DATABASE names, resuming after the last committed batch, as in --args=\"ingest --file <path>\". Nothing else depends on this target, so no aggregate target writes the database as a side effect; keep it that way.",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "default",
+        {
+          "externalDependencies": ["@swc-node/register"]
+        }
+      ],
+      "options": {
+        "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/sempientor-cli.main.ts {args}",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test-code": {},
+    "type-coverage": {},
+    "typecheck": {},
+    "typecheck-code": {},
+    "vitest": {},
+    "yaml-lint": {}
+  }
+}

@@ -1,0 +1,179 @@
+# SempientorDb Entity Relationship Diagram
+
+<!-- postgresql-erd:start -->
+
+[words (12 tables)](#words-12-tables) · [Standalone tables](#standalone-tables)
+
+## words (12 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  candidates ||--o{ candidate_parts : parts
+  candidates }o--|| surveys : survey
+  candidate_parts }o--|| candidates : candidate
+  candidate_parts }o--|| morphemes : morpheme
+  candidate_parts }o--|| morpheme_senses : sense
+  morpheme_senses }o--|| morphemes : morpheme
+  morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
+  morpheme_sense_members }o--|| morpheme_senses : sense
+  morpheme_sense_members }o--|| senses : wordSense
+  morphemizations ||--o{ morphemization_parts : parts
+  morphemizations }o--|| words : word
+  morphemization_parts }o--|| morphemes : morpheme
+  morphemization_parts }o--|| morphemizations : morphemization
+  occupancies }o--|| candidates : candidate
+  occupancies }o--|| words : word
+  pronunciations }o--|| words : word
+  senses }o--|| words : word
+  words ||--o{ pronunciations : pronunciations
+  words ||--o{ senses : senses
+  candidates {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    string surveyId "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  candidate_parts {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    string senseId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  morphemes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    enum kind "not nullable"
+    string language "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  morpheme_senses {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string definition "nullable"
+    string inducedModel "nullable"
+    string inducedVersion "nullable"
+    string morphemeId "not nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  morpheme_sense_members {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    string morphemizationPartId "not nullable"
+    string senseId "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordSenseId "nullable"
+  }
+  morphemizations {
+    string id PK "not nullable"
+    int alternative "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum status "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  morphemization_parts {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    string morphemizationId "not nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  occupancies {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  pronunciations {
+    string id PK "not nullable"
+    string accent "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string ipa "not nullable"
+    enum source "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  senses {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    halfvec embedding "nullable"
+    int embeddingDimensions "nullable"
+    string embeddingModel "nullable"
+    string embeddingVersion "nullable"
+    string examples "not nullable"
+    string gloss "not nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  surveys {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum kind "not nullable"
+    json parameters "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  words {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string etymology "nullable"
+    int etymologyNumber "not nullable"
+    string hyphenation "nullable"
+    string language "not nullable"
+    string lemma "not nullable"
+    string partOfSpeech "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+```
+
+## Standalone tables
+
+```mermaid
+erDiagram
+  direction LR
+  ingestion_checkpoints {
+    string id PK "not nullable"
+    int committedLines "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string source "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+```
+
+<!-- postgresql-erd:end -->

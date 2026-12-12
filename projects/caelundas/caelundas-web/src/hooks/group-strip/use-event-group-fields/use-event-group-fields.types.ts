@@ -1,7 +1,5 @@
-import type {
-  EventGroupField,
-  EventGrouping,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -12,5 +10,7 @@ export interface UseEventGroupFieldsResult {
   /**
    * Every tag root as a level of its own, in order.
    */
-  getRootGrouping: (fields: readonly EventGroupField[]) => EventGrouping;
+  getRootGrouping: (
+    fields: readonly EventGroupField[],
+  ) => readonly EventGroupLevelInput[];
 }

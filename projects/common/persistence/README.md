@@ -24,14 +24,27 @@ run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and
 it runs only when the `postgres_data` volume is first created. For a volume that
-already exists, add a new project by hand, naming only that project:
+already exists, first recreate the container on the new image with
+`docker compose up -d`, or `vector.control` is missing and `CREATE EXTENSION`
+fails. The swap moves the same data directory from Alpine (musl) to Debian
+(glibc) collation, so run `REINDEX DATABASE` per database or recreate the
+volume. Then add a new project by hand, naming only that project:
 
 ```bash
-docker exec -e POSTGRES_PROJECTS=affirmancy postgres sh /docker-entrypoint-initdb.d/databases.sh
+docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
 ```
 
 The script fails if the project's role already exists, so run it once per
 project.
+
+`sempientor` also needs the `vector` extension in its schema. The extension is
+not trusted, so the project role cannot create it: the admin creates it after
+the schema, connected to the project's database. The script above does this
+through `POSTGRES_EXTENSIONS`; to run just that step by hand:
+
+```bash
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d sempientor_development -c "CREATE EXTENSION vector SCHEMA sempientor;"'
+```
 
 Key exports and responsibilities:
 
@@ -269,8 +282,8 @@ generated column or view:
 
 ### Integration tests
 
-`@codebase/persistence/testing` starts a throwaway `postgres:18-alpine`, falling
-back to Google's mirror of Docker Hub, laid out the way the local container
+`@codebase/persistence/testing` starts a throwaway `pgvector/pgvector:0.8.7-pg18`,
+falling back to Google's mirror of Docker Hub, laid out the way the local container
 is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.

@@ -1,0 +1,137 @@
+## Ingestion
+
+`SempientorIngestionService` reads a lexicon stream, one kaikki.org JSON entry per line, into the `words`, `senses` and `pronunciations` tables. Only English entries are kept; a line that is not an entry is counted and skipped.
+
+- `ingest({ identity, stream })` takes any stream of bytes or text, so a run never needs the network. `ingestFile(path)` names a local snapshot by its file name and size.
+- Lines are read by `ResumableLinesService`, shared with the backfill: batches each commit in one transaction that also moves the stream's checkpoint in `ingestion_checkpoints`. After an interruption a rerun skips the committed lines, and a finished stream is not written twice.
+- A word is keyed by language, lemma, part of speech and etymology number (0 when unnumbered); when two entries share a key the later one wins. A rerun prunes the senses and `lexicon` pronunciations the entry no longer has, and leaves pronunciations from other sources alone.
+
+The integration test runs it against the genuine slice of the extract in [testing/fixtures](testing/fixtures/README.md).
+
+## Pronunciation backfill
+
+`SempientorPronunciationBackfillService` reads a pronunciation dictionary stream (the CMU Pronouncing Dictionary: `word PH1 PH2 …`, ARPAbet with stress digits, `;;;` comments, `word(2)` alternates) and adds a `pronunciation-dictionary` row to the English words that have no `lexicon` pronunciation.
+
+- `backfill({ identity, stream })` and `backfillFile(path)` mirror ingestion and go through the same `ResumableLinesService`, keeping their checkpoints in `ingestion_checkpoints` under a `pronunciation-dictionary:` name, so a run resumes after its last committed batch and a finished stream is not written twice.
+- An entry matches every English word row whose lemma equals its spelling, ignoring case: the dictionary has no part of speech or etymology. A matched row that already has a lexicon pronunciation is skipped; every other one gets each alternate as its own row.
+- ARPAbet is converted to General American IPA between slashes, so the rows compare with the lexicon's: stress becomes `ˈ` or `ˌ` before the syllable, syllables break with `.` after the longest legal onset, an unstressed `AH` is `ə` and an unstressed `ER` is `ɚ`. Accent is empty.
+- Backfilled rows survive a lexicon re-ingest, which prunes only `lexicon` rows, and are not removed when the lexicon later gains its own pronunciation for the word.
+- The backfill is keyed by the dictionary stream: rerunning a finished file after a newer lexicon ingest backfills nothing until the file changes name or size.
+- `pronunciationsWritten` counts upserts issued, so a rerun under a new stream name reports rows that already exist.
+
+The integration test runs it over the ingestion fixture lexicon and the genuine slice of that dictionary in [testing/fixtures](testing/fixtures/README.md).
+
+## Morphemization
+
+`SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
+
+- `morphemize({ identity, stream })` and `morphemizeFile(path)` go through `ResumableLinesService` under a `morphemization:` checkpoint name.
+- Read: `affix`, `prefix`, `suffix`, `compound`, `confix`, `infix` and `circumfix`, written out or by their short names, directly or through the `ety` shorthand, and only in the entry's own language. Each distinct decomposition is one alternative reading of the word.
+- Not read: `blend` and `clipping`, whose pieces are fragments and not morphemes, and every other template. A word with no decomposition is recorded as unmorphemized, with no parts.
+- Kinds are only what the template gives (hyphens on an `affix` or `compound` piece, the position in a `prefix`, `suffix` or `confix`, the template name for `infix` and `circumfix`); every other piece is a `root`.
+- A rerun replaces changed readings and removes the parts and readings a decomposition no longer has. A morpheme is keyed by language, form and kind, so a reclassified form is a new row; the old row is deleted once no part uses it.
+- A word ingested after a morphemize run is skipped by a rerun of the same stream identity (its file name and size), so rerun under a new file name or size after ingesting more words.
+
+## Model
+
+Inject the model contract with `@Inject(SEMPIENTOR_MODEL)`. `SempientorModelModule`
+binds it to OpenRouter through `@codebase/inference`; it reads
+`OPENROUTER_EMBEDDING_MODEL` on first use, so importing it never fails at boot,
+and a missing variable throws a `ZodError` at the first `embed` or
+`embeddingModel` read. A consumer's config module needs the OpenRouter variables
+only when it embeds (optional in the environment schema). Tests bind
+`SempientorDeterministicModelModule.register()`, which replays captures keyed by
+prompt alone and does not enforce the 500-text slice rule `embed` documents.
+
+The contract also names what generates, `generationModel` and `generationVersion`, to record beside generated text. `SempientorModelModule` reads `generationModel` from `OPENROUTER_MODEL` on first use (a `ZodError` when unset); the deterministic model reports `deterministic/replay`.
+
+## Embedding
+
+`SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
+
+- `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, in id order, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. A replaced model re-embeds only the rows it produced.
+- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. `ingestion_checkpoints` keys a line stream; this run has none.
+- `DailyQuotaExhaustedError` ends the run with `quotaExhausted: true` and no error; any other failure propagates after the batches already written.
+- The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
+
+The integration test embeds the genuine senses of the ingestion fixture with the deterministic model, in a real Postgres with pgvector.
+
+## Affix sense clustering
+
+`SempientorClusterAffixSensesService` discovers an affix's distinct senses from the words that bear it. For an affix it takes every embedded sense of every word with a morphemization part of that morpheme, clusters them by cosine similarity, and stores each cluster as a `morpheme_senses` row, recording which cluster each occurrence of the affix realizes in `morpheme_sense_members`. Import `SempientorClusterAffixSensesModule`; it needs only the database and never calls the model, so unlike the embedding modules it needs no OpenRouter variable.
+
+- `clusterAffixSenses({ form, kind, language, limit, minimumWords, threshold, embeddingModel })` names an affix by form and kind, or takes the most attested affixes (prefix, suffix, circumfix, infix, interfix) up to `limit`, 100 by default. Each affix is one transaction, so an interrupted run keeps the affixes it finished and a rerun recomputes the rest.
+- Only senses embedded by one model take part, with 4096 dimensions. Pass `embeddingModel` explicitly in production. Without it the affix must have exactly one embedding model, width and version across its senses; if they differ (a re-embed in progress) the affix is skipped, untouched, with `skipReason: "mixed-embeddings"`. Each affix run takes a transaction-scoped advisory lock on its morpheme, so concurrent runs serialize.
+- The clustering compares the first 1024 dimensions, as the HNSW index does, normalized to unit length (the prefix is a valid summary only for Matryoshka-style models). A leader pass in sense id order opens a cluster for a sense whose cosine to every centroid is below `threshold` (0.7 by default, an untuned starting value, not calibrated on real embeddings); senses are then moved to their nearest centroid until none moves, and the closest pair of centroids at or above the threshold merges, repeating until none is. A pair exactly at the threshold merges. Ties go to the lowest cluster, so the same data always gives the same clusters. The dominant cost is each merge recomputing the centroids and searching every pair of clusters, about merges times clusters squared times dimensions, and an affix's embedded senses are all held in memory in one transaction. A few thousand senses per affix is practical; split or sample a larger one first.
+- A cluster must hold senses of at least `minimumWords` different words (2 by default), and after each occurrence is assigned it must hold at least that many distinct assigned words. A cluster below that is dropped, the one with the fewest assigned words first (the later on a tie), its occurrences are assigned again, and this repeats until every kept cluster passes. Dropped clusters are counted in the summary as `droppedForWords` (before assignment) and `droppedForAssignment` (after), and their senses count in `outlierSenses`; a genuine minority sense that no word's majority chooses is therefore reported, not stored.
+- Each occurrence goes to exactly one cluster: the one holding most of its word's senses, ties to the cluster of the word's earliest sense. A word whose senses are all outliers (in no kept cluster) goes to the cluster whose centroid is nearest to any of its senses. Both record the word sense chosen, the one nearest the cluster's centroid, in `morpheme_sense_members.word_sense_id`. An occurrence whose word has no embedded sense, or an affix with no kept cluster, stays unassigned and counts in `unassignedParts`; a cluster no occurrence chose is dropped.
+- Positions order the stored senses by descending word count, then smallest sense id, from 0. A rerun rewrites the affix's whole set in one transaction: a stored sense whose occurrences are exactly a new cluster's occurrences keeps its row, its induced definition and its provenance (moving to the cluster's position if that changed); every other stored sense is deleted and replaced, so a changed cluster starts with no definition and positions above the new count disappear. Identity is the exact set of occurrences: moving one occurrence into or out of a cluster discards its induced definition, which the definition task re-induces.
+- An affix with no embedded senses is skipped and left as it was.
+
+The integration test clusters genuine Wiktionary entries of `un-` (Wiktionary labels its negative and reversive uses) and `-er`, in a real Postgres with pgvector. Deterministic hash embeddings have no semantic structure, so the test places each real sense at a hand-built vector along a chosen direction; the vectors are test inputs, and the pure clustering function is unit-tested directly. A real model's clusters are not yet validated against the dictionary's own affix entries.
+
+## Induced definitions
+
+`SempientorInduceDefinitionsService` writes a definition for each affix sense, so a reader sees what the sense means without inferring it from examples. Import `SempientorInduceDefinitionsModule`, which binds the contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, and only when a sense needs a definition.
+
+- `induceDefinitions({ form, kind, language, limit, force, exampleWords })` takes the `morpheme_senses` with no definition, affix by affix in position order, or all of an affix's senses when `force` is set. `limit` caps the senses defined in one run; `exampleWords` (12 by default) caps the words shown for a sense.
+- The prompt names the affix and its kind and lists up to `exampleWords` of the sense's attested words, ordered by occurrence count and then lemma, which for words with one occurrence each (nearly all) is alphabetical, each with the dictionary gloss of the word sense that placed it in the cluster (`word_sense_id`; up to three if its occurrences used several), cut to 120 characters. The same evidence gives the same prompt text.
+- The model returns `{ definition }`, which is trimmed and must be non-empty and at most 200 characters. An empty, whitespace or overlong definition, or an answer that does not fit the schema, is counted in `failures` with its reason and never stored; so is a sense with no attested words, which is not sent to the model. The sense is tried again on the next run.
+- Each definition is written in one guarded statement (`where definition is null`, unless forced) with `induced_model` and `induced_version`, the contract's `generationModel` and `generationVersion` plus `+prompt-2`, the prompt's own version, so a prompt edit is detectable. A sense another run defined meanwhile, or a re-cluster deleted, counts in `skipped`, not `induced`. A run is resumable and idempotent: a sense with a definition is skipped and counted in `skipped`. When the daily quota is spent the run stops, keeps what it wrote and reports `quotaExhausted`.
+- Definitions survive a re-cluster only while the sense's occurrences are unchanged (see above). The `induce` command runs it after clustering (see the CLI README).
+
+The integration test induces definitions for the two `un-` clusters of the clustering test, in a real Postgres, with the deterministic model replaying responses keyed by the exact prompts; it never reaches OpenRouter.
+
+## Affix sense diff
+
+`SempientorDiffAffixSensesService` (in `induce-definitions/modules/diff-affix-senses`, since the module folder is at its breadth limit) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
+
+- `diffAffixSenses({ form, kind, language })` reports every affix that has induced senses. The dictionary side is the glosses of the words whose lemma, with hyphens stripped, is the affix's form and whose part of speech is its kind, in etymology then sense order.
+- Agreement is the share of content words two texts have in common (lowercase words of three letters or more, minus a short stop list); a pair agrees at 0.2 or more. Pairs are taken strongest first, each induced sense and each gloss once, ties to the earlier one. The threshold and word lists are untuned.
+- Each affix reports its `matches`, the `unmatchedInduced` definitions, the `unmatchedDictionary` glosses and the induced senses with no definition yet, which are left out of the comparison. It `diverges` unless everything pairs off, so a dictionary that splits senses more finely than the clusters always diverges; the count of each side shows by how much. An affix with no dictionary entry diverges with every induced definition unmatched; a dictionary affix with no induced senses is not reported.
+
+The integration test induces the two `un-` senses of the clustering test, writes their definitions, and diffs them against the three genuine dictionary entries for `un-` (eight glosses) in a real Postgres.
+
+## Candidate composition
+
+`SempientorComposeCandidatesService` writes the candidates of a morphological survey: each prefix or suffix sense is applied to the attested roots whose part of speech it selects.
+
+- `composeCandidates({ language, form, maximumDepth, minimumProductivity, maximumCandidatesPerSense })` finds or creates the survey by its parameters (`jsonb`, so key order does not matter), then writes a `candidates` row and one `candidate_parts` row per morpheme of each form (two at depth one, up to depth plus one at depth four). Each affix part carries the specific `sense_id`; the root part carries none.
+- A sense selects the parts of speech of the roots in its members' two-morpheme words, and produces the parts of speech of those words. Both come from the members, never from a table; a sense with no such root is skipped. Only prefixes and suffixes compose; free compounding is excluded.
+- A form is one candidate with one derivation: the first reached, going through senses heaviest first (most members), then lowest position, then morpheme id. A rerun adds only forms the survey lacks and never rewrites one.
+- Composition is bounded three ways, and the survey records all three (with the language and form) as its parameters, so a different bound is a different survey. `maximumDepth` (default 1, at most 4) caps the affixes a form carries: depth one applies senses to roots, and each deeper depth applies them to the forms the last depth reached whose part of speech (the `produces` of the last affix) the sense selects. `minimumProductivity` (default 1, untuned) leaves out senses with fewer members, so rare specialist affixes do not flood the corpus. `maximumCandidatesPerSense` (default 50000) caps the bases one sense uses, in form order, and reports `truncated`. A form reached at several depths keeps its shallowest derivation. A `form` filter restricts stacking too: only that affix is applied, at every depth.
+- Spelling is concatenation, except that a suffix beginning with a vowel drops a base's silent final `e` and one beginning with anything but `i` turns a consonant plus `y` into `i`.
+
+- An attested word occupies a candidate when its `lemma` equals the form exactly (case-sensitive) in the same language; every homograph, whatever its part of speech, gets an `occupancies` row, and the candidate stays a candidate. Links are re-synced across all the survey's candidates on every run, so a word ingested later links on the next run and a deleted word's link cascades away, leaving a gap. `candidatesOccupied` and `candidatesGap` are survey totals after the run; `occupanciesCreated` is the run's delta.
+- Limits to know: the default `minimumProductivity` of 1 is untuned, and rare affixes can flood a survey until it is raised. At depth two or more the previous depth's frontier is held in memory (senses times the cap). Occupancy matches on `lemma` with no index on it, so at full lexicon scale the join is a scan of `words`; add an index if it shows in a plan.
+- Re-clustering invalidates surveys: deleting a sense sets the affix part's `sense_id` to null (`SET NULL`), so those candidates no longer record the sense that composed them. Delete the survey and rerun it.
+
+The integration test runs it over the genuine `un-` and `-er` words and their roots in [testing/fixtures](testing/fixtures/README.md).
+
+## Retrieval quality
+
+`SempientorRetrievalQualityService` judges the embedding model by retrieval, the way the 2026-12-02 benchmark did. For each sense that lists synonyms, the query is its gloss alone, and the relevant senses are those headed by a listed synonym, minus the sense itself. It embeds the corpus and queries through the model contract (slices of 500), then scores recall at one, recall at ten and mean reciprocal rank for exact cosine search and for the production funnel: the first 1024 dimensions, the top 100, re-ranked on the full vector.
+
+- The gate fails below an MRR of 0.78, and when the funnel's MRR trails exact search by more than 0.01. The reference run (8B, 7,000 senses, 442 queries) gave an exact and funnel MRR of 0.818. The gate is advisory until two runs on different days agree to within 0.02, so do not wire it into CI; run it on demand and when the model or slice changes.
+- `evaluateFile(path)` runs a frozen sample, `evaluateLexicon(path)` derives one from a lexicon snapshot (the first four senses of each English entry, skipping glosses under 15 characters, forms of other words and repeats) and `buildSample` only derives it.
+- The scoring and funnel maths are pure functions, tested with hand-made vectors of known ranks; the service is tested with the deterministic model, whose hash vectors carry no meaning, so its tests assert the logic and not the quality.
+- **Open follow-up:** the committed sample is [29 queries over 525 senses](testing/fixtures/README.md), not the production-size sample of about 450. That one needs a larger slice of the kaikki.org extract than the repository holds, and one live run with `nvidia/nemotron-3.5-embed-8b:free` to record its numbers. No live call has been made, so no real MRR has been measured here.
+
+## Similarity search
+
+`SempientorSimilarSensesService.findSimilar` finds the senses nearest a sense, a point or a text. Import `SempientorSimilarSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`; that model is called only for a text query.
+
+- Input is exactly one of `{ senseId }`, `{ point }` (4096 numbers) or `{ text }` (embedded through the model contract), plus `count` (the k of k nearest) from 1 to 100, ten by default. A sense query leaves that sense out; a sense with no embedding by the configured model throws `SenseNotEmbeddedError`.
+- It runs the production funnel in one statement: the HNSW index `senses_embedding_slice` (cosine, first 1024 dimensions) yields 100 candidates, which the full 4096-dimension vectors re-rank, returning the `count` best with their cosine similarity. The statement orders by the index's own expression with the query vector as a bound parameter, so the planner can use the index.
+- Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows. **This requires pgvector 0.8 or later**: `hnsw.iterative_scan` does not exist before it and the search errors. Under `strict_order` the scan also stops at `hnsw.max_scan_tuples` (default 20,000), so a very heavily filtered scan can return fewer than `count` rows; raise it if that happens.
+- The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index. One test also executes the statement through the HNSW index (sequential scans ruled out) over a thousand full-width vectors, most of them of another model and nearest the query: with the two settings it returns the full count and equals exact search, and without them it returns fewer rows. The other tests run on tables small enough that Postgres would scan them in order.
+
+## Test
+
+```bash
+nx run sempientor-core:vitest
+```
+
+## 👔 Conformetry
+
+This project was generated from the [nestjs-service-project](../../configuration/conformetry-templates/nestjs-service-project) conformetry template.

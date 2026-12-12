@@ -17,10 +17,10 @@ export type EventFilterGroupInput = {
 };
 
 export type EventFilterRuleInput = {
+  /** The operator, one of the FilterOperator values. */
+  filterOperator: FilterOperator;
   /** Keeps the events the condition does not hold for instead. */
   negated?: boolean | null | undefined;
-  /** The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte. */
-  operator: string;
   /** The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text. */
   path: Array<string>;
   /** What the rule compares with: the tag ids or bucket names to pick from, the two ends of a range, or the one number or text, each written as text. */
@@ -62,15 +62,32 @@ export type EventSelectionInput = {
 };
 
 export type EventSortLevelInput = {
-  /** asc or desc; defaults to asc. */
-  direction?: string | null | undefined;
-  /** What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows. */
-  key: string;
-  /** For the metric key, the slug of the metric. */
+  /** For the metric key, the slug of what to order by: name, count, duration, start or end. Other metrics are rejected on events and groups for now. */
   metric?: string | null | undefined;
-  /** For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. */
+  /** Which way to order, asc or desc; defaults to asc. */
+  sortDirection?: SortDirection | null | undefined;
+  /** What to order by: tag or metric. A tag sort with no tag orders groups by their own tag order. Events are ordered by name, start, end, duration and tag; groups by every one of those and count too. Group names are the headings the web shows. */
+  sortKey: SortKey;
+  /** For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. Left out, groups are ordered by their own tag order. */
   tag?: string | null | undefined;
 };
+
+/** The operator a filter rule compares with. */
+export type FilterOperator =
+  | 'BETWEEN'
+  | 'CONTAINS'
+  | 'EQ'
+  | 'GT'
+  | 'GTE'
+  | 'HAS_ALL_OF'
+  | 'HAS_ANY_OF'
+  | 'IS_ANY_OF'
+  | 'IS_NONE_OF'
+  | 'LT'
+  | 'LTE'
+  | 'NEQ'
+  | 'NOT_BETWEEN'
+  | 'NOT_CONTAINS';
 
 /** What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100. */
 export type MetricUnit =
@@ -139,6 +156,16 @@ export type SkyfieldInput = {
   width: number;
 };
 
+/** Which way a sort level orders. */
+export type SortDirection =
+  | 'ASC'
+  | 'DESC';
+
+/** What a sort level orders by. */
+export type SortKey =
+  | 'METRIC'
+  | 'TAG';
+
 export type DatasetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -188,17 +215,6 @@ export type PageGroupNodeFragment = { id: string, count: number };
 
 export type PageInfoFieldsFragment = { count: number, number: number, size: number };
 
-export type FacetsQueryVariables = Exact<{
-  filter?: EventFilterGroupInput | null | undefined;
-}>;
-
-
-export type FacetsQuery = { facets: Array<{ icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> }> };
-
-export type FacetFieldsFragment = { icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> };
-
-export type FacetValueFieldsFragment = { alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string };
-
 export type MetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -239,6 +255,17 @@ export type SkyfieldQueryVariables = Exact<{
 export type SkyfieldQuery = { skyfield: { svg: string, measurements: { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number } } };
 
 export type SkyfieldMeasurementsFieldsFragment = { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number };
+
+export type TagRootsQueryVariables = Exact<{
+  filter?: EventFilterGroupInput | null | undefined;
+}>;
+
+
+export type TagRootsQuery = { tagRoots: Array<{ icon: string | null, id: string, isDefaultGroup: boolean, isDerived: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> }> };
+
+export type FacetFieldsFragment = { icon: string | null, id: string, isDefaultGroup: boolean, isDerived: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> };
+
+export type FacetValueFieldsFragment = { alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string };
 
 export type ViewFieldsFragment = { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } };
 
@@ -342,28 +369,6 @@ export const mockEventPageQuery = (resolver: GraphQLResponseResolver<EventPageQu
  * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
  * @see https://mswjs.io/docs/basics/response-resolver
  * @example
- * mockFacetsQuery(
- *   ({ query, variables }) => {
- *     const { filter } = variables;
- *     return HttpResponse.json({
- *       data: { facets }
- *     })
- *   },
- *   requestOptions
- * )
- */
-export const mockFacetsQuery = (resolver: GraphQLResponseResolver<FacetsQuery, FacetsQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<FacetsQuery, FacetsQueryVariables>(
-    'Facets',
-    resolver,
-    options
-  )
-
-/**
- * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
- * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
- * @see https://mswjs.io/docs/basics/response-resolver
- * @example
  * mockMetricCatalogQuery(
  *   ({ query, variables }) => {
  *     return HttpResponse.json({
@@ -420,6 +425,28 @@ export const mockMetricsQuery = (resolver: GraphQLResponseResolver<MetricsQuery,
 export const mockSkyfieldQuery = (resolver: GraphQLResponseResolver<SkyfieldQuery, SkyfieldQueryVariables>, options?: RequestHandlerOptions) =>
   graphql.query<SkyfieldQuery, SkyfieldQueryVariables>(
     'Skyfield',
+    resolver,
+    options
+  )
+
+/**
+ * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
+ * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
+ * @see https://mswjs.io/docs/basics/response-resolver
+ * @example
+ * mockTagRootsQuery(
+ *   ({ query, variables }) => {
+ *     const { filter } = variables;
+ *     return HttpResponse.json({
+ *       data: { tagRoots }
+ *     })
+ *   },
+ *   requestOptions
+ * )
+ */
+export const mockTagRootsQuery = (resolver: GraphQLResponseResolver<TagRootsQuery, TagRootsQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<TagRootsQuery, TagRootsQueryVariables>(
+    'TagRoots',
     resolver,
     options
   )

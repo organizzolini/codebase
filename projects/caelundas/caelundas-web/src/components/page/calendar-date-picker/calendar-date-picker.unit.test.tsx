@@ -13,11 +13,9 @@ describe(CalendarDatePicker, () => {
       <CalendarDatePicker
         className="calendar-date-picker"
         onApply={() => {}}
-        onOpenChange={() => {}}
-        open={false}
+        onClose={() => {}}
         range={RANGE}
         timeZone="UTC"
-        title="Title"
       />,
     );
 
@@ -26,51 +24,26 @@ describe(CalendarDatePicker, () => {
     );
   });
 
-  it("opens from its title, a button", () => {
-    const onOpenChange = vi.fn<(open: boolean) => void>();
-
-    render(
-      <CalendarDatePicker
-        onApply={() => {}}
-        onOpenChange={onOpenChange}
-        open={false}
-        range={RANGE}
-        timeZone="UTC"
-        title="2026-11-24 – 2026-12-23"
-        triggerClassName="title"
-      />,
-    );
-
-    const title = screen.getByRole("button", {
-      name: "2026-11-24 – 2026-12-23",
-    });
-
-    expect(title.className).toBe("title");
-
-    fireEvent.click(title);
-
-    expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
-  });
-
   it("applies a whole month at once and closes", () => {
     const onApply = vi.fn<(range: DateRangeValue) => void>();
-    const onOpenChange = vi.fn<(open: boolean) => void>();
+    const onClose = vi.fn<() => void>();
 
     render(
       <CalendarDatePicker
         onApply={onApply}
-        onOpenChange={onOpenChange}
+        onClose={onClose}
         range={RANGE}
         timeZone="UTC"
-        title="Title"
-        open
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Month" }));
     fireEvent.click(screen.getByRole("button", { name: "Mar" }));
 
-    expect(onApply).toHaveBeenCalledTimes(1);
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({
+      from: "2026-03-01",
+      to: "2026-03-31",
+    });
+    expect(onClose).toHaveBeenCalledExactlyOnceWith();
   });
 
   it("hides the modes its layout cannot show", () => {
@@ -78,15 +51,28 @@ describe(CalendarDatePicker, () => {
       <CalendarDatePicker
         layout="month"
         onApply={() => {}}
-        onOpenChange={() => {}}
+        onClose={() => {}}
         range={RANGE}
         timeZone="UTC"
-        title="Title"
-        open
       />,
     );
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.getByRole("button", { name: "Month" })).toBeDefined();
+  });
+
+  it("draws what it is given beneath the picker", () => {
+    render(
+      <CalendarDatePicker
+        onApply={() => {}}
+        onClose={() => {}}
+        range={RANGE}
+        timeZone="UTC"
+      >
+        <p>Beneath</p>
+      </CalendarDatePicker>,
+    );
+
+    expect(screen.getByText("Beneath")).toBeDefined();
   });
 });
