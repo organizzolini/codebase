@@ -10,9 +10,9 @@ import {
   Token,
 } from "@codebase/lexico-db";
 
-import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
+import { PaginationService } from "../pagination/pagination.service";
 
-import type { PaginationParameters } from "./literature.types";
+import type { PaginationParameters } from "../pagination/pagination.types";
 import type { Connection } from "@codebase/interface";
 
 /**
@@ -31,8 +31,8 @@ export class LiteratureService {
     private readonly textRepository: Repository<Text>,
     @InjectRepository(Token)
     private readonly tokenRepository: Repository<Token>,
-    @Inject(LiteraturePaginationService)
-    private readonly paginationService: LiteraturePaginationService,
+    @Inject(PaginationService)
+    private readonly paginationService: PaginationService,
   ) {}
 
   // 🔐 Private Fields

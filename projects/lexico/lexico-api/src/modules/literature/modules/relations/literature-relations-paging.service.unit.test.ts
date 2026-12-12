@@ -5,8 +5,8 @@ import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
-import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
@@ -14,9 +14,7 @@ import type { Connection } from "@codebase/interface";
 
 const graphqlServerService = new GraphqlServerService();
 
-const paginationService = new LiteraturePaginationService(
-  new GraphqlServerService(),
-);
+const paginationService = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   paginationService.createEmptyConnection<T>();
 
@@ -57,7 +55,7 @@ describe(LiteratureRelationsPagingService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       LiteratureRelationsPagingService,
-      { providers: [GraphqlServerService, LiteraturePaginationService] },
+      { providers: [GraphqlServerService, PaginationService] },
     ));
   });
 

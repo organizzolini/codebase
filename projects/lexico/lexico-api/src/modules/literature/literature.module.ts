@@ -11,6 +11,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
+import { PaginationModule } from "../pagination/pagination.module";
 import { WordsModule } from "../words/words.module";
 
 import { LiteratureResolver } from "./literature.resolver";
@@ -21,7 +22,6 @@ import { LibraryService } from "./modules/library/library.service";
 import { LibraryQueryService } from "./modules/library/modules/query/library-query.service";
 import { LinesResolver } from "./modules/lines/lines.resolver";
 import { LiteratureMappingService } from "./modules/mapping/literature-mapping.service";
-import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 import { LiteratureRelationsPagingService } from "./modules/relations/literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "./modules/relations/literature-relations.loader";
 import { LiteratureRelationsService } from "./modules/relations/literature-relations.service";
@@ -35,13 +35,10 @@ import { WordCandidatesService } from "./modules/word-candidates/word-candidates
  */
 @Module({
   controllers: [],
-  exports: [
-    LiteratureMappingService,
-    LiteraturePaginationService,
-    LiteratureService,
-  ],
+  exports: [LiteratureMappingService, LiteratureService],
   imports: [
     GraphqlServerModule,
+    PaginationModule,
     WordsModule,
     TypeOrmModule.forFeature([Author, Text, Line, Token, WordForm, WordLexeme]),
   ],
@@ -58,7 +55,6 @@ import { WordCandidatesService } from "./modules/word-candidates/word-candidates
     LibraryQueryService,
     LibraryService,
     LiteratureMappingService,
-    LiteraturePaginationService,
     LiteratureRelationsPagingService,
     WordCandidatesResolver,
     WordCandidatesService,

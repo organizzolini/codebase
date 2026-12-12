@@ -3,22 +3,23 @@ import DataLoader from "dataloader";
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import {
-  EMPTY_PARTITION_COUNTS,
-  LOAD_CHUNK_SIZE,
-} from "../../literature.constants";
-import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
+import { LOAD_CHUNK_SIZE } from "../../../pagination/pagination.constants";
+import { PaginationService } from "../../../pagination/pagination.service";
+
+import { EMPTY_PARTITION_COUNTS } from "./literature-relations.constants";
 
 import type {
-  ConnectionRequest,
   IdentifiedEntity,
   PageLimits,
   PaginationParameters,
+  SqlCondition,
+} from "../../../pagination/pagination.types";
+import type {
+  ConnectionRequest,
   PartitionBounds,
   PartitionCounts,
   PartitionedConnectionQuery,
   PartitionedCursorPosition,
-  SqlCondition,
 } from "../../literature.types";
 import type { Connection } from "@codebase/interface";
 
@@ -30,8 +31,8 @@ export class LiteratureRelationsPagingService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(LiteraturePaginationService)
-    private readonly paginationService: LiteraturePaginationService,
+    @Inject(PaginationService)
+    private readonly paginationService: PaginationService,
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,
   ) {}

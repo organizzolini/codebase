@@ -23,7 +23,7 @@ import {
   walkForward,
 } from "../../../../../testing/literature/relay-connection-walk";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
 import { TextArguments } from "./text-argument.entities";
 import { TextLookupInput } from "./text-lookup-input.entities";

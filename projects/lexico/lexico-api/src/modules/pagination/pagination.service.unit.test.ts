@@ -4,12 +4,12 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Line } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../../../testing/mocks";
-import { LOAD_CHUNK_SIZE } from "../../literature.constants";
+import { createRepositoryMock } from "../../../testing/mocks";
 
-import { LiteraturePaginationService } from "./literature-pagination.service";
+import { LOAD_CHUNK_SIZE } from "./pagination.constants";
+import { PaginationService } from "./pagination.service";
 
-import type { ConnectionQuery, PageReadRow } from "../../literature.types";
+import type { ConnectionQuery, PageReadRow } from "./pagination.types";
 
 const graphqlServerService = new GraphqlServerService();
 
@@ -76,16 +76,21 @@ function createLineQuery(
   };
 }
 
-describe(LiteraturePaginationService, () => {
-  let service: LiteraturePaginationService;
+describe(PaginationService, () => {
+  let service: PaginationService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(
-      LiteraturePaginationService,
-      {
-        providers: [GraphqlServerService],
-      },
-    ));
+    ({ instance: service } = await buildTestingModule(PaginationService, {
+      providers: [GraphqlServerService],
+    }));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PaginationService, {
+      providers: [GraphqlServerService],
+    });
+
+    expect(instance).toBeInstanceOf(PaginationService);
   });
 
   describe("slicePage", () => {

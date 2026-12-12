@@ -11,9 +11,9 @@ import {
 } from "@codebase/lexico-db";
 
 import { LexemesModule } from "../lexemes/lexemes.module";
-import { LiteratureModule } from "../literature/literature.module";
-import { MacronsModule } from "../macrons/macrons.module";
+import { PaginationModule } from "../pagination/pagination.module";
 
+import { MacronsModule } from "./modules/macrons/macrons.module";
 import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { SearchResolver } from "./search.resolver";
 import { SearchService } from "./search.service";
@@ -27,8 +27,8 @@ import { SearchService } from "./search.service";
   imports: [
     GraphqlServerModule,
     LexemesModule,
-    LiteratureModule,
     MacronsModule,
+    PaginationModule,
     TypeOrmModule.forFeature([Lexeme, Word, Translation, WordLexeme, WordForm]),
   ],
   providers: [SearchMatchingService, SearchResolver, SearchService],

@@ -9,7 +9,7 @@ import {
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";

@@ -10,9 +10,9 @@ import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { PaginationService } from "../../../pagination/pagination.service";
 import { LiteratureService } from "../../literature.service";
-import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 import { TextsResolver } from "../texts/texts.resolver";
@@ -29,7 +29,7 @@ import type { Connection } from "@codebase/interface";
 const mapper = createLiteratureMapper();
 const toAuthorType = mapper.toAuthorType.bind(mapper);
 const toTextType = mapper.toTextType.bind(mapper);
-const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const pagination = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 

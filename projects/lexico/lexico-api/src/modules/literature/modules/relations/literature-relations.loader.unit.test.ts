@@ -5,7 +5,7 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "./literature-relations.loader";
@@ -13,7 +13,7 @@ import { LiteratureRelationsService } from "./literature-relations.service";
 
 import type { Connection } from "@codebase/interface";
 
-const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const pagination = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -26,7 +26,7 @@ async function createLoader(
       GraphqlServerService,
       { provide: LiteratureRelationsService, useValue: service },
       LiteratureRelationsPagingService,
-      LiteraturePaginationService,
+      PaginationService,
     ],
   });
   return instance;

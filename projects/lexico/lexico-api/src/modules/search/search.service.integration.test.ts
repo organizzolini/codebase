@@ -28,9 +28,9 @@ import {
   startLexicoDatabaseTestingModule,
 } from "../../../testing/database";
 import { createSearchMatcher } from "../../../testing/mappers";
-import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
-import { MacronsService } from "../macrons/macrons.service";
+import { PaginationService } from "../pagination/pagination.service";
 
+import { MacronsService } from "./modules/macrons/macrons.service";
 import { SearchMatchSource } from "./modules/search-results/search.entities";
 import { SearchService } from "./search.service";
 
@@ -122,7 +122,7 @@ describe("search service integration suite", () => {
       database.repository(Translation),
       new MacronsService(),
       createSearchMatcher(),
-      new LiteraturePaginationService(new GraphqlServerService()),
+      new PaginationService(new GraphqlServerService()),
       createMock<LoggerService>(),
       new GraphqlServerService(),
     );

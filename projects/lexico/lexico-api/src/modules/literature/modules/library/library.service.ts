@@ -31,7 +31,7 @@ import {
 } from "./modules/query/library.functions";
 import { LibrarySortField } from "./modules/sort/library-sort.entities";
 
-import type { QueryBuilder } from "../../literature.types";
+import type { QueryBuilder } from "../../../pagination/pagination.types";
 import type {
   LibraryAuthorRecord,
   LibraryFacetsRecord,

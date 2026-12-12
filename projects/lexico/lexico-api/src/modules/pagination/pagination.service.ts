@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { GraphqlServerService } from "@codebase/interface";
 
-import { ENTITY_ID_PATTERN, LOAD_CHUNK_SIZE } from "../../literature.constants";
+import { ENTITY_ID_PATTERN, LOAD_CHUNK_SIZE } from "./pagination.constants";
 
 import type {
   ConnectionQuery,
@@ -14,20 +14,24 @@ import type {
   PageReadRow,
   PaginationParameters,
   SqlCondition,
-} from "../../literature.types";
+} from "./pagination.types";
 import type { Connection } from "@codebase/interface";
 
 /**
  * Pages a filtered query into a Relay connection in SQL, reading and writing its cursors.
  */
 @Injectable()
-export class LiteraturePaginationService {
+export class PaginationService {
   // 🏗 Dependency Injection
 
   constructor(
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,
   ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
 
   // 🔏 Private Methods
 

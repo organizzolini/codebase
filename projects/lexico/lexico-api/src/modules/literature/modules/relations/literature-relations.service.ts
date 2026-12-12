@@ -11,9 +11,9 @@ import {
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
+import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type {
   AncestorLink,
-  PaginationParameters,
   SiblingNeighbors,
   TextSiblings,
 } from "../../literature.types";

@@ -17,7 +17,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
@@ -27,7 +27,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 const graphqlServerService = new GraphqlServerService();
 
-const pagination = new LiteraturePaginationService(new GraphqlServerService());
+const pagination = new PaginationService(new GraphqlServerService());
 const createEmptyConnection = <T>(): Connection<T> =>
   pagination.createEmptyConnection<T>();
 
@@ -164,7 +164,7 @@ describe("literature relations integration suite", () => {
       database.repository(Text),
       database.repository(Token),
       new LiteratureRelationsPagingService(
-        new LiteraturePaginationService(new GraphqlServerService()),
+        new PaginationService(new GraphqlServerService()),
         new GraphqlServerService(),
       ),
     );

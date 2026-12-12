@@ -1,7 +1,7 @@
 import { Inject, Injectable, Scope } from "@nestjs/common";
 import DataLoader from "dataloader";
 
-import { LOAD_CHUNK_SIZE } from "../../literature.constants";
+import { LOAD_CHUNK_SIZE } from "../../../pagination/pagination.constants";
 
 import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";

@@ -14,9 +14,9 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
-import { MacronsService } from "../macrons/macrons.service";
+import { PaginationService } from "../pagination/pagination.service";
 
+import { MacronsService } from "./modules/macrons/macrons.service";
 import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { SearchMatchSource } from "./modules/search-results/search.entities";
 import {
@@ -62,8 +62,8 @@ export class SearchService {
     private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
-    @Inject(LiteraturePaginationService)
-    private readonly paginationService: LiteraturePaginationService,
+    @Inject(PaginationService)
+    private readonly paginationService: PaginationService,
     private readonly logger: LoggerService,
     @Inject(GraphqlServerService)
     private readonly graphqlServerService: GraphqlServerService,

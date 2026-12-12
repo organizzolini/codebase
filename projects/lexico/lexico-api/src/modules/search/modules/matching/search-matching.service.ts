@@ -16,7 +16,7 @@ import {
 } from "@codebase/lexico-db";
 
 import { LexemesService } from "../../../lexemes/lexemes.service";
-import { ENTITY_ID_PATTERN } from "../../../literature/literature.constants";
+import { ENTITY_ID_PATTERN } from "../../../pagination/pagination.constants";
 import {
   ENCLITIC_FALSE_POSITIVES,
   ENCLITIC_SUFFIXES,
@@ -32,7 +32,7 @@ import {
   SearchMatchSource,
 } from "../search-results/search.entities";
 
-import type { CursorClaim } from "../../../literature/literature.types";
+import type { CursorClaim } from "../../../pagination/pagination.types";
 import type {
   EncliticDecompositionResult,
   LexemeSearchMatch,

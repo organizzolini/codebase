@@ -16,7 +16,7 @@ import {
 } from "../../../../../testing/fixtures/reading-passage";
 import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
 import { LinesArguments } from "./line-arguments.entities";
 import { LinesRangeInput } from "./lines-range-input.entities";

@@ -20,7 +20,7 @@ import {
   walkForward,
 } from "../../../../../testing/literature/relay-connection-walk";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
-import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
+import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
 
 import { AuthorArguments } from "./author-argument.entities";
 import { AuthorLookupInput } from "./author-lookup-input.entities";

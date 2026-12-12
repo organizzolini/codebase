@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { SearchEnglishArguments } from "../search/modules/search-arguments/search-english-arguments.entities";
+import { SearchLatinArguments } from "../search/modules/search-arguments/search-latin-arguments.entities";
+
 import { PaginationArguments } from "./pagination-arguments.entities";
-import { SearchEnglishArguments } from "./search-english-arguments.entities";
-import { SearchLatinArguments } from "./search-latin-arguments.entities";
 
 describe("search pagination arguments entities suite", () => {
   it("constructs pagination and search argument entities", () => {

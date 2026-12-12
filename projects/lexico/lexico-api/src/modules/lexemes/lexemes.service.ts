@@ -44,8 +44,6 @@ export class LexemesService {
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
-
   /** Maps each relation a lexeme loaded to its GraphQL type. */
   private toLexemeRelations(
     lexeme: Lexeme,
@@ -149,4 +147,6 @@ export class LexemesService {
       data: translation.data,
     } satisfies GraphQLFields<TranslationType>);
   }
+
+  // 🌎 Public Methods
 }
