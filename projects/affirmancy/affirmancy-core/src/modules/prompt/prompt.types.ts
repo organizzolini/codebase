@@ -28,6 +28,8 @@ export interface PromptDocumentInput {
 /** The inputs of the affirmation generation prompt. */
 export interface PromptGenerateAffirmationsInput {
   readonly documentAnalysis: string;
+  /** The facets this grammar's affirmations draw on, one affirmation each, in order. */
+  readonly facets: readonly Facet[];
   readonly grammar: PromptGrammar;
   readonly subject: PromptSubject;
 }

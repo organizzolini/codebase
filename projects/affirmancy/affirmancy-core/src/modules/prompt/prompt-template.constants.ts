@@ -65,6 +65,11 @@ Generate exactly 3 affirmations for "{subjectName}" that:
 5. Are 12 words or fewer — be concise and direct
 6. Do not end with a period
 
+Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+
+Facets:
+{facets}
+
 Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
   },
   affirmationsGenerateDocument: {

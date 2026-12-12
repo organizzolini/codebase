@@ -30,6 +30,7 @@ import {
 import {
   assignFacets,
   cleanAffirmationText,
+  currentFacets,
   currentGrammar,
   describeMissingAffirmations,
   recursionLimitFor,
@@ -245,6 +246,7 @@ export class AffirmationGraphService {
 
     const messages = this.prompts.affirmationsGenerateAffirmations({
       documentAnalysis: state.documentAnalysis,
+      facets: currentFacets(state),
       grammar,
       subject: state.subject,
     });

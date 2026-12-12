@@ -52,6 +52,17 @@ export function cleanAffirmationText(text: string): string {
     .trim();
 }
 
+/** The facets of the grammar the graph is working on, from `grammarFacets` at `grammarIndex`. */
+export function currentFacets(state: AffirmationGraphState): readonly Facet[] {
+  const facets = state.grammarFacets.at(state.grammarIndex);
+
+  if (facets === undefined) {
+    throw new Error(`There are no facets at position ${state.grammarIndex}`);
+  }
+
+  return facets;
+}
+
 /** The grammar the graph is working on; the state holds it at `grammarIndex`. */
 export function currentGrammar(
   state: AffirmationGraphState,

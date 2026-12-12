@@ -97,6 +97,12 @@ export class PromptService {
       ...this.subjectValues(input.subject),
       ...this.grammarValues(input.grammar),
       documentAnalysis: input.documentAnalysis,
+      facets: input.facets
+        .map(
+          (facet, index) =>
+            `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}`,
+        )
+        .join("\n\n"),
     });
   }
 

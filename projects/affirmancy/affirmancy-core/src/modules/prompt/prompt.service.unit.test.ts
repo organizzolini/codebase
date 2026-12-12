@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   EXPECTED_MESSAGES,
   EXPECTED_SEARCH_QUERY,
+  FACET_INPUTS,
   GRAMMAR_INPUTS,
   SUBJECT,
 } from "../../../testing/prompt.fixtures";
@@ -84,10 +85,49 @@ describe(PromptService, () => {
     expect(
       service.affirmationsGenerateAffirmations({
         documentAnalysis: "BRIEF TEXT",
+        facets: FACET_INPUTS,
         grammar: GRAMMAR_INPUTS.firstSingular,
         subject: SUBJECT,
       }),
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateAffirmations);
+  });
+
+  it("lists every assigned facet in order", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsGenerateAffirmations({
+      documentAnalysis: "BRIEF TEXT",
+      facets: [
+        {
+          imagery: "FIRST IMAGERY",
+          lesson: "FIRST LESSON",
+          name: "FIRST FACET",
+        },
+        {
+          imagery: "SECOND IMAGERY",
+          lesson: "SECOND LESSON",
+          name: "SECOND FACET",
+        },
+        {
+          imagery: "THIRD IMAGERY",
+          lesson: "THIRD LESSON",
+          name: "THIRD FACET",
+        },
+      ],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      subject: SUBJECT,
+    });
+    const content = user?.content ?? "";
+
+    expect(content).toContain("FIRST IMAGERY");
+    expect(content).toContain("SECOND IMAGERY");
+    expect(content).toContain("THIRD IMAGERY");
+    expect(content.indexOf("FIRST FACET")).toBeGreaterThan(-1);
+    expect(content.indexOf("FIRST FACET")).toBeLessThan(
+      content.indexOf("SECOND FACET"),
+    );
+    expect(content.indexOf("SECOND FACET")).toBeLessThan(
+      content.indexOf("THIRD FACET"),
+    );
   });
 
   it("asks for at least as many facets as lines wanted", async () => {

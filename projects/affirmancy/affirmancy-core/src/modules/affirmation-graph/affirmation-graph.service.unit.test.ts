@@ -115,6 +115,62 @@ describe(AffirmationGraphService, () => {
     expect(update.tokenUsage).toStrictEqual(usage);
   });
 
+  it("generateAffirmations passes the current grammar's facets to the prompt", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      moduleOptions,
+    );
+    const firstFacets = [{ imagery: "first", lesson: "first", name: "first" }];
+    const secondFacets = [
+      { imagery: "second", lesson: "second", name: "second" },
+    ];
+    const grammar = {
+      emoji: "1",
+      examples: [],
+      id: "one",
+      name: "One",
+      note: "first",
+    };
+    const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { affirmations: [] },
+      usage,
+    });
+
+    await instance.generateAffirmations({
+      attempt: 0,
+      attemptPassed: false,
+      candidates: [],
+      document: "",
+      documentAnalysis: "THE BRIEF",
+      facets: [],
+      grammarFacets: [firstFacets, secondFacets],
+      grammarIndex: 1,
+      grammars: [grammar, { ...grammar, id: "two" }],
+      keptTexts: [],
+      modelCalls: [],
+      outcomes: [],
+      query: "",
+      rejectedCount: 0,
+      reviews: [],
+      sourceAnalysis: "",
+      sources: "",
+      subject: { name: "Head", typeName: "Color" },
+      subjectId: "subject-1",
+      subjectType: "color",
+      threadId: "thread-1",
+      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      validationFailures: [],
+    });
+
+    expect(
+      mock(PromptService).affirmationsGenerateAffirmations,
+    ).toHaveBeenCalledWith(expect.objectContaining({ facets: secondFacets }));
+  });
+
   it("sets logger context", async () => {
     expect.hasAssertions();
 
