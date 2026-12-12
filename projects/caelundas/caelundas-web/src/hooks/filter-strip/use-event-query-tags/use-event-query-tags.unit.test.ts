@@ -9,7 +9,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useEventQueryGroup } from "../../group-strip/use-event-query-group/use-event-query-group";
 import { useEventQuerySort } from "../../query-strip/use-event-query-sort/use-event-query-sort";
 import { useEventQueryFilter } from "../use-event-query-filter/use-event-query-filter";
@@ -17,7 +17,7 @@ import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu"
 
 import { useEventQueryTags } from "./use-event-query-tags";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,

@@ -175,7 +175,7 @@ describe("event grouping", () => {
 
     await pickCalendarLayout("Timeline");
 
-    await expect(screen.findByTestId("timeline")).resolves.toBeDefined();
+    await expect(screen.findByTestId("layout-timeline")).resolves.toBeDefined();
 
     await expect(readGrouping()).resolves.toBe("GroupStart / Month");
   });
@@ -193,7 +193,7 @@ describe("event grouping", () => {
       });
 
       await pickCalendarLayout(layout);
-      await screen.findByTestId(layout.toLowerCase());
+      await screen.findByTestId(`layout-database-${layout.toLowerCase()}`);
       await pickCalendarLayout("Table");
 
       const back = await screen.findByRole("button", { name: "Simple" });

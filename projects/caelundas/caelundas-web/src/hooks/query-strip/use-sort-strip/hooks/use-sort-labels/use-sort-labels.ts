@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { parseMetrics } from "../../../../../components/layouts/metrics/metrics.utilities";
+import { parseMetrics } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.utilities";
 import {
   DEFAULT_SORT_LABEL,
   SORT_OPTIONS,

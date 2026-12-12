@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { EventHoverOverlay } from "./event-hover-overlay";
 
-import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const EVENT: CalendarEventRecord = {
   color: null,
@@ -42,7 +42,7 @@ describe(EventHoverOverlay, () => {
 
   it("opens the event's hover card", async () => {
     render(<EventHoverOverlay event={EVENT} />);
-    const tooltip = screen.getByTestId("calendar-event-tooltip");
+    const tooltip = screen.getByTestId("event-tooltip");
     fireEvent.focus(tooltip.firstElementChild ?? tooltip);
 
     await expect(

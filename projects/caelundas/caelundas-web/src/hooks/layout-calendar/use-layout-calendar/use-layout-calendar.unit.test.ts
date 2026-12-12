@@ -1,0 +1,77 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { useLayoutCalendar } from "./use-layout-calendar";
+
+import type { UseLayoutCalendarProperties } from "./use-layout-calendar.types";
+
+const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
+const EVENTS: UseLayoutCalendarProperties["events"] = [];
+const GROUPING: NonNullable<UseLayoutCalendarProperties["grouping"]> = [];
+
+function setup(
+  layout: UseLayoutCalendarProperties["layout"],
+  compact = false,
+): ReturnType<
+  typeof renderHook<
+    ReturnType<typeof useLayoutCalendar>,
+    UseLayoutCalendarProperties
+  >
+> {
+  return renderHook(() =>
+    useLayoutCalendar({
+      anchor: ANCHOR,
+      compact,
+      events: EVENTS,
+      grouping: GROUPING,
+      layout,
+      timeZone: "UTC",
+    }),
+  );
+}
+
+describe(useLayoutCalendar, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useLayoutCalendar({
+        anchor: ANCHOR,
+        compact: false,
+        events: EVENTS,
+        grouping: GROUPING,
+        layout: "week",
+        timeZone: "UTC",
+      }),
+    );
+
+    expect(result.current).toStrictEqual({
+      contentClassName: undefined,
+      frame: expect.objectContaining({ view: "week", views: ["week"] }),
+      grid: expect.objectContaining({ events: [] }),
+      groupSort: expect.anything(),
+    });
+  });
+
+  it("keeps its frame, grid and group order across a rerender", () => {
+    const { rerender, result } = setup("week");
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.frame).toBe(first.frame);
+    expect(result.current.grid).toBe(first.grid);
+    expect(result.current.groupSort).toBe(first.groupSort);
+    expect(result.current.contentClassName).toBe(first.contentClassName);
+  });
+
+  it("scrolls the content of a phone's week", () => {
+    expect(setup("week", true).result.current.contentClassName).toBe(
+      "overflow-auto",
+    );
+    expect(setup("day", true).result.current.contentClassName).toBeUndefined();
+  });
+
+  it("frames the month, the week and the day as the scale they are", () => {
+    expect(setup("month").result.current.frame.view).toBe("month");
+    expect(setup("day").result.current.frame.view).toBe("day");
+  });
+});

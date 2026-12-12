@@ -5,7 +5,7 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 
 import { DisplayStrip } from "./display-strip";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 
 async function openMenu(): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "Display" }));

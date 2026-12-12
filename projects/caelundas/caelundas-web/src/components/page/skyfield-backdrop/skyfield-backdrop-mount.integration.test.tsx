@@ -5,7 +5,7 @@ import { readServedApi } from "../../../../testing/calendar/calendar-api";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { setReducedMotion } from "../../../../testing/viewport";
 import { getRouter } from "../../../router";
-import { EventsCalendar } from "../../calendar/events-calendar/events-calendar";
+import { Layouts } from "../../layouts/layouts/layouts";
 
 import { SkyfieldBackdropMount } from "./skyfield-backdrop-mount";
 
@@ -38,19 +38,14 @@ vi.mock(import("../../../router"), async (importOriginal) => {
 
 // Counts how often the page renders the calendar, to show a change to the
 // sky's keys leaves it alone.
-vi.mock(
-  import("../../calendar/events-calendar/events-calendar"),
-  async (importOriginal) => {
-    const original = await importOriginal();
+vi.mock(import("../../layouts/layouts/layouts"), async (importOriginal) => {
+  const original = await importOriginal();
 
-    return {
-      ...original,
-      EventsCalendar: vi.fn<typeof original.EventsCalendar>(
-        original.EventsCalendar,
-      ),
-    };
-  },
-);
+  return {
+    ...original,
+    Layouts: vi.fn<typeof original.Layouts>(original.Layouts),
+  };
+});
 
 // Each test renders the whole route; a loaded continuous integration runner
 // took 5 to 7 seconds for the slowest of them, past the default 5, so the limit
@@ -319,7 +314,7 @@ describe("skyfield backdrop", () => {
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value as
       | ReturnType<typeof getRouter>
       | undefined;
-    const rendered = vi.mocked(EventsCalendar).mock.calls.length;
+    const rendered = vi.mocked(Layouts).mock.calls.length;
 
     await act(async () => {
       await router?.navigate({
@@ -339,7 +334,7 @@ describe("skyfield backdrop", () => {
       ).toBe("60");
     });
 
-    expect(vi.mocked(EventsCalendar)).toHaveBeenCalledTimes(rendered);
+    expect(vi.mocked(Layouts)).toHaveBeenCalledTimes(rendered);
   });
 
   it("says nothing of the pole's own one-degree cut at the defaults", async () => {

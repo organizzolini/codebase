@@ -1,5 +1,5 @@
-import { resolveEventGrouping } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { resolveEventGrouping } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";

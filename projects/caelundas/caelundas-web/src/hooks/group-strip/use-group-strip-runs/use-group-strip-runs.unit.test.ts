@@ -6,7 +6,7 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
 import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 

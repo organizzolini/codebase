@@ -13,8 +13,8 @@ import {
   LAYOUT_LABELS,
   TIMELINE_SCALE_LABELS,
   TIMELINE_SCALES,
-} from "../../layout/use-layout-parameters/layout-names.constants";
-import { parseLayoutName } from "../../layout/use-layout-parameters/layout-names.utilities";
+} from "../../layouts/use-layout-parameters/layout-names.constants";
+import { parseLayoutName } from "../../layouts/use-layout-parameters/layout-names.utilities";
 import { useLayoutQuery } from "../../query/use-layout-query/use-layout-query";
 
 import {
@@ -26,7 +26,7 @@ import type { QueryMenuModel } from "../../../components/controls/query-strip/qu
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-parameters/layout-names.types";
+} from "../../layouts/use-layout-parameters/layout-names.types";
 import type { LayoutQueryChange } from "../../query/use-layout-query/use-layout-query.types";
 import type {
   UseLayoutGroup,

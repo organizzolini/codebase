@@ -16,7 +16,7 @@ describe(useRowBuilders, () => {
       listGroupIds: expect.anything(),
       listGroupLevels: expect.anything(),
       orderEventGroups: expect.anything(),
-      reduceTableGroups: expect.anything(),
+      reduceLayoutGroups: expect.anything(),
       toResetKey: expect.anything(),
       toTableRows: expect.anything(),
     });

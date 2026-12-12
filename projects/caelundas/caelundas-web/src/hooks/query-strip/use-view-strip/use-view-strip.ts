@@ -1,10 +1,10 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toUrlSorts } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import { toEventFilterInput } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { toEventFilterInput } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { toUrlSorts } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
@@ -18,12 +18,12 @@ import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { UrlSort } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type {
   ViewChoice,

@@ -67,66 +67,93 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
+`src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
 
 - **Calendar**: the vendored ReUI event calendar from `@codebase/presentation`, composed here and never edited.
 
-The calendar adds its data layer:
+The layouts add their data layer. Every component folder is
+`src/components/<feature>/<component>/`, and a conformetry instance: `<component>.tsx`
+with a `div` root that takes a `className`, and a `<component>.unit.test.tsx` whose first
+case checks it. Nested pieces are `<component>/components/<piece>/`. There is no
+`hooks/` folder in a component folder: the structure lint forbids it.
 
 ```text
 src/
   components/
-    calendar/events-calendar/    # The calendar: its grid, loader, API client, days, formats,
-                                 # colors and groups, and its empty, error and skeleton states
-    events/                      # An event drawn: pill, card, row, tooltip, glyphs, overflow list,
-                                 # virtual list, cluster dialog and the right-click query menu
-    tags/                        # Tag icon, lead (its icons and symbols) and the icons provider
-    controls/                    # The pill: one Pill (icon, label and count, a button when
-                                 # pressed) with its variants in components/: pill-content,
-                                 # event-pill and tag-pills; then the query menu tree (the tag
-                                 # tree every strip and the event menu share, its options with
-                                 # the ellipsis and node menus), the query strip and its facets
-    querying/query-bar/          # The query bar, with its layout, view, page, select, group, sort
-                                 # and filter strips, their operation-specific facet buttons,
-                                 # and the strip view and facet they share
-    layouts/                     # One folder a layout: month, week, timeline, table, charts, totals
-                                 # (charts and totals share metrics), each with its own components/
-    page/                        # Page chrome: toolbar, date picker, navigation,
-                                 # the skyfield backdrop and the not-found page
+    layouts/                     # layouts: the routed page (Layouts, with its viewport, groups
+                                 # provider and skeleton), then one folder a layout:
+                                 # layout-calendar (month, week and day, week and day sharing one
+                                 # component), layout-timeline, layout-database-table,
+                                 # layout-database-charts, layout-database-totals and
+                                 # layout-database-metrics (charts and totals share it)
+    events/                      # An event drawn, and each layout's way of drawing it: event-calendar,
+                                 # event-timeline, event-database-totals, with the card, row, tooltip,
+                                 # glyphs, overflow list, cluster dialog and the right-click event-menu
+    event-groups/                # A group of events in each layout: event-group-calendar,
+                                 # event-group-timeline and event-group-database-totals
+    tags/                        # The tag icon, lead, pills and icons provider
+    time-labels/                 # time-label, time-label-menu and time-label-option
+    layout-states/               # layout-empty, layout-error, page-not-found, virtual-list
+                                 # and layout-skeleton
+    controls/                    # The pill, the query menu tree (the tag tree every strip and the
+                                 # event menu share), the query strip and its facets, the state box
+    querying/query-bar/          # The query bar, its strips and their facet buttons; its
+                                 # components/query-data holds data-api, data-loader, data-days,
+                                 # data-search, data-groups, data-colors, data-color-schemes and
+                                 # data-format
+    page/                        # Page chrome: toolbar, date picker and the skyfield backdrop
   graphql/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents and MSW handlers
-  hooks/
-    query/                      # The link's query keys, one use*Query hook each (use-filter-query,
-                                # use-group-query, use-sort-query, use-select-query, use-page-query,
-                                # use-fold-query, use-view-query, use-layout-query, use-display-query),
-                                # reading and writing their own keys; use-facet-tree builds the tag
-                                # trees and use-query-menu-tree the shared menu's rows and presses
-    query-strip/                # One use*Strip hook a strip over its query hook: use-layout-strip,
-                                # use-view-strip, use-select-strip, use-page-strip, use-sort-strip,
-                                # use-display-strip; use-query-strip, use-query-strip-facet and
-                                # use-query-facet-ellipsis hold what they share (use-strip-lines sits
-                                # under use-query-strip)
-    filter-strip/, group-strip/ # The Filter and Group strips' own hooks: fields, tree, rules, items,
-                                # runs, replace and change
-    layout/                     # The layout's link keys and names (use-layout-parameters,
-                                # use-layout-names) and each layout's hooks
-    calendar/                   # The calendar's colors, days, groups, pages and viewport
-    controls/, events/, page/   # The hooks under the pills, event drawing and page chrome
-    params/                     # The metric layouts' values, and the skyfield's link keys
-                                # (use-skyfield-parameters)
-    tags/                       # The tag icons, glyphs and lead the lists share
-    skyfield/                   # The skyfield's link overrides, settings and request (use-skyfield),
-                                # and the table and timeline's row hooks
+  hooks/                         # Hooks live only here, as <group>/use-*/, never in a component folder
+    query/                       # The link's query keys, one use*Query hook each (use-filter-query,
+                                 # use-group-query, use-sort-query, use-select-query, use-page-query,
+                                 # use-fold-query, use-view-query, use-layout-query, use-display-query),
+                                 # use-facet-tree and use-query-menu-tree
+    query-strip/                 # One use*Strip hook a strip over its query hook, and the
+                                 # use-query-strip family they share
+    filter-strip/, group-strip/  # The Filter and Group strips' own hooks
+    query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
+                                 # use-calendar-days, use-calendar-groups, use-calendar-format and
+                                 # the color hooks
+    events/                      # The hooks under event drawing and its time labels
+    layouts/                     # The routed page: use-layouts, use-calendar-viewport,
+                                 # use-calendar-pages, use-layout-group-expansion, the link's
+                                 # layout keys and names (use-layout-parameters, use-layout-names)
+                                 # and use-layout-timeline, whose rows, tree, scale, window,
+                                 # clusters, lanes and bar dialog sit in its hooks/
+    layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
+                                 # its hooks/, and the cluster, month, week-edge and all-day hooks
+    layout-database/             # The metrics, charts and totals hooks, among them
+                                 # use-layout-metrics and use-metric-catalog
+    layout-database-table/       # The table hooks every layout reads (use-table and its cells,
+                                 # groups, group row and navigation) and use-layout-database-table
+    controls/                    # The hooks under the pills and the tag icons and leads
+    page/                        # The hooks under page chrome: the date picker, the skyfield
+                                 # (use-skyfield, use-skyfield-parameters) and the virtual list
+                                 # and its empty-state helpers
 testing/
   graphql-api.ts                 # Serves generated MSW handlers over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   render-with-search.tsx         # Renders a component on a memory router: its hooks read and write a real link
 ```
+
+### Conventions
+
+- **Hooks.** Each piece of logic is a memoizing hook member (`useMemo` or
+  `useCallback`), so a hook's result is stable across rerenders. A sub-hook lives at
+  `use-*/hooks/use-*/`, beside its parent and never in a component folder.
+  Callidescope's call-depth limit of 6 shapes where a sub-hook goes: a deeper
+  call chain splits into sub-hooks.
+- **Non-React code** (the loader, the API client, the search schema reader, route test
+  helpers) lives only in `*.utilities.ts` files, next to `*.constants.ts`,
+  `*.schemas.ts` and `*.types.ts`.
+- **The vendored calendar** is imported as `ReuiEventCalendar`.
+- **The timeline's scales** are Day, Week, Month and Year.
 
 ### Skyfield Data
 
@@ -146,7 +173,7 @@ the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
 read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/`)
+the ecliptic, both drawn by the API. the skyfield controls (`src/hooks/page/use-skyfield/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
@@ -164,7 +191,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The layouts' route tests live in `src/components/calendar/events-calendar/events-calendar.utilities.integration.test.tsx`, beside
+The layouts' route tests live in `src/components/layouts/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -180,7 +207,7 @@ Page, Select, Group, Sort and Filter, each a labelled row of facets (the
 Layout strip lists the layouts). The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The layouts are month, week, day, timeline, table, charts and totals, listed in
-  `src/hooks/layout/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
+  `src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
@@ -188,8 +215,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same days and the same filter and grouping) instead of listing them.
   `useMetrics` reads the API's `metrics` query through `queryApi`,
   keyed by its input and keeping the last answer while the next loads;
-  `useMetricLayout` adds the sorts, navigation by days and the table's shared
-  open groups (`TableGroupsContext`, which both layouts register their group ids
+  `useLayoutMetrics` adds the sorts, navigation by days and the table's shared
+  open groups (`LayoutGroupsContext`, which both layouts register their group ids
   in, so open groups carry across Table, Charts and Totals), and
   `useMetricGroupRows` flattens the tree to the groups shown now. The metric
   catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
@@ -213,7 +240,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
-  (`src/components/layouts/metrics/`): `DURATION` is minutes
+  (`src/components/layouts/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
@@ -297,7 +324,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useCalendarViewport` (`src/hooks/calendar/use-calendar-viewport/`): a
+- Three widths are told apart, in `useCalendarViewport` (`src/hooks/layouts/use-calendar-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -315,7 +342,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
   event, wrapping inline, so the all-day row scrolls within `ALL_DAY_MAX_HEIGHT`
   and a month cell or bar scrolls or grows rather than truncating.
-- The month is drawn by the app (`Month`), not the vendored calendar,
+- The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
   day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
@@ -338,7 +365,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. In Icon a pill that is pressed opens its
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; pills that do not fit the column end in a "+N" button whose
-  popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
+  popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested
   subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`); every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
@@ -348,8 +375,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `layout.colors=false`.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
-  has: its tags with the tags above them, then its timings. `EventQueryMenu`
-  (`src/components/events/event-query-menu/`) wraps each event in a
+  has: its tags with the tags above them, then its timings. `EventMenu`
+  (`src/components/events/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
   as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
@@ -365,8 +392,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   a right click anywhere on an event's box: the week and day grid's event box
   (its box is wrapped whole), an open group block's event cards
   (`CalendarBlockSpans`), and every single-event timeline bar, through the
-  Gantt's `renderEventMenu` slot (`TimelineBarMenu`, the same choices as
-  `EventQueryItems`). A box inside another's menu adds none
+  Gantt's `renderEventMenu` slot (`EventTimelineMenu`, the same choices as
+  `EventMenuItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a pill in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
   no single event, so they have none. All three submenus use `QueryMenuTree`
@@ -382,7 +409,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group pill. Open
-  in place (`CalendarGroupBlock`; closed is the default), its events are drawn as a
+  in place (`EventGroupCalendarBlock`; closed is the default), its events are drawn as a
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text
   truncated, with the start and end in the card when it fits and always in its
@@ -397,7 +424,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutDays` in `src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts`), through a cache
+  (`getLayoutDays` in `src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts`), through a cache
   keyed by days and filter. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
@@ -448,7 +475,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   takes the first in the legend's order; one with none keeps the color of its
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
   (`EVENT_COLOR_RULES`); `layout.colors=false` draws none.
-- The timeline is the vendored ReUI Gantt, composed in `Timeline`:
+- The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
   a row per group, nested and collapsible, a tag group grouped below its
   root's children nested under each tag between, and a column counting each
   row's events. The `layout.scale` search parameter holds the span it shows, from a
@@ -457,14 +484,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count
-  (`useTimelineClusters`). Bars that still overlap
-  are packed into lanes (`useTimelineLanes`): a row that needs more
+  (`useLayoutTimelineClusters`, over `use-bar-clustering` and `use-cluster-run`). Bars that still overlap
+  are packed into lanes (`useLayoutTimelineLanes`, over `use-lane-packing`): a row that needs more
   than one gets a row without a title beneath it for each further lane, so
   nothing is drawn over anything else. Lanes are packed over every bar of the
   row, not only those on screen, so scrolling never moves a row.
 - The Gantt draws every row and bar it is handed, windowing neither, so the
   timeline hands bars only to the rows scrolled into view and a few beyond
-  (`useTimelineWindow`). Rows keep one track
+  (`useLayoutTimelineWindow`). Rows keep one track
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
@@ -541,12 +568,12 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
 
-- While the API answers, `CalendarSkeleton` stands in for the page: a
+- While the API answers, `LayoutSkeleton` stands in for the page: a
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `CalendarError`, announced as an alert, with Retry.
-- Days with no events keep the calendar and lay `CalendarEmpty` over it:
+  `LayoutError`, announced as an alert, with Retry.
+- Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
   covered dates. It is announced as a status. When the filters are what
@@ -564,7 +591,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/calendar/events-calendar/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -602,7 +629,7 @@ and the title shows whole. The Filter button opens its menu as a popover at each
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/hooks/layout/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
+`src/hooks/layouts/use-layout-parameters/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
@@ -610,7 +637,7 @@ focusable by themselves.
 
 ## Key files
 
-- [src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
-- [src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts](src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts](src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
+- [src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts](src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

@@ -1,6 +1,6 @@
 import { DynamicIcon } from "lucide-react/dynamic";
 
-import { useIconName } from "../../../hooks/tags/use-icon-name/use-icon-name";
+import { useIconName } from "../../../hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name";
 
 import type { ReactNode } from "react";
 

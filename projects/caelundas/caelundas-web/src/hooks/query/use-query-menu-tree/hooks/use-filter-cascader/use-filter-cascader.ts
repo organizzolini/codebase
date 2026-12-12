@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { SIGN_ROOT_NAME } from "../../../../../components/events/event-query-menu/event-query-menu.constants";
+import { SIGN_ROOT_NAME } from "../../../../../components/events/event-menu/event-menu.constants";
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,

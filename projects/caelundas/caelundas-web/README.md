@@ -22,9 +22,9 @@ cp projects/caelundas/caelundas-api/.env.default projects/caelundas/caelundas-ap
 nx run caelundas-api:start
 ```
 
-The dev and preview servers listen on port 8967, derived from the project name
-with `scripts/shell/text-to-port.sh caelundas-web` as every other application's
-is, and `nx run caelundas-web:stop` frees it.
+The dev and preview servers listen on port 8967, which integration's
+`project-ports` synchronization module derives from the project name, as for
+every `*-api` and `*-web` project, and `nx run caelundas-web:stop` frees it.
 
 The API's address is the `VITE_CAELUNDAS_API_URL` variable, read when the app
 is built or served, `http://localhost:6173/graphql` when unset. Point it at

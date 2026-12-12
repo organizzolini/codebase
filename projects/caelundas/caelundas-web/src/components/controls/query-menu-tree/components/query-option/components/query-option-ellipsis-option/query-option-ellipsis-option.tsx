@@ -2,7 +2,7 @@ import { DropdownMenuItem } from "@codebase/presentation";
 
 import { useNodeMenu } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu";
 import { NODE_RELATIONS } from "../../../../../../../hooks/controls/use-node-menu/use-node-menu.constants";
-import { StateBox } from "../../../../../../controls/state-box/state-box";
+import { StateBox } from "../../../../../state-box/state-box";
 
 import type {
   NodeRelation,

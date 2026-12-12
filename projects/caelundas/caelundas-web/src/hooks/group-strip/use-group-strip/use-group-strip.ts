@@ -1,10 +1,10 @@
 import { ListTree } from "lucide-react";
 
+import { TITLE } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import {
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../components/calendar/events-calendar/calendar-search.utilities";
-import { TITLE } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+} from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { useQueryStripFacet } from "../../query-strip/use-query-strip-facet/use-query-strip-facet";
 import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";
 import { useGroupQuery } from "../../query/use-group-query/use-group-query";

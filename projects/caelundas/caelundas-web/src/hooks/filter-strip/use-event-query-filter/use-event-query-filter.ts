@@ -9,20 +9,20 @@ import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags"
 
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQueryPick,
   EventQuerySections,
   EventQueryTag,
   EventQueryValue,
-} from "../../../components/events/event-query-menu/event-query-menu.types";
+} from "../../../components/events/event-menu/event-menu.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
 
 // 🧩 Hook
 
 /**
- * Gives the event query filter functions.
+ * Builds an event's Filter by choices from its tags and timings, and says which tags can be filtered.
  */
 export function useEventQueryFilter(): UseEventQueryFilterResult {
   // 🪝 Hooks
