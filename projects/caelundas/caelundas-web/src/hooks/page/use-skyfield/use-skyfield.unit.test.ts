@@ -2,9 +2,10 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { caelundasApi } from "../../../../testing/caelundas-api";
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { serveGraphqlApi } from "../../../../testing/graphql-api";
-import { mockSkyfieldQuery } from "../../../graphql/generated/mocks";
+import { SkyfieldDocument } from "../../../graphql/generated/operations";
 
 import { useSkyfield } from "./use-skyfield";
 
@@ -185,7 +186,7 @@ describe(useSkyfield, () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     serveGraphqlApi(
-      mockSkyfieldQuery(({ variables }) =>
+      caelundasApi.query(SkyfieldDocument, ({ variables }) =>
         HttpResponse.json({
           data: {
             skyfield: {
@@ -304,7 +305,7 @@ describe(useSkyfield, () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     serveGraphqlApi(
-      mockSkyfieldQuery(() =>
+      caelundasApi.query(SkyfieldDocument, () =>
         HttpResponse.json({
           data: {
             skyfield: {

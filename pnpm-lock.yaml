@@ -237,9 +237,6 @@ catalogs:
     '@graphql-codegen/typescript':
       specifier: ^7.0.1
       version: 7.0.1
-    '@graphql-codegen/typescript-msw':
-      specifier: ^5.0.0
-      version: 5.0.0
     '@graphql-codegen/typescript-operations':
       specifier: ^7.0.3
       version: 7.0.3
@@ -1882,9 +1879,6 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
-      msw:
-        specifier: 'catalog:'
-        version: 2.15.0(@types/node@26.6.11)(typescript@6.0.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1904,9 +1898,6 @@ importers:
       '@graphql-codegen/typed-document-node':
         specifier: 'catalog:'
         version: 8.0.0(graphql@17.1.0)
-      '@graphql-codegen/typescript-msw':
-        specifier: 'catalog:'
-        version: 5.0.0(graphql@17.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))
       '@graphql-codegen/typescript-operations':
         specifier: 'catalog:'
         version: 7.0.3(graphql@17.1.0)
@@ -1937,6 +1928,9 @@ importers:
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1(@noble/hashes@2.2.0)
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@26.6.11)(typescript@6.0.3)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -7425,13 +7419,6 @@ packages:
     engines: {node: '>=22.18.0'}
     peerDependencies:
       graphql: ^16.0.0 || ^17.0.0
-
-  '@graphql-codegen/typescript-msw@5.0.0':
-    resolution: {integrity: sha512-WdXRwO8Px8DGmI2zL6vOlqHVQpq8C2cuxY+Fs8iMGPd+KuC1QkIDuaMxkBe1Vtn6EYuI7wXxyANNHwp/d3639A==}
-    engines: {node: '>=22.18.0'}
-    peerDependencies:
-      graphql: ^16.0.0 || ^17.0.0
-      msw: ^2.0.0
 
   '@graphql-codegen/typescript-operations@7.0.3':
     resolution: {integrity: sha512-V7q39rKqDCtfijBOJCEu64T4yX+OhTDzUUkRehv0TYYrfZnoiFs+B/qYM1qG1ciyG7cxHmpk8C/o/ygAr3TZEw==}
@@ -20239,16 +20226,6 @@ snapshots:
       auto-bind: 5.0.1
       change-case-all: 2.2.0
       graphql: 17.1.0
-      tslib: 2.9.1
-
-  '@graphql-codegen/typescript-msw@5.0.0(graphql@17.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))':
-    dependencies:
-      '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.1.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.3(graphql@17.1.0)
-      auto-bind: 4.0.0
-      change-case-all: 1.0.15
-      graphql: 17.1.0
-      msw: 2.15.0(@types/node@26.6.11)(typescript@6.0.3)
       tslib: 2.9.1
 
   '@graphql-codegen/typescript-operations@7.0.3(graphql@17.1.0)':

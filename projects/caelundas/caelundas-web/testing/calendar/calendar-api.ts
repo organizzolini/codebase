@@ -9,17 +9,18 @@ import {
 } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import {
-  mockDatasetQuery,
-  mockEventGroupsQuery,
-  mockEventPageQuery,
-  mockEventsQuery,
-  mockMetricCatalogQuery,
-  mockMetricsQuery,
-  mockSkyfieldQuery,
-  mockTagRootsQuery,
-  mockViewsQuery,
-} from "../../src/graphql/generated/mocks";
+  DatasetDocument,
+  EventGroupsDocument,
+  EventPageDocument,
+  EventsDocument,
+  MetricCatalogDocument,
+  MetricsDocument,
+  SkyfieldDocument,
+  TagRootsDocument,
+  ViewsDocument,
+} from "../../src/graphql/generated/operations";
 import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
+import { caelundasApi } from "../caelundas-api";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
@@ -244,10 +245,10 @@ export function serveCalendarApi(
   };
 
   serveGraphqlApi(
-    mockDatasetQuery(async () =>
+    caelundasApi.query(DatasetDocument, async () =>
       answer(() => ({ dataset: summarize(events) })),
     ),
-    mockEventsQuery(async ({ variables }) => {
+    caelundasApi.query(EventsDocument, async ({ variables }) => {
       api.requests.events.push(variables);
 
       if (api.requests.events.length > 1 && (options.delay ?? 0) > 0) {
@@ -260,7 +261,7 @@ export function serveCalendarApi(
         events: findEvents(events, tree, variables),
       }));
     }),
-    mockEventPageQuery(async ({ variables }) => {
+    caelundasApi.query(EventPageDocument, async ({ variables }) => {
       api.requests.eventPages.push(variables);
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
@@ -297,12 +298,12 @@ export function serveCalendarApi(
         };
       });
     }),
-    mockEventGroupsQuery(async ({ variables }) => {
+    caelundasApi.query(EventGroupsDocument, async ({ variables }) => {
       api.requests.eventGroups.push(variables);
 
       return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
     }),
-    mockMetricCatalogQuery(async () => {
+    caelundasApi.query(MetricCatalogDocument, async () => {
       api.requests.catalog += 1;
 
       if (options.catalogError !== undefined) {
@@ -313,7 +314,7 @@ export function serveCalendarApi(
 
       return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
     }),
-    mockMetricsQuery(async ({ variables }) => {
+    caelundasApi.query(MetricsDocument, async ({ variables }) => {
       api.requests.metrics.push(variables.input);
 
       if (options.metricsError !== undefined) {
@@ -326,14 +327,14 @@ export function serveCalendarApi(
         metrics: findMetrics(variables.input, options.emptyGroups),
       }));
     }),
-    mockTagRootsQuery(async ({ variables }) => {
+    caelundasApi.query(TagRootsDocument, async ({ variables }) => {
       api.requests.tagRoots.push(variables);
 
       return answer(() => ({
         tagRoots: findFacets(events, tree, roots, variables),
       }));
     }),
-    mockViewsQuery(async () => {
+    caelundasApi.query(ViewsDocument, async () => {
       api.requests.views += 1;
 
       return answer(() => ({
@@ -342,7 +343,7 @@ export function serveCalendarApi(
         views: [...(options.views ?? [])],
       }));
     }),
-    mockSkyfieldQuery(async ({ variables }) => {
+    caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
       api.requests.skyfield.push(variables.input);
 
       if (options.skyfieldError !== undefined) {
