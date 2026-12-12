@@ -13,4 +13,7 @@ export interface AssayCommandOptions {
 
   /** Similar senses the judge sees per candidate. */
   readonly neighbors?: number;
+
+  /** The pending candidates to skip first. */
+  readonly offset?: number;
 }

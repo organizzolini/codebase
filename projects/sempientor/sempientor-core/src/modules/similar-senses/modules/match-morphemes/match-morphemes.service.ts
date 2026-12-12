@@ -2,18 +2,23 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
+import { AFFIX_PARTS_OF_SPEECH } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
 import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
 } from "../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { MODEL } from "../../../model/model.constants";
-import { CANDIDATE_COUNT, MAXIMUM_POOL } from "../../similar-senses.constants";
+import {
+  CANDIDATE_COUNT,
+  MAXIMUM_POOL,
+  SEARCH_SETTINGS_SQL,
+} from "../../similar-senses.constants";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import {
   AFFIX_MATCHES_SQL,
-  AFFIX_PARTS_OF_SPEECH,
+  AFFIX_SCAN_WIDTH,
   ANY_EMBEDDING_SQL,
   matchMorphemesInputSchema,
   ROOT_MATCHES_SQL,
@@ -29,9 +34,10 @@ import type {
 } from "./match-morphemes.types";
 
 /**
- * Embeds a description once and finds the root and affix morphemes whose senses
- * lie nearest it. Roots come from the similarity funnel, so they are approximate;
- * affixes are ranked exactly over the dictionary's affix entries. Reads only.
+ * Embeds a description once and finds the root morphemes and discovered affixes
+ * whose senses lie nearest it, both from the similarity funnel and so
+ * approximate: an affix by the word senses that place its induced senses.
+ * Reads only.
  */
 @Injectable()
 export class MatchMorphemesService {
@@ -74,19 +80,22 @@ export class MatchMorphemesService {
     return row?.present === true ? "no-matches" : "no-embeddings";
   }
 
-  /** The best affix morphemes by exact cosine to the point. */
+  /** The best affixes by induced centroid and by dictionary entry, one best sense each. */
   private async matchAffixes(
     point: number[],
     language: string,
     count: number,
   ): Promise<MatchedAffix[]> {
-    return this.dataSource.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
-      vectorLiteral(point),
-      this.model.embeddingModel,
-      EMBEDDING_COLUMN_WIDTH,
-      language,
-      count,
-    ]);
+    return this.dataSource.transaction(async (manager) => {
+      await manager.query(SEARCH_SETTINGS_SQL, [String(AFFIX_SCAN_WIDTH)]);
+
+      return manager.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
+        vectorLiteral(point),
+        this.model.embeddingModel,
+        language,
+        count,
+      ]);
+    });
   }
 
   /** The best root morphemes among the senses nearest the point. */

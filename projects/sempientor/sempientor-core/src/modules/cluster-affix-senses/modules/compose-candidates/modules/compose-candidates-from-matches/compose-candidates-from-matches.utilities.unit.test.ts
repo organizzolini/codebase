@@ -67,9 +67,9 @@ function profile(
   weight = 1,
 ): AffixSenseProfile {
   return {
+    affixId: id(form),
     form,
     kind,
-    morphemeId: id(form),
     position: 0,
     produces,
     selects,
@@ -231,9 +231,24 @@ describe("compose candidates from matches utilities", () => {
           {
             form: "unkind",
             parts: [
-              { morphemeId: id("un"), position: 0, senseId: id("applied-un") },
-              { morphemeId: id("kind"), position: 1, senseId: null },
-              { morphemeId: id("stray"), position: 2, senseId: null },
+              {
+                affixId: id("un"),
+                position: 0,
+                rootId: null,
+                senseId: id("applied-un"),
+              },
+              {
+                affixId: null,
+                position: 1,
+                rootId: id("kind"),
+                senseId: null,
+              },
+              {
+                affixId: null,
+                position: 2,
+                rootId: id("stray"),
+                senseId: null,
+              },
             ],
             produces: [],
           },

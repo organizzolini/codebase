@@ -3,27 +3,27 @@
 import type { matchMorphemesInputSchema } from "./match-morphemes.constants";
 import type { z } from "zod";
 
-/** An affix morpheme and the dictionary sense of it nearest the description. */
+/** A discovered affix and the induced sense of it nearest the description. */
 export interface MatchedAffix {
   /** The spelling of the affix, without hyphens. */
   readonly form: string;
 
-  /** The definition of the matching sense. */
+  /** The induced definition, else the placing word sense's gloss. */
   readonly gloss: string;
 
-  /** Prefix, suffix, infix, interfix or circumfix. */
+  /** Prefix or suffix. */
   readonly kind: string;
 
   /** Occurrences of the affix that induced senses place; its productivity. */
   readonly memberCount: number;
 
-  /** The affix's morpheme id. */
+  /** The affix's id. */
   readonly morphemeId: string;
 
-  /** The matching sense's id. */
+  /** The matching induced sense's id. */
   readonly senseId: string;
 
-  /** Cosine similarity of the matching sense to the description. */
+  /** Cosine similarity of the placing word sense to the description. */
   readonly similarity: number;
 }
 

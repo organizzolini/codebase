@@ -1,4 +1,5 @@
 import {
+  Check,
   Column,
   Entity,
   Index,
@@ -13,6 +14,7 @@ import {
   PostgresqlUpdatableEntity,
 } from "@codebase/persistence";
 
+import { Affix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
 import { Morpheme } from "../morphemization/morphemization.entities";
@@ -143,7 +145,7 @@ export class Candidate extends PostgresqlUpdatableEntity {
   })
   formVerdict?: AssayVerdict | null;
 
-  /** The morphemes composing the candidate, in word order. */
+  /** The roots and affixes composing the candidate, in word order. */
   @OneToMany(() => CandidatePart, (part) => part.candidate)
   parts!: CandidatePart[];
 
@@ -156,16 +158,35 @@ export class Candidate extends PostgresqlUpdatableEntity {
 }
 
 /**
- * One morpheme of a candidate, with the sense applied, at its place in word order.
+ * One piece of a candidate, with the sense applied, at its place in word order.
  *
- * The natural key is the candidate and position. Deleting a sense clears the choice and keeps the part.
+ * The piece is a root morpheme or an affix, never both. The natural key is the candidate and position. Deleting a sense clears the choice and keeps the part.
  */
+@Check(
+  "candidate_parts_root_or_affix",
+  '("root_id" IS NULL) <> ("affix_id" IS NULL)',
+)
 @Entity({
-  comment: "One morpheme of a candidate and the sense applied, in word order",
+  comment:
+    "One root or affix of a candidate and the sense applied, in word order",
   name: "candidate_parts",
 })
 @Unique("candidate_parts_candidate_position", ["candidateId", "position"])
 export class CandidatePart extends PostgresqlUpdatableEntity {
+  @JoinColumn({
+    foreignKeyConstraintName: "candidate_parts_affix",
+    name: "affix_id",
+  })
+  @ManyToOne(() => Affix, { nullable: true, onDelete: "RESTRICT" })
+  affix?: Relation<Affix>;
+
+  @Column("uuid", {
+    comment: "The affix occupying this place, null for a root",
+    nullable: true,
+  })
+  @Index("candidate_parts_affix_id")
+  affixId?: null | string;
+
   @JoinColumn({ name: "candidate_id" })
   @ManyToOne(() => Candidate, (candidate) => candidate.parts, {
     nullable: false,
@@ -173,21 +194,27 @@ export class CandidatePart extends PostgresqlUpdatableEntity {
   })
   candidate?: Relation<Candidate>;
 
-  @Column("uuid", { comment: "The candidate this morpheme composes" })
+  @Column("uuid", { comment: "The candidate this part composes" })
   candidateId!: string;
 
-  @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "RESTRICT" })
-  morpheme?: Relation<Morpheme>;
-
-  @Column("uuid", { comment: "The morpheme occupying this place" })
-  @Index("candidate_parts_morpheme_id")
-  morphemeId!: string;
-
   @Column("smallint", {
-    comment: "Zero-based place of the morpheme in word order",
+    comment: "Zero-based place of the part in word order",
   })
   position!: number;
+
+  @JoinColumn({
+    foreignKeyConstraintName: "candidate_parts_root",
+    name: "root_id",
+  })
+  @ManyToOne(() => Morpheme, { nullable: true, onDelete: "RESTRICT" })
+  root?: Relation<Morpheme>;
+
+  @Column("uuid", {
+    comment: "The root morpheme occupying this place, null for an affix",
+    nullable: true,
+  })
+  @Index("candidate_parts_root_id")
+  rootId?: null | string;
 
   @JoinColumn({ name: "sense_id" })
   @ManyToOne(() => MorphemeSense, { nullable: true, onDelete: "SET NULL" })

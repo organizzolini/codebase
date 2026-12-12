@@ -272,22 +272,63 @@ describe(ModelVerdictsService, () => {
     ]);
   });
 
-  it("pages the pending candidates after a form, in form order", async () => {
+  it("pages the pending candidates after an offset, in rank then form order", async () => {
     expect.hasAssertions();
 
     const all = await pendingForms();
-    const [, second] = all;
 
     await expect(
       service
         .pendingCandidates({
-          afterForm: second ?? "",
           assay: "meaning",
           limit: 1,
+          offset: 2,
           surveyId,
         })
         .then((rows) => rows.map(({ form }) => form)),
     ).resolves.toStrictEqual(all.slice(2, 3));
+  });
+
+  it("ranks pending candidates by the most words any of their affixes has, ranked last, and takes the window at --offset of all candidates, judged or not", async () => {
+    expect.hasAssertions();
+
+    const [wide, narrow] = await database.dataSource.query<{ id: string }[]>(
+      `insert into affixes (form, kind, language, word_count)
+       values ('wide', 'prefix', 'en', 90), ('narrow', 'prefix', 'en', 10)
+       returning id`,
+    );
+    const ranked = [
+      ["unsinge", wide?.id],
+      ["unnew", narrow?.id],
+    ] as const;
+
+    for (const [form, affixId] of ranked) {
+      await database.dataSource.query(
+        "insert into candidate_parts (candidate_id, position, affix_id) values ($1, 0, $2)",
+        [await idOf(form), affixId],
+      );
+    }
+
+    // A candidate with two parts of affixes appears once, ranked by the widest.
+    await database.dataSource.query(
+      "insert into candidate_parts (candidate_id, position, affix_id) values ($1, 1, $2)",
+      [await idOf("unnew"), narrow?.id],
+    );
+
+    const pending = async (offset: number): Promise<string[]> =>
+      service
+        .pendingCandidates({ assay: "meaning", offset, surveyId })
+        .then((rows) => rows.map(({ form }) => form));
+
+    await expect(pending(0)).resolves.toStrictEqual(["unsinge", "unnew"]);
+    await expect(pending(1)).resolves.toStrictEqual(["unnew"]);
+
+    await judge("unsinge", "passed");
+
+    // The offset stays absolute once the first candidate is judged.
+    await expect(pending(0)).resolves.toStrictEqual(["unnew"]);
+    await expect(pending(1)).resolves.toStrictEqual(["unnew"]);
+    await expect(pending(2)).resolves.toStrictEqual([]);
   });
 
   it("refuses a model without its version, a repeated judgment in a batch, and a bad survey id", async () => {

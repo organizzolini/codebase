@@ -65,10 +65,12 @@ export const EXPORT_CANDIDATES_SQL = `
              where p.candidate_id = c.id)::int as support,
            (select count(*) from candidate_parts p where p.candidate_id = c.id)::int as "partCount",
            coalesce((select json_agg(json_build_object(
-                       'definition', s.definition, 'form', m.form, 'kind', m.kind)
+                       'definition', s.definition, 'form', coalesce(m.form, a.form),
+                       'kind', coalesce(m.kind::text, a.kind::text))
                        order by p.position)
                        from candidate_parts p
-                       join morphemes m on m.id = p.morpheme_id
+                       left join morphemes m on m.id = p.root_id
+                       left join affixes a on a.id = p.affix_id
                        left join morpheme_senses s on s.id = p.sense_id
                       where p.candidate_id = c.id), '[]'::json) as parts,
            sc.rank as "cellRank", sc.cell as cell,

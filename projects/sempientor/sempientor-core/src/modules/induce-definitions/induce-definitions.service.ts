@@ -122,13 +122,15 @@ export class InduceDefinitionsService {
     };
   }
 
-  /** The senses to define, in affix and position order. */
+  /** The senses to define in the window of affixes, the widest affix first. */
   private async findPending({
+    affixes,
     force,
     form,
     kind,
     language,
     limit,
+    offset,
   }: CheckedInduceDefinitionsInput): Promise<PendingMorphemeSense[]> {
     return this.dataSource.query<PendingMorphemeSense[]>(PENDING_SENSES_SQL, [
       language,
@@ -136,6 +138,8 @@ export class InduceDefinitionsService {
       kind ?? null,
       force,
       limit ?? null,
+      offset,
+      affixes,
     ]);
   }
 

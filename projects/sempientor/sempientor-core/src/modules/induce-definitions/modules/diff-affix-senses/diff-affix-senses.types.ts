@@ -50,10 +50,10 @@ export interface DiffAffixSensesSummary {
 
 /** One induced sense row as the database returns it. */
 export interface InducedRow {
+  readonly affixId: string;
   readonly definition: null | string;
   readonly form: string;
   readonly kind: string;
-  readonly morphemeId: string;
   readonly position: number;
 }
 

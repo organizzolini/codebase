@@ -5,14 +5,14 @@ import type { z } from "zod";
 
 /** An affix sense and the parts of speech it takes and gives. */
 export interface AffixSenseProfile {
+  /** The affix the sense belongs to. */
+  readonly affixId: string;
+
   /** The spelling of the affix, without hyphens. */
   readonly form: string;
 
   /** The affix's kind of position, prefix or suffix. */
   readonly kind: string;
-
-  /** The affix the sense belongs to. */
-  readonly morphemeId: string;
 
   /** The sense's place among its affix's senses. */
   readonly position: number;
@@ -80,10 +80,14 @@ export interface Derivation {
   readonly produces: readonly string[];
 }
 
-/** One morpheme of a derivation, with the sense applied to it. */
+/** A root or affix of a derivation, with its sense. */
 export interface DerivationPart {
-  readonly morphemeId: string;
+  /** The affix, null for a root. */
+  readonly affixId: null | string;
   readonly position: number;
+
+  /** The root morpheme, null for an affix. */
+  readonly rootId: null | string;
   readonly senseId: null | string;
 }
 

@@ -9,6 +9,8 @@ import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
   embedSensesInputSchema,
+  PENDING_SENSE_IDS_SQL,
+  PENDING_SENSES_SQL,
 } from "./embed-senses.constants";
 import {
   assertVectorWidth,
@@ -79,22 +81,21 @@ export class EmbedSensesService {
     }
   }
 
-  /** Embeds batch after batch until none is pending or the quota is spent. */
+  /** Embeds the given senses batch by batch until all are done or the quota is spent. */
   private async embedPending(
+    ids: readonly string[],
     batchSize: number,
     dimensions: number,
   ): Promise<
     Pick<EmbedSensesSummary, "batches" | "embedded" | "quotaExhausted">
   > {
     const total = { batches: 0, embedded: 0, quotaExhausted: false };
-    let cursor: string | undefined;
 
-    for (;;) {
-      const senses = await this.findPending(cursor, dimensions, batchSize);
-
-      if (senses.length === 0) {
-        return total;
-      }
+    for (let start = 0; start < ids.length; start += batchSize) {
+      const senses = await this.dataSource.query<PendingSense[]>(
+        PENDING_SENSES_SQL,
+        [ids.slice(start, start + batchSize)],
+      );
 
       if (!(await this.embedBatch(senses, dimensions))) {
         return { ...total, quotaExhausted: true };
@@ -102,26 +103,23 @@ export class EmbedSensesService {
 
       total.batches += 1;
       total.embedded += senses.length;
-      cursor = senses.at(-1)?.id;
     }
+
+    return total;
   }
 
-  /** The next senses after `cursor`, in id order, that lack a current embedding. */
-  private async findPending(
-    cursor: string | undefined,
+  /** The ids of the senses to embed: those lacking a current embedding, after skipping `offset` of them, up to `limit`. */
+  private async findPendingIds(
     dimensions: number,
-    limit: number,
-  ): Promise<PendingSense[]> {
-    return this.dataSource.query<PendingSense[]>(
-      `select s.id, s.gloss, w.lemma, w.part_of_speech as "partOfSpeech"
-         from senses s join words w on w.id = s.word_id
-        where ($1::uuid is null or s.id > $1)
-          and (s.embedding is null
-               or s.embedding_model is distinct from $2
-               or s.embedding_dimensions is distinct from $3)
-        order by s.id limit $4`,
-      [cursor ?? null, this.model.embeddingModel, dimensions, limit],
+    offset: number,
+    limit: number | undefined,
+  ): Promise<string[]> {
+    const rows = await this.dataSource.query<{ id: string }[]>(
+      PENDING_SENSE_IDS_SQL,
+      [this.model.embeddingModel, dimensions, offset, limit ?? null],
     );
+
+    return rows.map(({ id }) => id);
   }
 
   /** Stores one batch's vectors and what produced them, in a single statement. */
@@ -149,19 +147,18 @@ export class EmbedSensesService {
 
   // 🌎 Public Methods
 
-  /**
-   * Embeds the pending senses in batches, each written before the next; a
-   * spent daily quota ends the run with `quotaExhausted`.
-   */
+  /** Embeds a slice of the pending senses in batches, each written before the next; a spent quota sets `quotaExhausted`. */
   async embedSenses(input: EmbedSensesInput = {}): Promise<EmbedSensesSummary> {
-    const { batchSize, dimensions } = embedSensesInputSchema.parse(input);
+    const { batchSize, dimensions, limit, offset } =
+      embedSensesInputSchema.parse(input);
 
     if (dimensions !== EMBEDDING_COLUMN_WIDTH) {
       throw new EmbeddingWidthError(dimensions);
     }
 
     const skipped = await this.countUpToDate(dimensions);
-    const progress = await this.embedPending(batchSize, dimensions);
+    const ids = await this.findPendingIds(dimensions, offset, limit);
+    const progress = await this.embedPending(ids, batchSize, dimensions);
 
     return {
       ...progress,

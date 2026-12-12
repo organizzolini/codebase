@@ -19,8 +19,8 @@ import { DeterministicModelService } from "../deterministic-model/deterministic-
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
-import { MorphemizeModule } from "../morphemize/morphemize.module";
-import { MorphemizeService } from "../morphemize/morphemize.service";
+import { DiscoverAffixesModule } from "../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../morphemize/modules/discover-affixes/discover-affixes.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
@@ -192,9 +192,8 @@ describe(InduceDefinitionsService, () => {
     >(
       `select w.lemma, w.part_of_speech as "partOfSpeech", s.gloss
          from morpheme_sense_members t
-         join morphemization_parts p on p.id = t.morphemization_part_id
-         join morphemizations m on m.id = p.morphemization_id
-         join words w on w.id = m.word_id
+         join word_affixes l on l.id = t.word_affix_id
+         join words w on w.id = l.word_id
          join senses s on s.id = t.word_sense_id
         where w.lemma = any($1::text[]) order by w.lemma, s.position`,
       [lemmas],
@@ -234,7 +233,7 @@ describe(InduceDefinitionsService, () => {
     return database.dataSource.query<Stored[]>(
       `select s.id, s.position, s.definition, s.induced_model as "inducedModel",
               s.induced_version as "inducedVersion"
-         from morpheme_senses s join morphemes e on e.id = s.morpheme_id
+         from morpheme_senses s join affixes e on e.id = s.affix_id
         where e.form = 'un' and e.kind = 'prefix' order by s.position`,
     );
   }
@@ -250,6 +249,44 @@ describe(InduceDefinitionsService, () => {
     responses[definitionPrompt(evidence.negative)] = reply(negative);
   }
 
+  /** Seeds an affix of that many words with `senses` senses and no members, so a run only fails them, in order. */
+  async function seedAffix(
+    form: string,
+    wordCount: number,
+    senses: number,
+  ): Promise<string[]> {
+    const [word] = await database.dataSource.query<{ id: string }[]>(
+      "select id from words order by id limit 1",
+    );
+    const [affix] = await database.dataSource.query<{ id: string }[]>(
+      `insert into affixes (form, kind, language, word_count)
+       values ($1, 'prefix', 'en', $2) returning id`,
+      [form, wordCount],
+    );
+
+    await database.dataSource.query(
+      "insert into word_affixes (word_id, affix_id, stem) values ($1, $2, 'stem')",
+      [word?.id, affix?.id],
+    );
+
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      `insert into morpheme_senses (affix_id, position)
+       select $1, p from generate_series(1, $2::int) p returning id`,
+      [affix?.id, senses],
+    );
+
+    return rows.map(({ id }) => id).toSorted();
+  }
+
+  /** The sense ids a run failed, in the order it took them. */
+  async function failedIds(
+    input: Parameters<InduceDefinitionsService["induceDefinitions"]>[0],
+  ): Promise<string[]> {
+    const summary = await serviceWith(recording()).induceDefinitions(input);
+
+    return summary.failures.map(({ senseId }) => senseId);
+  }
+
   beforeAll(async () => {
     const text = await readFile(FIXTURE, "utf8");
 
@@ -258,7 +295,11 @@ describe(InduceDefinitionsService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -266,14 +307,12 @@ describe(InduceDefinitionsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
     await database.module
       .get(IngestionService)
       .ingest({ identity: "lexicon", stream: stream() });
-    await database.module
-      .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream() });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -618,8 +657,8 @@ describe(InduceDefinitionsService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      `insert into morpheme_senses (morpheme_id, position)
-       select id, 5 from morphemes where form = 'un' and kind = 'prefix'`,
+      `insert into morpheme_senses (affix_id, position)
+       select id, 5 from affixes where form = 'un' and kind = 'prefix'`,
     );
     capture("reverses an action", "not");
 
@@ -664,5 +703,44 @@ describe(InduceDefinitionsService, () => {
     await expect(
       service.induceDefinitions({ surprise: true } as never),
     ).rejects.toThrow(ZodError);
+  });
+
+  it("pages the affixes with the most words first: --affixes takes a window, --offset skips affixes, and no sense repeats", async () => {
+    expect.hasAssertions();
+
+    const wide = await seedAffix("wide", 900, 2);
+    const mid = await seedAffix("mid", 800, 2);
+    const narrow = await seedAffix("narrow", 700, 2);
+
+    // Within an affix the senses come in position order, which the seed inserted by id.
+    const bySeed = async (ids: string[]): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ id: string }[]>(
+        "select id from morpheme_senses where id = any($1::uuid[]) order by position",
+        [ids],
+      );
+
+      return rows.map(({ id }) => id);
+    };
+    const first = await failedIds({ affixes: 2, offset: 0 });
+    const second = await failedIds({ affixes: 1, offset: 2 });
+
+    expect(first).toStrictEqual([
+      ...(await bySeed(wide)),
+      ...(await bySeed(mid)),
+    ]);
+    expect(second).toStrictEqual(await bySeed(narrow));
+    expect(new Set([...first, ...second]).size).toBe(
+      first.length + second.length,
+    );
+  });
+
+  it("takes at most --limit senses from the window of affixes", async () => {
+    expect.hasAssertions();
+
+    const wide = await seedAffix("wide", 900, 2);
+    const failed = await failedIds({ affixes: 1, limit: 1, offset: 0 });
+
+    expect(failed).toHaveLength(1);
+    expect(wide).toContain(failed[0]);
   });
 });

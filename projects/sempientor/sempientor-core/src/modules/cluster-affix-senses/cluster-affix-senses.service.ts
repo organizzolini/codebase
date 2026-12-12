@@ -5,11 +5,11 @@ import { DataSource } from "@codebase/sempientor-db";
 import { EMBEDDING_COLUMN_WIDTH } from "../embed-senses/embed-senses.constants";
 
 import {
-  AFFIX_KINDS,
   AFFIXES_SQL,
+  CENTROIDS_SQL,
   clusterAffixSensesInputSchema,
   EMBEDDINGS_SQL,
-  PARTS_SQL,
+  OCCURRENCES_SQL,
   SENSES_SQL,
   STORED_SENSES_SQL,
   vectorSchema,
@@ -18,8 +18,8 @@ import { induceClusters } from "./cluster-affix-senses.utilities";
 
 import type {
   AffixClustering,
+  AffixOccurrence,
   Assignment,
-  AttestedPart,
   CheckedClusterAffixSensesInput as Checked,
   ClusterAffixSensesInput,
   ClusterAffixSensesSummary,
@@ -31,8 +31,9 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Clusters the embedded senses of the words that bear an affix, in the first
- * 1024 dimensions, into the affix's distinct senses, and assigns each
- * occurrence of the affix to one, recording the word sense that placed it. It never calls the model.
+ * 1024 dimensions, into the affix's distinct senses, assigns each occurrence to
+ * one and records the word sense that placed it, then stores each sense's
+ * centroid. It never calls the model.
  */
 @Injectable()
 export class ClusterAffixSensesService {
@@ -49,37 +50,40 @@ export class ClusterAffixSensesService {
   /** Clusters one affix inside the transaction that rewrites its senses, under a lock on it. */
   private async clusterAffix(
     manager: EntityManager,
-    affix: { form: string; kind: string; morphemeId: string },
+    affix: { affixId: string; form: string; kind: string },
     input: Checked,
   ): Promise<AffixClustering> {
-    const { form, kind, morphemeId } = affix;
+    const { affixId, form, kind } = affix;
 
     await manager.query("select pg_advisory_xact_lock(hashtext($1))", [
-      morphemeId,
+      affixId,
     ]);
 
     const embedding =
       input.embeddingModel === undefined
-        ? await this.soleEmbedding(manager, morphemeId)
+        ? await this.soleEmbedding(manager, affixId)
         : { model: input.embeddingModel, reason: null };
     const senses =
       embedding.model === null
         ? []
-        : await this.readSenses(manager, morphemeId, embedding.model);
+        : await this.readSenses(manager, affixId, {
+            maximumSenses: input.maximumSenses,
+            model: embedding.model,
+          });
     const empty = {
-      assignedParts: 0,
+      affixId,
+      assignedWords: 0,
       clusters: 0,
       droppedForAssignment: 0,
       droppedForWords: 0,
       embeddingModel: embedding.model,
       form,
       kind,
-      morphemeId,
       outlierSenses: 0,
       sensesClustered: 0,
       skipped: true,
       skipReason: embedding.reason ?? "no-embedded-senses",
-      unassignedParts: 0,
+      unassignedWords: 0,
       unchangedClusters: 0,
     } as const;
 
@@ -87,17 +91,26 @@ export class ClusterAffixSensesService {
       return empty;
     }
 
-    const parts = await manager.query<AttestedPart[]>(PARTS_SQL, [morphemeId]);
-    const induced = induceClusters(senses, parts, input);
+    const occurrences = await manager.query<AffixOccurrence[]>(
+      OCCURRENCES_SQL,
+      [affixId],
+    );
+    const induced = induceClusters(senses, occurrences, input);
     const unchangedClusters = await this.rewrite(
       manager,
-      morphemeId,
+      affixId,
       induced.clusters,
     );
 
+    await manager.query(CENTROIDS_SQL, [
+      affixId,
+      embedding.model,
+      EMBEDDING_COLUMN_WIDTH,
+    ]);
+
     return {
       ...empty,
-      assignedParts: parts.length - induced.unassignedParts,
+      assignedWords: occurrences.length - induced.unassignedWords,
       clusters: induced.clusters.length,
       droppedForAssignment: induced.droppedForAssignment,
       droppedForWords: induced.droppedForWords,
@@ -105,7 +118,7 @@ export class ClusterAffixSensesService {
       sensesClustered: senses.length - induced.outlierSenses,
       skipped: false,
       skipReason: null,
-      unassignedParts: induced.unassignedParts,
+      unassignedWords: induced.unassignedWords,
       unchangedClusters,
     };
   }
@@ -134,15 +147,15 @@ export class ClusterAffixSensesService {
     );
   }
 
-  /** The embedded senses of the affix's words, by sense id. */
+  /** The embedded senses of the affix's words, by sense id: a stable sample of at most `maximumSenses`. */
   private async readSenses(
     manager: EntityManager,
-    morphemeId: string,
-    model: string,
+    affixId: string,
+    { maximumSenses, model }: { maximumSenses: number; model: string },
   ): Promise<EmbeddedSense[]> {
     const rows = await manager.query<
       { position: number; senseId: string; vector: string; wordId: string }[]
-    >(SENSES_SQL, [morphemeId, model, EMBEDDING_COLUMN_WIDTH]);
+    >(SENSES_SQL, [affixId, model, EMBEDDING_COLUMN_WIDTH, maximumSenses]);
 
     return rows.map(({ position, senseId, vector, wordId }) => ({
       position,
@@ -163,11 +176,11 @@ export class ClusterAffixSensesService {
 
     await manager.query(
       `update morpheme_sense_members t set word_sense_id = v.word_sense_id, updated_at = now()
-         from unnest($1::uuid[], $2::uuid[]) as v(part_id, word_sense_id)
-        where t.morphemization_part_id = v.part_id
+         from unnest($1::uuid[], $2::uuid[]) as v(word_affix_id, word_sense_id)
+        where t.word_affix_id = v.word_affix_id
           and t.word_sense_id is distinct from v.word_sense_id`,
       [
-        assignments.map(({ partId }) => partId),
+        assignments.map(({ wordAffixId }) => wordAffixId),
         assignments.map(({ wordSenseId }) => wordSenseId),
       ],
     );
@@ -176,18 +189,18 @@ export class ClusterAffixSensesService {
   /** Stores the clusters in order, keeping rows of identical ones; returns how many. */
   private async rewrite(
     manager: EntityManager,
-    morphemeId: string,
+    affixId: string,
     clusters: readonly InducedCluster[],
   ): Promise<number> {
-    const stored = await this.storedSenses(manager, morphemeId);
+    const stored = await this.storedSenses(manager, affixId);
     const bySignature = new Map(
       stored
-        .filter(({ partIds }) => partIds.length > 0)
-        .map((sense) => [sense.partIds.join(","), sense]),
+        .filter(({ wordAffixIds }) => wordAffixIds.length > 0)
+        .map((sense) => [sense.wordAffixIds.join(","), sense]),
     );
     const planned = clusters.map((cluster, position) => ({
       cluster,
-      kept: bySignature.get(cluster.partIds.join(",")),
+      kept: bySignature.get(cluster.wordAffixIds.join(",")),
       position,
     }));
     const kept = planned.flatMap(({ kept: sense, position }) =>
@@ -197,8 +210,8 @@ export class ClusterAffixSensesService {
     );
 
     await manager.query(
-      `delete from morpheme_senses where morpheme_id = $1 and id <> all($2::uuid[])`,
-      [morphemeId, kept.map(({ id }) => id)],
+      `delete from morpheme_senses where affix_id = $1 and id <> all($2::uuid[])`,
+      [affixId, kept.map(({ id }) => id)],
     );
     await this.movePositions(
       manager,
@@ -212,7 +225,7 @@ export class ClusterAffixSensesService {
     );
     await this.writeNew(
       manager,
-      morphemeId,
+      affixId,
       planned.filter(({ kept: sense }) => sense === undefined),
     );
 
@@ -222,13 +235,13 @@ export class ClusterAffixSensesService {
   /** The one model embedding the affix's senses; none, or a mixed state, is a reason to skip. */
   private async soleEmbedding(
     manager: EntityManager,
-    morphemeId: string,
+    affixId: string,
   ): Promise<{
     model: null | string;
     reason: "mixed-embeddings" | "no-embedded-senses" | null;
   }> {
     const rows = await manager.query<{ model: string }[]>(EMBEDDINGS_SQL, [
-      morphemeId,
+      affixId,
     ]);
     const [only] = rows;
 
@@ -239,26 +252,26 @@ export class ClusterAffixSensesService {
     return { model: only?.model ?? null, reason: null };
   }
 
-  /** The senses a morpheme has, each with its occurrences in ascending order. */
+  /** The senses an affix has, each with its word affixes in ascending order. */
   private async storedSenses(
     manager: EntityManager,
-    morphemeId: string,
+    affixId: string,
   ): Promise<StoredSense[]> {
     const rows = await manager.query<
-      { id: string; partIds: string[]; position: number }[]
-    >(STORED_SENSES_SQL, [morphemeId]);
+      { id: string; position: number; wordAffixIds: string[] }[]
+    >(STORED_SENSES_SQL, [affixId]);
 
-    return rows.map(({ id, partIds, position }) => ({
+    return rows.map(({ id, position, wordAffixIds }) => ({
       id,
-      partIds: partIds.toSorted(),
       position,
+      wordAffixIds: wordAffixIds.toSorted(),
     }));
   }
 
   /** Inserts the new senses at their positions, with their occurrences. */
   private async writeNew(
     manager: EntityManager,
-    morphemeId: string,
+    affixId: string,
     fresh: readonly { cluster: InducedCluster; position: number }[],
   ): Promise<void> {
     if (fresh.length === 0) {
@@ -266,9 +279,9 @@ export class ClusterAffixSensesService {
     }
 
     await manager.query(
-      `insert into morpheme_senses (morpheme_id, position)
+      `insert into morpheme_senses (affix_id, position)
        select $1, p from unnest($2::int[]) as p`,
-      [morphemeId, fresh.map(({ position }) => position)],
+      [affixId, fresh.map(({ position }) => position)],
     );
 
     const members = fresh.flatMap(({ cluster, position }) =>
@@ -276,13 +289,13 @@ export class ClusterAffixSensesService {
     );
 
     await manager.query(
-      `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id, word_sense_id)
-       select $1, v.part_id, s.id, v.word_sense_id
-         from unnest($2::uuid[], $3::int[], $4::uuid[]) as v(part_id, position, word_sense_id)
-         join morpheme_senses s on s.morpheme_id = $1 and s.position = v.position`,
+      `insert into morpheme_sense_members (affix_id, word_affix_id, sense_id, word_sense_id)
+       select $1, v.word_affix_id, s.id, v.word_sense_id
+         from unnest($2::uuid[], $3::int[], $4::uuid[]) as v(word_affix_id, position, word_sense_id)
+         join morpheme_senses s on s.affix_id = $1 and s.position = v.position`,
       [
-        morphemeId,
-        members.map(({ partId }) => partId),
+        affixId,
+        members.map(({ wordAffixId }) => wordAffixId),
         members.map(({ position }) => position),
         members.map(({ wordSenseId }) => wordSenseId),
       ],
@@ -291,19 +304,19 @@ export class ClusterAffixSensesService {
 
   // 🌎 Public Methods
 
-  /** Clusters the named affix, or the most attested up to `limit`, a transaction each. */
+  /** Clusters the named affix, or the `limit` with most words after skipping `offset`, a transaction each. */
   async clusterAffixSenses(
     input: ClusterAffixSensesInput = {},
   ): Promise<ClusterAffixSensesSummary> {
     const checked = clusterAffixSensesInputSchema.parse(input);
     const affixes = await this.dataSource.query<
-      { form: string; kind: string; morphemeId: string }[]
+      { affixId: string; form: string; kind: string }[]
     >(AFFIXES_SQL, [
       checked.language,
-      [...AFFIX_KINDS],
       checked.form ?? null,
       checked.kind ?? null,
       checked.limit,
+      checked.offset,
     ]);
     const results: AffixClustering[] = [];
 

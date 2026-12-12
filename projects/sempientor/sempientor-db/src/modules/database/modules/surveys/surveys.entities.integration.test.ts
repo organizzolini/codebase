@@ -7,6 +7,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
+import { Affix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
 import { Morpheme } from "../morphemization/morphemization.entities";
@@ -67,14 +68,21 @@ describe("surveys entities", () => {
     return words.save(words.create({ lemma, partOfSpeech: "noun" }));
   }
 
-  /** Saves a morpheme of a form and kind. */
+  /** Saves a morpheme; a prefix or suffix also becomes an affix of the same id. */
   async function saveMorpheme(
     form: string,
     kind: Morpheme["kind"],
   ): Promise<Morpheme> {
     const morphemes = database.repository(Morpheme);
+    const saved = await morphemes.save(morphemes.create({ form, kind }));
 
-    return morphemes.save(morphemes.create({ form, kind }));
+    if (kind === "prefix" || kind === "suffix") {
+      const affixes = database.repository(Affix);
+
+      await affixes.save(affixes.create({ form, id: saved.id, kind }));
+    }
+
+    return saved;
   }
 
   /** Saves an occupancy of a candidate by a word. */
@@ -98,7 +106,7 @@ describe("surveys entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table occupancies, candidate_parts, candidates, surveys, morpheme_senses, morphemes, words cascade",
+      "truncate table occupancies, candidate_parts, candidates, surveys, morpheme_senses, affixes, morphemes, words cascade",
     );
   });
 
@@ -219,19 +227,19 @@ describe("surveys entities", () => {
     const al = await saveMorpheme("al", "suffix");
     const senses = database.repository(MorphemeSense);
     const relating = await senses.save(
-      senses.create({ morphemeId: al.id, position: 0 }),
+      senses.create({ affixId: al.id, position: 0 }),
     );
     const parts = database.repository(CandidatePart);
 
     await parts.save([
       parts.create({
         candidateId: candidate.id,
-        morphemeId: describe_.id,
         position: 0,
+        rootId: describe_.id,
       }),
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 1,
         senseId: relating.id,
       }),
@@ -239,14 +247,14 @@ describe("surveys entities", () => {
 
     const found = await database.repository(Candidate).findOneOrFail({
       order: { parts: { position: "asc" } },
-      relations: { parts: { morpheme: true, sense: true } },
+      relations: { parts: { affix: true, root: true, sense: true } },
       where: { id: candidate.id },
     });
 
     expect(found.form).toBe("describal");
     expect(
-      found.parts.map(({ morpheme, sense }) => [
-        morpheme?.form,
+      found.parts.map(({ affix, root, sense }) => [
+        root?.form ?? affix?.form,
         sense?.id ?? null,
       ]),
     ).toStrictEqual([
@@ -296,8 +304,8 @@ describe("surveys entities", () => {
 
     await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
       }),
     );
@@ -305,8 +313,8 @@ describe("surveys entities", () => {
     await expect(
       parts.save(
         parts.create({
+          affixId: ing.id,
           candidateId: candidate.id,
-          morphemeId: ing.id,
           position: 0,
         }),
       ),
@@ -398,8 +406,8 @@ describe("surveys entities", () => {
 
     await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
       }),
     );
@@ -436,13 +444,13 @@ describe("surveys entities", () => {
     const al = await saveMorpheme("al", "suffix");
     const senses = database.repository(MorphemeSense);
     const relating = await senses.save(
-      senses.create({ morphemeId: al.id, position: 0 }),
+      senses.create({ affixId: al.id, position: 0 }),
     );
     const parts = database.repository(CandidatePart);
     const part = await parts.save(
       parts.create({
+        affixId: al.id,
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
         senseId: relating.id,
       }),
@@ -451,28 +459,33 @@ describe("surveys entities", () => {
     await senses.delete({ id: relating.id });
 
     await expect(parts.findOneByOrFail({ id: part.id })).resolves.toMatchObject(
-      { morphemeId: al.id, senseId: null },
+      { affixId: al.id, senseId: null },
     );
   });
 
-  it("refuses to delete a morpheme a candidate was composed from", async () => {
+  it("refuses to delete a root morpheme or an affix a candidate was composed from", async () => {
     expect.hasAssertions();
 
     const survey = await saveSurvey();
     const candidate = await saveCandidate(survey, "describal");
+    const describe_ = await saveMorpheme("describe", "root");
     const al = await saveMorpheme("al", "suffix");
     const parts = database.repository(CandidatePart);
 
-    await parts.save(
+    await parts.save([
       parts.create({
         candidateId: candidate.id,
-        morphemeId: al.id,
         position: 0,
+        rootId: describe_.id,
       }),
-    );
+      parts.create({ affixId: al.id, candidateId: candidate.id, position: 1 }),
+    ]);
 
     await expect(
-      database.repository(Morpheme).delete({ id: al.id }),
+      database.repository(Morpheme).delete({ id: describe_.id }),
+    ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
+    await expect(
+      database.repository(Affix).delete({ id: al.id }),
     ).rejects.toThrow(/violates RESTRICT setting of foreign key/u);
   });
 

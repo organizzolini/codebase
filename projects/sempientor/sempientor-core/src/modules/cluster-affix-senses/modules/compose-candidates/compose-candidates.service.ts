@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { DataSource } from "@codebase/sempientor-db";
+import { affixKinds, DataSource } from "@codebase/sempientor-db";
+
+import { AFFIX_PARTS_OF_SPEECH } from "../../cluster-affix-senses.constants";
 
 import {
-  AFFIX_PARTS_OF_SPEECH,
   BASES_SQL,
   BATCH_SIZE,
   CANDIDATES_SQL,
-  COMPOSABLE_KINDS,
   composeCandidatesInputSchema,
   OCCUPANCIES_SQL,
   OCCUPANCY_COUNTS_SQL,
@@ -204,7 +204,8 @@ export class ComposeCandidatesService {
       await manager.query(PARTS_SQL, [
         parts.map(({ id }) => id),
         parts.map(({ position }) => position),
-        parts.map(({ morphemeId }) => morphemeId),
+        parts.map(({ rootId }) => rootId),
+        parts.map(({ affixId }) => affixId),
         parts.map(({ senseId }) => senseId),
       ]);
       created += added.length;
@@ -260,7 +261,7 @@ export class ComposeCandidatesService {
         language,
         form ?? null,
         AFFIX_PARTS_OF_SPEECH,
-        COMPOSABLE_KINDS,
+        affixKinds,
       ]);
       const selecting = profiles.filter(({ selects }) => selects.length > 0);
       const productive = selecting.filter(

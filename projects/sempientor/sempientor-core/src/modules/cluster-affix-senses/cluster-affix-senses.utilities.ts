@@ -9,7 +9,7 @@ import {
 import { mergeClusters } from "./modules/cluster-centroids/merge-clusters.utilities";
 
 import type {
-  AttestedPart,
+  AffixOccurrence,
   Centroid,
   Choice,
   ClusterOptions,
@@ -41,7 +41,7 @@ export function clusterVectors(
 /** Clusters senses and assigns each occurrence to one cluster of enough assigned words. */
 export function induceClusters(
   senses: readonly EmbeddedSense[],
-  parts: readonly AttestedPart[],
+  occurrences: readonly AffixOccurrence[],
   { minimumWords, threshold }: ClusterOptions,
 ): InducedClusters {
   const candidates = clusterVectors(
@@ -55,26 +55,26 @@ export function induceClusters(
   const wordy = candidates.filter(
     (members) => wordCount(members) >= minimumWords,
   );
-  const stable = assignStable({ minimumWords, parts, senses }, wordy);
+  const stable = assignStable({ minimumWords, occurrences, senses }, wordy);
   const { live } = stable;
   const chosen = nearestClusters(senses, live, stable.chosen);
   const kept = live.map((members, index) => {
     const assignments = chosen
-      .flatMap(({ index: at, partId, senseId }) =>
+      .flatMap(({ index: at, senseId, wordAffixId }) =>
         at === index && senseId !== undefined
-          ? [{ partId, wordSenseId: senseId }]
+          ? [{ wordAffixId, wordSenseId: senseId }]
           : [],
       )
       .toSorted(
         (left, right) =>
-          Number(left.partId > right.partId) -
-          Number(left.partId < right.partId),
+          Number(left.wordAffixId > right.wordAffixId) -
+          Number(left.wordAffixId < right.wordAffixId),
       );
 
     return {
       assignments,
-      partIds: assignments.map(({ partId }) => partId),
       senses: members,
+      wordAffixIds: assignments.map(({ wordAffixId }) => wordAffixId),
     };
   });
 
@@ -84,8 +84,9 @@ export function induceClusters(
     droppedForWords: candidates.length - wordy.length,
     outlierSenses:
       senses.length - totalOf(kept.map(({ senses: held }) => held.length)),
-    unassignedParts:
-      parts.length - totalOf(kept.map(({ partIds }) => partIds.length)),
+    unassignedWords:
+      occurrences.length -
+      totalOf(kept.map(({ wordAffixIds }) => wordAffixIds.length)),
   };
 }
 
@@ -102,7 +103,7 @@ export function unitVector(vector: readonly number[]): number[] {
 function assignStable(
   context: {
     minimumWords: number;
-    parts: readonly AttestedPart[];
+    occurrences: readonly AffixOccurrence[];
     senses: readonly EmbeddedSense[];
   },
   clusters: readonly (readonly EmbeddedSense[])[],
@@ -110,8 +111,8 @@ function assignStable(
   chosen: Choice[];
   live: readonly (readonly EmbeddedSense[])[];
 } {
-  const { minimumWords, parts, senses } = context;
-  const chosen = chooseClusters(senses, parts, clusters);
+  const { minimumWords, occurrences, senses } = context;
+  const chosen = chooseClusters(senses, occurrences, clusters);
   const words = clusters.map(
     (_, index) =>
       new Set(
@@ -159,7 +160,7 @@ function bestCluster(
 /** The cluster each occurrence is assigned to, if any. */
 function chooseClusters(
   senses: readonly EmbeddedSense[],
-  parts: readonly AttestedPart[],
+  occurrences: readonly AffixOccurrence[],
   clusters: readonly (readonly EmbeddedSense[])[],
 ): Choice[] {
   const clusterOf = new Map(
@@ -168,12 +169,12 @@ function chooseClusters(
     ),
   );
 
-  return parts.map(({ partId, wordId }) => ({
+  return occurrences.map(({ wordAffixId, wordId }) => ({
     index: bestCluster(
       senses.filter((sense) => sense.wordId === wordId),
       clusterOf,
     ),
-    partId,
+    wordAffixId,
     wordId,
   }));
 }

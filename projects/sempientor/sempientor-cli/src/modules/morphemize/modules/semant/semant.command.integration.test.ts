@@ -165,15 +165,15 @@ async function seed(): Promise<void> {
   );
 
   for (const [form, kind, definitions] of AFFIXES) {
-    const morpheme = await one(
-      "insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id",
+    const affix = await one(
+      "insert into affixes (form, kind, language) values ($1, $2, 'en') returning id",
       [form, kind],
     );
 
     for (const [position, definition] of definitions.entries()) {
       await one(
-        "insert into morpheme_senses (morpheme_id, position, definition) values ($1, $2, $3) returning id",
-        [morpheme, position, definition],
+        "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
+        [affix, position, definition],
       );
     }
   }
@@ -184,13 +184,16 @@ async function seed(): Promise<void> {
     [],
   );
 
-  for (const [position, form] of ["un", "happy"].entries()) {
-    await one(
-      `insert into morphemization_parts (morphemization_id, position, morpheme_id)
-       select $1, $2, id from morphemes where form = $3 returning id`,
-      [reading, position, form],
-    );
-  }
+  await one(
+    `insert into morphemization_parts (morphemization_id, position, affix_id)
+     select $1, 0, id from affixes where form = 'un' returning id`,
+    [reading],
+  );
+  await one(
+    `insert into morphemization_parts (morphemization_id, position, root_id)
+     select $1, 1, id from morphemes where form = 'happy' returning id`,
+    [reading],
+  );
 }
 
 /** Runs `semant` with the arguments through the real application, the model replaced by `model`. */

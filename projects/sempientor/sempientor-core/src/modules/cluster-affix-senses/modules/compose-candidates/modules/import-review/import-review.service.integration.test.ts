@@ -15,6 +15,7 @@ import {
   tableSnapshot,
 } from "../../../../../../../testing/review-survey";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
+import { DiscoverAffixesModule } from "../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
@@ -107,6 +108,7 @@ describe(ImportReviewService, () => {
       imports: [
         IngestionModule,
         MorphemizeModule,
+        DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
         AssayCandidatesModule,

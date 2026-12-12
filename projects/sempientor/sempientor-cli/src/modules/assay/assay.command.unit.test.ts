@@ -75,13 +75,21 @@ describe(AssayCommand, () => {
     expect(instance.parseLimit("100")).toBe(100);
     expect(instance.parseMinimumOccurrences("2")).toBe(2);
     expect(instance.parseNeighbors("7")).toBe(7);
+    expect(instance.parseOffset("40")).toBe(40);
+
+    expect(() => instance.parseOffset("-1")).toThrow("Too small");
   });
 
   it("assays the survey with the options and logs what each assay removed", async () => {
     expect.hasAssertions();
 
     const { assay, instance, logger } = await build();
-    const options = { judgeBatchSize: 20, limit: 100, neighbors: 7 };
+    const options = {
+      judgeBatchSize: 20,
+      limit: 100,
+      neighbors: 7,
+      offset: 40,
+    };
 
     await instance.run(["survey"], options);
 

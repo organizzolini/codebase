@@ -25,12 +25,12 @@ const MOCKS = [
 ];
 
 const SENSE = {
+  affixId: "a",
   created: 1,
   depth: 1,
   existing: 0,
   form: "un",
   kind: "prefix",
-  morphemeId: "m",
   position: 0,
   produces: [],
   selects: [],

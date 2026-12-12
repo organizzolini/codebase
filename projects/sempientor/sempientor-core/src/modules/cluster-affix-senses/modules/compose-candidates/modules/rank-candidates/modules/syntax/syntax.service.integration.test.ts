@@ -13,11 +13,14 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
+import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../../../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../../../../../morphemize/morphemize.service";
 import {
@@ -252,17 +255,6 @@ describe(SyntaxService, () => {
     return row?.id ?? "";
   }
 
-  /** The ids of every sense of an affix's dictionary entries, in entry then sense order. */
-  async function affixSenses(lemma: string): Promise<string[]> {
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      `select s.id from senses s join words w on w.id = s.word_id
-        where w.lemma = $1 order by w.etymology_number, s.position`,
-      [lemma],
-    );
-
-    return rows.map(({ id }) => id);
-  }
-
   /** Gives a sense the unit vector `angle` radians from the query's. */
   async function place(id: string, angle: number): Promise<void> {
     await database.dataSource.query(
@@ -286,13 +278,18 @@ describe(SyntaxService, () => {
 
     if (only === "roots") return;
 
-    const un = await affixSenses("un-");
-    const [erEntry] = await affixSenses("-er");
+    // The words that bear an affix place its induced sense.
+    await placeCentroids("un", ANGLES.unEntry);
+    await placeCentroids("er", ANGLES.erEntry);
+  }
 
-    await place(un[0] ?? "", ANGLES.unEntryOther);
-    await place(un[3] ?? "", ANGLES.unEntry);
-    await place(un.at(-1) ?? "", ANGLES.unrelated);
-    await place(erEntry ?? "", ANGLES.erEntry);
+  /** Gives each induced sense of an affix a centroid `angle` radians from the query. */
+  async function placeCentroids(form: string, angle: number): Promise<void> {
+    await database.dataSource.query(
+      `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
+         from affixes a where a.id = m.affix_id and a.form = $1`,
+      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
+    );
   }
 
   /** Learns phonotactic statistics from the stored pronunciations of the lemmas. */
@@ -338,7 +335,12 @@ describe(SyntaxService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -361,6 +363,8 @@ describe(SyntaxService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(words) });
+    await addSingWord(database.dataSource);
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -394,6 +398,9 @@ describe(SyntaxService, () => {
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
+    );
+    await database.dataSource.query(
+      "update morpheme_senses set embedding = null, embedding_model = null",
     );
     await placeMorphemes();
   });
@@ -608,6 +615,9 @@ describe(SyntaxService, () => {
       await database.dataSource.query(
         `update senses set embedding_model = 'another/model'`,
       );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding_model = 'another/model'",
+      );
 
       await expect(
         service.syntax({ description: DESCRIPTION }),
@@ -624,6 +634,9 @@ describe(SyntaxService, () => {
         `update senses set embedding = null, embedding_model = null,
                 embedding_dimensions = null, embedding_version = null`,
       );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding = null, embedding_model = null",
+      );
       await place(await senseOf("unkind", "adj", 0), ANGLES.derived);
 
       await expect(
@@ -637,6 +650,9 @@ describe(SyntaxService, () => {
       await database.dataSource.query(
         `update senses set embedding = null, embedding_model = null,
                 embedding_dimensions = null, embedding_version = null`,
+      );
+      await database.dataSource.query(
+        "update morpheme_senses set embedding = null, embedding_model = null",
       );
       await placeMorphemes("roots");
 

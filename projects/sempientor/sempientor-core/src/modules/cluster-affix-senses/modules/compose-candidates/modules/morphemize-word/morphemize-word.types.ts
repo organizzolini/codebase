@@ -4,13 +4,15 @@ import type { morphemizeWordInputSchema } from "./morphemize-word.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
 
-/** A prefix or suffix the lexicon knows. */
+/** A discovered prefix or suffix. */
 export interface Affix {
   readonly form: string;
   readonly kind: "prefix" | "suffix";
+
+  /** The affix's id. */
   readonly morphemeId: string;
 
-  /** How many decomposition parts use the morpheme. */
+  /** How many words bear the affix. */
   readonly usage: number;
 }
 
@@ -33,7 +35,7 @@ export interface MorphemeInSequence {
   readonly form: string;
   readonly kind: MorphemeKind;
 
-  /** The morpheme's row, null for a root no etymology has stated. */
+  /** The affix or root morpheme id, null for an unstated root. */
   readonly morphemeId: null | string;
 
   /** Lexicon senses for a root, induced senses for any other kind. */
@@ -42,7 +44,7 @@ export interface MorphemeInSequence {
 
 /** One legal way to read the word as morphemes, in word order. */
 export interface MorphemeSequence {
-  /** The summed use of its affixes in stated decompositions. */
+  /** The summed count of words bearing its affixes. */
   readonly affixUsage: number;
 
   readonly morphemes: MorphemeInSequence[];
