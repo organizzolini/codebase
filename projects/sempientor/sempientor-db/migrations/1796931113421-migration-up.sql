@@ -110,24 +110,6 @@ alter table morpheme_senses add constraint "FK_da4d267783929b0f7d95e5e58c8" fore
     morpheme_id
 ) references affixes (id) on delete cascade on update no action;
 
-delete from candidates c
-where exists (select 1 from candidate_parts as cp inner join morphemes as m on cp.morpheme_id = m.id
-    where cp.candidate_id = c.id and m.kind in ('prefix', 'suffix')) and not exists (select 1 from review_decisions as d
-where d.candidate_id = c.id) and not exists (select 1 from coinages as k
-where k.candidate_id = c.id);
-delete from morphemization_parts p using morphemes m
-where m.id = p.morpheme_id and m.kind in (
-    'prefix', 'suffix') and not exists (
-    select 1 from candidate_parts as cp
-    where cp.morpheme_id = m.id
-);
-delete from morphemes m
-where m.kind in (
-    'prefix', 'suffix') and not exists (
-    select 1 from candidate_parts as cp
-    where cp.morpheme_id = m.id
-);
-
 comment on table morpheme_senses is 'One induced sense of an affix, with its induced definition';
 comment on column morpheme_senses.morpheme_id is 'The affix this is a sense of';
 comment on column morpheme_senses."position" is 'Zero-based place of the sense among its affix''s senses';

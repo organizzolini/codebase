@@ -5,8 +5,7 @@ export class Migration1797158400123 implements MigrationInterface {
   name = "Migration1797158400123";
 
   // Up deletes no row, so down restores every part. It recreates an affix
-  // morpheme only where a part's is gone; `morphemize` regenerates morphemes,
-  // `discover-affixes` the affixes, `survey morphological` candidates and parts.
+  // morpheme only where a part's is gone.
   /** Puts affix parts back on affix morphemes, recreating any that is gone. */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
@@ -24,7 +23,7 @@ export class Migration1797158400123 implements MigrationInterface {
       `UPDATE "candidate_parts" "p" SET "morpheme_id" = "m"."id" FROM "affixes" "a" JOIN "morphemes" "m" ON "m"."language" = "a"."language" AND "m"."form" = "a"."form" AND "m"."kind"::text = "a"."kind"::text WHERE "a"."id" = "p"."affix_id"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "candidate_parts" DROP COLUMN "affix_id"; ALTER TABLE "candidate_parts" DROP COLUMN "root_id"; ${requireColumn("candidate_parts", "morpheme_id")}`,
+      `ALTER TABLE "candidate_parts" DROP COLUMN "affix_id"; ALTER TABLE "candidate_parts" DROP COLUMN "root_id"; ALTER TABLE "candidate_parts" ADD CONSTRAINT "candidate_parts_morpheme_id_required" CHECK ("morpheme_id" IS NOT NULL) NOT VALID; ALTER TABLE "candidate_parts" VALIDATE CONSTRAINT "candidate_parts_morpheme_id_required"; ALTER TABLE "candidate_parts" ALTER COLUMN "morpheme_id" SET NOT NULL; ALTER TABLE "candidate_parts" DROP CONSTRAINT "candidate_parts_morpheme_id_required"`,
     );
     await queryRunner.query(
       `CREATE INDEX "candidate_parts_morpheme_id" ON "candidate_parts" ("morpheme_id"); ALTER TABLE "candidate_parts" ADD CONSTRAINT "FK_5e16a346b798e6cfae44023407f" FOREIGN KEY ("morpheme_id") REFERENCES "morphemes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`,
@@ -60,11 +59,4 @@ export class Migration1797158400123 implements MigrationInterface {
       `COMMENT ON TABLE "candidate_parts" IS 'One root or affix of a candidate and the sense applied, in word order'; COMMENT ON COLUMN "candidate_parts"."affix_id" IS 'The affix occupying this place, null for a root'; COMMENT ON COLUMN "candidate_parts"."candidate_id" IS 'The candidate this part composes'; COMMENT ON COLUMN "candidate_parts"."position" IS 'Zero-based place of the part in word order'; COMMENT ON COLUMN "candidate_parts"."root_id" IS 'The root morpheme occupying this place, null for an affix'`,
     );
   }
-}
-
-/** Makes a column required without scanning twice: a validated check, then `not null`. */
-function requireColumn(table: string, column: string): string {
-  const check = `${table}_${column}_required`;
-
-  return `ALTER TABLE "${table}" ADD CONSTRAINT "${check}" CHECK ("${column}" IS NOT NULL) NOT VALID; ALTER TABLE "${table}" VALIDATE CONSTRAINT "${check}"; ALTER TABLE "${table}" ALTER COLUMN "${column}" SET NOT NULL; ALTER TABLE "${table}" DROP CONSTRAINT "${check}"`;
 }

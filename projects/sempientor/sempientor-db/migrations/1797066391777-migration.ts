@@ -6,7 +6,7 @@ export class Migration1797066391777 implements MigrationInterface {
 
   /**
    * Keys members to parts again. One whose affix has no part is dropped;
-   * `morphemize` then `induce` regenerate it.
+   * `induce` regenerates it.
    */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
@@ -15,7 +15,7 @@ export class Migration1797066391777 implements MigrationInterface {
       `ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_affix_word"; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_sense"; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "morpheme_senses_affix"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "morpheme_senses" ADD "morpheme_id" uuid; UPDATE "morpheme_senses" SET "morpheme_id" = "affix_id"; ${requireColumn("morpheme_senses", "morpheme_id")}; ALTER TABLE "morpheme_senses" DROP COLUMN "affix_id"`,
+      `ALTER TABLE "morpheme_senses" ADD "morpheme_id" uuid; UPDATE "morpheme_senses" SET "morpheme_id" = "affix_id"; ALTER TABLE "morpheme_senses" ADD CONSTRAINT "morpheme_senses_morpheme_id_required" CHECK ("morpheme_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_senses" VALIDATE CONSTRAINT "morpheme_senses_morpheme_id_required"; ALTER TABLE "morpheme_senses" ALTER COLUMN "morpheme_id" SET NOT NULL; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "morpheme_senses_morpheme_id_required"; ALTER TABLE "morpheme_senses" DROP COLUMN "affix_id"`,
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_sense_members" ADD "morpheme_id" uuid; ALTER TABLE "morpheme_sense_members" ADD "morphemization_part_id" uuid; UPDATE "morpheme_sense_members" SET "morpheme_id" = "affix_id"`,
@@ -27,7 +27,7 @@ export class Migration1797066391777 implements MigrationInterface {
       `DELETE FROM "morpheme_sense_members" WHERE "morphemization_part_id" IS NULL`,
     );
     await queryRunner.query(
-      `${requireColumn("morpheme_sense_members", "morpheme_id")}; ${requireColumn("morpheme_sense_members", "morphemization_part_id")}`,
+      `ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_morpheme_id_required" CHECK ("morpheme_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_sense_members" VALIDATE CONSTRAINT "morpheme_sense_members_morpheme_id_required"; ALTER TABLE "morpheme_sense_members" ALTER COLUMN "morpheme_id" SET NOT NULL; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_morpheme_id_required"; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_morphemization_part_id_required" CHECK ("morphemization_part_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_sense_members" VALIDATE CONSTRAINT "morpheme_sense_members_morphemization_part_id_required"; ALTER TABLE "morpheme_sense_members" ALTER COLUMN "morphemization_part_id" SET NOT NULL; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_morphemization_part_id_required"`,
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_sense_members" DROP COLUMN "word_affix_id"; ALTER TABLE "morpheme_sense_members" DROP COLUMN "affix_id"`,
@@ -52,7 +52,7 @@ export class Migration1797066391777 implements MigrationInterface {
       `ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "FK_11559e269c2c96221501df6f94f"; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "FK_15f9f92589ea4f6d2a6b7d82376"; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "FK_da4d267783929b0f7d95e5e58c8"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "morpheme_senses" ADD "affix_id" uuid; UPDATE "morpheme_senses" SET "affix_id" = "morpheme_id"; ${requireColumn("morpheme_senses", "affix_id")}; ALTER TABLE "morpheme_senses" DROP COLUMN "morpheme_id"`,
+      `ALTER TABLE "morpheme_senses" ADD "affix_id" uuid; UPDATE "morpheme_senses" SET "affix_id" = "morpheme_id"; ALTER TABLE "morpheme_senses" ADD CONSTRAINT "morpheme_senses_affix_id_required" CHECK ("affix_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_senses" VALIDATE CONSTRAINT "morpheme_senses_affix_id_required"; ALTER TABLE "morpheme_senses" ALTER COLUMN "affix_id" SET NOT NULL; ALTER TABLE "morpheme_senses" DROP CONSTRAINT "morpheme_senses_affix_id_required"; ALTER TABLE "morpheme_senses" DROP COLUMN "morpheme_id"`,
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_sense_members" ADD "affix_id" uuid; ALTER TABLE "morpheme_sense_members" ADD "word_affix_id" uuid; UPDATE "morpheme_sense_members" SET "affix_id" = "morpheme_id"`,
@@ -64,7 +64,7 @@ export class Migration1797066391777 implements MigrationInterface {
       `DELETE FROM "morpheme_sense_members" WHERE "word_affix_id" IS NULL; DELETE FROM "morpheme_sense_members" "m" USING "morpheme_sense_members" "d" WHERE "d"."word_affix_id" = "m"."word_affix_id" AND "d"."id" < "m"."id"`,
     );
     await queryRunner.query(
-      `${requireColumn("morpheme_sense_members", "affix_id")}; ${requireColumn("morpheme_sense_members", "word_affix_id")}`,
+      `ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_affix_id_required" CHECK ("affix_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_sense_members" VALIDATE CONSTRAINT "morpheme_sense_members_affix_id_required"; ALTER TABLE "morpheme_sense_members" ALTER COLUMN "affix_id" SET NOT NULL; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_affix_id_required"; ALTER TABLE "morpheme_sense_members" ADD CONSTRAINT "morpheme_sense_members_word_affix_id_required" CHECK ("word_affix_id" IS NOT NULL) NOT VALID; ALTER TABLE "morpheme_sense_members" VALIDATE CONSTRAINT "morpheme_sense_members_word_affix_id_required"; ALTER TABLE "morpheme_sense_members" ALTER COLUMN "word_affix_id" SET NOT NULL; ALTER TABLE "morpheme_sense_members" DROP CONSTRAINT "morpheme_sense_members_word_affix_id_required"`,
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_sense_members" DROP COLUMN "morphemization_part_id"; ALTER TABLE "morpheme_sense_members" DROP COLUMN "morpheme_id"`,
@@ -79,11 +79,4 @@ export class Migration1797066391777 implements MigrationInterface {
       `COMMENT ON COLUMN "morpheme_senses"."affix_id" IS 'The affix this is a sense of'; COMMENT ON TABLE "morpheme_sense_members" IS 'The induced sense of an affix realized by one word bearing it'; COMMENT ON COLUMN "morpheme_sense_members"."affix_id" IS 'The affix of the sense, shared with the word affix'; COMMENT ON COLUMN "morpheme_sense_members"."sense_id" IS 'The induced sense the word affix realizes'; COMMENT ON COLUMN "morpheme_sense_members"."word_affix_id" IS 'The word bearing the affix, with its stem'`,
     );
   }
-}
-
-/** Makes a column required without scanning twice: a validated check, then `not null`. */
-function requireColumn(table: string, column: string): string {
-  const check = `${table}_${column}_required`;
-
-  return `ALTER TABLE "${table}" ADD CONSTRAINT "${check}" CHECK ("${column}" IS NOT NULL) NOT VALID; ALTER TABLE "${table}" VALIDATE CONSTRAINT "${check}"; ALTER TABLE "${table}" ALTER COLUMN "${column}" SET NOT NULL; ALTER TABLE "${table}" DROP CONSTRAINT "${check}"`;
 }

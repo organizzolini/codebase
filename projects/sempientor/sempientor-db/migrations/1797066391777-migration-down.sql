@@ -6,6 +6,16 @@ alter table morpheme_sense_members drop constraint "morpheme_sense_members_affix
 alter table morpheme_sense_members drop constraint "morpheme_sense_members_sense";
 alter table morpheme_senses drop constraint "morpheme_senses_affix";
 
+alter table morpheme_senses add morpheme_id uuid;
+update morpheme_senses set morpheme_id = affix_id;
+alter table morpheme_senses add constraint morpheme_senses_morpheme_id_required check (
+    morpheme_id is not NULL
+) not valid;
+alter table morpheme_senses validate constraint "morpheme_senses_morpheme_id_required";
+alter table morpheme_senses alter column morpheme_id set not null;
+alter table morpheme_senses drop constraint "morpheme_senses_morpheme_id_required";
+alter table morpheme_senses drop column affix_id;
+
 alter table morpheme_sense_members add morpheme_id uuid;
 alter table morpheme_sense_members add morphemization_part_id uuid;
 update morpheme_sense_members set morpheme_id = affix_id;
@@ -24,6 +34,19 @@ where x.word_affix_id = m.word_affix_id;
 
 delete from morpheme_sense_members
 where morphemization_part_id is NULL;
+
+alter table morpheme_sense_members add constraint morpheme_sense_members_morpheme_id_required check (
+    morpheme_id is not NULL
+) not valid;
+alter table morpheme_sense_members validate constraint "morpheme_sense_members_morpheme_id_required";
+alter table morpheme_sense_members alter column morpheme_id set not null;
+alter table morpheme_sense_members drop constraint "morpheme_sense_members_morpheme_id_required";
+alter table morpheme_sense_members add constraint morpheme_sense_members_morphemization_part_id_required check (
+    morphemization_part_id is not NULL
+) not valid;
+alter table morpheme_sense_members validate constraint "morpheme_sense_members_morphemization_part_id_required";
+alter table morpheme_sense_members alter column morphemization_part_id set not null;
+alter table morpheme_sense_members drop constraint "morpheme_sense_members_morphemization_part_id_required";
 
 alter table morpheme_sense_members drop column word_affix_id;
 alter table morpheme_sense_members drop column affix_id;

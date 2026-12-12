@@ -4,10 +4,9 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 export class Migration1797244800321 implements MigrationInterface {
   name = "Migration1797244800321";
 
-  // Up deletes the prefix and suffix morphemes, so down recreates one only where
-  // a part needs it. Declared affixes stay attested. After up, regenerate in this
-  // order: `morphemize` (the parts), `discover-affixes` (attested from them),
-  // then `survey` (the candidates).
+  // Up moves every part onto its affix by natural key, then deletes the prefix
+  // and suffix morphemes, so nothing needs regenerating. Down recreates a
+  // morpheme only where a part needs it.
   /** Puts affix parts back on prefix and suffix morphemes, recreating any that is gone. */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
@@ -25,7 +24,7 @@ export class Migration1797244800321 implements MigrationInterface {
       `UPDATE "morphemization_parts" "p" SET "morpheme_id" = "m"."id" FROM "affixes" "a" JOIN "morphemes" "m" ON "m"."language" = "a"."language" AND "m"."form" = "a"."form" AND "m"."kind"::text = "a"."kind"::text WHERE "a"."id" = "p"."affix_id"`,
     );
     await queryRunner.query(
-      `ALTER TABLE "morphemization_parts" DROP COLUMN "affix_id"; ALTER TABLE "morphemization_parts" DROP COLUMN "root_id"; ${requireColumn("morphemization_parts", "morpheme_id")}`,
+      `ALTER TABLE "morphemization_parts" DROP COLUMN "affix_id"; ALTER TABLE "morphemization_parts" DROP COLUMN "root_id"; ALTER TABLE "morphemization_parts" ADD CONSTRAINT "morphemization_parts_morpheme_id_required" CHECK ("morpheme_id" IS NOT NULL) NOT VALID; ALTER TABLE "morphemization_parts" VALIDATE CONSTRAINT "morphemization_parts_morpheme_id_required"; ALTER TABLE "morphemization_parts" ALTER COLUMN "morpheme_id" SET NOT NULL; ALTER TABLE "morphemization_parts" DROP CONSTRAINT "morphemization_parts_morpheme_id_required"`,
     );
     await queryRunner.query(
       `CREATE INDEX "morphemization_parts_morpheme_id" ON "morphemization_parts" ("morpheme_id"); CREATE UNIQUE INDEX "morphemization_parts_id_morpheme" ON "morphemization_parts" ("id", "morpheme_id"); ALTER TABLE "morphemization_parts" ADD CONSTRAINT "FK_42d77a943cc0cd7daa6c0a86979" FOREIGN KEY ("morpheme_id") REFERENCES "morphemes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`,
@@ -70,11 +69,4 @@ export class Migration1797244800321 implements MigrationInterface {
       `COMMENT ON TABLE "morphemization_parts" IS 'One root or affix of a morphemization, at its place in word order'; COMMENT ON COLUMN "morphemization_parts"."affix_id" IS 'A prefix or suffix, null for another morpheme'; COMMENT ON COLUMN "morphemization_parts"."root_id" IS 'A root, circumfix, infix or interfix, null for an affix'`,
     );
   }
-}
-
-/** Makes a column required without scanning twice: a validated check, then `not null`. */
-function requireColumn(table: string, column: string): string {
-  const check = `${table}_${column}_required`;
-
-  return `ALTER TABLE "${table}" ADD CONSTRAINT "${check}" CHECK ("${column}" IS NOT NULL) NOT VALID; ALTER TABLE "${table}" VALIDATE CONSTRAINT "${check}"; ALTER TABLE "${table}" ALTER COLUMN "${column}" SET NOT NULL; ALTER TABLE "${table}" DROP CONSTRAINT "${check}"`;
 }

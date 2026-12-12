@@ -27,6 +27,15 @@ from affixes as a
 inner join morphemes as m on a."language" = m."language" and a.form = m.form and m.kind::text = a.kind::text
 where a.id = p.affix_id;
 
+alter table candidate_parts drop column affix_id;
+alter table candidate_parts drop column root_id;
+alter table candidate_parts add constraint candidate_parts_morpheme_id_required check (
+    morpheme_id is not NULL
+) not valid;
+alter table candidate_parts validate constraint "candidate_parts_morpheme_id_required";
+alter table candidate_parts alter column morpheme_id set not null;
+alter table candidate_parts drop constraint "candidate_parts_morpheme_id_required";
+
 create index candidate_parts_morpheme_id on candidate_parts (morpheme_id);
 alter table candidate_parts add constraint "FK_5e16a346b798e6cfae44023407f" foreign key (
     morpheme_id

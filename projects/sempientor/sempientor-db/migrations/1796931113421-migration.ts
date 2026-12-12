@@ -40,10 +40,10 @@ export class Migration1796931113421 implements MigrationInterface {
     await queryRunner.query(`DROP TYPE "sempientor"."affix_kind"`);
   }
 
-  /** Creates the affix tables, then moves the affix morphemes into them. */
+  /** Creates the affix tables, then copies the affix morphemes into them. */
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Derived rows are deleted, and down does not restore them: affix parts, sense
-    // members and undecided candidates. Rerun morphemize, induce and survey.
+    // Senses of a root are deleted; down does not restore them, `induce` does.
+    // Every morpheme and part stays: 1797244800321 moves them onto the affixes.
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
@@ -75,9 +75,6 @@ export class Migration1796931113421 implements MigrationInterface {
     );
     await queryRunner.query(
       `ALTER TABLE "morpheme_senses" DROP CONSTRAINT "FK_da4d267783929b0f7d95e5e58c8"; ALTER TABLE "morpheme_senses" ADD CONSTRAINT "FK_da4d267783929b0f7d95e5e58c8" FOREIGN KEY ("morpheme_id") REFERENCES "affixes"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `DELETE FROM "candidates" "c" WHERE EXISTS (SELECT 1 FROM "candidate_parts" "cp" JOIN "morphemes" "m" ON "m"."id" = "cp"."morpheme_id" WHERE "cp"."candidate_id" = "c"."id" AND "m"."kind" IN ('prefix', 'suffix')) AND NOT EXISTS (SELECT 1 FROM "review_decisions" "d" WHERE "d"."candidate_id" = "c"."id") AND NOT EXISTS (SELECT 1 FROM "coinages" "k" WHERE "k"."candidate_id" = "c"."id"); DELETE FROM "morphemization_parts" "p" USING "morphemes" "m" WHERE "m"."id" = "p"."morpheme_id" AND "m"."kind" IN ('prefix', 'suffix') AND NOT EXISTS (SELECT 1 FROM "candidate_parts" "cp" WHERE "cp"."morpheme_id" = "m"."id"); DELETE FROM "morphemes" "m" WHERE "m"."kind" IN ('prefix', 'suffix') AND NOT EXISTS (SELECT 1 FROM "candidate_parts" "cp" WHERE "cp"."morpheme_id" = "m"."id")`,
     );
     await queryRunner.query(
       `COMMENT ON TABLE "morpheme_senses" IS 'One induced sense of an affix, with its induced definition'; COMMENT ON COLUMN "morpheme_senses"."morpheme_id" IS 'The affix this is a sense of'; COMMENT ON COLUMN "morpheme_senses"."position" IS 'Zero-based place of the sense among its affix''s senses'; COMMENT ON TABLE "morpheme_sense_members" IS 'The induced sense of an affix realized by one word''s occurrence'; COMMENT ON COLUMN "morpheme_sense_members"."morpheme_id" IS 'The affix of the sense, sharing the part''s morpheme id'`,

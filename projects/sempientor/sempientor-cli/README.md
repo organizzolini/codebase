@@ -50,10 +50,10 @@ Logs the words scanned, the affixes stored and how many are prefixes, suffixes a
 
 ## Run order
 
-After migrating a database that held affixes as morphemes, or on a fresh one, run the commands in this order. Each needs the ones before it:
+On a fresh database, run the commands in this order. Each needs the ones before it. A database migrated from affixes held as morphemes keeps every reading, candidate and affix part (the migrations convert them), so it needs only `discover-affixes` from step 3 on; `morphemize` rereads a snapshot only under a new file name or size:
 
 1. `ingest`, then `backfill-pronunciations` and `learn-phonotactics` as needed.
-2. `morphemize`, which declares the affixes etymologies state.
+2. `morphemize`, which declares the affixes etymologies state (skip it on a migrated database).
 3. `discover-affixes`, which finds every shared affix and attests the declared ones.
 4. `embed-senses`, paged by day (see [Daily embedding routine](#daily-embedding-routine)).
 5. `induce`, which clusters and defines each affix's senses and stores their centroids.
