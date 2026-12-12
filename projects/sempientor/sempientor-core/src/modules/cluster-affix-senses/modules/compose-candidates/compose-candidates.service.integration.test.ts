@@ -12,7 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { linkSingerStem } from "../../../../../testing/review-survey";
+import { addSingWord } from "../../../../../testing/review-survey";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
@@ -230,9 +230,8 @@ describe(ComposeCandidatesService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    // Disclosed test input: the stem word of `singer`, as its etymology states.
-    await linkSingerStem(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -626,7 +625,7 @@ describe(ComposeCandidatesService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "delete from words where lemma in ('fair', 'kind', 'new', 'wrap', 'singe')",
+      "delete from words where lemma in ('fair', 'kind', 'new', 'wrap', 'singe', 'sing')",
     );
 
     const summary = await service.composeCandidates();
@@ -669,17 +668,33 @@ describe(ComposeCandidatesService, () => {
     ]);
   });
 
-  it("selects the part of speech of the stem word, and none when the stem word is gone", async () => {
+  it("selects the part of speech of every word spelled as the stem, and none when no word is", async () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "update word_affixes set stem_word_id = null where affix_id in (select id from affixes where form = 'un')",
+      "update word_affixes set stem = 'zzz' where affix_id in (select id from affixes where form = 'un')",
     );
 
     const { senses, sensesSkipped } = await service.composeCandidates();
 
     expect(senses.map(({ form }) => form)).toStrictEqual(["er", "er"]);
     expect(sensesSkipped).toBe((await sensesWithMembers()) - 2);
+  });
+
+  it("selects every part of speech of a stem spelled by a noun and a verb, not only the first", async () => {
+    expect.hasAssertions();
+
+    await addAffix(`${LOWER_ID}4`, "ish", ["dig"], "suffix");
+    await database.dataSource.query(
+      "update words set part_of_speech = 'noun' where lemma = 'dig'",
+    );
+    await database.dataSource.query(
+      "insert into words (language, lemma, part_of_speech, etymology_number) values ('en', 'dig', 'verb', 1)",
+    );
+
+    const { senses } = await service.composeCandidates({ form: "ish" });
+
+    expect(senses).toMatchObject([{ form: "ish", selects: ["noun", "verb"] }]);
   });
 
   it("stacks affixes to the depth asked for, each on a base of the part of speech it selects", async () => {

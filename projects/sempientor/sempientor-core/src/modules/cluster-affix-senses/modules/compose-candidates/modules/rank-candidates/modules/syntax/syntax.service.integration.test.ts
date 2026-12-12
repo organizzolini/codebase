@@ -13,7 +13,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { linkSingerStem } from "../../../../../../../../../testing/review-survey";
+import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
@@ -369,9 +369,8 @@ describe(SyntaxService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(words) });
+    await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    // Disclosed test input: the stem word of `singer`, as its etymology states.
-    await linkSingerStem(database.dataSource);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

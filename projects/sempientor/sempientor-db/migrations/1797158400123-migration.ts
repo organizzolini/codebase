@@ -4,7 +4,10 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 export class Migration1797158400123 implements MigrationInterface {
   name = "Migration1797158400123";
 
-  /** Puts affix parts back on affix morphemes recreated from them; nothing is lost. */
+  // Up deletes no row, so down restores every part. It recreates an affix
+  // morpheme only where a part's is gone; `morphemize` regenerates morphemes,
+  // `discover-affixes` the affixes, `survey morphological` candidates and parts.
+  /** Puts affix parts back on affix morphemes, recreating any that is gone. */
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
@@ -31,7 +34,7 @@ export class Migration1797158400123 implements MigrationInterface {
     );
   }
 
-  /** Splits a part's morpheme into a root or an affix; drops affix morphemes no morphemization uses. */
+  /** Splits each part's morpheme into a root or an affix. */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
@@ -52,9 +55,6 @@ export class Migration1797158400123 implements MigrationInterface {
     );
     await queryRunner.query(
       `CREATE INDEX "candidate_parts_affix_id" ON "candidate_parts" ("affix_id"); CREATE INDEX "candidate_parts_root_id" ON "candidate_parts" ("root_id"); ALTER TABLE "candidate_parts" ADD CONSTRAINT "candidate_parts_affix" FOREIGN KEY ("affix_id") REFERENCES "affixes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION; ALTER TABLE "candidate_parts" ADD CONSTRAINT "candidate_parts_root" FOREIGN KEY ("root_id") REFERENCES "morphemes"("id") ON DELETE RESTRICT ON UPDATE NO ACTION`,
-    );
-    await queryRunner.query(
-      `DELETE FROM "morphemes" "m" WHERE "m"."kind" IN ('prefix', 'suffix') AND NOT EXISTS (SELECT 1 FROM "morphemization_parts" "z" WHERE "z"."morpheme_id" = "m"."id") AND NOT EXISTS (SELECT 1 FROM "candidate_parts" "p" WHERE "p"."root_id" = "m"."id")`,
     );
     await queryRunner.query(
       `COMMENT ON TABLE "candidate_parts" IS 'One root or affix of a candidate and the sense applied, in word order'; COMMENT ON COLUMN "candidate_parts"."affix_id" IS 'The affix occupying this place, null for a root'; COMMENT ON COLUMN "candidate_parts"."candidate_id" IS 'The candidate this part composes'; COMMENT ON COLUMN "candidate_parts"."position" IS 'Zero-based place of the part in word order'; COMMENT ON COLUMN "candidate_parts"."root_id" IS 'The root morpheme occupying this place, null for an affix'`,

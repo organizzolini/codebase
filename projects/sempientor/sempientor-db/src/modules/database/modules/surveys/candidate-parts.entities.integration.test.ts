@@ -214,17 +214,17 @@ describe("candidate parts name a root or an affix", () => {
       await expect(parts()).resolves.toStrictEqual(["kind:root", "ness:affix"]);
     });
 
-    it("deletes an affix morpheme no part or morphemization uses and keeps the rest", async () => {
+    it("keeps every morpheme, as a reviewed affix is declared by its morpheme", async () => {
       expect.hasAssertions();
 
       await expect(
         column(
           "select form || ':' || kind as value from morphemes order by form",
         ),
-      ).resolves.toStrictEqual(["kind:root", "un:prefix"]);
+      ).resolves.toStrictEqual(["kind:root", "ness:suffix", "un:prefix"]);
     });
 
-    it("rolls back to parts of morphemes, restoring the deleted affix morpheme with its id", async () => {
+    it("rolls back to parts of morphemes, each affix part on the morpheme of its id", async () => {
       expect.hasAssertions();
 
       await migrate("down");

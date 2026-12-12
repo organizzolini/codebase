@@ -21,7 +21,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { linkSingerStem } from "../../../../../../../../../testing/review-survey";
+import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
@@ -264,9 +264,8 @@ describe(AssaySurveyService, () => {
     await database.module
       .get(MorphemizeService)
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    // Disclosed test input: the stem word of `singer`, as its etymology states.
-    await linkSingerStem(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

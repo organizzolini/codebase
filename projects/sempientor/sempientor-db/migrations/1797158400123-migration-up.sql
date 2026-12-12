@@ -26,14 +26,6 @@ alter table candidate_parts add constraint candidate_parts_root foreign key (roo
     id
 ) on delete restrict on update no action;
 
-delete from morphemes m
-where m.kind in (
-    'prefix', 'suffix') and not exists (select 1 from morphemization_parts as z
-where z.morpheme_id = m.id) and not exists (
-    select 1 from candidate_parts as p
-    where p.root_id = m.id
-);
-
 comment on table candidate_parts is 'One root or affix of a candidate and the sense applied, in word order';
 comment on column candidate_parts.affix_id is 'The affix occupying this place, null for a root';
 comment on column candidate_parts.candidate_id is 'The candidate this part composes';

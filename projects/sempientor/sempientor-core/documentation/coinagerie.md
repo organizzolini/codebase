@@ -148,6 +148,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **separation**: The distance between an axis's two pole points, which scales the coordinates along it.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
+- **sing**:
 - **singe**: A fixture verb that is the root of the word singer, matched in the morpheme matching test as the root farthest from the description.
 - **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
 - **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.

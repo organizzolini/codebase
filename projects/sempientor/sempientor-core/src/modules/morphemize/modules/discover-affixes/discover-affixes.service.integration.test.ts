@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 
@@ -21,6 +21,7 @@ import { DiscoverAffixesService } from "./discover-affixes.service";
 
 import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { MigrationInterface } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -233,6 +234,20 @@ describe(DiscoverAffixesService, () => {
       "unwrap",
       "wrap",
       "wrap",
+    ]);
+  });
+
+  it("strips letters only, so a silent-e stem is left without a stem word", async () => {
+    expect.hasAssertions();
+
+    await addWords(["baker", "bake"]);
+    await discover.discoverAffixes();
+
+    // `baker` leaves `bak`, not `bake`, so no stem word is linked: a known recall gap.
+    await expect(stemsOf("er", "suffix")).resolves.toContainEqual([
+      "baker",
+      "bak",
+      null,
     ]);
   });
 
@@ -471,6 +486,43 @@ describe(DiscoverAffixesService, () => {
       id: etry?.id,
     });
     await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
+  });
+
+  it("keeps a reviewed affix attested through the candidate parts migration, as its morpheme is its only declaration", async () => {
+    expect.hasAssertions();
+
+    const [pattern] = SEMPIENTOR_DATABASE_MIGRATIONS;
+    const files: string[] = [];
+
+    for await (const found of glob(
+      pattern.replace("*-migration", "1797158400123-migration"),
+    )) {
+      files.push(found);
+    }
+
+    const { Migration1797158400123 } = (await import(files[0] ?? "")) as {
+      Migration1797158400123: new () => MigrationInterface;
+    };
+    const migration = new Migration1797158400123();
+
+    await database.dataSource.query(
+      "delete from words where part_of_speech in ('prefix', 'suffix')",
+    );
+
+    const runner = database.dataSource.createQueryRunner();
+
+    await runner.connect();
+    await migration.down(runner);
+    await runner.query(
+      `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
+    );
+    await migration.up(runner);
+    await runner.release();
+    await discover.discoverAffixes();
+
+    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
+      attested: true,
+    });
   });
 
   it("keeps a declared affix below the minimum, so the next morphemize run finds its id", async () => {

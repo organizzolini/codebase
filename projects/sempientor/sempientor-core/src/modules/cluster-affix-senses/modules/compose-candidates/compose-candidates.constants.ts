@@ -47,8 +47,8 @@ export const SURVEY_SQL = `
   returning id`;
 
 // $1 is the language, $2 the optional form, $3 the affix parts of speech, $4 the
-// composable kinds. A base is the stem word of a word bearing the affix, so it
-// needs no morpheme; each sense's members are read once, not once per sense.
+// composable kinds. A sense selects the parts of speech of every word spelled as
+// a member's stem (the language and lemma key), so it needs no morpheme.
 /** Affix senses with members, heaviest first, and their parts of speech. */
 export const SENSES_SQL = `
   with chosen as (
@@ -72,7 +72,7 @@ export const SENSES_SQL = `
       from chosen c
       join morpheme_sense_members x on x.sense_id = c.sense_id
       join word_affixes xa on xa.id = x.word_affix_id
-      join words bw on bw.id = xa.stem_word_id
+      join words bw on bw.language = $1 and bw.lemma = xa.stem
      where bw.part_of_speech <> all($3::text[])
      group by x.sense_id)
   select c.sense_id as "senseId", c.affix_id as "affixId", c.form, c.kind,

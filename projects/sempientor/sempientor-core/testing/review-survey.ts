@@ -41,6 +41,14 @@ const BASES_FIXTURE = path.join(
   "fixtures/composition-lexicon.jsonl",
 );
 
+/** Adds the verb `sing`, the real stem discovery strips `singer` to, so `-er` selects verbs. */
+export async function addSingWord(dataSource: DataSource): Promise<void> {
+  await dataSource.query(
+    `insert into words (language, lemma, part_of_speech, etymology_number)
+     values ('en', 'sing', 'verb', 0) on conflict do nothing`,
+  );
+}
+
 /** Records a passing meaning verdict from a model for the candidate spelled `form`. */
 export async function judgePassed(
   database: ReviewDatabase,
@@ -63,15 +71,6 @@ export async function judgePassed(
     model: "judge",
     modelVersion: "1",
   });
-}
-
-/** Links `singer` to the word `singe` as its stem, as its etymology states. */
-export async function linkSingerStem(dataSource: DataSource): Promise<void> {
-  await dataSource.query(
-    `update word_affixes l set stem_word_id = (select id from words where lemma = 'singe')
-      where l.word_id = (select id from words where lemma = 'singer')
-        and l.affix_id in (select id from affixes where form = 'er')`,
-  );
 }
 
 /** The review text with `form`'s decision and definition set, as a person marks it up. */
@@ -122,8 +121,8 @@ export async function seedReviewSurvey(
   await database.module
     .get(MorphemizeService)
     .morphemize({ identity: "lexicon", stream: words });
+  await addSingWord(database.dataSource);
   await database.module.get(DiscoverAffixesService).discoverAffixes();
-  await linkSingerStem(database.dataSource);
 
   const senses = await database.dataSource.query<
     { id: string; position: number }[]

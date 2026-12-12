@@ -167,6 +167,7 @@ export const LINK_PREFIXES = `with linked as (
     returning 1)
   select count(*)::int as count from linked`;
 
+// shortcut: the stem strips letters only, so `baker` leaves `bak`, not `bake`; a silent-e or doubled-consonant stem finds no stem word. Recall gap, follow-up of #2979.
 /** Links words ending `$4` to suffixes and stem words; counts links. */
 export const LINK_SUFFIXES = `with linked as (
     insert into word_affixes (word_id, affix_id, stem, stem_word_id)
