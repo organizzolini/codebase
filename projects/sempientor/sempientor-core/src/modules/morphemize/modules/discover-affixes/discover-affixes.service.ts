@@ -141,7 +141,7 @@ export class DiscoverAffixesService {
   }
 
   /** Runs `storeAffixes` as one transaction, rolled back whole on a failure. */
-  private async storeAtomically(
+  private async storeInTransaction(
     runner: QueryRunner,
     options: DiscoverAffixesOptions,
   ): Promise<number> {
@@ -180,7 +180,7 @@ export class DiscoverAffixesService {
         await runner.manager.query(statement);
       }
 
-      const removed = await this.storeAtomically(runner, options);
+      const removed = await this.storeInTransaction(runner, options);
 
       for (const kind of ["prefix", "suffix"] as const) {
         await this.linkByLetter(runner, {

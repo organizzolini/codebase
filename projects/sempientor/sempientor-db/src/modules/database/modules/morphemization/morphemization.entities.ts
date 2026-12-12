@@ -16,6 +16,8 @@ import { Word } from "../lexicon/lexicon.entities";
 
 import type { Relation } from "typeorm";
 
+// Prefix and suffix are legacy: affixes hold prefixes and suffixes, so no
+// morpheme is written with either. The enum keeps them, as dropping a value costs a rewrite.
 /** The kind of position a morpheme occupies in a word. */
 export const morphemeKind = {
   circumfix: "circumfix",
@@ -50,7 +52,7 @@ export const morphemizationStatuses = Object.values(
 /**
  * One atomic piece of words: a form in a language, of one kind of position.
  *
- * The natural key is the language, form and kind, so the same form as a prefix and as a suffix are two morphemes.
+ * The natural key is the language, form and kind. The prefix and suffix kinds are legacy: affixes hold prefixes and suffixes, so no morpheme is written with either.
  */
 @Entity({
   comment: "A morpheme: a form in a language, of one kind of position",

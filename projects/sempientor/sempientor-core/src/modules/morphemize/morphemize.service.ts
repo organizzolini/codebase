@@ -27,7 +27,7 @@ import type {
   MorphemizeInput,
   MorphemizeSummary,
   MorphemizeWord,
-  PartPiece,
+  PartReference,
   Reading,
 } from "./morphemize.types";
 import type { AffixKind } from "@codebase/sempientor-db";
@@ -163,8 +163,8 @@ export class MorphemizeService {
     manager: EntityManager,
     language: string,
     decomposition: Decomposition,
-  ): Promise<PartPiece[]> {
-    const pieces: PartPiece[] = [];
+  ): Promise<PartReference[]> {
+    const pieces: PartReference[] = [];
 
     for (const { form, kind } of decomposition) {
       if (kind === "prefix" || kind === "suffix") {

@@ -73,7 +73,7 @@ export type ParsedMorphemizeLine =
   | { readonly kind: "word"; readonly word: MorphemizeWord };
 
 /** The affix or the morpheme a piece fills, never both. */
-export interface PartPiece {
+export interface PartReference {
   readonly affixId: null | string;
   readonly rootId: null | string;
 }

@@ -16,7 +16,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
-- **atomically**: In one transaction that either stores every change or none, as the discovery of one affix kind's links does in `storeAtomically` in `discover-affixes.service.ts`.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **bank**: A test candidate of a German survey that attestation fails through the lexicon.

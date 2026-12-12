@@ -64,6 +64,7 @@ export const judgmentsSchema = z.object({
   judgments: z.array(judgmentSchema.catch(IGNORED_JUDGMENT)),
 });
 
+// Prefix and suffix are legacy and never written: affixes carry them.
 /** How each morpheme kind is written in a description. */
 export const MORPHEME_LABELS: Record<MorphemeKind, (form: string) => string> = {
   circumfix: (form) => `${form}-…`,
