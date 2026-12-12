@@ -1,8 +1,22 @@
 import type { EventRecord } from "../events/events.types";
+import type { TagIndex } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
+
+/** How a column's cells read an event: times in a zone, and the tag graph. */
+export interface CellReader {
+  format: Intl.DateTimeFormat;
+  index: TagIndex;
+}
+
+/** How many events of a group fall on one local day. */
+export interface DayCount {
+  count: number;
+  /** The day, as YYYY-MM-DD in the events' own zone. */
+  day: string;
+}
 
 /** A grouping level: its field, and tags or a depth. */
 export interface EventGroupLevel {
