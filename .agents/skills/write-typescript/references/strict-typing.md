@@ -144,6 +144,18 @@ await sendEmail(user.email);
 void sendEmail(user.email);
 ```
 
+## Typed Async Iterables
+
+Annotate every `AsyncIterable` or `AsyncGenerator` binding with its element type; an untyped assignment is `any` to ESLint and raises `no-unsafe-assignment` warnings.
+
+```typescript
+// ❌ WRONG
+const lines = streamOf(file);
+
+// ✅ CORRECT
+const lines: AsyncIterable<string> = streamOf(file);
+```
+
 ## Consistent Returns
 
 Functions must either always return or never return.

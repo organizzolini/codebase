@@ -74,6 +74,10 @@ Steps 4 and 5 are why a generator usually needs no destination. On the
 command-line host only `--directory` applies: the parent folder, so a template
 that produces a folder lands in a child of it.
 
+End a path-valued flag (`--directory`, `--type`, `--workspaceRelativePrefix`)
+with a trailing slash. The generator concatenates it with the name, so a
+missing slash glues the folder and the name into one segment.
+
 ## After generating
 
 1. **Check conformance.** A generated instance conforms by construction, so a
@@ -81,7 +85,9 @@ that produces a folder lands in a child of it.
    overwrote something. See the `conformetry-validate` skill.
 2. **Implement inside the generated files.** Do not build a parallel structure
    beside them. The template's section comments and declarations are the
-   contract; adding is always allowed, removing is what breaks.
+   contract; adding is always allowed, removing is what breaks. A generated
+   file the project does not use stays anyway, because `conformetry-validate`
+   requires every file the generator emits.
 
 ## When a generator or template must change
 

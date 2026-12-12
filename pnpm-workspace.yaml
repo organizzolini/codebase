@@ -21,6 +21,8 @@ packages:
   - "!projects/lexico"
   - projects/meanderaw/*
   - "!projects/meanderaw"
+  - projects/sempientor/*
+  - "!projects/sempientor"
 allowBuilds:
   '@apollo/protobufjs': true
   '@nestjs/core': true

@@ -76,6 +76,8 @@
     "projects/lexico/lexico-db/migrations/**/*.ts",
     "projects/meanderaw/meanderaw-db/src/modules/database/data-source.constants.ts",
     "projects/meanderaw/meanderaw-db/migrations/**/*.ts",
+    "projects/sempientor/sempientor-db/src/modules/database/data-source.constants.ts",
+    "projects/sempientor/sempientor-db/migrations/**/*.ts",
     "configuration/repository/release.config.cjs",
     "validate-branch-name.config.cjs",
   ],

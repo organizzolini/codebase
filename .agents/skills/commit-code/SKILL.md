@@ -202,6 +202,8 @@ Format: `<type>(<scope>): <gitmoji> <subject>`
 | ⬆️    | `:arrow_up:`            | `chore`      | Upgrade dependencies     |
 | 🗃️    | `:card_file_box:`       | `feat`/`fix` | Database changes         |
 
+> ⚠️ **Warning:** Use the glyph with its U+FE0F variant selector (📦️, ♻️, ⬆️), as in the table, or `gitmoji-required` rejects it. Copy the glyph rather than retyping it.
+
 See [gitmoji.dev](https://gitmoji.dev) for the complete emoji list.
 
 ## Body and Footer
