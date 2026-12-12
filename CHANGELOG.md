@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.0](https://github.com/organizzolini/codebase/compare/v6.37.1...v6.38.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the deprecated event page fields from the API ([#3051](https://github.com/organizzolini/codebase/issues/3051)) ([d97b130](https://github.com/organizzolini/codebase/commit/d97b130900fa2eec12c8f913c9a39b5ec00485fd)), closes [#2998](https://github.com/organizzolini/codebase/issues/2998) [#3050](https://github.com/organizzolini/codebase/issues/3050) [#2714](https://github.com/organizzolini/codebase/issues/2714)
+
 ## [6.37.1](https://github.com/organizzolini/codebase/compare/v6.37.0...v6.37.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
