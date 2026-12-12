@@ -38,7 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **readability**: The Mozilla library, behind Firefox Reader View, that picks a page's main article out of the markup around it. `SourceExtractionService` runs it on jsdom and stores the name `readability` (`READABILITY_EXTRACTOR_NAME` in `source-extraction.constants.ts`) with each source it produces.
 - **saver**: LangGraph's name for the store that keeps checkpoints, here a `PostgresSaver`; `CheckpointerService.saver()` resolves it and `ResearchThreadStart.checkpointer` carries it to the graph being compiled.
 - **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
-- **shortfall**:
+- **shortfall**: How many affirmations an attempt wrote fewer than the facets it was asked for; `GrammarBranchService` records it in `validationFailures` with the rejections through `describeMissingAffirmations`.
 - **subnet**: A range of IP addresses given by a network address and a prefix length. `FORBIDDEN_ADDRESS_RANGES` in `source-download.constants.ts` lists the ones a download must never reach.
 - **unclosed**: A `script` or `style` element with no closing tag. `visibleTextOf` remembers the name once and treats later ones as ordinary tags, which keeps its scan linear.
 - **unspecified**: An axis a grammar leaves to the model, held as null or absent on a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` leaves it out of the name, the specifiers and the rules.

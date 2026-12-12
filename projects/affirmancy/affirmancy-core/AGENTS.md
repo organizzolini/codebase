@@ -179,37 +179,6 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
        rewrite_clashes -> check_distinctness -> ... -> END
 ```
 
-### Facets, parallel branches and distinctness
-
-- `plan_facets` (analytical tier, `facetPlanSchema`) asks for the subject's facets for
-  `linesWanted` lines, 3 per grammar. `assignFacets` hands them to the grammars round-robin:
-  line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
-  lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
-  generation prompt.
-- `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
-  loops generate, then both validators (`CandidateReviewService`), for up to 6 attempts,
-  keeping passes until it has 3. When it finishes it stores its kept lines in one
-  `addAffirmations` call, so a grammar that kept fewer stores fewer. The branch is not a
-  subgraph and has no state channels of its own: it returns its results to the parent state.
-- `check_distinctness` lists the stored lines in grammar order, then rank, so a group's keeper
-  is its earliest line. It runs a deterministic pass (`findNearDuplicateGroups`: equal normalized
-  text, or at least 0.6 of their content words in common, stop words dropped) and the model judge
-  (`affirmationsJudgeDistinctness`, analytical tier, `distinctnessVerdictSchema`). `mergeClashGroups`
-  then drops unknown ids, groups under two lines and keepers outside their group (the first line
-  becomes keeper), and joins groups that share a line. With no stored lines the judge is skipped,
-  but the round still counts.
-- Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
-  out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
-  tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
-  to 6 attempts. A passing text updates the row in place and the line's text in state; a rewrite that
-  never passes keeps the original. That is at most 3 rewrite passes and 4 checks.
-- Known repeats: the groups the final check still finds are kept as written and returned as
-  `knownRepeats` (the groups of the check that ends the loop, or none). `rewrittenCount` sums the
-  lines the rewrites changed over every round, so the summary can report it.
-- Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
-  fan-outs, the grammar branches and the rewrites. The recursion limit is `recursionLimitFor()`, a fixed
-  22 (16 plus two per allowed round), not one per grammar.
-
 - Tiers: analyses analytical, the document generative, affirmations creative,
   both validators validator. Every call is added to `modelCalls` with its stage
   (`analyze_sources`, `generate_document`, `analyze_document`, `plan_facets`,
@@ -227,18 +196,19 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   `write_grammar` node repeats generate and both validators until it has 3
   kept affirmations (see "Kept count"), at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
   (tenacity's `wait_exponential(min=1, max=10)`). The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
-  sleep from `AffirmationGraphModule`, replaced in tests so they never sleep.
+  sleep provided by `GrammarBranchModule` and `DistinctnessModule`, replaced in tests so they never sleep.
   The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
-  they are not fed back into the prompt, because the generation prompt has no
-  place for them and the spec forbids rewording prompts.
-- Kept count: a grammar is complete when 3 affirmations (the prompt asks
-  for exactly 3) have passed both validators, across attempts. The Python
-  pipeline never retried a rejection, so there is no Python rule to copy. The
-  prompt wording cannot change, so every attempt still asks for 3, but an
-  attempt only uses the first `3 - kept` of them; the rest are dropped without
-  being stored or checked, so a grammar never keeps more than 3. A text that
-  `cleanAffirmationText` reduces to nothing is dropped and counts toward the
-  shortfall, and a shortfall is recorded in `validationFailures` (`[grammar]
+  they are not fed back into the prompt: a retry asks again only for the facets
+  whose lines did not pass (see "Kept count").
+- Kept count: a grammar is complete when each of its 3 facets has a line that
+  passed both validators, across attempts. The Python pipeline never retried a
+  rejection, so there is no Python rule to copy. The first attempt asks for one
+  line per facet; a retry asks only for the facets still uncovered, in their
+  original order, and uses at most that many of the answers, so a grammar never
+  keeps more than 3. Each answer is tied to the facet it was requested for by its
+  position, before any text is dropped, and the stored lines are ordered by the
+  grammar's facet order. A text that `cleanAffirmationText` reduces to nothing is
+  dropped and counts toward the shortfall, and a shortfall is recorded in `validationFailures` (`[grammar]
 no affirmations were written`, or `[grammar] 2 of 3 wanted affirmations were
 written`).
 - Storage: every written affirmation and each validator's verdict is kept in
@@ -258,6 +228,40 @@ written`).
   writes for all of them, in id order. An empty list, an id that matches no
   grammar (the error names it), or a database with no grammar at all
   fails before the thread is created.
+
+### Facets, parallel branches and distinctness
+
+- `plan_facets` (analytical tier, `facetPlanSchema`) asks for the subject's facets for
+  `linesWanted` lines, 3 per grammar. `assignFacets` hands them to the grammars round-robin:
+  line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
+  lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
+  generation prompt.
+- `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
+  loops generate, then both validators (`CandidateReviewService`), for up to 6 attempts,
+  keeping passes until it has 3. When it finishes it stores its kept lines in one
+  `addAffirmations` call, in facet order, so a grammar that kept fewer stores fewer. The branch is not a
+  subgraph and has no state channels of its own: it returns its results to the parent state.
+- `check_distinctness` lists the stored lines in grammar order, then rank, so a group's keeper
+  is its earliest line. It runs a deterministic pass (`findNearDuplicateGroups`: equal normalized
+  text, or at least 0.6 of their content words in common, stop words dropped) and the model judge
+  (`affirmationsJudgeDistinctness`, analytical tier, `distinctnessVerdictSchema`). The judge sees the
+  lines numbered from 1 and answers with those numbers; `checkDistinctness` maps them back to ids, and
+  a number that names no line is dropped. `mergeClashGroups` then drops unknown ids, groups under two lines and keepers outside their group (the first line
+  becomes keeper), and joins groups that share a line. With no stored lines the judge is skipped,
+  but the round still counts.
+- Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
+  out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
+  tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
+  to 6 attempts. A passing text updates the row in place and the line's text in state, and the rewrite
+  names its facet (`facetName`), which tags the line again when it matches a known facet, so the "Facet usage
+  so far" the next rewrite reads stays current; a rewrite that
+  never passes keeps the original. That is at most 3 rewrite passes and 4 checks.
+- Known repeats: the groups the final check still finds are kept as written and returned as
+  `knownRepeats` (the groups of the check that ends the loop, or none). `rewrittenCount` sums the
+  lines the rewrites changed over every round, so the summary can report it.
+- Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
+  fan-outs, the grammar branches and the rewrites. The recursion limit is `recursionLimitFor()`, a fixed
+  22 (16 plus two per allowed round), not one per grammar.
 
 ## Source extraction
 
@@ -343,16 +347,17 @@ were never fetched. Redo the measurement before changing the extractor.
 
 ## Prompts
 
-- The wording is the Python wording, byte for byte, held in
+- The wording of the ports is the Python wording, byte for byte, held in
   `prompt-template.constants.ts` and generated from `prompts.py`. Do not edit it
   for style. That includes `Tarot card:` and "for the given tarot card" in the
   generation prompt: the spec forbids rewording beyond what the port needs, so
   they stay for every subject until a later change decides otherwise.
-- Four prompts have no Python oracle and are owned by TypeScript: the facet plan
-  (`affirmationsPlanFacets`), the facet-aware generation prompt (the facets block that
-  `affirmationsGenerateAffirmations` appends), the distinctness judge
-  (`affirmationsJudgeDistinctness`) and the rewrite (`affirmationsRewriteAffirmation`).
-  Their wording is written here, not copied, so change them with their tests.
+- The generation prompt is the Python prompt plus a facets block, with the count
+  (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. Three prompts have no
+  Python oracle and are owned by TypeScript: the facet plan (`affirmationsPlanFacets`), the
+  distinctness judge (`affirmationsJudgeDistinctness`) and the rewrite
+  (`affirmationsRewriteAffirmation`). Their wording is written here, not copied, so change them
+  with their tests.
 - Placeholders are `{camelCase}` and are filled in one pass, so a value that
   holds braces (an affirmation with `{adjective}`) is never read as a
   placeholder. A placeholder with no value throws. The JSON answer shapes in the
