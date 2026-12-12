@@ -42,6 +42,13 @@ export class TreeService {
     return entries;
   }
 
+  /** Whether a directory directly holds an entry matching an exemption file glob. */
+  private holdsExempt(names: Set<string>, exemptHolding: string[]): boolean {
+    return [...names].some((name) =>
+      exemptHolding.some((pattern) => path.matchesGlob(name, pattern)),
+    );
+  }
+
   /** Whether a directory, or any directory above it, matches an exclusion glob. */
   private isExcluded(directory: string, exclude: string[]): boolean {
     const segments = directory === "" ? [] : directory.split("/");
@@ -74,7 +81,8 @@ export class TreeService {
         ([directory, names]) =>
           names.size > args.maximum &&
           !this.isExcluded(directory, args.exclude) &&
-          !this.isExempt(directory, args.exempt),
+          !this.isExempt(directory, args.exempt) &&
+          !this.holdsExempt(names, args.exemptHolding),
       )
       .map(([directory, names]) => ({
         directory: this.nameDirectory(directory),

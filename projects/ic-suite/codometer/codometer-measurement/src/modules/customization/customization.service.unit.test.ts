@@ -61,6 +61,7 @@ describe(CustomizationService, () => {
           tree: {
             exclude: [],
             exempt: [],
+            exemptHolding: [],
             maximumBreadth: 2,
             maximumDepth: undefined,
           },
@@ -76,6 +77,35 @@ describe(CustomizationService, () => {
     ]);
   });
 
+  it("does not count a folder holding a file its tree selector exempts", () => {
+    const [breadth] = service.analyze({
+      commentCounts: {},
+      files: [
+        "a/x.resolver.ts",
+        "a/b.ts",
+        "a/c.ts",
+        "d/e.ts",
+        "d/f.ts",
+        "d/g.ts",
+      ],
+      statistics: [
+        buildStatistic({
+          label: "Broad Directories",
+          tree: {
+            exclude: [],
+            exempt: [],
+            exemptHolding: ["*.resolver.ts"],
+            maximumBreadth: 2,
+            maximumDepth: undefined,
+          },
+        }),
+      ],
+      symbolCounts: {},
+    });
+
+    expect(breadth?.instances).toStrictEqual([{ file: "d", measured: 3 }]);
+  });
+
   it("builds a tree only from the files a tree statistic's patterns claim", () => {
     const [depth] = service.analyze({
       commentCounts: {},
@@ -87,6 +117,7 @@ describe(CustomizationService, () => {
           tree: {
             exclude: [],
             exempt: [],
+            exemptHolding: [],
             maximumBreadth: undefined,
             maximumDepth: 3,
           },

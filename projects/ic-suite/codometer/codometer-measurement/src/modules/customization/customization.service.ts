@@ -71,12 +71,14 @@ export class CustomizationService {
         ? this.treeService.measureDepth({
             exclude: tree?.exclude ?? [],
             exempt: tree?.exempt ?? [],
+            exemptHolding: tree?.exemptHolding ?? [],
             files: judged,
             maximum: tree?.maximumDepth ?? 0,
           })
         : this.treeService.measureBreadth({
             exclude: tree.exclude,
             exempt: tree.exempt,
+            exemptHolding: tree.exemptHolding,
             files: judged,
             maximum: tree.maximumBreadth,
           });

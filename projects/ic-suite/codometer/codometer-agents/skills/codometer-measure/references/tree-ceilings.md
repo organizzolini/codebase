@@ -20,7 +20,9 @@ alike); `maximumDepth` counts folders deep below the measured root (depth
 other. `exclude` exempts directory globs and their descendants, though an
 excluded directory still counts as one entry in its parent. `exempt` skips a
 directory's own entries but still judges everything beneath it (`.` names the
-measured root); it applies to breadth only, since depth is where a folder sits. The tree is
+measured root); it applies to breadth only, since depth is where a folder sits.
+`exemptHolding` takes file globs and skips a directory that directly holds a
+matching file (`*.resolver.ts` spares a GraphQL module), likewise breadth only. The tree is
 rebuilt from discovered files, so ignored files are never entries. A depth
 breach names the shallowest directory past the ceiling once. The measured root
 is named `.`. Never raise the ceiling to pass.

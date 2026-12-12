@@ -115,6 +115,7 @@ export interface ResolvedCodometerPythonConfiguration {
 export interface ResolvedCodometerTreeSelector {
   exclude: string[];
   exempt: string[];
+  exemptHolding: string[];
   maximumBreadth: number | undefined;
   maximumDepth: number | undefined;
 }

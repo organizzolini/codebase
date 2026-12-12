@@ -162,11 +162,13 @@ const treeStatistics: CodometerCustomStatistic[] = [
   },
   // Counts the folders over the end-of-refactor ceiling. Each project's limit
   // is its own measured count, which only goes down as folders narrow.
+  // A GraphQL module (holding a resolver) answers only to Directory Breadth.
   {
     label: BROAD_DIRECTORIES_LABEL,
     tree: {
       exclude: TREE_EXCLUSIONS,
       exempt: ["."],
+      exemptHolding: ["*.resolver.ts"],
       maximumBreadth: BROAD_DIRECTORY_MAXIMUM_BREADTH,
     },
   },
