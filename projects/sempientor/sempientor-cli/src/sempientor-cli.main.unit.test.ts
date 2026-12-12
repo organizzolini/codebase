@@ -13,7 +13,8 @@ vi.mock("./sempientor-cli.module", () => ({
   },
 }));
 
-vi.mock("@codebase/observability", () => ({
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   LoggerService: class MockLoggerService {
     constructor() {
       loggerConstructorMock();
