@@ -27,6 +27,7 @@ import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
+  facetPlanSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
 } from "../prompt/prompt.constants";
@@ -38,6 +39,7 @@ import { ThreadsService } from "../threads/threads.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
+import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 
 import type { ResearchSource } from "../research/research.types";
 import type { RetryDelay } from "./affirmation-graph.types";
@@ -64,6 +66,17 @@ const VALIDATION_USAGE = {
   outputTokens: 20,
   totalTokens: 220,
 };
+const PLANNING_USAGE = {
+  inputTokens: 500,
+  outputTokens: 90,
+  totalTokens: 590,
+};
+/** The planner's answer in every test. */
+const PLANNED_FACETS = Array.from({ length: 5 }, (_, index) => ({
+  imagery: `imagery ${index}`,
+  lesson: `lesson ${index}`,
+  name: `facet ${index}`,
+}));
 
 const SOURCES: ResearchSource[] = [
   {
@@ -171,6 +184,7 @@ describe(AffirmationGraphService, () => {
       project: "affirmancy",
       providers: [
         AffirmationGraphService,
+        CandidateReviewService,
         GenerationService,
         GrammarService,
         PromptService,
@@ -227,6 +241,11 @@ describe(AffirmationGraphService, () => {
         output: "the document analysis",
         usage: ANALYSIS_USAGE,
       });
+    // The planner is the first structured call of every thread.
+    inference.generateStructured.mockResolvedValueOnce({
+      output: { facets: PLANNED_FACETS },
+      usage: PLANNING_USAGE,
+    });
   });
 
   afterAll(async (): Promise<void> => {
@@ -257,9 +276,9 @@ describe(AffirmationGraphService, () => {
       ]);
       expect(result.validationFailures).toStrictEqual([]);
       expect(result.tokenUsage).toStrictEqual({
-        inputTokens: 3 * 1200 + 800 + 6 * 200,
-        outputTokens: 3 * 340 + 120 + 6 * 20,
-        totalTokens: 3 * 1540 + 920 + 6 * 220,
+        inputTokens: 3 * 1200 + 800 + 6 * 200 + 500,
+        outputTokens: 3 * 340 + 120 + 6 * 20 + 90,
+        totalTokens: 3 * 1540 + 920 + 6 * 220 + 590,
       });
       expect(waitedMilliseconds()).toStrictEqual([]);
 
@@ -299,6 +318,7 @@ describe(AffirmationGraphService, () => {
         analyze_sources: 1,
         generate_affirmations: 1,
         generate_document: 1,
+        plan_facets: 1,
         validate_grammar: 3,
         validate_subject: 3,
       });
@@ -348,6 +368,7 @@ describe(AffirmationGraphService, () => {
           schema,
         ]),
       ).toStrictEqual([
+        ["analytical", facetPlanSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [
           "validator",
@@ -356,13 +377,13 @@ describe(AffirmationGraphService, () => {
       ]);
 
       const generationInput = (
-        inference.generateStructured.mock.calls[0] ?? []
-      )[2];
-      const grammarInput = (
         inference.generateStructured.mock.calls[1] ?? []
       )[2];
-      const subjectInput = (
+      const grammarInput = (
         inference.generateStructured.mock.calls[2] ?? []
+      )[2];
+      const subjectInput = (
+        inference.generateStructured.mock.calls[3] ?? []
       )[2];
 
       expect(JSON.stringify(generationInput)).toContain(
@@ -573,7 +594,7 @@ describe(AffirmationGraphService, () => {
       expect(waitedMilliseconds()).toStrictEqual([
         1000, 2000, 4000, 8000, 10_000,
       ]);
-      expect(inference.generateStructured).toHaveBeenCalledTimes(42);
+      expect(inference.generateStructured).toHaveBeenCalledTimes(43);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(
         [],
       );
@@ -775,6 +796,10 @@ describe(AffirmationGraphService, () => {
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE });
+      inference.generateStructured.mockResolvedValueOnce({
+        output: { facets: PLANNED_FACETS },
+        usage: PLANNING_USAGE,
+      });
       answer(
         written("I begin again", "I am steady", "I am whole"),
         ...passes(6),

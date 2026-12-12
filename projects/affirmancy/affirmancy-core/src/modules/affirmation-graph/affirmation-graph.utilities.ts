@@ -7,13 +7,40 @@ import {
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
 } from "./affirmation-graph.constants";
 
-import type { PromptGrammar, PromptGrammarValue } from "../prompt/prompt.types";
+import type {
+  Facet,
+  PromptGrammar,
+  PromptGrammarValue,
+} from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 import type { IdentifiedGrammar } from "./affirmation-graph.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
 // 🌎 Public Functions
+
+/** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
+export function assignFacets(
+  facets: readonly Facet[],
+  grammarCount: number,
+  linesPerGrammar: number,
+): Facet[][] {
+  if (facets.length === 0) {
+    throw new Error("There are no facets to assign");
+  }
+
+  return Array.from({ length: grammarCount }, (_grammar, grammar) =>
+    Array.from({ length: linesPerGrammar }, (_line, line) => {
+      const facet = facets[(grammar * linesPerGrammar + line) % facets.length];
+
+      if (facet === undefined) {
+        throw new Error("There are no facets to assign");
+      }
+
+      return facet;
+    }),
+  );
+}
 
 /**
  * Trims a written affirmation as the Python pipeline did: leading symbols go, and so

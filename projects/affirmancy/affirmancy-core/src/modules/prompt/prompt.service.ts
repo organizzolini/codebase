@@ -12,6 +12,7 @@ import type {
   PromptGenerateAffirmationsInput,
   PromptGrammar,
   PromptMessage,
+  PromptPlanFacetsInput,
   PromptSourceAnalysisInput,
   PromptSourcesInput,
   PromptSubject,
@@ -117,6 +118,15 @@ export class PromptService {
       PROMPT_TEMPLATES.affirmationsGenerateDocumentFromSources,
       { ...this.subjectValues(input.subject), sources: input.sources },
     );
+  }
+
+  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
+  affirmationsPlanFacets(input: PromptPlanFacetsInput): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsPlanFacets, {
+      ...this.subjectValues(input.subject),
+      documentAnalysis: input.documentAnalysis,
+      linesWanted: String(input.linesWanted),
+    });
   }
 
   /** Asks whether an affirmation matches its grammar. */

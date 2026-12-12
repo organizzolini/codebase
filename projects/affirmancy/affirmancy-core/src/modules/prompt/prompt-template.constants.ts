@@ -113,6 +113,20 @@ The document should thoroughly cover these topics, weaving them together natural
 
 Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
   },
+  affirmationsPlanFacets: {
+    system: `You are a spiritual subject analyst. Plan the facets of a subject that affirmations can draw on.
+Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief.
+Return a JSON object with a "facets" key: a list of objects, each with "name", "imagery" and "lesson" strings.`,
+    user: `Thematic brief for "{subjectName}" ({typeName}):
+
+{documentAnalysis}
+
+---
+
+List at least {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject, not a repeat of another facet. Give each a short "name", its "imagery" and its "lesson".
+
+Return a JSON object with a "facets" key containing the list.`,
+  },
   affirmationsValidateAffirmation: {
     system: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.
 Use ONLY the provided descriptions and examples as your criteria — never invent or apply grammar rules beyond what is explicitly stated in those descriptions.

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Grammar } from "@codebase/affirmancy-db";
 
 import {
+  assignFacets,
   cleanAffirmationText,
   currentGrammar,
   describeMissingAffirmations,
@@ -14,9 +15,63 @@ import {
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
 
+import type { Facet } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 
+/** Facets named `facet 0` to `facet n - 1`, each with its own imagery and lesson. */
+function facetsNamed(count: number): Facet[] {
+  return Array.from({ length: count }, (_, index) => ({
+    imagery: `imagery ${index}`,
+    lesson: `lesson ${index}`,
+    name: `facet ${index}`,
+  }));
+}
+
 describe("affirmation graph utilities", () => {
+  describe(assignFacets, () => {
+    it("gives every line its own facet when there are as many facets as lines", () => {
+      const grammarFacets = assignFacets(facetsNamed(48), 16, 3);
+      const names = grammarFacets.flat().map(({ name }) => name);
+
+      expect(grammarFacets).toHaveLength(16);
+      expect(new Set(names).size).toBe(48);
+    });
+
+    it("repeats facets as far apart as possible", () => {
+      const names = assignFacets(facetsNamed(12), 16, 3)
+        .flat()
+        .map(({ name }) => name);
+
+      for (const name of new Set(names)) {
+        const lines = names.flatMap((current, line) =>
+          current === name ? [line] : [],
+        );
+        const [first = 0] = lines;
+
+        expect(lines).toStrictEqual([
+          first,
+          first + 12,
+          first + 24,
+          first + 36,
+        ]);
+      }
+    });
+
+    it("still returns three facets per grammar when facets are fewer than lines", () => {
+      const grammarFacets = assignFacets(facetsNamed(2), 1, 3);
+
+      expect(
+        grammarFacets.map((facets) => facets.map(({ name }) => name)),
+      ).toStrictEqual([["facet 0", "facet 1", "facet 0"]]);
+    });
+
+    it('throws "There are no facets to assign" for an empty list', () => {
+      expect(() => assignFacets([], 1, 3)).toThrow(
+        "There are no facets to assign",
+      );
+    });
+  });
+
   describe(cleanAffirmationText, () => {
     it("drops leading symbols and trailing punctuation but keeps ! and ?", () => {
       expect(cleanAffirmationText("✨ I begin anew.")).toBe("I begin anew");
@@ -72,6 +127,8 @@ describe("affirmation graph utilities", () => {
       candidates: [],
       document: "",
       documentAnalysis: "",
+      facets: [],
+      grammarFacets: [],
       grammarIndex: 1,
       grammars: [
         { emoji: "1", examples: [], id: "one", name: "One", note: "first" },

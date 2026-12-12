@@ -12,8 +12,8 @@ import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import {
+  facetPlanSchema,
   generatedAffirmationsSchema,
-  validationResultSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
@@ -28,22 +28,22 @@ import {
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import {
+  assignFacets,
   cleanAffirmationText,
   currentGrammar,
   describeMissingAffirmations,
-  describeValidationFailure,
   recursionLimitFor,
   retryDelayMilliseconds,
   sumTokenUsage,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
+import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
   DocumentResult,
   DocumentStep,
-  ValidationStep,
 } from "./affirmation-graph-node.types";
 import type {
   AffirmationGraphOptions,
@@ -51,7 +51,6 @@ import type {
   CandidateReview,
   IdentifiedGrammar,
   RetryDelay,
-  Verdict,
 } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
@@ -72,6 +71,7 @@ export class AffirmationGraphService {
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
     private readonly researchGraph: ResearchGraphService,
+    private readonly candidateReview: CandidateReviewService,
     @Inject(AFFIRMATION_RETRY_DELAY)
     private readonly retryDelay: RetryDelay,
     private readonly logger: LoggerService,
@@ -133,90 +133,6 @@ export class AffirmationGraphService {
           .map(({ text }) => text),
       ),
     );
-  }
-
-  /** Has both validators judge one written affirmation. */
-  private async reviewCandidate(
-    state: AffirmationGraphState,
-    grammar: IdentifiedGrammar,
-    text: string,
-  ): Promise<CandidateReview> {
-    const grammarVerdict = await this.validate({
-      criterion: "grammar",
-      grammar,
-      state,
-      text,
-    });
-    const subjectVerdict = await this.validate({
-      criterion: "subject",
-      grammar,
-      state,
-      text,
-    });
-    const verdicts = [grammarVerdict, subjectVerdict];
-
-    return {
-      calls: verdicts.map((verdict) => verdict.call),
-      failures: verdicts
-        .filter((verdict) => !verdict.valid)
-        .map((verdict) =>
-          describeValidationFailure(grammar, text, verdict.reason),
-        ),
-      review: {
-        attempt: state.attempt,
-        grammar: {
-          reason: grammarVerdict.reason ?? null,
-          valid: grammarVerdict.valid,
-        },
-        grammarId: grammar.id,
-        passed: grammarVerdict.valid && subjectVerdict.valid,
-        subject: {
-          reason: subjectVerdict.reason ?? null,
-          valid: subjectVerdict.valid,
-        },
-        text,
-      },
-      usages: verdicts.map((verdict) => verdict.usage),
-    };
-  }
-
-  /** Asks the validator tier whether one affirmation meets one criterion. */
-  private async validate({
-    criterion,
-    grammar,
-    state,
-    text,
-  }: ValidationStep): Promise<Verdict> {
-    const messages =
-      criterion === "grammar"
-        ? this.prompts.affirmationsValidateAffirmation({
-            affirmationText: text,
-            grammar,
-          })
-        : this.prompts.affirmationsValidateAffirmationSubject({
-            affirmationText: text,
-            document: state.document,
-            subject: state.subject,
-          });
-    const result = await this.inference.generateStructured(
-      "validator",
-      validationResultSchema,
-      messages,
-    );
-
-    return {
-      call: {
-        answer: JSON.stringify(result.output),
-        messages,
-        stage:
-          criterion === "grammar" ? "validate_grammar" : "validate_subject",
-        tier: "validator",
-        usage: result.usage,
-      },
-      reason: result.output.reason,
-      usage: result.usage,
-      valid: result.output.valid,
-    };
   }
 
   /** Calls the model for text and keeps the call. */
@@ -381,6 +297,41 @@ export class AffirmationGraphService {
     };
   }
 
+  /** The Python pipeline's facet planning: the subject's facets, handed to the grammars round-robin. */
+  async planFacets(
+    state: AffirmationGraphState,
+  ): Promise<AffirmationGraphUpdate> {
+    const messages = this.prompts.affirmationsPlanFacets({
+      documentAnalysis: state.documentAnalysis,
+      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
+      subject: state.subject,
+    });
+    const result = await this.inference.generateStructured(
+      "analytical",
+      facetPlanSchema,
+      messages,
+    );
+
+    return {
+      facets: result.output.facets,
+      grammarFacets: assignFacets(
+        result.output.facets,
+        state.grammars.length,
+        AFFIRMATIONS_PER_GRAMMAR,
+      ),
+      modelCalls: [
+        {
+          answer: JSON.stringify(result.output),
+          messages,
+          stage: "plan_facets",
+          tier: "analytical",
+          usage: result.usage,
+        },
+      ],
+      tokenUsage: result.usage,
+    };
+  }
+
   /** Writes affirmations for each grammar as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(
     subjectReference: SubjectReference,
@@ -411,6 +362,7 @@ export class AffirmationGraphService {
       .addNode(nodes.analyzeDocument, async (state) =>
         this.analyzeDocument(state),
       )
+      .addNode(nodes.planFacets, async (state) => this.planFacets(state))
       .addNode(nodes.generateAffirmations, async (state) =>
         this.generateAffirmations(state),
       )
@@ -424,10 +376,10 @@ export class AffirmationGraphService {
       .addEdge(nodes.generateDocument, nodes.analyzeDocument)
       .addConditionalEdges(
         nodes.analyzeDocument,
-        (state) =>
-          state.grammars.length > 0 ? nodes.generateAffirmations : END,
-        [nodes.generateAffirmations, END],
+        (state) => (state.grammars.length > 0 ? nodes.planFacets : END),
+        [nodes.planFacets, END],
       )
+      .addEdge(nodes.planFacets, nodes.generateAffirmations)
       .addEdge(nodes.generateAffirmations, nodes.validateAffirmations)
       .addConditionalEdges(
         nodes.validateAffirmations,
@@ -475,7 +427,15 @@ export class AffirmationGraphService {
     const candidates: CandidateReview[] = [];
 
     for (const text of state.candidates) {
-      candidates.push(await this.reviewCandidate(state, grammar, text));
+      candidates.push(
+        await this.candidateReview.reviewCandidate({
+          attempt: state.attempt,
+          document: state.document,
+          grammar,
+          subject: state.subject,
+          text,
+        }),
+      );
     }
 
     const kept = candidates

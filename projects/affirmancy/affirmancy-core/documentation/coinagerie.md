@@ -18,12 +18,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.
+- **imagery**: The concrete picture a `Facet` in `prompt.types.ts` names for its subject, one of the two fields the planner fills besides its lesson.
 - **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.
 - **interrupt**: To stop a graph before a named node so it leaves a thread unfinished; `affirmancy-threads.service.integration.test.ts` interrupts a small graph before its second node to leave an `incomplete` thread.
 - **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ subject, subjectId, threadId }`.
 - **ip**: The numeric address a host name resolves to. `SourceDownloadService` refuses any page whose host resolves to an IP address in `FORBIDDEN_ADDRESS_RANGES`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
 - **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `reference-document` are built on.
+- **lesson**: The spiritual lesson a `Facet` in `prompt.types.ts` draws from its subject, the field the affirmations are written to teach.
 - **letter**: In `isBotChallenge`, one ASCII capital being lowercased so indexes into the lowercased copy of the page line up with the page itself.
 - **mozilla**: The organization behind the Readability library the extractor builds on, named in the `@mozilla/readability` package that `SourceExtractionService` in `source-extraction.service.ts` imports.
 - **piece**: A fragment of visible text that `visibleTextOf` in `source-download.utilities.ts` collects between tags before joining them.

@@ -56,6 +56,19 @@ export const generatedAffirmationsSchema = z.object({
     .transform((texts) => texts.map((text) => text.replace(/\.+$/u, ""))),
 });
 
+/** The planner's answer: one or more facets, each named and described. */
+export const facetPlanSchema = z.object({
+  facets: z
+    .array(
+      z.object({
+        imagery: z.string(),
+        lesson: z.string(),
+        name: z.string(),
+      }),
+    )
+    .min(1),
+});
+
 /** A validator's verdict: `valid`, and a `reason` when it is not. */
 export const validationResultSchema = z.object({
   reason: z.string().nullish(),

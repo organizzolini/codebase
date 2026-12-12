@@ -2,6 +2,7 @@ import { Annotation } from "@langchain/langgraph";
 
 import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
+import type { Facet } from "../prompt/prompt.types";
 import type {
   AffirmationReview,
   GrammarOutcome,
@@ -34,6 +35,7 @@ export const AFFIRMATION_GRAPH_NODES = {
   finishGrammar: "finish_grammar",
   generateAffirmations: "generate_affirmations",
   generateDocument: "generate_document",
+  planFacets: "plan_facets",
   validateAffirmations: "validate_affirmations",
 } as const;
 
@@ -69,6 +71,16 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   document: Annotation<string>(),
   /** The analysis of the reference document the affirmation prompt reads. */
   documentAnalysis: Annotation<string>(),
+  /** The subject's facets, as the planner listed them. */
+  facets: Annotation<readonly Facet[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
+  /** The facets each grammar gets, one per line, in grammar order. */
+  grammarFacets: Annotation<readonly (readonly Facet[])[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
   /** Affirmations of the current grammar that passed both validators, across attempts; stored when it finishes. */
   keptTexts: Annotation<readonly string[]>({
     default: () => [],

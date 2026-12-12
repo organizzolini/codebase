@@ -1,5 +1,12 @@
 // 🏷️ Types
 
+/** A subject facet: an image, lesson or tension to draw on. */
+export interface Facet {
+  readonly imagery: string;
+  readonly lesson: string;
+  readonly name: string;
+}
+
 /** A grammar as the prompts quote it, derived from its axis values. */
 export interface GrammarDescription {
   /** The examples joined with `; `, as the prompts quote them. */
@@ -66,6 +73,14 @@ export type PromptMessage = Readonly<{
   content: string;
   role: "system" | "user";
 }>;
+
+/** The inputs of the facet planning prompt. */
+export interface PromptPlanFacetsInput {
+  readonly documentAnalysis: string;
+  /** How many facets the prompt asks for at least: one per line wanted. */
+  readonly linesWanted: number;
+  readonly subject: PromptSubject;
+}
 
 /** The inputs of the document prompts that read a research brief. */
 export interface PromptSourceAnalysisInput {

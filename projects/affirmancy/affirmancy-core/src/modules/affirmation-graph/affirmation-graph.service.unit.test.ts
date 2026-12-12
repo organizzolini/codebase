@@ -16,9 +16,11 @@ import { ResearchGraphService } from "../research-graph/research-graph.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
+import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 
 const moduleOptions = {
   mocks: [
+    CandidateReviewService,
     GenerationService,
     InferenceService,
     PromptService,
@@ -42,6 +44,75 @@ describe(AffirmationGraphService, () => {
     );
 
     expect(instance).toBeInstanceOf(AffirmationGraphService);
+  });
+
+  it("planFacets records the model call and returns grammarFacets with one entry per grammar", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          CandidateReviewService,
+          GenerationService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+    const facets = Array.from({ length: 5 }, (_, index) => ({
+      imagery: `imagery ${index}`,
+      lesson: `lesson ${index}`,
+      name: `facet ${index}`,
+    }));
+    const usage = { inputTokens: 300, outputTokens: 80, totalTokens: 380 };
+    const grammar = {
+      emoji: "1",
+      examples: [],
+      id: "one",
+      name: "One",
+      note: "first",
+    };
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { facets },
+      usage,
+    });
+
+    const update = await instance.planFacets({
+      attempt: 0,
+      attemptPassed: false,
+      candidates: [],
+      document: "",
+      documentAnalysis: "THE BRIEF",
+      facets: [],
+      grammarFacets: [],
+      grammarIndex: 0,
+      grammars: [grammar, { ...grammar, id: "two" }],
+      keptTexts: [],
+      modelCalls: [],
+      outcomes: [],
+      query: "",
+      rejectedCount: 0,
+      reviews: [],
+      sourceAnalysis: "",
+      sources: "",
+      subject: { name: "Head", typeName: "Color" },
+      subjectId: "subject-1",
+      subjectType: "color",
+      threadId: "thread-1",
+      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      validationFailures: [],
+    });
+
+    expect(update.facets).toStrictEqual(facets);
+    expect(update.grammarFacets).toHaveLength(2);
+    expect(update.modelCalls).toStrictEqual([
+      expect.objectContaining({ stage: "plan_facets", tier: "analytical" }),
+    ]);
+    expect(update.tokenUsage).toStrictEqual(usage);
   });
 
   it("sets logger context", async () => {

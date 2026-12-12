@@ -15,6 +15,7 @@ import { ResearchGraphModule } from "../research-graph/research-graph.module";
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { sleep } from "./affirmation-graph.utilities";
+import { CandidateReviewModule } from "./modules/candidate-review/candidate-review.module";
 
 /**
  * Owns the graph that researches a subject, writes its reference document and
@@ -26,6 +27,7 @@ import { sleep } from "./affirmation-graph.utilities";
   controllers: [],
   exports: [AffirmationGraphService],
   imports: [
+    CandidateReviewModule,
     DatabaseModule,
     InferenceModule,
     LoggerModule,

@@ -90,6 +90,18 @@ describe(PromptService, () => {
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateAffirmations);
   });
 
+  it("asks for at least as many facets as lines wanted", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsPlanFacets({
+      documentAnalysis: "BRIEF TEXT",
+      linesWanted: 48,
+      subject: SUBJECT,
+    });
+
+    expect(user?.content).toContain("List at least 48 facets");
+    expect(user?.content).toContain("BRIEF TEXT");
+  });
+
   it("renders the grammar validation prompt with the affirmation's braces left alone", async () => {
     const service = await buildService();
 
