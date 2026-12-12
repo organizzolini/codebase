@@ -226,7 +226,8 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              events: [
+              groups: [],
+              nodes: [
                 {
                   durationMinutes: 0,
                   end: period.start,
@@ -241,9 +242,8 @@ describe("events api", () => {
                   timezone: "UTC",
                 },
               ],
-              groups: [],
-              page: { count: 1, number: 1, size: 10 },
-              total: 1,
+              pageInfo: { count: 1, number: 1, size: 10 },
+              totalCount: 1,
             },
           },
         });
@@ -283,7 +283,8 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              events: [
+              groups: [],
+              nodes: [
                 {
                   durationMinutes: null,
                   end: period.start,
@@ -298,9 +299,8 @@ describe("events api", () => {
                   timezone: "UTC",
                 },
               ],
-              groups: [],
-              page: { count: 1, number: 1, size: 10 },
-              total: 1,
+              pageInfo: { count: 1, number: 1, size: 10 },
+              totalCount: 1,
             },
           },
         });
@@ -333,10 +333,10 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              events: [],
               groups: [],
-              page: { count: 0, number: 1, size: 10 },
-              total: 0,
+              nodes: [],
+              pageInfo: { count: 0, number: 1, size: 10 },
+              totalCount: 0,
             },
           },
         });

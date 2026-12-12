@@ -290,10 +290,10 @@ export function serveCalendarApi(
 
         return {
           eventPage: {
-            events: groups.length > 0 ? found : found.slice(from, from + size),
             groups: groups.slice(from, from + size),
-            page: { count, number: place, size },
-            total: rows.length,
+            nodes: groups.length > 0 ? found : found.slice(from, from + size),
+            pageInfo: { count, number: place, size },
+            totalCount: rows.length,
           },
         };
       });

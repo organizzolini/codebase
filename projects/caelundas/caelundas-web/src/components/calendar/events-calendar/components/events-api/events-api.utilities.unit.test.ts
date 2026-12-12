@@ -128,10 +128,10 @@ describe("events api", () => {
         const [key] = [...PAGES_CACHE.keys()];
         const later = Promise.resolve({
           eventPage: {
-            events: [],
             groups: [],
-            page: { count: 1, number: 1, size: 10 },
-            total: 0,
+            nodes: [],
+            pageInfo: { count: 1, number: 1, size: 10 },
+            totalCount: 0,
           },
         });
 

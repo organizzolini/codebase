@@ -23,8 +23,8 @@ query EventPage(
     select: $select
     page: $page
   ) {
-    total
-    page {
+    totalCount
+    pageInfo {
       ...PageInfoFields
     }
     groups {
@@ -42,7 +42,7 @@ query EventPage(
         }
       }
     }
-    events {
+    nodes {
       ...CalendarEventFields
     }
   }
@@ -85,7 +85,7 @@ fragment PageGroupNode on EventGroupNode {
   count
 }
 
-fragment PageInfoFields on EventPageInfo {
+fragment PageInfoFields on NumberedPageInfo {
   count
   number
   size

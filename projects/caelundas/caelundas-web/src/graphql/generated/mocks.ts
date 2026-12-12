@@ -45,12 +45,13 @@ export type EventGroupingInput = {
   levels?: Array<EventGroupLevelInput> | null | undefined;
 };
 
+/** The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, and one past the last page is read as the last. */
 export type EventPageInput = {
   /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys. */
   flat?: boolean | null | undefined;
-  /** The page's place among the pages, from 1; one past the last is read as the last. */
+  /** The page's place among the pages, from 1. */
   number: number;
-  /** How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise. */
+  /** How many rows a page holds. */
   size: number;
 };
 
@@ -203,7 +204,7 @@ export type EventPageQueryVariables = Exact<{
 }>;
 
 
-export type EventPageQuery = { eventPage: { total: number, page: { count: number, number: number, size: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
+export type EventPageQuery = { eventPage: { totalCount: number, pageInfo: { count: number, number: number, size: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, nodes: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
 
 export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
 

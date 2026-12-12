@@ -100,6 +100,30 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
     ]);
   });
 
+  it("answers the shared numbered-page fields beside the old ones", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query(
+      `query EventPage($filter: EventFilterGroupInput!, $page: EventPageInput) {
+        eventPage(filter: $filter, page: $page) {
+          totalCount
+          pageInfo { count number size }
+          nodes { name }
+        }
+      }`,
+      { filter: MARCH_FILTER, page: { number: 2, size: 3 } },
+    );
+
+    expect(body.errors).toBeUndefined();
+    expect(body.data).toStrictEqual({
+      eventPage: {
+        nodes: [{ name: "Equinox Watch" }],
+        pageInfo: { count: 2, number: 2, size: 3 },
+        totalCount: 4,
+      },
+    });
+  });
+
   it("rejects a page out of range", async () => {
     expect.hasAssertions();
 

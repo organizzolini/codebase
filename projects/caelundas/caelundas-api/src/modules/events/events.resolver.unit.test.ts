@@ -505,8 +505,11 @@ describe(EventsResolver, () => {
       expect(result).toStrictEqual({
         events: [toEvent("c")],
         groups: [],
+        nodes: [toEvent("c")],
         page: { count: 2, number: 2, size: 2 },
+        pageInfo: { count: 2, number: 2, size: 2 },
         total: 3,
+        totalCount: 3,
       });
       expect(applySelection).toHaveBeenCalledWith([toEvent("c")], selection);
     });

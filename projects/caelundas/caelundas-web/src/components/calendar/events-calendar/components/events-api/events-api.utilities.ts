@@ -119,14 +119,14 @@ export async function findEventPage(
   const events: CalendarEventRecord[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const event of eventPage.events) {
+  for (const event of eventPage.nodes) {
     events.push(toEventRecord(event));
   }
 
   return {
     events,
     groupOrder: eventPage.groups,
-    page: { ...eventPage.page, total: eventPage.total },
+    page: { ...eventPage.pageInfo, total: eventPage.totalCount },
   };
 }
 
