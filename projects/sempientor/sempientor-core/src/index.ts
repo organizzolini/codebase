@@ -181,6 +181,15 @@ export type {
   EmbedSensesInput,
   EmbedSensesSummary,
 } from "./modules/embed-senses/embed-senses.types";
+export { GraphRunsModule as SempientorGraphRunsModule } from "./modules/graph-runs/graph-runs.module";
+export { GraphRunsService as SempientorGraphRunsService } from "./modules/graph-runs/graph-runs.service";
+export type {
+  BatchResult,
+  BatchState,
+  GraphRun,
+  GraphRunKey,
+} from "./modules/graph-runs/graph-runs.types";
+export { batchRecursionLimit } from "./modules/graph-runs/graph-runs.utilities";
 export { InduceDefinitionsModule as SempientorInduceDefinitionsModule } from "./modules/induce-definitions/induce-definitions.module";
 export { InduceDefinitionsService as SempientorInduceDefinitionsService } from "./modules/induce-definitions/induce-definitions.service";
 export type {
