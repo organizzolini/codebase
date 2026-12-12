@@ -10,3 +10,11 @@ export const BATCH_NODE = "run-batch";
 
 /** Steps beyond the budget the graph needs to start and finish. */
 export const RECURSION_HEADROOM = 10;
+
+/** The budget is spent, so the invocation stops with its thread unfinished. */
+export class BudgetSpentError extends Error {
+  constructor() {
+    super("The invocation budget is spent");
+    this.name = "BudgetSpentError";
+  }
+}

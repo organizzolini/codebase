@@ -25,7 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centre**: The point midway between a cell's edges on every axis, from which its nearest senses are measured.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
-- **checkpointer**:
+- **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
 - **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
@@ -47,7 +47,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
 - **dimension**: The length of an embedding vector, 4096 by default, which the deterministic model builds from a text hash and a caller may override.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
-- **drive**:
 - **eh**: ARPAbet symbol for the vowel of bed, written ɛ in IPA.
 - **eligible**: Describes a candidate that passed form blocking and attestation, so meaning blocking may judge it; a summary counts the meaning assay over these.
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
@@ -83,7 +82,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: To read a lexicon stream into words, senses and pronunciations, a batch of lines per transaction.
 - **interpret**: To read a judge's structured reply into the senses it names for each candidate, or nothing for a reply it cannot use.
 - **interrupt**: To stop a run partway, as a lost connection does; the embedding run keeps the batches already written and a rerun takes the rest.
-- **invoke**:
+- **invoke**: To run a compiled graph once: `GraphRunsService.run` invokes the batch loop with a fresh state on a new thread, or with `null` to continue the saved one.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
 - **isolation**: The transaction isolation level, which a test's stand-in transaction receives and ignores.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
@@ -93,7 +92,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
 - **kindly**: A fixture reading of kind plus the suffix ish, whose suffix has no sense, used to test a synthesis for a morpheme with none known.
 - **king**: A fixture sense in the probe test, the operand an analogy starts from; a construct, not an attested meaning.
-- **langgraph**:
+- **langgraph**: The graph library that checkpoints each long command, so a run stopped by the daily quota or its budget resumes at the next batch instead of starting over; here, the package `@langchain/langgraph`, not the LangChain model wrappers.
 - **leader**: The first sense of a cluster in the opening pass of clustering, which opens a new cluster when no centroid is similar enough.
 - **learn**: To count the segments and biphones of every phonemic transcription in the lexicon and replace the stored probabilities with the shares they give.
 - **legal**: Describes a consonant cluster English allows at the start of a syllable, which decides where a converted pronunciation breaks its syllables; and a morpheme sequence an etymology states or known affixes peel into attested roots to spell a word.
@@ -148,7 +147,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
-- **saver**:
+- **saver**: The `PostgresSaver` a checkpointer hands out, which writes one checkpoint of a graph's state per step into the project's database.
 - **semant**: The word-to-meaning answer: dictionary definitions for an attested word, or definitions inferred from the senses of its morphemes, with the readings explored.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.

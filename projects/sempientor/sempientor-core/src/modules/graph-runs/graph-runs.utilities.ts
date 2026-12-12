@@ -2,11 +2,26 @@ import { createHash } from "node:crypto";
 
 import { RECURSION_HEADROOM } from "./graph-runs.constants";
 
+import type { BatchGraphState, BatchState } from "./graph-runs.types";
+
 // 🌎 Public Functions
 
 /** The `recursionLimit` that lets a run take `budget` batches: unbounded when `null`. */
 export function batchRecursionLimit(budget: null | number): number {
   return (budget ?? Number.MAX_SAFE_INTEGER) + RECURSION_HEADROOM;
+}
+
+/** Whether a thread snapshot holds the batch loop's state. */
+export function isBatchSnapshot<State extends BatchState>(
+  value: unknown,
+): value is { readonly values: BatchGraphState<State> } {
+  if (!isRecord(value) || !isRecord(value["values"])) {
+    return false;
+  }
+
+  const { values } = value;
+
+  return isRecord(values["batch"]) && typeof values["finished"] === "boolean";
 }
 
 /** A SHA-256 of the value as JSON with every object's keys sorted, so key order never matters. */

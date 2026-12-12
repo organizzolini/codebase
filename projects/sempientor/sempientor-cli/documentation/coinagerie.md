@@ -8,7 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **assay**: The command that runs a survey's candidates through form blocking, attestation and meaning blocking, cheapest first, and stops cleanly when the daily quota is spent.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
-- **checkpointer**:
+- **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate: `review-import` makes one from an approved row that has a definition and `review-define` drafts one for a row that has none.
 - **commentary**: The sentence or two a `semant` reading carries on how its morphemes' senses compose into the inferred definition.

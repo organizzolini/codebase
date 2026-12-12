@@ -1,23 +1,40 @@
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { Injectable } from "@nestjs/common";
 
-import { CheckpointerService, ThreadService } from "@codebase/inference";
+import {
+  CheckpointerService,
+  DailyQuotaExhaustedError,
+  ThreadService,
+} from "@codebase/inference";
 
-import { BATCH_NODE, GRAPH_RUN_THREAD_LIMIT } from "./graph-runs.constants";
-import { stableHash } from "./graph-runs.utilities";
+import {
+  BATCH_NODE,
+  BudgetSpentError,
+  GRAPH_RUN_THREAD_LIMIT,
+} from "./graph-runs.constants";
+import {
+  batchRecursionLimit,
+  isBatchSnapshot,
+  stableHash,
+} from "./graph-runs.utilities";
 
 import type {
   BatchGraph,
+  BatchGraphState,
   BatchResult,
   BatchState,
   GraphRun,
   GraphRunKey,
+  GraphRunOptions,
+  GraphRunOutcome,
 } from "./graph-runs.types";
 
 /**
- * Turns a long command into a graph run saved after every batch: finds the unfinished
- * thread of the same command and arguments to resume, or starts a new one, and
- * builds the one-node loop that runs a batch per checkpoint.
+ * Turns a long command into a graph run saved after every batch: finds the
+ * unfinished thread of the same command and arguments to resume, or starts a
+ * new one, and runs the one-node loop that does a batch per checkpoint. An old
+ * unfinished thread is resumed even when a newer one with the same key
+ * completed, and runs of one key are not locked against each other.
  */
 @Injectable()
 export class GraphRunsService {
@@ -34,6 +51,20 @@ export class GraphRunsService {
 
   // 🔏 Private Methods
 
+  /** The thread's saved batch state and whether it finished. */
+  private async readState<State extends BatchState>(
+    graph: BatchGraph<State>,
+    configuration: GraphRun["configuration"],
+  ): Promise<BatchGraphState<State>> {
+    const snapshot: unknown = await graph.getState(configuration);
+
+    if (!isBatchSnapshot<State>(snapshot)) {
+      throw new TypeError("The thread holds no batch state");
+    }
+
+    return snapshot.values;
+  }
+
   // 🌎 Public Methods
 
   /** A graph whose one node runs a batch, saves it, and loops until `nextBatch` says `"done"`. */
@@ -49,11 +80,27 @@ export class GraphRunsService {
 
     return new StateGraph(state)
       .addNode(BATCH_NODE, async ({ batch }) => {
+        if (batch.budget !== null && batch.budget <= 0) {
+          throw new BudgetSpentError();
+        }
+
         const result = await nextBatch(batch);
 
-        return result === "done"
-          ? { finished: true }
-          : { batch: { ...batch, ...result }, finished: false };
+        if (result === "done") {
+          return { finished: true };
+        }
+
+        const spent = result.processed - batch.processed;
+
+        return {
+          batch: {
+            ...batch,
+            ...result,
+            budget:
+              batch.budget === null ? null : Math.max(batch.budget - spent, 0),
+          },
+          finished: false,
+        };
       })
       .addEdge(START, BATCH_NODE)
       .addConditionalEdges(BATCH_NODE, ({ finished }) =>
@@ -82,5 +129,59 @@ export class GraphRunsService {
     }
 
     return { ...this.checkpointer.startThread(metadata), resumed: false };
+  }
+
+  /**
+   * One invocation of a command's graph: resumes or starts its thread with a
+   * fresh `budget`, and stops, leaving the thread unfinished, when the budget
+   * or the daily quota is spent. Any other error propagates.
+   */
+  async run<State extends BatchState>(
+    graph: BatchGraph<State>,
+    key: GraphRunKey,
+    { budget, initial }: GraphRunOptions<State>,
+  ): Promise<GraphRunOutcome<State>> {
+    const { configuration, resumed, threadId } = await this.resumeOrStart(key);
+    const bounded = {
+      ...configuration,
+      recursionLimit: batchRecursionLimit(budget),
+    };
+    let stoppedBy: GraphRunOutcome<State>["stoppedBy"];
+
+    try {
+      if (resumed) {
+        const { batch } = await this.readState(graph, bounded);
+
+        await graph.updateState(
+          bounded,
+          { batch: { ...batch, budget } },
+          BATCH_NODE,
+        );
+        await graph.invoke(null, bounded);
+      } else {
+        await graph.invoke(
+          { batch: { ...initial, budget }, finished: false },
+          bounded,
+        );
+      }
+    } catch (error) {
+      if (error instanceof BudgetSpentError) {
+        stoppedBy = "budget";
+      } else if (error instanceof DailyQuotaExhaustedError) {
+        stoppedBy = "quota";
+      } else {
+        throw error;
+      }
+    }
+
+    const { batch, finished } = await this.readState(graph, bounded);
+
+    return {
+      finished,
+      resumed,
+      state: batch,
+      ...(stoppedBy === undefined ? {} : { stoppedBy }),
+      threadId,
+    };
   }
 }

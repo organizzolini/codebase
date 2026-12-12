@@ -188,6 +188,8 @@ export type {
   BatchState,
   GraphRun,
   GraphRunKey,
+  GraphRunOptions,
+  GraphRunOutcome,
 } from "./modules/graph-runs/graph-runs.types";
 export { batchRecursionLimit } from "./modules/graph-runs/graph-runs.utilities";
 export { InduceDefinitionsModule as SempientorInduceDefinitionsModule } from "./modules/induce-definitions/induce-definitions.module";
