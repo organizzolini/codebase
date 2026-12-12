@@ -59,16 +59,15 @@ src/
   modules/database/                      # The database module
     database.module.ts                   # CaelundasDatabaseModule
     database.service.ts                  # isConnected, refreshViews
-    database.constants.ts                # Project and coordinate scale
-    database.utilities.ts                # Value transformers
+    database.constants.ts                # The project key
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/                             # *.entities.ts per module, several tables or views each
-      calendar-events/                   # Calendar events and their tags
+      calendar-events/                   # Calendar events and their tags, coordinate transformers
       facets/                            # Tags, dimensions, groups, filters: FacetEntity and CatalogEntity
       facts/                             # The facts and the tag sets
       measures/                          # Measures
       metrics/                           # Metrics and their expression trees
-      skyfield/                          # The star and constellation catalog
+      skyfield/                          # The star and constellation catalog, bigint transformer
 migrations/                              # The migrations, each with its .sql pair
 ```
 
@@ -107,7 +106,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   `target_node`, the `@Graph` decorator's defaults; it is a hand-written edge entity because the
   generated form has no owner column.
 - **Instants are `timestamptz`, coordinates `numeric(9,6)`, whole numbers `bigint`.** Each
-  has a transformer in `database.utilities.ts`; `squawk` rejects `integer` in a table.
+  has a transformer in its module's `*.utilities.ts`; `squawk` rejects `integer` in a table.
 - **`calendar_events` stores its local time.** `start_local_day` and `end_local_day` (`date`) and
   `start_local_hour` (`smallint`) are `GENERATED ALWAYS AS (...) STORED` from `start`/`end` `at time zone
 timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), declared on the entity with

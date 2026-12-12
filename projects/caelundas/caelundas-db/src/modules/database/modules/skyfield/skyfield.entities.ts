@@ -15,7 +15,7 @@ import {
   GraphTarget,
 } from "@codebase/persistence";
 
-import { createBigintTransformer } from "../../database.utilities";
+import { createBigintTransformer } from "./skyfield.utilities";
 
 import type { Relation } from "typeorm";
 
