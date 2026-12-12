@@ -77,6 +77,32 @@ nx run sempientor-cli:start --args="assay <surveyId> --minimum-occurrences 2 --j
 
 Assays a survey's candidates, cheapest first: form blocking, attestation against the lexicon and the loaded corpus (`--minimum-occurrences` sets the corpus floor), then meaning blocking, which embeds the survivors, finds each one's `--neighbors` nearest senses and has the configured model judge them `--judge-batch-size` candidates to a request (`--limit` caps how many candidates it takes). No candidate is deleted; every verdict is recorded. Logs how many candidates each assay removed, the requests sent, and the candidates meaning blocking failed with the senses named. It needs `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_EMBEDDING_MODEL`, and `survey`, `embed-senses` and `induce` first. Every request goes through the shared rate limiter. When the daily quota is spent it logs a warning and exits zero; run it again after the window and it resumes at the candidates still pending. `--limit` counts only candidates the judge answered. Any other error exits non-zero, including a provider-side 429 (not the local counter), which is retried and then rethrown.
 
+## Review export
+
+```bash
+nx run sempientor-cli:start --args="review-export <surveyId> --output review.md"
+nx run sempientor-cli:start --args="review-export <surveyId> --output review.md --limit 20 --offset 20 --include-pending"
+```
+
+Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages or with a recorded decision (approved or rejected) are left out unless `--include-decided` is passed, which lists them prefilled with their current decision and definition so a definition, including a machine-drafted one, can be corrected and imported again. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. A phonotactic survey needs `--include-pending`, is not ranked by wordlikeness (it is in form order) and also lists the attested words that occupy a sound sequence, ranked last. The file format is in the `sempientor-core` README.
+
+## Review import
+
+```bash
+nx run sempientor-cli:start --args="review-import review.md"
+```
+
+Reads a file written by `review-export` and marked up away from a terminal: set each `Decision` to `approved`, `rejected` or `pending` and write a `Definition` for each approved candidate. A decision is recorded in its own table beside the machine's verdicts, which are never changed; an approved candidate with a definition becomes a coinage; an approved one without a definition is recorded as awaiting one and counted in the log; a rejected one is recorded and makes no coinage; `pending` records nothing. Reviewed candidates then no longer appear in the next export. Importing the same file again changes nothing, and a changed decision or definition updates the row. It logs the whole summary: the counts per decision, the approvals still awaiting a definition, and each row it could not import with its row number. It imports the rest and exits zero even when rows had errors, so read the summary; a file that is not a review file exits non-zero. It reads only the file and the database and calls no hosted model. The reading rules and what each case does are in the `sempientor-core` README.
+
+## Review define
+
+```bash
+nx run sempientor-cli:start --args="review-define [surveyId]"
+nx run sempientor-cli:start --args="review-define <surveyId> --batch-size 5 --limit 100"
+```
+
+Has the configured model write a definition for each candidate approved without one, then records each as a coinage with that definition, and the same text on the decision, in one transaction. It takes only decisions that are approved with no definition, so a definition a person wrote is never replaced, and rejected or pending candidates are never touched. The model is shown how each candidate is composed and writes several to a request (`--batch-size`, 5 by default, at most 25); `--limit` caps the candidates a run takes (100 by default, at most 1000) and an optional survey narrows it. It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `review-import` first. A reply the model got wrong is logged with its reason and the candidate is tried again on the next run; this and the quota stop exit zero, so read the log. When the daily quota is spent it logs a warning and exits zero, keeping what it recorded; run it again to resume at the candidates still awaiting a definition. Any other error exits non-zero. The prompt has never been run against a hosted model. The rules are in the `sempientor-core` README.
+
 ## Retrieval quality
 
 ```bash

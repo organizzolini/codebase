@@ -23,13 +23,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **coda**: The consonants that close a syllable after its vowel.
+- **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
+- **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
+- **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
+- **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
 - **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
@@ -42,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **er**: ARPAbet symbol for the r-coloured vowel of bird, written ɝ in IPA, or ɚ when unstressed.
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
+- **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
@@ -49,11 +54,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
 - **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
+- **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
 - **heavy**: Of a test, ranking the whole frozen sample, so it is slow.
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
+- **importer**: The test's handle on the review import, which records the decisions a definition run then finds awaiting a definition.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
 - **induction**: Writing a definition for an affix sense from the words that bear it and their dictionary glosses, through the model.
 - **infix**: The template that gives a base word and the infix inserted into it.
@@ -77,6 +84,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
+- **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
@@ -93,6 +101,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
+- **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
 - **rare**: A hand-built test model whose every seen probability is one in ten million, so the floor must drop below it.
@@ -102,6 +111,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
+- **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
 - **sense**: One definition of an attested word, with its examples, kept in the dictionary order.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
@@ -124,6 +134,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
+- **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.

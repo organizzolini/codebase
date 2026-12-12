@@ -25,6 +25,12 @@ describe("sempientor-cli module", () => {
   it("imports the database, core and every command module", async () => {
     const { SempientorCliModule } = await import("./sempientor-cli.module");
     const { AssayModule } = await import("./modules/assay/assay.module");
+    const { ReviewDefineModule } =
+      await import("./modules/review-import/modules/review-define/review-define.module");
+    const { ReviewExportModule } =
+      await import("./modules/review-export/review-export.module");
+    const { ReviewImportModule } =
+      await import("./modules/review-import/review-import.module");
     const { LoadFrequenciesModule } =
       await import("./modules/load-frequencies/load-frequencies.module");
     const { BackfillPronunciationsModule } =
@@ -56,6 +62,9 @@ describe("sempientor-cli module", () => {
         RetrievalQualityModule,
         InduceModule,
         AssayModule,
+        ReviewExportModule,
+        ReviewImportModule,
+        ReviewDefineModule,
         LoadFrequenciesModule,
       ]),
     );
@@ -99,6 +108,18 @@ describe("sempientor-cli module", () => {
       await import("./modules/learn-phonotactics/learn-phonotactics.command");
     const { LearnPhonotacticsModule } =
       await import("./modules/learn-phonotactics/learn-phonotactics.module");
+    const { ReviewDefineCommand } =
+      await import("./modules/review-import/modules/review-define/review-define.command");
+    const { ReviewDefineModule } =
+      await import("./modules/review-import/modules/review-define/review-define.module");
+    const { ReviewExportCommand } =
+      await import("./modules/review-export/review-export.command");
+    const { ReviewExportModule } =
+      await import("./modules/review-export/review-export.module");
+    const { ReviewImportCommand } =
+      await import("./modules/review-import/review-import.command");
+    const { ReviewImportModule } =
+      await import("./modules/review-import/review-import.module");
     const { SurveyCommand } = await import("./modules/survey/survey.command");
     const { SurveyModule } = await import("./modules/survey/survey.module");
     const { BackfillPronunciationsCommand } =
@@ -119,6 +140,9 @@ describe("sempientor-cli module", () => {
         RetrievalQualityModule,
         InduceModule,
         AssayModule,
+        ReviewExportModule,
+        ReviewImportModule,
+        ReviewDefineModule,
         LoadFrequenciesModule,
         LearnPhonotacticsModule,
         SurveyModule,
@@ -133,6 +157,9 @@ describe("sempientor-cli module", () => {
     expect(module.get(EmbedSensesCommand)).toBeInstanceOf(EmbedSensesCommand);
     expect(module.get(InduceCommand)).toBeInstanceOf(InduceCommand);
     expect(module.get(AssayCommand)).toBeInstanceOf(AssayCommand);
+    expect(module.get(ReviewExportCommand)).toBeInstanceOf(ReviewExportCommand);
+    expect(module.get(ReviewImportCommand)).toBeInstanceOf(ReviewImportCommand);
+    expect(module.get(ReviewDefineCommand)).toBeInstanceOf(ReviewDefineCommand);
     expect(module.get(LoadFrequenciesCommand)).toBeInstanceOf(
       LoadFrequenciesCommand,
     );

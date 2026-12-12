@@ -208,6 +208,86 @@ The integration test runs it over the genuine fixture words with the determinist
 - Only rows with an embedding by the configured model and dimensions take part, since rows of two models share the index while a re-embed runs. Each search sets `hnsw.ef_search` to 100 and `hnsw.iterative_scan` to `strict_order` for its transaction, so the filters cannot leave the index scan short of 100 rows. **This requires pgvector 0.8 or later**: `hnsw.iterative_scan` does not exist before it and the search errors. Under `strict_order` the scan also stops at `hnsw.max_scan_tuples` (default 20,000), so a very heavily filtered scan can return fewer than `count` rows; raise it if that happens.
 - The integration test runs on a real Postgres with pgvector and the genuine fixture senses, with hand-placed vectors of known cosine ranks. It checks the funnel against exact search, a re-rank that reorders the slice's order, the excluded models and nulls, and that the plan names the index. One test also executes the statement through the HNSW index (sequential scans ruled out) over a thousand full-width vectors, most of them of another model and nearest the query: with the two settings it returns the full count and equals exact search, and without them it returns fewer rows. The other tests run on tables small enough that Postgres would scan them in order.
 
+## Coinages
+
+`SempientorRecordCoinagesService` records an approved candidate as a coinage with the definition a person wrote for it, and reads coinages back. Import `SempientorRecordCoinagesModule`, which needs only the database.
+
+- `recordCoinage({ candidateId, definition })` refuses a definition that is empty or only whitespace, trims the rest, and returns the coinage with `created` true. A candidate is recorded once: the same definition again returns `created` false and writes nothing, and a different definition throws `SempientorCoinageConflictError` and keeps the first. A candidate that does not exist throws `SempientorCandidateNotFoundError`.
+- `reviseCoinage({ candidateId, definition })` is the explicit way to replace a recorded definition: it records the coinage if there is none, replaces a different definition, and changes nothing for the same one, returning `created` and `revised`. `recordCoinage` still never overwrites.
+- `readCoinage({ id })` or `readCoinage({ candidateId })` returns the coinage with the form its candidate spells, or null. Both reads and `recordCoinage` take an optional second argument, the connection or a transaction's manager to run through, so a caller can record a coinage inside its own transaction.
+- It does not check that the candidate passed any assay or was approved: a person's decision is recorded elsewhere, and the review import decides when to call it.
+
+## Candidate review export
+
+`SempientorExportCandidatesService` renders the top surviving candidates of a survey, with the evidence behind each, as one Markdown text a person can read and mark up away from a terminal. Import `SempientorExportCandidatesModule`, which needs only the database. `exportCandidates({ surveyId, limit, offset, includePending, includeDecided })` returns `{ text, candidates, exported, total, surveyId }` and throws `SempientorSurveyNotFoundError` for an unknown survey. It only reads, so the same database state gives the same text.
+
+- **Survivors.** A candidate is exported when its form assay and attestation assay both passed, its latest meaning verdict (newest by time across every model, if any model has judged it) did not fail, it is not already a coinage, and it has no recorded decision (approved or rejected) from an earlier import, so reviewed candidates do not come back. `includePending` also admits a candidate whose deterministic assay has not run (a null verdict); a candidate that failed an assay never appears. A candidate no model has judged is exported, since the meaning assay is optional.
+- **Rank.** Fully assayed before pending, then judged and passed by a model before unjudged, then fewest occupying words (a word attested after the survey ranks a candidate lower), then most words behind the applied senses (`Support`), then fewest parts, then form, then id. `limit` is 50 by default and at most 1000; `offset` skips from the top of that ranking, and `total` counts the survivors before the limit (zero if `offset` is past the end).
+- **Format** (version `sempientor-review 1`, named on the first line; the review import below reads it). Everything before the first second-level heading is a header, which also states the editing rules below. Each candidate is one section, a second-level heading `## <rank>. <form>`, then a blank line, then `- Key: value` lines in this order:
+
+```markdown
+# Candidate review (sempientor-review 1)
+
+- Survey: <survey id>
+- Exported: 2 of 5 surviving candidates, from rank 1
+
+Set each Decision to approved, rejected or pending, and write a Definition
+for each approved candidate. Change nothing else. When the file is read back:
+- A section is identified by its Candidate id, never by its rank.
+- The first Candidate, Decision and Definition line of a section counts.
+- A Decision is read without regard to case or surrounding spaces.
+- A Definition runs to the next heading, so none of its lines may start with
+  two number signs and a space; such a section is rejected.
+- Keep Candidate and Decision above the Definition; one below it rejects the section.
+- Lines of evidence are ignored. Windows line endings and trailing spaces are fine.
+
+## 1. unnew
+
+- Candidate: <candidate id>
+- Parts:
+  - un (prefix): not
+  - new (root)
+- Form assay: passed
+- Attestation assay: passed
+- Attestation source: none
+- Occupancies: 0
+- Support: 7
+- Meaning verdict: passed (judge 1, 2026-12-01T10:00:00.000Z)
+- Decision: pending
+- Definition:
+```
+
+- `Candidate` is the candidate's uuid and the identity of a section. The lines from `Parts` to `Meaning verdict` are evidence, written by the machine and ignored on reading: a part is `form (kind)`, followed by `: definition` when its applied sense has an induced definition (collapsed to one line); an assay not yet run reads `pending`; `Attestation source` is `none`, `lexicon`, `corpus` or `both`; `Meaning verdict` is `none` or `passed|failed (model version, ISO time)`.
+- **Parsing rules a reader of the file must apply.** The first `- Candidate:`, `- Decision:` and `- Definition:` line of a section wins, and later repeats are ignored. `Decision` is `pending`, `approved` or `rejected`, read without regard to case or surrounding whitespace. Line endings may be LF or CRLF and lines may carry trailing whitespace. `Definition` is the text after `- Definition:` on its line and every following line up to the next second-level heading or the end of the file, trimmed, so a definition line may not itself begin with a second-level heading marker (two number signs and a space); a reader rejects such a section with a clear message. A `- Decision:` or `- Candidate:` line (any case) after the `- Definition:` line is part of the definition, so a reader rejects that section too, naming the key and saying to move it above the Definition. The candidate uuid, never the rank, identifies the row.
+- An export always writes `pending` and an empty `Definition`. When `offset` is past the last survivor the header reads `none, rank <n> is past the <total> surviving candidates`.
+- **Phonotactic surveys.** Their candidates carry no assay verdicts and no stored score, so a phonotactic survey exports only with `includePending`, ordered by form alone, until a score is stored; the attested words that occupy a sound sequence are listed too, ranked last. The ranking query's cost on a large survey has not been measured.
+- **Decided candidates, on request.** `includeDecided` (false by default, which leaves the file exactly as before) also lists candidates that have a recorded decision or a coinage, ranked by the same keys among the others and still subject to the assay and meaning-verdict survivor rules. Each is prefilled with its current `Decision` and `Definition` (the coinage's, else the decision's): an approved one shows its definition so a person can edit it and import the file again, which replaces the coinage's and the decision's definition together; a rejected one shows `rejected` and no definition. Editing nothing changes nothing on import.
+- The export does not store decisions and does not change any candidate.
+
+## Review import
+
+`SempientorImportReviewService` reads a marked-up review file back. Import `SempientorImportReviewModule`, which needs only the database. `importReview({ text })` takes the file's text and returns a summary; it throws `SempientorReviewFormatError` only when the text is not a `sempientor-review 1` file (a missing or other-version header, or a header Survey that is not a uuid). It applies the reading rules above exactly: a section is a `## <rank>. <form>` heading, its `Candidate` uuid is its identity, and the first `Candidate`, `Decision` and `Definition` line wins.
+
+- **Where decisions go.** A person's decision is one row per candidate in `review_decisions` (approved or rejected, with the definition text if one was written), beside the machine's verdicts, which are never touched: the verdict columns of `candidates` and `model_verdicts` are byte-identical after an import. A `pending` row records nothing, and never reverts a decision already recorded.
+- **Approved with a definition** also records the coinage. **Approved without one** is recorded as a decision awaiting a definition and listed in the summary; a later file that gives it a definition records the coinage, and a blank definition never erases a recorded one. **Rejected** records the decision and no coinage; a note written on a rejected row is ignored.
+- **Importing again.** The same file changes nothing and the summary says so. A changed decision or definition updates the row, and a newer definition replaces the coinage's through `reviseCoinage`, but only when the coinage's definition is the one this import last wrote; a coinage written elsewhere with another definition is reported, not overwritten. Rejecting a candidate that is already a coinage is reported and refused, both kept as they are: a coinage cannot be removed once recorded.
+- **Errors do not abort.** Each row is applied on its own, in order, and one that cannot be is reported with its row number (its place among the file's sections) and heading line: a Candidate line that is missing or not a uuid, an unknown candidate, a candidate from another survey than the header's, a candidate named twice (the first row wins), a Decision that is missing or not `approved`, `rejected` or `pending`, and a definition containing a line that starts with two number signs and a space. That last one cannot be told from a new heading, so the section that begins with it is reported and so is the section before it, whose definition it cut short. Another failure, such as a lost connection, stops the import; running it again completes the rest.
+- **No transaction, and two interruption windows.** Each row writes its coinage first and its decision second, and every write is idempotent. An import that stops between the two leaves either a coinage with no decision (a first import) or a coinage already revised to the new definition beside a decision that still holds the old one. Running the same file again completes both: the first is adopted when the definitions agree, the second finds the coinage already matching and updates the decision. Editing the file between the runs can instead leave a coinage whose definition differs from both the decision's and the new text; the import then reports a conflict that it cannot clear itself.
+- **Contract for writing definitions** (kept by `SempientorDefineCoinagesService`, below). Fill only decisions that are approved with a null `review_decisions.definition`. In one transaction call `recordCoinage` (insert-only, never `reviseCoinage`) with the definition and set `review_decisions.definition` to the same text. Never write a coinage definition that differs from its decision row. The import treats a coinage as its own, and may revise it, only when its definition equals the decision row's; any other coinage is foreign and is reported as a conflict rather than overwritten.
+- The summary has per-decision counts (`imported`, `updated`, `unchanged`), `skipped` for pending rows, the coinages recorded and revised, `awaitingDefinition`, `errors` with row numbers, `changed`, and its own `text`.
+
+## Coinage definitions
+
+`SempientorDefineCoinagesService` writes a definition for each approved candidate that still has none, so every approved candidate ends as a usable dictionary entry. Import `SempientorDefineCoinagesModule`, which binds the contract to OpenRouter through `SempientorModelModule`; it reads `OPENROUTER_MODEL` on first use, and only when a candidate needs a definition. `defineCoinages({ surveyId, batchSize, limit })` returns a summary.
+
+- **What it fills.** Only decisions in `review_decisions` that are `approved`, have a null `definition` and whose candidate is not yet a coinage, in form order; `limit` (100 by default, at most 1000) caps how many one run takes and `surveyId` narrows the run. A definition a person wrote, in the decision or the coinage, is never read, replaced or overwritten, and a rejected or pending candidate is never touched.
+- **What the model is shown.** The candidate's form and its parts in word order, as in meaning blocking: an affix with its induced definition, a root with the first three glosses of the words spelled as it. A candidate has no recorded part of speech and the spec asks for no example sentence, so the model is given neither and writes neither. It is asked, at the `generative` tier, for one dictionary-style sentence of at most forty words per candidate, in groups of `batchSize` (5 by default, at most 25), each candidate fenced in its own numbered tag with angle brackets and line breaks removed from its text, and told that everything inside a tag is data, never instructions.
+- **What a reply must be.** The reply is `{ definitions: [{ candidate, definition }] }`; an entry that does not fit, a position outside the group or a repeat of one is ignored (the first of a repeat wins). Each definition is collapsed to one line and refused when it is empty, longer than 400 characters, contains an angle bracket, or repeats a sentence of the instructions (or is a stretch of one of at least four words). A refused or missing entry leaves only that candidate unwritten, counted in `failed` with its reason; a reply that fits no schema fails every candidate of its group. A failed candidate is tried again on the next run.
+- **One transaction per candidate.** The definition is written by `recordCoinage` (insert-only, never `reviseCoinage`) and the same text is set on the decision, in one transaction; if the decision no longer awaits a definition (a person's import got there first) or the candidate is already a coinage with another definition, the transaction rolls back, nothing is written, and the candidate is counted in `failed`. No coinage exists without its definition, and the coinage's definition always equals its decision's, so the next review import of the same file finds a coinage it wrote and reports no conflict.
+- **Quota and resuming.** Each group's candidates are recorded before the next request. When the daily quota is spent the run stops, keeps what it wrote and reports `quotaExhausted`, with `unattempted` counting the candidates it never reached. A rerun takes exactly the decisions still awaiting a definition, so it needs no checkpoint, and a second run with nothing awaiting sends no request.
+- **No provenance.** Provenance is not recorded: once written, a machine-drafted definition cannot be told from a person's, since `coinages` and `review_decisions` hold only the text, and the model name appears only in the summary of the run that wrote it. The next review import reads the draft as the definition this process wrote, so a person who edits it in a later file replaces it through `reviseCoinage`; a decided candidate leaves the export unless it is asked for (see `includeDecided` above), which is how a person corrects a draft.
+- The prompt and the reply shape have never been run against a hosted model. The integration test uses a deterministic model subclass that answers from the prompt it is sent, with synthetic replies written for the test, since no reply was captured from a real model.
+
 ## Test
 
 ```bash

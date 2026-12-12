@@ -11,11 +11,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with the edge markers `^` and `$` standing before the first and after the last; a PhonotacticBiphone row counts one.
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.
+- **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate, and nothing else; one per candidate, and its candidate cannot be deleted. The Coinage entity in `coinages.entities.ts`.
 - **corpus**: The frequency table of words and occurrence counts a user supplies, derived data kept out of version control.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.
 - **db**: Suffix of the sempientor-db library, which owns the sempientor entities, migrations and data source.
 - **ddb**: The last three hex digits of the generated primary key constraint name of the morphemes table, not a word.
+- **decision**: A person's approval or rejection of a candidate, kept once per candidate beside the machine's verdicts.
 - **dictionary**: The machine-readable English dictionary the ingestion reads, and the pronunciation dictionary that fills the transcriptions it lacks.
 - **dimension**: The length of an embedding vector; the sense embedding column holds 4096, and the embed run refuses any other width.
 - **doable**: The root of the undoable fixture, one of its two alternative Morphemization readings, next to the prefix un.

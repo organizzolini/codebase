@@ -29,6 +29,47 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export { DefineCoinagesModule as SempientorDefineCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.module";
+export { DefineCoinagesService as SempientorDefineCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.service";
+export type {
+  DefineCoinagesInput,
+  DefineCoinagesSummary,
+  DefinitionFailure,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.types";
+export { SurveyNotFoundError as SempientorSurveyNotFoundError } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.constants";
+export { ExportCandidatesModule as SempientorExportCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.module";
+export { ExportCandidatesService as SempientorExportCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";
+export type {
+  CandidateEvidence,
+  ExportCandidatesInput,
+  ExportedCandidates,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.types";
+export {
+  ReviewFormatError as SempientorReviewFormatError,
+  ReviewRowError as SempientorReviewRowError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.constants";
+export { ImportReviewModule as SempientorImportReviewModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.module";
+export { ImportReviewService as SempientorImportReviewService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.service";
+export type {
+  AwaitingDefinition,
+  DecisionTally,
+  ImportReviewInput,
+  ImportReviewSummary,
+  ReviewRowIssue,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.types";
+export {
+  CandidateNotFoundError as SempientorCandidateNotFoundError,
+  CoinageConflictError as SempientorCoinageConflictError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
+export { RecordCoinagesModule as SempientorRecordCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.module";
+export { RecordCoinagesService as SempientorRecordCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
+export type {
+  ReadCoinageInput,
+  RecordCoinageInput,
+  RecordedCoinage,
+  RevisedCoinage,
+  Coinage as SempientorCoinage,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";

@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[words (13 tables)](#words-13-tables) · [Standalone tables](#standalone-tables)
+[candidates (15 tables)](#candidates-15-tables) · [Standalone tables](#standalone-tables)
 
-## words (13 tables)
+## candidates (15 tables)
 
 ```mermaid
 erDiagram
@@ -14,6 +14,7 @@ erDiagram
   candidate_parts }o--|| candidates : candidate
   candidate_parts }o--|| morphemes : morpheme
   candidate_parts }o--|| morpheme_senses : sense
+  coinages }o--|| candidates : candidate
   model_verdicts }o--|| candidates : candidate
   morpheme_senses }o--|| morphemes : morpheme
   morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
@@ -26,6 +27,7 @@ erDiagram
   occupancies }o--|| candidates : candidate
   occupancies }o--|| words : word
   pronunciations }o--|| words : word
+  review_decisions }o--|| candidates : candidate
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
@@ -49,6 +51,15 @@ erDiagram
     string morphemeId "not nullable"
     int position "not nullable"
     string senseId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  coinages {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string definition "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -135,6 +146,16 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string wordId "not nullable"
+  }
+  review_decisions {
+    string id PK "not nullable"
+    string candidateId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum decision "not nullable"
+    string definition "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
   }
   senses {
     string id PK "not nullable"
