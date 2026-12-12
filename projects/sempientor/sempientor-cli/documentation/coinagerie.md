@@ -4,7 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **affix**: A prefix or suffix, the morpheme kinds whose senses the `induce` command discovers from the words that bear it.
+- **affix**: A prefix or suffix that several words share, stored by `discover-affixes` in `affixes` with its word count; the `induce` command discovers its senses from the words that bear it.
 - **assay**: The command that runs a survey's candidates through form blocking, attestation and meaning blocking, cheapest first, and stops cleanly when the daily quota is spent.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
@@ -29,9 +29,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **learn**: To count segments and biphones over every phonemic transcription of the stored pronunciations and replace the stored statistics, which the learn-phonotactics command does.
 - **letter**: One alphabetic character of a word; `semant` accepts only words made of letters.
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
-- **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
+- **morpheme**: One atomic piece of words that is not a discovered affix: a root, circumfix, infix or interfix. Prefixes and suffixes are affixes.
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
-- **morphemize**: The command that reads a local lexicon snapshot into the morphemes composing each ingested word, resuming after the last committed batch.
+- **morphemize**: The command that reads a local lexicon snapshot into the morphemes and attested affixes composing each ingested word, resuming after the last committed batch.
 - **morphological**: Of how a word is built from morphemes, as in the morphological readings `semant` explores.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **nucleus**: The vowel segments at the heart of a syllable, which `--maximum-nucleus` bounds in the phonotactic survey.
@@ -52,7 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sense**: One definition of an attested word, with its examples.
 - **similarity**: Cosine similarity of a matched sense to the description, shown beside each part of a `syntax` candidate; 1 is the same direction.
 - **sound**: A candidate's wordlikeness mapped to between 0 and 1 and shown by `syntax`; approximate, since it scores the parts' pronunciations joined end to end.
-- **stem**:
+- **stem**: What a word is left with once an affix is cut off, as letters; `discover-affixes` stores it with each word's link to the affix.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
 - **synthesis**: What the model infers for one reading in `semant`: a primary definition, alternatives, a part of speech and commentary.
 - **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.

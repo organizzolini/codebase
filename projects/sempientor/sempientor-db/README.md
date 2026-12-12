@@ -21,6 +21,15 @@ application startup.
 
 The tie between a coinage and an approved `review_decisions` row, and between their two definitions, is enforced by the application only; the database holds no constraint for it.
 
+### Affixes
+
+`affixes` holds each prefix and suffix that words of a language share, and `word_affixes` links each word to the affixes it bears. Both are filled by the `discover-affixes` command, which finds every shared beginning and ending from the spellings alone; see the [CLI README](../sempientor-cli/README.md#discover-affixes).
+
+- `affixes` is unique on `language`, `form` (spelled without hyphens) and `kind` (`prefix` or `suffix`), so `er` as a prefix and as a suffix are two rows. `word_count` is the number of distinct lemmas that bear the affix with a stem left, while `word_affixes` holds one link per word row, so a lemma with several parts of speech has several links and a count of one. `attested` is true when an etymology part references the affix or a Wiktionary prefix or suffix entry spells it, and false for a form found only by spelling.
+- `word_affixes` is unique on `word_id` and `affix_id`, and both cascade on delete. `stem` is the word without the affix, kept as letters; `stem_word_id` points at a word spelled as the stem and is null when none is (`SET NULL` on delete), so an affix and a root can be composed into a candidate.
+- `morpheme_senses` and its members are keyed to `affixes` and `word_affixes`. A sense also stores its centroid in `embedding` (with `embedding_model`), the normalized mean of its members' embeddings, which `syntax` matches against; senses induced before it existed get one on the next `induce` run.
+- Etymology parts that are prefixes or suffixes reference `affixes` through `morphemization_parts.affix_id` (and `candidate_parts.affix_id`). `morphemes` now holds only roots and the circumfix, infix and interfix kinds, referenced through `root_id`.
+
 ### Embeddings
 
 `senses.embedding` is a nullable `halfvec(4096)` beside `embedding_model`, `embedding_dimensions` and `embedding_version`, which record what produced it. The migration creates an HNSW index on `l2_normalize(subvector(embedding, 1, 1024))::halfvec(1024)` with `halfvec_cosine_ops`, the 1024-dimension slice of the similarity funnel. Both need the pgvector `vector` extension in the `sempientor` schema, which the project role cannot create: see the [persistence README](../../common/persistence/README.md), and pass `extensions: ["vector"]` to `startDatabaseTestingModule` in an integration test. The column is `select: false`, so load it with an explicit `select`.
