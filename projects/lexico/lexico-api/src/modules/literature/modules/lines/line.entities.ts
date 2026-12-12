@@ -1,5 +1,7 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
+import { Paginated } from "@codebase/interface";
+
 import { DeletableType } from "../../../../deletable.entities";
 import { AuthorType } from "../authors/author.entities";
 import { TextType } from "../texts/text.entities";
@@ -39,3 +41,6 @@ export class LineType
   @Field(() => TextType)
   public text!: Related<TextType>;
 }
+
+/** Relay connection type for literature lines. */
+export const LineConnectionType = Paginated(LineType, "Line");

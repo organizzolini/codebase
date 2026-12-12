@@ -11,17 +11,16 @@ import { GraphqlServerService } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
-import {
-  LineConnectionType,
-  TextConnectionType,
-} from "../connections/literature-connection.entities";
+import { LineConnectionType } from "../lines/line.entities";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchTextsArguments } from "../search/search-texts-arguments.entities";
 
 import { TextArguments } from "./text-argument.entities";
-import { TextType } from "./text.entities";
-import { TextsArguments } from "./texts-arguments.entities";
+import { TextConnectionType, TextType } from "./text.entities";
+import {
+  SearchTextsArguments,
+  TextsArguments,
+} from "./texts-arguments.entities";
 
 import type { LineType } from "../lines/line.entities";
 import type { Connection } from "@codebase/interface";

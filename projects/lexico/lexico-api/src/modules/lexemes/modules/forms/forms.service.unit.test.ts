@@ -14,15 +14,17 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AdjectivalFormType } from "./adjectival-form.entities";
-import { AdverbFormType } from "./adverb-form.entities";
-import { FiniteVerbFormType } from "./finite-verb-form.entities";
+import {
+  AdjectivalFormType,
+  AdverbFormType,
+  FiniteVerbFormType,
+  GerundFormType,
+  InfinitiveFormType,
+  NominalFormType,
+  ParticipleFormType,
+  SupineFormType,
+} from "./form.entities";
 import { FormsService } from "./forms.service";
-import { GerundFormType } from "./gerund-form.entities";
-import { InfinitiveFormType } from "./infinitive-form.entities";
-import { NominalFormType } from "./nominal-form.entities";
-import { ParticipleFormType } from "./participle-form.entities";
-import { SupineFormType } from "./supine-form.entities";
 
 /** Gives a form entity an id, an audit trail, and its lexeme join. */
 function withDatabaseColumns<Entity extends Form>(form: Entity): Entity {

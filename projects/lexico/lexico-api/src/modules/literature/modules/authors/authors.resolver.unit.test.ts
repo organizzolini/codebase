@@ -15,10 +15,12 @@ import { LiteratureService } from "../../literature.service";
 import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchAuthorsArguments } from "../search/search-authors-arguments.entities";
 import { TextsResolver } from "../texts/texts.resolver";
 
-import { AuthorArguments } from "./author-argument.entities";
+import {
+  AuthorArguments,
+  SearchAuthorsArguments,
+} from "./author-argument.entities";
 import { AuthorLookupInput } from "./author-lookup-input.entities";
 import { AuthorsResolver } from "./authors.resolver";
 

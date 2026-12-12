@@ -17,10 +17,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../testing/mocks";
 
 import { LexemesService } from "./lexemes.service";
+import { NominalFormType } from "./modules/forms/form.entities";
 import { FormsService } from "./modules/forms/forms.service";
-import { NominalFormType } from "./modules/forms/nominal-form.entities";
+import { NounInflectionType } from "./modules/inflections/inflection.entities";
 import { InflectionsService } from "./modules/inflections/inflections.service";
-import { NounInflectionType } from "./modules/inflections/noun-inflection.entities";
 import { PrincipalPartType } from "./modules/lexeme-details/principal-part.entities";
 import { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
 import { TranslationType } from "./modules/lexeme-details/translation.entities";

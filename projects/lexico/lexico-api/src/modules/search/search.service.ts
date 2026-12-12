@@ -77,6 +77,48 @@ export class SearchService {
 
   // 🔏 Private Methods
 
+  /** Finds the ids of the lexemes whose lemma, or whose linked word, is the host. */
+  private collectHostMatched(
+    scored: readonly ScoredLexeme[],
+    words: readonly Word[],
+    host: string,
+  ): Set<string> {
+    return new Set([
+      ...scored
+        .filter(({ lexeme }) => lexeme.lemma.toLowerCase() === host)
+        .map(({ lexeme }) => lexeme.id),
+      ...words
+        .filter((word) => word.data.toLowerCase() === host)
+        .flatMap((word) => word.wordLexemes.map(({ lexeme }) => lexeme.id)),
+    ]);
+  }
+
+  /** Gathers, per lexeme id, the morphological identifiers of the words spelled as a term. */
+  private collectIdentifiers(
+    words: readonly Word[],
+    terms: readonly string[],
+  ): Map<string, Set<string>> {
+    const identifiers = new Map<string, Set<string>>();
+    for (const term of terms) {
+      for (const word of words.filter(
+        (candidate) => candidate.data.toLowerCase() === term,
+      )) {
+        for (const { lexeme } of word.wordLexemes) {
+          const wordIdentifiers = word.wordForms
+            .filter((wordForm) => wordForm.form.lexeme.id === lexeme.id)
+            .map((wordForm) =>
+              this.matchingService.formatFormIdentifier(wordForm.form),
+            )
+            .filter((identifier) => typeof identifier === "string");
+          const merged = identifiers.get(lexeme.id) ?? new Set<string>();
+          wordIdentifiers.forEach((identifier) => merged.add(identifier));
+          identifiers.set(lexeme.id, merged);
+        }
+      }
+    }
+    return identifiers;
+  }
+
   /**
    * Creates a lexeme query joining every relation a search result returns.
    */
@@ -106,47 +148,9 @@ export class SearchService {
     if (scored.length === 0) {
       return [];
     }
-    const words = await this.wordRepository
-      .createQueryBuilder("word")
-      .leftJoinAndSelect("word.wordForms", "wordForms")
-      .leftJoinAndSelect("wordForms.form", "form")
-      .leftJoinAndSelect("form.lexeme", "formLexeme")
-      .innerJoinAndSelect("word.wordLexemes", "wordLexemes")
-      .innerJoinAndSelect("wordLexemes.lexeme", "linkedLexeme")
-      .where("LOWER(word.data) IN (:...latinTerms)", {
-        latinTerms: [...search.terms],
-      })
-      .andWhere("linkedLexeme.id IN (:...lexemeIds)", {
-        lexemeIds: scored.map(({ lexeme }) => lexeme.id),
-      })
-      .getMany();
-
-    const identifiers = new Map<string, Set<string>>();
-    for (const term of search.terms) {
-      for (const word of words.filter(
-        (candidate) => candidate.data.toLowerCase() === term,
-      )) {
-        for (const { lexeme } of word.wordLexemes) {
-          const wordIdentifiers = word.wordForms
-            .filter((wordForm) => wordForm.form.lexeme.id === lexeme.id)
-            .map((wordForm) =>
-              this.matchingService.formatFormIdentifier(wordForm.form),
-            )
-            .filter((identifier) => typeof identifier === "string");
-          const merged = identifiers.get(lexeme.id) ?? new Set<string>();
-          wordIdentifiers.forEach((identifier) => merged.add(identifier));
-          identifiers.set(lexeme.id, merged);
-        }
-      }
-    }
-    const hostMatched = new Set([
-      ...scored
-        .filter(({ lexeme }) => lexeme.lemma.toLowerCase() === host)
-        .map(({ lexeme }) => lexeme.id),
-      ...words
-        .filter((word) => word.data.toLowerCase() === host)
-        .flatMap((word) => word.wordLexemes.map(({ lexeme }) => lexeme.id)),
-    ]);
+    const words = await this.findLinkedWords(scored, search.terms);
+    const identifiers = this.collectIdentifiers(words, search.terms);
+    const hostMatched = this.collectHostMatched(scored, words, host);
 
     return scored.map(({ lexeme, score }) => {
       const source = this.matchingService.toLatinMatchSource(score);
@@ -162,6 +166,27 @@ export class SearchService {
         source,
       };
     });
+  }
+
+  /** Loads the words spelled as a term that link to one of the scored lexemes. */
+  private async findLinkedWords(
+    scored: readonly ScoredLexeme[],
+    terms: readonly string[],
+  ): Promise<Word[]> {
+    return this.wordRepository
+      .createQueryBuilder("word")
+      .leftJoinAndSelect("word.wordForms", "wordForms")
+      .leftJoinAndSelect("wordForms.form", "form")
+      .leftJoinAndSelect("form.lexeme", "formLexeme")
+      .innerJoinAndSelect("word.wordLexemes", "wordLexemes")
+      .innerJoinAndSelect("wordLexemes.lexeme", "linkedLexeme")
+      .where("LOWER(word.data) IN (:...latinTerms)", {
+        latinTerms: [...terms],
+      })
+      .andWhere("linkedLexeme.id IN (:...lexemeIds)", {
+        lexemeIds: scored.map(({ lexeme }) => lexeme.id),
+      })
+      .getMany();
   }
 
   /**

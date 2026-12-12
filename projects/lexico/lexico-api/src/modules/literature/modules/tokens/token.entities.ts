@@ -1,5 +1,7 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
+import { Paginated } from "@codebase/interface";
+
 import { DeletableType } from "../../../../deletable.entities";
 import { WordType } from "../../../words/modules/word-queries/word.entities";
 import { AuthorType } from "../authors/author.entities";
@@ -37,3 +39,6 @@ export class TokenType
   @Field(() => WordType, { nullable: true })
   public word!: null | Related<WordType> | undefined;
 }
+
+/** Relay connection type for literature tokens. */
+export const TokenConnectionType = Paginated(TokenType, "Token");

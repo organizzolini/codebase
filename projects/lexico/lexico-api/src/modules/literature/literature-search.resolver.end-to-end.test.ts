@@ -8,15 +8,15 @@ import { Author, Line, Text } from "@codebase/lexico-db";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
-} from "../../../../../testing/database";
+} from "../../../testing/database";
 import {
   type LiteratureSearchCorpus,
   seedLiteratureSearchCorpus,
-} from "../../../../../testing/fixtures/literature-search-corpus";
+} from "../../../testing/fixtures/literature-search-corpus";
 import {
   expectLiteratureSearchPagination,
   type LiteratureSearchPage,
-} from "../../../../../testing/literature-search-pagination";
+} from "../../../testing/literature/literature-search-pagination";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
@@ -87,7 +87,7 @@ describe("literature search end-to-end suite", () => {
 
     // ⏳ ConfigModule reads the environment when the module is imported, so
     // the root module is imported only once the database's login is stubbed.
-    const { LexicoApiModule } = await import("../../../../lexico-api.module");
+    const { LexicoApiModule } = await import("../../lexico-api.module");
     application = await NestFactory.create(
       LexicoApiModule,
       QUIET_APPLICATION_OPTIONS,

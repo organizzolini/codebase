@@ -10,12 +10,14 @@ import {
   VerbInflection,
 } from "@codebase/lexico-db";
 
-import { AdjectiveInflectionType } from "./adjective-inflection.entities";
-import { AdverbInflectionType } from "./adverb-inflection.entities";
-import { NounInflectionType } from "./noun-inflection.entities";
-import { PrepositionInflectionType } from "./preposition-inflection.entities";
-import { UninflectedInflectionType } from "./uninflected-inflection.entities";
-import { VerbInflectionType } from "./verb-inflection.entities";
+import {
+  AdjectiveInflectionType,
+  AdverbInflectionType,
+  NounInflectionType,
+  PrepositionInflectionType,
+  UninflectedInflectionType,
+  VerbInflectionType,
+} from "./inflection.entities";
 
 import type { InflectionType } from "./inflection.entities";
 import type { GraphQLFields } from "@codebase/interface";

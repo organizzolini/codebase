@@ -11,9 +11,11 @@ import { LiteratureService } from "../../literature.service";
 import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchLinesArguments } from "../search/search-lines-arguments.entities";
 
-import { LinesArguments } from "./line-arguments.entities";
+import {
+  LinesArguments,
+  SearchLinesArguments,
+} from "./line-arguments.entities";
 import { LinesRangeInput } from "./lines-range-input.entities";
 import { LinesResolver } from "./lines.resolver";
 

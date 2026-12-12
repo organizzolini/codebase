@@ -4,17 +4,12 @@ import type {
   LexemeDatabaseOnlyField,
   LexemeRelationField,
   TranslationDatabaseOnlyField,
-} from "./modules/lexemes/lexemes.types";
-import type { FormType } from "./modules/lexemes/modules/forms/form.entities";
-import type { InflectionType } from "./modules/lexemes/modules/inflections/inflection.entities";
-import type { PronunciationType } from "./modules/lexemes/modules/lexeme-details/pronunciation.entities";
-import type { TranslationType } from "./modules/lexemes/modules/lexeme-details/translation.entities";
-import type { LexemeType } from "./modules/lexemes/modules/lexeme-queries/lexeme.entities";
-import type {
-  AuthorDatabaseOnlyField,
-  AuthorResolvedField,
-} from "./modules/literature/literature.types";
-import type { AuthorType } from "./modules/literature/modules/authors/author.entities";
+} from "./lexemes.types";
+import type { FormType } from "./modules/forms/form.entities";
+import type { InflectionType } from "./modules/inflections/inflection.entities";
+import type { PronunciationType } from "./modules/lexeme-details/pronunciation.entities";
+import type { TranslationType } from "./modules/lexeme-details/translation.entities";
+import type { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
 import type {
   GraphQLFields,
   GraphQLObjectOf,
@@ -22,7 +17,6 @@ import type {
   RelationKey,
 } from "@codebase/interface";
 import type {
-  Author,
   Inflection,
   Lexeme,
   PrincipalPart,
@@ -73,15 +67,6 @@ describe("graphql object shape suite", () => {
         LexemeRelationField
       >
     >().toBeNever();
-    expectTypeOf<AuthorType>().toExtend<
-      GraphQLObjectOf<
-        Author,
-        AuthorType,
-        AuthorDatabaseOnlyField,
-        never,
-        AuthorResolvedField
-      >
-    >();
   });
 
   it("rejects a GraphQL type once a database-only or resolved exclusion is removed", () => {
@@ -98,13 +83,6 @@ describe("graphql object shape suite", () => {
     expectTypeOf<TranslationType>().not.toExtend<
       GraphQLObjectOf<Translation, TranslationType, "lexeme">
     >();
-
-    expectTypeOf<AuthorType>().not.toExtend<
-      GraphQLObjectOf<Author, AuthorType, never, never, AuthorResolvedField>
-    >();
-    expectTypeOf<
-      GraphQLObjectViolations<Author, AuthorType, AuthorDatabaseOnlyField>
-    >().toEqualTypeOf<{ missingFields: "texts" }>();
   });
 
   it("rejects a GraphQL type once its entity column is retyped", () => {

@@ -4,10 +4,9 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { GraphqlServerService } from "@codebase/interface";
 
 import { LiteratureService } from "../../literature.service";
-import { TokenConnectionType } from "../connections/literature-connection.entities";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 
-import { TokenType } from "./token.entities";
+import { TokenConnectionType, TokenType } from "./token.entities";
 import { TokensArguments } from "./tokens-arguments.entities";
 
 import type { Connection } from "@codebase/interface";

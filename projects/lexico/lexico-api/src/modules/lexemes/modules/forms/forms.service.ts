@@ -12,14 +12,16 @@ import {
   SupineForm,
 } from "@codebase/lexico-db";
 
-import { AdjectivalFormType } from "./adjectival-form.entities";
-import { AdverbFormType } from "./adverb-form.entities";
-import { FiniteVerbFormType } from "./finite-verb-form.entities";
-import { GerundFormType } from "./gerund-form.entities";
-import { InfinitiveFormType } from "./infinitive-form.entities";
-import { NominalFormType } from "./nominal-form.entities";
-import { ParticipleFormType } from "./participle-form.entities";
-import { SupineFormType } from "./supine-form.entities";
+import {
+  AdjectivalFormType,
+  AdverbFormType,
+  FiniteVerbFormType,
+  GerundFormType,
+  InfinitiveFormType,
+  NominalFormType,
+  ParticipleFormType,
+  SupineFormType,
+} from "./form.entities";
 
 import type { FormType } from "./form.entities";
 import type { GraphQLFields } from "@codebase/interface";

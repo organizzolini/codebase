@@ -11,11 +11,13 @@ import { LiteratureService } from "../../literature.service";
 import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
-import { SearchTextsArguments } from "../search/search-texts-arguments.entities";
 
 import { TextArguments } from "./text-argument.entities";
 import { TextLookupInput } from "./text-lookup-input.entities";
-import { TextsArguments } from "./texts-arguments.entities";
+import {
+  SearchTextsArguments,
+  TextsArguments,
+} from "./texts-arguments.entities";
 import { TextsResolver } from "./texts.resolver";
 
 import type { Connection } from "@codebase/interface";

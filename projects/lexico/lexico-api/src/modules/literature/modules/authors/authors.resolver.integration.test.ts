@@ -13,13 +13,13 @@ import {
   seedAuthorTextCatalog,
   UNKNOWN_ENTITY_ID,
 } from "../../../../../testing/fixtures/author-text-catalog";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
-import { createLiteratureMapper } from "../../../../../testing/mappers";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import {
   nodesOf,
   walkBackward,
   walkForward,
-} from "../../../../../testing/relay-connection-walk";
+} from "../../../../../testing/literature/relay-connection-walk";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 
 import { AuthorArguments } from "./author-argument.entities";

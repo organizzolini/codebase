@@ -8,14 +8,15 @@ import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
-} from "../../../../../testing/database";
+} from "../../../testing/database";
 import {
   type LiteratureSearchCorpus,
   seedLiteratureSearchCorpus,
-} from "../../../../../testing/fixtures/literature-search-corpus";
-import { expectLiteratureSearchPagination } from "../../../../../testing/literature-search-pagination";
-import { LiteratureService } from "../../literature.service";
-import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
+} from "../../../testing/fixtures/literature-search-corpus";
+import { expectLiteratureSearchPagination } from "../../../testing/literature/literature-search-pagination";
+
+import { LiteratureService } from "./literature.service";
+import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

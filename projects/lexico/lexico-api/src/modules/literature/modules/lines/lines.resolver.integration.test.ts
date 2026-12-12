@@ -14,7 +14,7 @@ import {
   type ReadingPassage,
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
-import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureServices } from "../../../../../testing/literature/literature-services";
 import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 

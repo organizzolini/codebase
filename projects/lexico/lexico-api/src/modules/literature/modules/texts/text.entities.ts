@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
 
+import { Paginated } from "@codebase/interface";
 import { textCollection } from "@codebase/lexico-db";
 
 import { DeletableType } from "../../../../deletable.entities";
@@ -123,3 +124,6 @@ export class TextType
   @Field(() => String, { nullable: true })
   public workIdentifier!: null | string | undefined;
 }
+
+/** Relay connection type for literature texts. */
+export const TextConnectionType = Paginated(TextType, "Text");

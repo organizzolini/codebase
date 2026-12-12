@@ -18,8 +18,8 @@ import {
 } from "../../../testing/mappers";
 import { createRepositoryMock } from "../../../testing/mocks";
 import { LexemesService } from "../lexemes/lexemes.service";
+import { NominalFormType } from "../lexemes/modules/forms/form.entities";
 import { FormsService } from "../lexemes/modules/forms/forms.service";
-import { NominalFormType } from "../lexemes/modules/forms/nominal-form.entities";
 import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
 
 import { WordFormType } from "./modules/word-forms/word-form.entities";
