@@ -61,19 +61,6 @@ describe(PagingService, () => {
       });
     });
 
-    it("reads the deprecated number and size when page and limit are absent", () => {
-      expect(service.sanitize({ number: 2, size: 5 })).toStrictEqual({
-        limit: 5,
-        page: 2,
-      });
-    });
-
-    it("prefers page and limit to the deprecated number and size", () => {
-      expect(
-        service.sanitize({ limit: 3, number: 2, page: 4, size: 5 }),
-      ).toStrictEqual({ limit: 3, page: 4 });
-    });
-
     it("defaults whichever of the page and limit is missing", () => {
       expect(service.sanitize({ page: 2 })).toStrictEqual({
         limit: 100,
@@ -96,7 +83,6 @@ describe(PagingService, () => {
       { limit: 0, page: 1 },
       { limit: 1001, page: 1 },
       { limit: 10, page: 1.5 },
-      { number: 0, size: 10 },
     ])("rejects %j", (page) => {
       expect(() => service.sanitize(page)).toThrow("A page starts at 1");
     });

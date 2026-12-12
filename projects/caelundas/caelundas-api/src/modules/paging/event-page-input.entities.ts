@@ -1,4 +1,4 @@
-import { Field, InputType, Int } from "@nestjs/graphql";
+import { Field, InputType } from "@nestjs/graphql";
 
 import { NumberedPageInput } from "@codebase/interface";
 
@@ -18,18 +18,4 @@ export class EventPageInputEntity extends NumberedPageInput {
     nullable: true,
   })
   flat?: boolean;
-
-  @Field(() => Int, {
-    deprecationReason: "Send page.",
-    description: "The page's place among the pages, from 1.",
-    nullable: true,
-  })
-  number?: null | number;
-
-  @Field(() => Int, {
-    deprecationReason: "Send limit.",
-    description: "How many top-level rows a page holds.",
-    nullable: true,
-  })
-  size?: null | number;
 }

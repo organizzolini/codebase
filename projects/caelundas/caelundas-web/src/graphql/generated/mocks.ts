@@ -51,18 +51,8 @@ export type EventPageInput = {
   flat?: boolean | null | undefined;
   /** The most rows a page holds; the API's default when absent. */
   limit?: number | null | undefined;
-  /**
-   * The page's place among the pages, from 1.
-   * @deprecated Send page.
-   */
-  number?: number | null | undefined;
   /** The page's place among the pages, from 1; the first when absent. */
   page?: number | null | undefined;
-  /**
-   * How many top-level rows a page holds.
-   * @deprecated Send limit.
-   */
-  size?: number | null | undefined;
 };
 
 export type EventSelectionInput = {
