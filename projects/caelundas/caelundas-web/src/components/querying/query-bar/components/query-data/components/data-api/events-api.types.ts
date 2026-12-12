@@ -71,7 +71,7 @@ export interface MetricsData {
 }
 
 /**
- * Where a page sits: its place, row limit and page count, and the total rows.
+ * Where a page sits among the pages, and the total rows.
  */
 export type PageData = PageInfoFieldsFragment & { total: number };
 

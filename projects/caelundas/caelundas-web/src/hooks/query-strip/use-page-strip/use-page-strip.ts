@@ -76,7 +76,7 @@ export function usePageStrip(
     sizes: {
       label: "Per page",
       onValueChange: (size) => {
-        onChange({ size: Number(size) });
+        onChange({ limit: Number(size) });
       },
       options: PAGE_SIZES.map((size) => ({
         label: String(size),

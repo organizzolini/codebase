@@ -433,13 +433,13 @@ describe(loadCalendar, () => {
       expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
-    it("reads the page and size the link names, and answers where the page sits", async () => {
+    it("reads the page and limit the link names, and answers where the page sits", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({
         ...MARCH,
         layout: "table",
+        limit: 1,
         page: 2,
-        "page.size": 1,
       });
 
       expect(api.requests.eventPages[0]?.page).toStrictEqual({

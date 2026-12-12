@@ -141,7 +141,7 @@ describe(PageStrip, () => {
     fireEvent.click(await screen.findByRole("button", { name: "500" }));
 
     await waitFor(() => {
-      expect(getSearch()["page.size"]).toBe(500);
+      expect(getSearch().limit).toBe(500);
     });
   });
 

@@ -279,7 +279,7 @@ async function readEvents(
       ...selected,
       days: toDays(context.visible),
       page: {
-        limit: search["page.size"] ?? DEFAULT_PAGE_SIZE,
+        limit: search.limit ?? DEFAULT_PAGE_SIZE,
         page: search.page ?? 1,
       },
     };

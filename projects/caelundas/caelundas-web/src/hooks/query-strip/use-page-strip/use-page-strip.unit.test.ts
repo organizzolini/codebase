@@ -103,7 +103,7 @@ describe(usePageStrip, () => {
     });
 
     await waitFor(() => {
-      expect(getSearch()["page.size"]).toBe(500);
+      expect(getSearch().limit).toBe(500);
     });
 
     expect(getSearch().page).toBeUndefined();

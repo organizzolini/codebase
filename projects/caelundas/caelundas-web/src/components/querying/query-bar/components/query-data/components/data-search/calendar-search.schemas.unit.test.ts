@@ -103,16 +103,16 @@ describe("calendar search schemas", () => {
   });
 
   describe("the query strips' keys", () => {
-    it("reads the page and its size as whole numbers of at least one, from a number or its text", () => {
-      expect(read({ page: "3", "page.size": 250 })).toMatchObject({
+    it("reads the page and its limit as whole numbers of at least one, from a number or its text", () => {
+      expect(read({ limit: 250, page: "3" })).toMatchObject({
+        limit: 250,
         page: 3,
-        "page.size": 250,
       });
 
       for (const bad of [0, -1, 1.5, "x", null, [2]]) {
-        expect(read({ page: bad, "page.size": bad })).toStrictEqual({
+        expect(read({ limit: bad, page: bad })).toStrictEqual({
+          limit: undefined,
           page: undefined,
-          "page.size": undefined,
         });
       }
     });

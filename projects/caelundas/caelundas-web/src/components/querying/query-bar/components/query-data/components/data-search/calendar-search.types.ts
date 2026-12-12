@@ -31,13 +31,13 @@ export interface QueryParameters {
    */
   group?: readonly EventGroupLevelInput[] | undefined;
   /**
+   * How many top-level rows a page holds; 100 when absent.
+   */
+  limit?: number | undefined;
+  /**
    * The page of the table's top-level rows, counting from 1; the first when absent.
    */
   page?: number | undefined;
-  /**
-   * How many top-level rows a page holds; 100 when absent.
-   */
-  "page.size"?: number | undefined;
   /**
    * The columns the table shows, first first: `name`, `start`, `end`, or a tag's id; its default columns when absent.
    */
