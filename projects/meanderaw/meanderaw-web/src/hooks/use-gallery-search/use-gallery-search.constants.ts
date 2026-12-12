@@ -5,7 +5,7 @@ import {
   linkedRowsSchema,
   MAXIMUM_FILTER_TEXT_LENGTH,
 } from "../../components/filter-model/filter-model.constants";
-import { MAXIMUM_GROUP_LEVELS } from "../../components/sequence-model/group-model.constants";
+import { MAXIMUM_GROUP_LEVELS } from "../../components/sequence-model/sequence-model.constants";
 
 import { readSorts } from "./use-gallery-search.utilities";
 

@@ -1,6 +1,6 @@
 import type { SortEntry } from "../../../../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryCharacteristic } from "../../../../../meanders-api/meanders-api.types";
-import type { PickerField } from "../../../gallery-cascader/gallery-cascader.types";
+import type { PickerField } from "../../../../../sequence-model/sequence-model.types";
 
 // 🏷️ Types
 

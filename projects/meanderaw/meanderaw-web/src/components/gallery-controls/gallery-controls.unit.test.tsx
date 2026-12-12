@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
 import { DEFAULT_ROWS_FILTER } from "../filter-model/filter-model.constants";
-import { createGroupFields } from "../sequence-model/group-model.utilities";
+import { createGroupFields } from "../sequence-model/sequence-model.utilities";
 
 import { GalleryControls } from "./gallery-controls";
 

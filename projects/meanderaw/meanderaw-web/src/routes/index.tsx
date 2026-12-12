@@ -24,9 +24,9 @@ import {
 import {
   createGroupFields,
   resolveGrouping,
+  resolveSorts,
   toSequenceSorts,
-} from "../components/sequence-model/group-model.utilities";
-import { resolveSorts } from "../components/sequence-model/sort-model.utilities";
+} from "../components/sequence-model/sequence-model.utilities";
 import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
 import {
   DEFAULT_PAGE_SIZE,

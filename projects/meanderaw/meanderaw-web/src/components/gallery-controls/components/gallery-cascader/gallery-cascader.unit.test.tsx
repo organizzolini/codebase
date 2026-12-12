@@ -5,8 +5,8 @@ import { useFieldNodes } from "../../hooks/use-field-nodes/use-field-nodes";
 
 import { GalleryCascader } from "./gallery-cascader";
 
+import type { PickerField } from "../../../sequence-model/sequence-model.types";
 import type { GalleryCascaderProperties } from "./gallery-cascader";
-import type { PickerField } from "./gallery-cascader.types";
 const { createFieldNodes } = renderHook(() => useFieldNodes()).result.current;
 
 const FIELDS: PickerField[] = [

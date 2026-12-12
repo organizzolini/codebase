@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useGroupSteps } from "./hooks/use-group-steps/use-group-steps";
 
 import type { GalleryMeander } from "../../../../../meanders-api/meanders-api.types";
-import type { GroupField } from "../../../../../sequence-model/group-model.types";
+import type { GroupField } from "../../../../../sequence-model/sequence-model.types";
 import type {
   GroupedItem,
   GroupExtent,

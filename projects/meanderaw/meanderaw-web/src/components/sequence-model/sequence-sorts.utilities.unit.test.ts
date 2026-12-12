@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 
-import { resolveSorts } from "./sort-model.utilities";
+import { resolveSorts } from "./sequence-model.utilities";
 
 const CATALOG = FIXTURE_CHARACTERISTICS;
 

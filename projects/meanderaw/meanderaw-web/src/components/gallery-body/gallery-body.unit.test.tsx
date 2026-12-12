@@ -5,7 +5,7 @@ import {
   FIXTURE_CHARACTERISTICS,
   fixtureMeander,
 } from "../../../testing/meanders-api";
-import { createGroupFields } from "../sequence-model/group-model.utilities";
+import { createGroupFields } from "../sequence-model/sequence-model.utilities";
 
 import { GalleryBody } from "./gallery-body";
 

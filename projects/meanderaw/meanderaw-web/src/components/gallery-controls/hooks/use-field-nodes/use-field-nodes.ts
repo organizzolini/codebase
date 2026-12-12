@@ -4,7 +4,7 @@ import { CATEGORY_PREFIX } from "../../components/gallery-cascader/gallery-casca
 import { useBranchNesting } from "../use-branch-nesting/use-branch-nesting";
 import { useCategoryTrails } from "../use-category-trails/use-category-trails";
 
-import type { PickerField } from "../../components/gallery-cascader/gallery-cascader.types";
+import type { PickerField } from "../../../sequence-model/sequence-model.types";
 import type { UseFieldNodesResult } from "./use-field-nodes.types";
 import type { CascaderNode } from "@codebase/presentation";
 

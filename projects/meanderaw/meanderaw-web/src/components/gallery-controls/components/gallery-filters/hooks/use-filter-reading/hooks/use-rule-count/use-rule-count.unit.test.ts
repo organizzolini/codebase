@@ -35,6 +35,18 @@ describe(useRuleCount, () => {
       expect(countRules(group)).toBe(3);
     });
 
+    it("counts the ready rule beside one still waiting for its text", () => {
+      expect(
+        countRules({
+          combinator: "and",
+          rules: [
+            { field: "lattice", operator: "eq", value: " " },
+            { field: "columns", operator: "eq", value: 2 },
+          ],
+        }),
+      ).toBe(1);
+    });
+
     it("leaves out a rule still waiting for its text", () => {
       expect(
         countRules({

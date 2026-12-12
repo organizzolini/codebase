@@ -6,7 +6,7 @@ import {
   createGroupFields,
   resolveGrouping,
   toSequenceSorts,
-} from "./group-model.utilities";
+} from "./sequence-model.utilities";
 
 describe("gallery group by", () => {
   describe(createGroupFields, () => {

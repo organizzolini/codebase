@@ -1,13 +1,27 @@
-import { ArrowDown, ArrowUp } from "lucide-react";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /**
- * The arrow that shows each direction.
+ * The most levels a grouping may nest, as the API allows.
  */
-export const DIRECTION_ARROWS = { asc: ArrowUp, desc: ArrowDown } as const;
+export const MAXIMUM_GROUP_LEVELS = 4;
+
+/**
+ * The shape fields a grouping may name, each with what it holds.
+ */
+export const SHAPE_GROUP_FIELDS = [
+  {
+    description: "How many rows the meander has",
+    key: "rows",
+    label: "Rows",
+  },
+  {
+    description: "How many columns the meander has",
+    key: "columns",
+    label: "Columns",
+  },
+] as const;
 
 /**
  * The shape fields a sort may name, each with what it holds.

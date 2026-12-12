@@ -13,7 +13,7 @@ import type {
   GalleryCharacteristic,
   GalleryGroup,
 } from "../meanders-api/meanders-api.types";
-import type { GroupField } from "../sequence-model/group-model.types";
+import type { GroupField } from "../sequence-model/sequence-model.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
