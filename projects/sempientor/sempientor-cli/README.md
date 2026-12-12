@@ -260,7 +260,7 @@ nx run sempientor-cli:start --args="assay <surveyId> --offset 5000 --limit 5000"
 
 - **Letters-only stems.** A stem is what remains after the affix is cut off, as letters, so `baker` leaves `bak`, not `bake`: a silent-e or doubled-consonant root finds no stem word, and candidates built from the stem word miss such roots. A `shortcut:` comment in the discovery statements records it.
 - **Circumfix, infix and interfix.** Only prefixes and suffixes are discovered affixes. The other kinds still live in `morphemes`, referenced from etymology parts through `root_id`.
-- **Senses per affix.** `induce` clusters at most `--maximum-senses` embedded senses of one affix, 2,000 by default, taking a stable sample of any more: the first by the hash of each sense id, so a rerun takes the same ones, and an occurrence none of whose word's senses were sampled stays unassigned. The affixes it takes first (`-ed`, `-er`, `re-`) have far more senses, and clustering 2,000 of them is practical only with the clustering speed-up in PR #3039, which is not on this branch yet.
+- **Senses per affix.** `induce` clusters at most `--maximum-senses` embedded senses of one affix, 2,000 by default, taking a stable sample of any more: the first by the hash of each sense id, so a rerun takes the same ones, and an occurrence none of whose word's senses were sampled stays unassigned. The affixes it takes first (`-ed`, `-er`, `re-`) have far more senses than that.
 - **Centroids after `induce` reruns.** A sense induced before the centroid column existed has none until `induce` runs again; until then `syntax` matches its affix through the dictionary's own entry for it.
 - **Places shift when the data changes.** See the daily routine above.
 
