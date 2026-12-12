@@ -31,6 +31,10 @@ export const WAITING_LINE = "Waiting on form blocking and attestation.";
 export const PHONOTACTIC_ASSAYS_LINE =
   "Assays do not apply: a phonotactic survey lists sound sequences, and the form, attestation and meaning assays judge spellings.";
 
+/** Why a semantic survey has no assay outcomes. */
+export const SEMANTIC_ASSAYS_LINE =
+  "Assays do not apply: a semantic survey lists empty cells of a reduced space of meanings, which have no spelling for the form, attestation and meaning assays to judge.";
+
 // Meaning counts only candidates both earlier assays passed, as the pending query does; its verdict is the newest of any model, as the export reads it.
 /** Each survey with its candidate counts, assay verdict counts and review counts. */
 export const SURVEY_COUNTS_SQL = `
@@ -49,6 +53,12 @@ export const SURVEY_COUNTS_SQL = `
          order by m.created_at desc, m.id desc
          limit 1) v on true)
   select s.kind::text as kind, s.parameters,
+         (select sc.cell -> 'grid'
+            from semantic_cells sc
+            join candidates g on g.id = sc.candidate_id
+           where g.survey_id = s.id
+           order by sc.created_at desc, sc.id desc
+           limit 1) as grid,
          count(j.survey_id)::int as generated,
          count(*) filter (where j.occupied)::int as occupied,
          count(*) filter (where j.form_verdict = 'passed')::int as "formPassed",

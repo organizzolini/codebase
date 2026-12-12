@@ -10,6 +10,9 @@ export const COMPOSABLE_KINDS = ["prefix", "suffix"] as const;
 /** Marks a survey's parameters as a phonotactic survey's. */
 export const SURVEY_MARKER = "phonotactic";
 
+/** Marks a survey's parameters as a semantic survey's. */
+export const SEMANTIC_SURVEY_MARKER = "semantic";
+
 /** Candidates written per statement. */
 export const BATCH_SIZE = 1000;
 

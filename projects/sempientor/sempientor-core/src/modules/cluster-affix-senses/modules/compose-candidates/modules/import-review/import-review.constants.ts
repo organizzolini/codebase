@@ -39,11 +39,12 @@ export const CUT_MESSAGE =
   "its Definition may have been cut short by the next section, which is not a candidate section; a Definition line may not start with two number signs and a space";
 
 // $1 candidate. Its survey, any decision, and any coinage, with their definitions.
-/** A candidate with its survey, decision and coinage. */
+/** A candidate with its survey, decision, coinage and cell flag. */
 export const READ_TARGET_SQL = `
   select c.id, c.form, c.survey_id as "surveyId",
          d.decision, d.definition as "decisionDefinition",
-         k.definition as "coinageDefinition"
+         k.definition as "coinageDefinition",
+         exists (select 1 from semantic_cells s where s.candidate_id = c.id) as "isCell"
     from candidates c
     left join review_decisions d on d.candidate_id = c.id
     left join coinages k on k.candidate_id = c.id

@@ -3,6 +3,25 @@
 import type { exportCandidatesInputSchema } from "./export-candidates.constants";
 import type { z } from "zod";
 
+/** An empty cell's bounds and nearest senses. */
+export interface CandidateCell {
+  /** The cell's bin and edges on each axis. */
+  readonly bounds: readonly {
+    readonly axis: string;
+    readonly bin: number;
+    readonly bins: number;
+    readonly from: number;
+    readonly to: number;
+  }[];
+
+  /** The domain senses nearest the cell's centre. */
+  readonly neighbors: readonly {
+    readonly distance: number;
+    readonly lemma: string;
+    readonly partOfSpeech: string;
+  }[];
+}
+
 /** A candidate with the evidence a reviewer needs. */
 export interface CandidateEvidence {
   /** Where attestation found the form used, null if it did not. */
@@ -10,6 +29,9 @@ export interface CandidateEvidence {
 
   /** The attestation assay verdict, null until assayed. */
   readonly attestationVerdict: null | string;
+
+  /** The empty cell of a semantic survey the candidate stands for, null for any other. */
+  readonly cell: CandidateCell | null;
 
   /** The recorded decision, null if none. */
   readonly currentDecision: null | string;

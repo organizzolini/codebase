@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { SURVEY_MARKER } from "../../../../compose-candidates.constants";
+import {
+  SEMANTIC_SURVEY_MARKER,
+  SURVEY_MARKER,
+} from "../../../../compose-candidates.constants";
 import { AssayCandidatesService } from "../../assay-candidates.service";
 import { AttestCandidatesService } from "../attest-candidates/attest-candidates.service";
 import { BlockMeaningService } from "../block-meaning/block-meaning.service";
@@ -100,8 +103,8 @@ export class AssaySurveyService {
     return { meaning, quotaExhausted };
   }
 
-  /** Rejects a phonotactic survey, whose candidates are sounds the spelling-based assays would judge wrongly. */
-  private async rejectPhonotactic(surveyId: string): Promise<void> {
+  /** Rejects a phonotactic or semantic survey, whose candidates are no spellings for the assays to judge. */
+  private async rejectSurveyWithoutSpellings(surveyId: string): Promise<void> {
     const [row] = await this.dataSource.query<{ marker: null | string }[]>(
       SURVEY_MARKER_SQL,
       [surveyId],
@@ -116,15 +119,21 @@ export class AssaySurveyService {
         `Survey ${surveyId} is a phonotactic survey: its candidates are sound sequences, and the form, attestation and meaning assays judge spellings.`,
       );
     }
+
+    if (row.marker === SEMANTIC_SURVEY_MARKER) {
+      throw new Error(
+        `Survey ${surveyId} is a semantic survey: its candidates are empty cells of a space of meanings with no spelling, and the form, attestation and meaning assays judge spellings.`,
+      );
+    }
   }
 
   // 🌎 Public Methods
 
-  /** Assays the survey in cost order and reports what each assay removed; a quota stop is not an error; phonotactic surveys are rejected. */
+  /** Assays the survey in cost order and reports what each removed; a quota stop is no error; phonotactic and semantic surveys are rejected. */
   async assaySurvey(input: AssaySurveyInput): Promise<AssaySurveySummary> {
     const parsed = assaySurveyInputSchema.parse(input);
 
-    await this.rejectPhonotactic(parsed.surveyId);
+    await this.rejectSurveyWithoutSpellings(parsed.surveyId);
 
     const form = await this.assayForm(parsed.surveyId);
     const attestation = await this.attestCandidates.attestCandidates({

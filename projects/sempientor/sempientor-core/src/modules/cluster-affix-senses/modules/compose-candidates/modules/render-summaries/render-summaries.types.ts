@@ -59,6 +59,12 @@ export interface SurveyCounts {
   /** Candidates the survey generated. */
   readonly generated: number;
 
+  /** The cells a semantic survey cut its space into, null for any other survey. */
+  readonly grid?: null | {
+    readonly cells: number;
+    readonly occupied: number;
+  };
+
   /** The survey's kind. */
   readonly kind: string;
 

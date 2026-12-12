@@ -54,11 +54,16 @@ nx run sempientor-cli:start --args="survey morphological"
 nx run sempientor-cli:start --args="survey morphological --form un --maximum-depth 2"
 nx run sempientor-cli:start --args="learn-phonotactics"
 nx run sempientor-cli:start --args="survey phonotactic --maximum-onset 2 --limit 500"
+nx run sempientor-cli:start --args="survey semantic king#noun#0 --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' --bins 5 --limit 100"
 ```
 
 Composes candidate forms from the induced affix senses and applies each to the attested roots it selects (`--maximum-depth` stacks affixes, `--minimum-productivity` drops thin senses, `--maximum-candidates-per-sense` caps bases, `--form` and `--language` narrow the run). Each candidate is linked to the attested words spelled as it: occupied when one exists, a gap otherwise. Logs the candidates created and existing, the occupied and gap totals, the occupancies added, the senses skipped or unproductive, and how many senses hit the cap. Run `induce` first; no hosted model is called, and a rerun under the same limits adds nothing already recorded.
 
 `survey phonotactic` enumerates the monosyllables the learned phonotactic statistics permit (`--maximum-onset`, `--maximum-nucleus` and `--maximum-coda` bound each slot, `--minimum-count` drops positions and pairs the corpus shows fewer times) and records every one an English word is pronounced as, linked to its words, and the `--limit` that sound most English among those no word is pronounced as. Logs the same counts plus the sequences enumerated, attested and unattested, and the ten best gaps with their scores. The score is logged, not stored. Run `learn-phonotactics` first; no hosted model is called; `assay` refuses its surveys, which hold sounds rather than spellings.
+
+Each kind takes only its own options: a `--size` on `morphological` or `phonotactic`, say, is refused with an error naming the kind and the option.
+
+`survey semantic <seed...>` records the empty cells of a reduced space as candidates: meanings no word holds. The seeds and each `--axis 'name=positive vs negative'` (two to five, repeated) are what `reduce` takes; `--size` (300 by default, at most 1000) and `--part-of-speech` pick the domain, `--bins` cuts each axis into 2 to 10 equal-width bins (5 by default), and `--limit` caps the empty cells recorded (200 by default, at most 10000), best first: those touched by the most occupied cells. Logs the cells in the grid, occupied and empty, the candidates created and existing, whether the cap left cells out, and the ten best cells with their nearest senses. A seed that starts with `-`, such as an affix, must come after `--`, with the options before it: `survey semantic --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' -- -ing`; inside an `--axis` value it needs no `--`. Each candidate is labelled by its bins (`size:2/5 | age:5/5`), no word spells it, `assay` refuses the survey, and `review-export` lists it only with `--include-pending`. It reads only the database, needs `OPENROUTER_EMBEDDING_MODEL` to match the model that embedded the senses, calls no model, and a rerun under the same seeds, axes, bins, size and part of speech adds only the cells not yet recorded; the cells' meaning and limits are in the `sempientor-core` README.
 
 ## Load frequencies
 
@@ -84,7 +89,7 @@ nx run sempientor-cli:start --args="review-export <surveyId> --output review.md"
 nx run sempientor-cli:start --args="review-export <surveyId> --output review.md --limit 20 --offset 20 --include-pending"
 ```
 
-Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages or with a recorded decision (approved or rejected) are left out unless `--include-decided` is passed, which lists them prefilled with their current decision and definition so a definition, including a machine-drafted one, can be corrected and imported again. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. A phonotactic survey needs `--include-pending`, is not ranked by wordlikeness (it is in form order) and also lists the attested words that occupy a sound sequence, ranked last. The file format is in the `sempientor-core` README.
+Writes the top surviving candidates of a survey to a Markdown file for review away from a terminal: each candidate with how it was composed, its assay verdicts and the occupancy count, then a `Decision` and a `Definition` to fill in. Candidates are ranked by the assay results; `--limit` is 50 by default and at most 1000, `--offset` skips from the top, `--include-pending` also exports candidates whose assays have not all run, `--output` is required and an existing file is refused unless `--overwrite` is passed. Candidates already recorded as coinages or with a recorded decision (approved or rejected) are left out unless `--include-decided` is passed, which lists them prefilled with their current decision and definition so a definition, including a machine-drafted one, can be corrected and imported again. It reads only the database and calls no hosted model, and running it again on the same database writes the same file. A phonotactic survey needs `--include-pending`, is not ranked by wordlikeness (it is in form order) and also lists the attested words that occupy a sound sequence, ranked last. A semantic survey needs it too, is ranked by cell and lists each cell's bounds and nearest senses. The file format is in the `sempientor-core` README.
 
 ## Review import
 
@@ -129,6 +134,29 @@ nx run sempientor-cli:start --args="retrieval-quality --lexicon <path to a kaikk
 ```
 
 Embeds a sample of senses with the configured model and logs recall at one and ten and mean reciprocal rank for exact search and for the 1024-dimension funnel. It exits non-zero below an MRR of 0.78 or when the funnel trails exact search by more than 0.01; the gate is advisory, so not in CI. It spends about 15 requests of the daily quota per 7,500 senses, so run it on demand or when the model changes, not in CI. The committed sample is [`retrieval-quality-sample.json`](../sempientor-core/testing/fixtures/retrieval-quality-sample.json), a small one; see the [core README](../sempientor-core/README.md) for what is still open.
+
+## Probe
+
+```bash
+nx run sempientor-cli:start --args="probe king#noun#0 - man#noun#0 + woman#noun#0 --limit 5"
+nx run sempientor-cli:start --args="probe encyclopaedia + swap#noun#0"
+```
+
+Probes a point named by attested word senses and logs the senses nearest it, ranked, with their cosine distances. The expression is senses joined by `+` and `-`, each optionally weighted as `0.5*<sense>`; `a + b` is the midpoint of two senses and `a - b + c` an analogy. A sense is an id or a name `lemma[#pos][#position]` (the position counts from zero); a bare name works only when the word has one sense, and otherwise the error lists the candidates to choose from. In a shell, quote a weighted term so the `*` is not expanded: `probe 'king#noun#0' + '0.5*man#noun#0'`. A lemma that starts with `-`, such as an affix, must come after `--`, with the options before it: `probe --limit 5 -- -ing + king#noun#0`. `--limit` (`-n`, ten by default, at most 50) sets how many senses are listed and `--include-operands` (`-i`) lets the operands appear among them.
+
+It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses: it makes no model call, but only senses embedded by that model are probed, and a sense with no embedding is refused. It reads only the database and records nothing. "Nearest" is approximate: the index takes a pool of 100 candidates by the first 1024 dimensions and the full vectors re-rank it, so each distance shown is exact but a truly nearer sense can be missed; there is no exact mode. See the [core README](../sempientor-core/README.md#point-probing) for how the point is computed.
+
+## Reduce
+
+```bash
+nx run sempientor-cli:start --args="reduce 'swap#noun#0' --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' --part-of-speech adj --limit 10"
+```
+
+Places the senses nearest a seed on two to five named axes and logs each axis's summary (minimum, maximum, mean, spread) and the first points with a coordinate per axis. The seed is a probe expression, as for `probe`. Each `--axis` (`-a`) is `name=positive vs negative`, the poles probe expressions too; a coordinate is the sense's cosine along the axis divided by half the pole separation, in pole units, so the positive pole sits at +1 and the negative at -1, and close poles stretch the range well past ±1 (poles nearer than 0.05 are refused). The domain is the nearest senses (`--size`, `-s`, 300 by default and at most 1000), optionally of one `--part-of-speech` (`-p`), applied inside the search, so a rare part of speech still fills `size` when the 1000-candidate pool reaches enough of it, and is an error when it reaches none. `--limit` (`-n`, 20 by default) sets how many points are listed.
+
+The bare word `vs` divides the poles, so a lemma spelled `vs` is written `vs#noun` (or another part of speech). A lemma that starts with `-`, such as an affix, must be a seed after `--`, with the options before it: `reduce --axis 'size=big#adj#0 vs small#adj#0' --axis 'age=old#adj#0 vs new#adj#0' -- -ing`; inside an `--axis` value it needs no `--`.
+
+It needs `embed-senses` first and `OPENROUTER_EMBEDDING_MODEL`, as `probe` does, makes no model call and records nothing. See the [core README](../sempientor-core/README.md#domain-reduction) for how the domain and the coordinates are defined.
 
 ## Test
 

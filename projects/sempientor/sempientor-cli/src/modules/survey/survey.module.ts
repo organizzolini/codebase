@@ -3,13 +3,14 @@ import { Module } from "@nestjs/common";
 import {
   SempientorComposeCandidatesModule,
   SempientorSurveyPhonotacticModule,
+  SempientorSurveySemanticModule,
 } from "@codebase/sempientor-core";
 
 import { SurveyCommand } from "./survey.command";
 
 /**
- * Registers the `survey` command over the candidate composition and
- * phonotactic survey services, neither of which needs a hosted model.
+ * Registers the `survey` command over the candidate composition, phonotactic
+ * and semantic survey services, none of which calls a hosted model.
  */
 @Module({
   controllers: [],
@@ -17,6 +18,7 @@ import { SurveyCommand } from "./survey.command";
   imports: [
     SempientorComposeCandidatesModule,
     SempientorSurveyPhonotacticModule,
+    SempientorSurveySemanticModule,
   ],
   providers: [SurveyCommand],
 })

@@ -60,6 +60,7 @@ export type {
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
+  SemanticCellError as SempientorSemanticCellError,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
 export { RecordCoinagesModule as SempientorRecordCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.module";
 export { RecordCoinagesService as SempientorRecordCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
@@ -171,6 +172,45 @@ export type {
   QualitySample,
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
+export {
+  AmbiguousSenseError as SempientorAmbiguousSenseError,
+  ProbeExpressionError as SempientorProbeExpressionError,
+  UnknownSenseError as SempientorUnknownSenseError,
+  ZeroPointError as SempientorZeroPointError,
+} from "./modules/similar-senses/modules/probe-points/probe-points.constants";
+export { ProbePointsModule as SempientorProbePointsModule } from "./modules/similar-senses/modules/probe-points/probe-points.module";
+export { ProbePointsService as SempientorProbePointsService } from "./modules/similar-senses/modules/probe-points/probe-points.service";
+export type {
+  ProbeMatch,
+  ProbeOperand,
+  ProbePointsInput,
+} from "./modules/similar-senses/modules/probe-points/probe-points.types";
+export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/probe-points/probe-points.utilities";
+export { SurveySemanticModule as SempientorSurveySemanticModule } from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.module";
+export { SurveySemanticService as SempientorSurveySemanticService } from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.service";
+export type {
+  BinnedAxis,
+  CellBound,
+  CellNeighbor,
+  CellRecord,
+  RankedCell,
+  SurveySemanticInput,
+  SurveySemanticSummary,
+} from "./modules/similar-senses/modules/reduce-domain/modules/survey-semantic/survey-semantic.types";
+export {
+  EmptyDomainError as SempientorEmptyDomainError,
+  ZeroAxisError as SempientorZeroAxisError,
+} from "./modules/similar-senses/modules/reduce-domain/reduce-domain.constants";
+export { ReduceDomainModule as SempientorReduceDomainModule } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.module";
+export { ReduceDomainService as SempientorReduceDomainService } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.service";
+export type {
+  ReducedAxis,
+  AxisInput as ReduceDomainAxisInput,
+  ReduceDomainInput,
+  ReducedPoint,
+  ReducedSubspace,
+} from "./modules/similar-senses/modules/reduce-domain/reduce-domain.types";
+export { parseAxis as parseSempientorAxis } from "./modules/similar-senses/modules/reduce-domain/reduce-domain.utilities";
 export { SenseNotEmbeddedError as SempientorSenseNotEmbeddedError } from "./modules/similar-senses/similar-senses.constants";
 export { SimilarSensesModule as SempientorSimilarSensesModule } from "./modules/similar-senses/similar-senses.module";
 export { SimilarSensesService as SempientorSimilarSensesService } from "./modules/similar-senses/similar-senses.service";

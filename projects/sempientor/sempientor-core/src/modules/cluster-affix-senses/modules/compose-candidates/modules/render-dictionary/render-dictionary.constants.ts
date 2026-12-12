@@ -13,8 +13,9 @@ export const DICTIONARY_LICENSE_LINE =
 /** What an empty dictionary says in place of entries. */
 export const EMPTY_DICTIONARY_LINE = "No coinages have been recorded yet.";
 
-/** Every coinage with the candidate it records and the word it spells. */
+/** Every coinage with its candidate and word, except a semantic cell's. */
 export const COINAGES_SQL = `
   select c.id as "candidateId", c.form, k.definition
     from coinages k
-    join candidates c on c.id = k.candidate_id`;
+    join candidates c on c.id = k.candidate_id
+   where not exists (select 1 from semantic_cells s where s.candidate_id = c.id)`;

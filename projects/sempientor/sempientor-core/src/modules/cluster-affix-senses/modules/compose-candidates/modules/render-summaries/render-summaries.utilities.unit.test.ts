@@ -79,6 +79,7 @@ describe("render summaries utilities", () => {
     it.each([
       [{ generated: 0 }, "empty"],
       [{ parameters: { survey: "phonotactic" } }, "inapplicable"],
+      [{ parameters: { survey: "semantic" } }, "inapplicable"],
       [{}, "untried"],
       [{ formFailed: 10, formPassed: 0 }, "partial"],
       [
@@ -113,6 +114,12 @@ describe("render summaries utilities", () => {
       );
     });
 
+    it("labels a semantic survey by its marker", () => {
+      expect(
+        surveySlug({ ...BASE, parameters: { survey: "semantic" } }),
+      ).toMatch(/^semantic-/u);
+    });
+
     it("labels a phonotactic survey by its marker", () => {
       expect(
         surveySlug({ ...BASE, parameters: { survey: "phonotactic" } }),
@@ -121,6 +128,38 @@ describe("render summaries utilities", () => {
   });
 
   describe(renderSurvey, () => {
+    const SEMANTIC = { ...BASE, parameters: { survey: "semantic" } };
+
+    it("says a semantic survey generated empty cells, with its grid when it has one, and that assays do not apply", () => {
+      const withGrid = renderSurvey({
+        ...SEMANTIC,
+        grid: { cells: 16, occupied: 6 },
+      });
+
+      expect(withGrid).toContain("# Semantic survey");
+      expect(withGrid).toContain(
+        "- Generated: 10 candidates, each an empty cell",
+      );
+      expect(withGrid).toContain(
+        "- Cells in the grid: 16, of which 6 hold a sense and 10 are empty",
+      );
+      expect(withGrid).toContain("Assays do not apply: a semantic survey");
+      expect(withGrid).not.toContain("Occupied by an attested word");
+      expect(withGrid).not.toContain("a phonotactic survey");
+    });
+
+    it("leaves the grid out when none was recorded", () => {
+      for (const text of [
+        renderSurvey({ ...SEMANTIC, grid: null }),
+        renderSurvey(SEMANTIC),
+      ]) {
+        expect(text).toContain(
+          "- Generated: 10 candidates, each an empty cell",
+        );
+        expect(text).not.toContain("Cells in the grid");
+      }
+    });
+
     it("points under the title at the license record one folder up", () => {
       expect(renderSurvey(BASE)).toContain(
         "\n\nSource and license: see [LICENSE.md](../LICENSE.md).\n\n- Kind:",

@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate: `review-import` makes one from an approved row that has a definition and `review-define` drafts one for a row that has none.
+- **coordinate**: A sense's position along one named axis, which the reduce command lists per point, with the poles at +1 and -1.
 - **corpus**: The word counts a user supplies, which the `load-frequencies` command reads and `assay` attests candidates against.
 - **db**: Suffix of the sempientor-db library, which the command line imports for its database connection.
 - **dictionary**: The Markdown file the `render-dictionary` command writes, listing every recorded coinage alphabetically with its definition and derivation.
@@ -18,21 +19,25 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies; the survey command reports how many a run leaves.
+- **gloss**: The definition text of a word sense, which the probe command prints beside each matching sense.
 - **headword**: A word the dictionary lists under one heading, however many coinages are recorded for it; the render command logs how many.
 - **induce**: The command that clusters each affix's word senses, defines each cluster with the model and diffs the result against the dictionary's affix entries.
 - **induction**: The step that has the model write one definition per affix sense from its attested words and their glosses.
 - **ingest**: The command that reads a local lexicon snapshot into the attested words, senses and pronunciations, resuming after the last committed batch.
 - **learn**: To count segments and biphones over every phonemic transcription of the stored pronunciations and replace the stored statistics, which the learn-phonotactics command does.
+- **letter**:
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
 - **morpheme**: One atomic piece of words, a form of one kind such as root, prefix or suffix.
 - **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
 - **morphemize**: The command that reads a local lexicon snapshot into the morphemes composing each ingested word, resuming after the last committed batch.
+- **morphological**:
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **nucleus**: The vowel segments at the heart of a syllable, which `--maximum-nucleus` bounds in the phonotactic survey.
 - **occupancy**: The record that an attested word occupies a candidate's form; the survey command reports how many a run adds.
 - **occupy**: To be an attested word spelled exactly as a candidate form.
 - **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
 - **phonotactic**: Describes the survey of sound sequences English phonology permits, scored by how English they sound.
+- **pole**: One end of a named axis, given to the reduce command as a probe expression on either side of vs.
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
 - **pronunciation**: One IPA transcription of a word, from the lexicon or from a backfill.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.

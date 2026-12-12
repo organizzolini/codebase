@@ -10,10 +10,10 @@ import {
 import { MODEL } from "../model/model.constants";
 
 import {
-  CANDIDATE_COUNT,
+  buildSimilarSensesSql,
+  FILTERED_MAX_SCAN_TUPLES,
   SEARCH_SETTINGS_SQL,
   SenseNotEmbeddedError,
-  SIMILAR_SENSES_SQL,
   similarSensesInputSchema,
 } from "./similar-senses.constants";
 
@@ -72,14 +72,19 @@ export class SimilarSensesService {
   /** A text as a point, embedded before any transaction is open. */
   private async textToPoint(
     input: Extract<ParsedInput, { text: string }>,
-  ): Promise<{ count: number; point: number[] }> {
+  ): Promise<Exclude<ParsedInput, { text: string }>> {
     const { output } = await this.model.embed([input.text], {
       dimensions: EMBEDDING_COLUMN_WIDTH,
     });
 
     assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
 
-    return { count: input.count, point: output.vectors[0] ?? [] };
+    return {
+      count: input.count,
+      partOfSpeech: input.partOfSpeech,
+      point: output.vectors[0] ?? [],
+      pool: input.pool,
+    };
   }
 
   // 🌎 Public Methods
@@ -94,16 +99,27 @@ export class SimilarSensesService {
       const { exclude, vector } = await this.queryVector(manager, parsed);
 
       // The index scan must return as many rows as it is asked for, past the filters.
-      await manager.query(SEARCH_SETTINGS_SQL, [String(CANDIDATE_COUNT)]);
+      await manager.query(SEARCH_SETTINGS_SQL, [String(parsed.pool)]);
+
+      const filtered = parsed.partOfSpeech !== undefined;
+
+      if (filtered) {
+        // A filter can discard most of the rows the scan visits.
+        await manager.query(
+          "select set_config('hnsw.max_scan_tuples', $1, true)",
+          [String(FILTERED_MAX_SCAN_TUPLES)],
+        );
+      }
 
       const rows = await manager.query<
         { senseId: string; similarity: number | string }[]
-      >(SIMILAR_SENSES_SQL, [
+      >(buildSimilarSensesSql(parsed.pool, filtered), [
         vector,
         this.model.embeddingModel,
         EMBEDDING_COLUMN_WIDTH,
         exclude,
         parsed.count,
+        ...(filtered ? [parsed.partOfSpeech] : []),
       ]);
 
       return rows.map(({ senseId, similarity }) => ({

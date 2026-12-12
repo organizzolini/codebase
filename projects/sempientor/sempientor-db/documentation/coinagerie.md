@@ -12,6 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **checkpoint**: The row that records how many lines of one lexicon stream are committed, so ingestion can resume.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate, and nothing else; one per candidate, and its candidate cannot be deleted. The Coinage entity in `coinages.entities.ts`.
+- **coordinate**: A position along a named axis of a reduced semantic space; a SemanticCell lists the bin and bounds it spans on each axis.
 - **corpus**: The frequency table of words and occurrence counts a user supplies, derived data kept out of version control.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.

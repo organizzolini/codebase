@@ -118,6 +118,12 @@ export class ImportReviewService {
       );
     }
 
+    if (target.isCell && row.decision === "approved") {
+      throw new ReviewRowError(
+        `${target.form} is a semantic cell, which has no word yet, so it cannot be approved; a later step must propose a word for it`,
+      );
+    }
+
     const applied =
       row.decision === "rejected"
         ? await this.applyRejection(row, target)

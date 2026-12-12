@@ -49,6 +49,10 @@ describe("sempientor-cli module", () => {
       await import("./modules/embed-senses/embed-senses.module");
     const { RetrievalQualityModule } =
       await import("./modules/retrieval-quality/retrieval-quality.module");
+    const { ProbeModule } =
+      await import("./modules/embed-senses/modules/probe/probe.module");
+    const { ReduceModule } =
+      await import("./modules/embed-senses/modules/reduce/reduce.module");
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCliModule,
@@ -64,6 +68,8 @@ describe("sempientor-cli module", () => {
         MorphemizeModule,
         EmbedSensesModule,
         RetrievalQualityModule,
+        ProbeModule,
+        ReduceModule,
         InduceModule,
         AssayModule,
         ReviewExportModule,
@@ -110,6 +116,14 @@ describe("sempientor-cli module", () => {
       await import("./modules/retrieval-quality/retrieval-quality.command");
     const { RetrievalQualityModule } =
       await import("./modules/retrieval-quality/retrieval-quality.module");
+    const { ProbeCommand } =
+      await import("./modules/embed-senses/modules/probe/probe.command");
+    const { ProbeModule } =
+      await import("./modules/embed-senses/modules/probe/probe.module");
+    const { ReduceCommand } =
+      await import("./modules/embed-senses/modules/reduce/reduce.command");
+    const { ReduceModule } =
+      await import("./modules/embed-senses/modules/reduce/reduce.module");
     const { LearnPhonotacticsCommand } =
       await import("./modules/learn-phonotactics/learn-phonotactics.command");
     const { LearnPhonotacticsModule } =
@@ -152,6 +166,8 @@ describe("sempientor-cli module", () => {
         ConnectionStandInModule,
         EmbedSensesModule,
         RetrievalQualityModule,
+        ProbeModule,
+        ReduceModule,
         InduceModule,
         AssayModule,
         ReviewExportModule,
@@ -195,6 +211,8 @@ describe("sempientor-cli module", () => {
     expect(module.get(RetrievalQualityCommand)).toBeInstanceOf(
       RetrievalQualityCommand,
     );
+    expect(module.get(ProbeCommand)).toBeInstanceOf(ProbeCommand);
+    expect(module.get(ReduceCommand)).toBeInstanceOf(ReduceCommand);
 
     vi.unstubAllEnvs();
   });
