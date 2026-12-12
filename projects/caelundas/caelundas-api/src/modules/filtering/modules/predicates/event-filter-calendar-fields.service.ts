@@ -48,8 +48,10 @@ export class EventFilterCalendarFieldsService {
    */
   private compileDateRule(
     operator: string,
-    range: null | readonly [string, string],
+    values: readonly string[],
   ): EventPredicate | null {
+    const range = this.valuesService.readDateRange(values);
+
     if (range === null) {
       return null;
     }
@@ -70,8 +72,9 @@ export class EventFilterCalendarFieldsService {
    */
   private compileDurationRule(
     operator: string,
-    bucketValues: readonly string[],
+    values: readonly string[],
   ): EventPredicate | null {
+    const bucketValues = this.valuesService.readTexts(values);
     const picked = DURATION_BUCKETS.filter((bucket) =>
       bucketValues.includes(bucket.value),
     );
@@ -100,8 +103,10 @@ export class EventFilterCalendarFieldsService {
    */
   private compileHourRule(
     operator: string,
-    range: null | readonly [number, number],
+    values: readonly string[],
   ): EventPredicate | null {
+    const range = this.valuesService.readIntegerRange(values, HOURS);
+
     if (range === null) {
       return null;
     }
@@ -122,8 +127,10 @@ export class EventFilterCalendarFieldsService {
    */
   private compileTemporalityRule(
     operator: string,
-    temporalities: readonly string[],
+    values: readonly string[],
   ): EventPredicate | null {
+    const temporalities = this.valuesService.readTexts(values);
+
     if (temporalities.length === 0) {
       return null;
     }
@@ -170,8 +177,10 @@ export class EventFilterCalendarFieldsService {
    */
   private compileWeekdayRule(
     operator: string,
-    weekdays: readonly number[],
+    values: readonly string[],
   ): EventPredicate | null {
+    const weekdays = this.valuesService.readIntegers(values, WEEKDAYS);
+
     if (weekdays.length === 0) {
       return null;
     }
@@ -203,37 +212,22 @@ export class EventFilterCalendarFieldsService {
 
     switch (rule.path.join(".")) {
       case CALENDAR_FIELD_IDS.date: {
-        return this.compileDateRule(
-          operator,
-          this.valuesService.readDateRange(values),
-        );
+        return this.compileDateRule(operator, values);
       }
       case CALENDAR_FIELD_IDS.duration: {
-        return this.compileDurationRule(
-          operator,
-          this.valuesService.readTexts(values),
-        );
+        return this.compileDurationRule(operator, values);
       }
       case CALENDAR_FIELD_IDS.hour: {
-        return this.compileHourRule(
-          operator,
-          this.valuesService.readIntegerRange(values, HOURS),
-        );
+        return this.compileHourRule(operator, values);
       }
       case CALENDAR_FIELD_IDS.temporality: {
-        return this.compileTemporalityRule(
-          operator,
-          this.valuesService.readTexts(values),
-        );
+        return this.compileTemporalityRule(operator, values);
       }
       case CALENDAR_FIELD_IDS.text: {
         return this.compileTextRule(operator, values);
       }
       case CALENDAR_FIELD_IDS.weekday: {
-        return this.compileWeekdayRule(
-          operator,
-          this.valuesService.readIntegers(values, WEEKDAYS),
-        );
+        return this.compileWeekdayRule(operator, values);
       }
       default: {
         return null;

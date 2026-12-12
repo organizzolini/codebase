@@ -20,6 +20,13 @@ export interface FactsMeasured {
   total: (null | number)[];
 }
 
+/** The union of parts a query reads, with its names and parameters. */
+export interface FactsPlan {
+  names: ReadonlyMap<string, string>;
+  parameters: Record<string, unknown>;
+  union: string;
+}
+
 /** What the facts measure: the metrics over whole days, optionally grouped by one calendar field. */
 export interface FactsQuery {
   catalog: MetricCatalog;

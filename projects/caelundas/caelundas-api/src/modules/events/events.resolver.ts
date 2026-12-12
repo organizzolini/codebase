@@ -26,8 +26,10 @@ import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { Page, PagedRows } from "../paging/paging.types";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsRange } from "./events-read.types";
+import type { EventsRange, ReadQuery } from "./events-read.types";
+import type { EventRecord } from "./events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -52,6 +54,37 @@ export class EventsResolver {
   // 🔏 Private Methods
 
   /**
+   * Orders the events found by the sort, and pages them with their groups.
+   */
+  private pageOrdered(
+    found: EventRecord[],
+    context: Readonly<{
+      index: TagIndex;
+      page: Page;
+      read: ReadQuery;
+    }>,
+  ): PagedRows {
+    const { index, page, read } = context;
+    const { cleanGrouping, levels } = read;
+    const events =
+      levels.length === 0
+        ? found
+        : this.eventsService.orderEvents(found, levels, index);
+    // A flat page counts events, so it needs no group tree.
+    const groups =
+      page.flat === true
+        ? []
+        : this.eventsService.orderGroups(events, levels, {
+            grouping: this.groupingService.parse({
+              levels: cleanGrouping.levels,
+            }),
+            index,
+          });
+
+    return this.pagingService.apply(events, groups, page);
+  }
+
+  /**
    * The filter cleaned of what the menus leave out, with the range its date facet names.
    */
   private readFilter(
@@ -73,6 +106,27 @@ export class EventsResolver {
     }
 
     return { filter, range: { dates } };
+  }
+
+  /**
+   * The sort, selection, filter with its range, and grouping a list query asks for, each cleaned of what the menus leave out.
+   */
+  private readQuery(
+    query: GraphQLData<EventsArguments>,
+    index: TagIndex,
+  ): ReadQuery {
+    const levels = this.sortingService.sanitize(query.sort, index);
+    const selection = this.selectingService.sanitize(query.select, index);
+    const { filter, range } = this.readFilter(query, index, {
+      required: true,
+    });
+    const cleanGrouping = this.groupableService.sanitize(
+      index,
+      query.grouping?.levels,
+      query.grouping?.colorBy,
+    );
+
+    return { cleanGrouping, filter, levels, range, selection };
   }
 
   /**
@@ -144,40 +198,16 @@ export class EventsResolver {
     query: GraphQLData<EventPageArguments>,
   ): Promise<GraphQLData<EventPageEntity>> {
     const index = await this.tagsService.index();
-    const levels = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
-    const { filter, range } = this.readFilter(query, index, {
-      required: true,
-    });
-    const cleanGrouping = this.groupableService.sanitize(
-      index,
-      query.grouping?.levels,
-      query.grouping?.colorBy,
-    );
+    const read = this.readQuery(query, index);
     const page = this.pagingService.sanitize(query.page);
-    const grouping = this.groupingService.parse(cleanGrouping);
-    const found = await this.eventsService.findEvents(range, filter, {
-      grouping,
+    const found = await this.eventsService.findEvents(read.range, read.filter, {
+      grouping: this.groupingService.parse(read.cleanGrouping),
       index,
     });
-    const events =
-      levels.length === 0
-        ? found
-        : this.eventsService.orderEvents(found, levels, index);
-    // A flat page counts events, so it needs no group tree.
-    const groups =
-      page.flat === true
-        ? []
-        : this.eventsService.orderGroups(events, levels, {
-            grouping: this.groupingService.parse({
-              levels: cleanGrouping.levels,
-            }),
-            index,
-          });
-    const paged = this.pagingService.apply(events, groups, page);
+    const paged = this.pageOrdered(found, { index, page, read });
 
     return {
-      events: this.selectingService.apply(paged.events, selection),
+      events: this.selectingService.apply(paged.events, read.selection),
       groups: paged.groups,
       page: { count: paged.count, number: paged.number, size: paged.size },
       total: paged.total,
@@ -197,15 +227,9 @@ export class EventsResolver {
     query: GraphQLData<EventsArguments>,
   ): Promise<GraphQLData<CalendarEventEntity>[]> {
     const index = await this.tagsService.index();
-    const levels = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
-    const { filter, range } = this.readFilter(query, index, {
-      required: true,
-    });
-    const cleanGrouping = this.groupableService.sanitize(
+    const { cleanGrouping, filter, levels, range, selection } = this.readQuery(
+      query,
       index,
-      query.grouping?.levels,
-      query.grouping?.colorBy,
     );
     const events = await this.eventsService.findEvents(range, filter, {
       grouping: this.groupingService.parse(cleanGrouping),

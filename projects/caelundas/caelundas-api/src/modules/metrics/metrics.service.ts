@@ -18,6 +18,7 @@ import type {
   MetricsQuery,
   MetricsRows,
   MetricsSpan,
+  MetricsSpans,
 } from "./metrics.types";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
@@ -147,16 +148,12 @@ export class MetricsService {
     };
   }
 
-  // 🌎 Public Methods
-
   /**
-   * The metrics over every matching event and over each group of the tree.
+   * The spans the date rule names, with the zone of the dataset they are read in.
    */
-  public async findMetrics(
+  private async resolveSpans(
     query: MetricsQuery,
-  ): Promise<GraphQLData<MetricsResultEntity>> {
-    const catalog = await this.measuresService.getCatalog();
-    const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
+  ): Promise<{ spans: MetricsSpans; timezone: string }> {
     const dataset = await this.eventsService.describeDataset();
     const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
     const spans = this.rowsService.toSpans(
@@ -171,6 +168,20 @@ export class MetricsService {
       );
     }
 
+    return { spans, timezone };
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * The metrics over every matching event and over each group of the tree.
+   */
+  public async findMetrics(
+    query: MetricsQuery,
+  ): Promise<GraphQLData<MetricsResultEntity>> {
+    const catalog = await this.measuresService.getCatalog();
+    const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
+    const { spans, timezone } = await this.resolveSpans(query);
     const names = this.tagsService.nameTags(query.index);
     const options = { catalog, metrics, names };
     const current = await this.measureSpan(query, {

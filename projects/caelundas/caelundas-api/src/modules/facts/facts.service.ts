@@ -29,6 +29,7 @@ import type {
 import type {
   FactsField,
   FactsMeasured,
+  FactsPlan,
   FactsQuery,
   FactsRow,
 } from "./facts.types";
@@ -137,6 +138,42 @@ export class FactsService {
       .groupBy("e.start_local_day");
   }
 
+  /** The parts a query unions, the parameter each measure is read through, and the values bound to them. */
+  private planParts(query: FactsQuery): FactsPlan {
+    const { catalog, dates, metrics } = query;
+    const measures = [
+      ...new Set([
+        ...this.measuresService.collectMeasures(metrics, catalog),
+        ...[catalog.measures.get(FACTS_PRESENCE_MEASURE)].flatMap(
+          (found) => found ?? [],
+        ),
+      ]),
+    ];
+    const named = measures.map((measure, index) => ({
+      measure,
+      parameter: `m${String(index)}`,
+    }));
+
+    return {
+      names: new Map(
+        named.map(({ measure, parameter }) => [measure.slug, parameter]),
+      ),
+      parameters: {
+        dayGroup: FACTS_DAY_GROUP,
+        from: dates[0],
+        ids: measures.map(({ id }) => id),
+        to: dates[1],
+        ...Object.fromEntries<string>(
+          named.map(({ measure, parameter }): [string, string] => [
+            parameter,
+            measure.id,
+          ]),
+        ),
+      },
+      union: this.unionParts(named),
+    };
+  }
+
   /** A raw row's metric values in order; a missing one reads none. */
   private readValues(
     row: FactsRow | undefined,
@@ -147,6 +184,22 @@ export class FactsService {
 
       return value === null || value === undefined ? null : Number(value);
     });
+  }
+
+  /** The statement of the values of each group of days, keyed by the calendar field, for the days that had events. */
+  private selectGroups(
+    query: FactsQuery,
+    plan: FactsPlan,
+    field: FactsField,
+  ): SelectQueryBuilder<object> {
+    return this.selectValues(query, plan.names, plan.union)
+      .setParameters(plan.parameters)
+      .addSelect(FACTS_KEYS[field], "key")
+      .groupBy("key")
+      .having(
+        `sum(case when p.measure_id = :${plan.names.get(FACTS_PRESENCE_MEASURE) ?? ""} then 1 else 0 end) > 0`,
+      )
+      .orderBy("key");
   }
 
   /** A statement over the union of every part, selecting each metric's value as `v0`, `v1`, and on. */
@@ -171,6 +224,20 @@ export class FactsService {
     return selection;
   }
 
+  /** The statements that make up the parts, the stored facts and each measure's overlap, joined into one. */
+  private unionParts(
+    named: readonly { measure: CatalogMeasure; parameter: string }[],
+  ): string {
+    return [
+      this.partOfFacts(),
+      ...named.map(({ measure, parameter }) =>
+        this.partOfOverlap(measure, parameter),
+      ),
+    ]
+      .map((part) => part.getQuery())
+      .join(" union all ");
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -193,45 +260,14 @@ export class FactsService {
    * a field is given, as one statement each.
    */
   public async measure(query: FactsQuery): Promise<FactsMeasured> {
-    const { catalog, dates, field, metrics } = query;
-    const measures = [
-      ...new Set([
-        ...this.measuresService.collectMeasures(metrics, catalog),
-        ...[catalog.measures.get(FACTS_PRESENCE_MEASURE)].flatMap(
-          (found) => found ?? [],
-        ),
-      ]),
-    ];
-    const named = measures.map((measure, index) => ({
-      measure,
-      parameter: `m${String(index)}`,
-    }));
-    const names = new Map(
-      named.map(({ measure, parameter }) => [measure.slug, parameter]),
-    );
-    const parts = [
-      this.partOfFacts(),
-      ...named.map(({ measure, parameter }) =>
-        this.partOfOverlap(measure, parameter),
-      ),
-    ];
-    const parameters: Record<string, unknown> = {
-      dayGroup: FACTS_DAY_GROUP,
-      from: dates[0],
-      ids: measures.map(({ id }) => id),
-      to: dates[1],
-      ...Object.fromEntries<string>(
-        named.map(({ measure, parameter }): [string, string] => [
-          parameter,
-          measure.id,
-        ]),
-      ),
-    };
-    const union = parts.map((part) => part.getQuery()).join(" union all ");
+    const { field, metrics } = query;
+    const plan = this.planParts(query);
     const count = metrics.length;
-    const total = this.selectValues(query, names, union).setParameters(
-      parameters,
-    );
+    const total = this.selectValues(
+      query,
+      plan.names,
+      plan.union,
+    ).setParameters(plan.parameters);
 
     if (field === null) {
       return {
@@ -240,15 +276,11 @@ export class FactsService {
       };
     }
 
-    const grouped = this.selectValues(query, names, union)
-      .setParameters(parameters)
-      .addSelect(FACTS_KEYS[field], "key")
-      .groupBy("key")
-      .having(
-        `sum(case when p.measure_id = :${names.get(FACTS_PRESENCE_MEASURE) ?? ""} then 1 else 0 end) > 0`,
-      )
-      .orderBy("key");
-    const rows = await grouped.getRawMany<FactsRow>();
+    const rows = await this.selectGroups(
+      query,
+      plan,
+      field,
+    ).getRawMany<FactsRow>();
 
     return {
       groups: rows.map((row) => ({
