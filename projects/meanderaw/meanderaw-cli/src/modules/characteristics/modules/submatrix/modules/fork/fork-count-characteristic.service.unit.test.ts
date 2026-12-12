@@ -7,10 +7,10 @@ import { CharacteristicContextService } from "../../../characteristic-context/ch
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
 import { ForkCountCharacteristicService } from "./fork-count-characteristic.service";
-import { EastForkCountCharacteristicService } from "./modules/directional-fork-counts/east-fork-count-characteristic.service";
-import { NorthForkCountCharacteristicService } from "./modules/directional-fork-counts/north-fork-count-characteristic.service";
-import { SouthForkCountCharacteristicService } from "./modules/directional-fork-counts/south-fork-count-characteristic.service";
-import { WestForkCountCharacteristicService } from "./modules/directional-fork-counts/west-fork-count-characteristic.service";
+import { EastForkCountCharacteristicService } from "./modules/horizontal-fork-counts/east-fork-count-characteristic.service";
+import { WestForkCountCharacteristicService } from "./modules/horizontal-fork-counts/west-fork-count-characteristic.service";
+import { NorthForkCountCharacteristicService } from "./modules/vertical-fork-counts/north-fork-count-characteristic.service";
+import { SouthForkCountCharacteristicService } from "./modules/vertical-fork-counts/south-fork-count-characteristic.service";
 
 import type { CharacteristicContext } from "../../../../characteristics.types";
 

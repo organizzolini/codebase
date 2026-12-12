@@ -3,15 +3,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   expectedCounts,
   letterHarness,
-} from "../../../../../../../../../testing/letters";
-import { LETTER_ORIENTATION_NAMES } from "../../letter.constants";
+} from "../../../../../../../../../../../testing/letters";
+import { LETTER_ORIENTATION_NAMES } from "../../../../letter.constants";
 
 import { YuKatakanaLetterCharacteristicsService } from "./yu-katakana-letter-characteristics.service";
 
 import type {
   LetterAliasFixture,
   LetterOrientationFixture,
-} from "../../../../../../../../../testing/letters";
+} from "../../../../../../../../../../../testing/letters";
 
 /** Each orientation of ユ, as one isolated copy. */
 const ORIENTATIONS: readonly LetterOrientationFixture[] = [

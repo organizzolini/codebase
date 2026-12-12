@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { LetterUtilitiesService } from "../../letter-utilities.service";
+import { LetterUtilitiesService } from "../../../letter-utilities/letter-utilities.service";
 
 import type {
   CharacteristicEvaluator,
   CharacteristicEvaluatorGroup,
-} from "../../../../../../characteristics.types";
+} from "../../../../../../../../characteristics.types";
 
 /**
  * Provides the sixteen orientation evaluators of the ת glyph: a unit roof on two unit legs, the

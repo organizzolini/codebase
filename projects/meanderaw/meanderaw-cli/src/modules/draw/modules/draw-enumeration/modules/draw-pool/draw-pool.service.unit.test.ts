@@ -4,7 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TileEnumerationService } from "../../../../../enumeration/tile-enumeration.service";
+import { TileEnumerationService } from "../../../enumeration/tile-enumeration.service";
 
 import { DRAW_POOL_BATCH_SIZE, DrawWorkerError } from "./draw-pool.constants";
 import { DrawPoolService } from "./draw-pool.service";

@@ -3,39 +3,39 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   expectedCounts,
   letterHarness,
-} from "../../../../../../../../../testing/letters";
-import { LETTER_ORIENTATION_NAMES } from "../../letter.constants";
+} from "../../../../../../../../../../../testing/letters";
+import { LETTER_ORIENTATION_NAMES } from "../../../../letter.constants";
 
-import { TavHebrewLetterCharacteristicsService } from "./tav-hebrew-letter-characteristics.service";
+import { DaletHebrewLetterCharacteristicsService } from "./dalet-hebrew-letter-characteristics.service";
 
-import type { LetterOrientationFixture } from "../../../../../../../../../testing/letters";
+import type { LetterOrientationFixture } from "../../../../../../../../../../../testing/letters";
 
-/** Each distinct orientation of ת as a standalone Code. */
+/** One isolated Code per orientation of the ד (Hebrew dalet). */
 const ORIENTATIONS: readonly LetterOrientationFixture[] = [
-  { fixture: "04x02y65008a10", names: ["Southeast", "NorthwestHalf"] },
+  { fixture: "05x02y2731008000", names: ["Southeast", "NorthwestHalf"] },
   {
-    fixture: "03x03y250690800",
+    fixture: "03x04y0402d00c0080",
     names: ["SoutheastQuarter", "NorthwestThreeQuarter"],
   },
-  { fixture: "04x02y25400a90", names: ["SoutheastHalf", "Northwest"] },
+  { fixture: "05x02y0040023b10", names: ["SoutheastHalf", "Northwest"] },
   {
-    fixture: "03x03y040690a10",
+    fixture: "03x04y400c00e10800",
     names: ["SoutheastThreeQuarter", "NorthwestQuarter"],
   },
-  { fixture: "04x02y06502980", names: ["Southwest", "NortheastHalf"] },
+  { fixture: "05x02y2371000800", names: ["Southwest", "NortheastHalf"] },
   {
-    fixture: "03x03y400a50290",
+    fixture: "03x04y0400c02d0080",
     names: ["SouthwestQuarter", "NortheastThreeQuarter"],
   },
-  { fixture: "04x02y4610a900", names: ["SouthwestHalf", "Northeast"] },
+  { fixture: "05x02y040002b310", names: ["SouthwestHalf", "Northeast"] },
   {
-    fixture: "03x03y610a50080",
+    fixture: "03x04y400e10c00800",
     names: ["SouthwestThreeQuarter", "NortheastQuarter"],
   },
 ];
 
-describe(TavHebrewLetterCharacteristicsService, () => {
-  const letter = letterHarness(TavHebrewLetterCharacteristicsService);
+describe(DaletHebrewLetterCharacteristicsService, () => {
+  const letter = letterHarness(DaletHebrewLetterCharacteristicsService);
 
   beforeAll(async () => {
     await letter.compile();
@@ -43,7 +43,7 @@ describe(TavHebrewLetterCharacteristicsService, () => {
 
   it("keys all sixteen orientations", () => {
     expect(letter.keys()).toStrictEqual(
-      LETTER_ORIENTATION_NAMES.map((name) => `tav${name}HebrewCount`),
+      LETTER_ORIENTATION_NAMES.map((name) => `dalet${name}HebrewCount`),
     );
   });
 

@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { NorthEastCornerCountCharacteristicService } from "./modules/directional-corner-counts/north-east-corner-count-characteristic.service";
-import { NorthWestCornerCountCharacteristicService } from "./modules/directional-corner-counts/north-west-corner-count-characteristic.service";
-import { SouthEastCornerCountCharacteristicService } from "./modules/directional-corner-counts/south-east-corner-count-characteristic.service";
-import { SouthWestCornerCountCharacteristicService } from "./modules/directional-corner-counts/south-west-corner-count-characteristic.service";
+import { NorthEastCornerCountCharacteristicService } from "./modules/north-corner-counts/north-east-corner-count-characteristic.service";
+import { NorthWestCornerCountCharacteristicService } from "./modules/north-corner-counts/north-west-corner-count-characteristic.service";
+import { SouthEastCornerCountCharacteristicService } from "./modules/south-corner-counts/south-east-corner-count-characteristic.service";
+import { SouthWestCornerCountCharacteristicService } from "./modules/south-corner-counts/south-west-corner-count-characteristic.service";
 
 import type {
   CharacteristicContext,

@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
-import { EnumerationService } from "../../../enumeration/enumeration.service";
+import { EnumerationService } from "../enumeration/enumeration.service";
 
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 

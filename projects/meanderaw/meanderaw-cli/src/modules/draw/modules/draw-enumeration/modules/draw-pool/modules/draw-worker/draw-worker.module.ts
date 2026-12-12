@@ -8,9 +8,8 @@ import {
 } from "@codebase/meanderaw-core";
 
 import { environmentSchema } from "../../../../../../../../meanderaw-cli.constants";
-import { CharacteristicsModule } from "../../../../../../../characteristics/characteristics.module";
-import { EnumerationModule } from "../../../../../../../enumeration/enumeration.module";
-import { DrawRecordService } from "../../../../../draw-record/draw-record.service";
+import { DrawRecordModule } from "../../../../../draw-record/draw-record.module";
+import { EnumerationModule } from "../../../../../enumeration/enumeration.module";
 
 import { DrawWorkerService } from "./draw-worker.service";
 
@@ -23,18 +22,19 @@ import { DrawWorkerService } from "./draw-worker.service";
  */
 @Module({
   controllers: [],
+  exports: [DrawWorkerService],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       validate: (config: Record<string, unknown>) =>
         environmentSchema.parse(config),
     }),
-    CharacteristicsModule,
     CodeModule,
+    DrawRecordModule,
     DrawingModule,
     EnumerationModule,
     SymmetryModule,
   ],
-  providers: [DrawRecordService, DrawWorkerService],
+  providers: [DrawWorkerService],
 })
 export class DrawWorkerModule {}

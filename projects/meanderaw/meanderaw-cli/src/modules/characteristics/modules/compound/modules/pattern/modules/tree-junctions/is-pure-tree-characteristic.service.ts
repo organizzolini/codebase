@@ -5,9 +5,8 @@ import { BettiNumber1CountCharacteristicService } from "../../../../../path/modu
 import { CrossCountCharacteristicService } from "../../../../../submatrix/modules/cross/cross-count-characteristic.service";
 import { ForkCountCharacteristicService } from "../../../../../submatrix/modules/fork/fork-count-characteristic.service";
 import { DotCountCharacteristicService } from "../../../../../submatrix/modules/point/modules/ink-counts/dot-count-characteristic.service";
-
-import { IsArcadeCharacteristicService } from "./is-arcade-characteristic.service";
-import { IsCombCharacteristicService } from "./is-comb-characteristic.service";
+import { IsArcadeCharacteristicService } from "../comb-junctions/is-arcade-characteristic.service";
+import { IsCombCharacteristicService } from "../comb-junctions/is-comb-characteristic.service";
 
 import type {
   CharacteristicContext,

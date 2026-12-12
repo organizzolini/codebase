@@ -5,7 +5,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
 import { LetterCharacteristicsModule } from "./letter-characteristics.module";
-import { LetterUtilitiesService } from "./letter-utilities.service";
 import { LETTER_ORIENTATION_NAMES, LETTER_SCRIPTS } from "./letter.constants";
 import { AinArabicLetterCharacteristicsService } from "./modules/arabic/modules/arabic-ain-to-beh/ain-arabic-letter-characteristics.service";
 import { AlefArabicLetterCharacteristicsService } from "./modules/arabic/modules/arabic-ain-to-beh/alef-arabic-letter-characteristics.service";
@@ -51,10 +50,10 @@ import { TuHanziLetterCharacteristicsService } from "./modules/hanzi/modules/han
 import { TuSoilHanziLetterCharacteristicsService } from "./modules/hanzi/modules/hanzi-tu-soil-to-you/tu-soil-hanzi-letter-characteristics.service";
 import { WangHanziLetterCharacteristicsService } from "./modules/hanzi/modules/hanzi-tu-soil-to-you/wang-hanzi-letter-characteristics.service";
 import { YouHanziLetterCharacteristicsService } from "./modules/hanzi/modules/hanzi-tu-soil-to-you/you-hanzi-letter-characteristics.service";
-import { DaletHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/dalet-hebrew-letter-characteristics.service";
-import { LamedHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/lamed-hebrew-letter-characteristics.service";
-import { TavHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/tav-hebrew-letter-characteristics.service";
-import { YuKatakanaLetterCharacteristicsService } from "./modules/hebrew-katakana/yu-katakana-letter-characteristics.service";
+import { DaletHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/modules/hebrew-katakana-dalet-to-lamed/dalet-hebrew-letter-characteristics.service";
+import { LamedHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/modules/hebrew-katakana-dalet-to-lamed/lamed-hebrew-letter-characteristics.service";
+import { TavHebrewLetterCharacteristicsService } from "./modules/hebrew-katakana/modules/hebrew-katakana-tav-to-yu/tav-hebrew-letter-characteristics.service";
+import { YuKatakanaLetterCharacteristicsService } from "./modules/hebrew-katakana/modules/hebrew-katakana-tav-to-yu/yu-katakana-letter-characteristics.service";
 import { ALatinLetterCharacteristicsService } from "./modules/latin/modules/latin-a-to-c/a-latin-letter-characteristics.service";
 import { BLatinLetterCharacteristicsService } from "./modules/latin/modules/latin-a-to-c/b-latin-letter-characteristics.service";
 import { CLatinLetterCharacteristicsService } from "./modules/latin/modules/latin-a-to-c/c-latin-letter-characteristics.service";
@@ -73,6 +72,7 @@ import { WLatinLetterCharacteristicsService } from "./modules/latin/modules/lati
 import { XLatinLetterCharacteristicsService } from "./modules/latin/modules/latin-x-to-z/x-latin-letter-characteristics.service";
 import { YLatinLetterCharacteristicsService } from "./modules/latin/modules/latin-x-to-z/y-latin-letter-characteristics.service";
 import { ZLatinLetterCharacteristicsService } from "./modules/latin/modules/latin-x-to-z/z-latin-letter-characteristics.service";
+import { LetterUtilitiesService } from "./modules/letter-utilities/letter-utilities.service";
 
 import type {
   CharacteristicEvaluator,

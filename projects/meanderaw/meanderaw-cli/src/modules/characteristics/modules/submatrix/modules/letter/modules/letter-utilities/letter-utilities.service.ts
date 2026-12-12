@@ -1,13 +1,15 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
-
-import { LETTER_ORIENTATION_NAMES, LETTER_SCRIPTS } from "./letter.constants";
+import { SubmatrixUtilitiesService } from "../../../../submatrix-utilities.service";
+import {
+  LETTER_ORIENTATION_NAMES,
+  LETTER_SCRIPTS,
+} from "../../letter.constants";
 
 import type {
   CharacteristicContext,
   CharacteristicEvaluator,
-} from "../../../../characteristics.types";
+} from "../../../../../../characteristics.types";
 import type {
   LetterCorner,
   LetterDefinition,
@@ -17,7 +19,7 @@ import type {
   LetterRotation,
   LetterScript,
   LetterTurn,
-} from "./letter.types";
+} from "../../letter.types";
 import type { Matrix } from "@codebase/meanderaw-core";
 
 /**

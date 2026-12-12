@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { LetterUtilitiesService } from "../../letter-utilities.service";
+import { LetterUtilitiesService } from "../../../letter-utilities/letter-utilities.service";
 
 import type {
   CharacteristicEvaluator,
   CharacteristicEvaluatorGroup,
-} from "../../../../../../characteristics.types";
+} from "../../../../../../../../characteristics.types";
 
 /**
  * Provides the sixteen orientation evaluators of the ד (Hebrew dalet) glyph, a three-unit roof with a unit leg at its east end.

@@ -16,17 +16,17 @@ import { IsSnakeCharacteristicService } from "./modules/compound/modules/pattern
 import { IsWaterfallsCharacteristicService } from "./modules/compound/modules/pattern/modules/bent-strands/is-waterfalls-characteristic.service";
 import { IsChainCharacteristicService } from "./modules/compound/modules/pattern/modules/chain-windings/is-chain-characteristic.service";
 import { IsDoubleChainCharacteristicService } from "./modules/compound/modules/pattern/modules/chain-windings/is-double-chain-characteristic.service";
+import { IsBoxesCharacteristicService } from "./modules/compound/modules/pattern/modules/clasp-windings/is-boxes-characteristic.service";
+import { IsClaspsCharacteristicService } from "./modules/compound/modules/pattern/modules/clasp-windings/is-clasps-characteristic.service";
+import { IsArcadeCharacteristicService } from "./modules/compound/modules/pattern/modules/comb-junctions/is-arcade-characteristic.service";
+import { IsCombCharacteristicService } from "./modules/compound/modules/pattern/modules/comb-junctions/is-comb-characteristic.service";
 import { IsCrossCharacteristicService } from "./modules/compound/modules/pattern/modules/crossing-junctions/is-cross-characteristic.service";
 import { IsMeshCharacteristicService } from "./modules/compound/modules/pattern/modules/crossing-junctions/is-mesh-characteristic.service";
 import { IsBarsCharacteristicService } from "./modules/compound/modules/pattern/modules/straight-strands/is-bars-characteristic.service";
 import { IsDotsCharacteristicService } from "./modules/compound/modules/pattern/modules/straight-strands/is-dots-characteristic.service";
 import { IsLinesCharacteristicService } from "./modules/compound/modules/pattern/modules/straight-strands/is-lines-characteristic.service";
-import { IsArcadeCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-arcade-characteristic.service";
-import { IsCombCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-comb-characteristic.service";
 import { IsForkCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-fork-characteristic.service";
 import { IsPureTreeCharacteristicService } from "./modules/compound/modules/pattern/modules/tree-junctions/is-pure-tree-characteristic.service";
-import { IsBoxesCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-boxes-characteristic.service";
-import { IsClaspsCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-clasps-characteristic.service";
 import { IsSwirlCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-swirl-characteristic.service";
 import { IsWhirlCharacteristicService } from "./modules/compound/modules/pattern/modules/whirl-windings/is-whirl-characteristic.service";
 import { IsClosedLoopCharacteristicService } from "./modules/compound/modules/structure/is-closed-loop-characteristic.service";
@@ -47,17 +47,17 @@ import { ReversesAtItsTightestTurnCharacteristicService } from "./modules/path/m
 import { TightestTurnCountCharacteristicService } from "./modules/path/modules/turn/modules/tightest-turn/tightest-turn-count-characteristic.service";
 import { TotalTurnCountCharacteristicService } from "./modules/path/modules/turn/total-turn-count-characteristic.service";
 import { CornerCountCharacteristicService } from "./modules/submatrix/modules/corner/corner-count-characteristic.service";
-import { NorthEastCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/directional-corner-counts/north-east-corner-count-characteristic.service";
-import { NorthWestCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/directional-corner-counts/north-west-corner-count-characteristic.service";
-import { SouthEastCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/directional-corner-counts/south-east-corner-count-characteristic.service";
-import { SouthWestCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/directional-corner-counts/south-west-corner-count-characteristic.service";
+import { NorthEastCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/north-corner-counts/north-east-corner-count-characteristic.service";
+import { NorthWestCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/north-corner-counts/north-west-corner-count-characteristic.service";
+import { SouthEastCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/south-corner-counts/south-east-corner-count-characteristic.service";
+import { SouthWestCornerCountCharacteristicService } from "./modules/submatrix/modules/corner/modules/south-corner-counts/south-west-corner-count-characteristic.service";
 import { CrossCountCharacteristicService } from "./modules/submatrix/modules/cross/cross-count-characteristic.service";
 import { EmbeddedUCountCharacteristicService } from "./modules/submatrix/modules/embedded/embedded-u-count-characteristic.service";
 import { ForkCountCharacteristicService } from "./modules/submatrix/modules/fork/fork-count-characteristic.service";
-import { EastForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/directional-fork-counts/east-fork-count-characteristic.service";
-import { NorthForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/directional-fork-counts/north-fork-count-characteristic.service";
-import { SouthForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/directional-fork-counts/south-fork-count-characteristic.service";
-import { WestForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/directional-fork-counts/west-fork-count-characteristic.service";
+import { EastForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/horizontal-fork-counts/east-fork-count-characteristic.service";
+import { WestForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/horizontal-fork-counts/west-fork-count-characteristic.service";
+import { NorthForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/vertical-fork-counts/north-fork-count-characteristic.service";
+import { SouthForkCountCharacteristicService } from "./modules/submatrix/modules/fork/modules/vertical-fork-counts/south-fork-count-characteristic.service";
 import { LetterCharacteristicsModule } from "./modules/submatrix/modules/letter/letter-characteristics.module";
 import {
   LETTER_ORIENTATION_NAMES,
@@ -95,25 +95,29 @@ function isLetterService(
   );
 }
 
-/**
- * The letter module's exports list, read from its `@Module` metadata. Throws when
- * missing, so a letter module that drops it fails the tests.
- */
-function letterModuleExports(): readonly unknown[] {
+/** A module's exports, each re-exported module replaced by its own exports. */
+function moduleExports(module: Type): readonly unknown[] {
   const exported: unknown = Reflect.getMetadata(
     MODULE_METADATA.EXPORTS,
-    LetterCharacteristicsModule,
+    module,
   );
   if (!Array.isArray(exported)) {
-    throw new TypeError("LetterCharacteristicsModule declares no exports list");
+    throw new TypeError(`${module.name} declares no exports list`);
   }
 
-  return exported;
+  return exported.flatMap((value: unknown) =>
+    typeof value === "function" &&
+    Reflect.hasMetadata(MODULE_METADATA.EXPORTS, value)
+      ? moduleExports(value as Type)
+      : [value],
+  );
 }
 
 /** Every letter service `CharacteristicsModule` must provide. */
 const LETTER_SERVICES: readonly Type<CharacteristicEvaluatorGroup<number>>[] =
-  letterModuleExports().filter((value) => isLetterService(value));
+  moduleExports(LetterCharacteristicsModule).filter((value) =>
+    isLetterService(value),
+  );
 
 /** Every standalone evaluator a consumer must be able to inject. */
 const CHARACTERISTIC_SERVICES: readonly Type<CharacteristicEvaluator>[] = [

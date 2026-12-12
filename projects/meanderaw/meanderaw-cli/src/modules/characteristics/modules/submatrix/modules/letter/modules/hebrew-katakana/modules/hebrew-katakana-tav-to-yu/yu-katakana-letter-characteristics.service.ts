@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { LetterUtilitiesService } from "../../letter-utilities.service";
+import { LetterUtilitiesService } from "../../../letter-utilities/letter-utilities.service";
 
 import type {
   CharacteristicEvaluator,
   CharacteristicEvaluatorGroup,
-} from "../../../../../../characteristics.types";
+} from "../../../../../../../../characteristics.types";
 
 /**
  * Sixteen orientation evaluators of the ユ glyph, one per corner and clockwise rotation.

@@ -2,8 +2,8 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { CodeService, SymmetryService } from "@codebase/meanderaw-core";
 
-import { TileEnumerationService } from "../../../../../../../enumeration/tile-enumeration.service";
 import { DrawRecordService } from "../../../../../draw-record/draw-record.service";
+import { TileEnumerationService } from "../../../../../enumeration/tile-enumeration.service";
 
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 

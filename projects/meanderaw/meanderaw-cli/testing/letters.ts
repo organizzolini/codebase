@@ -2,8 +2,8 @@ import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicContextService } from "../src/modules/characteristics/modules/characteristic-context/characteristic-context.service";
-import { LetterUtilitiesService } from "../src/modules/characteristics/modules/submatrix/modules/letter/letter-utilities.service";
 import { LETTER_ORIENTATION_NAMES } from "../src/modules/characteristics/modules/submatrix/modules/letter/letter.constants";
+import { LetterUtilitiesService } from "../src/modules/characteristics/modules/submatrix/modules/letter/modules/letter-utilities/letter-utilities.service";
 import { SubmatrixUtilitiesService } from "../src/modules/characteristics/modules/submatrix/submatrix-utilities.service";
 
 import type {

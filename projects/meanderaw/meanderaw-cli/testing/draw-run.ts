@@ -23,8 +23,8 @@ import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/mo
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 import { DrawIndexService } from "../src/modules/draw/modules/draw-index/draw-index.service";
 import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
-import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
-import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
+import { EnumerationModule } from "../src/modules/draw/modules/enumeration/enumeration.module";
+import { EnumerationService } from "../src/modules/draw/modules/enumeration/enumeration.service";
 
 import { DRAW_TEST_EDGE_BUDGET, DRAW_TEST_WORKERS } from "./draw-run-budget";
 

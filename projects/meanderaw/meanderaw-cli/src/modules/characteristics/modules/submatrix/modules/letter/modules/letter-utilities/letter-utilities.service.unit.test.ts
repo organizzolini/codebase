@@ -7,20 +7,21 @@ import {
   expectModuleExports,
 } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
-import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
+import { CharacteristicContextService } from "../../../../../characteristic-context/characteristic-context.service";
+import { SubmatrixUtilitiesService } from "../../../../submatrix-utilities.service";
+import { LetterCharacteristicsModule } from "../../letter-characteristics.module";
+import { LETTER_ORIENTATION_NAMES } from "../../letter.constants";
 
-import { LetterCharacteristicsModule } from "./letter-characteristics.module";
+import { LetterUtilitiesModule } from "./letter-utilities.module";
 import { LetterUtilitiesService } from "./letter-utilities.service";
-import { LETTER_ORIENTATION_NAMES } from "./letter.constants";
 
-import type { CharacteristicEvaluator } from "../../../../characteristics.types";
+import type { CharacteristicEvaluator } from "../../../../../../characteristics.types";
 import type {
   LetterDefinition,
   LetterOrientation,
   LetterOrientationName,
   LetterScript,
-} from "./letter.types";
+} from "../../letter.types";
 
 /** A consumer module's provider that injects the shared service, which only resolves when the module exports it. */
 @Injectable()
@@ -69,8 +70,8 @@ describe(LetterUtilitiesService, () => {
     service = built.instance;
   });
 
-  it("is exported by LetterCharacteristicsModule for letter services to inject", () => {
-    expectModuleExports(LetterCharacteristicsModule, LetterUtilitiesService);
+  it("is exported by LetterUtilitiesModule for letter services to inject", () => {
+    expectModuleExports(LetterUtilitiesModule, LetterUtilitiesService);
   });
 
   it("lets a consumer that imports LetterCharacteristicsModule inject it", async () => {

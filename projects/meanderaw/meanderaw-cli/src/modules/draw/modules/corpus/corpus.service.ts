@@ -4,17 +4,18 @@ import { CodeService } from "@codebase/meanderaw-core";
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
 import { CharacteristicsService } from "../../../characteristics/characteristics.service";
-import { DRAW_MINIMUM_ROWS } from "../../../enumeration/enumeration.constants";
-import { TileEnumerationService } from "../../../enumeration/tile-enumeration.service";
+import { DRAW_MINIMUM_ROWS } from "../enumeration/enumeration.constants";
+import { TileEnumerationService } from "../enumeration/tile-enumeration.service";
 
 import {
   DuplicateCorpusCodeError,
   HISTORICAL_CORPUS_EDGE_BUDGET,
 } from "./corpus.constants";
 
+import type { Characteristics } from "../../../characteristics/characteristics.types";
 import type { CorpusEntry } from "./corpus.types";
 import type { CodeObject } from "@codebase/meanderaw-core";
-import type { Meander, MeanderRecord } from "@codebase/meanderaw-db";
+import type { Meander } from "@codebase/meanderaw-db";
 
 /**
  * Ingests the historical corpus through `DrawCodeService`, so every row comes from one place.
@@ -56,31 +57,42 @@ export class CorpusService {
   /** Reads, measures, and persists one entry. */
   private async ingestOne(entry: CorpusEntry): Promise<Meander> {
     const canonical = this.canonical(entry);
-    const record = this.record(entry, canonical);
+    const characteristics = this.characteristicsService.compute(canonical);
+    const isReducible = this.characteristicsService.isReducible(canonical);
+    const formatted = this.codeService.format(canonical);
 
     try {
-      const existing = await this.databaseService.findOneByCode(record.code);
+      const existing = await this.databaseService.findOneByCode(formatted);
       if (existing) {
         return existing;
       }
 
-      return await this.databaseService.save(record);
+      return await this.save(entry, canonical, {
+        characteristics,
+        code: formatted,
+        isReducible,
+      });
     } catch (error) {
-      throw new DuplicateCorpusCodeError(record.code, error);
+      throw new DuplicateCorpusCodeError(formatted, error);
     }
   }
 
-  /** Measures one entry's canonical Code into the hardcoded row it becomes. */
-  private record(entry: CorpusEntry, canonical: CodeObject): MeanderRecord {
-    const characteristics = this.characteristicsService.compute(canonical);
-    const isReducible = this.characteristicsService.isReducible(canonical);
-
-    return {
+  /** Builds the hardcoded row one measured entry becomes, and writes it. */
+  private async save(
+    entry: CorpusEntry,
+    canonical: CodeObject,
+    measured: {
+      characteristics: Characteristics;
+      code: string;
+      isReducible: boolean;
+    },
+  ): Promise<Meander> {
+    return this.databaseService.save({
       characteristics: this.characteristicsService.stored(
-        characteristics,
-        isReducible,
+        measured.characteristics,
+        measured.isReducible,
       ),
-      code: this.codeService.format(canonical),
+      code: measured.code,
       columns: entry.columns,
       isHardcoded: true,
       lattice: canonical.digits,
@@ -91,7 +103,7 @@ export class CorpusService {
         (rotation) =>
           this.characteristicsService.tileCrossingComponentDeltaCount(rotation),
       ),
-    };
+    });
   }
 
   // 🌎 Public Methods

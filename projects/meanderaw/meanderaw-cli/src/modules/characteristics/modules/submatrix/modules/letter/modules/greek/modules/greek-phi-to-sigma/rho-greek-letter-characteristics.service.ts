@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { LetterUtilitiesService } from "../../../../letter-utilities.service";
+import { LetterUtilitiesService } from "../../../letter-utilities/letter-utilities.service";
 
 import type {
   CharacteristicEvaluator,

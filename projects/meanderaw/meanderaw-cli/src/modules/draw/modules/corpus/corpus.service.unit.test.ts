@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { characteristicRecord } from "../../../../../testing/meanders";
 import { CharacteristicsService } from "../../../characteristics/characteristics.service";
-import { TileEnumerationService } from "../../../enumeration/tile-enumeration.service";
+import { TileEnumerationService } from "../enumeration/tile-enumeration.service";
 
 import { DuplicateCorpusCodeError } from "./corpus.constants";
 import { CorpusService } from "./corpus.service";

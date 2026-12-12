@@ -4,7 +4,7 @@ import { CodeModule } from "@codebase/meanderaw-core";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
 import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
-import { EnumerationModule } from "../../../enumeration/enumeration.module";
+import { EnumerationModule } from "../enumeration/enumeration.module";
 
 import { CorpusService } from "./corpus.service";
 

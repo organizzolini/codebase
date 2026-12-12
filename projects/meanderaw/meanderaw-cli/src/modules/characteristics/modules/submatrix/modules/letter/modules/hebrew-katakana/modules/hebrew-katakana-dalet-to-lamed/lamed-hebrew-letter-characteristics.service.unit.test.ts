@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   expectedCounts,
   letterHarness,
-} from "../../../../../../../../../testing/letters";
-import { LETTER_ORIENTATION_NAMES } from "../../letter.constants";
+} from "../../../../../../../../../../../testing/letters";
+import { LETTER_ORIENTATION_NAMES } from "../../../../letter.constants";
 
 import { LamedHebrewLetterCharacteristicsService } from "./lamed-hebrew-letter-characteristics.service";
 
-import type { LetterOrientationFixture } from "../../../../../../../../../testing/letters";
+import type { LetterOrientationFixture } from "../../../../../../../../../../../testing/letters";
 
 /** One isolated Code per orientation of the ל (Hebrew lamed). */
 const ORIENTATIONS: readonly LetterOrientationFixture[] = [

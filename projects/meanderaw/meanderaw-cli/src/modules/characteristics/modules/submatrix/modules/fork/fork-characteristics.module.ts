@@ -3,10 +3,8 @@ import { Module } from "@nestjs/common";
 import { SubmatrixUtilitiesModule } from "../../submatrix-utilities.module";
 
 import { ForkCountCharacteristicService } from "./fork-count-characteristic.service";
-import { EastForkCountCharacteristicService } from "./modules/directional-fork-counts/east-fork-count-characteristic.service";
-import { NorthForkCountCharacteristicService } from "./modules/directional-fork-counts/north-fork-count-characteristic.service";
-import { SouthForkCountCharacteristicService } from "./modules/directional-fork-counts/south-fork-count-characteristic.service";
-import { WestForkCountCharacteristicService } from "./modules/directional-fork-counts/west-fork-count-characteristic.service";
+import { HorizontalForkCountsModule } from "./modules/horizontal-fork-counts/horizontal-fork-counts.module";
+import { VerticalForkCountsModule } from "./modules/vertical-fork-counts/vertical-fork-counts.module";
 
 /**
  * Provides and exports every 1×1 fork characteristic evaluator — the four
@@ -16,19 +14,15 @@ import { WestForkCountCharacteristicService } from "./modules/directional-fork-c
 @Module({
   controllers: [],
   exports: [
-    EastForkCountCharacteristicService,
+    HorizontalForkCountsModule,
+    VerticalForkCountsModule,
     ForkCountCharacteristicService,
-    NorthForkCountCharacteristicService,
-    SouthForkCountCharacteristicService,
-    WestForkCountCharacteristicService,
   ],
-  imports: [SubmatrixUtilitiesModule],
-  providers: [
-    EastForkCountCharacteristicService,
-    ForkCountCharacteristicService,
-    NorthForkCountCharacteristicService,
-    SouthForkCountCharacteristicService,
-    WestForkCountCharacteristicService,
+  imports: [
+    HorizontalForkCountsModule,
+    VerticalForkCountsModule,
+    SubmatrixUtilitiesModule,
   ],
+  providers: [ForkCountCharacteristicService],
 })
 export class ForkCharacteristicsModule {}
