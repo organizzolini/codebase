@@ -8,8 +8,8 @@ import {
 } from "../../graphql/generated/operations";
 import { toSortInput } from "../../hooks/use-gallery-search/use-gallery-search.utilities";
 import { toFilterInput } from "../filter-model/filter-model.utilities";
-import { MAXIMUM_GROUP_LEVELS } from "../gallery-controls/components/gallery-group-by/gallery-group-by.constants";
-import { toSequenceSorts } from "../gallery-controls/components/gallery-group-by/gallery-group-by.utilities";
+import { MAXIMUM_GROUP_LEVELS } from "../sequence-model/group-model.constants";
+import { toSequenceSorts } from "../sequence-model/group-model.utilities";
 
 import {
   DEFAULT_MEANDERAW_API_URL,

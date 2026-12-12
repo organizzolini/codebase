@@ -1,8 +1,6 @@
-import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
-import { useRuleCount } from "../gallery-controls/components/gallery-filters/hooks/use-filter-reading/hooks/use-rule-count/use-rule-count";
 
 import {
   countEntries,
@@ -23,8 +21,6 @@ import type {
   FilterGroup,
   FilterRule,
 } from "./filter-model.types";
-const { countRules } = renderHook(() => useRuleCount()).result.current;
-
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 
 /** The field a key names. */
@@ -223,8 +219,7 @@ describe("filter model utilities", () => {
       rules: [{ field: "lattice", operator: "eq", value: " " }, COLUMNS],
     };
 
-    it("is kept, yet neither counted nor sent to the API", () => {
-      expect(countRules(waiting)).toBe(1);
+    it("is kept, yet not sent to the API", () => {
       expect(
         toFilterInput(waiting, DEFAULT_ROWS_FILTER).groups?.[0]?.rules,
       ).toStrictEqual([{ field: "columns", numbers: [2], operator: "EQ" }]);

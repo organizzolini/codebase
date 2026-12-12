@@ -10,12 +10,12 @@ import { useGroupIndex } from "./hooks/use-group-index/use-group-index";
 import { useGroupedItems } from "./hooks/use-grouped-items/use-grouped-items";
 
 import type { GalleryView } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GroupField } from "../../../gallery-controls/components/gallery-group-by/gallery-group-by.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
   GalleryMeander,
 } from "../../../meanders-api/meanders-api.types";
+import type { GroupField } from "../../../sequence-model/group-model.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

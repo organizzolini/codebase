@@ -1,9 +1,9 @@
-import { DEFAULT_SORTS } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
+import { DEFAULT_SORTS } from "../../hooks/use-gallery-search/use-gallery-search.constants";
 
-import { SHAPE_SORT_FIELDS } from "./gallery-sort.constants";
+import { SHAPE_SORT_FIELDS } from "./sort-model.constants";
 
-import type { SortEntry } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../meanders-api/meanders-api.types";
+import type { SortEntry } from "../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../meanders-api/meanders-api.types";
 
 // 🌎 Public Functions
 

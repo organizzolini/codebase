@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { FIXTURE_CHARACTERISTICS } from "../../../../../testing/meanders-api";
+import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 
-import { resolveSorts } from "./gallery-sort.utilities";
+import { resolveSorts } from "./sort-model.utilities";
 
 const CATALOG = FIXTURE_CHARACTERISTICS;
 

@@ -1,10 +1,10 @@
-import { DEFAULT_GROUP_FIELD } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
+import { DEFAULT_GROUP_FIELD } from "../../hooks/use-gallery-search/use-gallery-search.constants";
 
-import { SHAPE_GROUP_FIELDS } from "./gallery-group-by.constants";
+import { SHAPE_GROUP_FIELDS } from "./group-model.constants";
 
-import type { SortEntry } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../meanders-api/meanders-api.types";
-import type { GroupField } from "./gallery-group-by.types";
+import type { SortEntry } from "../../hooks/use-gallery-search/use-gallery-search.types";
+import type { GalleryCharacteristic } from "../meanders-api/meanders-api.types";
+import type { GroupField } from "./group-model.types";
 
 // 🌎 Public Functions
 

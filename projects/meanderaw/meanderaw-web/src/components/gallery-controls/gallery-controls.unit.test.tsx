@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
 import { DEFAULT_ROWS_FILTER } from "../filter-model/filter-model.constants";
+import { createGroupFields } from "../sequence-model/group-model.utilities";
 
-import { createGroupFields } from "./components/gallery-group-by/gallery-group-by.utilities";
 import { GalleryControls } from "./gallery-controls";
 
+import type { UseGallerySearchResult } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryControlsProperties } from "./gallery-controls";
 
 vi.mock(import("../../hooks/use-gallery-search/use-gallery-search"));
@@ -46,20 +47,25 @@ function properties(
   };
 }
 
+/** What the search hook hands back, with each handler a spy. */
+function searchResult(): UseGallerySearchResult {
+  return {
+    group: undefined,
+    handleFilterChange: vi.fn<UseGallerySearchResult["handleFilterChange"]>(),
+    handleGroupChange: vi.fn<UseGallerySearchResult["handleGroupChange"]>(),
+    handleSizeChange: vi.fn<UseGallerySearchResult["handleSizeChange"]>(),
+    handleSortChange: vi.fn<UseGallerySearchResult["handleSortChange"]>(),
+    handleViewApply: vi.fn<UseGallerySearchResult["handleViewApply"]>(),
+    repeats: 12,
+    size: 24,
+    sorts: [],
+    view: "grid",
+  };
+}
+
 describe(GalleryControls, () => {
   it("renders the view, group, sort, filter and pager controls", () => {
-    vi.mocked(useGallerySearch).mockReturnValue({
-      group: undefined,
-      handleFilterChange: vi.fn<() => void>(),
-      handleGroupChange: vi.fn<() => void>(),
-      handleSizeChange: vi.fn<() => void>(),
-      handleSortChange: vi.fn<() => void>(),
-      handleViewApply: vi.fn<() => void>(),
-      repeats: 12,
-      size: 24,
-      sorts: [],
-      view: "grid",
-    } as unknown as ReturnType<typeof useGallerySearch>);
+    vi.mocked(useGallerySearch).mockReturnValue(searchResult());
     render(<GalleryControls {...properties()} />);
 
     expect(screen.getByTestId("gallery-view")).toBeDefined();
@@ -67,5 +73,17 @@ describe(GalleryControls, () => {
     expect(screen.getByTestId("gallery-sort")).toBeDefined();
     expect(screen.getByTestId("gallery-filters")).toBeDefined();
     expect(screen.getByTestId("gallery-pager")).toBeDefined();
+  });
+
+  it("hands the pager the total of the page it is given", () => {
+    vi.mocked(useGallerySearch).mockReturnValue(searchResult());
+    const { page } = properties();
+    render(
+      <GalleryControls
+        {...properties({ page: { ...page, totalCount: 240 } })}
+      />,
+    );
+
+    expect(screen.getByTestId("gallery-pager").textContent).toMatch(/of 240/u);
   });
 });

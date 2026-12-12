@@ -14,12 +14,6 @@ import {
 } from "../components/filter-model/filter-model.utilities";
 import { sanitizeRows } from "../components/filter-model/filter-rows.utilities";
 import { GalleryBody } from "../components/gallery-body/gallery-body";
-import {
-  createGroupFields,
-  resolveGrouping,
-  toSequenceSorts,
-} from "../components/gallery-controls/components/gallery-group-by/gallery-group-by.utilities";
-import { resolveSorts } from "../components/gallery-controls/components/gallery-sort/gallery-sort.utilities";
 import { GalleryControls } from "../components/gallery-controls/gallery-controls";
 import { GalleryError } from "../components/gallery-error/gallery-error";
 import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
@@ -27,6 +21,12 @@ import {
   findCharacteristics,
   findGallery,
 } from "../components/meanders-api/meanders-api.utilities";
+import {
+  createGroupFields,
+  resolveGrouping,
+  toSequenceSorts,
+} from "../components/sequence-model/group-model.utilities";
+import { resolveSorts } from "../components/sequence-model/sort-model.utilities";
 import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
 import {
   DEFAULT_PAGE_SIZE,

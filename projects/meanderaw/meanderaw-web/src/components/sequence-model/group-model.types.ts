@@ -1,4 +1,4 @@
-import type { PickerField } from "../gallery-cascader/gallery-cascader.types";
+import type { PickerField } from "../gallery-controls/components/gallery-cascader/gallery-cascader.types";
 
 // 🏷️ Types
 

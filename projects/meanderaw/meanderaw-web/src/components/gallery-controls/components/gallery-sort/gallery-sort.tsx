@@ -10,6 +10,7 @@ import { createElement, useMemo } from "react";
 import { Button, ButtonGroup } from "@codebase/presentation";
 
 import { MAXIMUM_SORTS } from "../../../../hooks/use-gallery-search/use-gallery-search.constants";
+import { DIRECTION_ARROWS } from "../../../sequence-model/sort-model.constants";
 import { useFieldNodes } from "../../hooks/use-field-nodes/use-field-nodes";
 import { useMoveItem } from "../../hooks/use-move-item/use-move-item";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
@@ -24,7 +25,6 @@ import {
 } from "../gallery-segment/gallery-segment.constants";
 import { GallerySurface } from "../gallery-surface/gallery-surface";
 
-import { DIRECTION_ARROWS } from "./gallery-sort.constants";
 import { useGallerySort } from "./hooks/use-gallery-sort/use-gallery-sort";
 
 import type { SortEntry } from "../../../../hooks/use-gallery-search/use-gallery-search.types";

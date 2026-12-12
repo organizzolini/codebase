@@ -9,11 +9,11 @@ import type {
 } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { UseMeandersResult } from "../../hooks/use-meanders/use-meanders.types";
 import type { FilterGroup } from "../filter-model/filter-model.types";
-import type { GroupField } from "../gallery-controls/components/gallery-group-by/gallery-group-by.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
 } from "../meanders-api/meanders-api.types";
+import type { GroupField } from "../sequence-model/group-model.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

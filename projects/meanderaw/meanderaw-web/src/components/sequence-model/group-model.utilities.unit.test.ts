@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { FIXTURE_CHARACTERISTICS } from "../../../../../testing/meanders-api";
+import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 
 import {
   createGroupFields,
   resolveGrouping,
   toSequenceSorts,
-} from "./gallery-group-by.utilities";
+} from "./group-model.utilities";
 
 describe("gallery group by", () => {
   describe(createGroupFields, () => {
