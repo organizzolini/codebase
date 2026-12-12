@@ -42,7 +42,7 @@ describe(LayoutsSkeleton, () => {
     ["table", "list", "layout-database-table-skeleton"],
     ["charts", "bars", "skeleton-bars"],
     ["totals", "cards", "skeleton-cards"],
-    ["timeline", "timeline", "skeleton-timeline"],
+    ["timeline", "timeline", "layout-timeline-skeleton"],
   ] as const)(
     "takes the %s layout's skeleton when it is named",
     (name, shape, testId) => {
@@ -126,7 +126,7 @@ describe(LayoutsSkeleton, () => {
 
     it.each([
       ["table", "layout-database-table-skeleton"],
-      ["timeline", "skeleton-timeline"],
+      ["timeline", "layout-timeline-skeleton"],
       ["charts", "skeleton-bars"],
       ["totals", "skeleton-cards"],
       ["week", "skeleton-columns"],

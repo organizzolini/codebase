@@ -1,8 +1,9 @@
 import { createElement } from "react";
 
-import { TimelineBarCard } from "./components/timeline-bar-card/timeline-bar-card";
-import { TimelineBarContent } from "./components/timeline-bar-content/timeline-bar-content";
-import { TimelineBarMenu } from "./components/timeline-bar-menu/timeline-bar-menu";
+import { EventTimelineCard } from "../../events/event-timeline/components/event-timeline-card/event-timeline-card";
+import { EventTimelineMenu } from "../../events/event-timeline/components/event-timeline-menu/event-timeline-menu";
+import { EventTimeline } from "../../events/event-timeline/event-timeline";
+
 import {
   TIMELINE_DAY_INTERVAL,
   TIMELINE_UNIT_WIDTHS,
@@ -99,7 +100,7 @@ export const COUNT_PILL_CLASS_NAME =
 export const renderBar = (
   properties: GanttRenderEventProps<TimelineBar>,
 ): ReactNode =>
-  createElement(TimelineBarContent, { occurrence: properties.occurrence });
+  createElement(EventTimeline, { occurrence: properties.occurrence });
 
 /**
  * Draws the hover card of a bar the Gantt hands over.
@@ -107,7 +108,7 @@ export const renderBar = (
 export const renderBarCard = (
   properties: GanttRenderEventProps<TimelineBar>,
 ): ReactNode =>
-  createElement(TimelineBarCard, { occurrence: properties.occurrence });
+  createElement(EventTimelineCard, { occurrence: properties.occurrence });
 
 /** An event bar's context menu; none for count markers or titles. */
 export const renderBarMenu = (
@@ -117,6 +118,6 @@ export const renderBarMenu = (
   const [record] = records;
 
   return records.length === 1 && record !== undefined
-    ? createElement(TimelineBarMenu, { event: record })
+    ? createElement(EventTimelineMenu, { event: record })
     : null;
 };

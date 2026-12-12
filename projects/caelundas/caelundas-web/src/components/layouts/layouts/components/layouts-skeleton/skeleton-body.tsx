@@ -1,8 +1,8 @@
 import { LayoutDatabaseTableSkeleton } from "../../../layout-database-table/components/layout-database-table-skeleton/layout-database-table-skeleton";
+import { LayoutTimelineSkeleton } from "../../../layout-timeline/components/layout-timeline-skeleton/layout-timeline-skeleton";
 
 import { SkeletonColumns } from "./components/skeleton-columns/skeleton-columns";
 import { SkeletonMonth } from "./components/skeleton-month/skeleton-month";
-import { SkeletonTimeline } from "./components/skeleton-timeline/skeleton-timeline";
 import { COLUMN_COUNTS } from "./layouts-skeleton.constants";
 import { SkeletonBars } from "./skeleton-bars";
 import { SkeletonCards } from "./skeleton-cards";
@@ -56,7 +56,7 @@ export function SkeletonBody(
       break;
     }
     case "timeline": {
-      content = <SkeletonTimeline />;
+      content = <LayoutTimelineSkeleton />;
 
       break;
     }

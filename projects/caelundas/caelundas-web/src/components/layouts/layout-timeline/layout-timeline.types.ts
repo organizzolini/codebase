@@ -21,9 +21,9 @@ export interface PendingGroup {
 export interface RowLayout {
   children: Map<string, GanttResource[]>;
   /**
-   * Each group node's color by node id; absent when colors are off.
+   * Each group node's color by node id; none when colors are off.
    */
-  colors?: ReadonlyMap<string, string> | undefined;
+  colors: ReadonlyMap<string, string>;
   /**
    * How many distinct events each row holds, by id.
    */

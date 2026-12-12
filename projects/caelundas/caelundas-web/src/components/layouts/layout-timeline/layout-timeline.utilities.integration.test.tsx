@@ -165,7 +165,9 @@ describe("calendar timeline", () => {
     );
 
     const timeline = await screen.findByTestId("layout-timeline");
-    const labels = await within(timeline).findAllByTestId("timeline-row-label");
+    const labels = await within(timeline).findAllByTestId(
+      "event-group-timeline",
+    );
 
     expect(
       labels.every((label) => label.querySelector('[data-testid="tag-lead"]')),
@@ -186,6 +188,17 @@ describe("calendar timeline", () => {
     expect(
       api.requests.eventPages.map(({ filter }) => readRequestedDays(filter)),
     ).toStrictEqual([[expected.first, expected.last]]);
+  });
+
+  it("opens an old link's retired quarter scale on the month", async () => {
+    await renderCalendarRoute(
+      "/?layout=timeline&layout.scale=quarter&layout.date=2026-03-04",
+    );
+    const api = readServedApi();
+
+    expect(
+      api.requests.eventPages.map(({ filter }) => readRequestedDays(filter)),
+    ).toStrictEqual([["2026-02-28", "2026-04-01"]]);
   });
 
   it.each([

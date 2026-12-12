@@ -1,29 +1,18 @@
-import { useMemo, useState } from "react";
-
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useTimelineLanes } from "../../../hooks/layout/use-timeline-lanes/use-timeline-lanes";
-import { useBarDialog } from "../../../hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
-import { useTimelineGroups } from "../../../hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
-import { useTimelineTree } from "../../../hooks/layout/use-timeline-tree/use-timeline-tree";
-import { useVisibleBars } from "../../../hooks/layout/use-timeline/hooks/use-visible-bars/use-visible-bars";
-import { useTimeline } from "../../../hooks/layout/use-timeline/use-timeline";
+import { useLayoutTimeline } from "../../../hooks/layout-timeline/use-layout-timeline/use-layout-timeline";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../layouts/calendar-surfaces.constants";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import {
-  COMPACT_TREE,
   DAY_VIEW_CLASS,
-  DAY_ZOOM,
   LANE_ROWS,
   QUIET_VIEW_CLASS,
   renderBar,
   renderBarCard,
   renderBarMenu,
   TIMELINE_GANTT_PROPS,
-  TREE,
   TREE_PANE_FIT,
-  ZOOM,
 } from "./layout-timeline.constants";
 
 import type {
@@ -109,42 +98,16 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
-  const { createTimelineLayout } = useTimelineLanes();
-  const { toCountColumns, toTimelineRows } = useTimeline();
-  // The zoom belongs to the scale it was set at; another starts at rest.
-  const [zoomed, setZoomed] = useState({ scale, zoom: 1 });
-  const { dialog, handleEventClick } = useBarDialog(timeZone);
-  const zoom = zoomed.scale === scale ? zoomed.zoom : 1;
-  const { columns, rows } = useMemo(() => {
-    const laid = toTimelineRows(events, grouping, {
-      facets,
-      groupOrder,
-      tagColors: groupColors,
-    });
-
-    return { columns: toCountColumns(laid.counts), rows: laid };
-  }, [
+  const timeline = useLayoutTimeline({
+    compact,
     events,
     facets,
     groupColors,
-    groupOrder,
     grouping,
-    toCountColumns,
-    toTimelineRows,
-  ]);
-  const groups = useTimelineGroups(rows, grouping);
-  // Overlapping bars are moved into lanes, so nothing is drawn over anything.
-  const layout = useMemo(
-    () => createTimelineLayout(rows, { scale, zoom }),
-    [rows, scale, zoom, createTimelineLayout],
-  );
-  const { setContainer, shownBars } = useVisibleBars(layout);
-  // The names column fits the widest row showing, so it follows every open and close.
-  const tree = useTimelineTree(
-    layout.resources,
-    groups.collapsedGroups,
-    compact ? COMPACT_TREE : TREE,
-  );
+    groupOrder,
+    scale,
+    timeZone,
+  });
 
   // 🏗 Setup
 
@@ -157,39 +120,37 @@ export function LayoutTimeline(
   // 🎨 Markup
   return (
     <div
-      ref={setContainer}
+      ref={timeline.setContainer}
       className={className}
       data-testid="layout-timeline"
-      style={tree.style}
+      style={timeline.treeStyle}
     >
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${VENDORED_SURFACE_CLASS_NAMES.ganttHeaders} ${VENDORED_SURFACE_CLASS_NAMES.ganttScrollbars} ${VENDORED_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
-        columns={columns}
-        {...groups}
+        columns={timeline.columns}
+        {...timeline.groups}
         date={anchor}
-        events={shownBars}
+        events={timeline.shownBars}
         onDateChange={onDateChange}
-        onEventClick={handleEventClick}
-        onZoomChange={(next: number) => {
-          setZoomed({ scale, zoom: next });
-        }}
+        onEventClick={timeline.handleEventClick}
+        onZoomChange={timeline.handleZoomChange}
         renderEvent={renderBar}
         renderEventMenu={renderBarMenu}
         renderEventTooltip={renderBarCard}
-        resources={layout.resources}
+        resources={timeline.resources}
         scale={scale}
         timeZone={timeZone}
-        treePanel={tree.panel}
-        zoom={zoom}
-        zoomRange={scale === "day" ? DAY_ZOOM : ZOOM}
+        treePanel={timeline.treePanel}
+        zoom={timeline.zoom}
+        zoomRange={timeline.zoomRange}
       >
         <TimelineNavigation onNavigationChange={onNavigationChange} />
         <GanttView
           className={scale === "day" ? DAY_VIEW_CLASS : QUIET_VIEW_CLASS}
         />
       </Gantt>
-      {dialog}
+      {timeline.dialog}
     </div>
   );
 }
