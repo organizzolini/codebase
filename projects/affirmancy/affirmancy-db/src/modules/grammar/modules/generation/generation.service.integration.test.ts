@@ -218,6 +218,37 @@ describe(GenerationService, () => {
     });
   });
 
+  describe("updating text", () => {
+    it("changes only the text of one affirmation, keeping its rank and order", async () => {
+      const threadId = randomUUID();
+      const ids = await generationService.addAffirmations(
+        redSubject,
+        threadId,
+        {
+          grammarId: firstGrammarId,
+          texts: ["I see clearly", "I look with care", "I notice"],
+        },
+      );
+
+      await generationService.updateText(ids[1] ?? "", "I look with kindness");
+
+      await expect(
+        generationService.findTexts(threadId, firstGrammarId),
+      ).resolves.toStrictEqual([
+        "I see clearly",
+        "I look with kindness",
+        "I notice",
+      ]);
+
+      const rows = await database
+        .repository(Affirmation)
+        .find({ order: { rank: "ASC" }, where: { threadId } });
+
+      expect(rows.map(({ id }) => id)).toStrictEqual(ids);
+      expect(rows.map(({ rank }) => rank)).toStrictEqual([1, 2, 3]);
+    });
+  });
+
   describe("constraints", () => {
     it("keeps an affirmation's rank unique per grammar within a run", async () => {
       const threadId = randomUUID();

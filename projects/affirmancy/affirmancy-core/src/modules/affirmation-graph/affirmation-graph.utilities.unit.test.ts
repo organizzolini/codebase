@@ -3,20 +3,110 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Grammar } from "@codebase/affirmancy-db";
 
 import {
+  assignFacets,
+  clashRewriteInputs,
   cleanAffirmationText,
-  currentGrammar,
   describeMissingAffirmations,
   describeValidationFailure,
+  facetsOfGrammar,
   recursionLimitFor,
   retryDelayMilliseconds,
   sleep,
   sumTokenUsage,
   toIdentifiedGrammar,
+  toKnownRepeats,
+  toStoredAffirmations,
 } from "./affirmation-graph.utilities";
 
+import type { Facet } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
+import type { StoredAffirmation } from "./affirmation-graph.types";
+
+/** Facets named `facet 0` to `facet n - 1`, each with its own imagery and lesson. */
+function facetsNamed(count: number): Facet[] {
+  return Array.from({ length: count }, (_, index) => ({
+    imagery: `imagery ${index}`,
+    lesson: `lesson ${index}`,
+    name: `facet ${index}`,
+  }));
+}
+
+/** A thread state with nothing in it except the given parts. */
+function stateWith(
+  overrides: Partial<AffirmationGraphState>,
+): AffirmationGraphState {
+  return {
+    clashGroups: [],
+    distinctnessRounds: 0,
+    document: "",
+    documentAnalysis: "",
+    facets: [],
+    grammarFacets: [],
+    grammars: [],
+    knownRepeats: [],
+    modelCalls: [],
+    outcomes: [],
+    query: "",
+    reviews: [],
+    rewrittenCount: 0,
+    sourceAnalysis: "",
+    sources: "",
+    storedAffirmations: [],
+    subject: { name: "Head", typeName: "Color" },
+    subjectId: "subject-1",
+    subjectType: "color",
+    threadId: "thread-1",
+    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+    validationFailures: [],
+    ...overrides,
+  };
+}
 
 describe("affirmation graph utilities", () => {
+  describe(assignFacets, () => {
+    it("gives every line its own facet when there are as many facets as lines", () => {
+      const grammarFacets = assignFacets(facetsNamed(48), 16, 3);
+      const names = grammarFacets.flat().map(({ name }) => name);
+
+      expect(grammarFacets).toHaveLength(16);
+      expect(new Set(names).size).toBe(48);
+    });
+
+    it("repeats facets as far apart as possible", () => {
+      const names = assignFacets(facetsNamed(12), 16, 3)
+        .flat()
+        .map(({ name }) => name);
+
+      for (const name of new Set(names)) {
+        const lines = names.flatMap((current, line) =>
+          current === name ? [line] : [],
+        );
+        const [first = 0] = lines;
+
+        expect(lines).toStrictEqual([
+          first,
+          first + 12,
+          first + 24,
+          first + 36,
+        ]);
+      }
+    });
+
+    it("still returns three facets per grammar when facets are fewer than lines", () => {
+      const grammarFacets = assignFacets(facetsNamed(2), 1, 3);
+
+      expect(
+        grammarFacets.map((facets) => facets.map(({ name }) => name)),
+      ).toStrictEqual([["facet 0", "facet 1", "facet 0"]]);
+    });
+
+    it('throws "There are no facets to assign" for an empty list', () => {
+      expect(() => assignFacets([], 1, 3)).toThrow(
+        "There are no facets to assign",
+      );
+    });
+  });
+
   describe(cleanAffirmationText, () => {
     it("drops leading symbols and trailing punctuation but keeps ! and ?", () => {
       expect(cleanAffirmationText("✨ I begin anew.")).toBe("I begin anew");
@@ -65,45 +155,6 @@ describe("affirmation graph utilities", () => {
     });
   });
 
-  describe(currentGrammar, () => {
-    const state: AffirmationGraphState = {
-      attempt: 0,
-      attemptPassed: false,
-      candidates: [],
-      document: "",
-      documentAnalysis: "",
-      grammarIndex: 1,
-      grammars: [
-        { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
-        { emoji: "2", examples: [], id: "two", name: "Two", note: "second" },
-      ],
-      keptTexts: [],
-      modelCalls: [],
-      outcomes: [],
-      query: "",
-      rejectedCount: 0,
-      reviews: [],
-      sourceAnalysis: "",
-      sources: "",
-      subject: { name: "Head", typeName: "Color" },
-      subjectId: "subject-1",
-      subjectType: "color",
-      threadId: "thread-1",
-      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-      validationFailures: [],
-    };
-
-    it("is the grammar at the state's index", () => {
-      expect(currentGrammar(state).id).toBe("two");
-    });
-
-    it("refuses an index the state does not hold", () => {
-      expect(() => currentGrammar({ ...state, grammarIndex: 2 })).toThrow(
-        "There is no grammar at position 2",
-      );
-    });
-  });
-
   describe(describeMissingAffirmations, () => {
     const grammar = {
       emoji: "⭐",
@@ -142,10 +193,36 @@ describe("affirmation graph utilities", () => {
     });
   });
 
+  describe(toKnownRepeats, () => {
+    it("maps each group's ids to the final texts, in member order, skipping unknown ids", () => {
+      const lines: StoredAffirmation[] = [
+        { grammarId: "grammar-1", id: "a", rank: 1, text: "I am steady" },
+        { grammarId: "grammar-2", id: "b", rank: 1, text: "I am whole" },
+        { grammarId: "grammar-3", id: "c", rank: 1, text: "I begin anew" },
+      ];
+
+      expect(
+        toKnownRepeats(
+          [
+            {
+              keeperId: "c",
+              memberIds: ["c", "missing", "a"],
+              reason: "the same text",
+            },
+          ],
+          lines,
+        ),
+      ).toStrictEqual([{ texts: ["I begin anew", "I am steady"] }]);
+    });
+
+    it("returns no repeats for no groups", () => {
+      expect(toKnownRepeats([], [])).toStrictEqual([]);
+    });
+  });
+
   describe(recursionLimitFor, () => {
-    it("allows every step of every attempt of every grammar", () => {
-      expect(recursionLimitFor(0)).toBe(10);
-      expect(recursionLimitFor(16)).toBe(10 + 16 * 13);
+    it("allows the research, analyses, planning and the one fan-out, with headroom", () => {
+      expect(recursionLimitFor()).toBe(22);
     });
   });
 
@@ -233,6 +310,49 @@ describe("affirmation graph utilities", () => {
         name: "Indicative",
         note: "States a fact",
       });
+    });
+  });
+
+  describe(clashRewriteInputs, () => {
+    it("fails for a clash group that names a line with no stored affirmation", () => {
+      const state = stateWith({
+        clashGroups: [
+          { keeperId: "a", memberIds: ["a", "gone"], reason: "same" },
+        ],
+        grammars: [
+          { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+        ],
+        storedAffirmations: [
+          { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+        ],
+      });
+
+      expect(() => clashRewriteInputs(state)).toThrow(
+        "There is no stored affirmation with the id gone",
+      );
+    });
+  });
+
+  describe(facetsOfGrammar, () => {
+    it("fails for a position that has no facets", () => {
+      const state = stateWith({ grammarFacets: [] });
+
+      expect(() => facetsOfGrammar(state, 2)).toThrow(
+        "There are no facets at position 2",
+      );
+    });
+  });
+
+  describe(toStoredAffirmations, () => {
+    it("fails when the store returned more ids than there are texts", () => {
+      expect(() =>
+        toStoredAffirmations({
+          facetNames: [],
+          grammarId: "one",
+          ids: ["a", "b"],
+          texts: ["only one"],
+        }),
+      ).toThrow("There is no text for the stored affirmation b");
     });
   });
 });

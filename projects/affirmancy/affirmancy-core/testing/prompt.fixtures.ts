@@ -1,7 +1,10 @@
 // Generated from the Python `prompts.py` and `grammars.py` with langchain-core: the
-// oracle for every expected string below. Do not edit by hand.
+// oracle for every expected string below. Do not edit those by hand. `FACET_INPUTS` and
+// the facet list in `affirmationsGenerateAffirmations` have no Python oracle, so they are
+// maintained by hand.
 
 import type {
+  Facet,
   PromptGrammar,
   PromptSubject,
 } from "../src/modules/prompt/prompt.types";
@@ -335,6 +338,12 @@ export const SUBJECT: PromptSubject = {
   typeName: "Tarot Card",
 };
 
+export const FACET_INPUTS: readonly Facet[] = [
+  { imagery: "a cliff edge", lesson: "trust the first step", name: "Leap" },
+  { imagery: "a white dog", lesson: "stay curious", name: "Companion" },
+  { imagery: "a small bundle", lesson: "carry little", name: "Bundle" },
+];
+
 export const EXPECTED_MESSAGES = {
   affirmationsAnalyzeDocument: [
     {
@@ -413,6 +422,21 @@ Generate exactly 3 affirmations for "The Fool" that:
 4. Follow the style of the examples: I was {adjective}...; I {verb-past}...; I {verb-past} {noun}...; I {verb-past} my {noun} with {noun}...; I {verb-past} through {noun}...; I {verb-past} {adjective} {noun}...
 5. Are 12 words or fewer — be concise and direct
 6. Do not end with a period
+
+Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+
+Facets:
+Facet 1: Leap
+Imagery: a cliff edge
+Lesson: trust the first step
+
+Facet 2: Companion
+Imagery: a white dog
+Lesson: stay curious
+
+Facet 3: Bundle
+Imagery: a small bundle
+Lesson: carry little
 
 Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
       role: "user",

@@ -1,0 +1,100 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it } from "vitest";
+
+import { InferenceService } from "@codebase/inference";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { PromptService } from "../../../prompt/prompt.service";
+
+import { CandidateReviewService } from "./candidate-review.service";
+
+const USAGE = { inputTokens: 200, outputTokens: 20, totalTokens: 220 };
+const GRAMMAR = {
+  emoji: "1",
+  examples: [],
+  id: "one",
+  name: "One",
+  note: "first",
+};
+
+describe(CandidateReviewService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [InferenceService],
+      providers: [PromptService],
+    });
+
+    expect(instance).toBeInstanceOf(CandidateReviewService);
+  });
+
+  it("passes a text both validators accept", async () => {
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { valid: true },
+      usage: USAGE,
+    });
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    const review = await instance.reviewCandidate({
+      attempt: 1,
+      document: "THE DOCUMENT",
+      grammar: GRAMMAR,
+      subject: { name: "Head", typeName: "Color" },
+      text: "I am free",
+    });
+
+    expect(review.review).toMatchObject({
+      attempt: 1,
+      grammarId: "one",
+      passed: true,
+      text: "I am free",
+    });
+    expect(review.failures).toStrictEqual([]);
+    expect(review.calls.map(({ stage }) => stage)).toStrictEqual([
+      "validate_grammar",
+      "validate_subject",
+    ]);
+  });
+
+  it("records a grammar rejection with its reason and fails the review", async () => {
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({
+        output: { reason: "Wrong mood", valid: false },
+        usage: USAGE,
+      })
+      .mockResolvedValueOnce({ output: { valid: true }, usage: USAGE });
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    const review = await instance.reviewCandidate({
+      attempt: 2,
+      document: "THE DOCUMENT",
+      grammar: GRAMMAR,
+      subject: { name: "Head", typeName: "Color" },
+      text: "I am free",
+    });
+
+    expect(review.review).toMatchObject({
+      attempt: 2,
+      grammar: { reason: "Wrong mood", valid: false },
+      passed: false,
+    });
+    expect(review.failures).toStrictEqual([
+      expect.stringContaining("'I am free': Wrong mood"),
+    ]);
+  });
+});

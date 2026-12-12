@@ -1,10 +1,6 @@
 import type { PromptMessage } from "../prompt/prompt.types";
 import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type { AFFIRMATION_GRAPH_STATE } from "./affirmation-graph.constants";
-import type {
-  IdentifiedGrammar,
-  ValidationCriterion,
-} from "./affirmation-graph.types";
 import type { InferenceTier } from "@codebase/inference";
 
 // 🏷️ Types
@@ -26,12 +22,4 @@ export interface DocumentStep {
   readonly messages: PromptMessage[];
   readonly stage: string;
   readonly tier: InferenceTier;
-}
-
-/** One check of one affirmation against one criterion. */
-export interface ValidationStep {
-  readonly criterion: ValidationCriterion;
-  readonly grammar: IdentifiedGrammar;
-  readonly state: AffirmationGraphState;
-  readonly text: string;
 }

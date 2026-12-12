@@ -56,8 +56,38 @@ export const generatedAffirmationsSchema = z.object({
     .transform((texts) => texts.map((text) => text.replace(/\.+$/u, ""))),
 });
 
+/** The planner's answer: one or more facets, each named and described. */
+export const facetPlanSchema = z.object({
+  facets: z
+    .array(
+      z.object({
+        imagery: z.string(),
+        lesson: z.string(),
+        name: z.string(),
+      }),
+    )
+    .min(1),
+});
+
+/** A rewritten line and the facet it draws on. */
+export const rewrittenAffirmationSchema = z.object({
+  affirmation: z.string(),
+  facetName: z.string(),
+});
+
 /** A validator's verdict: `valid`, and a `reason` when it is not. */
 export const validationResultSchema = z.object({
   reason: z.string().nullish(),
   valid: z.boolean(),
+});
+
+/** The judge's clashing groups, by line number. */
+export const distinctnessVerdictSchema = z.object({
+  groups: z.array(
+    z.object({
+      affirmationLabels: z.array(z.number().int()),
+      keeperLabel: z.number().int(),
+      reason: z.string(),
+    }),
+  ),
 });

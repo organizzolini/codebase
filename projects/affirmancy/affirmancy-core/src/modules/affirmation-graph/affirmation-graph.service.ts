@@ -1,9 +1,8 @@
-import { END, START, StateGraph } from "@langchain/langgraph";
-import { Inject, Injectable } from "@nestjs/common";
+import { END, Send, START, StateGraph } from "@langchain/langgraph";
+import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
 import {
-  GenerationService,
   Grammar,
   GrammarExample,
   InjectRepository,
@@ -12,52 +11,66 @@ import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import {
-  generatedAffirmationsSchema,
-  validationResultSchema,
+  distinctnessVerdictSchema,
+  facetPlanSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
-import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
+import {
+  NO_TOKEN_USAGE,
+  SEARCH_SOURCES_NODE,
+} from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
+  AFFIRMATION_MAXIMUM_CONCURRENCY,
+  AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import {
-  cleanAffirmationText,
-  currentGrammar,
-  describeMissingAffirmations,
-  describeValidationFailure,
+  assignFacets,
+  clashRewriteInputs,
+  facetsOfGrammar,
+  outcomesInGrammarOrder,
   recursionLimitFor,
-  retryDelayMilliseconds,
-  sumTokenUsage,
   toIdentifiedGrammar,
+  toKnownRepeats,
 } from "./affirmation-graph.utilities";
+import { DistinctnessService } from "./modules/distinctness/distinctness.service";
+import {
+  findNearDuplicateGroups,
+  idOfLabel,
+  mergeClashGroups,
+  sortInGrammarOrder,
+} from "./modules/distinctness/distinctness.utilities";
+import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
+import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
   DocumentResult,
   DocumentStep,
-  ValidationStep,
 } from "./affirmation-graph-node.types";
 import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
-  CandidateReview,
   IdentifiedGrammar,
-  RetryDelay,
-  Verdict,
+  StoredAffirmation,
 } from "./affirmation-graph.types";
+import type {
+  ClashGroup,
+  ClashRewriteInput,
+} from "./modules/distinctness/distinctness.types";
+import type { GrammarBranchInput } from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
+import type { TokenUsage } from "@codebase/inference";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph, from source search through per-grammar generation and validation with retries. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facet planning, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -68,12 +81,11 @@ export class AffirmationGraphService {
     private readonly grammars: Repository<Grammar>,
     @InjectRepository(GrammarExample)
     private readonly grammarExamples: Repository<GrammarExample>,
-    private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
     private readonly researchGraph: ResearchGraphService,
-    @Inject(AFFIRMATION_RETRY_DELAY)
-    private readonly retryDelay: RetryDelay,
+    private readonly grammarBranch: GrammarBranchService,
+    private readonly distinctness: DistinctnessService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -84,6 +96,42 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Asks the judge which numbered lines clash and maps its numbers back to ids, dropping unknown ones. */
+  private async judgeDistinctness(
+    state: AffirmationGraphState,
+    lines: readonly StoredAffirmation[],
+  ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
+    const messages = this.prompts.affirmationsJudgeDistinctness({
+      subject: state.subject,
+      texts: lines.map(({ text }) => text),
+    });
+    const result = await this.inference.generateStructured(
+      "analytical",
+      distinctnessVerdictSchema,
+      messages,
+    );
+
+    return {
+      call: {
+        answer: JSON.stringify(result.output),
+        messages,
+        stage: "check_distinctness",
+        tier: "analytical",
+        usage: result.usage,
+      },
+      groups: result.output.groups.map(
+        ({ affirmationLabels, keeperLabel, reason }) => ({
+          keeperId: idOfLabel(lines, keeperLabel) ?? "",
+          memberIds: affirmationLabels.flatMap(
+            (label) => idOfLabel(lines, label) ?? [],
+          ),
+          reason,
+        }),
+      ),
+      usage: result.usage,
+    };
+  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -133,90 +181,6 @@ export class AffirmationGraphService {
           .map(({ text }) => text),
       ),
     );
-  }
-
-  /** Has both validators judge one written affirmation. */
-  private async reviewCandidate(
-    state: AffirmationGraphState,
-    grammar: IdentifiedGrammar,
-    text: string,
-  ): Promise<CandidateReview> {
-    const grammarVerdict = await this.validate({
-      criterion: "grammar",
-      grammar,
-      state,
-      text,
-    });
-    const subjectVerdict = await this.validate({
-      criterion: "subject",
-      grammar,
-      state,
-      text,
-    });
-    const verdicts = [grammarVerdict, subjectVerdict];
-
-    return {
-      calls: verdicts.map((verdict) => verdict.call),
-      failures: verdicts
-        .filter((verdict) => !verdict.valid)
-        .map((verdict) =>
-          describeValidationFailure(grammar, text, verdict.reason),
-        ),
-      review: {
-        attempt: state.attempt,
-        grammar: {
-          reason: grammarVerdict.reason ?? null,
-          valid: grammarVerdict.valid,
-        },
-        grammarId: grammar.id,
-        passed: grammarVerdict.valid && subjectVerdict.valid,
-        subject: {
-          reason: subjectVerdict.reason ?? null,
-          valid: subjectVerdict.valid,
-        },
-        text,
-      },
-      usages: verdicts.map((verdict) => verdict.usage),
-    };
-  }
-
-  /** Asks the validator tier whether one affirmation meets one criterion. */
-  private async validate({
-    criterion,
-    grammar,
-    state,
-    text,
-  }: ValidationStep): Promise<Verdict> {
-    const messages =
-      criterion === "grammar"
-        ? this.prompts.affirmationsValidateAffirmation({
-            affirmationText: text,
-            grammar,
-          })
-        : this.prompts.affirmationsValidateAffirmationSubject({
-            affirmationText: text,
-            document: state.document,
-            subject: state.subject,
-          });
-    const result = await this.inference.generateStructured(
-      "validator",
-      validationResultSchema,
-      messages,
-    );
-
-    return {
-      call: {
-        answer: JSON.stringify(result.output),
-        messages,
-        stage:
-          criterion === "grammar" ? "validate_grammar" : "validate_subject",
-        tier: "validator",
-        usage: result.usage,
-      },
-      reason: result.output.reason,
-      usage: result.usage,
-      valid: result.output.valid,
-    };
   }
 
   /** Calls the model for text and keeps the call. */
@@ -281,83 +245,31 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Ends the current grammar: stores the passing affirmations, records how it went and points the graph at the next one. */
-  async finishGrammar(
+  /** The distinctness check: groups clashing lines by a duplicate check, then the judge, and records the groups without rewriting them. */
+  async checkDistinctness(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-
-    if (state.keptTexts.length > 0) {
-      await this.generation.addAffirmations(
-        { subjectId: state.subjectId, subjectType: state.subjectType },
-        state.threadId,
-        { grammarId: grammar.id, texts: state.keptTexts },
-      );
-    }
-
-    return {
-      attempt: 0,
-      attemptPassed: false,
-      candidates: [],
-      grammarIndex: state.grammarIndex + 1,
-      keptTexts: [],
-      outcomes: [
-        {
-          attempts: state.attempt,
-          exhausted: !state.attemptPassed,
-          grammarId: grammar.id,
-          keptCount: state.keptTexts.length,
-          rejectedCount: state.rejectedCount,
-        },
-      ],
-      rejectedCount: 0,
-    };
-  }
-
-  /**
-   * One attempt at the current grammar: waits out any backoff and asks
-   * the creative tier; nothing is stored until the validators have judged it.
-   */
-  async generateAffirmations(
-    state: AffirmationGraphState,
-  ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-
-    if (state.attempt > 0) {
-      await this.retryDelay(retryDelayMilliseconds(state.attempt));
-    }
-
-    const messages = this.prompts.affirmationsGenerateAffirmations({
-      documentAnalysis: state.documentAnalysis,
-      grammar,
-      subject: state.subject,
-    });
-    const result = await this.inference.generateStructured(
-      "creative",
-      generatedAffirmationsSchema,
-      messages,
+    const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
+    const deterministic = findNearDuplicateGroups(lines);
+    const judgment =
+      lines.length === 0
+        ? undefined
+        : await this.judgeDistinctness(state, lines);
+    const clashGroups = mergeClashGroups(
+      deterministic,
+      judgment?.groups ?? [],
+      lines,
     );
-
-    // The prompt asks for a full set, but only the missing ones are used, so
-    // kept ones never pass the target; a text that cleans to nothing is dropped.
-    const candidates = result.output.affirmations
-      .map((written) => cleanAffirmationText(written))
-      .filter((text) => text !== "")
-      .slice(0, AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length);
+    // A check past the last rewrite ends the loop, so whatever it still finds stays as known repeats.
+    const endsLoop =
+      state.distinctnessRounds + 1 > AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS;
 
     return {
-      attempt: state.attempt + 1,
-      candidates,
-      modelCalls: [
-        {
-          answer: JSON.stringify(result.output),
-          messages,
-          stage: "generate_affirmations",
-          tier: "creative",
-          usage: result.usage,
-        },
-      ],
-      tokenUsage: result.usage,
+      clashGroups,
+      distinctnessRounds: state.distinctnessRounds + 1,
+      knownRepeats: endsLoop ? clashGroups : [],
+      modelCalls: judgment === undefined ? [] : [judgment.call],
+      tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
     };
   }
 
@@ -381,6 +293,41 @@ export class AffirmationGraphService {
     };
   }
 
+  /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
+  async planFacets(
+    state: AffirmationGraphState,
+  ): Promise<AffirmationGraphUpdate> {
+    const messages = this.prompts.affirmationsPlanFacets({
+      documentAnalysis: state.documentAnalysis,
+      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
+      subject: state.subject,
+    });
+    const result = await this.inference.generateStructured(
+      "analytical",
+      facetPlanSchema,
+      messages,
+    );
+
+    return {
+      facets: result.output.facets,
+      grammarFacets: assignFacets(
+        result.output.facets,
+        state.grammars.length,
+        AFFIRMATIONS_PER_GRAMMAR,
+      ),
+      modelCalls: [
+        {
+          answer: JSON.stringify(result.output),
+          messages,
+          stage: "plan_facets",
+          tier: "analytical",
+          usage: result.usage,
+        },
+      ],
+      tokenUsage: result.usage,
+    };
+  }
+
   /** Writes affirmations for each grammar as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(
     subjectReference: SubjectReference,
@@ -395,7 +342,6 @@ export class AffirmationGraphService {
       threadId,
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
-    // A grammar loops until it passes, runs out of attempts, or none are left.
     const nodes = AFFIRMATION_GRAPH_NODES;
 
     const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
@@ -411,101 +357,78 @@ export class AffirmationGraphService {
       .addNode(nodes.analyzeDocument, async (state) =>
         this.analyzeDocument(state),
       )
-      .addNode(nodes.generateAffirmations, async (state) =>
-        this.generateAffirmations(state),
+      .addNode(nodes.planFacets, async (state) => this.planFacets(state))
+      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput) =>
+        this.grammarBranch.writeGrammar(input),
       )
-      .addNode(nodes.validateAffirmations, async (state) =>
-        this.validateAffirmations(state),
+      .addNode(nodes.checkDistinctness, async (state) =>
+        this.checkDistinctness(state),
       )
-      .addNode(nodes.finishGrammar, async (state) => this.finishGrammar(state))
+      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput) =>
+        this.distinctness.rewriteClash(input),
+      )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
       .addEdge(nodes.generateDocument, nodes.analyzeDocument)
+      .addEdge(nodes.analyzeDocument, nodes.planFacets)
       .addConditionalEdges(
-        nodes.analyzeDocument,
+        nodes.planFacets,
         (state) =>
-          state.grammars.length > 0 ? nodes.generateAffirmations : END,
-        [nodes.generateAffirmations, END],
+          state.grammars.map(
+            (grammar, grammarIndex) =>
+              new Send(nodes.writeGrammar, {
+                document: state.document,
+                documentAnalysis: state.documentAnalysis,
+                facets: facetsOfGrammar(state, grammarIndex),
+                grammar,
+                grammarIndex,
+                subject: state.subject,
+                subjectId: state.subjectId,
+                subjectType: state.subjectType,
+                threadId: state.threadId,
+              }),
+          ),
+        [nodes.writeGrammar],
       )
-      .addEdge(nodes.generateAffirmations, nodes.validateAffirmations)
+      .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
       .addConditionalEdges(
-        nodes.validateAffirmations,
+        nodes.checkDistinctness,
         (state) =>
-          state.attemptPassed || state.attempt >= AFFIRMATION_MAXIMUM_ATTEMPTS
-            ? nodes.finishGrammar
-            : nodes.generateAffirmations,
-        [nodes.finishGrammar, nodes.generateAffirmations],
-      )
-      .addConditionalEdges(
-        nodes.finishGrammar,
-        (state) =>
-          state.grammarIndex < state.grammars.length
-            ? nodes.generateAffirmations
+          state.clashGroups.length > 0 &&
+          state.distinctnessRounds <= AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS
+            ? clashRewriteInputs(state).map(
+                (input) => new Send(nodes.rewriteClashes, input),
+              )
             : END,
-        [nodes.generateAffirmations, END],
+        [nodes.rewriteClashes, END],
       )
+      .addEdge(nodes.rewriteClashes, nodes.checkDistinctness)
       .compile({ checkpointer });
     const state = await invokeThread(threadId, async () =>
       graph.invoke(
         { grammars, subject, subjectId, subjectType, threadId },
         {
           ...configuration,
-          recursionLimit: recursionLimitFor(grammars.length),
+          maxConcurrency: AFFIRMATION_MAXIMUM_CONCURRENCY,
+          recursionLimit: recursionLimitFor(),
         },
       ),
     );
 
     return {
-      outcomes: state.outcomes,
+      distinctness: {
+        knownRepeats: toKnownRepeats(
+          state.knownRepeats,
+          state.storedAffirmations,
+        ),
+        rewrittenCount: state.rewrittenCount,
+        rounds: state.distinctnessRounds,
+      },
+      outcomes: outcomesInGrammarOrder(state.outcomes),
       threadId,
       tokenUsage: state.tokenUsage,
       validationFailures: state.validationFailures,
-    };
-  }
-
-  /**
-   * Checks the latest attempt's affirmations against grammar and subject;
-   * complete once enough are kept.
-   */
-  async validateAffirmations(
-    state: AffirmationGraphState,
-  ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-    const candidates: CandidateReview[] = [];
-
-    for (const text of state.candidates) {
-      candidates.push(await this.reviewCandidate(state, grammar, text));
-    }
-
-    const kept = candidates
-      .filter(({ review }) => review.passed)
-      .map(({ review }) => review.text);
-    const keptTexts = [...state.keptTexts, ...kept];
-    const wanted = AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length;
-    const failures = candidates.flatMap((candidate) => candidate.failures);
-
-    return {
-      attemptPassed: keptTexts.length >= AFFIRMATIONS_PER_GRAMMAR,
-      keptTexts,
-      modelCalls: candidates.flatMap((candidate) => candidate.calls),
-      rejectedCount:
-        state.rejectedCount + state.candidates.length - kept.length,
-      reviews: candidates.map((candidate) => candidate.review),
-      tokenUsage: sumTokenUsage(
-        candidates.flatMap((candidate) => candidate.usages),
-      ),
-      validationFailures:
-        state.candidates.length < wanted
-          ? [
-              ...failures,
-              describeMissingAffirmations(
-                grammar,
-                state.candidates.length,
-                wanted,
-              ),
-            ]
-          : failures,
     };
   }
 }

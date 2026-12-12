@@ -39,7 +39,7 @@ Be concise.`,
   },
   affirmationsGenerateAffirmations: {
     system: `You are an affirmation writer specializing in spirituality and personal growth.
-Generate exactly 3 affirmations for the given tarot card that match a specific grammatical form.
+Generate exactly {affirmationCount} affirmations for the given tarot card that match a specific grammatical form.
 Each affirmation must conform to the grammar's mood, voice, tense, aspect, person, number, polarity, and form.
 Each affirmation must be thematically connected to the card's meaning, symbolism, and spiritual lessons.
 Each affirmation must be 12 words or fewer — be concise and direct.
@@ -57,7 +57,7 @@ Grammar emoji: {grammarEmoji}
 
 ---
 
-Generate exactly 3 affirmations for "{subjectName}" that:
+Generate exactly {affirmationCount} affirmations for "{subjectName}" that:
 1. Match the grammatical form: {grammarName} ({grammarSpecifiers})
 2. Follow every grammar rule listed above — these are hard requirements, not suggestions
 3. Are thematically connected to {subjectName}'s meaning and symbolism
@@ -65,7 +65,12 @@ Generate exactly 3 affirmations for "{subjectName}" that:
 5. Are 12 words or fewer — be concise and direct
 6. Do not end with a period
 
-Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
+Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+
+Facets:
+{facets}
+
+Return a JSON object with an "affirmations" key containing a list of exactly {affirmationCount} affirmation strings.`,
   },
   affirmationsGenerateDocument: {
     system: `You are a reference document writer for spiritual subjects. Summarize a research brief into a flowing prose reference document.
@@ -112,6 +117,72 @@ The document should thoroughly cover these topics, weaving them together natural
 - Key symbols, imagery, and archetypes associated with "{subjectName}" and what they reveal about its meaning.
 
 Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
+  },
+  affirmationsJudgeDistinctness: {
+    system: `You are a distinctness judge. Find affirmations that repeat one core message in different words.
+Two affirmations clash when they carry the same core message. Affirmations that share only a theme, a subject or a grammar do not clash.
+For each group, name the most vivid affirmation as the keeper; the others are the ones to reword.
+Return a JSON object with a "groups" key: a list of objects, each with "affirmationLabels" (the numbers of the group's affirmations), "keeperLabel" (the keeper's number, one of those numbers) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
+    user: `Affirmations for "{subjectName}" ({typeName}):
+
+{affirmations}
+
+---
+
+Which of these affirmations clash? Group the ones that carry the same core message, and name the most vivid affirmation of each group as its keeper. Affirmations that share only a theme do not clash.
+
+Return a JSON object with a "groups" key, as the system message describes.`,
+  },
+  affirmationsPlanFacets: {
+    system: `You are a spiritual subject analyst. Plan the facets of a subject that affirmations can draw on.
+Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief.
+Return a JSON object with a "facets" key: a list of objects, each with "name", "imagery" and "lesson" strings.`,
+    user: `Thematic brief for "{subjectName}" ({typeName}):
+
+{documentAnalysis}
+
+---
+
+List at least {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject, not a repeat of another facet. Give each a short "name", its "imagery" and its "lesson".
+
+Return a JSON object with a "facets" key containing the list.`,
+  },
+  affirmationsRewriteAffirmation: {
+    system: `You are an affirmation writer specializing in spirituality and personal growth.
+You rewrite one affirmation that repeats another in the same set, so that every affirmation carries a distinct core message.
+The rewrite must match the grammar's mood, voice, tense, aspect, person, number, polarity, and form, and stay thematically connected to the subject's meaning and symbolism.
+Write from a facet that is used least so far, so the set covers the subject evenly.
+The rewrite must be 12 words or fewer and must not end with a period.
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
+    user: `Subject: "{subjectName}" ({typeName})
+Thematic brief: {documentAnalysis}
+
+Grammar: {grammarName}
+Grammar description: {grammarDescription}
+Example affirmations for this grammar: {grammarExamples}
+Grammatical specifiers: {grammarSpecifiers}
+Grammatical specifier descriptions — follow every rule below exactly:
+{grammarSpecifierDescriptions}
+Grammar emoji: {grammarEmoji}
+
+---
+
+Rewrite this affirmation so that it carries a core message no other affirmation in the set carries:
+"{replacing}"
+
+Facets:
+{facets}
+
+Facet usage so far:
+{facetUsage}
+
+Every current affirmation, including the one being rewritten:
+{affirmations}
+
+Do not reuse the wording of these affirmations:
+{avoid}
+
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
   },
   affirmationsValidateAffirmation: {
     system: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.

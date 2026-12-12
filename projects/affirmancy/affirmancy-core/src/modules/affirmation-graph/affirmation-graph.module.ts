@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import {
-  DatabaseModule,
   Grammar,
   GrammarExample,
   TypeOrmModule,
@@ -12,30 +11,27 @@ import { LoggerModule } from "@codebase/observability";
 import { PromptModule } from "../prompt/prompt.module";
 import { ResearchGraphModule } from "../research-graph/research-graph.module";
 
-import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
-import { sleep } from "./affirmation-graph.utilities";
+import { DistinctnessModule } from "./modules/distinctness/distinctness.module";
+import { GrammarBranchModule } from "./modules/grammar-branch/grammar-branch.module";
 
 /**
  * Owns the graph that researches a subject, writes its reference document and
- * a validated set of affirmations for each grammar, saved as
- * checkpoints, and stores the affirmations that passed. The wait between attempts is provided
- * under `AFFIRMATION_RETRY_DELAY`, a real sleep unless a test replaces it.
+ * a validated set of affirmations for each grammar in parallel, saved as
+ * checkpoints, and stores the affirmations that passed.
  */
 @Module({
   controllers: [],
   exports: [AffirmationGraphService],
   imports: [
-    DatabaseModule,
     InferenceModule,
     LoggerModule,
     PromptModule,
+    DistinctnessModule,
+    GrammarBranchModule,
     ResearchGraphModule,
     TypeOrmModule.forFeature([Grammar, GrammarExample]),
   ],
-  providers: [
-    AffirmationGraphService,
-    { provide: AFFIRMATION_RETRY_DELAY, useValue: sleep },
-  ],
+  providers: [AffirmationGraphService],
 })
 export class AffirmationGraphModule {}

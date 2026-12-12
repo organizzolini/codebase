@@ -1,0 +1,159 @@
+import { Inject, Injectable } from "@nestjs/common";
+
+import { GenerationService } from "@codebase/affirmancy-db";
+import { InferenceService } from "@codebase/inference";
+
+import { rewrittenAffirmationSchema } from "../../../prompt/prompt.constants";
+import { PromptService } from "../../../prompt/prompt.service";
+import {
+  AFFIRMATION_MAXIMUM_ATTEMPTS,
+  AFFIRMATION_RETRY_DELAY,
+} from "../../affirmation-graph.constants";
+import {
+  cleanAffirmationText,
+  describeMissingAffirmations,
+  retryDelayMilliseconds,
+  sumTokenUsage,
+} from "../../affirmation-graph.utilities";
+import { CandidateReviewService } from "../candidate-review/candidate-review.service";
+
+import { facetNameAfterRewrite } from "./distinctness.utilities";
+
+import type { ModelCall } from "../../../research-graph/research-graph-call.types";
+import type { RetryDelay } from "../../affirmation-graph.types";
+import type {
+  ClashRewriteAttempt,
+  ClashRewriteInput,
+  ClashRewriteUpdate,
+} from "./distinctness.types";
+
+/** Rewrites one clashing line: asks for a new text, has both validators judge it, and updates the stored row when one passes. */
+@Injectable()
+export class DistinctnessService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly candidateReview: CandidateReviewService,
+    private readonly generation: GenerationService,
+    private readonly inference: InferenceService,
+    private readonly prompts: PromptService,
+    @Inject(AFFIRMATION_RETRY_DELAY)
+    private readonly retryDelay: RetryDelay,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** One try: asks the creative tier for a rewrite, then has both validators judge it. */
+  private async rewriteAttempt(
+    input: ClashRewriteInput,
+    attempt: number,
+  ): Promise<ClashRewriteAttempt> {
+    const messages = this.prompts.affirmationsRewriteAffirmation({
+      affirmations: input.affirmations,
+      avoid: input.avoid,
+      documentAnalysis: input.documentAnalysis,
+      facets: input.facets,
+      facetUsage: input.facetUsage,
+      grammar: input.grammar,
+      replacing: input.replacing.text,
+      subject: input.subject,
+    });
+    const result = await this.inference.generateStructured(
+      "creative",
+      rewrittenAffirmationSchema,
+      messages,
+    );
+    const call: ModelCall = {
+      answer: JSON.stringify(result.output),
+      messages,
+      stage: "rewrite_affirmation",
+      tier: "creative",
+      usage: result.usage,
+    };
+    const text = cleanAffirmationText(result.output.affirmation);
+
+    if (text === "") {
+      return {
+        calls: [call],
+        facetName: undefined,
+        failures: [describeMissingAffirmations(input.grammar, 0, 1)],
+        passedText: undefined,
+        reviews: [],
+        usages: [result.usage],
+      };
+    }
+
+    const review = await this.candidateReview.reviewCandidate({
+      attempt,
+      document: input.document,
+      grammar: input.grammar,
+      subject: input.subject,
+      text,
+    });
+
+    return {
+      calls: [call, ...review.calls],
+      facetName: result.output.facetName,
+      failures: review.failures,
+      passedText: review.review.passed ? text : undefined,
+      reviews: [review.review],
+      usages: [result.usage, ...review.usages],
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /** Rewrites one line until a rewrite passes both validators; keeps the line when none does. */
+  async rewriteClash(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
+    const attempts: ClashRewriteAttempt[] = [];
+    let passedText: string | undefined;
+    let writtenFacetName: string | undefined;
+    let attempt = 0;
+
+    while (passedText === undefined && attempt < AFFIRMATION_MAXIMUM_ATTEMPTS) {
+      attempt += 1;
+
+      if (attempt > 1) {
+        await this.retryDelay(retryDelayMilliseconds(attempt - 1));
+      }
+
+      const result = await this.rewriteAttempt(input, attempt);
+
+      attempts.push(result);
+      passedText = result.passedText;
+      writtenFacetName = result.facetName;
+    }
+
+    const facetName = facetNameAfterRewrite(
+      input.facets,
+      writtenFacetName,
+      input.replacing.facetName,
+    );
+
+    if (passedText !== undefined) {
+      await this.generation.updateText(input.replacing.id, passedText);
+    }
+
+    return {
+      modelCalls: attempts.flatMap(({ calls }) => calls),
+      reviews: attempts.flatMap(({ reviews }) => reviews),
+      rewrittenCount: passedText === undefined ? 0 : 1,
+      storedAffirmations:
+        passedText === undefined
+          ? []
+          : [
+              {
+                ...input.replacing,
+                text: passedText,
+                ...(facetName === undefined ? {} : { facetName }),
+              },
+            ],
+      tokenUsage: sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
+      validationFailures: attempts.flatMap(({ failures }) => failures),
+    };
+  }
+}

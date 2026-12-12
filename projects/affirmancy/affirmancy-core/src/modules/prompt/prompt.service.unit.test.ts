@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   EXPECTED_MESSAGES,
   EXPECTED_SEARCH_QUERY,
+  FACET_INPUTS,
   GRAMMAR_INPUTS,
   SUBJECT,
 } from "../../../testing/prompt.fixtures";
@@ -84,10 +85,114 @@ describe(PromptService, () => {
     expect(
       service.affirmationsGenerateAffirmations({
         documentAnalysis: "BRIEF TEXT",
+        facets: FACET_INPUTS,
         grammar: GRAMMAR_INPUTS.firstSingular,
         subject: SUBJECT,
       }),
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateAffirmations);
+  });
+
+  it("lists every assigned facet in order", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsGenerateAffirmations({
+      documentAnalysis: "BRIEF TEXT",
+      facets: [
+        {
+          imagery: "FIRST IMAGERY",
+          lesson: "FIRST LESSON",
+          name: "FIRST FACET",
+        },
+        {
+          imagery: "SECOND IMAGERY",
+          lesson: "SECOND LESSON",
+          name: "SECOND FACET",
+        },
+        {
+          imagery: "THIRD IMAGERY",
+          lesson: "THIRD LESSON",
+          name: "THIRD FACET",
+        },
+      ],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      subject: SUBJECT,
+    });
+    const content = user?.content ?? "";
+
+    expect(content).toContain("FIRST IMAGERY");
+    expect(content).toContain("SECOND IMAGERY");
+    expect(content).toContain("THIRD IMAGERY");
+    expect(content.indexOf("FIRST FACET")).toBeGreaterThan(-1);
+    expect(content.indexOf("FIRST FACET")).toBeLessThan(
+      content.indexOf("SECOND FACET"),
+    );
+    expect(content.indexOf("SECOND FACET")).toBeLessThan(
+      content.indexOf("THIRD FACET"),
+    );
+  });
+
+  it("asks for at least as many facets as lines wanted", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsPlanFacets({
+      documentAnalysis: "BRIEF TEXT",
+      linesWanted: 48,
+      subject: SUBJECT,
+    });
+
+    expect(user?.content).toContain("List at least 48 facets");
+    expect(user?.content).toContain("BRIEF TEXT");
+  });
+
+  it("lists each affirmation under a short number for the distinctness judge", async () => {
+    const service = await buildService();
+    const [system, user] = service.affirmationsJudgeDistinctness({
+      subject: SUBJECT,
+      texts: ["I trust the unknown", "I will trust the unknown"],
+    });
+
+    expect(user?.content).toContain("- 1: I trust the unknown");
+    expect(user?.content).toContain("- 2: I will trust the unknown");
+    expect(system?.content).toContain("affirmationLabels");
+    expect(system?.content).toContain("keeperLabel");
+  });
+
+  it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsRewriteAffirmation({
+      affirmations: [
+        { id: "row-1", text: "CURRENT LINE ONE" },
+        { id: "row-2", text: "CURRENT LINE TWO" },
+      ],
+      avoid: ["AVOIDED WORDING"],
+      documentAnalysis: "BRIEF TEXT",
+      facets: [
+        {
+          imagery: "FIRST IMAGERY",
+          lesson: "FIRST LESSON",
+          name: "FIRST FACET",
+        },
+        {
+          imagery: "SECOND IMAGERY",
+          lesson: "SECOND LESSON",
+          name: "SECOND FACET",
+        },
+      ],
+      facetUsage: [
+        { count: 2, facetName: "FIRST FACET" },
+        { count: 0, facetName: "SECOND FACET" },
+      ],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      replacing: "REPLACED WORDING",
+      subject: SUBJECT,
+    });
+    const content = user?.content ?? "";
+
+    expect(content).toContain("FIRST IMAGERY");
+    expect(content).toContain("SECOND IMAGERY");
+    expect(content).toContain("- FIRST FACET: used 2 times");
+    expect(content).toContain("- SECOND FACET: used 0 times");
+    expect(content).toContain("AVOIDED WORDING");
+    expect(content).toContain("CURRENT LINE ONE");
+    expect(content).toContain('"REPLACED WORDING"');
   });
 
   it("renders the grammar validation prompt with the affirmation's braces left alone", async () => {
