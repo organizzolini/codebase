@@ -20,7 +20,7 @@ concurrently, and `FactsService.refresh(manager)` of `caelundas-cli` then adds t
 the events need, drops the ones they no longer do, and brings the facts up to date, all in
 the caller's transaction when it has one, so an ingest needs nothing more.
 `nx run caelundas-cli:start:refresh-metrics` does the same from a shell. The refresh is in
-`caelundas-cli/src/modules/facts`, written with repositories and the query builder.
+`caelundas-cli/src/modules/calendar-events/modules/facts`, written with repositories and the query builder.
 
 ## Dimensions, groups and filters
 

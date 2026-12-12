@@ -8,12 +8,11 @@ import {
   distanceBodies,
   illuminationBodies,
 } from "../caelundas/caelundas.constants";
-
 import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
-} from "./modules/ephemeris-download/ephemeris-download.constants";
+} from "../ephemeris-download/ephemeris-download.constants";
 
 import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
 import type {

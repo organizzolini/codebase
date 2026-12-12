@@ -4,8 +4,8 @@ import { bodies } from "../../src/modules/caelundas/caelundas.constants";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 
+import type { DetectorFamily } from "../../src/modules/caelundas/modules/perfective/perfective.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
-import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 
 /**
  * Philadelphia, 8–10 October 2026, where a T-square repeats; checks shape.

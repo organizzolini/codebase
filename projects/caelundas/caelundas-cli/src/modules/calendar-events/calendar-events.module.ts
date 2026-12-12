@@ -2,10 +2,9 @@ import { Module } from "@nestjs/common";
 
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
-import { FactsModule } from "../facts/facts.module";
-import { TagsModule } from "../tags/tags.module";
-
 import { CalendarEventsService } from "./calendar-events.service";
+import { FactsModule } from "./modules/facts/facts.module";
+import { TagsModule } from "./modules/tags/tags.module";
 
 /**
  * Stores the events a run detects and reads them back by range and

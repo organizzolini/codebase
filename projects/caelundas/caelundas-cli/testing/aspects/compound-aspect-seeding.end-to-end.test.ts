@@ -1,17 +1,17 @@
 import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AspectsUtilitiesService } from "../../src/modules/aspects/modules/utilities/aspects-utilities.service";
 import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
 import { isAspect } from "../../src/modules/caelundas/caelundas.types";
+import { AspectsUtilitiesService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/aspects-utilities.service";
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 
 import type { Aspect, Body } from "../../src/modules/caelundas/caelundas.types";
+import type { DetectorFamily } from "../../src/modules/caelundas/modules/perfective/perfective.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
-import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 import type {
   INestApplicationContext,
   NestApplicationOptions,

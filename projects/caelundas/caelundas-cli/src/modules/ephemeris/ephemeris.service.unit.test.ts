@@ -4,11 +4,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-download.service";
+
 import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
@@ -18,13 +19,11 @@ import type {
   AzimuthElevationEphemeris,
   CoordinateEphemeris,
   DistanceEphemeris,
-  IlluminationEphemeris,
-} from "./ephemeris.types";
-import type {
   EphemerisEntries,
   EphemerisFeatureSets,
+  IlluminationEphemeris,
   JulianDays,
-} from "./internal-ephemeris.types";
+} from "./ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 vi.mock("./ephemeris.constants", async (importOriginal) => {

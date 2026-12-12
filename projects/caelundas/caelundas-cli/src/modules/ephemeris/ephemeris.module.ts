@@ -1,10 +1,11 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisDownloadModule } from "../ephemeris-download/ephemeris-download.module";
+
 import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { EphemerisDownloadModule } from "./modules/ephemeris-download/ephemeris-download.module";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { MathModule } from "./modules/math/math.module";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";

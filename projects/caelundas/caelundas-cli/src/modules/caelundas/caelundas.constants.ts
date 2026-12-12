@@ -1,4 +1,3 @@
-import { typedObjectKeys } from "./caelundas.utilities";
 import {
   symbolByBody,
   symbolByLunarPhase,
@@ -436,3 +435,13 @@ export const MARGIN_MINUTES = 30;
 
 /** Progressive events written per upsert (100). */
 export const PROGRESSIVE_CHUNK_SIZE = 100;
+
+// 🔏 Private Functions
+
+/**
+ * Returns the object keys as a typed array of the object's known keys.
+ */
+function typedObjectKeys<T extends object>(object: T): (keyof T)[] {
+  // type-coverage:ignore-next-line
+  return Object.keys(object) as (keyof T)[];
+}

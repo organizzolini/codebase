@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { typedFromEntries } from "../caelundas/caelundas.types";
+import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-download.service";
 
 import {
   allEphemerisNeeds,
@@ -10,7 +11,6 @@ import {
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
-import { EphemerisDownloadService } from "./modules/ephemeris-download/ephemeris-download.service";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
@@ -64,6 +64,36 @@ export class EphemerisService {
   /** Returns the aggregation service. */
   private getAggregationService(): EphemerisAggregationService {
     return this.ephemerisAggregationService;
+  }
+
+  /** Minute-by-minute ecliptic coordinates for one body. */
+  private getBodyCoordinateEphemeris(args: {
+    body: Body;
+    end: Moment;
+    start: Moment;
+  }): CoordinateEphemeris {
+    const { body, end, start } = args;
+
+    if (this.getConstantsService().isNode(body)) {
+      return this.getCoordinateService().computeNodeBodyMinutes({
+        body,
+        end,
+        start,
+      });
+    }
+
+    const ephemeris: CoordinateEphemeris = {};
+    for (const date of this.getTimeService().generateMinutes(start, end)) {
+      const { julianDayEphemerisTime } =
+        this.getTimeService().dateToJulianDays(date);
+      ephemeris[date.toISOString()] =
+        this.getCoordinateService().computeBodyCoordinate(
+          body,
+          julianDayEphemerisTime,
+        );
+    }
+
+    return ephemeris;
   }
 
   /** Returns the constants service. */
@@ -219,29 +249,10 @@ export class EphemerisService {
     const entries: [Body, CoordinateEphemeris][] = [];
 
     for (const body of bodies) {
-      if (this.getConstantsService().isNode(body)) {
-        entries.push([
-          body,
-          this.getCoordinateService().computeNodeBodyMinutes({
-            body,
-            end,
-            start,
-          }),
-        ]);
-        continue;
-      }
-
-      const ephemeris: CoordinateEphemeris = {};
-      for (const date of this.getTimeService().generateMinutes(start, end)) {
-        const { julianDayEphemerisTime } =
-          this.getTimeService().dateToJulianDays(date);
-        ephemeris[date.toISOString()] =
-          this.getCoordinateService().computeBodyCoordinate(
-            body,
-            julianDayEphemerisTime,
-          );
-      }
-      entries.push([body, ephemeris]);
+      entries.push([
+        body,
+        this.getBodyCoordinateEphemeris({ body, end, start }),
+      ]);
     }
 
     return typedFromEntries(entries);

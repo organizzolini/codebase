@@ -8,13 +8,12 @@ import {
 } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FactsService } from "../facts/facts.service";
-import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
-import { TagsService } from "../tags/tags.service";
-
 import { CalendarEventsService } from "./calendar-events.service";
+import { FactsService } from "./modules/facts/facts.service";
+import { TagPathsService } from "./modules/tags/modules/tag-paths/tag-paths.service";
+import { TagsService } from "./modules/tags/tags.service";
 
-import type { TagPath } from "../tags/tags.types";
+import type { TagPath } from "./modules/tags/tags.types";
 
 const tagPaths = new TagPathsService();
 

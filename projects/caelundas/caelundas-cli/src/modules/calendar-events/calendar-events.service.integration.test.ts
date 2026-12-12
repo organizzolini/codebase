@@ -21,14 +21,14 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
 } from "../../../testing/support/database";
-import { findStoredEvents } from "../../../testing/support/stored-events.utilities";
+import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
 import { tagRepository } from "../../../testing/support/tag-repository";
-import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
-import { TagsService } from "../tags/tags.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
+import { TagPathsService } from "./modules/tags/modules/tag-paths/tag-paths.service";
+import { TagsService } from "./modules/tags/tags.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

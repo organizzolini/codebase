@@ -14,15 +14,13 @@ import type {
   CoordinateEphemeris,
   DistanceEphemeris,
   DistanceEphemerisBody,
-  IlluminationEphemeris,
-  IlluminationEphemerisBody,
-} from "../../ephemeris.types";
-import type {
   EphemerisAccumulators,
   EphemerisEntries,
   EphemerisFeatureSets,
+  IlluminationEphemeris,
+  IlluminationEphemerisBody,
   NonNodeBodyMinuteProcessingArguments,
-} from "../../internal-ephemeris.types";
+} from "../../ephemeris.types";
 import type { Moment } from "moment-timezone";
 
 /**

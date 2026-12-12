@@ -3,13 +3,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AspectGraphService } from "../../src/modules/aspects/modules/calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../src/modules/aspects/modules/compound-phases/progressive-compound-event.service";
-import { StelliumService } from "../../src/modules/aspects/modules/stellium/stellium.service";
-import { ProgressiveUtilitiesService } from "../../src/modules/progressive/progressive-utilities.service";
+import { StelliumService } from "../../src/modules/caelundas/modules/aspects/modules/stellium/stellium.service";
+import { AspectGraphService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/calculation/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/compound-phases/progressive-compound-event.service";
+import { ProgressiveUtilitiesService } from "../../src/modules/caelundas/modules/progressive-utilities/progressive-utilities.service";
 
-import type { AspectBodies } from "../../src/modules/aspects/aspects.types";
 import type { Body } from "../../src/modules/caelundas/caelundas.types";
+import type { AspectBodies } from "../../src/modules/caelundas/modules/aspects/aspects.types";
 
 /**
  * Stelliums as maximal cliques of the conjunction graph, and the

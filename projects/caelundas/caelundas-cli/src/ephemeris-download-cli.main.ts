@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
 import { createCommandFactoryOptions } from "./caelundas-cli.constants";
-import { EphemerisDownloadCliModule } from "./ephemeris-download-cli.module";
+import { EphemerisDownloadCliModule } from "./modules/ephemeris-download/modules/ephemeris-download-cli/ephemeris-download-cli.module";
 
 /** Bootstraps the ephemeris download application. */
 async function main(): Promise<void> {

@@ -10,17 +10,17 @@ import { createMajorAspectsService } from "../testing/aspects/major-aspects.util
 import {
   detectable,
   runCalendarCommand,
-} from "../testing/support/calendar-command.utilities";
+} from "../testing/support/calendar-command/calendar-command.utilities";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
 } from "../testing/support/database";
 
 import { environmentSchema } from "./caelundas-cli.constants";
+import { inputSchema } from "./modules/caelundas/modules/input/input.constants";
+import { IngressesService } from "./modules/caelundas/modules/perfective/modules/ingresses/ingresses.service";
+import { ProgressiveUtilitiesService } from "./modules/caelundas/modules/progressive-utilities/progressive-utilities.service";
 import { MathService } from "./modules/ephemeris/modules/math/math.service";
-import { inputSchema } from "./modules/input/input.constants";
-import { IngressesService } from "./modules/perfective/modules/ingresses/ingresses.service";
-import { ProgressiveUtilitiesService } from "./modules/progressive/progressive-utilities.service";
 
 import type { EphemerisService } from "./modules/ephemeris/ephemeris.service";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

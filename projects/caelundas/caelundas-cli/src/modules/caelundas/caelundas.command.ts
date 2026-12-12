@@ -5,11 +5,11 @@ import { LoggerService } from "@codebase/observability";
 
 import { CalendarEventsService } from "../calendar-events/calendar-events.service";
 import { EphemerisService } from "../ephemeris/ephemeris.service";
-import { InputService } from "../input/input.service";
-import { PerfectiveService } from "../perfective/perfective.service";
-import { ProgressiveService } from "../progressive/progressive.service";
 
 import { PROGRESSIVE_CHUNK_SIZE } from "./caelundas.constants";
+import { InputService } from "./modules/input/input.service";
+import { PerfectiveService } from "./modules/perfective/perfective.service";
+import { ProgressiveService } from "./modules/progressive/progressive.service";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 

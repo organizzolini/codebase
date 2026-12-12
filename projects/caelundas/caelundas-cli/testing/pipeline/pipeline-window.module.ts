@@ -3,8 +3,8 @@ import { ConfigModule } from "@nestjs/config";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { PerfectiveModule } from "../../src/modules/perfective/perfective.module";
-import { ProgressiveModule } from "../../src/modules/progressive/progressive.module";
+import { PerfectiveModule } from "../../src/modules/caelundas/modules/perfective/perfective.module";
+import { ProgressiveModule } from "../../src/modules/caelundas/modules/progressive/progressive.module";
 
 /** The application a sweep boots: both detection passes, nothing that stores or writes. */
 @Module({
