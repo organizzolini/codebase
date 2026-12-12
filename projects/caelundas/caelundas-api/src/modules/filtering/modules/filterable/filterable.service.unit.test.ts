@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { createTags } from "../../../../../testing/tag-index";
+import { createTags } from "../../../../../testing/tags/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { FilterOperator } from "../rules/event-filter-rule.entities";
 
 import { FilterableService } from "./filterable.service";
 
-import type { TagSpec } from "../../../../../testing/tag-index";
+import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
 

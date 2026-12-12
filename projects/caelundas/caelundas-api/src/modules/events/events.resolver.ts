@@ -7,10 +7,6 @@ import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-fi
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { EventPageEntity } from "../paging/event-page.entities";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import {
   EventFacetEntity,
   EventTagRootEntity,
@@ -24,12 +20,15 @@ import {
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
+import { EventPageEntity } from "./modules/paging/event-page.entities";
+import { PagingService } from "./modules/paging/paging.service";
+import { SelectingService } from "./modules/selecting/selecting.service";
+import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { Page, PagedRows } from "../paging/paging.types";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsRange, ReadQuery } from "./events-read.types";
-import type { EventRecord } from "./events.types";
+import type { EventRecord, EventsRange, ReadQuery } from "./events.types";
+import type { Page, PagedRows } from "./modules/paging/paging.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**

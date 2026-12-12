@@ -6,12 +6,12 @@ import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 
-import type { CatalogMetric } from "../../../measures/measures.types";
 import type {
   MetricsDraft,
   MetricsRow,
   MetricsTreeSource,
 } from "../../metrics.types";
+import type { CatalogMetric } from "../measures/measures.types";
 import type { MetricGroupEntity } from "../results/metric-group.entities";
 import type { MetricValueEntity } from "../results/metric-value.entities";
 import type { GraphQLData } from "@codebase/interface";

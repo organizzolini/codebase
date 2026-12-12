@@ -10,7 +10,7 @@ import {
   createCalendarEventTagRow,
   createFakeQueryBuilder,
 } from "../../../testing/calendar-event-rows";
-import { createTags } from "../../../testing/tag-index";
+import { createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
@@ -18,12 +18,12 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
-import { SortingOrderService } from "../sorting/modules/order/sorting-order.service";
-import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
+import { SortingOrderService } from "./modules/sorting/modules/order/sorting-order.service";
+import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";
 import type { EventRecord } from "./events.types";

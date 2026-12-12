@@ -7,9 +7,8 @@ import {
   createMeasuresService,
   createSeedCatalog,
 } from "../../../testing/metric-catalog";
-import { createTags } from "../../../testing/tag-index";
+import { createTags } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
-import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
@@ -17,12 +16,13 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
-import { MeasuresService } from "../measures/measures.service";
-import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
+import { FactsService } from "./modules/facts/facts.service";
+import { MeasuresService } from "./modules/measures/measures.service";
+import { MeasureRegistryService } from "./modules/measures/modules/registry/measure-registry.service";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 

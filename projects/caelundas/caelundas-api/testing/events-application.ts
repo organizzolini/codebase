@@ -23,7 +23,7 @@ import { MetricsModule } from "../src/modules/metrics/metrics.module";
 import { ViewsModule } from "../src/modules/views/views.module";
 
 import { toMoment } from "./calendar-event-rows";
-import { tagRepository } from "./tag-repository";
+import { tagRepository } from "./tags/tag-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication } from "@nestjs/common";

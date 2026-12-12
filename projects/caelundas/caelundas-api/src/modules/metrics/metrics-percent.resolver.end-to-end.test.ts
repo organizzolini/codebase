@@ -7,7 +7,7 @@ import {
   refreshTagViews,
   startEventsApplication,
 } from "../../../testing/events-application";
-import { tagRepository } from "../../../testing/tag-repository";
+import { tagRepository } from "../../../testing/tags/tag-repository";
 
 import type {
   EventsApplication,

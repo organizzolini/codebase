@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTags, TAGS_PROVIDERS } from "../../../testing/tag-index";
+import { createTags, TAGS_PROVIDERS } from "../../../testing/tags/tag-index";
 
 import { TagsService } from "./tags.service";
 
-import type { TagSpec } from "../../../testing/tag-index";
+import type { TagSpec } from "../../../testing/tags/tag-index";
 
 const ARIES: TagSpec = { id: "aries", name: "Aries", rank: 1 };
 const TAURUS: TagSpec = { id: "taurus", name: "Taurus", rank: 2 };

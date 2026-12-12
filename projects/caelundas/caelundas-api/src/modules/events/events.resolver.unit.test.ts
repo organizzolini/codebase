@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
@@ -16,14 +16,14 @@ import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
-import { PagingService } from "../paging/paging.service";
-import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
+import { PagingService } from "./modules/paging/paging.service";
+import { SelectingService } from "./modules/selecting/selecting.service";
+import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import type { GroupNode } from "../grouping/grouping.types";

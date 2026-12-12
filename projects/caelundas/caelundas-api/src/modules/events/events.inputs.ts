@@ -2,9 +2,6 @@ import { ArgsType as ArgumentsType, Field } from "@nestjs/graphql";
 
 import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupingEntity } from "../grouping/event-grouping.entities";
-import { EventPageInputEntity } from "../paging/event-page-input.entities";
-import { EventSelectionEntity } from "../selecting/event-selection.entities";
-import { EventSortLevelEntity } from "../sorting/event-sort-level.entities";
 
 import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
@@ -13,6 +10,9 @@ import {
   EVENT_SELECT_ARGUMENT_DESCRIPTION,
   EVENT_SORT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
+import { EventPageInputEntity } from "./modules/paging/event-page-input.entities";
+import { EventSelectionEntity } from "./modules/selecting/event-selection.entities";
+import { EventSortLevelEntity } from "./modules/sorting/event-sort-level.entities";
 
 // 📥 Inputs
 

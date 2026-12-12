@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";

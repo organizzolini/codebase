@@ -1,18 +1,17 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
-import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { MeasuresService } from "../measures/measures.service";
-import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
 
 import { DEFAULT_TIMEZONE } from "./metrics.constants";
+import { FactsService } from "./modules/facts/facts.service";
+import { MeasuresService } from "./modules/measures/measures.service";
+import { MeasureRegistryService } from "./modules/measures/modules/registry/measure-registry.service";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
-import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
   MetricsMeasurer,
   MetricsQuery,
@@ -20,6 +19,10 @@ import type {
   MetricsSpan,
   MetricsSpans,
 } from "./metrics.types";
+import type {
+  CatalogMetric,
+  MetricCatalog,
+} from "./modules/measures/measures.types";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
 

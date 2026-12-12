@@ -2,6 +2,6 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
 
 export default {
   ...projectDefaults,
-  // Measured today, so it only descends from here.
+  // Measured at 8 (MetricsService.findMetrics, SkyfieldSvgService.build); one lower fails.
   limits: { ...projectDefaults.limits, maximumCallableBreadth: 8 },
 };

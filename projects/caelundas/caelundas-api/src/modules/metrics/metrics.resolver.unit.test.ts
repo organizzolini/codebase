@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
@@ -12,18 +12,18 @@ import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
-import { MeasuresService } from "../measures/measures.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
+import { MeasuresService } from "./modules/measures/measures.service";
 
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
-import type { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { MetricsQuery } from "./metrics.types";
 import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
+import type { MetricCatalogEntity } from "./modules/measures/modules/catalog/metric-catalog.entities";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
 

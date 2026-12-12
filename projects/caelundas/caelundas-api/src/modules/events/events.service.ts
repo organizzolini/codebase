@@ -6,20 +6,23 @@ import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { SortingService } from "../sorting/sorting.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
+import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
-import type { SortLevel } from "../sorting/sorting.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type { EventsRange, EventsReadOptions } from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
-import type { EventRecord } from "./events.types";
+import type {
+  EventRecord,
+  EventsRange,
+  EventsReadOptions,
+} from "./events.types";
+import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 

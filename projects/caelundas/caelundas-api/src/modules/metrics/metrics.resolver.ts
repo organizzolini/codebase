@@ -4,12 +4,12 @@ import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { MeasuresService } from "../measures/measures.service";
-import { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
 import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
+import { MeasuresService } from "./modules/measures/measures.service";
+import { MetricCatalogEntity } from "./modules/measures/modules/catalog/metric-catalog.entities";
 import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 import type { MetricsQuery } from "./metrics.types";

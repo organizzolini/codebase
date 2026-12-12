@@ -1,8 +1,8 @@
 import type { EventRecord } from "../events/events.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
-import type { CatalogMetric } from "../measures/measures.types";
 import type { TagIndex } from "../tags/tags.types";
+import type { CatalogMetric } from "./modules/measures/measures.types";
 import type { MetricGroupEntity } from "./modules/results/metric-group.entities";
 import type { GraphQLData } from "@codebase/interface";
 

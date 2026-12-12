@@ -13,7 +13,7 @@ import {
   tagCalendarEvent,
 } from "../../../testing/events-application";
 import { SEEDED_METRIC_SLUGS } from "../../../testing/metric-catalog";
-import { tagRepository } from "../../../testing/tag-repository";
+import { tagRepository } from "../../../testing/tags/tag-repository";
 
 import type {
   EventsApplication,

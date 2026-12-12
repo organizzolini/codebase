@@ -1,11 +1,11 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { createTags } from "../../../../../testing/tag-index";
+import { createTags } from "../../../../../testing/tags/tag-index";
 
 import { GroupableService } from "./groupable.service";
 
-import type { TagSpec } from "../../../../../testing/tag-index";
+import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
 

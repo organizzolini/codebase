@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createTagIndex } from "../../../testing/tag-index";
+import { createTagIndex } from "../../../testing/tags/tag-index";
 
 import { FilteringService } from "./filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";

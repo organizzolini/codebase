@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createEventRecord } from "../../../../../testing/event-record";
-import { createTagIndex } from "../../../../../testing/tag-index";
+import { createTagIndex } from "../../../../../testing/tags/tag-index";
 
 import { EventFilterNumbersService } from "./event-filter-numbers.service";
 import { EventFilterValuesService } from "./event-filter-values.service";
