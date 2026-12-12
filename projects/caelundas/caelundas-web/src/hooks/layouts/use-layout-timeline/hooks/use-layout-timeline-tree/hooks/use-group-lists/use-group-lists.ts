@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from "react";
 
-import { ID_SEPARATOR } from "../../use-timeline-groups.constants";
+import { ID_SEPARATOR } from "../use-timeline-groups/use-timeline-groups.constants";
 
-import type { TimelineRows } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { TimelineGroupList } from "../../use-timeline-groups.types";
+import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineGroupList } from "../use-timeline-groups/use-timeline-groups.types";
 import type { UseGroupListsResult } from "./use-group-lists.types";
 import type { GanttResource } from "@codebase/presentation";
 

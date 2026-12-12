@@ -1,8 +1,7 @@
 import { useCallback } from "react";
 
 import { TIMELINE_VIEWPORT } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
-
-import { useViewportReaders } from "./hooks/use-viewport-readers/use-viewport-readers";
+import { useViewportReaders } from "../use-viewport-readers/use-viewport-readers";
 
 import type { UseTimelineWindowResult } from "../use-timeline-window/use-timeline-window.types";
 import type { UseVisibleRowsResult } from "./use-visible-rows.types";
@@ -10,7 +9,7 @@ import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 // 🧩 Hook
 
 /**
- * Gives the visible rows functions.
+ * Watches which timeline rows are visible, reporting them once a frame at most.
  */
 export function useVisibleRows(
   getVisibleTimelineRows: UseTimelineWindowResult["getVisibleTimelineRows"],
@@ -22,7 +21,7 @@ export function useVisibleRows(
 
   // 💪 Handlers
   /**
-   * Reports visible rows once a frame at most, now and on each scroll or resize, until the returned cleanup runs.
+   * Reports visible rows, once per frame at most, on scroll or resize.
    */
   const watchVisibleRows = useCallback(
     (

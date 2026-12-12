@@ -1,10 +1,10 @@
 import { createElement, useCallback, useMemo } from "react";
 
-import { EventGroupTimeline } from "../../../../../../../../../components/event-groups/event-group-timeline/event-group-timeline";
+import { EventGroupTimeline } from "../../../../../../../components/event-groups/event-group-timeline/event-group-timeline";
 
-import type { TimelineGroup } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { EventGroupLevelInput } from "../../../../../../../../../graphql/generated/operations";
-import type { UseTableGroupsResult } from "../../../../../../../../layout-database-table/use-table-groups/use-table-groups.types";
+import type { TimelineGroup } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+import type { UseTableGroupsResult } from "../../../../../../layout-database-table/use-table-groups/use-table-groups.types";
 import type { UseRowLabelsResult } from "./use-row-labels.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -31,7 +31,7 @@ export function useRowLabels(
 
   // 💪 Handlers
   /**
-   * A renderer of the rows' names, each led by its icon, tinted with its group's color, and a group's a caret toggle.
+   * Renders row names: icon first, group-tinted, a group's with a caret toggle.
    */
   const createRowLabelRenderer = useCallback(
     (

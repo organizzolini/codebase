@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { useTreeWidth } from "./hooks/use-tree-width/use-tree-width";
+import { useTreeWidth } from "../use-tree-width/use-tree-width";
 
-import type { TreePanelBase } from "./hooks/use-tree-width/use-tree-width.types";
+import type { TreePanelBase } from "../use-tree-width/use-tree-width.types";
 import type { UseTimelineTreeResult } from "./use-timeline-tree.types";
 import type { GanttResource } from "@codebase/presentation";
 

@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 
-import { useClusterRun } from "./hooks/use-cluster-run/use-cluster-run";
+import { useClusterRun } from "../use-cluster-run/use-cluster-run";
+
 import {
   COLUMN_MINUTES,
   MARKER_REM,
@@ -16,7 +17,7 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gathers the markers that would overlap at a scale and zoom into bars counting them: a run starting within one marker's width of its first becomes one cluster. Made anew only when the bars, scale or zoom change.
+ * Gathers markers that would overlap at a scale and zoom into counting bars; made anew only when the bars, scale or zoom change.
  */
 export function useBarClustering(
   bars: readonly GanttEvent<TimelineBar>[],
@@ -31,7 +32,7 @@ export function useBarClustering(
 
   // 💪 Handlers
   /**
-   * Gathers one row's markers into runs, each starting within one marker's width of its first, and draws each run as one bar.
+   * Gathers a row's markers into runs, each starting within a marker's width.
    */
   const clusterRow = useCallback(
     (
@@ -80,7 +81,7 @@ export function useBarClustering(
   );
 
   /**
-   * Draws a span as it is, and gathers the markers of each row that would overlap into bars counting them.
+   * Keeps spans, and gathers each row's overlapping markers into count bars.
    */
   const clusterTimelineBars = useCallback(
     (
@@ -111,7 +112,7 @@ export function useBarClustering(
   );
 
   /**
-   * How much time one marker's width covers at a scale and zoom, in milliseconds; closer markers would overlap, so they cluster.
+   * Milliseconds one marker's width covers; markers closer than that cluster.
    */
   const getClusterSpan = useCallback(
     (at: TimelineScale, zoomed: number): number =>

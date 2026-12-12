@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { TimelineRowBox } from "../../../use-timeline-window/use-timeline-window.types";
+import type { TimelineRowBox } from "../use-timeline-window/use-timeline-window.types";
 import type { UseViewportReadersResult } from "./use-viewport-readers.types";
 
 // 🧩 Hook
@@ -15,7 +15,7 @@ export function useViewportReaders(): UseViewportReadersResult {
 
   // 💪 Handlers
   /**
-   * The timeline body's rows in order, each with its height as laid out.
+   * The body's rows in order, each with its laid-out height.
    */
   const readRowBoxes = useCallback(
     (viewport: HTMLElement): TimelineRowBox[] => {
@@ -36,7 +36,7 @@ export function useViewportReaders(): UseViewportReadersResult {
   );
 
   /**
-   * How far the timeline body has scrolled above its viewport's top, and how tall the viewport is.
+   * The body's scroll above the viewport top, and the viewport height.
    */
   const readViewport = useCallback(
     (viewport: HTMLElement): { scrollTop: number; viewportHeight: number } => {

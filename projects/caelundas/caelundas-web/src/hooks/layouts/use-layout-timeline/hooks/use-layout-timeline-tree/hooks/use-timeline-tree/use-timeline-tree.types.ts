@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { TreePanelBase } from "./hooks/use-tree-width/use-tree-width.types";
+import type { TreePanelBase } from "../use-tree-width/use-tree-width.types";
 import type { CSSProperties } from "react";
 
 /**

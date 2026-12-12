@@ -7,8 +7,7 @@ import {
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
 import { useEventGroupTree } from "../../../../../../group-strip/use-event-group-tree/use-event-group-tree";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
-
-import { useUngroupedRows } from "./hooks/use-ungrouped-rows/use-ungrouped-rows";
+import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
 import type {

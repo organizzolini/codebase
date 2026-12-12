@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGroupLists } from "./use-group-lists";
 
-import type { TimelineRows } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 
 const ROWS: TimelineRows = {
   counts: new Map(),

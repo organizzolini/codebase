@@ -1,4 +1,4 @@
-import { COUNT_COLUMN_WIDTH } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
+import { COUNT_COLUMN_WIDTH } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 
 import {
   CARET_WIDTH,
@@ -23,7 +23,7 @@ import type { CSSProperties } from "react";
 // 🧩 Hook
 
 /**
- * Gives the tree width functions.
+ * Measures the tree panel's widths from the rows showing, within the window's share, and styles the pane.
  */
 export function useTreeWidth(): UseTreeWidthResult {
   // 🪝 Hooks

@@ -1,16 +1,16 @@
 import { useCallback } from "react";
 
-import { PREVIEW_LENGTH } from "../../use-bar-clustering.constants";
+import { PREVIEW_LENGTH } from "../use-bar-clustering/use-bar-clustering.constants";
 
-import type { TimelineBar } from "../../../../../../../../../components/events/event-timeline/event-timeline.types";
-import type { CalendarEventRecord } from "../../../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
+import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseClusterRunResult } from "./use-cluster-run.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Gives what a run of overlapping markers is drawn as: the names and records it holds, a title previewing them, and the one bar for it.
+ * Gives what a run of overlapping markers draws as: its names and records, a title previewing them, and one bar.
  */
 export function useClusterRun(): UseClusterRunResult {
   // 🪝 Hooks
@@ -38,7 +38,7 @@ export function useClusterRun(): UseClusterRunResult {
   );
 
   /**
-   * A cluster's title: its names, comma separated and cut short, with how many more follow.
+   * A cluster's title: names cut short, with how many more follow.
    */
   const previewEvents = useCallback((names: readonly string[]): string => {
     let preview = "";
@@ -66,7 +66,7 @@ export function useClusterRun(): UseClusterRunResult {
   }, []);
 
   /**
-   * One bar for a run of markers: the marker itself when alone, or a count bar running until the run ends.
+   * A run's bar: its lone marker, or a count bar.
    */
   const toCluster = useCallback(
     (

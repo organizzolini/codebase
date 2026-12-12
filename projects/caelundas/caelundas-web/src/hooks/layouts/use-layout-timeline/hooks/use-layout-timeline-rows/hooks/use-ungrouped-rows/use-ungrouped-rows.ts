@@ -1,17 +1,17 @@
-import { ALL_EVENTS_ROW } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
-import { useEventLabel } from "../../../../../../../../events/use-event-label/use-event-label";
+import { ALL_EVENTS_ROW } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
+import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
 
-import type { TimelineBar } from "../../../../../../../../../components/events/event-timeline/event-timeline.types";
-import type { TimelineRows } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { CalendarEventRecord } from "../../../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { EventLabel } from "../../../../../../../../events/use-event-label/use-event-label.types";
+import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
+import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
 import type { UseUngroupedRowsResult } from "./use-ungrouped-rows.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Gives the ungrouped rows functions.
+ * Puts every event on the one row an ungrouped timeline has, each as a read-only colored Gantt event.
  */
 export function useUngroupedRows(): UseUngroupedRowsResult {
   // 🪝 Hooks

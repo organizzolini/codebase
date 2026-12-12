@@ -4,7 +4,7 @@ import type { UseLayoutTimelineBarDialogResult } from "./hooks/use-layout-timeli
 import type { UseLayoutTimelineRowsOptions } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows.types";
 import type { UseLayoutTimelineScaleResult } from "./hooks/use-layout-timeline-scale/use-layout-timeline-scale.types";
 import type { UseTimelineGroupsResult } from "./hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.types";
-import type { TreePanelBase } from "./hooks/use-layout-timeline-tree/hooks/use-timeline-tree/hooks/use-tree-width/use-tree-width.types";
+import type { TreePanelBase } from "./hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.types";
 import type {
   GanttColumn,
   GanttEvent,

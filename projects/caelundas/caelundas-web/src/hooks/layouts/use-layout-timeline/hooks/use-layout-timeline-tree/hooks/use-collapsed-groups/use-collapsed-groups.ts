@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import type { LayoutGroupsAction } from "../../../../../../../use-layout-group-expansion/use-layout-group-expansion.types";
+import type { LayoutGroupsAction } from "../../../../../use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseCollapsedGroupsResult } from "./use-collapsed-groups.types";
 import type { Dispatch } from "react";
 

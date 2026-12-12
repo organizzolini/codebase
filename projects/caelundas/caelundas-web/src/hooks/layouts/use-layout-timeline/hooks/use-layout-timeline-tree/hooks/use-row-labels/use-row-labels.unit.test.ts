@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useRowLabels } from "./use-row-labels";
 
-import type { TimelineGroup } from "../../../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineGroup } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 
 const GROUPS: ReadonlyMap<string, TimelineGroup> = new Map([
   ["/0:a", { fallback: false, key: "a", level: 0 }],

@@ -6,10 +6,9 @@ import {
   LayoutGroupsContext,
 } from "../../../../../use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useLayoutGroupsState } from "../../../../../use-layout-groups-state/use-layout-groups-state";
-
-import { useCollapsedGroups } from "./hooks/use-collapsed-groups/use-collapsed-groups";
-import { useGroupLists } from "./hooks/use-group-lists/use-group-lists";
-import { useRowLabels } from "./hooks/use-row-labels/use-row-labels";
+import { useCollapsedGroups } from "../use-collapsed-groups/use-collapsed-groups";
+import { useGroupLists } from "../use-group-lists/use-group-lists";
+import { useRowLabels } from "../use-row-labels/use-row-labels";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
