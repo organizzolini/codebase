@@ -1,5 +1,5 @@
 import { NAME_TINT_PERCENT } from "../../../components/layouts/layout-database-table/components/table-name-cell/table-name-cell.constants";
-import { useNameTint } from "../../params/use-name-tint/use-name-tint";
+import { useNameTint } from "../../layout-database/use-name-tint/use-name-tint";
 import { useCalendarGroups } from "../../query-data/use-calendar-groups/use-calendar-groups";
 import { useEventOutline } from "../use-event-outline/use-event-outline";
 

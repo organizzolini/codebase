@@ -9,8 +9,8 @@ import {
 
 import { ChartContainer, ChartTooltip } from "@codebase/presentation";
 
-import { useChartsAxis } from "../../../../../hooks/params/use-charts-axis/use-charts-axis";
-import { useCharts } from "../../../../../hooks/params/use-charts/use-charts";
+import { useChartsAxis } from "../../../../../hooks/layout-database/use-charts-axis/use-charts-axis";
+import { useCharts } from "../../../../../hooks/layout-database/use-charts/use-charts";
 import { PREVIOUS_SERIES } from "../../layout-database-charts.constants";
 import { ChartBarTooltip } from "../chart-bar-tooltip/chart-bar-tooltip";
 

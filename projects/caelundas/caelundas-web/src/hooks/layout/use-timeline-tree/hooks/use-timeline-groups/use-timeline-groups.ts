@@ -1,12 +1,12 @@
 import { createElement, use, useEffect, useMemo, useReducer } from "react";
 
+import { TimelineRowLabel } from "../../../../../components/layouts/layout-timeline/components/timeline-row-label/timeline-row-label";
+import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
-import { TimelineRowLabel } from "../../../../../components/layouts/layout-timeline/components/timeline-row-label/timeline-row-label";
-import { useTableGroupsState } from "../../../../layout-database/use-table-groups-state/use-table-groups-state";
-import { useTableGroups } from "../../../../layout-database/use-table-groups/use-table-groups";
+} from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useTableGroupsState } from "../../../../layouts/use-table-groups-state/use-table-groups-state";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 

@@ -2,17 +2,17 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { useBuildEventGroups } from "../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import {
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
-} from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
-import { useBuildEventGroups } from "../../../../group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
+} from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { useTableRows } from "./use-table-rows";
 
-import type { TableGroupsAction } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { TableGroupsAction } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseTableRowsOptions } from "./use-table-rows.types";
 import type { ReactNode } from "react";
 

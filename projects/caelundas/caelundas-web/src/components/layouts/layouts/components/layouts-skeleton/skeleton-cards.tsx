@@ -1,4 +1,5 @@
-import { SkeletonTotalCard } from "./components/skeleton-total-card/skeleton-total-card";
+import { SkeletonTotalCard } from "../../../layout-database-totals/components/skeleton-total-card/skeleton-total-card";
+
 import { CARD_KEYS, REDUCED_MOTION } from "./layouts-skeleton.constants";
 
 import type { ReactNode } from "react";

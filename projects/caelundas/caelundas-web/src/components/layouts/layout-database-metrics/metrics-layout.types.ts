@@ -1,4 +1,4 @@
-import type { UseMetricLayoutOptions } from "../../../hooks/layout/use-metric-layout/use-metric-layout.types";
+import type { UseLayoutMetricsOptions } from "../../../hooks/layout-database/use-layout-metrics/use-layout-metrics.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
@@ -6,7 +6,7 @@ import type { QuerySortLevel } from "../../querying/query-bar/components/sort-st
 /**
  * The Charts' and Totals' properties: the table's query and the toolbar's hooks.
  */
-export interface MetricLayoutProperties extends UseMetricLayoutOptions {
+export interface MetricLayoutProperties extends UseLayoutMetricsOptions {
   className?: string;
   /**
    * Colors by group key; none when colors are off.

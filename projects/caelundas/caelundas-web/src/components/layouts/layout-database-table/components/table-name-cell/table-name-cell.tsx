@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
 import { useEventLabel } from "../../../../../hooks/events/use-event-label/use-event-label";
-import { useNameTint } from "../../../../../hooks/params/use-name-tint/use-name-tint";
+import { useNameTint } from "../../../../../hooks/layout-database/use-name-tint/use-name-tint";
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../events/event-glyphs/event-glyphs";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";

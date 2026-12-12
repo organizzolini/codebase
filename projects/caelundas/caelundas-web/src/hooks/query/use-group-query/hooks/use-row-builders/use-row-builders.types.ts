@@ -1,7 +1,7 @@
 import type { UseEventGroupTreeResult } from "../../../../group-strip/use-event-group-tree/use-event-group-tree.types";
-import type { UseTableGroupsStateResult } from "../../../../layout-database/use-table-groups-state/use-table-groups-state.types";
 import type { UseTableGroupsResult } from "../../../../layout-database/use-table-groups/use-table-groups.types";
 import type { UseTableResult } from "../../../../layout-database/use-table/use-table.types";
+import type { UseTableGroupsStateResult } from "../../../../layouts/use-table-groups-state/use-table-groups-state.types";
 import type { UseCalendarDaysResult } from "../../../../query-data/use-calendar-days/use-calendar-days.types";
 
 // 🏷️ Types

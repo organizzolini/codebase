@@ -1,22 +1,27 @@
-import { useMemo, useReducer } from "react";
+import { use, useMemo, useReducer } from "react";
 
-import { INITIAL_TABLE_GROUPS } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
-import { useTableGroupsState } from "../../layout-database/use-table-groups-state/use-table-groups-state";
+import { useTableGroupsState } from "../use-table-groups-state/use-table-groups-state";
+
+import {
+  INITIAL_TABLE_GROUPS,
+  TableGroupsContext,
+} from "./use-layout-group-expansion.constants";
 
 import type { UseLayoutGroupExpansionResult } from "./use-layout-group-expansion.types";
 
 // 🧩 Hook
 
 /**
- * Holds which groups are open and how far each list has loaded, with what to do to them: one state for every layout to share.
+ * Gives the groups the page shares, open and loaded so far, with what to do to them; a layout's own state when no provider holds them.
  */
 export function useLayoutGroupExpansion(): UseLayoutGroupExpansionResult {
   // 🪝 Hooks
   const { getCollapseActions, reduceTableGroups } = useTableGroupsState();
+  const shared = use(TableGroupsContext);
   const [state, dispatch] = useReducer(reduceTableGroups, INITIAL_TABLE_GROUPS);
 
   // 🏗 Setup
-  const groups = useMemo(
+  const own = useMemo(
     () => ({
       canCollapse: (levels: readonly number[], base?: ReadonlySet<string>) =>
         getCollapseActions(
@@ -40,6 +45,8 @@ export function useLayoutGroupExpansion(): UseLayoutGroupExpansionResult {
     }),
     [state, getCollapseActions],
   );
+
+  const groups = shared.provided ? shared : own;
 
   // 💪 Handlers
 

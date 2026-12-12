@@ -5,8 +5,8 @@ import { METRIC_BRANCHES } from "../../../../../components/layouts/layout-databa
 import { parseMetrics } from "../../../../../components/layouts/layout-database-metrics/layout-database-metrics.utilities";
 import { METRICS_PLACEHOLDER } from "../../../../../components/querying/query-bar/components/select-strip/select-strip.constants";
 import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
-import { useMetricCatalog } from "../../../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "../../../../params/use-metric-values/use-metric-values";
+import { useMetricCatalog } from "../../../../layout-database/use-metric-catalog/use-metric-catalog";
+import { useMetricValues } from "../../../../layout-database/use-metric-values/use-metric-values";
 
 import type {
   QueryFacetModel,

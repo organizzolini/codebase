@@ -2,12 +2,9 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricLayout } from "../../../hooks/layout/use-metric-layout/use-metric-layout";
-import { useTotals } from "../../../hooks/params/use-totals/use-totals";
+import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
+import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { SkeletonCards } from "../layouts/components/layouts-skeleton/skeleton-cards";
-
-import { TotalsCard } from "./components/totals-card/totals-card";
 
 import type { MetricLayoutProperties } from "../layout-database-metrics/metrics-layout.types";
 import type { ReactNode } from "react";
@@ -32,15 +29,11 @@ export function LayoutDatabaseTotals(
   const { className, compare, groupColors, timeZone } = properties;
 
   // 🪝 Hooks
-  const { toTotalsCards } = useTotals();
-  const { catalog } = useMetricCatalog();
-  const layout = useMetricLayout({ ...properties, rootsUntilTouched: true });
+  const { cards, data, error, expanded, refetch, status, toggle } =
+    useLayoutDatabaseTotals(properties);
   const labelId = useId();
 
   // 🏗 Setup
-  const { data, error, expanded, refetch, status, toggle } = layout;
-  const totals = data?.total ?? [];
-  const cards = toTotalsCards(totals, catalog.bySlug);
   // Named by the skeleton's own announcement, which it does not repeat.
   const pending =
     data === undefined
@@ -90,13 +83,13 @@ export function LayoutDatabaseTotals(
           aria-label="Totals"
           className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         >
-          {totals.length === 0 ? (
+          {data.total.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               There are no totals to show for these days.
             </p>
           ) : null}
           {cards.map(({ metric, total }) => (
-            <TotalsCard
+            <EventDatabaseTotals
               key={metric.slug}
               compare={compare}
               expanded={expanded}

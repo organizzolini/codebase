@@ -12,8 +12,8 @@ import {
   serveCalendarApi,
 } from "../../../../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
-import { useMetricCatalog } from "../../../../../hooks/layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useCatalogStatus } from "../../../../../hooks/params/use-catalog-status/use-catalog-status";
+import { useCatalogStatus } from "../../../../../hooks/layout-database/use-catalog-status/use-catalog-status";
+import { useMetricCatalog } from "../../../../../hooks/layout-database/use-metric-catalog/use-metric-catalog";
 
 import { MetricCatalogProvider } from "./metric-catalog-provider";
 import { CATALOG_CACHE } from "./metric-catalog-provider.constants";

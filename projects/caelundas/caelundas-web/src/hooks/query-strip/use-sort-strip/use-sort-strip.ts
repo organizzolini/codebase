@@ -5,7 +5,7 @@ import {
   DEFAULT_SORTS,
   TITLE,
 } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
-import { useMetricCatalog } from "../../layout/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../layout-database/use-metric-catalog/use-metric-catalog";
 import { useFacetTree } from "../../query/use-facet-tree/use-facet-tree";
 import { useSelectQuery } from "../../query/use-select-query/use-select-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";

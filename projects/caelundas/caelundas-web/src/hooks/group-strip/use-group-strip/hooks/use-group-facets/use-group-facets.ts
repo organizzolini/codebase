@@ -1,7 +1,6 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import { TableGroupsContext } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -10,6 +9,7 @@ import {
   FIRST_FACET_KEY,
   GROUP_PLACEHOLDER,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { TableGroupsContext } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupStripItems } from "../../../use-group-strip-items/use-group-strip-items";
 import { useGroupLevels } from "../use-group-levels/use-group-levels";
 

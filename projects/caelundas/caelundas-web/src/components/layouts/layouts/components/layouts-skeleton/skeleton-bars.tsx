@@ -1,4 +1,5 @@
-import { SkeletonChartCard } from "./components/skeleton-chart-card/skeleton-chart-card";
+import { SkeletonChartCard } from "../../../layout-database-charts/components/skeleton-chart-card/skeleton-chart-card";
+
 import {
   CHART_COLUMNS,
   CHART_KEYS,

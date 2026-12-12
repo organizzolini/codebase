@@ -5,17 +5,17 @@ import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
+import { NONE_OPEN } from "../../../../layout-database/use-layout-metric-groups/use-layout-metric-groups.constants";
 import { isMetricLayout } from "../../../../layout/use-layout-parameters/layout-names.utilities";
-import { NONE_OPEN } from "../../../../layout/use-metric-layout/use-metric-layout.constants";
 import { useEventGroupTags } from "../../../use-event-group-tags/use-event-group-tags";
 
-import type { TableGroupsValue } from "../../../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
+import type { TableGroupsValue } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 

@@ -1,7 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
+import { TableGroupsProvider } from "../../../components/layouts/layout-database-table/components/table-groups-provider/table-groups-provider";
+
 import { useLayoutGroupExpansion } from "./use-layout-group-expansion";
+
+import type { ReactNode } from "react";
 
 describe(useLayoutGroupExpansion, () => {
   it("returns its result", () => {
@@ -66,5 +71,24 @@ describe(useLayoutGroupExpansion, () => {
     });
 
     expect(result.current.groups.state.expanded.has("a")).toBe(false);
+  });
+
+  it("shares the state a provider holds, so two layouts open the same groups", () => {
+    const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
+      createElement(TableGroupsProvider, null, children);
+    const { result } = renderHook(
+      () => ({
+        first: useLayoutGroupExpansion(),
+        second: useLayoutGroupExpansion(),
+      }),
+      { wrapper },
+    );
+
+    act(() => {
+      result.current.first.groups.dispatch({ id: "a", type: "toggle" });
+    });
+
+    expect(result.current.second.groups.state.expanded.has("a")).toBe(true);
+    expect(result.current.second.groups).toBe(result.current.first.groups);
   });
 });

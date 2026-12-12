@@ -1,6 +1,5 @@
 import { useLayoutGroupExpansion } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion";
-
-import { TableGroupsContext } from "./table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import type { ReactNode } from "react";
 

@@ -2,10 +2,11 @@ import { act, render, screen } from "@testing-library/react";
 import { use } from "react";
 import { describe, expect, it } from "vitest";
 
-import { TableGroupsProvider } from "./table-groups-provider";
-import { TableGroupsContext } from "./table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 
-import type { TableGroupsValue } from "./table-groups-provider.types";
+import { TableGroupsProvider } from "./table-groups-provider";
+
+import type { TableGroupsValue } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
 
 function renderShared(): { current: TableGroupsValue | undefined } {
   const shared: { current: TableGroupsValue | undefined } = {
