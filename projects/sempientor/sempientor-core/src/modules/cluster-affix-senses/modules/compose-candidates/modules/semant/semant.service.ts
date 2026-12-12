@@ -58,13 +58,14 @@ export class SemantService {
       includeDictionary: boolean;
       limit: number;
       note: null | string;
+      offset: number;
       sequences: readonly MorphemeSequence[];
       sequencesFound: number;
       truncated: boolean;
     },
   ): Promise<SemantResult> {
     const { attested, word } = morphemized;
-    const { sequences, sequencesFound, truncated } = request;
+    const { offset, sequences, sequencesFound, truncated } = request;
     const base = {
       attested,
       dictionary: null,
@@ -91,6 +92,7 @@ export class SemantService {
         readings: toReadings(
           sequences,
           verdictsOf(definitions, sequences.length),
+          offset,
         ),
         requests: definitions.requests,
         version: definitions.version,
@@ -113,6 +115,7 @@ export class SemantService {
               failure: SEMANT_FAILURE_REASONS.quota,
               synthesis: null,
             })),
+            offset,
           ),
           requests: 0,
           version: null,
@@ -133,12 +136,12 @@ export class SemantService {
 
     if (!parsed.success) throw new SemantInputError(parsed.error);
 
-    const { includeDictionary, language, limit, word } = parsed.data;
-    // One reading more than asked for, since forcing inference drops the word's own
+    const { includeDictionary, language, limit, offset, word } = parsed.data;
+    // One reading more than skipped and asked for, since forcing inference drops the word's own
     // reading, which ranks first; `truncated` and `sequencesFound` are computed after.
     const morphemized = await this.morphemizer.morphemizeWord({
       language,
-      limit: limit + 1,
+      limit: limit + offset + 1,
       word,
     });
     const entries = groupDictionary(morphemized.attestedSenses);
@@ -146,7 +149,7 @@ export class SemantService {
     const { found, note, sequences } = selectReadings(
       morphemized,
       answeredByDictionary,
-      limit,
+      { limit, offset },
     );
     const shared = {
       attested: morphemized.attested,
@@ -157,7 +160,7 @@ export class SemantService {
       quotaExhausted: false,
       requests: 0,
       sequencesFound: found,
-      truncated: found > sequences.length,
+      truncated: found > offset + sequences.length,
       version: null,
       word: morphemized.word,
     };
@@ -166,7 +169,7 @@ export class SemantService {
       return {
         ...shared,
         dictionary: entries,
-        readings: toReadings(sequences),
+        readings: toReadings(sequences, [], offset),
         source: "dictionary",
       };
     }
@@ -185,6 +188,7 @@ export class SemantService {
       includeDictionary,
       limit,
       note,
+      offset,
       sequences,
       sequencesFound: shared.sequencesFound,
       truncated: shared.truncated,

@@ -120,6 +120,19 @@ describe(SemantCommand, () => {
       expect(instance.parseLanguage("de")).toBe("de");
     });
 
+    it("takes a whole number of readings to skip from zero and nothing else", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await build();
+
+      expect(instance.parseOffset("0")).toBe(0);
+      expect(instance.parseOffset("3")).toBe(3);
+
+      expect(() => instance.parseOffset("-1")).toThrow("Too small");
+      expect(() => instance.parseOffset("2.5")).toThrow("expected int");
+      expect(() => instance.parseOffset("7abc")).toThrow("expected number");
+    });
+
     it("takes a whole number of readings from 1 to 10 and nothing else", async () => {
       expect.hasAssertions();
 
@@ -146,6 +159,7 @@ describe(SemantCommand, () => {
           includeDictionary: false,
           language: "en",
           limit: 2,
+          offset: 3,
         }),
       );
 
@@ -153,6 +167,7 @@ describe(SemantCommand, () => {
         includeDictionary: false,
         language: "en",
         limit: 2,
+        offset: 3,
         word: "unhappy",
       });
       expect(output.startsWith("# unhappy\n")).toBe(true);
@@ -183,6 +198,7 @@ describe(SemantCommand, () => {
         includeDictionary: undefined,
         language: undefined,
         limit: undefined,
+        offset: undefined,
         word: "unhappy",
       });
     });

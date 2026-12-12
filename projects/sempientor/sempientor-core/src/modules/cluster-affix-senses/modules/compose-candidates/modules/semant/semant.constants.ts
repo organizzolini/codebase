@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { morphemizeWordInputSchema } from "../morphemize-word/morphemize-word.constants";
+import {
+  morphemizeWordInputSchema,
+  SEQUENCE_LIMIT,
+} from "../morphemize-word/morphemize-word.constants";
 import {
   DEFAULT_SEQUENCES,
   SEQUENCE_CEILING,
@@ -68,15 +71,21 @@ export const SEMANT_NOTES = {
 } as const;
 
 /** A request: the morphemizer's word and language, readings, the dictionary toggle. */
-export const semantInputSchema = morphemizeWordInputSchema.extend({
-  includeDictionary: z.boolean().default(true),
-  limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(SEMANT_MAXIMUM_READINGS)
-    .default(DEFAULT_SEQUENCES),
-});
+export const semantInputSchema = morphemizeWordInputSchema
+  .extend({
+    includeDictionary: z.boolean().default(true),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(SEMANT_MAXIMUM_READINGS)
+      .default(DEFAULT_SEQUENCES),
+    offset: z.number().int().min(0).default(0),
+  })
+  .refine(({ limit, offset }) => limit + offset < SEQUENCE_LIMIT, {
+    error: `The readings to skip and explore, with one more, may be at most ${String(SEQUENCE_LIMIT)}`,
+    path: ["offset"],
+  });
 
 /** The model needs configuration it does not have. */
 export class SemantConfigurationError extends Error {

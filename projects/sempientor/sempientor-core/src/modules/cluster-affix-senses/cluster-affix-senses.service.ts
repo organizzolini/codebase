@@ -301,7 +301,7 @@ export class ClusterAffixSensesService {
 
   // 🌎 Public Methods
 
-  /** Clusters the named affix, or the one with most words up to `limit`, a transaction each. */
+  /** Clusters the named affix, or the `limit` with most words after skipping `offset`, a transaction each. */
   async clusterAffixSenses(
     input: ClusterAffixSensesInput = {},
   ): Promise<ClusterAffixSensesSummary> {
@@ -313,6 +313,7 @@ export class ClusterAffixSensesService {
       checked.form ?? null,
       checked.kind ?? null,
       checked.limit,
+      checked.offset,
     ]);
     const results: AffixClustering[] = [];
 

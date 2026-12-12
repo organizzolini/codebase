@@ -9,6 +9,8 @@ import {
   SempientorSemantService,
 } from "@codebase/sempientor-core";
 
+import { wholeNumberSchema } from "../../../../sempientor-cli.constants";
+
 import type { SemantCommandOptions } from "./semant.types";
 
 /**
@@ -18,7 +20,7 @@ import type { SemantCommandOptions } from "./semant.types";
  */
 @Command({
   arguments: "<word>",
-  description: `Say what a word means. The word, attested or not, is read as the morphemes the lexicon knows, each listed with its senses. An attested word answers with its dictionary definitions, with no model call, unless --no-include-dictionary forces a definition inferred from the morphemes; a word the dictionary lacks is always inferred, in one model request that needs OPENROUTER_API_KEY and OPENROUTER_MODEL, with a part of speech and commentary for each reading; when it runs, the typed word and its morpheme glosses are sent to a hosted model (OpenRouter), unlike the commands that call none, and the dictionary path sends nothing. Prints Markdown, or with --format json every field, with the model and version, on standard output. Exits zero for any answer, including a word that cannot be morphemized, a reading the model could not infer and a spent daily quota, which the output states; a bad flag, a missing model variable and a model error exit non-zero. It reads only: ingest, morphemize and induce first for the richest answer`,
+  description: `Say what a word means. The word, attested or not, is read as the morphemes the lexicon knows, each listed with its senses. An attested word answers with its dictionary definitions, with no model call, unless --no-include-dictionary forces a definition inferred from the morphemes; a word the dictionary lacks is always inferred, in one model request that needs OPENROUTER_API_KEY and OPENROUTER_MODEL, with a part of speech and commentary for each reading; when it runs, the typed word and its morpheme glosses are sent to a hosted model (OpenRouter), unlike the commands that call none, and the dictionary path sends nothing. Prints Markdown, or with --format json every field, with the model and version, on standard output. Exits zero for any answer, including a word that cannot be morphemized, a reading the model could not infer and a spent daily quota, which the output states; a bad flag, a missing model variable and a model error exit non-zero. Readings are ranked the same way on every run, --limit takes that many and --offset skips the first ones, so a word with more readings than one request explores is read in pages: --offset 3 after a default run shows the next three, and one more request is spent on each page. It reads only: ingest, morphemize and induce first for the richest answer`,
   name: "semant",
 })
 @Injectable()
@@ -104,6 +106,16 @@ export class SemantCommand extends CommandRunner {
     return false;
   }
 
+  /** Parses `--offset`, the readings to skip. */
+  @Option({
+    description:
+      "Readings to skip first, in the order they are ranked, so --offset 3 --limit 3 explores readings 4 to 6",
+    flags: "-o, --offset <count>",
+  })
+  parseOffset(value: string): number {
+    return wholeNumberSchema.parse(value);
+  }
+
   /** Reads the word and prints the answer in the format. */
   async run(
     passedParameters: string[],
@@ -112,6 +124,7 @@ export class SemantCommand extends CommandRunner {
       includeDictionary,
       language,
       limit,
+      offset,
     }: SemantCommandOptions,
   ): Promise<void> {
     const [word = ""] = passedParameters;
@@ -122,6 +135,7 @@ export class SemantCommand extends CommandRunner {
       includeDictionary,
       language,
       limit,
+      offset,
       word,
     });
 

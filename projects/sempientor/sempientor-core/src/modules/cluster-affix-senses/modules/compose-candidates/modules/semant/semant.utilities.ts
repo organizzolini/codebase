@@ -83,11 +83,11 @@ export function renderSemant(
     : renderMarkdown(result);
 }
 
-/** The readings to answer with, limited, without an attested word's own unless the dictionary answers; says if it was dropped. */
+/** The readings to answer with, after skipping `offset` and limited, without an attested word's own unless the dictionary answers; says if it was dropped. */
 export function selectReadings(
   morphemized: MorphemizedWord,
   answeredByDictionary: boolean,
-  limit: number,
+  { limit, offset }: { limit: number; offset: number },
 ): { found: number; note: null | string; sequences: MorphemeSequence[] } {
   const forced = morphemized.attested && !answeredByDictionary;
   const usable = forced
@@ -98,20 +98,21 @@ export function selectReadings(
   return {
     found: morphemized.sequencesFound - dropped,
     note: dropped > 0 ? SEMANT_NOTES.dropped : null,
-    sequences: usable.slice(0, limit),
+    sequences: usable.slice(offset, offset + limit),
   };
 }
 
-/** The sequences as numbered readings, each with the verdict at its index; a sequence with no verdict was not sought. */
+/** The sequences as readings numbered from `offset` + 1, each with the verdict at its index; a sequence with no verdict was not sought. */
 export function toReadings(
   sequences: readonly MorphemeSequence[],
   verdicts: readonly SemantVerdict[] = [],
+  offset = 0,
 ): SemantReading[] {
   return sequences.map(({ affixUsage, morphemes, stated }, index) => ({
     affixUsage,
     failure: verdicts[index]?.failure ?? null,
     morphemes,
-    sequence: index + 1,
+    sequence: offset + index + 1,
     stated,
     synthesis: verdicts[index]?.synthesis ?? null,
   }));

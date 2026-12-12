@@ -318,6 +318,8 @@ describe(BlockMeaningService, () => {
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
+    await database.dataSource.query("update affixes set word_count = 1");
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -420,7 +422,6 @@ describe(BlockMeaningService, () => {
       embedRequests: 1,
       failed: 2,
       judgeRequests: 3,
-      lastForm: "wraper",
       model: "deterministic/replay",
       passed: 3,
       pending: 5,
@@ -624,7 +625,7 @@ describe(BlockMeaningService, () => {
     expect(prompt).not.toContain("\n4. ");
   });
 
-  it("pages past candidates that stay pending, so they cannot crowd out later ones", async () => {
+  it("pages past candidates that stay pending by offset, so they cannot crowd out later ones", async () => {
     expect.hasAssertions();
 
     const candidates = await placeBlockers();
@@ -635,12 +636,10 @@ describe(BlockMeaningService, () => {
 
     // Three omitted answers: the same three stay at the head of the pending list.
     await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
-      lastForm: "unnew",
       passed: 0,
       unjudged: 3,
     });
     await expect(head.service.blockMeaning(window)).resolves.toMatchObject({
-      lastForm: "unnew",
       unjudged: 3,
     });
 
@@ -649,16 +648,15 @@ describe(BlockMeaningService, () => {
     );
 
     await expect(
-      tail.service.blockMeaning({ ...window, afterForm: "unnew" }),
+      tail.service.blockMeaning({ ...window, offset: 3 }),
     ).resolves.toMatchObject({
       failed: 1,
-      lastForm: "wraper",
       passed: 1,
       pending: 2,
     });
     await expect(
-      tail.service.blockMeaning({ ...window, afterForm: "wraper" }),
-    ).resolves.toMatchObject({ lastForm: null, pending: 0 });
+      tail.service.blockMeaning({ ...window, offset: 5 }),
+    ).resolves.toMatchObject({ pending: 0 });
   });
 
   it("ignores a judgment with a bad value or extra key and leaves only that candidate unjudged", async () => {
@@ -753,7 +751,6 @@ describe(BlockMeaningService, () => {
     ).resolves.toMatchObject({
       failed: 1,
       judgeRequests: 1,
-      lastForm: "kinder",
       passed: 1,
       quotaExhausted: true,
     });
@@ -785,7 +782,6 @@ describe(BlockMeaningService, () => {
     ).resolves.toMatchObject({
       embedRequests: 1,
       judgeRequests: 1,
-      lastForm: "kinder",
       passed: 2,
       quotaExhausted: true,
     });
@@ -795,7 +791,7 @@ describe(BlockMeaningService, () => {
     });
   });
 
-  it("returns no cursor when the quota is spent before any group is judged", async () => {
+  it("stops cleanly when the quota is spent before any group is judged", async () => {
     expect.hasAssertions();
 
     const { model, service } = serviceFor();
@@ -808,7 +804,6 @@ describe(BlockMeaningService, () => {
       service.blockMeaning({ neighbors: 1, surveyId }),
     ).resolves.toMatchObject({
       judgeRequests: 0,
-      lastForm: null,
       quotaExhausted: true,
     });
   });
@@ -856,9 +851,9 @@ describe(BlockMeaningService, () => {
     });
 
     await service.blockMeaning({
-      afterForm: "kinder",
       limit: 1,
       neighbors: 1,
+      offset: 2,
       surveyId,
     });
 
@@ -916,9 +911,9 @@ describe(BlockMeaningService, () => {
       usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
     });
     const summary = await service.blockMeaning({
-      afterForm: "kinder",
       limit: 1,
       neighbors: 1,
+      offset: 2,
       surveyId,
     });
     const prompt = judge.mock.calls[0]?.[2] ?? "";

@@ -4,7 +4,7 @@ import type { ClusterAffixSensesInput } from "@codebase/sempientor-core";
 
 /** The parsed `induce` options; each is optional. */
 export interface InduceCommandOptions {
-  /** How many affixes to cluster at most. */
+  /** How many affixes the run's window holds at most. */
   readonly affixes?: number;
 
   /** The model whose sense embeddings are clustered. */
@@ -24,4 +24,7 @@ export interface InduceCommandOptions {
 
   /** How many senses to define at most. */
   readonly limit?: number;
+
+  /** How many affixes to skip before the window. */
+  readonly offset?: number;
 }

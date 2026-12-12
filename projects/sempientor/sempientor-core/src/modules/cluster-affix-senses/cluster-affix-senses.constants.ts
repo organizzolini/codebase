@@ -22,18 +22,22 @@ export const CLUSTER_SLICE_WIDTH = 1024;
 /** Most passes that reassign senses to their nearest cluster. */
 export const MAX_SETTLE_PASSES = 20;
 
+/** Affixes a run takes unless it says otherwise. */
+export const DEFAULT_AFFIX_LIMIT = 100;
+
 /** What a clustering run is told; each field defaults. */
 export const clusterAffixSensesInputSchema = z.strictObject({
   embeddingModel: z.string().min(1).optional(),
   form: z.string().min(1).optional(),
   kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
   language: z.string().min(1).default("en"),
-  limit: z.int().min(1).default(100),
+  limit: z.int().min(1).default(DEFAULT_AFFIX_LIMIT),
   minimumWords: z.int().min(1).default(2),
+  offset: z.int().min(0).default(0),
   threshold: z.number().min(-1).max(1).default(0.7),
 });
 
-// $1 is the language, $2 and $3 the optional form and kind, $4 the limit.
+// $1 is the language, $2 and $3 the optional form and kind, $4 the limit, $5 the affixes to skip.
 /** The discovered affixes to cluster, the one with the most words first. */
 export const AFFIXES_SQL = `
   select a.id as "affixId", a.form, a.kind::text as kind
@@ -43,7 +47,7 @@ export const AFFIXES_SQL = `
      and ($3::text is null or a.kind::text = $3)
      and exists (select 1 from word_affixes l where l.affix_id = a.id)
    order by a.word_count desc, a.id
-   limit $4`;
+  offset $5 limit $4`;
 
 // $1 is the affix, $2 and $3 the model and dimensions the senses must carry.
 /** The embedded senses of the words bearing the affix. */

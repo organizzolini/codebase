@@ -49,11 +49,11 @@ export const latestVerdictsInputSchema = z.strictObject({
 /** What a pending query asks; model and version go together. */
 export const pendingCandidatesInputSchema = z
   .strictObject({
-    afterForm: z.string().optional(),
     assay: modelAssaySchema,
     limit: z.number().int().min(1).default(DEFAULT_PENDING_LIMIT),
     model: modelSchema.optional(),
     modelVersion: modelSchema.optional(),
+    offset: z.number().int().min(0).default(0),
     surveyId: z.uuid(),
   })
   .refine(
@@ -82,18 +82,20 @@ export const LATEST_VERDICTS_SQL = `
    where assay = $1::model_assay and candidate_id = any($2::uuid[])
    order by candidate_id, created_at desc, id desc`;
 
-// $1 survey, $2 assay, $3 model and $4 version (both null for any model), $5 limit, $6 a form to start after (null for the first). Only candidates both deterministic assays passed.
-/** Candidates with no verdict yet from the model, or from any model. */
+// $1 survey, $2 assay, $3 model and $4 version (both null for any model), $5 limit, $6 candidates to skip. Only candidates both deterministic assays passed. A candidate ranks by the most words any of its affixes has, ranked last.
+/** Candidates with no verdict yet, widest affix first. */
 export const PENDING_CANDIDATES_SQL = `
   select c.id, c.form
     from candidates c
+    left join candidate_parts p on p.candidate_id = c.id and p.affix_id is not null
+    left join affixes a on a.id = p.affix_id
    where c.survey_id = $1
-     and ($6::text is null or c.form > $6)
      and c.form_verdict = 'passed'
      and c.attestation_verdict = 'passed'
      and not exists (
        select 1 from model_verdicts m
         where m.candidate_id = c.id and m.assay = $2::model_assay
           and ($3::text is null or (m."model" = $3 and m.model_version = $4)))
-   order by c.form
-   limit $5`;
+   group by c.id, c.form
+   order by max(a.word_count) desc nulls last, c.form, c.id
+  offset $6 limit $5`;

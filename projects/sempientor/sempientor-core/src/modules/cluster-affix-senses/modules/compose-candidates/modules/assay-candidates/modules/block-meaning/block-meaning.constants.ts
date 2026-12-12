@@ -31,7 +31,6 @@ export const JUDGE_TIER = "validator";
 
 /** What a run is told; each field but the survey defaults. */
 export const blockMeaningInputSchema = z.strictObject({
-  afterForm: z.string().optional(),
   embedBatchSize: z
     .number()
     .int()
@@ -46,6 +45,7 @@ export const blockMeaningInputSchema = z.strictObject({
     .default(DEFAULT_JUDGE_BATCH_SIZE),
   limit: z.number().int().min(1).max(MAXIMUM_LIMIT).default(DEFAULT_LIMIT),
   neighbors: z.number().int().min(1).max(50).default(DEFAULT_NEIGHBORS),
+  offset: z.number().int().min(0).default(0),
   surveyId: z.uuid(),
 });
 

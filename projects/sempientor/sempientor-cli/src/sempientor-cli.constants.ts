@@ -27,6 +27,9 @@ export const createCommandFactoryOptions = (): Readonly<
   };
 };
 
+/** A whole number from zero: a page size or offset. */
+export const wholeNumberSchema = z.coerce.number().int().min(0);
+
 // Only the commands that call a model need the OpenRouter variables.
 /** Postgres variables plus the optional OpenRouter variables. */
 export const environmentSchema = z.object({

@@ -206,6 +206,13 @@ describe(AssaySurveyService, () => {
     };
   }
 
+  /** Disclosed test input: `un-` bears more words than `-er`, which ranks its candidates first. */
+  async function rankAffixes(): Promise<void> {
+    await database.dataSource.query(
+      "update affixes set word_count = case form when 'un' then 100 when 'er' then 50 else 1 end",
+    );
+  }
+
   /** What the verdicts table holds for the survey, by form. */
   async function judged(): Promise<Record<string, string>> {
     const rows = await database.dataSource.query<
@@ -266,6 +273,8 @@ describe(AssaySurveyService, () => {
       .morphemize({ identity: "lexicon", stream: stream(wordLines) });
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
+    await database.dataSource.query("update affixes set word_count = 1");
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -539,6 +548,55 @@ describe(AssaySurveyService, () => {
 
     expect(summary.meaning).toMatchObject({ passed: 1, unjudged: 2 });
     expect(Object.keys(await judged())).toStrictEqual(["unsinge"]);
+  });
+
+  it("takes the candidates of the widest affixes first, and a rerun with no offset continues with the next ones", async () => {
+    expect.hasAssertions();
+
+    await rankAffixes();
+
+    const { assay } = serviceFor(new ScriptedJudgeModel());
+
+    await assay.assaySurvey({ limit: 2, minimumOccurrences: FLOOR, surveyId });
+
+    // `un-` bears more words than `-er`, so its candidates go first, in form order.
+    expect(Object.keys(await judged())).toStrictEqual(["unnew", "unsinge"]);
+
+    await assay.assaySurvey({ limit: 2, minimumOccurrences: FLOOR, surveyId });
+
+    expect(Object.keys(await judged())).toStrictEqual([
+      "fairer",
+      "unnew",
+      "unsinge",
+      "wraper",
+    ]);
+  });
+
+  it("skips --offset pending candidates in that order and judges the next ones, without repeating", async () => {
+    expect.hasAssertions();
+
+    await rankAffixes();
+
+    const { assay } = serviceFor(new ScriptedJudgeModel());
+    const skipped = await assay.assaySurvey({
+      limit: 1,
+      minimumOccurrences: FLOOR,
+      offset: 2,
+      surveyId,
+    });
+
+    expect(skipped.meaning).toMatchObject({ passed: 1 });
+    expect(Object.keys(await judged())).toStrictEqual(["fairer"]);
+
+    const next = await assay.assaySurvey({
+      limit: 1,
+      minimumOccurrences: FLOOR,
+      offset: 2,
+      surveyId,
+    });
+
+    expect(next.meaning).toMatchObject({ passed: 1 });
+    expect(Object.keys(await judged())).toStrictEqual(["fairer", "wraper"]);
   });
 
   it("counts the minimum occurrences against the corpus", async () => {

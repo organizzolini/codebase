@@ -39,9 +39,6 @@ export interface BlockMeaningSummary {
   /** Judging requests the run sent. */
   readonly judgeRequests: number;
 
-  /** Last form to page after; after a quota stop, last judged. */
-  readonly lastForm: null | string;
-
   /** The model that judged. */
   readonly model: string;
 
@@ -106,7 +103,6 @@ export interface Run {
   embedRequests: number;
   judged: number;
   judgeRequests: number;
-  lastProcessed: string | undefined;
   quotaExhausted: boolean;
   unjudged: number;
   unsearched: number;

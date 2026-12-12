@@ -348,6 +348,39 @@ describe(SemantService, () => {
     ]);
   });
 
+  it("pages the readings: --offset skips the first ones, numbers the rest on and repeats none", async () => {
+    const { sequences } = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "unhappiness",
+    });
+    const { service } = serviceWith({
+      [synthesisPrompt("unhappiness", sequences.slice(0, 2))]: REPLY,
+      [synthesisPrompt("unhappiness", sequences.slice(2))]: REPLY,
+    });
+    const forms = (
+      result: Awaited<ReturnType<typeof service.semant>>,
+    ): string[] =>
+      result.readings.map(({ morphemes }) =>
+        morphemes.map(({ form }) => form).join("+"),
+      );
+    const first = await service.semant({
+      limit: 2,
+      offset: 0,
+      word: "unhappiness",
+    });
+    const next = await service.semant({
+      limit: 2,
+      offset: 2,
+      word: "unhappiness",
+    });
+
+    expect(forms(first)).toStrictEqual(["un+happiness", "unhappy+ness"]);
+    expect(first).toMatchObject({ sequencesFound: 3, truncated: true });
+    expect(forms(next)).toStrictEqual(["un+happy+ness"]);
+    expect(next.readings.map(({ sequence }) => sequence)).toStrictEqual([3]);
+    expect(next).toMatchObject({ sequencesFound: 3, truncated: false });
+  });
+
   it("reads a word of two discovered affixes as every reading its affixes make, none of them stated", async () => {
     const { sequences, sequencesFound } = await morphemizer.morphemizeWord({
       limit: 3,

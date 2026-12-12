@@ -25,6 +25,19 @@ describe(EmbedSensesCommand, () => {
     expect(instance).toBeInstanceOf(EmbedSensesCommand);
   });
 
+  it("parses --limit and --offset as whole numbers from zero", async () => {
+    const { instance } = await buildTestingModule(EmbedSensesCommand, {
+      mocks: [SempientorEmbedSensesService],
+    });
+
+    expect(instance.parseLimit("900")).toBe(900);
+    expect(instance.parseOffset("0")).toBe(0);
+
+    expect(() => instance.parseLimit("-1")).toThrow("Too small");
+    expect(() => instance.parseOffset("2.5")).toThrow("expected int");
+    expect(() => instance.parseOffset("abc")).toThrow("expected number");
+  });
+
   it("sets logger context", async () => {
     await expectLoggerContext(EmbedSensesCommand, {
       mocks: [SempientorEmbedSensesService],
@@ -42,9 +55,12 @@ describe(EmbedSensesCommand, () => {
 
     service.embedSenses.mockResolvedValue(SUMMARY);
 
-    await instance.run();
+    await instance.run([], { limit: 900, offset: 50 });
 
-    expect(service.embedSenses).toHaveBeenCalledExactlyOnceWith();
+    expect(service.embedSenses).toHaveBeenCalledExactlyOnceWith({
+      limit: 900,
+      offset: 50,
+    });
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Embedded"),
       undefined,
@@ -63,7 +79,7 @@ describe(EmbedSensesCommand, () => {
 
     mock(SempientorEmbedSensesService).embedSenses.mockResolvedValue(exhausted);
 
-    await expect(instance.run()).resolves.toBeUndefined();
+    await expect(instance.run([], {})).resolves.toBeUndefined();
     expect(logger.warn).toHaveBeenCalledWith(
       expect.stringContaining("quota"),
       undefined,

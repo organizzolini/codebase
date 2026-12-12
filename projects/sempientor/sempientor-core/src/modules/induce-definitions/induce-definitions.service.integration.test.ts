@@ -249,6 +249,44 @@ describe(InduceDefinitionsService, () => {
     responses[definitionPrompt(evidence.negative)] = reply(negative);
   }
 
+  /** Seeds an affix of that many words with `senses` senses and no members, so a run only fails them, in order. */
+  async function seedAffix(
+    form: string,
+    wordCount: number,
+    senses: number,
+  ): Promise<string[]> {
+    const [word] = await database.dataSource.query<{ id: string }[]>(
+      "select id from words order by id limit 1",
+    );
+    const [affix] = await database.dataSource.query<{ id: string }[]>(
+      `insert into affixes (form, kind, language, word_count)
+       values ($1, 'prefix', 'en', $2) returning id`,
+      [form, wordCount],
+    );
+
+    await database.dataSource.query(
+      "insert into word_affixes (word_id, affix_id, stem) values ($1, $2, 'stem')",
+      [word?.id, affix?.id],
+    );
+
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      `insert into morpheme_senses (affix_id, position)
+       select $1, p from generate_series(1, $2::int) p returning id`,
+      [affix?.id, senses],
+    );
+
+    return rows.map(({ id }) => id).toSorted();
+  }
+
+  /** The sense ids a run failed, in the order it took them. */
+  async function failedIds(
+    input: Parameters<InduceDefinitionsService["induceDefinitions"]>[0],
+  ): Promise<string[]> {
+    const summary = await serviceWith(recording()).induceDefinitions(input);
+
+    return summary.failures.map(({ senseId }) => senseId);
+  }
+
   beforeAll(async () => {
     const text = await readFile(FIXTURE, "utf8");
 
@@ -665,5 +703,44 @@ describe(InduceDefinitionsService, () => {
     await expect(
       service.induceDefinitions({ surprise: true } as never),
     ).rejects.toThrow(ZodError);
+  });
+
+  it("pages the affixes with the most words first: --affixes takes a window, --offset skips affixes, and no sense repeats", async () => {
+    expect.hasAssertions();
+
+    const wide = await seedAffix("wide", 900, 2);
+    const mid = await seedAffix("mid", 800, 2);
+    const narrow = await seedAffix("narrow", 700, 2);
+
+    // Within an affix the senses come in position order, which the seed inserted by id.
+    const bySeed = async (ids: string[]): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ id: string }[]>(
+        "select id from morpheme_senses where id = any($1::uuid[]) order by position",
+        [ids],
+      );
+
+      return rows.map(({ id }) => id);
+    };
+    const first = await failedIds({ affixes: 2, offset: 0 });
+    const second = await failedIds({ affixes: 1, offset: 2 });
+
+    expect(first).toStrictEqual([
+      ...(await bySeed(wide)),
+      ...(await bySeed(mid)),
+    ]);
+    expect(second).toStrictEqual(await bySeed(narrow));
+    expect(new Set([...first, ...second]).size).toBe(
+      first.length + second.length,
+    );
+  });
+
+  it("takes at most --limit senses from the window of affixes", async () => {
+    expect.hasAssertions();
+
+    const wide = await seedAffix("wide", 900, 2);
+    const failed = await failedIds({ affixes: 1, limit: 1, offset: 0 });
+
+    expect(failed).toHaveLength(1);
+    expect(wide).toContain(failed[0]);
   });
 });
