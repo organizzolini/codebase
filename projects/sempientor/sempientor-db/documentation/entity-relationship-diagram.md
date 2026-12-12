@@ -2,17 +2,51 @@
 
 <!-- postgresql-erd:start -->
 
-[words (3 tables)](#words-3-tables) · [Standalone tables](#standalone-tables)
+[words (6 tables)](#words-6-tables) · [Standalone tables](#standalone-tables)
 
-## words (3 tables)
+## words (6 tables)
 
 ```mermaid
 erDiagram
   direction LR
+  morphemizations ||--o{ morphemization_parts : parts
+  morphemizations }o--|| words : word
+  morphemization_parts }o--|| morphemes : morpheme
+  morphemization_parts }o--|| morphemizations : morphemization
   pronunciations }o--|| words : word
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
+  morphemes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    enum kind "not nullable"
+    string language "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  morphemizations {
+    string id PK "not nullable"
+    int alternative "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    enum status "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
+  }
+  morphemization_parts {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string morphemeId "not nullable"
+    string morphemizationId "not nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   pronunciations {
     string id PK "not nullable"
     string accent "not nullable"
