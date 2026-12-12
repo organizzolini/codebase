@@ -1,7 +1,4 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ZodError } from "zod";
-
-import { InferenceMissError } from "@codebase/inference";
 
 import { MODEL } from "../../../../../model/model.constants";
 
@@ -14,7 +11,9 @@ import {
 } from "./synthesize-definitions.constants";
 import {
   interpretReply,
+  readModelName,
   settle,
+  structuredReply,
   synthesisPrompt,
 } from "./synthesize-definitions.utilities";
 
@@ -26,7 +25,6 @@ import type {
   SynthesizeDefinitionsInput,
   SynthesizedSequence,
 } from "./synthesize-definitions.types";
-import type { z } from "zod";
 
 /**
  * Infers definitions, a part of speech and commentary for a word from the
@@ -44,39 +42,6 @@ export class SynthesizeDefinitionsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The generation model's name; an unset variable is a `SynthesisConfigurationError`, so no request is spent on it. */
-  private modelName(): string {
-    try {
-      return this.model.generationModel;
-    } catch (error) {
-      if (error instanceof ZodError)
-        throw new SynthesisConfigurationError(error);
-
-      throw error;
-    }
-  }
-
-  /** The model's structured reply, or nothing when it fits no schema; any other error is a model error. */
-  private async reply(
-    prompt: string,
-  ): Promise<undefined | z.output<typeof synthesisReplySchema>> {
-    try {
-      const { output } = await this.model.generateStructured(
-        SYNTHESIZE_TIER,
-        synthesisReplySchema,
-        prompt,
-      );
-
-      return output;
-    } catch (error) {
-      if (error instanceof ZodError || error instanceof InferenceMissError) {
-        return undefined;
-      }
-
-      throw new SynthesisModelError(error);
-    }
-  }
 
   // 🌎 Public Methods
 
@@ -99,8 +64,19 @@ export class SynthesizeDefinitionsService {
       };
     }
 
-    const model = this.modelName();
-    const reply = await this.reply(synthesisPrompt(word, kept));
+    const model = readModelName(
+      this.model,
+      (cause) => new SynthesisConfigurationError(cause),
+    );
+    const reply = await structuredReply(
+      this.model,
+      {
+        prompt: synthesisPrompt(word, kept),
+        schema: synthesisReplySchema,
+        tier: SYNTHESIZE_TIER,
+      },
+      (cause) => new SynthesisModelError(cause),
+    );
     const named =
       reply === undefined ? undefined : interpretReply(reply, kept.length);
     const synthesized: SynthesizedSequence[] = [];

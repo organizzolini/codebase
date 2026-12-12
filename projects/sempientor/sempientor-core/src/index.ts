@@ -29,6 +29,21 @@ export type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
+export { ComposeCandidatesFromMatchesModule as SempientorComposeCandidatesFromMatchesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.module";
+export { ComposeCandidatesFromMatchesService as SempientorComposeCandidatesFromMatchesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
+export type {
+  CandidateMeaning,
+  CandidatePart,
+  ComposedCandidate,
+  ComposedCandidates,
+  ComposeFromMatchesInput,
+  ComposeReason,
+  MeaningJudge,
+  MeaningJudgeInput,
+  ScreeningCounts,
+  ScreeningFlags,
+  ScreeningReason,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.types";
 export { DefineCoinagesModule as SempientorDefineCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.module";
 export { DefineCoinagesService as SempientorDefineCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.service";
 export type {
@@ -67,6 +82,40 @@ export type {
   MorphemizeWordInput,
   WordSense,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/morphemize-word/morphemize-word.types";
+export {
+  SYNTAX_FORMATS as SEMPIENTOR_SYNTAX_FORMATS,
+  SYNTAX_MAXIMUM_LIMIT as SEMPIENTOR_SYNTAX_MAXIMUM_LIMIT,
+  SyntaxConfigurationError as SempientorSyntaxConfigurationError,
+  SyntaxInputError as SempientorSyntaxInputError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.constants";
+export { SyntaxModule as SempientorSyntaxModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.module";
+export { SyntaxService as SempientorSyntaxService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.service";
+export type {
+  SyntaxCandidate,
+  SyntaxFlags,
+  SyntaxFormat,
+  SyntaxInput,
+  SyntaxPart,
+  SyntaxReason,
+  SyntaxResult,
+  SyntaxScores,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.types";
+export { renderSyntax as renderSempientorSyntax } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/modules/syntax/syntax.utilities";
+export {
+  RankingConfigurationError as SempientorRankingConfigurationError,
+  RankingModelError as SempientorRankingModelError,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.constants";
+export { RankCandidatesModule as SempientorRankCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.module";
+export { RankCandidatesService as SempientorRankCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.service";
+export type {
+  CandidateCommentary,
+  CommentaryFailure,
+  CommentedCandidates,
+  CommentInput,
+  RankComponents,
+  RankedCandidate,
+  RankOptions,
+} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.types";
 export {
   CandidateNotFoundError as SempientorCandidateNotFoundError,
   CoinageConflictError as SempientorCoinageConflictError,
@@ -213,6 +262,15 @@ export type {
   QualitySample,
   RetrievalMetrics,
 } from "./modules/retrieval-quality/retrieval-quality.types";
+export { MatchMorphemesModule as SempientorMatchMorphemesModule } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.module";
+export { MatchMorphemesService as SempientorMatchMorphemesService } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.service";
+export type {
+  MatchedAffix,
+  MatchedRoot,
+  MatchMorphemesInput,
+  MorphemeMatches,
+  MorphemeMatchesReason,
+} from "./modules/similar-senses/modules/match-morphemes/match-morphemes.types";
 export {
   AmbiguousSenseError as SempientorAmbiguousSenseError,
   ProbeExpressionError as SempientorProbeExpressionError,

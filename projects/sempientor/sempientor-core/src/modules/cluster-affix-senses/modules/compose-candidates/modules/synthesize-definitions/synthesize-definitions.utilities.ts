@@ -1,3 +1,7 @@
+import { ZodError } from "zod";
+
+import { InferenceMissError } from "@codebase/inference";
+
 import { MAX_DEFINITION_LENGTH } from "../define-coinages/define-coinages.constants";
 
 import {
@@ -10,6 +14,7 @@ import {
   SYNTHESIZE_INSTRUCTIONS,
 } from "./synthesize-definitions.constants";
 
+import type { Model } from "../../../../../model/model.types";
 import type {
   AffixSense,
   MorphemeInSequence,
@@ -51,15 +56,36 @@ export function checkEntry(entry: unknown): CheckedSynthesis {
   };
 }
 
+/** The text cut to the sense cap, with an ellipsis when it was cut. */
+export function clip(text: string): string {
+  return text.length > MAX_SENSE_LENGTH
+    ? `${text.slice(0, MAX_SENSE_LENGTH)}…`
+    : text;
+}
+
 /** Each reading's first entry in the reply, by index; a reading it does not name stays undefined. */
 export function interpretReply(
   output: z.output<typeof synthesisReplySchema>,
   size: number,
 ): unknown[] {
+  return placeEntries(output.sequences, size, numberOf);
+}
+
+/** The text on one line with its whitespace collapsed, trimmed. */
+export function oneLine(text: string): string {
+  return text.replaceAll(/\s+/gu, " ").trim();
+}
+
+/** The entries placed by the 0-based index their number names, the first for each; one naming no place in `size` is dropped. */
+export function placeEntries(
+  entries: readonly unknown[],
+  size: number,
+  placeOf: (entry: unknown) => number,
+): unknown[] {
   const named = Array.from({ length: size }, (): unknown => undefined);
 
-  for (const entry of output.sequences) {
-    const index = numberOf(entry) - 1;
+  for (const entry of entries) {
+    const index = placeOf(entry) - 1;
 
     if (index >= 0 && index < size && named[index] === undefined) {
       named[index] = entry;
@@ -69,19 +95,79 @@ export function interpretReply(
   return named;
 }
 
+/** The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute. */
+export function plain(text: string): string {
+  return oneLine(text.replaceAll(/[<>"]/gu, ""));
+}
+
+/** The generation model's name; an unset variable (a `ZodError`) becomes the module's configuration error, so no request is spent on it. */
+export function readModelName(
+  model: Model,
+  configurationError: (cause: unknown) => Error,
+): string {
+  try {
+    return model.generationModel;
+  } catch (error) {
+    if (error instanceof ZodError) throw configurationError(error);
+
+    throw error;
+  }
+}
+
 /** A reading's entry as a synthesis, or the reason it has none: no usable reply, no entry, or an entry that fails its checks. */
 export function settle(
   named: readonly unknown[] | undefined,
   sequence: number,
 ): CheckedSynthesis {
-  if (named === undefined)
-    return { reason: SYNTHESIS_FAILURE_REASONS.badReply };
+  return settleEntry(named, sequence, {
+    check: checkEntry,
+    reasons: SYNTHESIS_FAILURE_REASONS,
+  });
+}
 
-  const entry = named[sequence];
+/** An entry's checked result, or the reason it has none: no usable reply, no entry at its place, or what its check says. */
+export function settleEntry<Checked>(
+  named: readonly unknown[] | undefined,
+  index: number,
+  rule: {
+    readonly check: (entry: unknown) => Checked;
+    readonly reasons: { readonly badReply: string; readonly missing: string };
+  },
+): Checked | { readonly reason: string } {
+  if (named === undefined) return { reason: rule.reasons.badReply };
+
+  const entry = named[index];
 
   return entry === undefined
-    ? { reason: SYNTHESIS_FAILURE_REASONS.missing }
-    : checkEntry(entry);
+    ? { reason: rule.reasons.missing }
+    : rule.check(entry);
+}
+
+/** The model's structured reply, or nothing when it fits no schema; any other error becomes the module's model error. */
+export async function structuredReply<Output extends Record<string, unknown>>(
+  model: Model,
+  request: {
+    readonly prompt: string;
+    readonly schema: z.ZodType<Output>;
+    readonly tier: Parameters<Model["generateStructured"]>[0];
+  },
+  modelError: (cause: unknown) => Error,
+): Promise<Output | undefined> {
+  try {
+    const { output } = await model.generateStructured(
+      request.tier,
+      request.schema,
+      request.prompt,
+    );
+
+    return output;
+  } catch (error) {
+    if (error instanceof ZodError || error instanceof InferenceMissError) {
+      return undefined;
+    }
+
+    throw modelError(error);
+  }
 }
 
 /** The request: the instructions, the word, then each reading in its own numbered tag. */
@@ -102,13 +188,6 @@ export function synthesisPrompt(
 }
 
 // 🔏 Private Functions
-
-/** The text cut to the sense cap, with an ellipsis when it was cut. */
-function clip(text: string): string {
-  return text.length > MAX_SENSE_LENGTH
-    ? `${text.slice(0, MAX_SENSE_LENGTH)}…`
-    : text;
-}
 
 /** A morpheme with its form, kind and the senses shown, or the statement that none is known. */
 function describeMorpheme(morpheme: MorphemeInSequence, index: number): string {
@@ -137,16 +216,6 @@ function numberOf(entry: unknown): number {
   const parsed = synthesisEntrySchema.pick({ sequence: true }).safeParse(entry);
 
   return parsed.success ? parsed.data.sequence : 0;
-}
-
-/** The text on one line with its whitespace collapsed, trimmed. */
-function oneLine(text: string): string {
-  return text.replaceAll(/\s+/gu, " ").trim();
-}
-
-/** The text on one line with no angle brackets or quotes, so it cannot open or close a tag or attribute. */
-function plain(text: string): string {
-  return oneLine(text.replaceAll(/[<>"]/gu, ""));
 }
 
 /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */

@@ -48,6 +48,22 @@ Markdown shows the source, the dictionary entries when they are the answer, then
 
 The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer, including a word that cannot be morphemized, a reading the model could not infer and a spent daily quota (stated in the output, with `quotaExhausted` true in JSON); a bad flag, a missing model variable and a model error exit non-zero. It reads only, so `ingest`, `morphemize` and `induce` first give the richest answer.
 
+## Syntax
+
+```bash
+nx run sempientor-cli:start --args="syntax someone who is not kind"
+nx run sempientor-cli:start --args="syntax 'a place you miss but have never been' --no-include-dictionary --limit 3"
+nx run sempientor-cli:start --args="syntax 'not kind' --format json"
+```
+
+Suggests words for a meaning. The description, typed as words, is embedded and matched to the root and affix morphemes whose senses lie nearest it, composed into candidate words, screened and ranked, and the best are given a rationale and commentary by a model. Existing words stay in the ranking, marked, unless `--no-include-dictionary` shows only the gaps (`--include-dictionary`, the default, may be written out); a candidate another word's meaning already carries is dropped and named. `--limit` (`-n`, 5 by default and at most 10) sets how many are shown and commented on, `--language` (`-l`) the language, and `--format` (`-f`) `markdown` (the default) or `json`. A flag that is not valid, such as `--limit 7abc`, is refused before anything is read. It needs `OPENROUTER_API_KEY`, `OPENROUTER_EMBEDDING_MODEL`, which must name the model that embedded the senses, and `OPENROUTER_MODEL`. See the [core README](../sempientor-core/README.md#coining-words-for-a-meaning) for how a candidate is composed, scored and kept.
+
+The typed description and the glosses of the candidates' parts are sent to a hosted model (OpenRouter), unlike the commands that call none: the description to be embedded and, when meaning is checked or commentary written, with the glosses.
+
+Markdown shows each candidate with its parts, scores (`combined`, `fit`, `sound` and `reach`), flags and commentary, then the approximations: the sound score is approximate (each part's first clean pronunciation joined end to end, ignoring changes where they meet), meaning is checked against existing words by a model only for the best fitting candidates, so a candidate not checked is not known to be free of a rival word, an affix is applied through its heaviest induced sense while its similarity is that of the nearest dictionary entry, and the commentary is advisory, not history. `--format json` prints the whole result with these keys in this order: `description`, `language`, `includeDictionary`, `reason`, `meaningJudged`, `quotaExhausted`, `notes`, `composed`, `eligible`, `truncated`, `blocked`, `model`, `version` and `candidates`; each candidate has `rank`, `form`, `attested`, `occupants`, `corpusOccurrences`, `parts`, `scores`, `flags`, `rationale`, `commentary` and `commentaryFailure`.
+
+The result goes to standard output and every log line to standard error, so `--format json` pipes cleanly. The command exits zero for any answer: no candidate (`reason` says why, for instance nothing embedded yet), a model that failed or ran out of daily quota part way (a line in `notes`, also written when fewer than 10 roots or affixes were found or matched affixes had no sense to apply; `meaningJudged` false or candidates listed with no commentary, and `quotaExhausted` true for a spent quota), or a candidate the model gave no commentary for. A bad flag, a missing model variable and a failure that is not the model's, such as a database error, exit non-zero. It reads only, so `ingest`, `morphemize`, `induce`, `embed-senses` and `learn-phonotactics` first give the richest answer.
+
 ## Embed senses
 
 ```bash

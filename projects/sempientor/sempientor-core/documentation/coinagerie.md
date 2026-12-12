@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
+- **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
@@ -54,7 +55,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
+- **fair**: A fixture adjective that is a root of the word unfair, matched in the morpheme matching test by the sense placed nearest the description.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
+- **few**: Fixture shorthand for the notes an answer carries when the fixtures hold fewer roots and affixes than the ten asked for.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
@@ -100,6 +103,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
 - **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
+- **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
@@ -121,10 +125,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
 - **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
+- **ranker**: The service that orders composed candidates by score and writes their commentary; the syntax service calls it after composing.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
 - **rare**: A hand-built test model whose every seen probability is one in ten million, so the floor must drop below it.
 - **rarer**: The less probable of two seen onsets in the ordering tests, scored lower than the more probable one.
 - **rarest**: The lowest probability among a model's seen segments and pairs, half of which caps the unseen floor.
+- **rationale**: The one sentence the commentator writes on why a candidate's parts were joined for the wanted meaning, kept to 300 characters.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
@@ -137,8 +143,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **separation**: The distance between an axis's two pole points, which scales the coordinates along it.
 - **similar**: Nearest a sense, point or text by cosine similarity, the question the similar senses search answers.
 - **similarity**: How alike two embedding vectors are, measured here by cosine.
+- **singe**: A fixture verb that is the root of the word singer, matched in the morpheme matching test as the root farthest from the description.
 - **singer**: A fixture word of the suffix er in its agent sense, built on the verb singe, whose etymology states singe and er.
 - **sole**: Describes the one embedding model, width and version an affix's senses must share for the affix to be clustered without an explicit model.
+- **solo**: A test candidate with fewer parts than its twin of the same spelling, which ranks first on the tie.
 - **sound**: An entry of the lexicon that carries an IPA transcription, an audio file or a rhyme; only the IPA is read.
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
@@ -157,7 +165,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
+- **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
+- **twin**: A test candidate spelled as another but with one more part, which ranks after it on the tie.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
@@ -174,6 +184,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
 - **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
+- **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
+- **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
 - **unsearched**: Describes a candidate whose description found no embedded sense to compare, left pending and never sent to the judge.
 - **unseemly**: A test candidate the corpus attests through its capitalized token, once, so only a low occurrence floor passes it.
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.

@@ -1,0 +1,149 @@
+import { Inject, Injectable } from "@nestjs/common";
+
+import { DataSource } from "@codebase/sempientor-db";
+
+import {
+  EMBEDDING_COLUMN_WIDTH,
+  EmbeddingWidthError,
+} from "../../../embed-senses/embed-senses.constants";
+import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { MODEL } from "../../../model/model.constants";
+import { CANDIDATE_COUNT, MAXIMUM_POOL } from "../../similar-senses.constants";
+import { SimilarSensesService } from "../../similar-senses.service";
+
+import {
+  AFFIX_MATCHES_SQL,
+  AFFIX_PARTS_OF_SPEECH,
+  ANY_EMBEDDING_SQL,
+  matchMorphemesInputSchema,
+  ROOT_MATCHES_SQL,
+  ROOT_SCAN_FACTOR,
+} from "./match-morphemes.constants";
+
+import type { Model } from "../../../model/model.types";
+import type {
+  MatchedAffix,
+  MatchedRoot,
+  MatchMorphemesInput,
+  MorphemeMatches,
+} from "./match-morphemes.types";
+
+/**
+ * Embeds a description once and finds the root and affix morphemes whose senses
+ * lie nearest it. Roots come from the similarity funnel, so they are approximate;
+ * affixes are ranked exactly over the dictionary's affix entries. Reads only.
+ */
+@Injectable()
+export class MatchMorphemesService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly dataSource: DataSource,
+    @Inject(MODEL) private readonly model: Model,
+    private readonly similarSenses: SimilarSensesService,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** The description as a point, through one embedding call. */
+  private async embedDescription(description: string): Promise<number[]> {
+    const { output } = await this.model.embed([description], {
+      dimensions: EMBEDDING_COLUMN_WIDTH,
+    });
+
+    const [vector] = output.vectors;
+
+    if (vector?.length !== EMBEDDING_COLUMN_WIDTH) {
+      throw new EmbeddingWidthError(vector?.length ?? 0);
+    }
+
+    return vector;
+  }
+
+  /** Why nothing matched: no sense is embedded by the model, or no morpheme is near. */
+  private async emptyReason(): Promise<"no-embeddings" | "no-matches"> {
+    const [row] = await this.dataSource.query<{ present: boolean }[]>(
+      ANY_EMBEDDING_SQL,
+      [this.model.embeddingModel, EMBEDDING_COLUMN_WIDTH],
+    );
+
+    return row?.present === true ? "no-matches" : "no-embeddings";
+  }
+
+  /** The best affix morphemes by exact cosine to the point. */
+  private async matchAffixes(
+    point: number[],
+    language: string,
+    count: number,
+  ): Promise<MatchedAffix[]> {
+    return this.dataSource.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
+      vectorLiteral(point),
+      this.model.embeddingModel,
+      EMBEDDING_COLUMN_WIDTH,
+      language,
+      count,
+    ]);
+  }
+
+  /** The best root morphemes among the senses nearest the point. */
+  private async matchRoots(
+    point: number[],
+    input: {
+      count: number;
+      language: string;
+      partOfSpeech: string | undefined;
+    },
+  ): Promise<MatchedRoot[]> {
+    const scan = Math.min(
+      MAXIMUM_POOL,
+      Math.max(CANDIDATE_COUNT, input.count * ROOT_SCAN_FACTOR),
+    );
+    const found = await this.similarSenses.findSimilar({
+      count: scan,
+      partOfSpeech: input.partOfSpeech,
+      point,
+      pool: scan,
+    });
+
+    if (found.length === 0) {
+      return [];
+    }
+
+    return this.dataSource.query<MatchedRoot[]>(ROOT_MATCHES_SQL, [
+      found.map(({ senseId }) => senseId),
+      found.map(({ similarity }) => similarity),
+      AFFIX_PARTS_OF_SPEECH,
+      input.language,
+      input.count,
+    ]);
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * The root and affix morphemes nearest the description, best first, one best
+   * sense each. A `ZodError` refuses bad input or an unset embedding model.
+   */
+  async matchMorphemes(input: MatchMorphemesInput): Promise<MorphemeMatches> {
+    const { affixCount, description, language, partOfSpeech, rootCount } =
+      matchMorphemesInputSchema.parse(input);
+    const point = await this.embedDescription(description);
+    const roots = await this.matchRoots(point, {
+      count: rootCount,
+      language,
+      partOfSpeech,
+    });
+    const affixes = await this.matchAffixes(point, language, affixCount);
+    const empty = roots.length === 0 && affixes.length === 0;
+
+    return {
+      affixes,
+      reason: empty ? await this.emptyReason() : null,
+      roots,
+    };
+  }
+}
