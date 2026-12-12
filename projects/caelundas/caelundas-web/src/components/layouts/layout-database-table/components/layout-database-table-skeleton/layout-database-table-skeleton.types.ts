@@ -5,7 +5,6 @@
  */
 export interface SkeletonTableRow {
   depth: number;
-  id: string;
   kind: "event" | "group";
   width: string;
 }

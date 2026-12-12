@@ -121,3 +121,15 @@ export const renderBarMenu = (
     ? createElement(EventTimelineMenu, { event: record })
     : null;
 };
+
+/**
+ * Vendored Gantt surfaces, set through class hooks.
+ */
+export const GANTT_SURFACE_CLASS_NAMES = {
+  ganttHeaders:
+    "[&_[data-slot=gantt-timeline-header]]:bg-transparent [&_[data-slot=gantt-tree-header]]:bg-transparent",
+  ganttScrollbars:
+    "[&_[data-slot=gantt-timeline-scrollbar-rail]]:bg-background [&_[data-slot=gantt-tree-scrollbar-rail]]:bg-transparent [&_[data-slot=scroll-area-scrollbar]]:bg-background",
+  ganttTreePills:
+    "[&_[data-slot=gantt-tree-header]_.truncate]:bg-background [&_[data-slot=gantt-tree-header]_.truncate]:border [&_[data-slot=gantt-tree-header]_.truncate]:rounded-md [&_[data-slot=gantt-tree-header]_.truncate]:px-2 [&_[data-slot=gantt-tree-header]_.truncate]:py-0.5 [&_[data-slot=gantt-tree-cell]_.truncate]:bg-background [&_[data-slot=gantt-tree-cell]_.truncate]:border [&_[data-slot=gantt-tree-cell]_.truncate]:rounded-md [&_[data-slot=gantt-tree-cell]_.truncate]:px-2 [&_[data-slot=gantt-tree-cell]_.truncate]:py-0.5 [&_[data-slot=gantt-tree-cell]_.truncate]:w-fit [&_[data-slot=gantt-tree-cell]_.truncate]:max-w-full [&_[data-slot=gantt-tree-cell]_.truncate:empty]:hidden [&_[data-slot=gantt-tree-header]_.truncate]:w-fit [&_[data-slot=gantt-tree-header]_.truncate]:max-w-full [&_[data-slot=gantt-tree-cell]_span.w-5]:hidden",
+} as const;

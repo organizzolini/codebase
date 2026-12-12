@@ -16,8 +16,9 @@ export function useLayoutTimelineWindow(
   layout: TimelineLayout,
 ): UseLayoutTimelineWindowResult {
   // 🪝 Hooks
-  const { isSameRowSet, windowTimelineBars } = useTimelineWindow();
-  const { watchVisibleRows } = useVisibleRows();
+  const { getVisibleTimelineRows, isSameRowSet, windowTimelineBars } =
+    useTimelineWindow();
+  const { watchVisibleRows } = useVisibleRows(getVisibleTimelineRows);
   // The rows on screen, which alone get their bars, as last measured; `null` until laid out.
   const [measured, setMeasured] = useState<{
     layout: null | TimelineLayout;

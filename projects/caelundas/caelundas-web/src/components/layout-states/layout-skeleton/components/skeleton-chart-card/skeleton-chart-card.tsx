@@ -1,6 +1,8 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { COLUMN_KEYS, RULES, TICK_KEYS } from "./skeleton-chart-card.constants";
+import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+
+import { RULES, TICK_COUNT } from "./skeleton-chart-card.constants";
 
 import type { ReactNode } from "react";
 
@@ -25,6 +27,8 @@ export function SkeletonChartCard(
   const { className, columns } = properties;
 
   // 🪝 Hooks
+  const { keys: tickKeys } = useListKeys("tick", TICK_COUNT);
+  const { keys: columnKeys } = useListKeys("column", columns.length);
 
   // 🏗 Setup
 
@@ -50,7 +54,7 @@ export function SkeletonChartCard(
       <Skeleton className="-mt-1 h-4 w-2/3" />
       <div className="flex h-72 w-full">
         <div className="flex w-16 flex-col items-end justify-between pt-2 pr-2 pb-16">
-          {TICK_KEYS.map((key) => (
+          {tickKeys.map((key) => (
             <Skeleton
               key={key}
               className="h-3 w-8"
@@ -69,7 +73,7 @@ export function SkeletonChartCard(
             <div className="absolute inset-0 flex items-end">
               {columns.map((height, index) => (
                 <div
-                  key={COLUMN_KEYS[index]}
+                  key={columnKeys[index]}
                   className="flex h-full min-w-0 flex-1 items-end justify-center"
                 >
                   <Skeleton
@@ -84,7 +88,7 @@ export function SkeletonChartCard(
           <div className="flex h-16 items-start pt-2">
             {columns.map((_, index) => (
               <div
-                key={COLUMN_KEYS[index]}
+                key={columnKeys[index]}
                 className="flex flex-1 justify-center"
               >
                 <Skeleton className="h-3 w-10 origin-top-right -rotate-35" />

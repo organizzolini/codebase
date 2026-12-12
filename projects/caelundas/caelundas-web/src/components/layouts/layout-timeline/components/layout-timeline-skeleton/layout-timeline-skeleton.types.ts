@@ -6,6 +6,5 @@
 export interface LayoutTimelineSkeletonRow {
   bar: string;
   depth: number;
-  id: string;
   width: string;
 }

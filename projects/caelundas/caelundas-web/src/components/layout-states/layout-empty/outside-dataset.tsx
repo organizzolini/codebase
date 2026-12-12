@@ -7,7 +7,9 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SURFACE_CLASS_NAMES } from "../../layouts/layouts/calendar-surfaces.constants";
+import { useOutsideDataset } from "../../../hooks/layout-states/use-outside-dataset/use-outside-dataset";
+
+import { SURFACE_CLASS_NAMES } from "./layout-empty.constants";
 
 import type { EventsDataset } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -35,13 +37,9 @@ export function OutsideDataset(
   const { className, dataset, jumpTo, onJump } = properties;
 
   // 🪝 Hooks
+  const { formatDate } = useOutsideDataset(dataset.timezone);
 
   // 🏗 Setup
-  const format = (date: Date): string =>
-    date.toLocaleDateString("en-US", {
-      dateStyle: "medium",
-      timeZone: dataset.timezone,
-    });
 
   // 💪 Handlers
 
@@ -62,7 +60,7 @@ export function OutsideDataset(
         <EmptyHeader>
           <EmptyTitle>Outside the data</EmptyTitle>
           <EmptyDescription>
-            {`Events run from ${format(dataset.start)} to ${format(dataset.end)}.`}
+            {`Events run from ${formatDate(dataset.start)} to ${formatDate(dataset.end)}.`}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
@@ -71,7 +69,7 @@ export function OutsideDataset(
               onJump(jumpTo);
             }}
           >
-            {`Go to ${format(jumpTo)}`}
+            {`Go to ${formatDate(jumpTo)}`}
           </Button>
         </EmptyContent>
       </Empty>

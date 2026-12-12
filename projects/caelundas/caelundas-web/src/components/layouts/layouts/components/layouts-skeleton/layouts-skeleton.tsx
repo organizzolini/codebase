@@ -2,10 +2,11 @@ import { useSyncExternalStore } from "react";
 
 import { useLayoutNames } from "../../../../../hooks/layout/use-layout-names/use-layout-names";
 import { useCalendarViewport } from "../../../../../hooks/layouts/use-calendar-viewport/use-calendar-viewport";
-import { useSkeletonWidth } from "../../../../../hooks/page/use-skeleton-width/use-skeleton-width";
+import { useSkeletonWidth } from "../../../../../hooks/layouts/use-skeleton-width/use-skeleton-width";
+import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
 
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
-import { LAYOUTS, REDUCED_MOTION } from "./layouts-skeleton.constants";
+import { LAYOUTS } from "./layouts-skeleton.constants";
 import { SkeletonBody } from "./skeleton-body";
 
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";

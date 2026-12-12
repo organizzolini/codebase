@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import { TIMELINE_OVERSCAN } from "../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.constants";
-import { useVirtualWindow } from "../../events/use-virtual-window/use-virtual-window";
+import { useVirtualWindow } from "../../layout-states/use-virtual-window/use-virtual-window";
 
 import type {
   TimelineRowBox,

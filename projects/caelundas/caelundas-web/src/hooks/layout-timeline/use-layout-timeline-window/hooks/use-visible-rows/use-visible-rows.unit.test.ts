@@ -1,7 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useTimelineWindow } from "../../../use-timeline-window/use-timeline-window";
+
 import { useVisibleRows } from "./use-visible-rows";
+
+const { getVisibleTimelineRows } = renderHook(() => useTimelineWindow()).result
+  .current;
 
 const VIEWPORT_HTML =
   '<div data-slot="gantt-timeline-pane"><div data-slot="scroll-area-viewport"><div>' +
@@ -43,7 +48,7 @@ describe(useVisibleRows, () => {
   });
 
   it("reports nothing while the container holds no timeline body", () => {
-    const { result } = renderHook(() => useVisibleRows());
+    const { result } = renderHook(() => useVisibleRows(getVisibleTimelineRows));
     const onChange = vi.fn();
     const container = document.createElement("div");
     const stop = result.current.watchVisibleRows(container, onChange);
@@ -54,7 +59,7 @@ describe(useVisibleRows, () => {
   });
 
   it("reports null while the body is not laid out", () => {
-    const { result } = renderHook(() => useVisibleRows());
+    const { result } = renderHook(() => useVisibleRows(getVisibleTimelineRows));
     const onChange = vi.fn();
     const container = document.createElement("div");
 
@@ -70,7 +75,7 @@ describe(useVisibleRows, () => {
   });
 
   it("finds a body added later, and measures nothing again for bars redrawn in it", async () => {
-    const { result } = renderHook(() => useVisibleRows());
+    const { result } = renderHook(() => useVisibleRows(getVisibleTimelineRows));
     const onChange = vi.fn();
     const container = document.createElement("div");
 
@@ -98,5 +103,16 @@ describe(useVisibleRows, () => {
 
     stop();
     container.remove();
+  });
+
+  it("returns the same function across a rerender with the same inputs", () => {
+    const { rerender, result } = renderHook(() =>
+      useVisibleRows(getVisibleTimelineRows),
+    );
+    const first = result.current.watchVisibleRows;
+
+    rerender();
+
+    expect(result.current.watchVisibleRows).toBe(first);
   });
 });

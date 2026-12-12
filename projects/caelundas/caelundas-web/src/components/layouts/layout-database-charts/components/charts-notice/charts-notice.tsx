@@ -6,7 +6,7 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SkeletonBars } from "../../../layouts/components/layouts-skeleton/skeleton-bars";
+import { LayoutSkeleton } from "../../../../layout-states/layout-skeleton/layout-skeleton";
 
 import type { ChartsNoticeKind } from "../../layout-database-charts.types";
 import type { ReactNode } from "react";
@@ -42,7 +42,7 @@ export function ChartsNotice(
 
   // 🏁 Early Returns
   if (kind === "loading") {
-    return <SkeletonBars />;
+    return <LayoutSkeleton layout="charts" />;
   }
 
   if (kind === "error") {

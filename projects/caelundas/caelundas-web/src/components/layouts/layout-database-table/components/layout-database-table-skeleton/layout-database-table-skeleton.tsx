@@ -1,6 +1,7 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { REDUCED_MOTION } from "../../../layouts/components/layouts-skeleton/layouts-skeleton.constants";
+import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
 
 import {
   INDENT_REM,
@@ -31,6 +32,7 @@ export function LayoutDatabaseTableSkeleton(
   const { className } = properties;
 
   // 🪝 Hooks
+  const { keys: rowKeys } = useListKeys("row", TABLE_ROWS.length);
 
   // 🏗 Setup
   const row = `grid ${TABLE_COLUMNS} items-center border-b px-0`;
@@ -61,10 +63,10 @@ export function LayoutDatabaseTableSkeleton(
             </div>
           ))}
         </div>
-        {TABLE_ROWS.map((entry) =>
+        {TABLE_ROWS.map((entry, index) =>
           entry.kind === "group" ? (
             <div
-              key={entry.id}
+              key={rowKeys[index]}
               className={`${row} h-9`}
               data-testid="skeleton-table-group"
             >
@@ -88,7 +90,7 @@ export function LayoutDatabaseTableSkeleton(
             </div>
           ) : (
             <div
-              key={entry.id}
+              key={rowKeys[index]}
               className={`${row} h-10.75`}
               data-testid="skeleton-table-event"
             >

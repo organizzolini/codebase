@@ -1,14 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useVirtualList } from "../../../hooks/layout-states/use-virtual-list/use-virtual-list";
 
-import { useVirtualWindow } from "../../../hooks/events/use-virtual-window/use-virtual-window";
-
-import {
-  OVERSCAN,
-  UNMEASURED_HEIGHT,
-  UNMEASURED_WIDTH,
-} from "./virtual-list.constants";
-
-import type { ReactNode, UIEvent } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -60,65 +52,20 @@ export function VirtualList<Row>(
   } = properties;
 
   // 🪝 Hooks
-  const { getRowOffsets, getVirtualWindow } = useVirtualWindow();
-  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
-  const [scrollTop, setScrollTop] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState(UNMEASURED_HEIGHT);
-  const [viewportWidth, setViewportWidth] = useState(UNMEASURED_WIDTH);
-  const [answered, setAnswered] = useState<(() => void) | undefined>();
-  const offsets = useMemo(
-    () => getRowOffsets(rows.map((row) => getRowHeight(row, viewportWidth))),
-    [getRowHeight, rows, viewportWidth, getRowOffsets],
-  );
+  const {
+    handleScroll,
+    offsets,
+    setViewport,
+    shownRows,
+    start,
+    viewportWidth,
+  } = useVirtualList(rows, getRowHeight, onReachEnd);
 
   // 🏗 Setup
-  const { end, start } = getVirtualWindow({
-    offsets,
-    overscan: OVERSCAN,
-    scrollTop,
-    viewportHeight,
-  });
-  const shownRows = rows.slice(start, end);
 
   // 💪 Handlers
-  // Only a scroll reaches the end, so a list too short to scroll never calls back.
-  // It calls back once per callback handed, so the owner hands a new one after each answer.
-  const handleScroll = (event: UIEvent<HTMLDivElement>): void => {
-    const top = event.currentTarget.scrollTop;
-    const shown = getVirtualWindow({
-      offsets,
-      overscan: 0,
-      scrollTop: top,
-      viewportHeight,
-    });
-
-    setScrollTop(top);
-
-    if (top > 0 && shown.end === rows.length && answered !== onReachEnd) {
-      setAnswered(() => onReachEnd);
-      onReachEnd?.();
-    }
-  };
 
   // ♻️ Lifecycle
-  // A browser reports an observed element's size once as soon as it is
-  // observed, and again whenever it changes.
-  useEffect(() => {
-    const observer = new ResizeObserver((entries) => {
-      for (const { target } of entries) {
-        setViewportHeight(target.clientHeight || UNMEASURED_HEIGHT);
-        setViewportWidth(target.clientWidth || UNMEASURED_WIDTH);
-      }
-    });
-
-    if (viewport !== null) {
-      observer.observe(viewport);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [viewport]);
 
   // 🏁 Early Returns
 

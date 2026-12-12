@@ -4,6 +4,13 @@ import type { PlainEmptiness } from "./layout-empty.types";
 
 // 🔑 Public Constants
 
+/**
+ * Whole Tailwind class names for the empty card over the sky.
+ */
+export const SURFACE_CLASS_NAMES = {
+  emptyCard: "bg-background",
+} as const;
+
 export const EMPTY_TITLES: Readonly<
   Record<PlainEmptiness, (period: string) => string>
 > = {

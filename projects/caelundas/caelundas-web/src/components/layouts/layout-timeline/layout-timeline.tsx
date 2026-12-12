@@ -1,11 +1,11 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
 import { useLayoutTimeline } from "../../../hooks/layout-timeline/use-layout-timeline/use-layout-timeline";
-import { VENDORED_SURFACE_CLASS_NAMES } from "../layouts/calendar-surfaces.constants";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import {
   DAY_VIEW_CLASS,
+  GANTT_SURFACE_CLASS_NAMES,
   LANE_ROWS,
   QUIET_VIEW_CLASS,
   renderBar,
@@ -127,7 +127,7 @@ export function LayoutTimeline(
     >
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
-        className={`h-full ${LANE_ROWS} ${VENDORED_SURFACE_CLASS_NAMES.ganttHeaders} ${VENDORED_SURFACE_CLASS_NAMES.ganttScrollbars} ${VENDORED_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
+        className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
         columns={timeline.columns}
         {...timeline.groups}
         date={anchor}

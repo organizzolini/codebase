@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
-import { SkeletonCards } from "../layouts/components/layouts-skeleton/skeleton-cards";
+import { LayoutSkeleton } from "../../layout-states/layout-skeleton/layout-skeleton";
 
 import type { MetricLayoutProperties } from "../layout-database-metrics/metrics-layout.types";
 import type { ReactNode } from "react";
@@ -77,7 +77,10 @@ export function LayoutDatabaseTotals(
       {...pending}
     >
       {data === undefined ? (
-        <SkeletonCards labelId={labelId} />
+        <LayoutSkeleton
+          labelId={labelId}
+          layout="totals"
+        />
       ) : (
         <section
           aria-label="Totals"

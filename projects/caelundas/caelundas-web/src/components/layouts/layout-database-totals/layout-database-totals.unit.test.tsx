@@ -51,7 +51,7 @@ describe(LayoutDatabaseTotals, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseTotals {...createProperties()} />);
 
-    expect(screen.getByTestId("skeleton-cards")).toBeDefined();
+    expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
   });
 
   it("names its container by what the skeleton announces while loading, and no longer once it has cards", async () => {

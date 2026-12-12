@@ -249,7 +249,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    expect(screen.getByTestId("skeleton-bars")).toBeDefined();
+    expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
   });
 
   it("says why it could not read the metrics, and tries again", async () => {

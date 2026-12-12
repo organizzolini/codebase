@@ -13,7 +13,8 @@ describe(ChartsNotice, () => {
       />,
     );
 
-    expect(screen.getByTestId("skeleton-bars")).toBeDefined();
+    expect(screen.getByTestId("layout-skeleton")).toBeDefined();
+    expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
   });
 
   it("hands its skeleton no layout classes, which a skeleton that holds no box ignores", () => {
@@ -25,7 +26,7 @@ describe(ChartsNotice, () => {
       />,
     );
 
-    expect(screen.getByTestId("skeleton-bars").hasAttribute("class")).toBe(
+    expect(screen.getByTestId("layout-skeleton").hasAttribute("class")).toBe(
       false,
     );
   });

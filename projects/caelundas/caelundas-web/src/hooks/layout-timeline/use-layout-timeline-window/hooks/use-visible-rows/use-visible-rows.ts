@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
 import { TIMELINE_VIEWPORT } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
-import { useTimelineWindow } from "../../../use-timeline-window/use-timeline-window";
 
 import type { TimelineRowBox } from "../../../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.types";
+import type { UseTimelineWindowResult } from "../../../use-timeline-window/use-timeline-window.types";
 import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 
 // 🧩 Hook
@@ -11,9 +11,10 @@ import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 /**
  * Gives the visible rows functions.
  */
-export function useVisibleRows(): UseVisibleRowsResult {
+export function useVisibleRows(
+  getVisibleTimelineRows: UseTimelineWindowResult["getVisibleTimelineRows"],
+): UseVisibleRowsResult {
   // 🪝 Hooks
-  const { getVisibleTimelineRows } = useTimelineWindow();
 
   // 🏗 Setup
 

@@ -19,7 +19,7 @@ describe(MetricsPending, () => {
 
     expect(region.className).toBe("pending");
     expect(region.getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByTestId("skeleton-bars")).toBeDefined();
+    expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
   });
 
   it("draws the skeleton of the Totals for the totals layout", () => {
@@ -35,7 +35,7 @@ describe(MetricsPending, () => {
     expect(
       screen.getByRole("region", { name: "Loading totals" }),
     ).toBeDefined();
-    expect(screen.getByTestId("skeleton-cards")).toBeDefined();
+    expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
   });
 
   it("says why the catalog could not be read, and offers a retry", () => {

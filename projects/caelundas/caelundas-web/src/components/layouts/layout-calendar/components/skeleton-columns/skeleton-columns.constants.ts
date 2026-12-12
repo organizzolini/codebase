@@ -1,5 +1,3 @@
-import { listKeys } from "../../layouts-skeleton.utilities";
-
 import type { SkeletonSlot } from "./skeleton-columns.types";
 
 // 🔐 Private Constants
@@ -11,7 +9,10 @@ import type { SkeletonSlot } from "./skeleton-columns.types";
  */
 export const HOUR_REM = 3;
 
-export const HOUR_KEYS = listKeys("hour", 14);
+/**
+ * How many hours a column rules.
+ */
+export const HOUR_COUNT = 14;
 
 /**
  * The events of four kinds of day.

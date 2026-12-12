@@ -1,5 +1,3 @@
-import { listKeys } from "../../../layouts/components/layouts-skeleton/layouts-skeleton.utilities";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -16,5 +14,3 @@ export const SUBTOTAL_LABELS = [
   "w-20",
   "w-12",
 ] as const;
-
-export const SUBTOTAL_KEYS = listKeys("subtotal", SUBTOTAL_LABELS.length);

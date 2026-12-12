@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import type { UseSkeletonWidthResult } from "./use-skeleton-width.types";
 
 // 🧩 Hook
@@ -11,18 +13,13 @@ export function useSkeletonWidth(): UseSkeletonWidthResult {
   // 🏗 Setup
 
   // 💪 Handlers
+  /**
+   * The width assumed where there is no window to ask.
+   */
+  const isWideOnServer = useCallback((): boolean => true, []);
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { isWideOnServer };
-}
-
-// 🔏 Private Functions
-
-/**
- * The width assumed where there is no window to ask.
- */
-function isWideOnServer(): boolean {
-  return true;
 }

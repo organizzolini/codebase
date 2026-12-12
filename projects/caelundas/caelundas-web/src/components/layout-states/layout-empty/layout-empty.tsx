@@ -7,9 +7,11 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SURFACE_CLASS_NAMES } from "../../layouts/layouts/calendar-surfaces.constants";
-
-import { EMPTY_DESCRIPTIONS, EMPTY_TITLES } from "./layout-empty.constants";
+import {
+  EMPTY_DESCRIPTIONS,
+  EMPTY_TITLES,
+  SURFACE_CLASS_NAMES,
+} from "./layout-empty.constants";
 import { OutsideDataset } from "./outside-dataset";
 
 import type { CalendarEmptiness } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";

@@ -1,9 +1,8 @@
 import { Skeleton } from "@codebase/presentation";
 
-import {
-  SUBTOTAL_KEYS,
-  SUBTOTAL_LABELS,
-} from "./skeleton-total-card.constants";
+import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+
+import { SUBTOTAL_LABELS } from "./skeleton-total-card.constants";
 
 import type { ReactNode } from "react";
 
@@ -27,6 +26,10 @@ export function SkeletonTotalCard(
   const { className } = properties;
 
   // 🪝 Hooks
+  const { keys: subtotalKeys } = useListKeys(
+    "subtotal",
+    SUBTOTAL_LABELS.length,
+  );
 
   // 🏗 Setup
 
@@ -52,7 +55,7 @@ export function SkeletonTotalCard(
         <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
           {SUBTOTAL_LABELS.map((label, index) => (
             <div
-              key={SUBTOTAL_KEYS[index]}
+              key={subtotalKeys[index]}
               className="bg-background/60 flex flex-col gap-1.5 rounded-md border p-2"
               data-testid="skeleton-subtotal"
             >

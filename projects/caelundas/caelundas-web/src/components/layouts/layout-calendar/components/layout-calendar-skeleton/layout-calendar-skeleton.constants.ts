@@ -7,12 +7,6 @@ const DAYS_PER_WEEK = 7;
 // 🔑 Public Constants
 
 /**
- * Stills every pulse for a reader who asked for less motion.
- */
-export const REDUCED_MOTION =
-  "motion-reduce:[&_[data-slot=skeleton]]:animate-none";
-
-/**
  * The widths of the event bars a day holds, in turn.
  */
 export const DAY_BARS: readonly (readonly string[])[] = [

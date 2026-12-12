@@ -1,11 +1,10 @@
+import { LayoutSkeleton } from "../../../../layout-states/layout-skeleton/layout-skeleton";
 import { LayoutCalendarSkeleton } from "../../../layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton";
+import { SkeletonColumns } from "../../../layout-calendar/components/skeleton-columns/skeleton-columns";
 import { LayoutDatabaseTableSkeleton } from "../../../layout-database-table/components/layout-database-table-skeleton/layout-database-table-skeleton";
 import { LayoutTimelineSkeleton } from "../../../layout-timeline/components/layout-timeline-skeleton/layout-timeline-skeleton";
 
-import { SkeletonColumns } from "./components/skeleton-columns/skeleton-columns";
 import { COLUMN_COUNTS } from "./layouts-skeleton.constants";
-import { SkeletonBars } from "./skeleton-bars";
-import { SkeletonCards } from "./skeleton-cards";
 
 import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -39,7 +38,7 @@ export function SkeletonBody(
     case "charts": {
       content = (
         <div className="min-h-0 flex-1 overflow-hidden">
-          <SkeletonBars />
+          <LayoutSkeleton layout="charts" />
         </div>
       );
 
@@ -63,7 +62,7 @@ export function SkeletonBody(
     case "totals": {
       content = (
         <div className="min-h-0 flex-1 overflow-hidden">
-          <SkeletonCards />
+          <LayoutSkeleton layout="totals" />
         </div>
       );
 

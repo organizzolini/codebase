@@ -1,6 +1,6 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { listKeys } from "../../layouts-skeleton.utilities";
+import { useListKeys } from "../../../../../../../hooks/layout-states/use-list-keys/use-list-keys";
 
 import { TOOLBAR_FACETS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
@@ -28,9 +28,9 @@ export function SkeletonToolbar(
   const { className, layout } = properties;
 
   // 🪝 Hooks
+  const { keys } = useListKeys("facet", TOOLBAR_FACETS.length);
 
   // 🏗 Setup
-  const keys = listKeys("facet", TOOLBAR_FACETS.length);
 
   // 💪 Handlers
 

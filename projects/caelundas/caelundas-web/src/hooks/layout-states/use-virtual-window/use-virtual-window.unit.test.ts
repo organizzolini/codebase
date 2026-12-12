@@ -118,4 +118,14 @@ describe(useVirtualWindow, () => {
       getVirtualWindow: expect.any(Function),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useVirtualWindow());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getRowOffsets).toBe(first.getRowOffsets);
+    expect(result.current.getVirtualWindow).toBe(first.getVirtualWindow);
+  });
 });

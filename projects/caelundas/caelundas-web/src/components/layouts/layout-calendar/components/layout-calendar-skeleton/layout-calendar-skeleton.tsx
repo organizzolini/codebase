@@ -1,10 +1,8 @@
 import { Skeleton } from "@codebase/presentation";
 
-import {
-  CELLS,
-  REDUCED_MOTION,
-  WEEKDAY_KEYS,
-} from "./layout-calendar-skeleton.constants";
+import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
+
+import { CELLS, WEEKDAY_KEYS } from "./layout-calendar-skeleton.constants";
 
 import type { ReactNode } from "react";
 

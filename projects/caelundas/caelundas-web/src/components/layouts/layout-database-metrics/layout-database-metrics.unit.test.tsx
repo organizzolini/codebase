@@ -153,14 +153,14 @@ describe(LayoutDatabaseMetrics, () => {
     serveCalendarApi();
     renderBefore("loading");
 
-    expect(screen.getByTestId("skeleton-bars")).toBeDefined();
-    expect(screen.queryByTestId("skeleton-cards")).toBeNull();
+    expect(screen.getAllByTestId("skeleton-chart-card")).toHaveLength(4);
+    expect(screen.queryByTestId("skeleton-total-card")).toBeNull();
 
     cleanup();
     renderBefore("loading", undefined, "totals");
 
-    expect(screen.getByTestId("skeleton-cards")).toBeDefined();
-    expect(screen.queryByTestId("skeleton-bars")).toBeNull();
+    expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
+    expect(screen.queryByTestId("skeleton-chart-card")).toBeNull();
   });
 
   it("names the loading container by what the skeleton announces, once", () => {

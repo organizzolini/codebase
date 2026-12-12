@@ -1,9 +1,9 @@
 import { Skeleton } from "@codebase/presentation";
 
-import { REDUCED_MOTION } from "../../layouts-skeleton.constants";
-import { listKeys } from "../../layouts-skeleton.utilities";
+import { useListKeys } from "../../../../../hooks/layout-states/use-list-keys/use-list-keys";
+import { REDUCED_MOTION } from "../../../../layout-states/layout-skeleton/layout-skeleton.constants";
 
-import { DAY_SLOTS, HOUR_KEYS, HOUR_REM } from "./skeleton-columns.constants";
+import { DAY_SLOTS, HOUR_COUNT, HOUR_REM } from "./skeleton-columns.constants";
 
 import type { ReactNode } from "react";
 
@@ -28,9 +28,10 @@ export function SkeletonColumns(
   const { className, count } = properties;
 
   // 🪝 Hooks
+  const { keys: days } = useListKeys("day", count);
+  const { keys: hours } = useListKeys("hour", HOUR_COUNT);
 
   // 🏗 Setup
-  const days = listKeys("day", count);
   const template = {
     gridTemplateColumns: `3rem repeat(${String(count)}, minmax(0, 1fr))`,
   };
@@ -76,7 +77,7 @@ export function SkeletonColumns(
         style={template}
       >
         <div>
-          {HOUR_KEYS.map((hour) => (
+          {hours.map((hour) => (
             <div
               key={hour}
               className="flex items-start justify-center"
@@ -92,7 +93,7 @@ export function SkeletonColumns(
             className="relative border-s"
             data-testid="skeleton-column"
           >
-            {HOUR_KEYS.map((hour) => (
+            {hours.map((hour) => (
               <div
                 key={hour}
                 className="border-b"

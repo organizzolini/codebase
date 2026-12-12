@@ -2,8 +2,7 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { SkeletonBars } from "../../../layouts/components/layouts-skeleton/skeleton-bars";
-import { SkeletonCards } from "../../../layouts/components/layouts-skeleton/skeleton-cards";
+import { LayoutSkeleton } from "../../../../layout-states/layout-skeleton/layout-skeleton";
 
 import type { MetricLayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -51,11 +50,10 @@ export function MetricsPending(
         data-testid="layout-database-metrics"
         role="region"
       >
-        {layout === "charts" ? (
-          <SkeletonBars labelId={labelId} />
-        ) : (
-          <SkeletonCards labelId={labelId} />
-        )}
+        <LayoutSkeleton
+          labelId={labelId}
+          layout={layout}
+        />
       </div>
     );
   }
