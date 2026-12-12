@@ -12,7 +12,7 @@ import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-p
 // 🏷️ Types
 
 /**
- * What events calendar gives.
+ * What the layouts dispatcher gives.
  */
 export interface UseLayoutsResult {
   /**

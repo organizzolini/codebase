@@ -119,7 +119,7 @@ src/
                                  # use-calendar-days, use-calendar-groups, use-calendar-format and
                                  # the color hooks
     events/, time-labels/        # The hooks under event drawing and the time labels
-    layouts/                     # The routed page: use-events-calendar, use-calendar-viewport,
+    layouts/                     # The routed page: use-layouts, use-calendar-viewport,
                                  # use-calendar-pages, use-layout-group-expansion
     layout-calendar/             # use-layout-calendar and its month, week, day, all-day, cluster
                                  # and group-block hooks
