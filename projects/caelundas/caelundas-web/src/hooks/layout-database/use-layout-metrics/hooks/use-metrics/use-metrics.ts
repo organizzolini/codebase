@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { useEventsApi } from "../../../../query-data/use-events-api/use-events-api";
+import { queryApi } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { MetricsDocument } from "../../../../../graphql/generated/operations";
 
 import {
   CACHED_METRIC_READS,
@@ -20,7 +21,6 @@ import type { SettledMetrics, UseMetricsResult } from "./use-metrics.types";
  */
 export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
   // 🪝 Hooks
-  const { findMetrics } = useEventsApi();
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState<MetricsData | undefined>();
   const [settled, setSettled] = useState<SettledMetrics>(NOTHING_SETTLED);
@@ -31,6 +31,18 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
   const readKey = `${key}#${String(attempt)}`;
 
   // 💪 Handlers
+  // Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
+  const findMetrics = useCallback(
+    async (metricsInput: MetricsInput): Promise<MetricsData> => {
+      const { metrics } = await queryApi(MetricsDocument, {
+        input: metricsInput,
+      });
+
+      return metrics;
+    },
+    [],
+  );
+
   const refetch = (): void => {
     // Forgets the answer kept, so the next read asks the API again.
     METRICS_CACHE.delete(key);
@@ -81,7 +93,7 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
     return () => {
       isCurrent = false;
     };
-  }, [key, readKey]);
+  }, [findMetrics, key, readKey]);
 
   // 🎁 Result
   return {

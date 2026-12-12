@@ -1,23 +1,16 @@
+import { OFFSET_FORMATS } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
-  DAY_MILLISECONDS,
-  OFFSET_FORMATS,
-} from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
-import {
-  addCalendarDays,
   formatCalendarDate,
-  getLayoutDays,
   getRangeDays,
   shiftDays,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 
-import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
-import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
 
 // 🧩 Hook
 
 /**
- * Writes day ranges and zoned midnights, tells which days are shown or a whole month, and shifts a range a step.
+ * Writes day ranges and zoned midnights, and tells a whole month.
  */
 export function useCalendarDays(): UseCalendarDaysResult {
   // 🪝 Hooks
@@ -33,10 +26,7 @@ export function useCalendarDays(): UseCalendarDaysResult {
     formatCalendarDate,
     getRangeDates,
     getZonedMidnight,
-    isDayShown,
     isWholeMonth,
-    shiftDayRange,
-    toTodayRange,
   };
 }
 
@@ -91,28 +81,6 @@ function getZoneOffset(at: number, timeZone: string): number {
 }
 
 /**
- * Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day
- * it opens on.
- */
-function isDayShown(
-  day: string,
-  shown: Readonly<{
-    anchor: Date;
-    layout: LayoutName;
-    options?: LayoutDaysOptions;
-  }>,
-): boolean {
-  const { visible } = getLayoutDays(shown.layout, shown.anchor, shown.options);
-
-  // The days are UTC midnights standing for calendar days, so their ISO dates
-  // are the days the layout shows.
-  return (
-    day >= visible.start.toISOString().slice(0, 10) &&
-    day <= new Date(visible.end.getTime() - 1).toISOString().slice(0, 10)
-  );
-}
-
-/**
  * Whether a span of days, as `YYYY-MM-DD`, is one whole calendar month.
  */
 function isWholeMonth(first: string, last: string): boolean {
@@ -122,61 +90,4 @@ function isWholeMonth(first: string, last: string): boolean {
     date === 1 &&
     last === new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
   );
-}
-
-/**
- * The span a step lands on: the next or previous month, else the same
- * number of days on or back.
- */
-function shiftDayRange(
-  range: Readonly<{ first: string; last: string }>,
-  direction: -1 | 1,
-): { first: string; last: string } {
-  const { first, last } = range;
-
-  if (isWholeMonth(first, last)) {
-    const [year = 0, month = 1] = first.split("-").map(Number);
-    const start = new Date(Date.UTC(year, month - 1 + direction, 1));
-
-    return {
-      first: start.toISOString().slice(0, 10),
-      last: new Date(
-        Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
-      )
-        .toISOString()
-        .slice(0, 10),
-    };
-  }
-
-  const count =
-    Math.round((Date.parse(last) - Date.parse(first)) / DAY_MILLISECONDS) + 1;
-
-  return {
-    first: addCalendarDays(first, direction * count),
-    last: addCalendarDays(last, direction * count),
-  };
-}
-
-/**
- * The span that holds today: the month of it for a whole month, else the same
- * number of days from today.
- */
-function toTodayRange(
-  range: Readonly<{ first: string; last: string }>,
-  today: string,
-): { first: string; last: string } {
-  if (isWholeMonth(range.first, range.last)) {
-    const [year = 0, month = 1] = today.split("-").map(Number);
-
-    return {
-      first: `${String(year)}-${String(month).padStart(2, "0")}-01`,
-      last: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10),
-    };
-  }
-
-  const count = Math.round(
-    (Date.parse(range.last) - Date.parse(range.first)) / DAY_MILLISECONDS,
-  );
-
-  return { first: today, last: addCalendarDays(today, count) };
 }

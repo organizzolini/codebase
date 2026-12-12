@@ -132,6 +132,41 @@ describe(useTableNavigation, () => {
       ]);
     });
 
+    it("steps a range that crosses a daylight saving change by its own length", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = navigate({
+        anchor: new Date("2026-03-04T12:00:00.000Z"),
+        lastDay: "2026-03-10",
+        onRangeChange,
+        timeZone: "America/New_York",
+      });
+
+      stepped.next();
+      stepped.prev();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-03-11", to: "2026-03-17" }],
+        [{ from: "2026-02-25", to: "2026-03-03" }],
+      ]);
+    });
+
+    it("goes to a range of the same length from today across a daylight saving change", () => {
+      vi.useFakeTimers({ now: new Date("2026-03-08T12:00:00.000Z") });
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+
+      navigate({
+        anchor: new Date("2026-03-01T12:00:00.000Z"),
+        lastDay: "2026-03-07",
+        onRangeChange,
+        timeZone: "America/New_York",
+      }).today();
+      vi.useRealTimers();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-03-08", to: "2026-03-14" }],
+      ]);
+    });
+
     it("moves nothing without a handler", () => {
       expect(() => {
         navigate(navigation).next();

@@ -1,4 +1,3 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -16,11 +15,11 @@ import {
 import {
   DatasetDocument,
   EventsDocument,
+  MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
   ViewsDocument,
 } from "../../../../../../../graphql/generated/operations";
-import { useEventsApi } from "../../../../../../../hooks/query-data/use-events-api/use-events-api";
 
 import {
   describeDataset,
@@ -30,8 +29,6 @@ import {
   findViews,
   queryApi,
 } from "./events-api.utilities";
-
-const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
@@ -127,7 +124,9 @@ describe("events api", () => {
       metrics: ["events" as const],
     };
 
-    await expect(findMetrics(input)).resolves.toStrictEqual(answer);
+    await expect(queryApi(MetricsDocument, { input })).resolves.toStrictEqual({
+      metrics: answer,
+    });
     expect(received).toStrictEqual({ input });
   });
 

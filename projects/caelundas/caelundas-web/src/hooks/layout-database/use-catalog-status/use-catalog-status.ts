@@ -4,7 +4,8 @@ import {
   CATALOG_CACHE,
   CATALOG_KEY,
 } from "../../../components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { useEventsApi } from "../../query-data/use-events-api/use-events-api";
+import { queryApi } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { MetricCatalogDocument } from "../../../graphql/generated/operations";
 
 import { useBuildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog";
 
@@ -21,12 +22,20 @@ import type { UseCatalogStatusResult } from "./use-catalog-status.types";
  */
 export function useCatalogStatus(): UseCatalogStatusResult {
   // 🪝 Hooks
-  const { findMetricCatalog } = useEventsApi();
   const { buildMetricCatalog } = useBuildMetricCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  // Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
+  const findMetricCatalog = useCallback(async (): Promise<
+    MetricCatalogQuery["metricCatalog"]
+  > => {
+    const { metricCatalog } = await queryApi(MetricCatalogDocument, {});
+
+    return metricCatalog;
+  }, []);
+
   // Both stay the same function while the API reader does, so an effect that reads does not run again each render.
   // Asks the API for the catalog once and keeps the answer; a failed read is forgotten.
   const askMetricCatalog = useCallback(async (): Promise<

@@ -116,7 +116,7 @@ src/
     query-strip/                 # One use*Strip hook a strip over its query hook, and the
                                  # use-query-strip family they share
     filter-strip/, group-strip/  # The Filter and Group strips' own hooks
-    query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
+    query-data/                  # The data layer's hooks: use-calendar-loader,
                                  # use-calendar-days, use-event-groups (the one group tree), use-calendar-format
                                  # and the color hooks
     events/                      # The hooks under event drawing and its time labels

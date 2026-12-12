@@ -1,7 +1,10 @@
 import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
+import { getLayoutDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
+import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
   CalendarNavigation,
   UseCalendarNavigationProperties,
@@ -19,9 +22,36 @@ export function useCalendarNavigation(
   const { anchor, lastDay, layout, scale, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatCalendarDate, isDayShown } = useCalendarDays();
+  const { formatCalendarDate } = useCalendarDays();
   const [title, setTitle] = useState("");
   const latest = useReference<CalendarNavigation | null>(null);
+
+  // 💪 Handlers
+  // Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day it opens on.
+  const isDayShown = useCallback(
+    (
+      day: string,
+      shown: Readonly<{
+        anchor: Date;
+        layout: LayoutName;
+        options?: LayoutDaysOptions;
+      }>,
+    ): boolean => {
+      const { visible } = getLayoutDays(
+        shown.layout,
+        shown.anchor,
+        shown.options,
+      );
+
+      // The days are UTC midnights standing for calendar days, so their ISO dates
+      // are the days the layout shows.
+      return (
+        day >= visible.start.toISOString().slice(0, 10) &&
+        day <= new Date(visible.end.getTime() - 1).toISOString().slice(0, 10)
+      );
+    },
+    [],
+  );
 
   // 🏗 Setup
   // Read here and not inside the memo, which would add a frame to the
@@ -48,7 +78,6 @@ export function useCalendarNavigation(
     [isToday, latest, title],
   );
 
-  // 💪 Handlers
   const handleNavigationChange = useCallback(
     (reported: CalendarNavigation) => {
       latest.current = reported;
