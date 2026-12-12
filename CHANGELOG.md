@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.34.1](https://github.com/organizzolini/codebase/compare/v6.34.0...v6.34.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 format the caelundas-db migrations for sqlfluff 4.6 ([#2997](https://github.com/organizzolini/codebase/issues/2997)) ([1ba45ab](https://github.com/organizzolini/codebase/commit/1ba45abf912bb8392287b23ee07f1544187ea819)), closes [#2987](https://github.com/organizzolini/codebase/issues/2987) [#2996](https://github.com/organizzolini/codebase/issues/2996)
+
 ## [6.34.0](https://github.com/organizzolini/codebase/compare/v6.33.1...v6.34.0) (2026-12-12)
 
 ### ✨ Features
