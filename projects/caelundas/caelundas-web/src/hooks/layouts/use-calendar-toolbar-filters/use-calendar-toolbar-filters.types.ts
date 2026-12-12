@@ -1,14 +1,14 @@
 import type {
   CalendarDatePickerBinding,
   DateRangeValue,
-} from "../../../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../../../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
-import type { UseCalendarDatePickerResult } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker.types";
-import type { CalendarNavigation } from "../../../use-calendar-navigation/use-calendar-navigation.types";
+} from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
+import type { FilterDateRange } from "../../../components/querying/query-bar/components/filter-strip/filter-strip.types";
+import type { UseCalendarDatePickerResult } from "../../page/use-calendar-date-picker/use-calendar-date-picker.types";
+import type { CalendarNavigation } from "../use-calendar-navigation/use-calendar-navigation.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "../../../use-layout-parameters/layout-names.types";
+} from "../use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

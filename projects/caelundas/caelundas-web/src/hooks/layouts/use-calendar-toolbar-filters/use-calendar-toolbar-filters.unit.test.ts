@@ -36,6 +36,21 @@ function renderFilters(
 }
 
 describe(useCalendarToolbarFilters, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useCalendarToolbarFilters({
+        anchor: new Date("2026-03-15T00:00:00Z"),
+        createDatePicker: () => undefined,
+        layout: "month",
+        navigation: NAVIGATION,
+        scale: "month",
+        timeZone: "UTC",
+      }),
+    );
+
+    expect(result.current).toStrictEqual({ toolbarFilters: undefined });
+  });
+
   it("draws no filters without a render function", () => {
     const { result } = renderFilters({});
 

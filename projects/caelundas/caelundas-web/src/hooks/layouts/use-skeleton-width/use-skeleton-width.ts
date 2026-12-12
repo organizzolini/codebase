@@ -5,7 +5,7 @@ import type { UseSkeletonWidthResult } from "./use-skeleton-width.types";
 // 🧩 Hook
 
 /**
- * Gives the width assumed on the server, where no window can be asked.
+ * Says whether to assume a wide screen on the server, where no window exists.
  */
 export function useSkeletonWidth(): UseSkeletonWidthResult {
   // 🪝 Hooks

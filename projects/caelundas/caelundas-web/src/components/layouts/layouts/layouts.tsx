@@ -1,7 +1,7 @@
 import { useCalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation";
+import { useCalendarToolbarFilters } from "../../../hooks/layouts/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
-import { useCalendarToolbarFilters } from "../../../hooks/layouts/use-layouts/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { useLayouts } from "../../../hooks/layouts/use-layouts/use-layouts";
 import { useCalendarColorings } from "../../../hooks/query-data/use-calendar-colorings/use-calendar-colorings";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";

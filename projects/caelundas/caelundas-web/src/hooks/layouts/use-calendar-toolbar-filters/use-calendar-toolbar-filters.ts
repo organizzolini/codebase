@@ -1,4 +1,4 @@
-import { useCalendarDatePicker } from "../../../../page/use-calendar-date-picker/use-calendar-date-picker";
+import { useCalendarDatePicker } from "../../page/use-calendar-date-picker/use-calendar-date-picker";
 
 import type {
   UseCalendarToolbarFiltersProperties,
