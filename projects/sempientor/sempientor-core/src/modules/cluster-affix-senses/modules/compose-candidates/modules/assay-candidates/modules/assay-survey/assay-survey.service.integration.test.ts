@@ -57,6 +57,9 @@ import type { z } from "zod";
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
+/** Rebuilding the lexicon, clusters and embeddings per test outlasts the default. */
+const SETUP_TIMEOUT_MILLISECONDS = 60_000;
+
 /** The fixtures directory of the project. */
 const FIXTURES = path.join(
   import.meta.dirname,
@@ -322,7 +325,7 @@ describe(AssaySurveyService, () => {
       .composeCandidates();
 
     surveyId = composed.surveyId;
-  });
+  }, SETUP_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await database.close();
