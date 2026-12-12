@@ -1,4 +1,4 @@
-import { createElement, useState } from "react";
+import { createElement, useCallback, useMemo, useState } from "react";
 
 import { EventClusterDialog } from "../../../components/events/event-cluster-dialog/event-cluster-dialog";
 import { useEventLabel } from "../../events/use-event-label/use-event-label";
@@ -8,6 +8,7 @@ import type {
   OpenedBar,
   UseLayoutTimelineBarDialogResult,
 } from "./use-layout-timeline-bar-dialog.types";
+import type { GanttOccurrence } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -25,44 +26,51 @@ export function useLayoutTimelineBarDialog(
   // 🏗 Setup
 
   // 💪 Handlers
-
   /**
    * What opens when a marker is clicked: the events it holds, titled by their
    * count, or by the name of the one event.
    */
-  function describeBar(bar: TimelineBar | undefined): OpenedBar | undefined {
-    const records = bar?.records ?? [];
-    const [first] = records;
+  const describeBar = useCallback(
+    (bar: TimelineBar | undefined): OpenedBar | undefined => {
+      const records = bar?.records ?? [];
+      const [first] = records;
 
-    if (first === undefined) {
-      return undefined;
-    }
+      if (first === undefined) {
+        return undefined;
+      }
 
-    return {
-      records,
-      title:
-        records.length > 1
-          ? `${String(records.length)} events`
-          : getEventLabel(first).name,
-    };
-  }
+      return {
+        records,
+        title:
+          records.length > 1
+            ? `${String(records.length)} events`
+            : getEventLabel(first).name,
+      };
+    },
+    [getEventLabel],
+  );
+  const handleEventClick = useCallback(
+    (occurrence: GanttOccurrence<TimelineBar>) => {
+      setOpened(describeBar(occurrence.event.data));
+    },
+    [describeBar],
+  );
+  const handleClose = useCallback(() => {
+    setOpened(undefined);
+  }, []);
+  const dialog = useMemo(
+    () =>
+      createElement(EventClusterDialog, {
+        members: opened?.records,
+        onClose: handleClose,
+        timeZone,
+        title: opened?.title ?? "",
+      }),
+    [handleClose, opened, timeZone],
+  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    dialog: createElement(EventClusterDialog, {
-      members: opened?.records,
-      onClose: () => {
-        setOpened(undefined);
-      },
-      timeZone,
-      title: opened?.title ?? "",
-    }),
-    handleEventClick: (occurrence) => {
-      setOpened(describeBar(occurrence.event.data));
-    },
-  };
+  return { dialog, handleEventClick };
 }
-
-// 🔏 Private Functions

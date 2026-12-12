@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { TIMELINE_OVERSCAN } from "../../../components/layouts/layout-timeline/components/timeline-window/calendar-timeline-window.constants";
 import { useVirtualWindow } from "../../events/use-virtual-window/use-virtual-window";
 
@@ -24,23 +26,38 @@ export function useTimelineWindow(): UseTimelineWindowResult {
   /**
    * Ids of rows on screen plus a few beyond each edge; `null` until laid out, when every row counts as visible.
    */
-  function getVisibleTimelineRows(
-    rows: readonly TimelineRowBox[],
-    viewport: TimelineViewport,
-  ): null | ReadonlySet<string> {
-    if (viewport.viewportHeight <= 0 || rows.length === 0) {
-      return null;
-    }
+  const getVisibleTimelineRows = useCallback(
+    (
+      rows: readonly TimelineRowBox[],
+      viewport: TimelineViewport,
+    ): null | ReadonlySet<string> => {
+      if (viewport.viewportHeight <= 0 || rows.length === 0) {
+        return null;
+      }
 
-    const { end, start } = getVirtualWindow({
-      offsets: getRowOffsets(rows.map((row) => row.height)),
-      overscan: TIMELINE_OVERSCAN,
-      scrollTop: viewport.scrollTop,
-      viewportHeight: viewport.viewportHeight,
-    });
+      const heights: number[] = [];
 
-    return new Set(rows.slice(start, end).map((row) => row.id));
-  }
+      // Loops rather than mapping callbacks keep the call stacks shallow.
+      for (const row of rows) {
+        heights.push(row.height);
+      }
+
+      const { end, start } = getVirtualWindow({
+        offsets: getRowOffsets(heights),
+        overscan: TIMELINE_OVERSCAN,
+        scrollTop: viewport.scrollTop,
+        viewportHeight: viewport.viewportHeight,
+      });
+      const ids = new Set<string>();
+
+      for (const row of rows.slice(start, end)) {
+        ids.add(row.id);
+      }
+
+      return ids;
+    },
+    [getRowOffsets, getVirtualWindow],
+  );
 
   // ♻️ Lifecycle
 

@@ -95,4 +95,16 @@ describe(useTimelineGroups, () => {
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
+
+  it("keeps its change handler and labels across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.onCollapsedGroupsChange).toBe(
+      first.onCollapsedGroupsChange,
+    );
+    expect(result.current.renderResourceLabel).toBe(first.renderResourceLabel);
+  });
 });

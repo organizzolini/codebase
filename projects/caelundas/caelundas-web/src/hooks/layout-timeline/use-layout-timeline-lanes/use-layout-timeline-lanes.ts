@@ -1,7 +1,6 @@
-import { useMemo } from "react";
-
 import { LABELLED_REACH } from "../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.constants";
-import { useTimelineLanes } from "../use-timeline-lanes/use-timeline-lanes";
+
+import { useLanePacking } from "./hooks/use-lane-packing/use-lane-packing";
 
 import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
 import type {
@@ -13,7 +12,7 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Moves the overlapping bars of each row into lanes beneath it, so nothing is drawn over anything; made anew only when the rows or bars change.
+ * Moves the overlapping bars of each row into lanes beneath it, so nothing is drawn over anything; the layout is made anew only when the rows or bars change.
  */
 export function useLayoutTimelineLanes(
   resources: readonly GanttResource[],
@@ -23,16 +22,11 @@ export function useLayoutTimelineLanes(
   const { scale, span } = view;
 
   // 🪝 Hooks
-  const { packTimelineLanes } = useTimelineLanes();
   // A day's markers hold their lane for the title beside them.
-  const layout = useMemo(
-    () =>
-      packTimelineLanes(
-        resources,
-        bars,
-        scale === "day" ? span * LABELLED_REACH : span,
-      ),
-    [bars, packTimelineLanes, resources, scale, span],
+  const { layout } = useLanePacking(
+    resources,
+    bars,
+    scale === "day" ? span * LABELLED_REACH : span,
   );
 
   // 🏗 Setup
@@ -42,5 +36,5 @@ export function useLayoutTimelineLanes(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { bars: layout.bars, resources: layout.resources };
+  return { layout };
 }

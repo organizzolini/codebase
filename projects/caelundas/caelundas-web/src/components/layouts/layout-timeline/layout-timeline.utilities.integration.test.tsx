@@ -169,8 +169,12 @@ describe("calendar timeline", () => {
       "event-group-timeline",
     );
 
+    // A lane with no name draws blank, and has no symbol to lead it.
+    const named = labels.filter((label) => label.textContent !== "");
+
+    expect(named.length).toBeGreaterThan(0);
     expect(
-      labels.every((label) => label.querySelector('[data-testid="tag-lead"]')),
+      named.every((label) => label.querySelector('[data-testid="tag-lead"]')),
     ).toBe(true);
   });
 

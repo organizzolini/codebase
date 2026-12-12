@@ -8,6 +8,7 @@ import {
 } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useLayoutGroupsState } from "../../layouts/use-layout-groups-state/use-layout-groups-state";
 
+import { useCollapsedGroups } from "./hooks/use-collapsed-groups/use-collapsed-groups";
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 
 import type {
@@ -63,17 +64,12 @@ export function useTimelineGroups(
   const { dispatch, state } = shared.provided
     ? shared
     : { dispatch: dispatchOwn, state: own };
-  const collapsed = useMemo(
-    () => getCollapsedIds(groupIds, state.expanded),
-    [groupIds, state.expanded],
-  );
+  const { collapsedGroups, onCollapsedGroupsChange, toggle } =
+    useCollapsedGroups(groupIds, state.expanded, dispatch);
   const fieldsKey = grouping.map((level) => level.field).join("|");
   const renderLabel = useMemo(
-    () =>
-      createRowLabelRenderer(rows.groups, getLevelIcons(fieldsKey), (id) => {
-        dispatch({ id, type: "toggle" });
-      }),
-    [dispatch, fieldsKey, rows.groups],
+    () => createRowLabelRenderer(rows.groups, getLevelIcons(fieldsKey), toggle),
+    [fieldsKey, rows.groups, toggle],
   );
 
   // 💪 Handlers
@@ -85,12 +81,8 @@ export function useTimelineGroups(
 
   // 🎁 Result
   return {
-    collapsedGroups: collapsed,
-    onCollapsedGroupsChange: (ids) => {
-      for (const id of getToggledIds(collapsed, ids)) {
-        dispatch({ id, type: "toggle" });
-      }
-    },
+    collapsedGroups,
+    onCollapsedGroupsChange,
     renderResourceLabel: renderLabel,
   };
 }
@@ -125,41 +117,6 @@ function createRowLabelRenderer(
       title: resource.title,
     });
   };
-}
-
-/**
- * The group rows that are closed: every one not open.
- */
-function getCollapsedIds(
-  groupIds: readonly string[],
-  expanded: ReadonlySet<string>,
-): string[] {
-  const closed: string[] = [];
-
-  // A loop rather than a filtering callback keeps the call stacks shallow.
-  for (const id of groupIds) {
-    if (!expanded.has(id)) {
-      closed.push(id);
-    }
-  }
-
-  return closed;
-}
-
-/**
- * The ids in one list and not the other, which a toggle of the rows changed.
- */
-function getToggledIds(
-  before: readonly string[],
-  after: readonly string[],
-): string[] {
-  const kept = new Set(before);
-  const next = new Set(after);
-
-  return [
-    ...before.filter((id) => !next.has(id)),
-    ...after.filter((id) => !kept.has(id)),
-  ];
 }
 
 /**

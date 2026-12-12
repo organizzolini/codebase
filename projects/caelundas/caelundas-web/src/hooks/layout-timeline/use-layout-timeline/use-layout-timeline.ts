@@ -41,7 +41,7 @@ export function useLayoutTimeline(
   });
   const clusters = useLayoutTimelineClusters(rows.events, { scale, zoom });
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.
-  const layout = useLayoutTimelineLanes(rows.resources, clusters.bars, {
+  const { layout } = useLayoutTimelineLanes(rows.resources, clusters.bars, {
     scale,
     span: clusters.span,
   });

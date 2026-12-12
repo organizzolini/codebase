@@ -1,15 +1,13 @@
-import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineLayout } from "../../../components/layouts/layout-timeline/components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineScale } from "../../layout/use-layout-parameters/layout-names.types";
-import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * The timeline's rows and bars, with overlapping bars moved to lanes.
+ * The timeline's rows and bars, with overlapping bars moved to lanes; the same layout until they change.
  */
 export interface UseLayoutTimelineLanesResult {
-  bars: GanttEvent<TimelineBar>[];
-  resources: GanttResource[];
+  layout: TimelineLayout;
 }
 
 /**

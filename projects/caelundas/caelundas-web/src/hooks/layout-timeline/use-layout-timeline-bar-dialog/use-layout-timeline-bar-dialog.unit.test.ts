@@ -91,4 +91,16 @@ describe(useLayoutTimelineBarDialog, () => {
       expect.objectContaining({ title: "2 events" }),
     );
   });
+
+  it("keeps its handler and dialog across a rerender", () => {
+    const { rerender, result } = renderHook(() =>
+      useLayoutTimelineBarDialog("UTC"),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.handleEventClick).toBe(first.handleEventClick);
+    expect(result.current.dialog).toBe(first.dialog);
+  });
 });

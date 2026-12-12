@@ -24,7 +24,9 @@ describe(useLayoutTimelineLanes, () => {
       useLayoutTimelineLanes(RESOURCES, [], { scale: "month", span: HOUR }),
     );
 
-    expect(result.current).toStrictEqual({ bars: [], resources: RESOURCES });
+    expect(result.current).toStrictEqual({
+      layout: { bars: [], resources: RESOURCES },
+    });
   });
 
   it("puts markers a span apart in one lane", () => {
@@ -35,10 +37,9 @@ describe(useLayoutTimelineLanes, () => {
       }),
     );
 
-    expect(result.current.bars.map((bar) => bar.resourceId)).toStrictEqual([
-      "row",
-      "row",
-    ]);
+    expect(
+      result.current.layout.bars.map((bar) => bar.resourceId),
+    ).toStrictEqual(["row", "row"]);
   });
 
   it("holds a day's markers in their lane for their titles", () => {
@@ -47,10 +48,9 @@ describe(useLayoutTimelineLanes, () => {
       useLayoutTimelineLanes(RESOURCES, bars, { scale: "day", span: HOUR }),
     );
 
-    expect(result.current.bars.map((bar) => bar.resourceId)).toStrictEqual([
-      "row",
-      "row#1",
-    ]);
+    expect(
+      result.current.layout.bars.map((bar) => bar.resourceId),
+    ).toStrictEqual(["row", "row#1"]);
   });
 
   it("keeps its layout across a rerender of the same bars", () => {
@@ -62,7 +62,6 @@ describe(useLayoutTimelineLanes, () => {
 
     rerender();
 
-    expect(result.current.bars).toBe(first.bars);
-    expect(result.current.resources).toBe(first.resources);
+    expect(result.current.layout).toBe(first.layout);
   });
 });

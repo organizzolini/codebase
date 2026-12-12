@@ -128,5 +128,17 @@ describe(EventGroupTimeline, () => {
     render(<EventGroupTimeline title="" />);
 
     expect(screen.queryByTestId("tag-lead")).toBeNull();
+    expect(screen.getByTestId("event-group-timeline").textContent).toBe("");
+  });
+
+  it("applies its class name to a lane with no name", () => {
+    render(
+      <EventGroupTimeline
+        className="blank"
+        title=""
+      />,
+    );
+
+    expect(screen.getByTestId("event-group-timeline").className).toBe("blank");
   });
 });

@@ -1,5 +1,5 @@
-import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useLayoutTimeline } from "./use-layout-timeline";
 
@@ -29,6 +29,10 @@ const OPTIONS: UseLayoutTimelineOptions = {
 };
 
 describe(useLayoutTimeline, () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useLayoutTimeline(OPTIONS));
 
@@ -77,5 +81,48 @@ describe(useLayoutTimeline, () => {
     expect(result.current.shownBars).toBe(first.shownBars);
     expect(result.current.treePanel).toBe(first.treePanel);
     expect(result.current.handleZoomChange).toBe(first.handleZoomChange);
+  });
+
+  it("measures the rows in view once for a body, however often it draws again", () => {
+    const observers = vi.fn();
+
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        public constructor() {
+          observers();
+        }
+        public disconnect = vi.fn();
+
+        public observe = vi.fn();
+      },
+    );
+    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+
+    act(() => {
+      result.current.setContainer(document.createElement("div"));
+    });
+    const measured = observers.mock.calls.length;
+
+    rerender();
+    rerender();
+
+    expect(observers).toHaveBeenCalledTimes(measured);
+  });
+
+  it("keeps its handlers across a rerender", () => {
+    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.handleEventClick).toBe(first.handleEventClick);
+    expect(result.current.groups.onCollapsedGroupsChange).toBe(
+      first.groups.onCollapsedGroupsChange,
+    );
+    expect(result.current.dialog).toBe(first.dialog);
+    expect(result.current.groups.renderResourceLabel).toBe(
+      first.groups.renderResourceLabel,
+    );
   });
 });

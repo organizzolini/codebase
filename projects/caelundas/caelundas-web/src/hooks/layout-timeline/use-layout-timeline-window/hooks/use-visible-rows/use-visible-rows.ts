@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { TIMELINE_VIEWPORT } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useTimelineWindow } from "../../../use-timeline-window/use-timeline-window";
 
@@ -19,64 +21,68 @@ export function useVisibleRows(): UseVisibleRowsResult {
   /**
    * Reports visible rows once a frame at most, now and on each scroll or resize, until the returned cleanup runs.
    */
-  function watchVisibleRows(
-    container: HTMLElement,
-    onChange: (visible: null | ReadonlySet<string>) => void,
-  ): () => void {
-    let frame = 0;
-    let viewport: HTMLElement | null = null;
-    const measure = (): void => {
-      frame = 0;
+  const watchVisibleRows = useCallback(
+    (
+      container: HTMLElement,
+      onChange: (visible: null | ReadonlySet<string>) => void,
+    ): (() => void) => {
+      let frame = 0;
+      let viewport: HTMLElement | null = null;
+      const measure = (): void => {
+        frame = 0;
 
-      if (viewport !== null) {
-        onChange(
-          getVisibleTimelineRows(
-            readRowBoxes(viewport),
-            readViewport(viewport),
-          ),
-        );
-      }
-    };
-    const schedule = (): void => {
-      frame ||= requestAnimationFrame(measure);
-    };
-    const resizes = new ResizeObserver(schedule);
-    const attach = (): void => {
-      // Most changes are the bars redrawn inside a body already found.
-      if (viewport?.isConnected === true) {
-        return;
-      }
+        if (viewport !== null) {
+          onChange(
+            getVisibleTimelineRows(
+              readRowBoxes(viewport),
+              readViewport(viewport),
+            ),
+          );
+        }
+      };
+      const schedule = (): void => {
+        frame ||= requestAnimationFrame(measure);
+      };
+      const resizes = new ResizeObserver(schedule);
+      const attach = (): void => {
+        // Most changes are the bars redrawn inside a body already found.
+        if (viewport?.isConnected === true) {
+          return;
+        }
 
-      const found = container.querySelector<HTMLElement>(TIMELINE_VIEWPORT);
+        const found = container.querySelector<HTMLElement>(TIMELINE_VIEWPORT);
 
-      if (found === null) {
-        return;
-      }
+        if (found === null) {
+          return;
+        }
 
-      viewport?.removeEventListener("scroll", schedule);
-      resizes.disconnect();
-      viewport = found;
-      viewport.addEventListener("scroll", schedule, { passive: true });
-      resizes.observe(viewport);
+        viewport?.removeEventListener("scroll", schedule);
+        resizes.disconnect();
+        viewport = found;
+        viewport.addEventListener("scroll", schedule, { passive: true });
+        resizes.observe(viewport);
 
-      if (viewport.firstElementChild !== null) {
-        resizes.observe(viewport.firstElementChild);
-      }
+        if (viewport.firstElementChild !== null) {
+          resizes.observe(viewport.firstElementChild);
+        }
 
-      schedule();
-    };
-    const mutations = new MutationObserver(attach);
+        // Measured on the next frame, as a scroll or resize is.
+        frame ||= requestAnimationFrame(measure);
+      };
+      const mutations = new MutationObserver(attach);
 
-    mutations.observe(container, { childList: true, subtree: true });
-    attach();
+      mutations.observe(container, { childList: true, subtree: true });
+      attach();
 
-    return () => {
-      cancelAnimationFrame(frame);
-      mutations.disconnect();
-      resizes.disconnect();
-      viewport?.removeEventListener("scroll", schedule);
-    };
-  }
+      return () => {
+        cancelAnimationFrame(frame);
+        mutations.disconnect();
+        resizes.disconnect();
+        viewport?.removeEventListener("scroll", schedule);
+      };
+    },
+    [getVisibleTimelineRows],
+  );
 
   // ♻️ Lifecycle
 

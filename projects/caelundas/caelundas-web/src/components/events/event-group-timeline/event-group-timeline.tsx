@@ -68,7 +68,12 @@ export function EventGroupTimeline(
 
   // 🏁 Early Returns
   if (title === "") {
-    return <span className="truncate" />;
+    return (
+      <div
+        className={className}
+        data-testid="event-group-timeline"
+      />
+    );
   }
 
   // 🎨 Markup
