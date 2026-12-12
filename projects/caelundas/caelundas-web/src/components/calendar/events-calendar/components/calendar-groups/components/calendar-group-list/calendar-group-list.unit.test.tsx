@@ -49,7 +49,7 @@ describe(CalendarGroupList, () => {
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
     expect(screen.getByText("10:00 AM")).toBeDefined();
   });
 
@@ -73,7 +73,7 @@ describe(CalendarGroupList, () => {
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(
       EVENTS.length,
     );
     expect(screen.queryByRole("button", { name: /more/ })).toBeNull();

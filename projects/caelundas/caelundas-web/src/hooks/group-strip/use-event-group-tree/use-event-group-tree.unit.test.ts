@@ -5,14 +5,18 @@ import { useEventGroupTree } from "./use-event-group-tree";
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
-const { orderEventGroups } = renderHook(() => useEventGroupTree()).result
-  .current;
+const { buildEventGroups, orderEventGroups } = renderHook(() =>
+  useEventGroupTree(),
+).result.current;
 
 describe(useEventGroupTree, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useEventGroupTree());
 
-    expect(result.current).toStrictEqual({ orderEventGroups });
+    expect(result.current).toStrictEqual({
+      buildEventGroups,
+      orderEventGroups,
+    });
   });
 
   describe(orderEventGroups, () => {

@@ -252,16 +252,14 @@ describe("pagination, the oracle SQL paging agrees with", () => {
   describe(summarize, () => {
     it("reduces a connection to what a client can observe of it", () => {
       expect(
-        summarize({
-          edges: [{ cursor: "cursor-a", node: { id: "a" } }],
-          pageInfo: {
-            endCursor: "cursor-a",
+        summarize(
+          graphqlServer.createConnection({
+            edges: [{ cursor: "cursor-a", node: { id: "a" } }],
             hasNextPage: false,
             hasPreviousPage: true,
-            startCursor: "cursor-a",
-          },
-          totalCount: 4,
-        }),
+            totalCount: 4,
+          }),
+        ),
       ).toStrictEqual({
         endCursor: "cursor-a",
         hasNextPage: false,

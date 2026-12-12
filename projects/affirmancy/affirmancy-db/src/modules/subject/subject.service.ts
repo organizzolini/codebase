@@ -33,7 +33,10 @@ export class SubjectService {
   // 🔏 Private Methods
 
   /** Copies the seed's two shared symbolic fields onto `row`, reporting whether any changed. */
-  private copySymbolicFields(row: SymbolicEntity, seed: SymbolicSeed): boolean {
+  private copySymbolicFields(
+    row: Pick<SymbolicEntity, "note" | "symbol">,
+    seed: SymbolicSeed,
+  ): boolean {
     const note = seed.note ?? null;
     const symbol = seed.symbol ?? null;
     const changed = row.note !== note || row.symbol !== symbol;
@@ -71,7 +74,10 @@ export class SubjectService {
   }
 
   /** Writes the lookup seed onto the row; true when any value changed. */
-  private updateLookup(row: LookupBase, seed: LookupSeed): boolean {
+  private updateLookup<Lookup extends LookupBase>(
+    row: LookupBase,
+    seed: LookupSeed | LookupSeed<Lookup>,
+  ): boolean {
     const values = seed.columns ?? {};
     const emoji = seed.emoji ?? null;
     const columnsChanged = differsFrom(row, values);
@@ -112,7 +118,7 @@ export class SubjectService {
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
     lookupEntity: new () => Lookup,
-    seeds: readonly LookupSeed<NoInfer<Lookup>>[],
+    seeds: readonly (LookupSeed | LookupSeed<NoInfer<Lookup>>)[],
   ): Promise<ReadonlyMap<string, Lookup>> {
     const repository = entityManager.getRepository<LookupBase>(lookupEntity);
     const rows = new Map<string, Lookup>();

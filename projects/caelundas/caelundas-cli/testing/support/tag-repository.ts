@@ -4,6 +4,7 @@ import type { DataSource, FindOptionsWhere } from "typeorm";
 
 /** A tag to save, beneath each of its `parents`. */
 export interface TagInput {
+  key?: string | undefined;
   name: string;
   parent?: Tag | undefined;
   parents?: readonly Tag[];
@@ -30,8 +31,14 @@ export function tagRepository(dataSource: DataSource): TagRepository {
   return {
     create: (input) => input,
     findOneByOrFail: async (where) => tags.findOneByOrFail(where),
-    save: async ({ name, parent, parents = [], slug }) => {
-      const saved = await tags.save(tags.create({ name, slug }));
+    save: async ({ key, name, parent, parents = [], slug }) => {
+      const saved = await tags.save(
+        tags.create({
+          key: key ?? tagKey(parent ?? parents[0], slug),
+          name,
+          slug,
+        }),
+      );
 
       for (const above of [
         ...(parent === undefined ? [] : [parent]),
@@ -43,4 +50,9 @@ export function tagRepository(dataSource: DataSource): TagRepository {
       return saved;
     },
   };
+}
+
+/** The key a saved tag takes: its first parent's key, then its slug. */
+function tagKey(parent: Tag | undefined, slug: string): string {
+  return parent === undefined ? slug : `${parent.key}/${slug}`;
 }

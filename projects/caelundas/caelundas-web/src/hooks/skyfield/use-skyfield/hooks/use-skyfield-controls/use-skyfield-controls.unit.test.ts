@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { SKY_DEFAULTS, SKY_SLIDERS } from "./skyfield-controls.constants";
 import { useSkyfieldControls } from "./use-skyfield-controls";
 
 import type { ConstellationListing } from "../../skyfield.types";
@@ -28,6 +29,25 @@ describe(useSkyfieldControls, () => {
       toResetChange: expect.any(Function),
       toSkyParameterChange: expect.any(Function),
       toVisibilityChange: expect.any(Function),
+    });
+  });
+
+  describe("the sliders", () => {
+    it("start on a step of their range, so the readout is the default", () => {
+      const offGrid: string[] = [];
+
+      for (const slider of SKY_SLIDERS) {
+        const fallback = SKY_DEFAULTS[slider.key];
+
+        if (
+          typeof fallback === "number" &&
+          controls().roundToStep(fallback, slider.step) !== fallback
+        ) {
+          offGrid.push(slider.key);
+        }
+      }
+
+      expect(offGrid).toStrictEqual([]);
     });
   });
 

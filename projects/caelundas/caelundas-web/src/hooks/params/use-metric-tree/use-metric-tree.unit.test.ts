@@ -163,7 +163,7 @@ describe(useMetricTree, () => {
 
     it("orders by tag order, a group with no key last", () => {
       const sorted = sortMetricGroups(TREE, [
-        { direction: "asc", key: "order" },
+        { sortDirection: "ASC", sortKey: "ORDER" },
       ]);
 
       expect(ids(sorted)).toStrictEqual(["/0:a", "/0:b", "/0:none"]);
@@ -175,13 +175,19 @@ describe(useMetricTree, () => {
 
     it("orders by name, reversed when descending", () => {
       expect(
-        ids(sortMetricGroups(TREE, [{ direction: "desc", key: "name" }])),
+        ids(
+          sortMetricGroups(TREE, [{ sortDirection: "DESC", sortKey: "NAME" }]),
+        ),
       ).toStrictEqual(["/0:none", "/0:b", "/0:a"]);
     });
 
     it("orders every level by a metric's value", () => {
       const sorted = sortMetricGroups(TREE, [
-        { direction: "desc", key: "metric", metric: "progressive-events" },
+        {
+          metric: "progressive-events",
+          sortDirection: "DESC",
+          sortKey: "METRIC",
+        },
       ]);
 
       expect(ids(sorted)).toStrictEqual(["/0:a", "/0:b", "/0:none"]);
@@ -197,11 +203,15 @@ describe(useMetricTree, () => {
 
     it("reads a count as the events, and the first as the first start", () => {
       expect(
-        ids(sortMetricGroups(TREE, [{ direction: "asc", key: "count" }])),
+        ids(
+          sortMetricGroups(TREE, [{ sortDirection: "ASC", sortKey: "COUNT" }]),
+        ),
       ).toStrictEqual(["/0:none", "/0:b", "/0:a"]);
       // No group has a first start, so none is before another.
       expect(
-        ids(sortMetricGroups(TREE, [{ direction: "asc", key: "first" }])),
+        ids(
+          sortMetricGroups(TREE, [{ sortDirection: "ASC", sortKey: "START" }]),
+        ),
       ).toStrictEqual(["/0:b", "/0:a", "/0:none"]);
     });
 
@@ -209,8 +219,8 @@ describe(useMetricTree, () => {
       const sorted = sortMetricGroups(
         [group("/0:a", "A", 2), group("/0:c", "C", 2), group("/0:b", "B", 5)],
         [
-          { direction: "asc", key: "metric", metric: "events" },
-          { direction: "desc", key: "name" },
+          { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
+          { sortDirection: "DESC", sortKey: "NAME" },
         ],
       );
 
@@ -221,7 +231,7 @@ describe(useMetricTree, () => {
       expect(
         ids(
           sortMetricGroups(TREE, [
-            { direction: "asc", key: "metric", metric: "STALE" },
+            { metric: "STALE", sortDirection: "ASC", sortKey: "METRIC" },
           ]),
         ),
       ).toStrictEqual(["/0:a", "/0:b", "/0:none"]);
@@ -231,14 +241,14 @@ describe(useMetricTree, () => {
       expect(
         ids(
           sortMetricGroups(TREE, [
-            { direction: "asc", key: "metric", metric: "unique-tags" },
+            { metric: "unique-tags", sortDirection: "ASC", sortKey: "METRIC" },
           ]),
         ),
       ).toStrictEqual(["/0:b", "/0:a", "/0:none"]);
     });
 
     it("does not change the tree it was given", () => {
-      sortMetricGroups(TREE, [{ direction: "desc", key: "name" }]);
+      sortMetricGroups(TREE, [{ sortDirection: "DESC", sortKey: "NAME" }]);
 
       expect(ids(TREE)).toStrictEqual(["/0:b", "/0:a", "/0:none"]);
     });

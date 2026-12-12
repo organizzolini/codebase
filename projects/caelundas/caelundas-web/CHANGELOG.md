@@ -1,3 +1,19 @@
+## 0.0.25 (2026-12-11)
+
+### 🚀 Features
+
+- **caelundas,presentation,documentation:** ✨ rebuild the query bar from shared parts ([#2952](https://github.com/organizzolini/codebase/pull/2952), [#2896](https://github.com/organizzolini/codebase/issues/2896))
+
+## 0.0.24 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+## 0.0.23 (2026-12-07)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.22 (2026-12-07)
 
 ### 🩹 Fixes

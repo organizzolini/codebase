@@ -10,7 +10,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createWordsMapper } from "../../../testing/mappers";
 
+import { WordArguments } from "./modules/word-queries/word-arguments.entities";
 import { WordType } from "./modules/word-queries/word.entities";
+import { WordsArguments } from "./modules/word-queries/words-arguments.entities";
 import { WordsResolver } from "./words.resolver";
 import { WordsService } from "./words.service";
 
@@ -38,7 +40,9 @@ describe(WordsResolver, () => {
     });
 
     const resolver = new WordsResolver(mockService);
-    const result = await resolver.word({ data: "amo" });
+    const result = await resolver.word(
+      Object.assign(new WordArguments(), { data: "amo" }),
+    );
 
     expect(mockService.findByData).toHaveBeenCalledWith("amo");
     expect(result).toBeInstanceOf(WordType);
@@ -64,7 +68,9 @@ describe(WordsResolver, () => {
     });
 
     const resolver = new WordsResolver(mockService);
-    const result = await resolver.words({ data: ["amo", "amare"] });
+    const result = await resolver.words(
+      Object.assign(new WordsArguments(), { data: ["amo", "amare"] }),
+    );
 
     expect(mockService.findByDataList).toHaveBeenCalledWith(["amo", "amare"]);
     expect(result).toStrictEqual([expect.any(WordType), expect.any(WordType)]);

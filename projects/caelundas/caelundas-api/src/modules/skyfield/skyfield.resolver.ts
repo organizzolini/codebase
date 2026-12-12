@@ -4,6 +4,8 @@ import { SkyfieldInput } from "./modules/options/skyfield-input.entities";
 import { SkyfieldEntity } from "./skyfield.entities";
 import { SkyfieldService } from "./skyfield.service";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /**
  * Serves the `skyfield` query.
  */
@@ -24,8 +26,9 @@ export class SkyfieldResolver {
     name: "skyfield",
   })
   public skyfield(
-    @Arguments("input", { type: () => SkyfieldInput }) input: SkyfieldInput,
-  ): SkyfieldEntity {
+    @Arguments("input", { type: () => SkyfieldInput })
+    input: GraphQLData<SkyfieldInput>,
+  ): GraphQLData<SkyfieldEntity> {
     return this.skyfieldService.build(input);
   }
 

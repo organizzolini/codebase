@@ -1,6 +1,6 @@
 import { Field, ID, InputType } from "@nestjs/graphql";
 
-import { EventFilterGroupEntity } from "../../../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../../../filtering/modules/rules/event-filter.entities";
 import { EventGroupLevelEntity } from "../../../grouping/event-group-level.entities";
 
 // 📥 Inputs
@@ -19,12 +19,12 @@ export class MetricsInputEntity {
   })
   compareToPrevious?: boolean | null;
 
-  @Field(() => EventFilterGroupEntity, {
+  @Field(() => EventFilterGroupInputEntity, {
     description:
       "Keeps only the events that meet this nested AND/OR filter, whose top-level date rule names the days measured.",
     nullable: true,
   })
-  filter?: EventFilterGroupEntity | null;
+  filter?: EventFilterGroupInputEntity | null;
 
   @Field(() => [EventGroupLevelEntity], {
     description:

@@ -1,6 +1,14 @@
+import type { NestApplicationOptions } from "@nestjs/common";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** Options passed when booting the cached plugin application context. */
+export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
+  abortOnError: false,
+  logger: false,
+};
 
 /** Glob for `createNodes`; static, so it names only the project file. */
 export const PROJECT_CONFIGURATION_GLOB = "**/project.json";

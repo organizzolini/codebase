@@ -5,6 +5,8 @@ import { LayoutGridEntity } from "./layouts.entities";
 import { LayoutsService } from "./layouts.service";
 import { TimelineScale } from "./timeline-scale.entities";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /**
  * Serves what a layout draws.
  */
@@ -28,7 +30,7 @@ export class LayoutsResolver {
     @Arguments("layout", { type: () => Layout }) layout: Layout,
     @Arguments("scale", { nullable: true, type: () => TimelineScale })
     scale?: null | TimelineScale,
-  ): LayoutGridEntity {
+  ): GraphQLData<LayoutGridEntity> {
     return this.layoutsService.findGrid(layout, scale);
   }
 

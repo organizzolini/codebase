@@ -8,6 +8,7 @@ import type { CalendarEventEntity } from "../../../events/events.entities";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { SortLevel, TagRanks } from "../../sorting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Orders events and the group tree by the levels of a sort, ranking tags by their place in tree order.
@@ -23,7 +24,10 @@ export class SortingOrderService {
   /** How two events order under one level, before its direction. */
   private compareEvents(
     level: SortLevel,
-    pair: readonly [CalendarEventEntity, CalendarEventEntity],
+    pair: readonly [
+      GraphQLData<CalendarEventEntity>,
+      GraphQLData<CalendarEventEntity>,
+    ],
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
@@ -123,7 +127,7 @@ export class SortingOrderService {
 
   /** Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one, so untagged ones come last ascending and first descending. */
   private placeTags(
-    tags: readonly CalendarEventEntity["tags"][number][],
+    tags: readonly GraphQLData<CalendarEventEntity>["tags"][number][],
     prefix: string | undefined,
     ranks: TagRanks,
   ): number {
@@ -144,7 +148,9 @@ export class SortingOrderService {
    * How tags rank when sorting by a tag: each tag's place in tree order, and
    * the path prefix beneath each root and tag.
    */
-  public createTagRanks(facets: readonly EventFacetEntity[]): TagRanks {
+  public createTagRanks(
+    facets: readonly GraphQLData<EventFacetEntity>[],
+  ): TagRanks {
     const prefixes = new Map<string, string>();
     const ranks = new Map<string, number>();
     let rank = 0;
@@ -166,7 +172,7 @@ export class SortingOrderService {
    * The events ordered by the levels that order events, later levels breaking
    * ties; as given when none does, so ties keep the order they came in.
    */
-  public orderEvents<Event extends CalendarEventEntity>(
+  public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(
     events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,

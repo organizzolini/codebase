@@ -16,6 +16,7 @@ import type {
   SkyfieldCatalog,
   StarRow,
 } from "./skyfield.types";
+import type { GraphQLData } from "@codebase/interface";
 import type { OnModuleInit } from "@nestjs/common";
 
 /**
@@ -83,7 +84,7 @@ export class SkyfieldService implements OnModuleInit {
   /**
    * Builds the sky for a query from memory, caching by snapped input.
    */
-  public build(input: SkyfieldInput): Skyfield {
+  public build(input: GraphQLData<SkyfieldInput>): Skyfield {
     const snapped = this.input.snap(this.input.parse(input));
     const key = JSON.stringify(snapped);
     const cached = this.cache.get(key);

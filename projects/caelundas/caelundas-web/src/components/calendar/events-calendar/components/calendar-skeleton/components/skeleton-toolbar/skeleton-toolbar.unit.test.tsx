@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SkeletonToolbar } from "./skeleton-toolbar";
-import { TOOLBAR_CHIPS } from "./skeleton-toolbar.constants";
+import { TOOLBAR_FACETS } from "./skeleton-toolbar.constants";
 
 describe(SkeletonToolbar, () => {
   it("applies its class name", () => {
@@ -18,12 +18,12 @@ describe(SkeletonToolbar, () => {
     );
   });
 
-  it("draws a chip for each control, none of them interactive", () => {
+  it("draws a facet for each control, none of them interactive", () => {
     render(<SkeletonToolbar layout="table" />);
 
     const toolbar = screen.getByTestId("skeleton-toolbar");
 
-    expect(toolbar.children).toHaveLength(TOOLBAR_CHIPS.length);
+    expect(toolbar.children).toHaveLength(TOOLBAR_FACETS.length);
     expect(toolbar.querySelectorAll("button, a, input")).toHaveLength(0);
   });
 

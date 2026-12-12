@@ -102,7 +102,7 @@ describe(QueryMenuOptionSubmenu, () => {
                 {
                   checked: true,
                   detail: "Wednesday",
-                  direction: "desc",
+                  direction: "DESC",
                   id: "day",
                   label: "Day",
                   onSelect,

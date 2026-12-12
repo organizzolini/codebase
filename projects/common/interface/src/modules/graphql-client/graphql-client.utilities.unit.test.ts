@@ -67,13 +67,13 @@ describe("graphql codegen configuration suite", () => {
     ]);
   });
 
-  it("declares each schema enum once per file that also emits the schema", () => {
+  it("imports schema enums into mocks from operations so both share one enum identity", () => {
     expect.hasAssertions();
 
     const config = createGraphqlCodegenConfig({ schema: "schema.gql" });
 
     expect(config.generates["./src/graphql/generated/mocks.ts"]).toMatchObject({
-      config: { importSchemaTypesFrom: "./src/graphql/generated/mocks" },
+      config: { importSchemaTypesFrom: "./src/graphql/generated/operations" },
     });
     expect(
       config.generates["./src/graphql/generated/operations.ts"],

@@ -20,6 +20,7 @@ import type {
   MetricsSpan,
 } from "./metrics.types";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -151,7 +152,9 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(query: MetricsQuery): Promise<MetricsResultEntity> {
+  public async findMetrics(
+    query: MetricsQuery,
+  ): Promise<GraphQLData<MetricsResultEntity>> {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();

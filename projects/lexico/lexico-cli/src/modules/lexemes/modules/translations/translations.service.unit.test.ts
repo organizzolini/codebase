@@ -124,6 +124,23 @@ describe(TranslationsService, () => {
       expect(prepared[0]?.updatedAt).toStrictEqual(new Date("2024-01-02"));
     });
 
+    it("collapses repeats of one text, since a lexeme holds a translation once", () => {
+      const lexeme = new Lexeme();
+      lexeme.lemma = "amō";
+      lexeme.disambiguator = 0;
+
+      const prepared = service.prepareTranslationsForSave(lexeme, [
+        new Translation("to love"),
+        new Translation("to love"),
+        new Translation("to like"),
+      ]);
+
+      expect(prepared.map(({ data }) => data)).toStrictEqual([
+        "to love",
+        "to like",
+      ]);
+    });
+
     it("should allow empty translation array", () => {
       const lexeme = new Lexeme();
       lexeme.lemma = "est";

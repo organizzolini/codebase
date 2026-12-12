@@ -83,7 +83,7 @@ describe(ShellConfigurationCommand, () => {
       "# codebase: GPG TTY for commit signing\nexport GPG_TTY=$(tty)\n",
     );
     expect(zshrc).toContain(
-      '# codebase: Node.js memory limit\nexport NODE_OPTIONS="--max-old-space-size=2048"\n',
+      '# codebase: Node.js memory limit\nexport NODE_OPTIONS="--max-old-space-size=8192"\n',
     );
     expect(zshrc).toContain(
       '# codebase: shell completions\neval "$(pnpm completion zsh)"\neval "$(gh completion -s zsh)"\n',
@@ -144,6 +144,43 @@ describe(ShellConfigurationCommand, () => {
     expect(readHomeFile(".zshrc")).toContain(
       "# codebase: shell utility functions\nexport MINE=1\n",
     );
+  });
+
+  it("upgrades the memory limit an earlier run wrote, once", async () => {
+    expect.hasAssertions();
+
+    enterWorkspace(workspace, "/bin/zsh");
+    fs.writeFileSync(
+      path.join(workspace.home, ".zshrc"),
+      '# codebase: Node.js memory limit\nexport NODE_OPTIONS="--max-old-space-size=2048"\n',
+    );
+    const subject = await createCommand([]);
+
+    await subject.run();
+    const first = readHomeFile(".zshrc");
+    await subject.run();
+
+    expect(first).toContain(
+      '# codebase: Node.js memory limit\nexport NODE_OPTIONS="--max-old-space-size=8192"\n',
+    );
+    expect(first).not.toContain("2048");
+    expect(readHomeFile(".zshrc")).toBe(first);
+  });
+
+  it("leaves a memory limit the developer changed alone", async () => {
+    expect.hasAssertions();
+
+    enterWorkspace(workspace, "/bin/zsh");
+    fs.writeFileSync(
+      path.join(workspace.home, ".zshrc"),
+      '# codebase: Node.js memory limit\nexport NODE_OPTIONS="--max-old-space-size=4096"\n',
+    );
+    const subject = await createCommand([]);
+
+    await subject.run();
+
+    expect(readHomeFile(".zshrc")).toContain("--max-old-space-size=4096");
+    expect(readHomeFile(".zshrc")).not.toContain("--max-old-space-size=8192");
   });
 
   it("adds nothing the second time it runs", async () => {
@@ -287,7 +324,7 @@ describe(ShellConfigurationCommand, () => {
       `   [ -s "${NVM_PREFIX}/nvm.sh" ] && . "${NVM_PREFIX}/nvm.sh"`,
       '   export PNPM_HOME="$HOME/.local/share/pnpm"',
       "   export GPG_TTY=$(tty)",
-      '   export NODE_OPTIONS="--max-old-space-size=2048"',
+      '   export NODE_OPTIONS="--max-old-space-size=8192"',
     ]);
     expect(fs.readdirSync(workspace.home)).toStrictEqual([]);
   });

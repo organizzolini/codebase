@@ -6,9 +6,14 @@ import { DEFAULT_VIEW_ID, VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
 
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /** A tag root with a tag for each path beneath it, each id `root:path`. */
-function facet(id: string, name: string, paths: string[]): EventFacetEntity {
+function facet(
+  id: string,
+  name: string,
+  paths: string[],
+): GraphQLData<EventFacetEntity> {
   return {
     icon: null,
     id,

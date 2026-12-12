@@ -75,7 +75,7 @@ export const workspaceLimits = {
 
 /**
  * What a project's own `callidescope.config.ts` spreads, then overrides. See the
- * `callidescope-configure` skill.
+ * `callidescope-trace` skill.
  */
 export const projectDefaults = {
   entryPoints: {

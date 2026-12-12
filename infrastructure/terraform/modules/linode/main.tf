@@ -65,39 +65,7 @@ resource "terraform_data" "cluster_ready" {
 
 # 🪣 Object Storage
 
-# The original bucket that held the state, imported as it is configured.
-# Destroying it would delete that state, so Terraform refuses to.
-resource "linode_object_storage_bucket" "state" {
-  label         = var.bucket_label
-  region        = var.object_storage_region
-  endpoint_type = "E3"
-  acl           = "private"
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# The access key the backend used before the move, imported by its numeric ID from
-# `linode-cli object-storage keys-list`. Terraform cannot read its secret, which stays
-# in the TERRAFORM_STATE_* secrets. Destroying it would lock the backend out of its
-# state until it is retired by hand.
-resource "linode_object_storage_key" "state" {
-  label = var.bucket_label
-
-  bucket_access {
-    bucket_name = linode_object_storage_bucket.state.label
-    region      = var.object_storage_region
-    permissions = "read_write"
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# The bucket the state lives in. Linode cannot rename a bucket, so the original `state`
-# bucket stays in place until it is retired by hand. Destroying this one deletes the state.
+# The bucket the state lives in. Destroying it deletes the state, so Terraform refuses to.
 resource "linode_object_storage_bucket" "terraform_state" {
   label         = var.terraform_state_bucket_label
   region        = var.object_storage_region

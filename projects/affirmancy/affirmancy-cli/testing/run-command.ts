@@ -19,15 +19,21 @@ export async function runCommand(
   argumentsList: readonly string[],
 ): Promise<CommandResult> {
   const failures: Error[] = [];
+  const options: Readonly<
+    Extract<
+      Parameters<typeof CommandFactory.createWithoutRunning>[1],
+      { bufferLogs?: boolean }
+    >
+  > = {
+    abortOnError: false,
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     applicationModule,
-    {
-      abortOnError: false,
-      logger: false,
-      serviceErrorHandler: (error) => {
-        failures.push(error);
-      },
-    },
+    options,
   );
 
   try {

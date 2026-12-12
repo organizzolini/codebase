@@ -9,7 +9,7 @@ import type {
   MetricNode,
   MetricTreeIds,
 } from "../../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
 // 🧩 Hook
@@ -30,7 +30,7 @@ export function useMetricTree(): UseMetricTreeResult {
    */
   function sortMetricGroups(
     groups: readonly MetricGroup[],
-    sorts: readonly GroupSort[] | undefined,
+    sorts: readonly EventSortLevelInput[] | undefined,
   ): readonly MetricGroup[] {
     if (sorts === undefined || sorts.length === 0) {
       return groups;
@@ -67,18 +67,18 @@ export function useMetricTree(): UseMetricTreeResult {
    * How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.
    */
   function compareMetricGroups(
-    sort: GroupSort,
+    sort: EventSortLevelInput,
     pair: readonly [MetricGroup, MetricGroup],
   ): number {
     const [left, right] = pair;
-    const sign = SORT_SIGNS[sort.direction];
+    const sign = SORT_SIGNS[sort.sortDirection ?? "ASC"];
     const metric = getSortMetric(sort);
 
     if (metric !== undefined) {
       return sign * (readValue(left, metric) - readValue(right, metric));
     }
 
-    if (sort.key === "name") {
+    if (sort.sortKey === "NAME") {
       return sign * compareNatural(left.label, right.label);
     }
 
@@ -174,20 +174,24 @@ function flattenMetricGroups(
 /**
  * The metric a sort measures: its own, or the event count or first start; none for a name or order.
  */
-function getSortMetric(sort: GroupSort): string | undefined {
-  if (sort.key === "count") {
+function getSortMetric(sort: EventSortLevelInput): string | undefined {
+  if (sort.sortKey === "COUNT") {
     return "events";
   }
 
-  if (sort.key === "first" || sort.key === "start") {
+  if (sort.sortKey === "START") {
     return "first-start";
   }
 
-  if (sort.key === "duration") {
+  if (sort.sortKey === "DURATION") {
     return "duration";
   }
 
-  if (sort.key !== "metric" || sort.metric === undefined) {
+  if (
+    sort.sortKey !== "METRIC" ||
+    sort.metric === undefined ||
+    sort.metric === null
+  ) {
     return undefined;
   }
 

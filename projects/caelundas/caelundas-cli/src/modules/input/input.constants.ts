@@ -47,17 +47,17 @@ export const inputSchema = z
     };
   })
   .refine((data) => data.start.format("YYYY-MM-DD") >= minimumDate, {
-    message: `Start date must be on or after ${minimumDate}`,
+    error: `Start date must be on or after ${minimumDate}`,
   })
   .refine((data) => data.start.format("YYYY-MM-DD") <= maximumDate, {
-    message: `Start date must be on or before ${maximumDate}`,
+    error: `Start date must be on or before ${maximumDate}`,
   })
   .refine((data) => data.end.format("YYYY-MM-DD") >= minimumDate, {
-    message: `End date must be on or after ${minimumDate}`,
+    error: `End date must be on or after ${minimumDate}`,
   })
   .refine((data) => data.end.format("YYYY-MM-DD") <= maximumDate, {
-    message: `End date must be on or before ${maximumDate}`,
+    error: `End date must be on or before ${maximumDate}`,
   })
   .refine((data) => data.end.isAfter(data.start), {
-    message: "End date must be after start date",
+    error: "End date must be after start date",
   });

@@ -13,6 +13,7 @@ import type { CalendarEventEntity } from "../events/events.entities";
 import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSelectable flag and the selection a query was given: it offers
@@ -58,9 +59,9 @@ export class SelectingService {
    * The events with only the columns and tags selected.
    */
   public apply(
-    events: readonly CalendarEventEntity[],
+    events: readonly GraphQLData<CalendarEventEntity>[],
     selection: EventSelection,
-  ): CalendarEventEntity[] {
+  ): GraphQLData<CalendarEventEntity>[] {
     const { columns, tagPaths } = selection;
 
     if (columns === null && tagPaths === null) {
@@ -103,7 +104,7 @@ export class SelectingService {
    * only when tags are named.
    */
   public sanitize(
-    selection: EventSelectionEntity | null | undefined,
+    selection: GraphQLData<EventSelectionEntity> | null | undefined,
     index: TagIndex,
   ): EventSelection {
     const columns = this.parseColumns(selection?.columns);

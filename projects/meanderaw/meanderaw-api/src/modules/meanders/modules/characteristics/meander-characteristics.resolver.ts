@@ -6,6 +6,8 @@ import { MeanderEntity } from "../../meanders.entities";
 import { MeanderCharacteristicValueEntity } from "./meander-characteristic-value.entities";
 import { MeanderCharacteristicsLoader } from "./meander-characteristics.loader";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /** Resolves the characteristic values a meander holds. */
 @Resolver(() => MeanderEntity)
 export class MeanderCharacteristicsResolver {
@@ -29,8 +31,8 @@ export class MeanderCharacteristicsResolver {
     name: "characteristics",
   })
   async characteristics(
-    @Parent() meander: MeanderEntity,
-  ): Promise<MeanderCharacteristicValueEntity[]> {
+    @Parent() meander: GraphQLData<MeanderEntity>,
+  ): Promise<GraphQLData<MeanderCharacteristicValueEntity>[]> {
     return this.loader.byMeanderId.load(meander.id);
   }
 }

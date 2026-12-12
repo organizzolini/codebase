@@ -104,8 +104,8 @@ describe(EventQueryContent, () => {
   it("adds sortable descendants while preserving existing sort directions", async () => {
     const query = createQueryValue({
       sort: [
-        { direction: "desc", key: "end" },
-        { direction: "desc", key: "tag", tag: "tag-major" },
+        { sortDirection: "DESC", sortKey: "END" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
       ],
     });
 
@@ -132,9 +132,9 @@ describe(EventQueryContent, () => {
 
     expect(query.onSortChange).toHaveBeenCalledTimes(1);
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { direction: "desc", key: "end" },
-      { direction: "desc", key: "tag", tag: "tag-major" },
-      { direction: "asc", key: "tag", tag: "tag-simple" },
+      { sortDirection: "DESC", sortKey: "END" },
+      { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
+      { sortDirection: "ASC", sortKey: "TAG", tag: "tag-simple" },
     ]);
   });
 
@@ -175,9 +175,9 @@ describe(EventQueryContent, () => {
   it("removes sorted descendants without changing unrelated sorts", async () => {
     const query = createQueryValue({
       sort: [
-        { direction: "desc", key: "end" },
-        { direction: "asc", key: "tag", tag: "tag-simple" },
-        { direction: "desc", key: "tag", tag: "tag-major" },
+        { sortDirection: "DESC", sortKey: "END" },
+        { sortDirection: "ASC", sortKey: "TAG", tag: "tag-simple" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
       ],
     });
 
@@ -202,7 +202,7 @@ describe(EventQueryContent, () => {
     );
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { direction: "desc", key: "end" },
+      { sortDirection: "DESC", sortKey: "END" },
     ]);
   });
 
@@ -260,7 +260,7 @@ describe(EventQueryContent, () => {
 
   it("flips an existing sort when its tag is picked", async () => {
     const query = createQueryValue({
-      sort: [{ direction: "asc", key: "tag", tag: "tag-major" }],
+      sort: [{ sortDirection: "ASC", sortKey: "TAG", tag: "tag-major" }],
     });
 
     render(
@@ -273,12 +273,10 @@ describe(EventQueryContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
-    fireEvent.click(
-      await screen.findByRole("checkbox", { name: "Pick Major" }),
-    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Major" }));
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { direction: "desc", key: "tag", tag: "tag-major" },
+      { sortDirection: "DESC", sortKey: "TAG", tag: "tag-major" },
     ]);
   });
 
@@ -295,9 +293,7 @@ describe(EventQueryContent, () => {
     );
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
-    fireEvent.click(
-      await screen.findByRole("checkbox", { name: "Pick Simple" }),
-    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Simple" }));
 
     expect(query.onFilterChange).toHaveBeenCalledWith({
       ...query.filter,
@@ -330,9 +326,7 @@ describe(EventQueryContent, () => {
 
     fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
 
-    await expect(
-      screen.findByLabelText("1/2 picked beneath"),
-    ).resolves.toBeDefined();
+    await expect(screen.findByText("1/2")).resolves.toBeDefined();
   });
 
   it("does not update the query when a branch has no sortable descendants", async () => {

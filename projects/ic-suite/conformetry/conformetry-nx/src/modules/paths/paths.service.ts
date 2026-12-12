@@ -17,6 +17,7 @@ import {
   PROJECT_INPUT_NAME,
   TYPE_INPUT_NAME,
 } from "./paths.constants";
+import { findNestedModulePath } from "./paths.utilities";
 
 import type {
   AllowedDirectories,
@@ -121,15 +122,21 @@ export class PathsService {
    *
    * A made-up path would scatter stray directories.
    */
-  private requireModulePath(args: {
+  private async requireModulePath(args: {
+    configurationPath: string;
+    generatorName: string | undefined;
     instances: Instance[];
     moduleName: string;
     projectName: string;
-  }): string {
-    const modulePath = this.resolveModulePath({
-      instances: args.instances,
-      moduleName: args.moduleName,
-    });
+    projectRootPath: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): Promise<string> {
+    const modulePath =
+      this.resolveModulePath({
+        instances: args.instances,
+        moduleName: args.moduleName,
+      }) ?? (await this.resolveNestedModulePath(args));
 
     if (modulePath === undefined) {
       throw new Error(
@@ -242,6 +249,34 @@ export class PathsService {
     return instance === undefined
       ? undefined
       : path.join(instance.path, instance.name);
+  }
+
+  /**
+   * Looks a module up beside the instances, nested under the scoped directory.
+   *
+   * The scoped directory's own name, such as `components`, is the folder a nested module sits in.
+   */
+  private async resolveNestedModulePath(args: {
+    configurationPath: string;
+    generatorName: string | undefined;
+    moduleName: string;
+    projectRootPath: string;
+    tree: Tree;
+    workspaceRoot: string;
+  }): Promise<string | undefined> {
+    const scopedDirectory = await this.resolveScopedDirectory({
+      configurationPath: args.configurationPath,
+      generatorName: args.generatorName,
+    });
+
+    return scopedDirectory === undefined
+      ? undefined
+      : findNestedModulePath({
+          moduleName: args.moduleName,
+          scopeRoot: path.join(args.projectRootPath, scopedDirectory),
+          tree: args.tree,
+          workspaceRoot: args.workspaceRoot,
+        });
   }
 
   /**
@@ -434,10 +469,15 @@ export class PathsService {
     const moduleName = args.inputs[MODULE_INPUT_NAME];
 
     if (moduleName !== undefined) {
-      return this.requireModulePath({
+      return await this.requireModulePath({
+        configurationPath: args.configurationPath,
+        generatorName: args.generatorName,
         instances,
         moduleName,
         projectName,
+        projectRootPath,
+        tree: args.tree,
+        workspaceRoot: args.workspaceRoot,
       });
     }
 

@@ -5,13 +5,13 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { useChip } from "../../../hooks/controls/use-chip/use-chip";
-import { Chip } from "../../controls/chip/chip";
+import { usePill } from "../../../hooks/controls/use-pill/use-pill";
+import { Pill } from "../../controls/pill/pill";
 
 import { TagIconsProvider } from "./tag-icons-provider";
 
 describe(TagIconsProvider, () => {
-  const { getTagChipProperties } = renderHook(() => useChip()).result.current;
+  const { getTagPillProperties } = renderHook(() => usePill()).result.current;
 
   it("applies its class name", () => {
     render(
@@ -33,7 +33,7 @@ describe(TagIconsProvider, () => {
           facet({ icon: "orbit", id: "root", name: "Root", values: [] }),
         ]}
       >
-        <Chip {...getTagChipProperties("root", "Root")} />
+        <Pill {...getTagPillProperties("root", "Root")} />
       </TagIconsProvider>,
     );
 
@@ -64,7 +64,7 @@ describe(TagIconsProvider, () => {
           }),
         ]}
       >
-        <Chip {...getTagChipProperties("aspect", "Aspect")} />
+        <Pill {...getTagPillProperties("aspect", "Aspect")} />
       </TagIconsProvider>,
     );
 

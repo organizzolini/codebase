@@ -16,6 +16,7 @@ import type {
 import type { MeasureEntity } from "./modules/catalog/measure.entities";
 import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
 import type { MetricEntity } from "./modules/catalog/metric.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**
@@ -66,7 +67,7 @@ export class MeasuresService {
   /**
    * A measure as the GraphQL query answers it.
    */
-  private toMeasureEntity(measure: CatalogMeasure): MeasureEntity {
+  private toMeasureEntity(measure: CatalogMeasure): GraphQLData<MeasureEntity> {
     return {
       icon: measure.icon,
       name: measure.name,
@@ -115,7 +116,7 @@ export class MeasuresService {
   /**
    * The catalog as the GraphQL query answers it.
    */
-  public async describe(): Promise<MetricCatalogEntity> {
+  public async describe(): Promise<GraphQLData<MetricCatalogEntity>> {
     return this.describeCatalog(await this.getCatalog());
   }
 
@@ -123,8 +124,10 @@ export class MeasuresService {
    * The catalog as the GraphQL query answers it: every measure by slug, every
    * metric in the picker's order with the measures it reads.
    */
-  public describeCatalog(catalog: MetricCatalog): MetricCatalogEntity {
-    const metrics: MetricEntity[] = [];
+  public describeCatalog(
+    catalog: MetricCatalog,
+  ): GraphQLData<MetricCatalogEntity> {
+    const metrics: GraphQLData<MetricEntity>[] = [];
 
     for (const metric of this.orderMetrics(catalog)) {
       metrics.push({

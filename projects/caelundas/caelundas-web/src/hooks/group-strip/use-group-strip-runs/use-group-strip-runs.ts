@@ -1,33 +1,29 @@
 import { useCallback } from "react";
 
 import { DEFAULT_GROUP_LABEL } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
-import { usePickedGroupChips } from "../../controls/use-picked-group-chips/use-picked-group-chips";
+import { useFacetMenu } from "../../controls/use-facet-menu/use-facet-menu";
 import { useEventGroupTags } from "../use-event-group-tags/use-event-group-tags";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
-import type { TableGroupsState } from "../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   EventGroupField,
-  EventGroupLevel,
   GroupNodeOption,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";
 
 // 🧩 Hook
 
 /**
- * Gives what the Group strip says of its runs of levels: their chips' names, icons and paths.
+ * Gives what the Group strip says of its runs of levels: their facets' names, icons and paths.
  */
 export function useGroupStripRuns(): UseGroupStripRunsResult {
   // 🪝 Hooks
   const { summarizeTags } = useEventGroupTags();
-  const { getCollapseHandlers, hasGroupRows, toGroupValue } = useGroupStrip();
-  const { moveListItem } = useChipMenu();
-  const { listPickedGroups } = usePickedGroupChips();
+  const { getCollapseHandlers, toGroupValue } = useGroupLevels();
+  const { moveListItem } = useFacetMenu();
 
   // 🏗 Setup
 
@@ -65,33 +61,24 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     },
     [summarizeTags],
   );
-  const listGroupChipNames = useCallback(
+  const listGroupFacetNames = useCallback(
     (
-      chips: Readonly<{
+      facets: Readonly<{
         fields: readonly EventGroupField[];
         isDefaultGrouping: boolean;
-        layout: LayoutName;
         runs: readonly GroupRun[];
-        state: Pick<TableGroupsState, "groupIds" | "picked">;
       }>,
     ): string[] => {
-      const names = chips.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
-      const picked = hasGroupRows(chips.layout)
-        ? listPickedGroups(chips.state)
-        : [];
+      const names = facets.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
-      for (const run of chips.isDefaultGrouping ? [] : chips.runs) {
-        names.push(labelGroupRun(run, chips.fields));
-      }
-
-      for (const group of picked) {
-        names.push(group.label);
+      for (const run of facets.isDefaultGrouping ? [] : facets.runs) {
+        names.push(labelGroupRun(run, facets.fields));
       }
 
       return names;
     },
-    [hasGroupRows, labelGroupRun, listPickedGroups],
+    [labelGroupRun],
   );
   const pathGroupRun = useCallback(
     (run: GroupRun, fields: readonly EventGroupField[]): string => {
@@ -105,7 +92,10 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
         names.push(...summarizeTags(field, tags).names);
       }
 
-      return names.length === 0 ? label : `${label} › ${names.join(", ")}`;
+      // A tag named as its root adds nothing to the path: Body, not Body › Body.
+      const rest = names.filter((name) => name !== label);
+
+      return rest.length === 0 ? label : `${label} › ${rest.join(", ")}`;
     },
     [summarizeTags],
   );
@@ -118,7 +108,7 @@ export function useGroupStripRuns(): UseGroupStripRunsResult {
     getCollapseHandlers,
     iconGroupRun,
     labelGroupRun,
-    listGroupChipNames,
+    listGroupFacetNames,
     moveListItem,
     pathGroupRun,
     toGroupRuns,
@@ -167,8 +157,8 @@ function findRunNodes(
 /**
  * The levels again, from runs.
  */
-function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
-  const levels: EventGroupLevel[] = [];
+function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevelInput[] {
+  const levels: EventGroupLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const run of runs) {
@@ -181,7 +171,7 @@ function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
 /**
  * Gathers a grouping's consecutive levels of one field into runs, in order.
  */
-function toGroupRuns(grouping: readonly EventGroupLevel[]): GroupRun[] {
+function toGroupRuns(grouping: readonly EventGroupLevelInput[]): GroupRun[] {
   const runs: GroupRun[] = [];
 
   for (const level of grouping) {

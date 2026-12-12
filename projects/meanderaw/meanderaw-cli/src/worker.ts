@@ -3,6 +3,7 @@ import { parentPort } from "node:worker_threads";
 
 import { NestFactory } from "@nestjs/core";
 
+import { WORKER_CONTEXT_OPTIONS } from "./meanderaw-cli.constants";
 import { DrawWorkerModule } from "./modules/draw/modules/pool/draw-worker.module";
 import { DrawWorkerService } from "./modules/draw/modules/pool/draw-worker.service";
 
@@ -22,9 +23,10 @@ async function bootstrap(): Promise<void> {
     throw new Error("src/worker.ts runs only as a worker thread");
   }
 
-  const context = await NestFactory.createApplicationContext(DrawWorkerModule, {
-    logger: false,
-  });
+  const context = await NestFactory.createApplicationContext(
+    DrawWorkerModule,
+    WORKER_CONTEXT_OPTIONS,
+  );
   const drawWorkerService = context.get(DrawWorkerService);
 
   port.on("message", (task: DrawWorkerTask) => {

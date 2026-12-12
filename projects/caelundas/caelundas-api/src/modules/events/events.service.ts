@@ -20,6 +20,7 @@ import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange, EventsReadOptions } from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
+import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 
 /**
@@ -133,7 +134,7 @@ export class EventsService {
   /**
    * The span and zone of the whole dataset, or null when it holds no event.
    */
-  public async describeDataset(): Promise<EventsDatasetEntity | null> {
+  public async describeDataset(): Promise<GraphQLData<EventsDatasetEntity> | null> {
     const total = await this.events
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
@@ -210,7 +211,7 @@ export class EventsService {
     range: EventsRange,
     filter: EventFilterGroup | null | undefined,
     index: TagIndex,
-  ): Promise<EventFacetEntity[]> {
+  ): Promise<GraphQLData<EventFacetEntity>[]> {
     const events = await this.findEvents(range, filter, { index });
 
     return this.tagsService.toFacets(

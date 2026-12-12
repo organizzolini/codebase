@@ -25,7 +25,7 @@ interface LinkedRule {
  * The row of the open Group list with a name.
  */
 function findRow(name: string): HTMLElement {
-  const row = within(screen.getByTestId("query-cascader"))
+  const row = within(screen.getByTestId("query-menu-tree"))
     .getAllByRole("treeitem")
     .find((item) => item.textContent.trim().startsWith(name));
 
@@ -57,10 +57,9 @@ describe("the Group facet's filter rules", () => {
     expect(readGroupRules()).toStrictEqual([]);
 
     fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
-    await screen.findByTestId("query-cascader");
+    await screen.findByTestId("query-menu-tree");
     fireEvent.click(
-      findRow("Sign").querySelector("[data-slot=cascader-item-expander]") ??
-        findRow("Sign"),
+      within(findRow("Sign")).getByRole("button", { name: "Expand Sign" }),
     );
     fireEvent.click(await waitFor(() => findRow("Transit")));
 

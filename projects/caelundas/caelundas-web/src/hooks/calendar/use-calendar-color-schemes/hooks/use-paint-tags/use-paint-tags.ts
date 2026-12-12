@@ -1,17 +1,15 @@
-import { usePaintRoots } from "../use-paint-roots/use-paint-roots";
+import { usePaintTagRoots } from "../use-paint-tag-roots/use-paint-tag-roots";
 
 import type {
   LevelPainter,
   PaintContext,
   TagNode,
 } from "../../../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterOption } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseTagOptionResult } from "../../../../controls/use-tag-option/use-tag-option.types";
 import type { UsePaintTagsResult } from "./use-paint-tags.types";
-import type { FilterOption } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -20,7 +18,7 @@ import type { FilterOption } from "@codebase/presentation";
  */
 export function usePaintTags(): UsePaintTagsResult {
   // 🪝 Hooks
-  const { paintNode } = usePaintRoots();
+  const { paintNode } = usePaintTagRoots();
 
   // 🏗 Setup
 
@@ -29,7 +27,7 @@ export function usePaintTags(): UsePaintTagsResult {
    * Gives each tag a level colors a palette color, and the tags beneath it near that one.
    */
   function paintTags(
-    level: EventGroupLevel,
+    level: EventGroupLevelInput,
     field: EventGroupField,
     paint: Readonly<{
       offset: number;
@@ -94,7 +92,7 @@ export function usePaintTags(): UsePaintTagsResult {
  * Arranges the tags of a root as a tree, from their depth-first order and depths.
  */
 function buildTagTree(
-  options: readonly FilterOption[],
+  options: readonly EventFilterOption[],
   depths: readonly number[],
 ): TagNode[] {
   const roots: TagNode[] = [];
@@ -141,18 +139,22 @@ function findChildIds(nodes: readonly TagNode[], id: string): Set<string> {
  * The tags a level gives a palette color: those it picks, else the children of its parent, else those at its depth.
  */
 function pickTops(
-  level: EventGroupLevel,
+  level: EventGroupLevelInput,
   tree: Readonly<{
     depths: readonly number[];
     field: EventGroupField;
     roots: readonly TagNode[];
   }>,
 ): Set<string> {
-  if (level.tags !== undefined && level.tags.length > 0) {
+  if (
+    level.tags !== undefined &&
+    level.tags !== null &&
+    level.tags.length > 0
+  ) {
     return new Set(level.tags);
   }
 
-  return level.parent === undefined
+  return level.parent === undefined || level.parent === null
     ? pickTopsAtDepth(level.depth ?? 1, tree)
     : findChildIds(tree.roots, level.parent);
 }

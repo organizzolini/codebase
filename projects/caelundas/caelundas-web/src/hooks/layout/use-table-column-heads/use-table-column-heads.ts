@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useChipMenu } from "../../controls/use-chip-menu/use-chip-menu";
+import { useFacetMenu } from "../../controls/use-facet-menu/use-facet-menu";
 
 import type {
   HeaderActionContext,
@@ -8,8 +8,11 @@ import type {
 } from "../../../components/layouts/table/components/table-column-heads/table-column-heads.types";
 import type { HeaderActions } from "../../../components/layouts/table/components/table-header-cell/table-header-cell.types";
 import type { TableColumn } from "../../../components/layouts/table/table.types";
-import type { GroupSort } from "../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { UseChipMenuResult } from "../../controls/use-chip-menu/use-chip-menu.types";
+import type {
+  EventSortLevelInput,
+  SortDirection,
+} from "../../../graphql/generated/operations";
+import type { UseFacetMenuResult } from "../../controls/use-facet-menu/use-facet-menu.types";
 import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
 
 // 🧩 Hook
@@ -19,7 +22,7 @@ import type { UseTableColumnHeadsResult } from "./use-table-column-heads.types";
  */
 export function useTableColumnHeads(): UseTableColumnHeadsResult {
   // 🪝 Hooks
-  const { moveListItem } = useChipMenu();
+  const { moveListItem } = useFacetMenu();
 
   // 🏗 Setup
 
@@ -48,9 +51,9 @@ export function useTableColumnHeads(): UseTableColumnHeadsResult {
  * The sorts without the column's, or nothing when none are left.
  */
 function clearColumnSort(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-): GroupSort[] | undefined {
+): EventSortLevelInput[] | undefined {
   const target = getColumnSort(column);
   const rest =
     target === undefined
@@ -66,7 +69,7 @@ function clearColumnSort(
 function createColumnActions(
   column: TableColumn,
   context: Readonly<HeaderActionContext>,
-  moveListItem: UseChipMenuResult["moveListItem"],
+  moveListItem: UseFacetMenuResult["moveListItem"],
 ): HeaderActions {
   const { ids, onColumnsChange } = context;
   const index = ids.indexOf(column.id);
@@ -103,7 +106,7 @@ function createColumnActions(
 function createHeaderActions(
   column: TableColumn,
   context: Readonly<HeaderActionContext>,
-  moveListItem: UseChipMenuResult["moveListItem"],
+  moveListItem: UseFacetMenuResult["moveListItem"],
 ): HeaderActions {
   return {
     ...createColumnActions(column, context, moveListItem),
@@ -145,52 +148,52 @@ function createSortActions(
  */
 function getColumnSort(column: TableColumn): SortTarget | undefined {
   if (column.kind === "name") {
-    return { key: "name" };
+    return { sortKey: "NAME" };
   }
 
   if (column.kind === "start" || column.kind === "end") {
-    return { key: column.kind };
+    return { sortKey: column.kind === "start" ? "START" : "END" };
   }
 
   if (column.kind === "duration") {
-    return { key: "duration" };
+    return { sortKey: "DURATION" };
   }
 
-  return column.kind === "tag" ? { key: "tag", tag: column.id } : undefined;
+  return column.kind === "tag" ? { sortKey: "TAG", tag: column.id } : undefined;
 }
 
 /**
  * The direction the column is the primary sort in, or nothing when another sort leads.
  */
 function getSortDirection(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-): "asc" | "desc" | undefined {
+): SortDirection | undefined {
   const target = getColumnSort(column);
   const [primary] = sort;
 
   return target !== undefined &&
     primary !== undefined &&
     isSameTarget(primary, target)
-    ? primary.direction
+    ? (primary.sortDirection ?? "ASC")
     : undefined;
 }
 
 /**
  * Whether a sort orders by the target.
  */
-function isSameTarget(sort: GroupSort, target: SortTarget): boolean {
-  return sort.key === target.key && sort.tag === target.tag;
+function isSameTarget(sort: EventSortLevelInput, target: SortTarget): boolean {
+  return sort.sortKey === target.sortKey && sort.tag === target.tag;
 }
 
 /**
  * The sorts with the column's put first in a direction, replacing its earlier entry.
  */
 function setColumnSort(
-  sort: readonly GroupSort[],
+  sort: readonly EventSortLevelInput[],
   column: TableColumn,
-  direction: "asc" | "desc",
-): GroupSort[] {
+  direction: SortDirection,
+): EventSortLevelInput[] {
   const target = getColumnSort(column);
 
   if (target === undefined) {
@@ -198,7 +201,7 @@ function setColumnSort(
   }
 
   return [
-    { ...target, direction },
+    { ...target, sortDirection: direction },
     ...sort.filter((entry) => !isSameTarget(entry, target)),
   ];
 }

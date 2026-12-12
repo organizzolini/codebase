@@ -97,16 +97,6 @@ provider "openrouter" {
 # 🟢 Linode
 
 import {
-  to = module.linode.linode_object_storage_bucket.state
-  id = "${var.object_storage_region}:${var.bucket_label}"
-}
-
-import {
-  to = module.linode.linode_object_storage_key.state
-  id = "7042178"
-}
-
-import {
   to = module.linode.linode_object_storage_key.nx_cache_local_read_only
   id = "7248243"
 }
@@ -116,7 +106,6 @@ module "linode" {
 
   region                        = var.region
   node_type                     = var.node_type
-  bucket_label                  = var.bucket_label
   object_storage_region         = var.object_storage_region
   nx_cache_bucket_label         = var.nx_cache_bucket_label
   terraform_state_bucket_label  = var.terraform_state_bucket_label

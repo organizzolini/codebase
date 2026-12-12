@@ -35,7 +35,7 @@ export class LiteratureResolver {
       arguments_.query,
       arguments_.authorId,
     );
-    return {
+    return Object.assign(new LiteratureSearchResult(), {
       authors: this.graphqlServerService.mapConnection(
         results.authors,
         (value) => this.mappingService.toAuthorType(value),
@@ -46,7 +46,7 @@ export class LiteratureResolver {
       texts: this.graphqlServerService.mapConnection(results.texts, (value) =>
         this.mappingService.toTextType(value),
       ),
-    };
+    });
   }
 
   // 🖋️ Mutations

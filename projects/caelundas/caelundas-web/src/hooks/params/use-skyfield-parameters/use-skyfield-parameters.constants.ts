@@ -1,14 +1,6 @@
-import { z } from "zod";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-export const skySearchValueSchema = z.union([
-  z.boolean(),
-  z.number(),
-  z.string(),
-]);
 
 /**
  * Skyfield backdrop keys, in the order the link lists them.
