@@ -63,6 +63,19 @@ describe(useMetrics, () => {
     ]);
   });
 
+  it("asks the API for the input it was given", async () => {
+    expect.hasAssertions();
+
+    const api = serveCalendarApi();
+    const { result } = renderHook(() => useMetrics(INPUT));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    expect(api.requests.metrics).toStrictEqual([INPUT]);
+  });
+
   it("keeps the last answer on screen while the next loads", async () => {
     expect.hasAssertions();
 

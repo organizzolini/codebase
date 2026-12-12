@@ -7,7 +7,6 @@ import {
   mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
-  mockMetricsQuery,
   mockSkyfieldQuery,
   mockTagRootsQuery,
   mockViewsQuery,
@@ -15,7 +14,6 @@ import {
 import {
   DatasetDocument,
   EventsDocument,
-  MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
   ViewsDocument,
@@ -87,47 +85,6 @@ describe("events api", () => {
       events: [],
     });
     expect(received).toStrictEqual(variables);
-  });
-
-  it("reads the metrics of the dates, grouped, with the previous days'", async () => {
-    expect.hasAssertions();
-
-    let received: unknown;
-    const values = [{ metric: "events" as const, previous: 4, value: 5 }];
-    const answer = {
-      groups: [
-        {
-          children: [],
-          id: "/0:2026",
-          isPreview: false,
-          key: "2026",
-          label: "2026",
-          level: 0,
-          path: null,
-          rank: "2026",
-          values,
-        },
-      ],
-      timezone: "UTC",
-      total: values,
-    };
-    serveGraphqlApi(
-      mockMetricsQuery(({ variables }) => {
-        received = variables;
-        return HttpResponse.json({ data: { metrics: answer } });
-      }),
-    );
-    const input = {
-      compareToPrevious: true,
-      filter: DATE_FILTER,
-      grouping: [{ field: "year" }],
-      metrics: ["events" as const],
-    };
-
-    await expect(queryApi(MetricsDocument, { input })).resolves.toStrictEqual({
-      metrics: answer,
-    });
-    expect(received).toStrictEqual({ input });
   });
 
   it("reads the tag roots", async () => {

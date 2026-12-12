@@ -26,7 +26,7 @@ export function useCalendarNavigation(
   const [title, setTitle] = useState("");
   const latest = useReference<CalendarNavigation | null>(null);
 
-  // 💪 Handlers
+  // 🏗 Setup
   // Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day it opens on.
   const isDayShown = useCallback(
     (
@@ -53,7 +53,6 @@ export function useCalendarNavigation(
     [],
   );
 
-  // 🏗 Setup
   // Read here and not inside the memo, which would add a frame to the
   // call stack of every render.
   const isToday = isDayShown(formatCalendarDate(new Date(), timeZone), {
@@ -78,6 +77,7 @@ export function useCalendarNavigation(
     [isToday, latest, title],
   );
 
+  // 💪 Handlers
   const handleNavigationChange = useCallback(
     (reported: CalendarNavigation) => {
       latest.current = reported;

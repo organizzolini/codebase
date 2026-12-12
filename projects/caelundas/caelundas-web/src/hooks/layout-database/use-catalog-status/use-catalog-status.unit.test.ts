@@ -51,6 +51,23 @@ describe(useCatalogStatus, () => {
     });
   });
 
+  describe("askMetricCatalog", () => {
+    it("reads the API's catalog once, and is the same function across a rerender", async () => {
+      serveCalendarApi();
+
+      const { rerender, result } = renderHook(() => useCatalogStatus());
+      const first = result.current.askMetricCatalog;
+
+      const catalog = await first();
+
+      rerender();
+
+      expect(result.current.askMetricCatalog).toBe(first);
+      await expect(result.current.askMetricCatalog()).resolves.toBe(catalog);
+      expect(readServedApi().requests.catalog).toBe(1);
+    });
+  });
+
   describe(readMetricCatalog, () => {
     it("asks the API once, then answers from memory", async () => {
       serveCalendarApi();

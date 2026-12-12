@@ -97,6 +97,23 @@ describe(useTableNavigation, () => {
       ]);
     });
 
+    it("steps a whole month across a year boundary", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = navigate({
+        anchor: new Date("2026-01-10T12:00:00.000Z"),
+        onRangeChange,
+        timeZone: "UTC",
+      });
+
+      stepped.next();
+      stepped.prev();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-02-01", to: "2026-02-28" }],
+        [{ from: "2025-12-01", to: "2025-12-31" }],
+      ]);
+    });
+
     it("steps a range by its own length", () => {
       const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
       const stepped = navigate({

@@ -24,8 +24,6 @@ export function useTableNavigation(
   const { formatCalendarDate, getRangeDates, isWholeMonth } = useCalendarDays();
 
   // 🏗 Setup
-
-  // 💪 Handlers
   // The span a step lands on: the next or previous month, else the same number of days on or back.
   const shiftDayRange = useCallback(
     (

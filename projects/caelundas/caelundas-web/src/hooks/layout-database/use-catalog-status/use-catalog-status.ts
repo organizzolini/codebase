@@ -25,8 +25,6 @@ export function useCatalogStatus(): UseCatalogStatusResult {
   const { buildMetricCatalog } = useBuildMetricCatalog();
 
   // 🏗 Setup
-
-  // 💪 Handlers
   // Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
   const findMetricCatalog = useCallback(async (): Promise<
     MetricCatalogQuery["metricCatalog"]
@@ -36,7 +34,7 @@ export function useCatalogStatus(): UseCatalogStatusResult {
     return metricCatalog;
   }, []);
 
-  // Both stay the same function while the API reader does, so an effect that reads does not run again each render.
+  // Stays the same function while findMetricCatalog does, so an effect that reads does not run again each render.
   // Asks the API for the catalog once and keeps the answer; a failed read is forgotten.
   const askMetricCatalog = useCallback(async (): Promise<
     MetricCatalogQuery["metricCatalog"]
