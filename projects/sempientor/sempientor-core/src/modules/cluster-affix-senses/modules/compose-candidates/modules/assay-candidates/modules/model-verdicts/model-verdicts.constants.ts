@@ -34,7 +34,7 @@ export const recordVerdictsInputSchema = z.strictObject({
         new Set(
           judgments.map(({ candidateId, input }) => `${candidateId} ${input}`),
         ).size === judgments.length,
-      { message: "A candidate may be judged once per input in a batch" },
+      { error: "A candidate may be judged once per input in a batch" },
     ),
   model: modelSchema,
   modelVersion: modelSchema,
@@ -60,7 +60,7 @@ export const pendingCandidatesInputSchema = z
     ({ model, modelVersion }) =>
       (model === undefined) === (modelVersion === undefined),
     {
-      message: "A model and its version are given together",
+      error: "A model and its version are given together",
     },
   );
 

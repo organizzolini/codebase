@@ -42,7 +42,7 @@ export const recordVerdictsInputSchema = z.strictObject({
       (verdicts) =>
         new Set(verdicts.map(({ candidateId }) => candidateId)).size ===
         verdicts.length,
-      { message: "A candidate may appear once per batch" },
+      { error: "A candidate may appear once per batch" },
     ),
 });
 
