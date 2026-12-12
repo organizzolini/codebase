@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DataSource } from "@codebase/sempientor-db";
+import { affixKinds, DataSource } from "@codebase/sempientor-db";
 
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../embed-senses/embed-senses.constants";
 import { assertVectorWidth } from "../../../../../embed-senses/embed-senses.utilities";
@@ -8,11 +8,8 @@ import { EMBED_BATCH_SIZE, MODEL } from "../../../../../model/model.constants";
 import { ScoreWordlikenessService } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.service";
 import { scoreSyllables } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.utilities";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
-import {
-  AFFIX_PARTS_OF_SPEECH,
-  COMPOSABLE_KINDS,
-  SENSES_SQL,
-} from "../../compose-candidates.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../cluster-affix-senses.constants";
+import { SENSES_SQL } from "../../compose-candidates.constants";
 import {
   MeaningEmbeddingCountError,
   NEIGHBOR_SENSES_SQL,
@@ -163,7 +160,7 @@ export class ComposeCandidatesFromMatchesService {
           request.language,
           form,
           AFFIX_PARTS_OF_SPEECH,
-          COMPOSABLE_KINDS,
+          affixKinds,
         ])),
       );
     }

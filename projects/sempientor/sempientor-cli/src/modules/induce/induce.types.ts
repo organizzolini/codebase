@@ -25,6 +25,9 @@ export interface InduceCommandOptions {
   /** How many senses to define at most. */
   readonly limit?: number;
 
+  /** The most embedded senses of one affix to cluster. */
+  readonly maximumSenses?: number;
+
   /** How many affixes to skip before the window. */
   readonly offset?: number;
 }

@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-import {
-  DEFAULT_AFFIX_LIMIT,
-  DISCOVERED_AFFIX_KINDS,
-} from "../cluster-affix-senses/cluster-affix-senses.constants";
+import { affixKind } from "@codebase/sempientor-db";
+
+import { DEFAULT_AFFIX_LIMIT } from "../cluster-affix-senses/cluster-affix-senses.constants";
 
 // 🔐 Private Constants
 
@@ -30,7 +29,7 @@ export const induceDefinitionsInputSchema = z.strictObject({
   exampleWords: z.int().min(1).max(50).default(DEFAULT_EXAMPLE_WORDS),
   force: z.boolean().default(false),
   form: z.string().min(1).optional(),
-  kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
+  kind: z.enum(affixKind).optional(),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).optional(),
   offset: z.int().min(0).default(0),

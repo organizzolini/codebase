@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import { DataSource } from "@codebase/sempientor-db";
+import { affixKinds, DataSource } from "@codebase/sempientor-db";
+
+import { AFFIX_PARTS_OF_SPEECH } from "../../cluster-affix-senses.constants";
 
 import {
-  AFFIX_PARTS_OF_SPEECH,
   BASES_SQL,
   BATCH_SIZE,
   CANDIDATES_SQL,
-  COMPOSABLE_KINDS,
   composeCandidatesInputSchema,
   OCCUPANCIES_SQL,
   OCCUPANCY_COUNTS_SQL,
@@ -261,7 +261,7 @@ export class ComposeCandidatesService {
         language,
         form ?? null,
         AFFIX_PARTS_OF_SPEECH,
-        COMPOSABLE_KINDS,
+        affixKinds,
       ]);
       const selecting = profiles.filter(({ selects }) => selects.length > 0);
       const productive = selecting.filter(

@@ -4,9 +4,6 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Affix kinds that attach by concatenation at one edge. */
-export const COMPOSABLE_KINDS = ["prefix", "suffix"] as const;
-
 /** Marks a survey's parameters as a phonotactic survey's. */
 export const SURVEY_MARKER = "phonotactic";
 
@@ -15,15 +12,6 @@ export const SEMANTIC_SURVEY_MARKER = "semantic";
 
 /** Candidates written per statement. */
 export const BATCH_SIZE = 1000;
-
-/** Parts of speech that name an affix, never a base. */
-export const AFFIX_PARTS_OF_SPEECH = [
-  "circumfix",
-  "infix",
-  "interfix",
-  "prefix",
-  "suffix",
-] as const;
 
 /** The most affixes a form may carry, whatever a run asks. */
 export const DEPTH_LIMIT = 4;

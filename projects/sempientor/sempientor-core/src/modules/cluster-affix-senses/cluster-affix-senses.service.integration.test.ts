@@ -560,6 +560,39 @@ describe(ClusterAffixSensesService, () => {
     expect(none.affixes).toStrictEqual([]);
   });
 
+  it("clusters a stable sample of at most the maximum senses of a larger affix", async () => {
+    expect.hasAssertions();
+
+    const maximumSenses = 10;
+    const input = { form: "un", maximumSenses, minimumWords: 1 };
+    const { affixes } = await service.clusterAffixSenses(input);
+    const chosenFirst = await assignmentsOfUn();
+    const expected = await database.dataSource.query<{ id: string }[]>(
+      `select s.id from senses s
+        where s.embedding is not null
+          and s.word_id in (select l.word_id from word_affixes l
+                              join affixes a on a.id = l.affix_id
+                             where a.form = 'un' and a.kind = 'prefix')
+        order by md5(s.id::text), s.id limit $1`,
+      [maximumSenses],
+    );
+    const members = await database.dataSource.query<{ id: string }[]>(
+      `select distinct word_sense_id as id from morpheme_sense_members`,
+    );
+
+    expect(affixes[0]?.sensesClustered).toBeGreaterThan(0);
+    expect(
+      (affixes[0]?.sensesClustered ?? 0) + (affixes[0]?.outlierSenses ?? 0),
+    ).toBe(maximumSenses);
+    expect(
+      members.every(({ id }) => expected.some((sample) => sample.id === id)),
+    ).toBe(true);
+
+    await service.clusterAffixSenses(input);
+
+    await expect(assignmentsOfUn()).resolves.toStrictEqual(chosenFirst);
+  });
+
   it("leaves the stored senses alone when no sense of the affix is embedded", async () => {
     expect.hasAssertions();
 
@@ -696,6 +729,9 @@ describe(ClusterAffixSensesService, () => {
     ).rejects.toBeInstanceOf(ZodError);
     await expect(
       service.clusterAffixSenses({ kind: "root" as never }),
+    ).rejects.toBeInstanceOf(ZodError);
+    await expect(
+      service.clusterAffixSenses({ maximumSenses: 0 }),
     ).rejects.toBeInstanceOf(ZodError);
   });
 });

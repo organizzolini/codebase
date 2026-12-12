@@ -66,7 +66,10 @@ export class ClusterAffixSensesService {
     const senses =
       embedding.model === null
         ? []
-        : await this.readSenses(manager, affixId, embedding.model);
+        : await this.readSenses(manager, affixId, {
+            maximumSenses: input.maximumSenses,
+            model: embedding.model,
+          });
     const empty = {
       affixId,
       assignedWords: 0,
@@ -144,15 +147,15 @@ export class ClusterAffixSensesService {
     );
   }
 
-  /** The embedded senses of the affix's words, by sense id. */
+  /** The embedded senses of the affix's words, by sense id: a stable sample of at most `maximumSenses`. */
   private async readSenses(
     manager: EntityManager,
     affixId: string,
-    model: string,
+    { maximumSenses, model }: { maximumSenses: number; model: string },
   ): Promise<EmbeddedSense[]> {
     const rows = await manager.query<
       { position: number; senseId: string; vector: string; wordId: string }[]
-    >(SENSES_SQL, [affixId, model, EMBEDDING_COLUMN_WIDTH]);
+    >(SENSES_SQL, [affixId, model, EMBEDDING_COLUMN_WIDTH, maximumSenses]);
 
     return rows.map(({ position, senseId, vector, wordId }) => ({
       position,

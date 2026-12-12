@@ -1,20 +1,19 @@
 import { z } from "zod";
 
+import { affixKind } from "@codebase/sempientor-db";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The morpheme kinds that are affixes, not roots. */
-export const AFFIX_KINDS = [
+/** Parts of speech that name an affix, never a base. */
+export const AFFIX_PARTS_OF_SPEECH: readonly string[] = [
   "circumfix",
   "infix",
   "interfix",
   "prefix",
   "suffix",
-] as const;
-
-/** The kinds discovery finds, so the only ones induce can select. */
-export const DISCOVERED_AFFIX_KINDS = ["prefix", "suffix"] as const;
+];
 
 /** Leading dimensions of each embedding the clustering compares. */
 export const CLUSTER_SLICE_WIDTH = 1024;
@@ -25,13 +24,17 @@ export const MAX_SETTLE_PASSES = 20;
 /** Affixes a run takes unless it says otherwise. */
 export const DEFAULT_AFFIX_LIMIT = 100;
 
+/** Most embedded senses of one affix a run clusters. */
+export const DEFAULT_MAXIMUM_SENSES = 2000;
+
 /** What a clustering run is told; each field defaults. */
 export const clusterAffixSensesInputSchema = z.strictObject({
   embeddingModel: z.string().min(1).optional(),
   form: z.string().min(1).optional(),
-  kind: z.enum(DISCOVERED_AFFIX_KINDS).optional(),
+  kind: z.enum(affixKind).optional(),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).default(DEFAULT_AFFIX_LIMIT),
+  maximumSenses: z.int().min(1).default(DEFAULT_MAXIMUM_SENSES),
   minimumWords: z.int().min(1).default(2),
   offset: z.int().min(0).default(0),
   threshold: z.number().min(-1).max(1).default(0.7),
@@ -49,16 +52,21 @@ export const AFFIXES_SQL = `
    order by a.word_count desc, a.id
   offset $5 limit $4`;
 
-// $1 is the affix, $2 and $3 the model and dimensions the senses must carry.
-/** The embedded senses of the words bearing the affix. */
+// $1 is the affix, $2 and $3 the model and dimensions the senses must carry, $4 the most to take.
+// The sample is the first $4 by the hash of the sense id, so a rerun takes the same ones.
+/** The embedded senses of the words bearing the affix, sampled. */
 export const SENSES_SQL = `
   select s.id as "senseId", s.word_id as "wordId", s.position,
          subvector(s.embedding, 1, ${CLUSTER_SLICE_WIDTH})::text as vector
     from senses s
-   where s.embedding is not null
-     and s.embedding_model = $2
-     and s.embedding_dimensions = $3
-     and s.word_id in (select l.word_id from word_affixes l where l.affix_id = $1)
+   where s.id in (select t.id
+                    from senses t
+                   where t.embedding is not null
+                     and t.embedding_model = $2
+                     and t.embedding_dimensions = $3
+                     and t.word_id in (select l.word_id from word_affixes l where l.affix_id = $1)
+                   order by md5(t.id::text), t.id
+                   limit $4)
    order by s.id`;
 
 /** Up to two distinct embeddings among the affix's senses. */

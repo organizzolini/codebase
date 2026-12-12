@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
+import { AFFIX_PARTS_OF_SPEECH } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
 import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
@@ -17,7 +18,6 @@ import { SimilarSensesService } from "../../similar-senses.service";
 
 import {
   AFFIX_MATCHES_SQL,
-  AFFIX_PARTS_OF_SPEECH,
   AFFIX_SCAN_WIDTH,
   ANY_EMBEDDING_SQL,
   matchMorphemesInputSchema,

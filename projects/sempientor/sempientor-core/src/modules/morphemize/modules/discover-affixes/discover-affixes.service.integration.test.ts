@@ -457,13 +457,13 @@ describe(DiscoverAffixesService, () => {
       stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
     });
 
-    const bridged = await affixOf("un", "prefix");
+    const declared = await affixOf("un", "prefix");
 
     await discover.discoverAffixes();
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
-      id: bridged?.id,
+      id: declared?.id,
       word_count: 8,
     });
   });
@@ -620,20 +620,20 @@ describe(DiscoverAffixesService, () => {
       stream: streamOf(lines),
     });
 
-    const bridged = await affixOf("un", "prefix");
+    const declared = await affixOf("un", "prefix");
 
     await discover.discoverAffixes({ minimumWords: 100 });
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
-      id: bridged?.id,
+      id: declared?.id,
     });
     await expect(stemsOf("un", "prefix")).resolves.toStrictEqual([]);
     await expect(
       morphemize.morphemize({ identity: "again", stream: streamOf(lines) }),
     ).resolves.toMatchObject({ decomposed: expect.any(Number) as number });
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      id: bridged?.id,
+      id: declared?.id,
     });
   });
 
@@ -650,8 +650,30 @@ describe(DiscoverAffixesService, () => {
       prefixes: 0,
       removed: 0,
       suffixes: 0,
+      topAffixes: [],
       words: 0,
     });
+  });
+
+  it("reports the ten affixes with the most words, each with its kind, count and attestation", async () => {
+    expect.hasAssertions();
+
+    const { topAffixes } = await discover.discoverAffixes();
+    const expected = await database.dataSource.query<
+      {
+        attested: boolean;
+        form: string;
+        kind: string;
+        wordCount: number;
+      }[]
+    >(
+      `select form, kind::text as kind, word_count::int as "wordCount", attested
+         from affixes where language = 'en'
+        order by word_count desc, form, kind limit 10`,
+    );
+
+    expect(topAffixes).toHaveLength(10);
+    expect(topAffixes).toStrictEqual(expected);
   });
 
   it("reports each chunk of links and commits the affixes before them, so a rerun heals an interrupted run", async () => {

@@ -2,6 +2,9 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
+/** How many affixes, the ones with most words, a run's summary names. */
+const TOP_AFFIX_COUNT = 10;
+
 /** Lower-case letters only: no phrase, hyphenated form or name. */
 const SCANNED_LEMMA = "lemma ~ '^[[:alpha:]]+$' and lemma = lower(lemma)";
 
@@ -198,6 +201,7 @@ export const NO_AFFIXES = {
   links: 0,
   prefixes: 0,
   suffixes: 0,
+  topAffixes: [],
   words: 0,
 };
 
@@ -211,5 +215,9 @@ export const COUNT_STORED = `select
     (select count(*)::int from word_affixes wa join affixes x on x.id = wa.affix_id
       where x.language = $1) as links,
     (select count(wa.stem_word_id)::int from word_affixes wa join affixes x on x.id = wa.affix_id
-      where x.language = $1) as "linkedStems"
+      where x.language = $1) as "linkedStems",
+    (select coalesce(json_agg(t order by t."wordCount" desc, t.form, t.kind), '[]'::json)
+       from (select form, kind::text as kind, word_count::int as "wordCount", attested
+               from affixes where language = $1
+              order by word_count desc, form, kind limit ${TOP_AFFIX_COUNT}) t) as "topAffixes"
   from affixes where language = $1`;

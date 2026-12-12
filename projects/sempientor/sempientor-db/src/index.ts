@@ -10,6 +10,7 @@ export { DatabaseService as SempientorDatabaseService } from "./modules/database
 export {
   Affix,
   affixKind,
+  affixKinds,
   WordAffix,
 } from "./modules/database/modules/affixes/affixes.entities";
 export type { AffixKind } from "./modules/database/modules/affixes/affixes.entities";

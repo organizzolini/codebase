@@ -14,6 +14,10 @@ const SUMMARY = {
   prefixes: 5,
   removed: 1,
   suffixes: 7,
+  topAffixes: [
+    { attested: true, form: "ness", kind: "suffix" as const, wordCount: 9 },
+    { attested: false, form: "etry", kind: "suffix" as const, wordCount: 4 },
+  ],
   words: 30,
 };
 
@@ -41,6 +45,20 @@ describe(DiscoverAffixesCommand, () => {
     expect(instance.parseMinimumAffixLength("3")).toBe(3);
     expect(instance.parseMinimumStemLength("4")).toBe(4);
     expect(instance.parseMinimumWords("5")).toBe(5);
+  });
+
+  it("refuses a minimum that is not a whole number from one", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(DiscoverAffixesCommand, {
+      mocks: [SempientorDiscoverAffixesService],
+    });
+
+    expect(() => instance.parseMinimumAffixLength("0")).toThrow("Too small");
+    expect(() => instance.parseMinimumStemLength("2.5")).toThrow(
+      "Invalid input",
+    );
+    expect(() => instance.parseMinimumWords("abc")).toThrow("Invalid input");
   });
 
   it("logs each chunk of links as the service reports it", async () => {

@@ -4,6 +4,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 import { SempientorDiscoverAffixesService } from "@codebase/sempientor-core";
 
+import { positiveNumberSchema } from "../../../../sempientor-cli.constants";
+
 import type { DiscoverAffixesCommandOptions } from "./discover-affixes.types";
 
 /**
@@ -52,7 +54,7 @@ export class DiscoverAffixesCommand extends CommandRunner {
     flags: "--minimum-affix-length <letters>",
   })
   parseMinimumAffixLength(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-stem-length`, the fewest letters the stem may have. */
@@ -62,7 +64,7 @@ export class DiscoverAffixesCommand extends CommandRunner {
     flags: "--minimum-stem-length <letters>",
   })
   parseMinimumStemLength(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-words`, the fewest words that must share an affix. */
@@ -71,10 +73,10 @@ export class DiscoverAffixesCommand extends CommandRunner {
     flags: "--minimum-words <count>",
   })
   parseMinimumWords(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
-  /** Discovers the affixes and logs how many, how many are attested and how many links were made. */
+  /** Discovers the affixes and logs how many, how many are attested, how many links were made and the ten with most words. */
   async run(
     _passedParameters: string[],
     options: DiscoverAffixesCommandOptions = {},

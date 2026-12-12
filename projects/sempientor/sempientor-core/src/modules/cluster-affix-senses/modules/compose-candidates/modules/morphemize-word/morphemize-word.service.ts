@@ -2,10 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import {
-  AFFIX_PARTS_OF_SPEECH,
-  DEPTH_LIMIT,
-} from "../../compose-candidates.constants";
+import { AFFIX_PARTS_OF_SPEECH } from "../../../../cluster-affix-senses.constants";
+import { DEPTH_LIMIT } from "../../compose-candidates.constants";
 
 import {
   AFFIX_SENSES_SQL,

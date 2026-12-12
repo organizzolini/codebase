@@ -34,6 +34,9 @@ export interface DiscoverAffixesSummary {
   /** Suffixes among the affixes. */
   readonly suffixes: number;
 
+  /** The affixes with the most words, the most first. */
+  readonly topAffixes: TopAffix[];
+
   /** Distinct words the run scanned. */
   readonly words: number;
 }
@@ -76,3 +79,18 @@ export interface LinkChunk {
 
 /** Hears each committed chunk; a throw stops the run. */
 export type LinkProgress = (chunk: LinkChunk) => void;
+
+/** An affix with the most words, as a run's summary names it. */
+export interface TopAffix {
+  /** Whether Wiktionary acknowledges the affix. */
+  readonly attested: boolean;
+
+  /** The affix's spelling, without hyphens. */
+  readonly form: string;
+
+  /** Whether it begins or ends the words that bear it. */
+  readonly kind: "prefix" | "suffix";
+
+  /** How many distinct lemmas bear it. */
+  readonly wordCount: number;
+}

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
 import { EMBEDDING_COLUMN_WIDTH } from "../../../embed-senses/embed-senses.constants";
 import { INDEX_SLICE_WIDTH } from "../../similar-senses.constants";
 
@@ -24,9 +23,6 @@ export const AFFIX_SCAN_WIDTH = AFFIX_POOL;
 
 /** Senses the root search scans for each root asked for. */
 export const ROOT_SCAN_FACTOR = 20;
-
-/** The affix kinds, whose entries never count as roots. */
-export const AFFIX_PARTS_OF_SPEECH: readonly string[] = AFFIX_KINDS;
 
 /** A description, counts of roots and affixes, language, part of speech. */
 export const matchMorphemesInputSchema = z.strictObject({
