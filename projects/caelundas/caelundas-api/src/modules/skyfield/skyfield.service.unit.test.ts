@@ -17,10 +17,12 @@ import { SkyfieldOptionsService } from "./modules/options/skyfield-options.servi
 import { SKYFIELD_CACHE_SIZE } from "./skyfield.constants";
 import { SkyfieldService } from "./skyfield.service";
 
+import type { GraphQLData } from "@codebase/interface";
+
 // 🌟 Fixtures
 
 /** Stars out of brightness order, as a database may hand them back. */
-const DUBHE: Star = {
+const DUBHE: GraphQLData<Star> = {
   colorIndex: 0.6,
   declinationDegrees: 61.7,
   hipparcosNumber: 54_061,
@@ -28,7 +30,7 @@ const DUBHE: Star = {
   rightAscensionHours: 11.06,
 };
 
-const ALIOTH: Star = {
+const ALIOTH: GraphQLData<Star> = {
   colorIndex: 0.3,
   declinationDegrees: 56.4,
   hipparcosNumber: 62_956,
@@ -36,7 +38,7 @@ const ALIOTH: Star = {
   rightAscensionHours: 12.9,
 };
 
-const STARS: Star[] = [
+const STARS: GraphQLData<Star>[] = [
   {
     colorIndex: 1.2,
     declinationDegrees: 19.2,
@@ -55,7 +57,7 @@ const STARS: Star[] = [
   ALIOTH,
 ];
 
-const URSA_MAJOR: Constellation = {
+const URSA_MAJOR: GraphQLData<Constellation> = {
   designation: "UMa",
   edges: [
     {

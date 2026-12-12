@@ -1,7 +1,7 @@
 import { useCalendarFormat } from "../../../../../../../hooks/calendar/use-calendar-format/use-calendar-format";
 import { useEventOutline } from "../../../../../../../hooks/events/use-event-outline/use-event-outline";
 import { useNameTint } from "../../../../../../../hooks/params/use-name-tint/use-name-tint";
-import { EventChip } from "../../../../../../controls/chip/components/event-chip/event-chip";
+import { EventPill } from "../../../../../../controls/pill/components/event-pill/event-pill";
 import { EventHoverOverlay } from "../../../../../../events/event-hover-overlay/event-hover-overlay";
 import { EventQueryMenu } from "../../../../../../events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../../layouts/table/components/table-name-cell/table-name-cell.constants";
@@ -87,7 +87,7 @@ export function CalendarGroupList(
                   : formatEventTime(event.start, timeZone)}
               </span>
             ) : null}
-            <EventChip
+            <EventPill
               description={describeEvent(event)}
               event={event}
             />

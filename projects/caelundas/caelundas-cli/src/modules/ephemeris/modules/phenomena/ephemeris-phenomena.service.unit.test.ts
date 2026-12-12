@@ -17,7 +17,7 @@ vi.mock("sweph", async (importOriginal) => {
   return {
     ...original,
     pheno_ut: vi.fn<typeof pheno_ut>().mockReturnValue({
-      data: [95, 0.75, 0, 0.5, -1.5, 0] as never,
+      data: [95, 0.75, 0, 0.5, -1.5, 0],
       error: "",
       flag: 258,
     }),
@@ -142,7 +142,7 @@ describe(EphemerisPhenomenaService, () => {
 
     it("throws when pheno fails", () => {
       vi.mocked(pheno_ut).mockReturnValueOnce({
-        data: [0, 0, 0, 0, 0],
+        data: [0, 0, 0, 0, 0, 0],
         error: "pheno failure",
         flag: -1,
       });
@@ -161,7 +161,7 @@ describe(EphemerisPhenomenaService, () => {
 
     it("throws when pheno fell back to the built-in ephemeris", () => {
       vi.mocked(pheno_ut).mockReturnValueOnce({
-        data: [0, 0, 0, 0, 0],
+        data: [0, 0, 0, 0, 0, 0],
         error: "",
         flag: constants.SEFLG_MOSEPH,
       });
@@ -235,7 +235,7 @@ describe(EphemerisPhenomenaService, () => {
   describe("computeIlluminationForBody error handling", () => {
     it("throws when non-sun illumination pheno fails", () => {
       vi.mocked(pheno_ut).mockReturnValueOnce({
-        data: [0, 0, 0, 0, 0],
+        data: [0, 0, 0, 0, 0, 0],
         error: "illumination failure",
         flag: -1,
       });

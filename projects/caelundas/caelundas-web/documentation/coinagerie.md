@@ -57,9 +57,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
 - **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
-- **derivation**:
+- **dignity**:
 - **dimension**:
-- **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.
+- **dominant**: The color most of a group's events share, which colors its pill when the color scheme gives its tag none.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
@@ -148,7 +148,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pallas**: One of the four asteroids, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **perigee**:
-- **personal**:
 - **phase**:
 - **pholus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **piece**:
@@ -158,6 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf-planet body whose glyph maps to its own SVG icon and appears in event names.
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
 - **predicate**:
+- **preprocess**: Step that rewrites the raw link before the search schema reads it, so an old `sky` key is read as its `skyfield` key.
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
@@ -226,7 +226,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle tags, the Sun's southernmost point.
-- **writer**:
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
 - **yule**: Seasonal festival event at the winter solstice, mapped to its own PNG icon in the glyph set.

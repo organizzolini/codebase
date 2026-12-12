@@ -1,8 +1,6 @@
 import type { ColorScheme } from "../../../components/calendar/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type {
-  EventGroupField,
-  EventGroupLevel,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -14,7 +12,7 @@ export interface UseCalendarColorSchemesResult {
    * Colors events by grouping, tags beneath the first level from their parent's color.
    */
   createColorScheme: (
-    grouping: readonly EventGroupLevel[],
+    grouping: readonly EventGroupLevelInput[],
     fields: readonly EventGroupField[],
   ) => ColorScheme;
 }

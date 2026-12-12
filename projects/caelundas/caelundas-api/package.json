@@ -3,6 +3,7 @@
     "@apollo/server": "catalog:",
     "@as-integrations/express5": "catalog:",
     "@codebase/caelundas-db": "workspace:*",
+    "@codebase/interface": "workspace:*",
     "@codebase/observability": "workspace:*",
     "@codebase/persistence": "workspace:*",
     "@nestjs/apollo": "catalog:",
@@ -47,5 +48,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.21"
+  "version": "0.0.25"
 }

@@ -36,7 +36,7 @@ export const ALL_DAY_MODE_ICONS = {
   grouped: Type,
 } as const;
 
-/** Pixels between slim-row chips, and kept for its "+N" button. */
+/** Pixels between slim-row pills, and kept for its "+N" button. */
 export const FIT_GAP = 4;
 export const FIT_MORE_WIDTH = 36;
 

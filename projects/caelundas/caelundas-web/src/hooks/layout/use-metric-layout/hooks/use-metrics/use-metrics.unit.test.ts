@@ -77,7 +77,7 @@ describe(useMetrics, () => {
       compareToPrevious: false,
       filter: {
         combinator: "AND",
-        rules: [{ operator: "between", path: ["date"], values: DAYS }],
+        rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
       },
       grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
       metrics: ["events"],
@@ -102,7 +102,7 @@ describe(useMetrics, () => {
       filter: {
         rules: [
           {
-            operator: "between",
+            filterOperator: "BETWEEN",
             path: ["date"],
             values: ["2026-03-01", "2026-03-07"],
           },
@@ -145,8 +145,12 @@ describe(useMetrics, () => {
     expect(api.requests.metrics[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
-        { operator: "between", path: ["date"], values: DAYS },
-        { operator: "is_any_of", path: ["tag:body"], values: ["tag-sun"] },
+        { filterOperator: "BETWEEN", path: ["date"], values: DAYS },
+        {
+          filterOperator: "IS_ANY_OF",
+          path: ["tag:body"],
+          values: ["tag-sun"],
+        },
       ],
     });
   });
@@ -259,6 +263,31 @@ describe(useMetrics, () => {
     });
 
     expect(result.current.status).toBe("loading");
+  });
+
+  it("ignores a failure that arrives after it was left", async () => {
+    expect.hasAssertions();
+
+    const api = serveCalendarApi();
+
+    api.fail("The API is down");
+
+    const { result, unmount } = renderHook(() =>
+      useMetrics({ ...OPTIONS, lastDay: "2026-03-09" }),
+    );
+
+    unmount();
+
+    // The read fails with nothing left to show it.
+    await waitFor(() => {
+      expect(api.requests.metrics).toHaveLength(1);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current.status).toBe("loading");
+    expect(result.current.error).toBeUndefined();
   });
 
   it("keeps only the most recent reads, so stepping back past them asks again", async () => {

@@ -160,6 +160,7 @@ erDiagram
     boolean isGroupable "not nullable"
     boolean isSelectable "not nullable"
     boolean isSortable "not nullable"
+    string key "not nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"

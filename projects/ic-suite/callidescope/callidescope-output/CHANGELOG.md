@@ -1,3 +1,23 @@
+## 0.0.123 (2026-12-08)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.124
+- Updated callidescope-trace to 0.0.123
+- Updated callidescope-core to 0.0.123
+
+## 0.0.122 (2026-12-07)
+
+### 🩹 Fixes
+
+- **callidescope,configuration:** 🐛 release type checkers and hash only source for the gate ([#2918](https://github.com/organizzolini/codebase/pull/2918), [#2917](https://github.com/organizzolini/codebase/issues/2917))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.123
+- Updated callidescope-trace to 0.0.122
+- Updated callidescope-core to 0.0.122
+
 ## 0.0.121 (2026-12-07)
 
 ### 🚀 Features

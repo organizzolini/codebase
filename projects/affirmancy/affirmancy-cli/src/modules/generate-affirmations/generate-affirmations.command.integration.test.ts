@@ -28,6 +28,18 @@ import { runCommand, threadIdsIn } from "../../../testing/run-command";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { INestApplicationContext, Type } from "@nestjs/common";
 
+type CommandWithoutRunningOptions = Readonly<
+  Extract<
+    Parameters<typeof CommandFactory.createWithoutRunning>[1],
+    { bufferLogs?: boolean }
+  >
+>;
+
+const QUIET_COMMAND_OPTIONS: CommandWithoutRunningOptions = {
+  abortOnError: false,
+  logger: false,
+};
+
 const MODEL = "test/model";
 const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
 const ANALYSIS_USAGE = {
@@ -84,10 +96,7 @@ async function expectNoRuns(): Promise<void> {
 async function rows<Row>(query: string): Promise<Row[]> {
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
-      abortOnError: false,
-      logger: false,
-    },
+    QUIET_COMMAND_OPTIONS,
   );
 
   try {
@@ -106,15 +115,16 @@ async function runGenerate(
   prepare: (stubs: Stubs) => void = succeedingStubs,
 ): Promise<GenerateRun> {
   const failures: Error[] = [];
+  const options: CommandWithoutRunningOptions = {
+    abortOnError: false,
+    logger: false,
+    serviceErrorHandler: (error: Error) => {
+      failures.push(error);
+    },
+  };
   const application = await CommandFactory.createWithoutRunning(
     AffirmancyCliModule,
-    {
-      abortOnError: false,
-      logger: false,
-      serviceErrorHandler: (error) => {
-        failures.push(error);
-      },
-    },
+    options,
   );
 
   try {
@@ -141,10 +151,10 @@ async function runGenerate(
 /** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
-    await CommandFactory.createWithoutRunning(AffirmancyCliModule, {
-      abortOnError: false,
-      logger: false,
-    });
+    await CommandFactory.createWithoutRunning(
+      AffirmancyCliModule,
+      QUIET_COMMAND_OPTIONS,
+    );
 
   try {
     const dataSource = application.get(DataSource);

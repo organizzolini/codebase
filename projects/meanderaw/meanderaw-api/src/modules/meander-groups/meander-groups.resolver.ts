@@ -6,6 +6,8 @@ import { MEANDER_GROUPS_QUERY_DESCRIPTION } from "./meander-groups.constants";
 import { MeanderGroupEntity } from "./meander-groups.entities";
 import { MeanderGroupsService } from "./meander-groups.service";
 
+import type { GraphQLData } from "@codebase/interface";
+
 /** Serves the exact counts of the meanders, grouped. */
 @Resolver(() => MeanderGroupEntity)
 export class MeanderGroupsResolver {
@@ -24,8 +26,9 @@ export class MeanderGroupsResolver {
     name: "meanderGroups",
   })
   async meanderGroups(
-    @Arguments() arguments_: MeanderGroupsArguments,
-  ): Promise<MeanderGroupEntity[]> {
+    @Arguments({ type: () => MeanderGroupsArguments })
+    arguments_: GraphQLData<MeanderGroupsArguments>,
+  ): Promise<GraphQLData<MeanderGroupEntity>[]> {
     return this.meanderGroupsService.group(arguments_);
   }
 

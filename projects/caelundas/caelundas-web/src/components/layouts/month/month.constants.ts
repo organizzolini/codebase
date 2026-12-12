@@ -14,8 +14,8 @@ export const DAYS_PER_WEEK = 7;
  */
 export const MONTH_CLASS_NAME = "flex flex-1 flex-col border-t";
 
-/** The chip a weekday name and a day's number are drawn in. */
-export const DAY_CHIP_CLASS_NAME =
+/** The pill a weekday name and a day's number are drawn in. */
+export const DAY_PILL_CLASS_NAME =
   "bg-background inline-flex h-6 items-center rounded-md border px-1.5 text-xs font-medium whitespace-nowrap";
 
 /** The milliseconds in a day. */

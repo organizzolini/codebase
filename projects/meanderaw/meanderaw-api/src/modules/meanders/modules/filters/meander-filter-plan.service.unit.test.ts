@@ -17,7 +17,7 @@ import type { Characteristic } from "@codebase/meanderaw-db";
 const CATALOG = new Map(
   ["common", "rare", "flag"].map((key, index) => [
     key,
-    { id: index + 1, key } as Characteristic,
+    { id: index + 1, key } as unknown as Characteristic,
   ]),
 );
 

@@ -1,0 +1,61 @@
+import type { DatePickerMode } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
+import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** The modes, finest first, as the picker's strip lists them. */
+export const DATE_PICKER_MODES: readonly {
+  id: DatePickerMode;
+  label: string;
+}[] = [
+  { id: "day", label: "Day" },
+  { id: "week", label: "Week" },
+  { id: "month", label: "Month" },
+  { id: "half-year", label: "Half-year" },
+  { id: "year", label: "Year" },
+];
+
+/** The unit a layout draws from the start date. */
+export const LAYOUT_UNITS: Readonly<
+  Partial<Record<LayoutName, DatePickerMode>>
+> = {
+  day: "day",
+  month: "month",
+  week: "week",
+};
+
+/** The modes' sizes, finest first, to compare them. */
+export const MODE_RANKS: Readonly<Record<DatePickerMode, number>> = {
+  day: 0,
+  "half-year": 4,
+  month: 2,
+  week: 1,
+  year: 5,
+};
+
+/** How many months a month, half-year or year span holds. */
+export const MODE_MONTHS: Readonly<
+  Record<"half-year" | "month" | "year", number>
+> = {
+  "half-year": 6,
+  month: 1,
+  year: 12,
+};
+
+/** A month's short name by its index. */
+export const MONTH_LABELS: readonly string[] = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];

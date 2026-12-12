@@ -63,6 +63,9 @@ const SKIPPED_DIRECTORIES = new Set([".bin", ".tmp", ".deps"]);
 /** A native build's per-target intermediates folder, named with a `.target` suffix. */
 const NATIVE_TARGET_DIRECTORY = /\.target$/u;
 
+/** Target OS and CPU prefix for native addon folders. */
+const HOST_PLATFORM_TARGET = `${process.platform}-${process.arch}`;
+
 // `nest-commander` loads `@fig/complete-commander`, and with it `prettier`, only
 // to write a shell completion spec, which no application here enables.
 /** Packages left out though depended on, because no run reaches them. */
@@ -240,7 +243,13 @@ function isRuntimeFile(source: string): boolean {
   const stats = lstatSync(source);
   if (stats.isDirectory()) {
     return (
-      !SKIPPED_DIRECTORIES.has(name) && !NATIVE_TARGET_DIRECTORY.test(name)
+      !SKIPPED_DIRECTORIES.has(name) &&
+      !NATIVE_TARGET_DIRECTORY.test(name) &&
+      !(
+        path.basename(path.dirname(source)) === "prebuilds" &&
+        name !== HOST_PLATFORM_TARGET &&
+        !name.startsWith(`${HOST_PLATFORM_TARGET}+`)
+      )
     );
   }
 

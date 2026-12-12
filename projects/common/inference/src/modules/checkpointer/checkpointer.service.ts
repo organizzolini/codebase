@@ -12,7 +12,11 @@ import {
 } from "@codebase/persistence";
 
 import { CHECKPOINTER_OPTIONS } from "./checkpointer.constants";
-import { connectionString, withConfigMetadata } from "./checkpointer.utilities";
+import {
+  connectionString,
+  guardPoolErrors,
+  withConfigMetadata,
+} from "./checkpointer.utilities";
 
 import type {
   CheckpointerConfiguration,
@@ -70,9 +74,11 @@ export class CheckpointerService implements OnModuleDestroy {
   private async open(): Promise<PostgresSaver> {
     const connection = this.connection();
     const saver = withConfigMetadata(
-      PostgresSaver.fromConnString(connectionString(connection), {
-        schema: connection.schema,
-      }),
+      guardPoolErrors(
+        PostgresSaver.fromConnString(connectionString(connection), {
+          schema: connection.schema,
+        }),
+      ),
     );
 
     try {

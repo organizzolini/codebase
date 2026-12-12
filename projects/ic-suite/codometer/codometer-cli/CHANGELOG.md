@@ -1,3 +1,25 @@
+## 0.0.125 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.123
+- Updated codometer-measurement to 0.0.123
+- Updated codometer-output to 0.0.124
+- Updated codometer-core to 0.0.123
+
+## 0.0.124 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.122
+- Updated codometer-measurement to 0.0.122
+- Updated codometer-output to 0.0.123
+- Updated codometer-core to 0.0.122
+
 ## 0.0.123 (2026-12-07)
 
 ### 🚀 Features

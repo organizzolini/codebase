@@ -7,8 +7,12 @@ import { startLexicoDatabaseTestingModule } from "../database";
 import { seedLibraryCatalog } from "../fixtures/library-catalog";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, NestApplicationOptions } from "@nestjs/common";
 import type { Server } from "node:http";
+
+const QUIET_APPLICATION_OPTIONS: Readonly<NestApplicationOptions> = {
+  logger: false,
+};
 
 /** The whole Lexico API, served over HTTP from the seeded library catalog. */
 export interface LibraryApplication {
@@ -46,7 +50,7 @@ export async function startLibraryApplication(): Promise<LibraryApplication> {
     const { LexicoApiModule } = await import("../../src/lexico-api.module");
     const application = await NestFactory.create<INestApplication<Server>>(
       LexicoApiModule,
-      { logger: false },
+      QUIET_APPLICATION_OPTIONS,
     );
     await application.listen(0, "127.0.0.1");
     const endpoint = `${await application.getUrl()}/graphql`;

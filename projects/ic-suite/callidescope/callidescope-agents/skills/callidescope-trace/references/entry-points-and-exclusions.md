@@ -1,0 +1,43 @@
+# Entry points and exclusions
+
+## `entryPoints`
+
+| Option                     | Default                 | Meaning                                                           |
+| -------------------------- | ----------------------- | ----------------------------------------------------------------- |
+| `addresses`                | none                    | Callables named outright as roots, each `<file>#<qualified-name>` |
+| `decorators`               | 13 framework decorators | Decorators whose methods a framework invokes                      |
+| `includeExportedFunctions` | `true`                  | Treat every `src/index.ts` export as a root                       |
+| `includeOrphans`           | `true`                  | Promote callables nothing in the repository calls                 |
+| `includeTests`             | `false`                 | Trace test files too                                              |
+
+**`addresses` states the surface a package means to be measured on**, in the
+form frames print (`:<line>` when a name is declared twice):
+
+```ts
+entryPoints: {
+  addresses: ["packages/foo/src/modules/read/read.service.ts#ReadService.read"],
+},
+```
+
+Addresses **add** roots. Use them for a package low in the graph: a stack is
+filed under the project owning its root, so a package mostly called from above
+roots nothing and any limit on it gates nothing. A bad address fails the run.
+
+`decorators` **replaces** the built-in list, so restate the defaults you still
+want. A report where nearly everything is an orphan root usually means the
+decorators in use are missing.
+
+## Keeping code out of a run
+
+- **`exclude`**: globs, additive to built-in defaults (`node_modules`, `dist`,
+  `coverage`, `output`, `.nx`).
+- **`excludeFrom`**: gitignore-syntax files, workspace-only. The home for a
+  long exclusion list and for deliberately bad fixture packages.
+- **`excludeCallees`**: globs on a callable's display name (`Type.member`),
+  dropping matching calls from the graph so they count toward neither depth nor
+  breadth. For cross-cutting instrumentation such as a logger.
+
+`exclude` and `excludeFrom` drop _files_; `excludeCallees` drops _edges_, and
+using the first when you meant the second deletes real findings. An excluded
+file is still compiled and calls into it become unfollowable. No `exclude` can
+un-project a directory holding a tsconfig at `projectTsconfigPath`.

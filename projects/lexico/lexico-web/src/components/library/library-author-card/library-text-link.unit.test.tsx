@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TextCollection } from "../../../graphql/generated/mocks";
+import { TextCollection } from "../../../graphql/generated/operations";
 
 import { LibraryTextLink } from "./library-text-link";
 

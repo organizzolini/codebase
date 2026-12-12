@@ -45,6 +45,8 @@ export class ReadmeProjectsService {
     for (const child of readdirSync(directoryPath, { withFileTypes: true })) {
       if (
         !child.isDirectory() ||
+        child.name.startsWith(".") ||
+        child.name === "node_modules" ||
         TEMPLATE_PLACEHOLDER_PATTERN.test(child.name)
       ) {
         continue;

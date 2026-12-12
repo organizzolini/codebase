@@ -13,7 +13,7 @@ import { useOpenGroups } from "../../../../../../../hooks/events/use-open-groups
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { EventGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 
 const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
@@ -49,7 +49,7 @@ const EVENTS = [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")];
 
 function renderGroups(
   events: readonly CalendarEventRecord[],
-  grouping: EventGrouping,
+  grouping: readonly EventGroupLevelInput[],
   allOpen: boolean,
 ): void {
   render(
@@ -80,13 +80,13 @@ describe(CalendarOpenGroups, () => {
     expect(
       within(card ?? document.body).getAllByTestId("calendar-group-card"),
     ).toHaveLength(2);
-    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
   it("starts every group open when asked, each still closing from its header", () => {
     renderGroups(EVENTS, PICKED, true);
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
 
     const [header] = screen.getAllByRole("button");
 
@@ -94,7 +94,7 @@ describe(CalendarOpenGroups, () => {
       fireEvent.click(header);
     }
 
-    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
   it("outlines the cards nested inside a group, and no top-level card", () => {
@@ -112,7 +112,7 @@ describe(CalendarOpenGroups, () => {
     renderGroups(EVENTS, DEFAULT, true);
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(1);
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
     expect(screen.queryByText("Other")).toBeNull();
   });
 

@@ -8,16 +8,16 @@ import {
   mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
-  mockFacetsQuery,
   mockMetricsQuery,
   mockSkyfieldQuery,
+  mockTagRootsQuery,
   mockViewsQuery,
 } from "../../../../../graphql/generated/mocks";
 import {
   DatasetDocument,
   EventsDocument,
-  FacetsDocument,
   SkyfieldDocument,
+  TagRootsDocument,
   ViewsDocument,
 } from "../../../../../graphql/generated/operations";
 import { useEventsApi } from "../../../../../hooks/tags/use-events-api/use-events-api";
@@ -38,7 +38,9 @@ const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 const DATE_FILTER = {
   combinator: "AND" as const,
-  rules: [{ operator: "between", path: ["date"], values: [...DAYS] }],
+  rules: [
+    { filterOperator: "BETWEEN" as const, path: ["date"], values: [...DAYS] },
+  ],
 };
 
 describe("events api", () => {
@@ -73,7 +75,13 @@ describe("events api", () => {
     const variables = {
       filter: {
         combinator: "AND" as const,
-        rules: [{ operator: "contains", path: ["text"], values: ["moon"] }],
+        rules: [
+          {
+            filterOperator: "CONTAINS" as const,
+            path: ["text"],
+            values: ["moon"],
+          },
+        ],
       },
       grouping: { levels: [{ field: "month" }] },
     };
@@ -123,17 +131,17 @@ describe("events api", () => {
     expect(received).toStrictEqual({ input });
   });
 
-  it("reads the facets", async () => {
+  it("reads the tag roots", async () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
-      mockFacetsQuery(() => HttpResponse.json({ data: { facets: [] } })),
+      mockTagRootsQuery(() => HttpResponse.json({ data: { tagRoots: [] } })),
     );
 
     await expect(
-      queryApi(FacetsDocument, { filter: DATE_FILTER }),
+      queryApi(TagRootsDocument, { filter: DATE_FILTER }),
     ).resolves.toStrictEqual({
-      facets: [],
+      tagRoots: [],
     });
   });
 
@@ -351,7 +359,7 @@ describe("events api", () => {
     const query = {
       days: DAYS,
       grouping: { levels: [{ field: "month" }] },
-      sort: [{ direction: "desc" as const, key: "name" }],
+      sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
     };
 
     await findEventPage({ ...query, page: PAGE });
@@ -359,7 +367,7 @@ describe("events api", () => {
     const asked = {
       filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
-      sort: [{ direction: "desc", key: "name" }],
+      sort: [{ sortDirection: "DESC", sortKey: "NAME" }],
     };
 
     expect({ events, groups }).toStrictEqual({
@@ -382,7 +390,11 @@ describe("events api", () => {
         return HttpResponse.json({ data: { eventGroups: [] } });
       }),
     );
-    const rule = { operator: "contains", path: ["text"], values: ["moon"] };
+    const rule = {
+      filterOperator: "CONTAINS" as const,
+      path: ["text"],
+      values: ["moon"],
+    };
 
     await findEventGroups({
       days: DAYS,
@@ -399,10 +411,10 @@ describe("events api", () => {
 
     const filters: unknown[] = [];
     serveGraphqlApi(
-      mockFacetsQuery(({ variables }) => {
+      mockTagRootsQuery(({ variables }) => {
         filters.push(variables.filter);
 
-        return HttpResponse.json({ data: { facets: [] } });
+        return HttpResponse.json({ data: { tagRoots: [] } });
       }),
     );
 

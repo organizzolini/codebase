@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { GraphqlServerService } from "@codebase/interface";
+import { GraphqlServerService, PageInfo } from "@codebase/interface";
 import { Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -9,6 +9,7 @@ import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
 import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 
+import { TokensArguments } from "./tokens-arguments.entities";
 import { TokensResolver } from "./tokens.resolver";
 
 describe(TokensResolver, () => {
@@ -32,12 +33,12 @@ describe(TokensResolver, () => {
         .fn<LiteratureService["listTokensForLineConnection"]>()
         .mockResolvedValue({
           edges: [{ cursor: "to", node: token }],
-          pageInfo: {
+          pageInfo: Object.assign(new PageInfo(), {
             endCursor: "to",
             hasNextPage: false,
             hasPreviousPage: false,
             startCursor: "to",
-          },
+          }),
           totalCount: 1,
         }),
     });
@@ -49,13 +50,15 @@ describe(TokensResolver, () => {
     );
 
     await expect(
-      tokensResolver.tokens({
-        after: "cursor-1",
-        before: "cursor-0",
-        first: 10,
-        last: 5,
-        lineId: "line-1",
-      }),
+      tokensResolver.tokens(
+        Object.assign(new TokensArguments(), {
+          after: "cursor-1",
+          before: "cursor-0",
+          first: 10,
+          last: 5,
+          lineId: "line-1",
+        }),
+      ),
     ).resolves.toMatchObject({
       edges: [{ node: token }],
       totalCount: 1,

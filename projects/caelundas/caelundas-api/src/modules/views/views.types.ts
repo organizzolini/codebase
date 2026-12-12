@@ -2,6 +2,7 @@ import type { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter
 import type { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -9,7 +10,7 @@ import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entiti
  * What a group is resolved against.
  */
 export interface ResolveContext {
-  facets: readonly EventFacetEntity[];
+  facets: readonly GraphQLData<EventFacetEntity>[];
 }
 
 /**
@@ -17,7 +18,7 @@ export interface ResolveContext {
  */
 export interface ResolvedView {
   description: string;
-  filter: EventFilterGroupEntity;
+  filter: GraphQLData<EventFilterGroupEntity>;
   id: string;
   name: string;
 }

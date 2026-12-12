@@ -8,8 +8,10 @@ import { useEventGroupLabels } from "../../../../group-strip/use-event-group-lab
 
 import type { CalendarGroupReference } from "../../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { EventGroupKeyFieldsFragment } from "../../../../../graphql/generated/operations";
+import type {
+  EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
+} from "../../../../../graphql/generated/operations";
 import type { UseGroupOfResult } from "./use-group-of.types";
 
 // 🧩 Hook
@@ -31,7 +33,7 @@ export function useGroupOf(): UseGroupOfResult {
    * Names the group an event falls under; each falls under one, so a cell's counts add up.
    */
   function createGroupOf(
-    grouping: EventGrouping,
+    grouping: readonly EventGroupLevelInput[],
     roots?: ReadonlyMap<string, number>,
     level = 0,
   ): (event: CalendarEventRecord) => CalendarGroupReference {

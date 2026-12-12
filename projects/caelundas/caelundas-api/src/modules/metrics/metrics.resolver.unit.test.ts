@@ -25,6 +25,7 @@ import type { TagIndex } from "../tags/tags.types";
 import type { MetricsQuery } from "./metrics.types";
 import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 const findMetrics =
   vi.fn<(query: MetricsQuery) => Promise<MetricsResultEntity>>();
@@ -32,12 +33,16 @@ const describeCatalog = vi.fn<() => MetricCatalogEntity>();
 const sanitizeFilter =
   vi.fn<
     (
-      filter: EventFilterGroupEntity | null | undefined,
-    ) => EventFilterGroupEntity | null | undefined
+      filter: GraphQLData<EventFilterGroupEntity> | null | undefined,
+    ) => GraphQLData<EventFilterGroupEntity> | null | undefined
   >();
 const sanitizeGrouping = vi.fn<(index: unknown, levels: unknown) => unknown>();
 
-const RESULT: MetricsResultEntity = { groups: [], timezone: "UTC", total: [] };
+const RESULT: GraphQLData<MetricsResultEntity> = {
+  groups: [],
+  timezone: "UTC",
+  total: [],
+};
 
 describe(MetricsResolver, () => {
   let resolver: MetricsResolver;
@@ -90,7 +95,7 @@ describe(MetricsResolver, () => {
   it("measures the filter and levels the tag flags leave", async () => {
     expect.hasAssertions();
 
-    const input: MetricsInputEntity = {
+    const input: GraphQLData<MetricsInputEntity> = {
       compareToPrevious: true,
       grouping: [{ field: "year" }],
       metrics: ["events"],
@@ -139,7 +144,10 @@ describe(MetricsResolver, () => {
   it("answers the catalog the catalog service describes", async () => {
     expect.hasAssertions();
 
-    const catalog: MetricCatalogEntity = { measures: [], metrics: [] };
+    const catalog: GraphQLData<MetricCatalogEntity> = {
+      measures: [],
+      metrics: [],
+    };
 
     describeCatalog.mockReturnValue(catalog);
 

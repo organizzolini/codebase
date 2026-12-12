@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type { FacetRow, FacetTag } from "../../tags.types";
 import type { EventFacetValueEntity } from "./event-facet-value.entities";
 import type { EventFacetEntity } from "./event-facet.entities";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Shapes tag rows into the facets and facet values the API offers.
@@ -30,7 +31,7 @@ export class FacetsService {
   /**
    * A tag root, with no tags beneath it yet.
    */
-  public toFacetRoot(row: FacetRow): EventFacetEntity {
+  public toFacetRoot(row: FacetRow): GraphQLData<EventFacetEntity> {
     return {
       icon: row.icon,
       id: row.id,
@@ -59,7 +60,7 @@ export class FacetsService {
   public toFacetValue(
     row: FacetRow,
     parents: ReadonlyMap<string, string> | undefined,
-  ): EventFacetValueEntity {
+  ): GraphQLData<EventFacetValueEntity> {
     const otherParents = [...(parents ?? [])]
       .filter(([parentId]) => parentId !== row.parentId)
       .map(([, parentPath]) => parentPath);

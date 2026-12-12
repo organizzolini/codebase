@@ -170,7 +170,11 @@ describe("gate executor against a fixture workspace", () => {
   beforeEach(() => {
     // A spawned process inherits FORCE_COLOR, and the logger would then
     // interleave ANSI codes with the text asserted on below.
-    overrideEnvironment({ FORCE_COLOR: "0" });
+    overrideEnvironment({
+      FORCE_COLOR: "0",
+      SWC_NODE_PROJECT: undefined,
+      TS_NODE_PROJECT: undefined,
+    });
     output = captureOutput();
   });
 

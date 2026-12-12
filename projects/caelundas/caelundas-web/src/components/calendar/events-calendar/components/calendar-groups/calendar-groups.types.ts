@@ -1,10 +1,10 @@
-import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types
 
 /**
- * A cell's group: its events and its chip's color.
+ * A cell's group: its events and its pill's color.
  */
 export interface CalendarEventGroup extends CalendarGroupReference {
   /**
@@ -47,7 +47,7 @@ export interface CellGroupOrdering {
   /**
    * The sorts that measure a group, such as count; the cell orders them.
    */
-  aggregates: readonly GroupSort[];
+  aggregates: readonly EventSortLevelInput[];
   /**
    * Whether the API ordered the events, so groups keep their order.
    */

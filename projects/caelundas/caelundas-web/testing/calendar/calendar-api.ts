@@ -1,28 +1,30 @@
+import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
+import { createEventGroupFields } from "../../src/components/calendar/events-calendar/calendar-search.utilities";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildEventGroups } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
-  mockFacetsQuery,
   mockMetricCatalogQuery,
   mockMetricsQuery,
   mockSkyfieldQuery,
+  mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
+import { useBuildEventGroups } from "../../src/hooks/group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
+import { DERIVED_FACETS } from "./calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
 import { orderFixtureEvents } from "./calendar-sort";
 
@@ -35,11 +37,11 @@ import type {
   EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
-  FacetsQuery,
-  FacetsQueryVariables,
   MetricsInput,
   SkyfieldInput,
   SkyfieldQuery,
+  TagRootsQuery,
+  TagRootsQueryVariables,
   ViewsQuery,
 } from "../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "./calendar-fixture";
@@ -58,9 +60,9 @@ export interface CalendarApi {
     eventGroups: EventGroupsQueryVariables[];
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
-    facets: FacetsQueryVariables[];
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
+    tagRoots: TagRootsQueryVariables[];
     views: number;
   };
 }
@@ -224,9 +226,9 @@ export function serveCalendarApi(
       eventGroups: [],
       eventPages: [],
       events: [],
-      facets: [],
       metrics: [],
       skyfield: [],
+      tagRoots: [],
       views: 0,
     },
   };
@@ -325,11 +327,11 @@ export function serveCalendarApi(
         metrics: findMetrics(variables.input, options.emptyGroups),
       }));
     }),
-    mockFacetsQuery(async ({ variables }) => {
-      api.requests.facets.push(variables);
+    mockTagRootsQuery(async ({ variables }) => {
+      api.requests.tagRoots.push(variables);
 
       return answer(() => ({
-        facets: findFacets(events, tree, roots, variables),
+        tagRoots: findFacets(events, tree, roots, variables),
       }));
     }),
     mockViewsQuery(async () => {
@@ -515,17 +517,18 @@ function findFacets(
   events: readonly FixtureEvent[],
   tree: Tree,
   roots: readonly FixtureTag[],
-  variables: FacetsQueryVariables,
-): FacetsQuery["facets"] {
+  variables: TagRootsQueryVariables,
+): TagRootsQuery["tagRoots"] {
   const counted = events.filter((event) =>
     matches(event, tree, variables.filter),
   );
 
-  return roots
+  const found = roots
     .toSorted((left, right) => left.name.localeCompare(right.name))
     .map((root) => ({
       icon: null,
       id: root.id,
+      isDerived: false,
       ...toFlags(root),
       name: root.name,
       note: null,
@@ -561,6 +564,8 @@ function findFacets(
           path: appearance.path.slice(root.name.length + " / ".length),
         })),
     }));
+
+  return [...found, ...DERIVED_FACETS];
 }
 
 /**
@@ -641,7 +646,7 @@ function findPageGroups(
   found: EventsQuery["events"],
   context: Readonly<{
     eventGroups: EventGroupsQuery["eventGroups"] | undefined;
-    facets: FacetsQuery["facets"];
+    facets: TagRootsQuery["tagRoots"];
     levels: readonly EventGroupLevelInput[];
   }>,
 ): PageGroup[] {
@@ -661,6 +666,8 @@ function findPageGroups(
     tags: event.tags,
     timezone: event.timezone,
   }));
+  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
+    .current;
   const built = buildEventGroups(
     records,
     context.levels.map((level) => ({
@@ -744,19 +751,20 @@ function matchesRule(
 
   if (field.startsWith("tag:")) {
     const tags = listEventTags(event, tree);
+    const operator: string = rule.filterOperator ?? "";
 
-    switch (rule.operator) {
-      case "has_all_of": {
+    switch (operator) {
+      case "HAS_ALL_OF": {
         held = values.every((value) => tags.has(value));
 
         break;
       }
-      case "is_any_of": {
+      case "IS_ANY_OF": {
         held = values.some((value) => tags.has(value));
 
         break;
       }
-      case "is_none_of": {
+      case "IS_NONE_OF": {
         held = !values.some((value) => tags.has(value));
 
         break;
@@ -769,12 +777,13 @@ function matchesRule(
       readLocalDay({ ...event, start: event.end }) >= from &&
       readLocalDay(event) <= to;
 
-    held = rule.operator === "not_between" ? !overlapsRange : overlapsRange;
+    held =
+      rule.filterOperator === "NOT_BETWEEN" ? !overlapsRange : overlapsRange;
   } else if (field === "text") {
     const needle = (values[0] ?? "").toLowerCase();
     const found = `${event.name} ${event.note}`.toLowerCase().includes(needle);
 
-    held = rule.operator === "not_contains" ? !found : found;
+    held = rule.filterOperator === "NOT_CONTAINS" ? !found : found;
   }
 
   return rule.negated === true ? !held : held;

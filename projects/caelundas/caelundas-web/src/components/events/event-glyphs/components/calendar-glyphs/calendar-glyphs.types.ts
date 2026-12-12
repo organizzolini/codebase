@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * An event's name: its chip glyphs, English name, and details.
+ * An event's name: its pill glyphs, English name, and details.
  */
 export interface EventLabel {
   /**
@@ -10,7 +10,7 @@ export interface EventLabel {
    */
   details: string | undefined;
   /**
-   * The symbols and emoji of the event's name, which is all a chip shows;
+   * The symbols and emoji of the event's name, which is all a pill shows;
    * the whole name for an event with no symbols.
    */
   glyphs: string;

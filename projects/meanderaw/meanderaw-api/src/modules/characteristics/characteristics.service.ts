@@ -7,6 +7,7 @@ import {
 } from "@codebase/meanderaw-db";
 
 import type { CharacteristicEntity } from "./characteristics.entities";
+import type { GraphQLData } from "@codebase/interface";
 import type { Repository } from "typeorm";
 
 /** Reads the characteristic catalog and its per-value counts. */
@@ -30,7 +31,7 @@ export class CharacteristicsService {
   // 🌎 Public Methods
 
   /** Every catalog row by key, each with its stored value counts by value. */
-  async findAll(): Promise<CharacteristicEntity[]> {
+  async findAll(): Promise<GraphQLData<CharacteristicEntity>[]> {
     const characteristics = await this.characteristicRepository.find({
       order: { key: "ASC" },
     });

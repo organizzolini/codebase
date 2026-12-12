@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Fail a project when oxlint finds an error under its src directory. Batched on checks, so one oxlint run judges every project Nx hands it.",
+  "properties": {
+    "configuration": {
+      "description": "Workspace-relative path of the oxlint configuration.",
+      "type": "string"
+    },
+    "fix": {
+      "default": false,
+      "description": "Let oxlint fix what it can. A fixing task is never batched.",
+      "type": "boolean"
+    },
+    "ignorePath": {
+      "default": "configuration/lint/.oxlintignore",
+      "description": "Workspace-relative path of the oxlint ignore file.",
+      "type": "string"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Oxlint",
+  "type": "object"
+}

@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 
+import { resolveEventGrouping } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { resolveEventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
 import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";
-import { useGroupStrip } from "../use-group-strip/use-group-strip";
+import { useGroupLevels } from "../use-group-strip/hooks/use-group-levels/use-group-levels";
 
-import type { EventGroupLevel } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type {
   GroupHandlersContext,
   GroupHandlersResult,
@@ -18,13 +18,13 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the Group menu does when its list changes: a box press edits levels, a chip replaces its run.
+ * Gives what the Group menu does when its list changes: a box press edits levels, a facet replaces its run.
  */
 export function useGroupStripReplace(): UseGroupStripReplaceResult {
   // 🪝 Hooks
   const { getRootGrouping } = useEventGroupFields();
   const { levelKey, toGroupingChange, wantLevels } = useGroupStripChange();
-  const { toGroupValue } = useGroupStrip();
+  const { toGroupValue } = useGroupLevels();
   const { toRowValues, toTaggedIds, toTagId } = useGroupStripItems();
 
   // 🏗 Setup
@@ -34,7 +34,7 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
     (
       ticked: readonly string[],
       context: Readonly<ReplaceGroupRunContext>,
-    ): EventGroupLevel[] => {
+    ): EventGroupLevelInput[] => {
       const { fields, grouping, levels } = context;
 
       if (ticked.includes(ALL_TAGS_FIELD)) {
@@ -109,15 +109,15 @@ export function useGroupStripReplace(): UseGroupStripReplaceResult {
 // 🔏 Private Functions
 
 /**
- * The levels with the chip's removed and its replacements spliced in; a root's other levels join, its twin goes.
+ * The levels with the facet's removed and its replacements spliced in; a root's other levels join, its twin goes.
  */
 function spliceRun(
-  grouping: readonly EventGroupLevel[],
+  grouping: readonly EventGroupLevelInput[],
   levels: readonly number[],
-  replacements: readonly EventGroupLevel[],
-): EventGroupLevel[] {
-  const next: EventGroupLevel[] = [];
-  const joined: EventGroupLevel[] = [];
+  replacements: readonly EventGroupLevelInput[],
+): EventGroupLevelInput[] {
+  const next: EventGroupLevelInput[] = [];
+  const joined: EventGroupLevelInput[] = [];
 
   for (const replacement of replacements) {
     joined.push(withJoined(replacement, grouping, levels));
@@ -144,14 +144,14 @@ function spliceRun(
 }
 
 /**
- * The replacement with the tags the levels outside the chip hold of its root.
+ * The replacement with the tags the levels outside the facet hold of its root.
  */
 function withJoined(
-  replacement: EventGroupLevel,
-  grouping: readonly EventGroupLevel[],
+  replacement: EventGroupLevelInput,
+  grouping: readonly EventGroupLevelInput[],
   levels: readonly number[],
-): EventGroupLevel {
-  if (replacement.tags === undefined) {
+): EventGroupLevelInput {
+  if (!Array.isArray(replacement.tags)) {
     return replacement;
   }
 
@@ -174,9 +174,9 @@ function withJoined(
  * The level once none of the replacements holds its tag root's tags, its root having one level of tags, or is its twin.
  */
 function withoutAllMoved(
-  level: EventGroupLevel,
-  moved: readonly EventGroupLevel[],
-): EventGroupLevel | undefined {
+  level: EventGroupLevelInput,
+  moved: readonly EventGroupLevelInput[],
+): EventGroupLevelInput | undefined {
   for (const other of moved) {
     const twin =
       level.field === other.field &&

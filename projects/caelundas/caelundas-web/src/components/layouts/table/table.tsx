@@ -7,26 +7,28 @@ import {
 
 import { Table as TableRoot } from "@codebase/presentation";
 
-import { useTableRows } from "../../../hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
+import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { useTableGroupRow } from "../../../hooks/skyfield/use-table-group-row/use-table-group-row";
 import { useTableSticky } from "../../../hooks/skyfield/use-table-sticky/use-table-sticky";
 import { useTable } from "../../../hooks/skyfield/use-table/use-table";
-import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../calendar/events-calendar/calendar-search.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
 import { GROUP_COLUMN, NO_COLUMNS, NUMBER_COLUMN } from "./table.constants";
 
-import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type {
+  EventGroupLevelInput,
+  EventSortLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { ReactNode, UIEvent } from "react";
 
 // 🔖 Type
@@ -49,7 +51,7 @@ export interface TableProperties {
    * Colors by tag key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevel[];
+  grouping: readonly EventGroupLevelInput[];
   /**
    * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
    */
@@ -58,13 +60,13 @@ export interface TableProperties {
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
-  onColumnsChange?:
-    | ((columns: readonly string[] | undefined) => void)
-    | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: CalendarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
-  sort?: readonly GroupSort[] | undefined;
+  onSortChange?:
+    | ((sort: EventSortLevelInput[] | undefined) => void)
+    | undefined;
+  sort?: readonly EventSortLevelInput[] | undefined;
   timeZone: string;
 }
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Fail a project when yamllint finds an error under its root. Batched, so one yamllint run judges every project Nx hands it.",
+  "properties": {
+    "configuration": {
+      "description": "Workspace-relative path of the yamllint configuration.",
+      "type": "string"
+    },
+    "project": {
+      "default": "configuration/python",
+      "description": "Workspace-relative path of the uv project that supplies yamllint.",
+      "type": "string"
+    }
+  },
+  "required": ["configuration"],
+  "title": "YAML lint",
+  "type": "object"
+}

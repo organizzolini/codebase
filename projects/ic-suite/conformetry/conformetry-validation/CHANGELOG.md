@@ -1,3 +1,19 @@
+## 0.0.125 (2026-12-08)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.126
+- Updated conformetry-languages to 0.0.125
+- Updated conformetry-core to 0.0.124
+
+## 0.0.124 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.125
+- Updated conformetry-languages to 0.0.124
+- Updated conformetry-core to 0.0.123
+
 ## 0.0.123 (2026-12-07)
 
 ### 🚀 Features

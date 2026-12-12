@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import _ from "lodash";
 
 import {
   bodyFromDisplayName,
@@ -132,6 +133,19 @@ export class TagPathsService {
   }
 
   /**
+   * Every path of names a node is found under: through each parent of its own path and of the ancestors above it.
+   */
+  private nodePaths(path: readonly string[]): string[][] {
+    const name = path.at(-1) ?? "";
+    const parents = path.length > 1 ? this.nodePaths(path.slice(0, -1)) : [[]];
+    const extras = (TAG_EXTRA_PARENTS[path.join(" / ")] ?? []).flatMap(
+      (extra) => this.nodePaths(extra),
+    );
+
+    return [...parents, ...extras].map((above) => [...above, name]);
+  }
+
+  /**
    * Drops repeated paths and every path another one runs through, as the
    * deeper path carries its ancestors already, and sorts what is left.
    */
@@ -188,6 +202,19 @@ export class TagPathsService {
   /** The other parents the node at `path` sits under, each as a path; none for most nodes. */
   public tagExtraParents(path: TagPath): readonly TagPath[] {
     return TAG_EXTRA_PARENTS[path.join(" / ")] ?? [];
+  }
+
+  /**
+   * A tag's stable identity across databases: its slugs joined by `/` along its shortest path, ties by text, so a tag under several parents takes the same key whichever path declares it.
+   */
+  public tagKey(path: readonly string[]): string {
+    const keys = this.nodePaths(path).map((nodePath) =>
+      nodePath.map((name) => this.tagSlug(name)).join("/"),
+    );
+
+    return (
+      _.sortBy(keys, [(key) => key.split("/").length, (key) => key])[0] ?? ""
+    );
   }
 
   /**

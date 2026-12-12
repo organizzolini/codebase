@@ -9,7 +9,7 @@ import { TableGroupsProvider } from "../table/components/table-groups-provider/t
 
 import { Charts } from "./charts";
 
-import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {
@@ -22,7 +22,7 @@ vi.mock("@codebase/presentation", async () => {
 // continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUPING: EventGroupLevel[] = [
+const GROUPING: EventGroupLevelInput[] = [
   { field: "year" },
   { field: "month" },
   { field: "day" },
@@ -76,7 +76,7 @@ describe("charts segments", () => {
     vi.restoreAllMocks();
   });
 
-  it("opens the stack of the piece clicked into its own bars and lists that group in the Group strip, and closes it when removed", async () => {
+  it("opens the stack of the piece clicked into its own bars", async () => {
     await renderChartWithStrip();
 
     await waitFor(() => {
@@ -105,21 +105,11 @@ describe("charts segments", () => {
       ]);
     });
 
-    await expect(
-      screen.findByRole("button", { name: "One options" }),
-    ).resolves.toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "One options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-
-    await waitFor(() => {
-      expect(readBars()).toStrictEqual(["One: 4", "Two: 2", "Beta: 4"]);
-    });
-
+    // The Group strip draws no button for the group opened.
     expect(screen.queryByRole("button", { name: "One options" })).toBeNull();
   });
 
-  it("opens the bar itself when the piece clicked has no subgroups, and lists it in the Group strip", async () => {
+  it("opens the bar itself when the piece clicked has no subgroups", async () => {
     await renderChartWithStrip();
 
     await waitFor(() => {
@@ -138,8 +128,6 @@ describe("charts segments", () => {
       expect(readBars()).toStrictEqual(["One: 4", "Two: 2", "Beta: 4"]);
     });
 
-    await expect(
-      screen.findByRole("button", { name: "Alpha options" }),
-    ).resolves.toBeDefined();
+    expect(screen.queryByRole("button", { name: "Alpha options" })).toBeNull();
   });
 });

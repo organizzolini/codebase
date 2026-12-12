@@ -78,9 +78,9 @@ describe("calendar views", () => {
     const cell = await findDayCell("2026-03-12");
 
     for (let pass = 0; pass < 8; pass += 1) {
-      for (const chip of within(cell).getAllByTestId("calendar-group-chip")) {
-        if (chip.getAttribute("aria-expanded") === "false") {
-          fireEvent.click(chip);
+      for (const pill of within(cell).getAllByTestId("calendar-group-pill")) {
+        if (pill.getAttribute("aria-expanded") === "false") {
+          fireEvent.click(pill);
         }
       }
     }
@@ -88,7 +88,7 @@ describe("calendar views", () => {
     // An open group lists every event, with no "+N more".
     expect(within(cell).queryByRole("button", { name: /more$/u })).toBeNull();
     expect(
-      within(cell).getAllByTestId("calendar-event-chip").length,
+      within(cell).getAllByTestId("calendar-event-pill").length,
     ).toBeGreaterThan(300);
   });
 

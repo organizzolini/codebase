@@ -45,6 +45,16 @@ export async function mockChartContainer(
  * Sizes every element 400 by 300 until the mocks are restored, so a chart's container draws what is inside it.
  */
 export function stubChartSize(): void {
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(
+    SIZE.height,
+  );
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(SIZE.width);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(
+    SIZE.height,
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(
+    SIZE.width,
+  );
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
     ...SIZE,
     bottom: SIZE.height,

@@ -14,6 +14,7 @@ export function facet(
   return {
     icon: null,
     isDefaultGroup: true,
+    isDerived: false,
     isFilterable: true,
     isGroupable: true,
     isSelectable: true,
@@ -23,6 +24,85 @@ export function facet(
     ...fields,
   };
 }
+
+/**
+ * The roots the API derives from event times, always groupable.
+ */
+export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
+  ["year", "calendar", "Start / Year", "The year an event starts in", false],
+  [
+    "month",
+    "calendar-days",
+    "Start / Month",
+    "The month an event starts in",
+    false,
+  ],
+  [
+    "week",
+    "calendar-clock",
+    "Start / Week",
+    "The week, Sunday to Saturday, an event starts in",
+    false,
+  ],
+  ["day", "calendar-1", "Start / Day", "The day an event starts on", false],
+  [
+    "weekday",
+    "calendar-check",
+    "Start / Weekday",
+    "The day of the week an event starts on",
+    true,
+  ],
+  [
+    "hour",
+    "clock",
+    "Start / Hour",
+    "The hour of the day an event starts in",
+    true,
+  ],
+  ["end-year", "calendar", "End / Year", "The year an event ends in", false],
+  [
+    "end-month",
+    "calendar-days",
+    "End / Month",
+    "The month an event ends in",
+    false,
+  ],
+  [
+    "end-week",
+    "calendar-clock",
+    "End / Week",
+    "The week, Sunday to Saturday, an event ends in",
+    false,
+  ],
+  ["end-day", "calendar-1", "End / Day", "The day an event ends on", false],
+  [
+    "end-weekday",
+    "calendar-check",
+    "End / Weekday",
+    "The day of the week an event ends on",
+    false,
+  ],
+  [
+    "end-hour",
+    "clock",
+    "End / Hour",
+    "The hour of the day an event ends in",
+    false,
+  ],
+  ["duration", "timer", "Duration", "How long an event lasts", true],
+].map(([id, icon, name, note, isFilterable]) =>
+  facet({
+    icon: String(icon),
+    id: String(id),
+    isDefaultGroup: false,
+    isDerived: true,
+    isFilterable: Boolean(isFilterable),
+    isSelectable: false,
+    isSortable: false,
+    name: String(name),
+    note: String(note),
+  }),
+);
 
 /**
  * A facet value as the API answers it, from the fields a test cares about.

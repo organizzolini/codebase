@@ -1,9 +1,11 @@
+import { BaseEntity } from "typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { postgresEnvironmentKeys } from "@codebase/persistence";
+import { expectNaturalKeys } from "@codebase/persistence/testing";
 import { overrideEnvironment } from "@codebase/testing";
 
-import type { DataSourceOptions } from "typeorm";
+import { Inflection } from "../dictionary/modules/inflections/inflection.entities";
 
 /**
  * Loads TypeORM, the postgres driver, and every entity once while the file is
@@ -11,7 +13,9 @@ import type { DataSourceOptions } from "typeorm";
  * module after `vi.resetModules()`, which costs milliseconds once warm; a
  * cold first import took 4–6s on the saturated CI runner.
  */
-import "./data-source.constants";
+import { DATABASE_ENTITIES } from "./data-source.constants";
+
+import type { DataSourceOptions } from "typeorm";
 
 type PostgresDataSourceOptions = Extract<
   DataSourceOptions,
@@ -96,5 +100,15 @@ describe("lexico data source", () => {
     expect(
       options.namingStrategy?.joinTableName("words", "lexemes", "", ""),
     ).toBe("lexemes_words");
+  });
+
+  it("gives every entity with a surrogate id a natural key, the forms subclasses sharing their parent's", () => {
+    expect(() => {
+      expectNaturalKeys(DATABASE_ENTITIES);
+    }).not.toThrow();
+  });
+
+  it("leaves Inflection out: it extends TypeORM's BaseEntity, not the persistence chain", () => {
+    expect(Object.getPrototypeOf(Inflection)).toBe(BaseEntity);
   });
 });

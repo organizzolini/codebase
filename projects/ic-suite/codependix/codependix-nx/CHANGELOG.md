@@ -1,3 +1,21 @@
+## 0.0.111 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.124
+- Updated codependix-cli to 0.0.125
+
+## 0.0.110 (2026-12-07)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.123
+- Updated codependix-cli to 0.0.124
+
 ## 0.0.109 (2026-12-07)
 
 ### 🚀 Features

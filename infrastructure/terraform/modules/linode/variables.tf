@@ -8,11 +8,6 @@ variable "node_type" {
   type        = string
 }
 
-variable "bucket_label" {
-  description = "Label of the original Object Storage bucket that held Terraform state."
-  type        = string
-}
-
 variable "object_storage_region" {
   description = "Region of every Object Storage bucket, as the Linode API names it."
   type        = string
