@@ -1,5 +1,7 @@
 // Generated from the Python `prompts.py` and `grammars.py` with langchain-core: the
-// oracle for every expected string below. Do not edit by hand.
+// oracle for every expected string below. Do not edit those by hand. `FACET_INPUTS` and
+// the facet list in `affirmationsGenerateAffirmations` have no Python oracle, so they are
+// maintained by hand.
 
 import type {
   Facet,

@@ -14,10 +14,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **clash**: Two or more stored affirmations that repeat one core message, grouped by `findNearDuplicateGroups` or the distinctness judge and kept as a `ClashGroup` in `distinctness.types.ts`.
 - **criterion**: One rule a validator checks an affirmation against, held as a `ValidationCriterion`.
 - **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`SubjectReference`, `Grammar`); the code here never abbreviates it.
-- **distinctness**: The check, after every grammar branch joins, that groups clashing affirmations, run as the `check_distinctness` node; it records the groups and rewrites nothing.
+- **distinctness**: The pass that groups clashing affirmations after every grammar branch joins and after each rewrite round, by a duplicate check and a model judge, run as the `check_distinctness` node; the groups it still finds are rewritten by `rewrite_clashes` for up to three rounds, and any left after the last become known repeats.
 - **exhaust**: To use every allowed attempt for a grammar without a passing affirmation, which the graph reports as `exhausted` without failing the thread.
 - **family**: The IP version of an address, 4 or 6, as `node:dns` reports it for each address a host resolves to; `isForbiddenAddress` in `source-download.utilities.ts` picks the matching range list by it.
-- **flight**:
+- **flight**: Started but not yet finished, as in the concurrency tests that count how many grammar branches or rewrites are in flight at once, and the cap that limits them.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.

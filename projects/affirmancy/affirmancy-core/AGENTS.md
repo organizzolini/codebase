@@ -22,8 +22,8 @@ and nothing it holds depends on either. The names below are module names, not
 folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
-  chat messages (`{ role, content }`), and the Zod schemas the answers are
-  parsed with. Every method is pure and takes one typed input object.
+  chat messages (`{ role, content }`), except the four TypeScript-owned prompts
+  under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure and takes one typed input object.
   `describeGrammar` builds a grammar's prompt name from its emoji and the
   stored grammar `name`, and derives its specifiers and rules from the
   grammar's value rows.
@@ -103,9 +103,9 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
   name the thread it belongs to.
 - The only thing stored outside the checkpoints is the affirmations that passed
   both validators: `GenerationService.addAffirmations(subjectReference, threadId,
-{ grammarId, texts })`, once per grammar, when the
-  grammar finishes. A thread that fails midway stores the affirmations of the
-  grammars it finished.
+{ grammarId, texts })`, once per grammar, when its branch finishes, and a
+  distinctness rewrite updates its row in place (`GenerationService.updateText`).
+  A thread that fails midway stores the affirmations of the grammars it finished.
 - Each graph resolves with its `threadId`, which is what `thread` takes.
 
 ### Reusing the research node
@@ -169,19 +169,52 @@ last graph and is what `affirmancy-cli generate-affirmations` calls. It does not
 sources, while this pipeline goes through the source analysis. It reuses
 `searchSources` and `beginThread` and owns one thread, with the same failure rules
 as the reference document graph. It resolves `{ distinctness, outcomes, threadId, tokenUsage,
-validationFailures }`, where `distinctness` is the rounds run, the lines rewritten and the known repeat groups' final texts.
+validationFailures }`, where `distinctness` is `{ rounds, rewrittenCount, knownRepeats }`: the
+distinctness checks run, the lines rewritten over all of them, and the known repeat groups (`{ texts }[]`).
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
-  -> [per grammar] generate_affirmations -> validate_affirmations
-       -> (passed, or 6 attempts used) finish_grammar -> next grammar or END
-       -> (rejections left, attempts remain) generate_affirmations
+  -> (no grammars: END) plan_facets -> [per grammar, parallel] write_grammar
+  -> check_distinctness -> (groups left, checks run <= 3) [per non-keeper line, parallel]
+       rewrite_clashes -> check_distinctness -> ... -> END
 ```
+
+### Facets, parallel branches and distinctness
+
+- `plan_facets` (analytical tier, `facetPlanSchema`) asks for the subject's facets for
+  `linesWanted` lines, 3 per grammar. `assignFacets` hands them to the grammars round-robin:
+  line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
+  lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
+  generation prompt.
+- `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
+  loops generate, then both validators (`CandidateReviewService`), for up to 6 attempts,
+  keeping passes until it has 3. When it finishes it stores its kept lines in one
+  `addAffirmations` call, so a grammar that kept fewer stores fewer. The branch is not a
+  subgraph and has no state channels of its own: it returns its results to the parent state.
+- `check_distinctness` lists the stored lines in grammar order, then rank, so a group's keeper
+  is its earliest line. It runs a deterministic pass (`findNearDuplicateGroups`: equal normalized
+  text, or at least 0.6 of their content words in common, stop words dropped) and the model judge
+  (`affirmationsJudgeDistinctness`, analytical tier, `distinctnessVerdictSchema`). `mergeClashGroups`
+  then drops unknown ids, groups under two lines and keepers outside their group (the first line
+  becomes keeper), and joins groups that share a line. With no stored lines the judge is skipped,
+  but the round still counts.
+- Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
+  out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
+  tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
+  to 6 attempts. A passing text updates the row in place and the line's text in state; a rewrite that
+  never passes keeps the original. That is at most 3 rewrite passes and 4 checks.
+- Known repeats: the groups the final check still finds are kept as written and returned as
+  `knownRepeats` (the groups of the check that ends the loop, or none). `rewrittenCount` sums the
+  lines the rewrites changed over every round, so the summary can report it.
+- Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
+  fan-outs, the grammar branches and the rewrites. The recursion limit is `recursionLimitFor()`, a fixed
+  22 (16 plus two per allowed round), not one per grammar.
 
 - Tiers: analyses analytical, the document generative, affirmations creative,
   both validators validator. Every call is added to `modelCalls` with its stage
-  (`analyze_sources`, `generate_document`, `analyze_document`,
-  `generate_affirmations`, `validate_grammar`, `validate_subject`). The two
+  (`analyze_sources`, `generate_document`, `analyze_document`, `plan_facets`,
+  `generate_affirmations`, `validate_grammar`, `validate_subject`, `check_distinctness`,
+  `rewrite_affirmation`). The two
   analyses and the document are the `sourceAnalysis`, `documentAnalysis` and
   `document` channels.
 - Structured output goes through `InferenceService.generateStructured` with
@@ -190,8 +223,8 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   lenient (`json5`) parsing is needed. `cleanAffirmationText` then applies the
   Python pipeline's trim (leading symbols, trailing punctuation except `!` and `?`).
 - Retry: the Python pipeline never retried on a rejection (its `tenacity` loop wrapped
-  each model call, which `InferenceService` still does). Here a grammar
-  repeats `generate_affirmations` and `validate_affirmations` until it has 3
+  each model call, which `InferenceService` still does). Here a grammar's
+  `write_grammar` node repeats generate and both validators until it has 3
   kept affirmations (see "Kept count"), at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
   (tenacity's `wait_exponential(min=1, max=10)`). The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
   sleep from `AffirmationGraphModule`, replaced in tests so they never sleep.
@@ -212,15 +245,15 @@ written`).
   the `reviews` channel (`AffirmationReview`: the attempt, the text, the grammar
   and subject verdicts, `passed`) and so lives in the checkpoints. Both
   criteria are always asked. Only passing affirmations reach the database:
-  when a grammar finishes, `finish_grammar` calls
+  when a grammar's branch finishes, `write_grammar` calls
   `GenerationService.addAffirmations` once with its kept texts, so a
   grammar that kept none stores nothing. Rejected affirmations and
   their reasons stay in the thread.
 - A grammar that uses all 6 attempts without 3 kept is `exhausted` in its
   `GrammarOutcome`; the thread still completes. Only an error (a model that
   fails past `InferenceService`'s own retries, a missing source) fails the thread.
-- LangGraph's default recursion limit is 25 steps, so `run` sets one from the
-  number of grammars (`recursionLimitFor`).
+- LangGraph's default recursion limit is 25 steps, so `run` sets one with
+  `recursionLimitFor` (22 today, see "Facets, parallel branches and distinctness").
 - `grammarIds` limits the thread to some `grammars`; absent, it
   writes for all of them, in id order. An empty list, an id that matches no
   grammar (the error names it), or a database with no grammar at all
@@ -315,6 +348,11 @@ were never fetched. Redo the measurement before changing the extractor.
   for style. That includes `Tarot card:` and "for the given tarot card" in the
   generation prompt: the spec forbids rewording beyond what the port needs, so
   they stay for every subject until a later change decides otherwise.
+- Four prompts have no Python oracle and are owned by TypeScript: the facet plan
+  (`affirmationsPlanFacets`), the facet-aware generation prompt (the facets block that
+  `affirmationsGenerateAffirmations` appends), the distinctness judge
+  (`affirmationsJudgeDistinctness`) and the rewrite (`affirmationsRewriteAffirmation`).
+  Their wording is written here, not copied, so change them with their tests.
 - Placeholders are `{camelCase}` and are filled in one pass, so a value that
   holds braces (an affirmation with `{adjective}`) is never read as a
   placeholder. A placeholder with no value throws. The JSON answer shapes in the
@@ -340,6 +378,8 @@ were never fetched. Redo the measurement before changing the extractor.
 - Expected prompt strings in `testing/prompt.fixtures.ts` were rendered by the
   Python templates themselves (langchain-core), so the tests hold the port to
   the original. Regenerate them the same way if a prompt changes on purpose.
+  The exceptions are `FACET_INPUTS` and the facet block of the generation
+  expectation, which have no Python oracle and are hand-maintained.
 
 ## Test
 
