@@ -1,14 +1,17 @@
 import { createElement, useMemo } from "react";
 
+import {
+  createEventGroupFields,
+  listOfferedValues,
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import { getSelectedColumnIds } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { ZODIAC_DIMENSIONS } from "../../../components/events/event-query-menu/event-query-menu.constants";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
-import { listOfferedValues } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
   TEMPORALITY_ROOT,
@@ -17,7 +20,6 @@ import {
   SHARED_SEPARATOR,
   TAG_PARENT,
 } from "../../../components/querying/query-bar/components/group-strip/group-strip.constants";
-import { getSelectedColumnIds } from "../../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 

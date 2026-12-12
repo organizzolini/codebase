@@ -5,7 +5,7 @@ import {
   toSortLevels,
   toUrlSorts,
 } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { useSelectStripScope } from "../../query-strip/use-select-strip-scope/use-select-strip-scope";
 
 import { NO_FACETS, NO_SELECTION } from "./use-select-query.constants";

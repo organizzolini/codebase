@@ -11,7 +11,7 @@ import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-tab
 import { useTableGroupRow } from "../../../hooks/skyfield/use-table-group-row/use-table-group-row";
 import { useTableSticky } from "../../../hooks/skyfield/use-table-sticky/use-table-sticky";
 import { useTable } from "../../../hooks/skyfield/use-table/use-table";
-import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../calendar/events-calendar/calendar-search.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";

@@ -71,6 +71,18 @@ describe(usePageQuery, () => {
     expect(getSearch()).toMatchObject({ fold: "group" });
   });
 
+  it("stays on the page it is on when a change names neither page nor size", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({ page: 3 });
+    const { result } = renderHook(() => usePageQuery(), { wrapper });
+
+    await act(async () => {
+      result.current.onChange({});
+      await Promise.resolve();
+    });
+
+    expect(getSearch().page).toBe(3);
+  });
+
   it("starts over at the first page on a new size", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({ page: 4 });
     const { result } = renderHook(() => usePageQuery(), { wrapper });

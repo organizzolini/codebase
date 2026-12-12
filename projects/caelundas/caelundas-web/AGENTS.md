@@ -415,7 +415,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
   name it) and an end period is `end-month`; facets read `Start / Month` and `End / Month`. They are computed
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
-  `toEventGroupingInput` in `src/components/querying/query-bar/components/group-strip/components/event-group-model/` turns a grouping
+  `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
   in its `groups`; `buildEventGroups` builds the tree from them. An event
   falls in every group of a level it has a key for, so an event of two
@@ -517,7 +517,7 @@ flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSorta
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
 tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
-shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `dropUnofferedTags` (the route loader) rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
+shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `dropUnofferedTags` (`useUnofferedTags`, which the page runs against its facets) rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
 The table's Select button and its facet buttons use the same tree and branch
 actions: a facet pick replaces that facet, while its branch actions add or
 remove selections without replacing the facet or unrelated selections.
@@ -559,7 +559,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
   by the schemas in `src/components/calendar/events-calendar/calendar-search.schemas.ts`; one that does not parse is
-  dropped. `toEventFilterInput` in `src/components/querying/query-bar/components/filter-strip/components/event-filter-model/` turns it into the
+  dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
 

@@ -18,7 +18,6 @@ import {
   toAllDaySearch,
 } from "../../layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 import { FILTER_OPERATORS } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.constants";
-import { normalizeEventFilter } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
 import {
   MAXIMUM_GROUP_DEPTH,
   MAXIMUM_GROUP_LEVELS,
@@ -30,6 +29,11 @@ import type {
   SortKey,
 } from "../../../graphql/generated/operations";
 import type { FoldableStrip } from "../../controls/query-strip/query-strip.types";
+import type { LooseEventFilterGroup } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.types";
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 // 🔐 Private Constants
 
@@ -282,6 +286,33 @@ export const calendarSearchSchema = z.preprocess(
 // 🌎 Public Functions
 
 /**
+ * Rebuilds a filter tree with keys in one fixed order and no unset `negated`,
+ * so equal trees write equal JSON.
+ */
+export function normalizeEventFilter(
+  group: LooseEventFilterGroup,
+): EventFilterQuery {
+  const rules: EventFilterNode[] = [];
+
+  for (const node of group.rules) {
+    rules.push(
+      node.type === "group"
+        ? normalizeEventFilter(node)
+        : {
+            id: node.id,
+            ...(node.negated === undefined ? {} : { negated: node.negated }),
+            operator: node.operator,
+            path: [...node.path],
+            type: "rule",
+            value: node.value,
+          },
+    );
+  }
+
+  return { combinator: group.combinator, id: group.id, rules, type: "group" };
+}
+
+/**
  * The strips a link lists as folded in one comma-separated value, in the strips' order; unknown names, and any other value, give none.
  */
 export function parseFoldedStrips(value: unknown): FoldableStrip[] {
@@ -324,6 +355,8 @@ export function toSortLevels(
   return levels;
 }
 
+// 🔏 Private Functions
+
 /**
  * The link's sorts for sort levels; a level without a key has none, a missing direction is ascending.
  */
@@ -346,8 +379,6 @@ export function toUrlSorts(
 
   return sorts;
 }
-
-// 🔏 Private Functions
 
 /**
  * The link's sort for a level; none when the level names no key.

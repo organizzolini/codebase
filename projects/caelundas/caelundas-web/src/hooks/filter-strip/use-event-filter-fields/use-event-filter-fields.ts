@@ -1,16 +1,16 @@
 import {
+  createRootIcon,
+  createTagOptions,
+  describeRoot,
+  listOfferedValues,
+} from "../../../components/calendar/events-calendar/calendar-search.utilities";
+import {
   DERIVED_FIELDS,
   DERIVED_LABELS,
   NUMBER_FIELD_OPERATORS,
   NUMERIC_TAG_NAME,
   TAG_FIELD_OPERATORS,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
-import {
-  createRootIcon,
-  createTagOptions,
-  describeRoot,
-  listOfferedValues,
-} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import {
   NUMBER_OPERATORS,
   TAG_FIELD_PREFIX,

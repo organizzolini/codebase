@@ -1,21 +1,46 @@
-import { TAG_FIELD_PREFIX } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
+import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
+import type { TagMenuFlag } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { UrlSort } from "../../calendar-search.schemas";
-import type { QueryParameters } from "../../calendar-search.types";
-import type { TagMenuFlag } from "./calendar-records.types";
+} from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import type { UseUnofferedTagsResult } from "./use-unoffered-tags.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Gives the link without the tags a menu leaves out: its columns, filter, grouping and sorts, and what the link changes to drop them.
+ */
+export function useUnofferedTags(): UseUnofferedTagsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    cleanColumns,
+    cleanFilter,
+    cleanGrouping,
+    cleanSorts,
+    dropUnofferedTags,
+  };
+}
+
+// 🔏 Private Functions
 
 /**
  * The columns without the unoffered ones, none for the defaults; the same list when none was left out.
  */
-export function cleanColumns(
+function cleanColumns(
   columns: readonly string[] | undefined,
   unoffered: ReadonlySet<string>,
 ): readonly string[] | undefined {
@@ -37,7 +62,7 @@ export function cleanColumns(
 /**
  * The filter without the unoffered tags its rules pick, a rule left with none dropped; the same filter when none was left out.
  */
-export function cleanFilter(
+function cleanFilter(
   filter: EventFilterQuery | undefined,
   unoffered: ReadonlySet<string>,
 ): EventFilterQuery | undefined {
@@ -53,7 +78,7 @@ export function cleanFilter(
 /**
  * The grouping without the levels that name an unoffered tag and keep none of their picks; the same list when none was left out.
  */
-export function cleanGrouping(
+function cleanGrouping(
   grouping: readonly EventGroupLevelInput[] | undefined,
   unoffered: ReadonlySet<string>,
 ): readonly EventGroupLevelInput[] | undefined {
@@ -73,7 +98,7 @@ export function cleanGrouping(
 /**
  * The sorts without those by an unoffered tag, none when all went; the same list when none was left out.
  */
-export function cleanSorts(
+function cleanSorts(
   sorts: readonly UrlSort[] | undefined,
   unoffered: ReadonlySet<string>,
 ): readonly UrlSort[] | undefined {
@@ -95,7 +120,7 @@ export function cleanSorts(
 /**
  * What the link changes to drop the tags a menu leaves out; nothing when none is named.
  */
-export function dropUnofferedTags(
+function dropUnofferedTags(
   search: Readonly<QueryParameters>,
   fields: readonly EventGroupField[],
 ): Partial<QueryParameters> | undefined {
@@ -118,8 +143,6 @@ export function dropUnofferedTags(
 
   return Object.keys(change).length === 0 ? undefined : change;
 }
-
-// 🔏 Private Functions
 
 /**
  * Whether two lists hold the same items in the same places.

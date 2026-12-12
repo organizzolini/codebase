@@ -1,15 +1,11 @@
 import { isMetricLayout } from "../../../../../hooks/layout/use-layout-parameters/layout-names.utilities";
-import { toEventFilterInput } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/page-strip/page-strip.constants";
+import { toSortLevels } from "../../calendar-search.schemas";
 import {
   createEventGroupFields,
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import { toEventGroupingInput } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
-import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/page-strip/page-strip.constants";
-import { toEventSelectInput } from "../../../../querying/query-bar/components/select-strip/select-strip-scope.utilities";
-import { toView } from "../../../../querying/query-bar/components/view-strip/components/views/views.utilities";
-import { toSortLevels } from "../../calendar-search.schemas";
+} from "../../calendar-search.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -20,6 +16,10 @@ import {
   findEventPage,
   findFacets,
   findViews,
+  toEventFilterInput,
+  toEventGroupingInput,
+  toEventSelectInput,
+  toView,
 } from "../events-api/events-api.utilities";
 
 import {

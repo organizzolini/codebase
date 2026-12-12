@@ -9,7 +9,7 @@ import {
 
 // The names are those of the ReUI filters vendored in @codebase/presentation,
 // the ones Caelundas's fields offer. The API cannot import that React package,
-// so the web's event-filter-input.utilities.unit.test.ts asserts each one is a
+// so the web's events-api.utilities.unit.test.ts asserts each one is a
 // name the vendored catalog has.
 
 /** The operators a filter rule compares with. */

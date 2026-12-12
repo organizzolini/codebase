@@ -178,6 +178,14 @@ describe(useFilterDateRange, () => {
     );
   });
 
+  it("writes nothing for an empty pick when the filter has no weekday rule", () => {
+    const { menu, onChange } = menuOf(filterGroup("and", DATE));
+
+    menu.onValueChange([]);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("changes the picked days of the rule it has, keeping its operator", () => {
     const rule = fieldRule("weekday", "is_none_of", ["1"], { id: "weekday-x" });
     const { menu, onChange } = menuOf(filterGroup("and", DATE, rule));

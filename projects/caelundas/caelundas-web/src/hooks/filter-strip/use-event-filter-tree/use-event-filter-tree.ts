@@ -1,5 +1,5 @@
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
-import { normalizeEventFilter } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+import { normalizeEventFilter } from "../../../components/calendar/events-calendar/calendar-search.schemas";
+import { toEventFilterInput } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 
 import type {
   EventFilterNode,

@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
-import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../../../../components/calendar/events-calendar/calendar-search.utilities";
 import { useQueryStripFacet } from "../../../use-query-strip-facet/use-query-strip-facet";
 import { useSortLevels } from "../use-sort-levels/use-sort-levels";
 

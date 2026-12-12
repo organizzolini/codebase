@@ -12,7 +12,9 @@ import type { EventFilterField } from "../../../../../components/querying/query-
 
 const {
   canMoveRule,
+  getArity,
   isRequiredRule,
+  listOperators,
   listRules,
   moveRule,
   removeRule,
@@ -55,6 +57,21 @@ describe(useFilterRules, () => {
     expect(listRules(tree).map((rule) => rule.id)).toStrictEqual([
       "hour",
       "text",
+    ]);
+  });
+
+  it("offers no operators for a field that lists none, and reads its operator as taking one value", () => {
+    const bare: EventFilterField = { id: "text", label: "Text" };
+
+    expect(listOperators(bare)).toStrictEqual([]);
+    expect(getArity(bare, "contains")).toBe("one");
+  });
+
+  it("keeps a group that still holds a rule when another is removed from it", () => {
+    const tree = filterGroup("and", filterGroup("or", TEXT, HOUR));
+
+    expect(removeRule(tree, "text").rules).toStrictEqual([
+      filterGroup("or", HOUR),
     ]);
   });
 

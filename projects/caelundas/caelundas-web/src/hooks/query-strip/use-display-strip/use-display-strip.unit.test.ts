@@ -218,6 +218,34 @@ describe(useDisplayStrip, () => {
     });
   });
 
+  describe("a pick", () => {
+    it("takes the comparison out again when it is ticked", async () => {
+      const { getSearch, result } = await render("charts", {
+        "layout.compare": true,
+      });
+
+      await pick(result, "compare");
+
+      expect(getSearch()["layout.compare"]).toBeUndefined();
+    });
+
+    it("writes nothing when the value stays as it is", async () => {
+      const { getHistoryLength, getSearch, result } = await render("charts", {
+        "layout.compare": true,
+      });
+      const before = getSearch();
+      const history = getHistoryLength();
+
+      await act(async () => {
+        result.current.menu.onValueChange([...result.current.menu.value]);
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).toStrictEqual(before);
+      expect(getHistoryLength()).toBe(history);
+    });
+  });
+
   describe("skyfield", () => {
     it("nests the switches, opacity, figures and each setting's branch", async () => {
       const { result } = await render("table");

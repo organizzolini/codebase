@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
+import { resolveEventGrouping } from "../../../components/calendar/events-calendar/calendar-search.utilities";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { resolveEventGrouping } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripChange } from "../use-group-strip-change/use-group-strip-change";
 import { useGroupStripItems } from "../use-group-strip-items/use-group-strip-items";

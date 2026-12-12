@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
+import { createEventGroupFields } from "../../src/components/calendar/events-calendar/calendar-search.utilities";
 import { EMPTY_EVENT_FILTER } from "../../src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 

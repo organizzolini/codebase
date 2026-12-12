@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { createElement } from "react";
 
 import { toUrlSorts } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import { toEventFilterInput } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toEventFilterInput } from "../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
