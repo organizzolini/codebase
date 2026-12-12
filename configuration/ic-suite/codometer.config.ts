@@ -148,6 +148,9 @@ const TREE_EXCLUSIONS = [
   "**/migrations",
 ];
 
+/** Label of the statistic counting broad folders. */
+const BROAD_DIRECTORIES_LABEL = "Broad Directories";
+
 /** Entries past which a folder counts as broad. */
 const BROAD_DIRECTORY_MAXIMUM_BREADTH = 8;
 
@@ -160,7 +163,7 @@ const treeStatistics: CodometerCustomStatistic[] = [
   // Counts the folders over the end-of-refactor ceiling. Each project's limit
   // is its own measured count, which only goes down as folders narrow.
   {
-    label: "Broad Directories",
+    label: BROAD_DIRECTORIES_LABEL,
     tree: {
       exclude: TREE_EXCLUSIONS,
       exempt: ["."],
@@ -184,7 +187,8 @@ export function directoryLimitsFor(args: {
 }): NonNullable<CodometerConfiguration["limits"]> {
   return treeStatistics.map((statistic) => ({
     metric: `custom.${statistic.label}`,
-    value: statistic.label === "Broad Directories" ? args.broadDirectories : 0,
+    value:
+      statistic.label === BROAD_DIRECTORIES_LABEL ? args.broadDirectories : 0,
   }));
 }
 

@@ -3245,6 +3245,7 @@ const HOME_WORDS = {
     "anchor",
     "boundary",
     "breadth",
+    "broad",
     "budget",
     "depth",
     "forbid",

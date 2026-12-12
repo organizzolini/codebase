@@ -4,7 +4,6 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **configmap**: Kubernetes object that holds non-secret text, here the dotenv file a job mounts for the CLI.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.
 - **iad**:

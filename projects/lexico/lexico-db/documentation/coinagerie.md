@@ -5,7 +5,6 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
-- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **conjunction**: Part-of-speech value for conjunctions, stored in the lexemes part_of_speech enum with the other word classes.
 - **csel**: Collection value for the Corpus Scriptorum Ecclesiasticorum Latinorum editions, one of the text collection enum values.
 - **db**: The database half of the lexico project's name: the `lexico-db` project that owns the entities, data source and migrations.

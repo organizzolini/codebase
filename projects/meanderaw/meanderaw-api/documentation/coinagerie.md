@@ -5,7 +5,6 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **benchmark**: Opt-in end-to-end test that times each covered request against the same request counted from the meanders.
-- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **brute**: A check that compares a query's result with a plain evaluator trying every meander, to prove the query exact.
 - **characteristic**:
 - **contradict**: What the marker row does when its meander count differs from the shape totals, which sends a request to the computed path.

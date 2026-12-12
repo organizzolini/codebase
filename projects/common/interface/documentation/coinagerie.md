@@ -4,7 +4,6 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **deletable**:
 - **large**: Size word in test names for first and last counts beyond the array length, such as largeFirstResult.
 - **namespaced**: Codegen option name for importing schema types under one namespace alias instead of by name.

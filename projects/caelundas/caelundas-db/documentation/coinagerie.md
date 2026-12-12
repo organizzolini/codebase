@@ -6,7 +6,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **ascension**: Right ascension, a star's east-west sky coordinate in hours, stored on the `Star` entity.
 - **average**: The mean span length, the `average-duration` metric: the total duration divided by the number of spans.
-- **broad**: A folder holding more than eight entries, counted by the `Broad Directories` limit each project's `codometer.config.ts` records and only lowers.
 - **collate**: The `COLLATE "C"` the tag-key backfill orders by, so a tie between equally short paths breaks by byte order and the key matches the one `caelundas-cli` computes.
 - **constellation**: One of the 88 IAU constellations, the `Constellation` entity, with its figure held as `ConstellationEdge` rows.
 - **coordinate**: A latitude or longitude value, stored as `numeric(9,6)`.
