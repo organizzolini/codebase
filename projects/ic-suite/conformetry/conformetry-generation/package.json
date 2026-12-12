@@ -26,8 +26,8 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],

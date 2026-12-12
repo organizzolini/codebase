@@ -38,7 +38,7 @@ import type { ExecutionResult } from "@codebase/processes";
 /**
  * Publishes each released ic-suite package to npm and to GitHub Packages.
  *
- * Each package's changes are in the `CHANGELOG.md` it ships, which the version
+ * Each package's changes are in the `documentation/CHANGELOG.md` it ships, which the version
  * step wrote, rather than in a GitHub release of its own: the repository's
  * releases are the codebase's `v*` ones alone.
  */

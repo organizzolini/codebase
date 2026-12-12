@@ -221,16 +221,19 @@ describe(ProjectPortsCommand, () => {
       "projects/meanderaw/meanderaw-web/node_modules/x/index.js",
       "port 3000\n",
     );
-    write("projects/meanderaw/meanderaw-web/CHANGELOG.md", "port 3000\n");
+    write(
+      "projects/meanderaw/meanderaw-web/documentation/CHANGELOG.md",
+      "port 3000\n",
+    );
 
     await command.synchronize("write");
 
     expect(
       read("projects/meanderaw/meanderaw-web/node_modules/x/index.js"),
     ).toBe("port 3000\n");
-    expect(read("projects/meanderaw/meanderaw-web/CHANGELOG.md")).toBe(
-      "port 3000\n",
-    );
+    expect(
+      read("projects/meanderaw/meanderaw-web/documentation/CHANGELOG.md"),
+    ).toBe("port 3000\n");
   });
 
   it("fails when a project does not declare a port", async () => {

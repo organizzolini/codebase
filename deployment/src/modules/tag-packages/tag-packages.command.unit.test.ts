@@ -198,14 +198,14 @@ describe(TagPackagesCommand, () => {
     expect.hasAssertions();
 
     writeFileTree(workspace, {
-      "projects/ic-suite/tool/bumped/CHANGELOG.md": "# 1\n",
+      "projects/ic-suite/tool/bumped/documentation/CHANGELOG.md": "# 1\n",
     });
     const calls = await runCommand(
       workspaceOf([{ project: "bumped", version: "1.0.0" }]),
     );
 
     expect(calls.find(({ line }) => line.startsWith("git add"))).toStrictEqual({
-      line: "git add -- projects/ic-suite/tool/bumped/CHANGELOG.md projects/ic-suite/tool/bumped/package.json pnpm-lock.yaml",
+      line: "git add -- projects/ic-suite/tool/bumped/documentation/CHANGELOG.md projects/ic-suite/tool/bumped/package.json pnpm-lock.yaml",
       options: { output: "inherit" },
     });
   });

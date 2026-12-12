@@ -13,9 +13,9 @@ export const DEFAULT_PUSH_RETRY_DELAY = 20;
 
 /** Files the release steps write, as globs: no miss fails `git add`. */
 export const VERSIONED_FILE_PATTERNS = [
-  "projects/ic-suite/*/*/CHANGELOG.md",
+  "projects/ic-suite/*/*/documentation/CHANGELOG.md",
   "projects/ic-suite/*/*/package.json",
-  "projects/caelundas/*/CHANGELOG.md",
+  "projects/caelundas/*/documentation/CHANGELOG.md",
   "projects/caelundas/*/package.json",
   "projects/*/*/infrastructure/helm-values.yaml",
   "pnpm-lock.yaml",

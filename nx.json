@@ -134,7 +134,7 @@
     "changelog": {
       "projectChangelogs": {
         "createRelease": false,
-        "file": "{projectRoot}/CHANGELOG.md",
+        "file": "{projectRoot}/documentation/CHANGELOG.md",
         "renderOptions": {
           "authors": false,
           "commitReferences": true,

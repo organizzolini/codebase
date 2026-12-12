@@ -29,8 +29,8 @@
     "./src/executors/*": "./src/executors/*"
   },
   "files": [
-    "CHANGELOG.md",
     "dist",
+    "documentation/CHANGELOG.md",
     "executors.json",
     "LICENSE",
     "README.md",
