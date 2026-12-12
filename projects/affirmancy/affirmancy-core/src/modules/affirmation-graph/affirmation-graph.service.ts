@@ -1,9 +1,8 @@
-import { END, START, StateGraph } from "@langchain/langgraph";
-import { Inject, Injectable } from "@nestjs/common";
+import { END, Send, START, StateGraph } from "@langchain/langgraph";
+import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
 import {
-  GenerationService,
   Grammar,
   GrammarExample,
   InjectRepository,
@@ -11,10 +10,7 @@ import {
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  facetPlanSchema,
-  generatedAffirmationsSchema,
-} from "../prompt/prompt.constants";
+import { facetPlanSchema } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
@@ -23,22 +19,17 @@ import { invokeThread } from "../research-graph/research-graph.utilities";
 import {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
+  AFFIRMATION_MAXIMUM_CONCURRENCY,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import {
   assignFacets,
-  cleanAffirmationText,
-  currentFacets,
-  currentGrammar,
-  describeMissingAffirmations,
+  facetsOfGrammar,
+  outcomesInGrammarOrder,
   recursionLimitFor,
-  retryDelayMilliseconds,
-  sumTokenUsage,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
-import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
+import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type {
   AffirmationGraphState,
@@ -49,10 +40,9 @@ import type {
 import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
-  CandidateReview,
   IdentifiedGrammar,
-  RetryDelay,
 } from "./affirmation-graph.types";
+import type { GrammarBranchInput } from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
 
@@ -68,13 +58,10 @@ export class AffirmationGraphService {
     private readonly grammars: Repository<Grammar>,
     @InjectRepository(GrammarExample)
     private readonly grammarExamples: Repository<GrammarExample>,
-    private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
     private readonly researchGraph: ResearchGraphService,
-    private readonly candidateReview: CandidateReviewService,
-    @Inject(AFFIRMATION_RETRY_DELAY)
-    private readonly retryDelay: RetryDelay,
+    private readonly grammarBranch: GrammarBranchService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -198,87 +185,6 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Ends the current grammar: stores the passing affirmations, records how it went and points the graph at the next one. */
-  async finishGrammar(
-    state: AffirmationGraphState,
-  ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-
-    if (state.keptTexts.length > 0) {
-      await this.generation.addAffirmations(
-        { subjectId: state.subjectId, subjectType: state.subjectType },
-        state.threadId,
-        { grammarId: grammar.id, texts: state.keptTexts },
-      );
-    }
-
-    return {
-      attempt: 0,
-      attemptPassed: false,
-      candidates: [],
-      grammarIndex: state.grammarIndex + 1,
-      keptTexts: [],
-      outcomes: [
-        {
-          attempts: state.attempt,
-          exhausted: !state.attemptPassed,
-          grammarId: grammar.id,
-          keptCount: state.keptTexts.length,
-          rejectedCount: state.rejectedCount,
-        },
-      ],
-      rejectedCount: 0,
-    };
-  }
-
-  /**
-   * One attempt at the current grammar: waits out any backoff and asks
-   * the creative tier; nothing is stored until the validators have judged it.
-   */
-  async generateAffirmations(
-    state: AffirmationGraphState,
-  ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-
-    if (state.attempt > 0) {
-      await this.retryDelay(retryDelayMilliseconds(state.attempt));
-    }
-
-    const messages = this.prompts.affirmationsGenerateAffirmations({
-      documentAnalysis: state.documentAnalysis,
-      facets: currentFacets(state),
-      grammar,
-      subject: state.subject,
-    });
-    const result = await this.inference.generateStructured(
-      "creative",
-      generatedAffirmationsSchema,
-      messages,
-    );
-
-    // The prompt asks for a full set, but only the missing ones are used, so
-    // kept ones never pass the target; a text that cleans to nothing is dropped.
-    const candidates = result.output.affirmations
-      .map((written) => cleanAffirmationText(written))
-      .filter((text) => text !== "")
-      .slice(0, AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length);
-
-    return {
-      attempt: state.attempt + 1,
-      candidates,
-      modelCalls: [
-        {
-          answer: JSON.stringify(result.output),
-          messages,
-          stage: "generate_affirmations",
-          tier: "creative",
-          usage: result.usage,
-        },
-      ],
-      tokenUsage: result.usage,
-    };
-  }
-
   /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
   async generateDocument(
     state: AffirmationGraphState,
@@ -348,7 +254,6 @@ export class AffirmationGraphService {
       threadId,
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
-    // A grammar loops until it passes, runs out of attempts, or none are left.
     const nodes = AFFIRMATION_GRAPH_NODES;
 
     const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
@@ -365,13 +270,9 @@ export class AffirmationGraphService {
         this.analyzeDocument(state),
       )
       .addNode(nodes.planFacets, async (state) => this.planFacets(state))
-      .addNode(nodes.generateAffirmations, async (state) =>
-        this.generateAffirmations(state),
+      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput) =>
+        this.grammarBranch.writeGrammar(input),
       )
-      .addNode(nodes.validateAffirmations, async (state) =>
-        this.validateAffirmations(state),
-      )
-      .addNode(nodes.finishGrammar, async (state) => this.finishGrammar(state))
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
@@ -381,93 +282,43 @@ export class AffirmationGraphService {
         (state) => (state.grammars.length > 0 ? nodes.planFacets : END),
         [nodes.planFacets, END],
       )
-      .addEdge(nodes.planFacets, nodes.generateAffirmations)
-      .addEdge(nodes.generateAffirmations, nodes.validateAffirmations)
       .addConditionalEdges(
-        nodes.validateAffirmations,
+        nodes.planFacets,
         (state) =>
-          state.attemptPassed || state.attempt >= AFFIRMATION_MAXIMUM_ATTEMPTS
-            ? nodes.finishGrammar
-            : nodes.generateAffirmations,
-        [nodes.finishGrammar, nodes.generateAffirmations],
+          state.grammars.map(
+            (grammar, grammarIndex) =>
+              new Send(nodes.writeGrammar, {
+                document: state.document,
+                documentAnalysis: state.documentAnalysis,
+                facets: facetsOfGrammar(state, grammarIndex),
+                grammar,
+                grammarIndex,
+                subject: state.subject,
+                subjectId: state.subjectId,
+                subjectType: state.subjectType,
+                threadId: state.threadId,
+              }),
+          ),
+        [nodes.writeGrammar],
       )
-      .addConditionalEdges(
-        nodes.finishGrammar,
-        (state) =>
-          state.grammarIndex < state.grammars.length
-            ? nodes.generateAffirmations
-            : END,
-        [nodes.generateAffirmations, END],
-      )
+      .addEdge(nodes.writeGrammar, END)
       .compile({ checkpointer });
     const state = await invokeThread(threadId, async () =>
       graph.invoke(
         { grammars, subject, subjectId, subjectType, threadId },
         {
           ...configuration,
-          recursionLimit: recursionLimitFor(grammars.length),
+          maxConcurrency: AFFIRMATION_MAXIMUM_CONCURRENCY,
+          recursionLimit: recursionLimitFor(),
         },
       ),
     );
 
     return {
-      outcomes: state.outcomes,
+      outcomes: outcomesInGrammarOrder(state.outcomes),
       threadId,
       tokenUsage: state.tokenUsage,
       validationFailures: state.validationFailures,
-    };
-  }
-
-  /**
-   * Checks the latest attempt's affirmations against grammar and subject;
-   * complete once enough are kept.
-   */
-  async validateAffirmations(
-    state: AffirmationGraphState,
-  ): Promise<AffirmationGraphUpdate> {
-    const grammar = currentGrammar(state);
-    const candidates: CandidateReview[] = [];
-
-    for (const text of state.candidates) {
-      candidates.push(
-        await this.candidateReview.reviewCandidate({
-          attempt: state.attempt,
-          document: state.document,
-          grammar,
-          subject: state.subject,
-          text,
-        }),
-      );
-    }
-
-    const kept = candidates
-      .filter(({ review }) => review.passed)
-      .map(({ review }) => review.text);
-    const keptTexts = [...state.keptTexts, ...kept];
-    const wanted = AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length;
-    const failures = candidates.flatMap((candidate) => candidate.failures);
-
-    return {
-      attemptPassed: keptTexts.length >= AFFIRMATIONS_PER_GRAMMAR,
-      keptTexts,
-      modelCalls: candidates.flatMap((candidate) => candidate.calls),
-      rejectedCount:
-        state.rejectedCount + state.candidates.length - kept.length,
-      reviews: candidates.map((candidate) => candidate.review),
-      tokenUsage: sumTokenUsage(
-        candidates.flatMap((candidate) => candidate.usages),
-      ),
-      validationFailures:
-        state.candidates.length < wanted
-          ? [
-              ...failures,
-              describeMissingAffirmations(
-                grammar,
-                state.candidates.length,
-                wanted,
-              ),
-            ]
-          : failures,
     };
   }
 }

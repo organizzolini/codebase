@@ -60,6 +60,11 @@ export interface IdentifiedGrammar extends PromptGrammar {
   readonly id: string;
 }
 
+/** An outcome tagged with its grammar's position, for ordering. */
+export interface IndexedGrammarOutcome extends GrammarOutcome {
+  readonly grammarIndex: number;
+}
+
 /** Waits the given time; injected so tests do not sleep. */
 export type RetryDelay = (milliseconds: number) => Promise<void>;
 
@@ -67,6 +72,15 @@ export type RetryDelay = (milliseconds: number) => Promise<void>;
 export interface ReviewVerdict {
   readonly reason: null | string;
   readonly valid: boolean;
+}
+
+/** A stored affirmation with its row id, rank and facet. */
+export interface StoredAffirmation {
+  readonly facetName?: string;
+  readonly grammarId: string;
+  readonly id: string;
+  readonly rank: number;
+  readonly text: string;
 }
 
 /** What a validator judges an affirmation on. */

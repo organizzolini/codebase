@@ -5,7 +5,6 @@ import { Grammar } from "@codebase/affirmancy-db";
 import {
   assignFacets,
   cleanAffirmationText,
-  currentGrammar,
   describeMissingAffirmations,
   describeValidationFailure,
   recursionLimitFor,
@@ -16,7 +15,6 @@ import {
 } from "./affirmation-graph.utilities";
 
 import type { Facet } from "../prompt/prompt.types";
-import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 
 /** Facets named `facet 0` to `facet n - 1`, each with its own imagery and lesson. */
 function facetsNamed(count: number): Facet[] {
@@ -120,47 +118,6 @@ describe("affirmation graph utilities", () => {
     });
   });
 
-  describe(currentGrammar, () => {
-    const state: AffirmationGraphState = {
-      attempt: 0,
-      attemptPassed: false,
-      candidates: [],
-      document: "",
-      documentAnalysis: "",
-      facets: [],
-      grammarFacets: [],
-      grammarIndex: 1,
-      grammars: [
-        { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
-        { emoji: "2", examples: [], id: "two", name: "Two", note: "second" },
-      ],
-      keptTexts: [],
-      modelCalls: [],
-      outcomes: [],
-      query: "",
-      rejectedCount: 0,
-      reviews: [],
-      sourceAnalysis: "",
-      sources: "",
-      subject: { name: "Head", typeName: "Color" },
-      subjectId: "subject-1",
-      subjectType: "color",
-      threadId: "thread-1",
-      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-      validationFailures: [],
-    };
-
-    it("is the grammar at the state's index", () => {
-      expect(currentGrammar(state).id).toBe("two");
-    });
-
-    it("refuses an index the state does not hold", () => {
-      expect(() => currentGrammar({ ...state, grammarIndex: 2 })).toThrow(
-        "There is no grammar at position 2",
-      );
-    });
-  });
-
   describe(describeMissingAffirmations, () => {
     const grammar = {
       emoji: "⭐",
@@ -200,9 +157,8 @@ describe("affirmation graph utilities", () => {
   });
 
   describe(recursionLimitFor, () => {
-    it("allows every step of every attempt of every grammar", () => {
-      expect(recursionLimitFor(0)).toBe(10);
-      expect(recursionLimitFor(16)).toBe(10 + 16 * 13);
+    it("allows the research, analyses, planning and the one fan-out, with headroom", () => {
+      expect(recursionLimitFor()).toBe(16);
     });
   });
 

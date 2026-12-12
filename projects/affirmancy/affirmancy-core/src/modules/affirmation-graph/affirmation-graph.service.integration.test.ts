@@ -40,6 +40,7 @@ import { ThreadsService } from "../threads/threads.service";
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
+import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { ResearchSource } from "../research/research.types";
 import type { RetryDelay } from "./affirmation-graph.types";
@@ -111,6 +112,55 @@ function answer(
   }
 }
 
+/** Answers every call by the schema it asks for: the model's texts for generation, a pass for each validator. */
+function answerEveryGrammar(
+  textsFor: (messages: unknown) => string[] = () => [
+    "I begin anew",
+    "I am steady",
+    "I am whole",
+  ],
+): void {
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+
+      return schema === generatedAffirmationsSchema
+        ? written(...textsFor(messages))
+        : verdict(true);
+    },
+  );
+}
+
+/**
+ * Makes the grammar with the given note write `FAIL` texts, which both
+ * validators reject; every other grammar passes.
+ */
+function answerWithFailingGrammar(
+  failingNote: string,
+  failingTexts: (attempt: number) => string[],
+): void {
+  let failingAttempts = 0;
+
+  inference.generateStructured.mockImplementation(
+    async (_tier, schema, messages) => {
+      await Promise.resolve();
+      const text = JSON.stringify(messages);
+
+      if (schema !== generatedAffirmationsSchema) {
+        return verdict(!text.includes("FAIL"), "Not about the head");
+      }
+
+      if (text.includes(failingNote)) {
+        failingAttempts += 1;
+
+        return written(...failingTexts(failingAttempts));
+      }
+
+      return written("I begin anew", "I am steady", "I am whole");
+    },
+  );
+}
+
 /** The reasons the model calls are told apart by, counted. */
 async function callCounts(threadId: string): Promise<Record<string, number>> {
   const view = await history.viewThread(threadId, { includeMessages: true });
@@ -141,6 +191,16 @@ async function storedAffirmations(
 ): Promise<readonly StoredAffirmation[]> {
   return database.dataSource.query(
     `SELECT rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammar_id, rank`,
+    [threadId],
+  );
+}
+
+/** Each stored affirmation's grammar, rank and text in one thread. */
+async function storedByGrammar(
+  threadId: string,
+): Promise<readonly { grammarId: string; rank: number; text: string }[]> {
+  return database.dataSource.query(
+    `SELECT grammar_id AS "grammarId", rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammar_id, rank`,
     [threadId],
   );
 }
@@ -186,6 +246,7 @@ describe(AffirmationGraphService, () => {
         AffirmationGraphService,
         CandidateReviewService,
         GenerationService,
+        GrammarBranchService,
         GrammarService,
         PromptService,
         ResearchGraphService,
@@ -634,29 +695,135 @@ describe(AffirmationGraphService, () => {
       ]);
     });
 
-    it("runs every grammar, one after the other, when none is chosen", async () => {
+    it("writes every grammar and stores three lines each", async () => {
       expect.hasAssertions();
 
-      for (const grammarId of grammarIds) {
-        answer(
-          written(`I am ${grammarId}`, "I am steady", "I am whole"),
-          ...passes(6),
-        );
-      }
+      answerEveryGrammar();
+      const chosen = grammarIds.slice(0, 10);
 
-      const result = await service.run(headSubject);
+      const result = await service.run(headSubject, { grammarIds: chosen });
 
       expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual(
-        grammarIds,
+        chosen,
       );
       expect(
         result.outcomes.every(
-          ({ attempts, exhausted }) => attempts === 1 && !exhausted,
+          ({ attempts, exhausted, keptCount }) =>
+            attempts === 1 && !exhausted && keptCount === 3,
         ),
       ).toBe(true);
-      await expect(storedAffirmations(result.threadId)).resolves.toHaveLength(
-        grammarIds.length * 3,
+
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(stored).toHaveLength(chosen.length * 3);
+
+      for (const grammarId of chosen) {
+        expect(
+          stored
+            .filter((line) => line.grammarId === grammarId)
+            .map(({ rank }) => rank),
+        ).toStrictEqual([1, 2, 3]);
+      }
+    });
+
+    it("never has more than the maximum concurrency in flight, and runs more than one at a time", async () => {
+      expect.hasAssertions();
+
+      let concurrent = 0;
+      let peakConcurrent = 0;
+
+      inference.generateStructured.mockImplementation(async (_tier, schema) => {
+        concurrent += 1;
+        peakConcurrent = Math.max(peakConcurrent, concurrent);
+        // Yield so the other branches can start before this call returns.
+        await new Promise((resolve) => {
+          setImmediate(resolve);
+        });
+        concurrent -= 1;
+
+        return schema === generatedAffirmationsSchema
+          ? written("I begin anew", "I am steady", "I am whole")
+          : verdict(true);
+      });
+
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 10),
+      });
+
+      expect(result.outcomes).toHaveLength(10);
+      expect(peakConcurrent).toBeLessThanOrEqual(4);
+      expect(peakConcurrent).toBeGreaterThan(1);
+    });
+
+    it("outcomes follow grammar order even when later grammars finish first", async () => {
+      expect.hasAssertions();
+
+      const first = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[0] ?? "" });
+
+      // The first grammar always fails, so it spends six attempts and finishes
+      // after the grammars that pass on their first attempt.
+      answerWithFailingGrammar(first.note, (attempt) =>
+        attempt === 1
+          ? ["I am first", "FAIL one", "FAIL two"]
+          : [`FAIL ${attempt} a`, `FAIL ${attempt} b`],
       );
+
+      const chosen = grammarIds.slice(0, 4);
+      const result = await service.run(headSubject, { grammarIds: chosen });
+
+      expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual(
+        chosen,
+      );
+      expect(result.outcomes[0]).toMatchObject({
+        attempts: 6,
+        exhausted: true,
+      });
+      expect(result.outcomes.slice(1)).toStrictEqual(
+        chosen.slice(1).map((grammarId) => ({
+          attempts: 1,
+          exhausted: false,
+          grammarId,
+          keptCount: 3,
+          rejectedCount: 0,
+        })),
+      );
+    });
+
+    it("a grammar that exhausts its attempts stores fewer lines and does not stop the others", async () => {
+      expect.hasAssertions();
+
+      const first = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[0] ?? "" });
+
+      answerWithFailingGrammar(first.note, (attempt) =>
+        attempt === 1
+          ? ["I am first", "FAIL one", "FAIL two"]
+          : [`FAIL ${attempt} a`, `FAIL ${attempt} b`],
+      );
+
+      const chosen = grammarIds.slice(0, 3);
+      const result = await service.run(headSubject, { grammarIds: chosen });
+
+      expect(result.outcomes[0]).toMatchObject({
+        attempts: 6,
+        exhausted: true,
+        keptCount: 1,
+      });
+
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[0]),
+      ).toStrictEqual([{ grammarId: chosen[0], rank: 1, text: "I am first" }]);
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[1]),
+      ).toHaveLength(3);
+      expect(
+        stored.filter(({ grammarId }) => grammarId === chosen[2]),
+      ).toHaveLength(3);
     });
 
     it("saves no thread when no grammar is chosen", async () => {
@@ -687,25 +854,60 @@ describe(AffirmationGraphService, () => {
     it("keeps the affirmations of finished grammars when a later one fails", async () => {
       expect.hasAssertions();
 
-      answer(
-        written("I begin anew", "I am steady", "I am whole"),
-        ...passes(6),
-      );
-      inference.generateStructured.mockRejectedValueOnce(
-        new Error("model unavailable"),
+      const second = await database
+        .repository(Grammar)
+        .findOneByOrFail({ id: grammarIds[1] ?? "" });
+      const generation = database.module.get(GenerationService);
+      const originalAdd = generation.addAffirmations.bind(generation);
+      let resolveStored: () => void = () => undefined;
+      const firstStored = new Promise<void>((resolve) => {
+        resolveStored = resolve;
+      });
+      const spy = vi
+        .spyOn(generation, "addAffirmations")
+        .mockImplementation(async (subject, threadId, input) => {
+          const ids = await originalAdd(subject, threadId, input);
+
+          if (input.grammarId === grammarIds[0]) {
+            resolveStored();
+          }
+
+          return ids;
+        });
+
+      answerEveryGrammar();
+      // The second grammar fails only after the first has stored its lines.
+      inference.generateStructured.mockImplementation(
+        async (_tier, schema, messages) => {
+          if (
+            schema === generatedAffirmationsSchema &&
+            JSON.stringify(messages).includes(second.note)
+          ) {
+            await firstStored;
+            throw new Error("model unavailable");
+          }
+
+          return schema === generatedAffirmationsSchema
+            ? written("I begin anew", "I am steady", "I am whole")
+            : verdict(true);
+        },
       );
 
-      await expect(
-        service.run(headSubject, {
-          grammarIds: grammarIds.slice(0, 2),
-        }),
-      ).rejects.toThrow("model unavailable");
+      try {
+        await expect(
+          service.run(headSubject, {
+            grammarIds: grammarIds.slice(0, 2),
+          }),
+        ).rejects.toThrow("model unavailable");
+      } finally {
+        spy.mockRestore();
+      }
 
       const [failed] = await history.listThreads({ limit: 1 });
 
       expect(failed).toMatchObject({ kind: "affirmations", status: "failed" });
       await expect(
-        storedAffirmations(failed?.threadId ?? ""),
+        storedByGrammar(failed?.threadId ?? ""),
       ).resolves.toHaveLength(3);
     });
 

@@ -2,7 +2,6 @@ import { describeGrammar } from "../prompt/prompt.utilities";
 import { NO_TOKEN_USAGE } from "../research-graph/research-graph.constants";
 
 import {
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS,
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
 } from "./affirmation-graph.constants";
@@ -13,7 +12,12 @@ import type {
   PromptGrammarValue,
 } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
-import type { IdentifiedGrammar } from "./affirmation-graph.types";
+import type {
+  GrammarOutcome,
+  IdentifiedGrammar,
+  IndexedGrammarOutcome,
+  StoredAffirmation,
+} from "./affirmation-graph.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
@@ -52,30 +56,6 @@ export function cleanAffirmationText(text: string): string {
     .trim();
 }
 
-/** The facets of the grammar the graph is working on, from `grammarFacets` at `grammarIndex`. */
-export function currentFacets(state: AffirmationGraphState): readonly Facet[] {
-  const facets = state.grammarFacets.at(state.grammarIndex);
-
-  if (facets === undefined) {
-    throw new Error(`There are no facets at position ${state.grammarIndex}`);
-  }
-
-  return facets;
-}
-
-/** The grammar the graph is working on; the state holds it at `grammarIndex`. */
-export function currentGrammar(
-  state: AffirmationGraphState,
-): IdentifiedGrammar {
-  const grammar = state.grammars.at(state.grammarIndex);
-
-  if (grammar === undefined) {
-    throw new Error(`There is no grammar at position ${state.grammarIndex}`);
-  }
-
-  return grammar;
-}
-
 /** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
 export function describeMissingAffirmations(
   grammar: PromptGrammar,
@@ -98,14 +78,41 @@ export function describeValidationFailure(
   return `[${describeGrammar(grammar).name}] '${text}': ${reason ?? "no reason given"}`;
 }
 
-/**
- * Steps a thread can take: research, analyses, document, then write, check and
- * finish per grammar.
- */
-export function recursionLimitFor(grammarCount: number): number {
-  const stepsPerGrammar = 2 * AFFIRMATION_MAXIMUM_ATTEMPTS + 1;
+/** The facets one grammar gets, from `grammarFacets` at its position. */
+export function facetsOfGrammar(
+  state: AffirmationGraphState,
+  grammarIndex: number,
+): readonly Facet[] {
+  const facets = state.grammarFacets.at(grammarIndex);
 
-  return 10 + grammarCount * stepsPerGrammar;
+  if (facets === undefined) {
+    throw new Error(`There are no facets at position ${grammarIndex}`);
+  }
+
+  return facets;
+}
+
+/** Lists outcomes in grammar order, whichever branch finished first, without their positions. */
+export function outcomesInGrammarOrder(
+  outcomes: readonly IndexedGrammarOutcome[],
+): GrammarOutcome[] {
+  return outcomes
+    .toSorted((first, second) => first.grammarIndex - second.grammarIndex)
+    .map(({ attempts, exhausted, grammarId, keptCount, rejectedCount }) => ({
+      attempts,
+      exhausted,
+      grammarId,
+      keptCount,
+      rejectedCount,
+    }));
+}
+
+/**
+ * Supersteps a thread takes: research, the three analyses, planning, and one
+ * fan-out that runs every grammar, with headroom above that.
+ */
+export function recursionLimitFor(): number {
+  return 16;
 }
 
 /** The wait after the given number of failed attempts: tenacity's `wait_exponential(min=1, max=10)`. */
@@ -156,6 +163,37 @@ export function toIdentifiedGrammar(
     tense: toGrammarValue(grammar.tense),
     voice: toGrammarValue(grammar.voice),
   };
+}
+
+/** Pairs the row ids a store returned, in insert order, with their texts, ranks and facets. */
+export function toStoredAffirmations({
+  facets,
+  grammarId,
+  ids,
+  texts,
+}: {
+  readonly facets: readonly Facet[];
+  readonly grammarId: string;
+  readonly ids: readonly string[];
+  readonly texts: readonly string[];
+}): StoredAffirmation[] {
+  return ids.map((id, index) => {
+    const text = texts.at(index);
+
+    if (text === undefined) {
+      throw new Error(`There is no text for the stored affirmation ${id}`);
+    }
+
+    const facetName = facets.at(index)?.name;
+
+    return {
+      grammarId,
+      id,
+      rank: index + 1,
+      text,
+      ...(facetName === undefined ? {} : { facetName }),
+    };
+  });
 }
 
 // 🔏 Private Functions
