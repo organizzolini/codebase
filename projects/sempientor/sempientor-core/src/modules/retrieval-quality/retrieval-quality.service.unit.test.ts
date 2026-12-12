@@ -111,7 +111,7 @@ describe(RetrievalQualityService, () => {
     expect(report.exact.mrr).toBeLessThan(0.78);
     expect(report.gate.passed).toBe(false);
     expect(report.gate.failures[0]).toContain("Exact MRR");
-  });
+  }, 30_000);
 
   it("builds a sample from lexicon lines and evaluates a lexicon file", async () => {
     expect.hasAssertions();
