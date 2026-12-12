@@ -188,7 +188,7 @@ describe(MatchMorphemesService, () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",

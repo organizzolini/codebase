@@ -203,7 +203,7 @@ describe(ComposeCandidatesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
@@ -429,6 +429,9 @@ describe(ComposeCandidatesService, () => {
   ): Promise<void> {
     await scalar(
       `insert into morphemes (id, form, kind, language) values ('${id}', '${form}', 'prefix', 'en') returning id::text as value`,
+    );
+    await scalar(
+      `insert into affixes (id, form, kind, language) values ('${id}', '${form}', 'prefix', 'en') returning id::text as value`,
     );
 
     const sense = await scalar(

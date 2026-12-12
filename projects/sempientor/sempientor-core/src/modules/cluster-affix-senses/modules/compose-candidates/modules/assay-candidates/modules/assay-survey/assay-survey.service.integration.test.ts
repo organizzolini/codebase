@@ -251,7 +251,7 @@ describe(AssaySurveyService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",

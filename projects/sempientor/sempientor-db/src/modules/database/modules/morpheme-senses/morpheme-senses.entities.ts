@@ -2,18 +2,16 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+import { Affix } from "../affixes/affixes.entities";
 import { Sense } from "../lexicon/lexicon.entities";
-import {
-  Morpheme,
-  MorphemizationPart,
-} from "../morphemization/morphemization.entities";
+import { MorphemizationPart } from "../morphemization/morphemization.entities";
 
 import type { Relation } from "typeorm";
 
 /**
- * One distinct sense of a morpheme, discovered from the words that bear it.
+ * One distinct sense of an affix, discovered from the words that bear it.
  *
- * The natural key is the morpheme and position, so a rerun updates a sense in place. The definition stays null until a model induces it.
+ * The natural key is the affix, held in the morpheme column, and position, so a rerun updates a sense in place. The definition stays null until a model induces it.
  */
 @Entity({
   comment: "One induced sense of a morpheme, with its induced definition",
@@ -22,6 +20,10 @@ import type { Relation } from "typeorm";
 @Index("morpheme_senses_id_morpheme", ["id", "morphemeId"], { unique: true })
 @Unique("morpheme_senses_morpheme_position", ["morphemeId", "position"])
 export class MorphemeSense extends PostgresqlUpdatableEntity {
+  @JoinColumn({ name: "morpheme_id" })
+  @ManyToOne(() => Affix, { nullable: false, onDelete: "CASCADE" })
+  affix?: Relation<Affix>;
+
   @Column("text", {
     comment: "The induced definition of the sense, null until it is induced",
     nullable: true,
@@ -40,11 +42,7 @@ export class MorphemeSense extends PostgresqlUpdatableEntity {
   })
   inducedVersion?: null | string;
 
-  @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "CASCADE" })
-  morpheme?: Relation<Morpheme>;
-
-  @Column("uuid", { comment: "The morpheme this is a sense of" })
+  @Column("uuid", { comment: "The affix this is a sense of" })
   morphemeId!: string;
 
   @Column("smallint", {

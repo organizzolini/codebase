@@ -1,0 +1,73 @@
+set local lock_timeout = '10s';
+
+set local statement_timeout = '5min';
+
+create type sempientor.affix_kind as enum ('prefix', 'suffix');
+
+create table affixes (
+    id uuid not null default uuidv7(),
+    created_at timestamp with time zone not null default now(),
+    created_by uuid,
+    updated_at timestamp with time zone not null default now(),
+    updated_by uuid,
+    attested boolean not null default false,
+    form text not null,
+    kind sempientor.affix_kind not null,
+    "language" text not null default 'en',
+    word_count bigint not null default '0',
+    constraint affixes_natural_key unique ("language", form, kind),
+    constraint "PK_191be2a918956ca5f4db802c5f3" primary key (id)
+);
+comment on column affixes.id is 'Primary key, a uuidv7 the database assigns on insert';
+comment on column affixes.created_at is 'Timestamp when the record was created';
+comment on column affixes.created_by is 'Identifier of the user or process that created the record';
+comment on column affixes.updated_at is 'Timestamp when the record was last updated';
+comment on column affixes.updated_by is 'Identifier of the user or process that last updated the record';
+comment on column affixes.attested is 'Whether Wiktionary acknowledges the affix in a word''s etymology';
+comment on column affixes.form is 'The spelling of the affix, without hyphens';
+comment on column affixes.kind is 'Whether the affix begins or ends the words that bear it';
+comment on column affixes."language" is 'The language code of the affix, such as en';
+comment on column affixes.word_count is 'How many words bear the affix';
+
+comment on table affixes is 'An affix: a prefix or suffix form that words in a language share';
+
+create table word_affixes (
+    id uuid not null default uuidv7(),
+    created_at timestamp with time zone not null default now(),
+    created_by uuid,
+    updated_at timestamp with time zone not null default now(),
+    updated_by uuid,
+    affix_id uuid not null,
+    stem text not null,
+    stem_word_id uuid,
+    word_id uuid not null,
+    constraint word_affixes_word_affix unique (word_id, affix_id),
+    constraint "PK_4afa8e46b8291153454ca6866a5" primary key (id)
+);
+comment on column word_affixes.id is 'Primary key, a uuidv7 the database assigns on insert';
+comment on column word_affixes.created_at is 'Timestamp when the record was created';
+comment on column word_affixes.created_by is 'Identifier of the user or process that created the record';
+comment on column word_affixes.updated_at is 'Timestamp when the record was last updated';
+comment on column word_affixes.updated_by is 'Identifier of the user or process that last updated the record';
+comment on column word_affixes.affix_id is 'The affix the word bears';
+comment on column word_affixes.stem is 'The word''s spelling without the affix';
+comment on column word_affixes.stem_word_id is 'The word spelled as the stem, null if there is none';
+comment on column word_affixes.word_id is 'The word that bears the affix';
+
+create index word_affixes_affix_id on word_affixes (affix_id);
+
+create index word_affixes_stem_word_id on word_affixes (stem_word_id);
+
+comment on table word_affixes is 'A word that bears an affix, with the stem left without it';
+
+alter table word_affixes add constraint "FK_13ca4120d47c1ed58a2f074ca23" foreign key (
+    affix_id
+) references affixes (id) on delete cascade on update no action;
+
+alter table word_affixes add constraint "FK_32c21ba8bb32b7a7b005f50a266" foreign key (
+    stem_word_id
+) references words (id) on delete set null on update no action;
+
+alter table word_affixes add constraint "FK_8f2558459b1969be2aeb25a9777" foreign key (word_id) references words (
+    id
+) on delete cascade on update no action;

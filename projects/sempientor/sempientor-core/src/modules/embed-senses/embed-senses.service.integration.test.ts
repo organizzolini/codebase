@@ -186,7 +186,7 @@ describe(EmbedSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
 
     const text = await readFile(FIXTURE, "utf8");

@@ -146,7 +146,10 @@ describe(MorphemizeWordService, () => {
 
     for (const affix of AFFIXES) {
       const morpheme = await one(
-        "insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id",
+        `with m as (insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id, form, kind, language),
+       a as (insert into affixes (id, form, kind, language)
+             select id, form, kind::text::affix_kind, language from m where kind in ('prefix', 'suffix'))
+     select id from m`,
         [affix.form, affix.kind],
       );
 
@@ -203,7 +206,7 @@ describe(MorphemizeWordService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table morphemes, senses, words cascade",
+      "truncate table affixes, morphemes, senses, words cascade",
     );
     await seed();
   });

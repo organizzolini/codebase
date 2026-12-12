@@ -7,6 +7,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
+import { Affix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
 import {
   Morpheme,
@@ -35,17 +36,27 @@ interface Occurrence {
 describe("morpheme senses entities", () => {
   let database: DatabaseTestingModule;
 
-  /** Saves a morpheme of a form and kind. */
+  /**
+   * Saves a morpheme of a form and kind. A prefix or a suffix is also saved
+   * as an affix of the same id, the one an induced sense is keyed to.
+   */
   async function saveMorpheme(
     form: string,
     kind: Morpheme["kind"],
   ): Promise<Morpheme> {
     const morphemes = database.repository(Morpheme);
+    const saved = await morphemes.save(morphemes.create({ form, kind }));
 
-    return morphemes.save(morphemes.create({ form, kind }));
+    if (kind === "prefix" || kind === "suffix") {
+      const affixes = database.repository(Affix);
+
+      await affixes.save(affixes.create({ form, id: saved.id, kind }));
+    }
+
+    return saved;
   }
 
-  /** Saves an induced sense of a morpheme at a position. */
+  /** Saves an induced sense of an affix at a position. */
   async function saveSense(
     morpheme: Morpheme,
     position: number,
@@ -120,7 +131,7 @@ describe("morpheme senses entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table morpheme_sense_members, morpheme_senses, morphemization_parts, morphemizations, morphemes, words cascade",
+      "truncate table morpheme_sense_members, morpheme_senses, affixes, morphemization_parts, morphemizations, morphemes, words cascade",
     );
   });
 
@@ -324,13 +335,13 @@ describe("morpheme senses entities", () => {
     ).resolves.toBe(1);
   });
 
-  it("deletes a morpheme's senses with the morpheme once no part uses it", async () => {
+  it("deletes an affix's senses with the affix", async () => {
     expect.hasAssertions();
 
     const er = await saveMorpheme("er", "suffix");
 
     await saveSense(er, 0, "one who does");
-    await database.repository(Morpheme).delete({ id: er.id });
+    await database.repository(Affix).delete({ id: er.id });
 
     await expect(database.repository(MorphemeSense).count()).resolves.toBe(0);
   });

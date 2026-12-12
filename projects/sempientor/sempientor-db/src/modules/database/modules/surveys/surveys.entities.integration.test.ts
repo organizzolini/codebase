@@ -7,6 +7,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
+import { Affix } from "../affixes/affixes.entities";
 import { Word } from "../lexicon/lexicon.entities";
 import { MorphemeSense } from "../morpheme-senses/morpheme-senses.entities";
 import { Morpheme } from "../morphemization/morphemization.entities";
@@ -67,14 +68,24 @@ describe("surveys entities", () => {
     return words.save(words.create({ lemma, partOfSpeech: "noun" }));
   }
 
-  /** Saves a morpheme of a form and kind. */
+  /**
+   * Saves a morpheme of a form and kind. A prefix or a suffix is also saved
+   * as an affix of the same id, the one an induced sense is keyed to.
+   */
   async function saveMorpheme(
     form: string,
     kind: Morpheme["kind"],
   ): Promise<Morpheme> {
     const morphemes = database.repository(Morpheme);
+    const saved = await morphemes.save(morphemes.create({ form, kind }));
 
-    return morphemes.save(morphemes.create({ form, kind }));
+    if (kind === "prefix" || kind === "suffix") {
+      const affixes = database.repository(Affix);
+
+      await affixes.save(affixes.create({ form, id: saved.id, kind }));
+    }
+
+    return saved;
   }
 
   /** Saves an occupancy of a candidate by a word. */
@@ -98,7 +109,7 @@ describe("surveys entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table occupancies, candidate_parts, candidates, surveys, morpheme_senses, morphemes, words cascade",
+      "truncate table occupancies, candidate_parts, candidates, surveys, morpheme_senses, affixes, morphemes, words cascade",
     );
   });
 

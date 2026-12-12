@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
 import {
+  Affix,
   Morpheme,
   Morphemization,
   MorphemizationPart,
@@ -46,6 +47,26 @@ export class MorphemizeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The id of the attested affix a prefix or suffix stands for, written if absent; none for other kinds. */
+  private async attestedAffixId(
+    manager: EntityManager,
+    { form, kind, language }: { form: string; kind: string; language: string },
+  ): Promise<string | undefined> {
+    if (kind !== "prefix" && kind !== "suffix") {
+      return undefined;
+    }
+
+    const { identifiers } = await manager
+      .createQueryBuilder()
+      .insert()
+      .into(Affix)
+      .values({ attested: true, form, kind, language })
+      .orUpdate(["attested"], ["language", "form", "kind"])
+      .execute();
+
+    return identifiers[0]?.["id"] as string;
+  }
 
   /** Writes one batch in the transaction that moves the checkpoint, then returns what it did. */
   private async commitBatch(
@@ -135,11 +156,26 @@ export class MorphemizeService {
     const ids: string[] = [];
 
     for (const { form, kind } of decomposition) {
-      await manager.upsert(Morpheme, { form, kind, language }, [
-        "language",
-        "form",
-        "kind",
-      ]);
+      const affixId = await this.attestedAffixId(manager, {
+        form,
+        kind,
+        language,
+      });
+
+      // shortcut: a prefix or suffix morpheme takes its affix's id until discovery replaces it
+      await (affixId === undefined
+        ? manager.upsert(Morpheme, { form, kind, language }, [
+            "language",
+            "form",
+            "kind",
+          ])
+        : manager
+            .createQueryBuilder()
+            .insert()
+            .into(Morpheme)
+            .values({ form, id: affixId, kind, language })
+            .orIgnore()
+            .execute());
 
       const morpheme = await manager.findOneByOrFail(Morpheme, {
         form,

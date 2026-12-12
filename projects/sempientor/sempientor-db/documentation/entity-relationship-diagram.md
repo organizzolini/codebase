@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[candidates (16 tables)](#candidates-16-tables) · [Standalone tables](#standalone-tables)
+[candidates (18 tables)](#candidates-18-tables) · [Standalone tables](#standalone-tables)
 
-## candidates (16 tables)
+## candidates (18 tables)
 
 ```mermaid
 erDiagram
@@ -16,7 +16,7 @@ erDiagram
   candidate_parts }o--|| morpheme_senses : sense
   coinages }o--|| candidates : candidate
   model_verdicts }o--|| candidates : candidate
-  morpheme_senses }o--|| morphemes : morpheme
+  morpheme_senses }o--|| affixes : affix
   morpheme_sense_members }o--|| morphemization_parts : morphemizationPart
   morpheme_sense_members }o--|| morpheme_senses : sense
   morpheme_sense_members }o--|| senses : wordSense
@@ -32,6 +32,21 @@ erDiagram
   senses }o--|| words : word
   words ||--o{ pronunciations : pronunciations
   words ||--o{ senses : senses
+  word_affixes }o--|| affixes : affix
+  word_affixes }o--|| words : stemWord
+  word_affixes }o--|| words : word
+  affixes {
+    string id PK "not nullable"
+    boolean attested "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string form "not nullable"
+    enum kind "not nullable"
+    string language "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    int wordCount "not nullable"
+  }
   candidates {
     string id PK "not nullable"
     enum attestationSource "nullable"
@@ -203,6 +218,17 @@ erDiagram
     string partOfSpeech "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
+  }
+  word_affixes {
+    string id PK "not nullable"
+    string affixId "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string stem "not nullable"
+    string stemWordId "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string wordId "not nullable"
   }
 ```
 

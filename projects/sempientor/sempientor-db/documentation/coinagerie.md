@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **able**: The suffix -able, the example suffix of a Morpheme row in the undoable test fixture.
+- **affix**:
 - **al**: The suffix -al, which composes the describal candidate fixture as a Morpheme of kind suffix.
 - **assay**: A deterministic test of a candidate, such as form blocking, whose verdict is stored on the candidate.
 - **bake**: The root verb of the baker fixture, a Morpheme of kind root that the suffix er attaches to.
@@ -35,6 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ing**: The suffix -ing, a second suffix Morpheme in the member fixtures, used to show a sense cannot be assigned across morphemes.
 - **ipa**: A pronunciation written in the International Phonetic Alphabet, the text a Pronunciation row stores.
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.
+- **kindness**:
 - **lexicon**: The attested English entries ingested from the dictionary, and the Pronunciation source value naming transcriptions that came from it.
 - **morpheme**: Entity holding one atomic piece of words: its form, its kind of position and its language, unique by those three.
 - **morphemization**: Entities recording how one Word decomposes: a Morphemization row per reading, with ordered parts, or a status of unmorphemized when the source has none.
@@ -51,6 +53,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the schema these tables live in.
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
 - **smallint**: The two-byte Postgres integer type of a Sense position and a Word etymology number, whose values stay small.
+- **stem**:
 - **subvector**: The pgvector function that takes a range of a vector's dimensions; the index uses the first 1024 of each embedding.
 - **survey**: Entity recording one run of a kind of gap search with its parameters, unique by kind and parameters, and owning the Candidates it generated.
 - **syllable**: The unit a transcription is split into at its stress marks and dots, each holding one nucleus with its onset and coda.

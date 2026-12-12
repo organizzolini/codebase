@@ -162,7 +162,7 @@ describe(MorphemizeService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await lexicon.ingest({
       identity: "lexicon",
@@ -249,6 +249,45 @@ describe(MorphemizeService, () => {
         status: "decomposed",
       },
     ]);
+  });
+
+  it("records each prefix and suffix as an attested affix that shares the morpheme's id", async () => {
+    expect.hasAssertions();
+
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(lexiconLines),
+    });
+
+    const rows = await database.dataSource.query<
+      { attested: boolean; form: string; kind: string; sameId: boolean }[]
+    >(
+      `select a.form, a.kind::text as kind, a.attested, a.id = m.id as "sameId"
+         from affixes a
+         join morphemes m on m.language = a.language and m.form = a.form and m.kind::text = a.kind::text
+        order by a.kind, a.form`,
+    );
+
+    expect(rows).toStrictEqual(
+      [
+        ["able", "suffix"],
+        ["anglo", "prefix"],
+        ["ism", "suffix"],
+        ["ist", "suffix"],
+        ["phone", "suffix"],
+        ["un", "prefix"],
+      ]
+        .toSorted(([formA, kindA], [formB, kindB]) =>
+          `${kindA}${formA}`.localeCompare(`${kindB}${formB}`),
+        )
+        .map(([form, kind]) => ({
+          attested: true,
+          form,
+          kind,
+          sameId: true,
+        })),
+    );
+    await expect(countOf("affixes")).resolves.toBe(6);
   });
 
   it("keeps a compound analyzed inside a word's own decomposition out of its readings", async () => {

@@ -303,7 +303,7 @@ describe(BlockMeaningService, () => {
   beforeEach(async () => {
     embedded = new DeterministicModelService();
     await database.dataSource.query(
-      "truncate table surveys, ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
