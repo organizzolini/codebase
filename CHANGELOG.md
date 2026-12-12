@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.35.0](https://github.com/organizzolini/codebase/compare/v6.34.1...v6.35.0) (2026-12-12)
+
+### ✨ Features
+
+* **sempientor,inference:** ✨ assay candidates through batched quota-aware requests ([#2967](https://github.com/organizzolini/codebase/issues/2967)) ([6590bee](https://github.com/organizzolini/codebase/commit/6590bee5f3ff4c6f6a19e55c407967d53d4ef6df)), closes [#530](https://github.com/organizzolini/codebase/issues/530) [#529](https://github.com/organizzolini/codebase/issues/529) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ add the semant command to infer a word's definition from its morphemes ([#2972](https://github.com/organizzolini/codebase/issues/2972)) ([d1f724d](https://github.com/organizzolini/codebase/commit/d1f724dbfef2e176a0dc2237c568a8eea2f6812a)), closes [#1107](https://github.com/organizzolini/codebase/issues/1107) [#522](https://github.com/organizzolini/codebase/issues/522) [#2971](https://github.com/organizzolini/codebase/issues/2971)
+* **sempientor:** ✨ add the syntax command to synthesize candidate coinages ([#2973](https://github.com/organizzolini/codebase/issues/2973)) ([6c8e458](https://github.com/organizzolini/codebase/commit/6c8e458f0912dd759ce224e15dcb6917477fa284)), closes [#1111](https://github.com/organizzolini/codebase/issues/1111) [#522](https://github.com/organizzolini/codebase/issues/522) [#2972](https://github.com/organizzolini/codebase/issues/2972)
+* **sempientor:** ✨ render coinages as a dictionary and surveys as summaries ([#2970](https://github.com/organizzolini/codebase/issues/2970)) ([92d9b52](https://github.com/organizzolini/codebase/commit/92d9b52e95643de2fa6726e6774a05c9494a0538)), closes [#533](https://github.com/organizzolini/codebase/issues/533) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ review export, import and coinage definitions ([#2969](https://github.com/organizzolini/codebase/issues/2969)) ([695ec97](https://github.com/organizzolini/codebase/commit/695ec978da5f05f0a52fcd1dc9efb47137d23171)), closes [#532](https://github.com/organizzolini/codebase/issues/532) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ score phonotactic wordlikeness and survey monosyllabic gaps ([#2968](https://github.com/organizzolini/codebase/issues/2968)) ([9659369](https://github.com/organizzolini/codebase/commit/965936999c6f12078ec25cdfbb3dcd50a9847b6e)), closes [#531](https://github.com/organizzolini/codebase/issues/531) [#530](https://github.com/organizzolini/codebase/issues/530) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ survey semantic gaps by probing named points and empty cells ([#2971](https://github.com/organizzolini/codebase/issues/2971)) ([d9466d9](https://github.com/organizzolini/codebase/commit/d9466d93f9e755a6f1f237def42a8c80a2f61989)), closes [#534](https://github.com/organizzolini/codebase/issues/534) [#522](https://github.com/organizzolini/codebase/issues/522) [#2970](https://github.com/organizzolini/codebase/issues/2970)
+
+### 🐛 Bug Fixes
+
+* **sempientor:** 🐛 make the meaning judge reply usable and stop an affix blocking its own coinages ([#2975](https://github.com/organizzolini/codebase/issues/2975)) ([f4b3f10](https://github.com/organizzolini/codebase/commit/f4b3f10b26a23141bfef3cb72cf664b4de4f9a08)), closes [#2974](https://github.com/organizzolini/codebase/issues/2974) [#2973](https://github.com/organizzolini/codebase/issues/2973) [#522](https://github.com/organizzolini/codebase/issues/522)
+
+### 📝 Documentation
+
+* **documentation:** 📝 shorten inference and processes readme descriptions and update emojis ([#3003](https://github.com/organizzolini/codebase/issues/3003)) ([f6afa85](https://github.com/organizzolini/codebase/commit/f6afa85f692142c90910ec76cbb0a306da647953)), closes [#3002](https://github.com/organizzolini/codebase/issues/3002)
+
 ## [6.34.1](https://github.com/organizzolini/codebase/compare/v6.34.0...v6.34.1) (2026-12-12)
 
 ### 🐛 Bug Fixes
