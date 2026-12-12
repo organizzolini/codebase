@@ -57,15 +57,21 @@ export class MorphemizeService {
       return undefined;
     }
 
-    const { identifiers } = await manager
+    await manager
       .createQueryBuilder()
       .insert()
       .into(Affix)
       .values({ attested: true, form, kind, language })
-      .orUpdate(["attested"], ["language", "form", "kind"])
+      .orIgnore()
       .execute();
 
-    return identifiers[0]?.["id"] as string;
+    const affix = await manager.findOneByOrFail(Affix, {
+      form,
+      kind,
+      language,
+    });
+
+    return affix.id;
   }
 
   /** Writes one batch in the transaction that moves the checkpoint, then returns what it did. */
@@ -169,19 +175,23 @@ export class MorphemizeService {
             "form",
             "kind",
           ])
-        : manager
-            .createQueryBuilder()
-            .insert()
-            .into(Morpheme)
-            .values({ form, id: affixId, kind, language })
-            .orIgnore()
-            .execute());
+        : manager.query(
+            `insert into morphemes (id, form, kind, language) values ($1, $2, $3, $4)
+             on conflict (language, form, kind) do nothing`,
+            [affixId, form, kind, language],
+          ));
 
       const morpheme = await manager.findOneByOrFail(Morpheme, {
         form,
         kind,
         language,
       });
+
+      if (affixId !== undefined && morpheme.id !== affixId) {
+        throw new Error(
+          `The ${kind} morpheme "${form}" has id ${morpheme.id}, not its affix's id ${affixId}.`,
+        );
+      }
 
       ids.push(morpheme.id);
     }

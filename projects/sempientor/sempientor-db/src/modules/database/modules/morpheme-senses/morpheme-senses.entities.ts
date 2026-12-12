@@ -14,7 +14,7 @@ import type { Relation } from "typeorm";
  * The natural key is the affix, held in the morpheme column, and position, so a rerun updates a sense in place. The definition stays null until a model induces it.
  */
 @Entity({
-  comment: "One induced sense of a morpheme, with its induced definition",
+  comment: "One induced sense of an affix, with its induced definition",
   name: "morpheme_senses",
 })
 @Index("morpheme_senses_id_morpheme", ["id", "morphemeId"], { unique: true })
@@ -46,24 +46,24 @@ export class MorphemeSense extends PostgresqlUpdatableEntity {
   morphemeId!: string;
 
   @Column("smallint", {
-    comment: "Zero-based place of the sense among its morpheme's senses",
+    comment: "Zero-based place of the sense among its affix's senses",
   })
   position!: number;
 }
 
 /**
- * The induced sense of a morpheme that one attested occurrence of it realizes.
+ * The induced sense of an affix that one attested occurrence of it realizes.
  *
- * The natural key is the morphemization part, so an occurrence has exactly one sense and a rerun updates it in place. Composite foreign keys keep the part and the sense on the same morpheme.
+ * The natural key is the morphemization part, so an occurrence has exactly one sense and a rerun updates it in place. Composite foreign keys keep the part and the sense on the same id.
  */
 @Entity({
-  comment: "The induced sense of a morpheme realized by one word's occurrence",
+  comment: "The induced sense of an affix realized by one word's occurrence",
   name: "morpheme_sense_members",
 })
 @Unique("morpheme_sense_members_morphemization_part", ["morphemizationPartId"])
 export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
   @Column("uuid", {
-    comment: "The morpheme both the part and the sense are of",
+    comment: "The affix of the sense, sharing the part's morpheme id",
   })
   @Index("morpheme_sense_members_morpheme_id")
   morphemeId!: string;

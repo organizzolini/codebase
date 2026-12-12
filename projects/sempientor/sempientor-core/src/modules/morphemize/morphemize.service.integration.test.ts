@@ -290,6 +290,48 @@ describe(MorphemizeService, () => {
     await expect(countOf("affixes")).resolves.toBe(6);
   });
 
+  it("leaves an existing affix's attestation and word count as they are", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "insert into affixes (form, kind, attested, word_count) values ('un', 'prefix', false, 5)",
+    );
+    await morphemize.morphemize({
+      identity: "marked",
+      stream: streamOf([
+        withTemplates("unhappy", "noun", [affix("un-", "happy")]),
+      ]),
+    });
+
+    const rows = await database.dataSource.query<
+      { attested: boolean; sameId: boolean; wordCount: number }[]
+    >(
+      `select a.attested, a.word_count::int as "wordCount", a.id = m.id as "sameId"
+         from affixes a join morphemes m on m.form = a.form and m.kind::text = a.kind::text`,
+    );
+
+    expect(rows).toStrictEqual([
+      { attested: false, sameId: true, wordCount: 5 },
+    ]);
+  });
+
+  it("refuses a prefix morpheme that does not share its affix's id", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "insert into morphemes (form, kind) values ('un', 'prefix')",
+    );
+
+    await expect(
+      morphemize.morphemize({
+        identity: "marked",
+        stream: streamOf([
+          withTemplates("unhappy", "noun", [affix("un-", "happy")]),
+        ]),
+      }),
+    ).rejects.toThrow(/not its affix's id/u);
+  });
+
   it("keeps a compound analyzed inside a word's own decomposition out of its readings", async () => {
     expect.hasAssertions();
 

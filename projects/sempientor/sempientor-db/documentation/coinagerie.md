@@ -54,6 +54,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
 - **smallint**: The two-byte Postgres integer type of a Sense position and a Word etymology number, whose values stay small.
 - **stem**:
+- **substr**:
 - **subvector**: The pgvector function that takes a range of a vector's dimensions; the index uses the first 1024 of each embedding.
 - **survey**: Entity recording one run of a kind of gap search with its parameters, unique by kind and parameters, and owning the Candidates it generated.
 - **syllable**: The unit a transcription is split into at its stress marks and dots, each holding one nucleus with its onset and coda.

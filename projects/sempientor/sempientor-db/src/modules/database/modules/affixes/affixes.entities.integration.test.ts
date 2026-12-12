@@ -308,6 +308,10 @@ describe("affixes entities", () => {
          select id, 0, 'one who' from morphemes where form = 'er'`,
       );
       await run(
+        `insert into morpheme_senses (morpheme_id, position, definition)
+         select id, 0, 'a root sense' from morphemes where form = 'bake'`,
+      );
+      await run(
         `insert into morpheme_sense_members (morpheme_id, morphemization_part_id, sense_id)
          select s.morpheme_id, p.id, s.id
            from morpheme_senses s
@@ -398,6 +402,58 @@ describe("affixes entities", () => {
       await expect(
         column("select count(*)::text as value from morpheme_sense_members"),
       ).resolves.toStrictEqual(["0"]);
+    });
+
+    it("keeps no sense of a morpheme that is not an affix", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        column(
+          "select definition as value from morpheme_senses order by definition",
+        ),
+      ).resolves.toStrictEqual(["one who"]);
+    });
+
+    it("rolls back with data added after it, and rolls forward again", async () => {
+      expect.hasAssertions();
+
+      await database.dataSource.query(
+        `insert into affixes (form, kind) values ('ness', 'suffix')`,
+      );
+      await database.dataSource.query(
+        `insert into morpheme_senses (morpheme_id, position, definition)
+         select id, 0, 'state of' from affixes where form = 'ness'`,
+      );
+      await database.dataSource.query(
+        `insert into word_affixes (word_id, affix_id, stem)
+         select w.id, a.id, 'kind' from words w, affixes a where w.lemma = 'unhappy' and a.form = 'ness'`,
+      );
+      await database.dataSource.query(
+        "insert into morphemes (form, kind) values ('er', 'suffix')",
+      );
+
+      await migrate("down");
+
+      await expect(
+        column("select to_regclass('affixes')::text as value"),
+      ).resolves.toStrictEqual([null]);
+      await expect(
+        column(
+          `select m.form || ':' || s.definition as value
+             from morpheme_senses s join morphemes m on m.id = s.morpheme_id`,
+        ),
+      ).resolves.toStrictEqual(["ness:state of"]);
+
+      await migrate("up");
+
+      await expect(
+        column(
+          "select form || ':' || kind as value from affixes order by form",
+        ),
+      ).resolves.toStrictEqual(["dis:prefix", "er:suffix", "ness:suffix"]);
+      await expect(
+        column("select definition as value from morpheme_senses"),
+      ).resolves.toStrictEqual(["state of"]);
     });
 
     it("deletes undecided candidates that used an affix and keeps the reviewed one", async () => {
