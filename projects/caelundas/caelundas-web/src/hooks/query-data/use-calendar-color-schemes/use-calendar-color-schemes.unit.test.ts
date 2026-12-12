@@ -47,6 +47,15 @@ describe(useCalendarColorSchemes, () => {
     FIELDS = createEventGroupFields(await findFixtureFacets());
   });
 
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useCalendarColorSchemes());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.createColorScheme).toBe(first.createColorScheme);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useCalendarColorSchemes());
 

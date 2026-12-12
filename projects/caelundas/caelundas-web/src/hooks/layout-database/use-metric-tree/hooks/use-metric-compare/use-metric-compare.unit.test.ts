@@ -32,6 +32,7 @@ describe(useMetricCompare, () => {
 
     expect(result.current).toStrictEqual({
       compareMetricGroups: expect.any(Function),
+      createGroupComparer: expect.any(Function),
       getSortMetric: expect.any(Function),
     });
   });
@@ -43,6 +44,7 @@ describe(useMetricCompare, () => {
     rerender();
 
     expect(result.current.compareMetricGroups).toBe(first.compareMetricGroups);
+    expect(result.current.createGroupComparer).toBe(first.createGroupComparer);
     expect(result.current.getSortMetric).toBe(first.getSortMetric);
   });
 
@@ -67,5 +69,17 @@ describe(useMetricCompare, () => {
         RIGHT,
       ]),
     ).toBeGreaterThan(0);
+  });
+
+  it("breaks the ties of one sort with the next", () => {
+    const { createGroupComparer } = renderHook(() => useMetricCompare(READERS))
+      .result.current;
+    const compare = createGroupComparer([
+      { sortKey: "NAME" },
+      { sortDirection: "DESC", sortKey: "ORDER" },
+    ]);
+
+    expect(compare(LEFT, { ...RIGHT, label: "A" })).toBeGreaterThan(0);
+    expect(compare(LEFT, RIGHT)).toBeLessThan(0);
   });
 });

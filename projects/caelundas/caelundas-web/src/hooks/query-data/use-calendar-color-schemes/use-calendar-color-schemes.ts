@@ -92,7 +92,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
         legend: painters[0].legend,
       };
     },
-    [readDepth],
+    [getEventColor, paintTagRoots, paintTags, paintValues, readDepth],
   );
 
   // ♻️ Lifecycle

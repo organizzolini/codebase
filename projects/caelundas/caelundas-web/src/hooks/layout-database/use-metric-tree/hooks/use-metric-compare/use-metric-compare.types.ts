@@ -15,6 +15,12 @@ export interface UseMetricCompareResult {
     pair: readonly [MetricGroup, MetricGroup],
   ) => number;
   /**
+   * How two groups order under several sorts, the first deciding and each next breaking its ties.
+   */
+  createGroupComparer: (
+    sorts: readonly QuerySortLevel[],
+  ) => (left: MetricGroup, right: MetricGroup) => number;
+  /**
    * The metric a sort measures: its own, or the event count.
    */
   getSortMetric: (sort: QuerySortLevel) => string | undefined;

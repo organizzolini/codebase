@@ -92,8 +92,29 @@ export function useMetricCompare(
     [compareNatural, getSortMetric, readValue],
   );
 
+  /**
+   * How two groups order under several sorts, the first deciding and each next breaking its ties.
+   */
+  const createGroupComparer = useCallback(
+    (
+      sorts: readonly QuerySortLevel[],
+    ): ((left: MetricGroup, right: MetricGroup) => number) =>
+      (left, right) => {
+        for (const sort of sorts) {
+          const result = compareMetricGroups(sort, [left, right]);
+
+          if (result !== 0) {
+            return result;
+          }
+        }
+
+        return 0;
+      },
+    [compareMetricGroups],
+  );
+
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { compareMetricGroups, getSortMetric };
+  return { compareMetricGroups, createGroupComparer, getSortMetric };
 }

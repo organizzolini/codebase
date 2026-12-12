@@ -4,10 +4,10 @@ import { useEventGroupOrder } from "../../group-strip/use-event-group-order/use-
 import { useMetricValues } from "../use-metric-values/use-metric-values";
 
 import { useMetricCompare } from "./hooks/use-metric-compare/use-metric-compare";
-import { useMetricGroupsShape } from "./hooks/use-metric-groups-shape/use-metric-groups-shape";
 
 import type {
   MetricGroup,
+  MetricNode,
   MetricTreeIds,
 } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
@@ -22,11 +22,10 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
   const { compareNatural } = useEventGroupOrder();
   const { findMetricValue } = useMetricValues();
-  const { compareMetricGroups, getSortMetric } = useMetricCompare({
+  const { createGroupComparer, getSortMetric } = useMetricCompare({
     compareNatural,
     findMetricValue,
   });
-  const { flattenMetricGroups } = useMetricGroupsShape();
 
   // 🏗 Setup
 
@@ -70,6 +69,42 @@ export function useMetricTree(): UseMetricTreeResult {
   );
 
   /**
+   * The groups the tree shows with some open: each open group gives way to its subgroups, and the rest show themselves, in order.
+   */
+  const flattenMetricGroups = useCallback(
+    (
+      groups: readonly MetricGroup[],
+      expanded: ReadonlySet<string>,
+    ): MetricNode[] => {
+      const nodes: MetricNode[] = [];
+      // A stack, popped from the end, so the groups go on it last first.
+      const pending = groups
+        .map((group) => ({ ancestors: [] as readonly MetricGroup[], group }))
+        .toReversed();
+
+      for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+        const { ancestors, group } = item;
+        const children = group.children ?? [];
+
+        if (children.length > 0 && expanded.has(group.id)) {
+          const next = [...ancestors, group];
+
+          pending.push(
+            ...children
+              .map((child) => ({ ancestors: next, group: child }))
+              .toReversed(),
+          );
+        } else {
+          nodes.push({ ancestors, group, isExpandable: children.length > 0 });
+        }
+      }
+
+      return nodes;
+    },
+    [],
+  );
+
+  /**
    * The tree with every level ordered by the sorts, the first sort first; the same tree when there are none.
    */
   const sortMetricGroups = useCallback(
@@ -81,17 +116,7 @@ export function useMetricTree(): UseMetricTreeResult {
         return groups;
       }
 
-      const compare = (left: MetricGroup, right: MetricGroup): number => {
-        for (const sort of sorts) {
-          const result = compareMetricGroups(sort, [left, right]);
-
-          if (result !== 0) {
-            return result;
-          }
-        }
-
-        return 0;
-      };
+      const compare = createGroupComparer(sorts);
       const sorted = groups.map((group) => ({ ...group })).toSorted(compare);
       // A loop rather than recursion keeps the stack flat however deep it goes.
       const pending = [...sorted];
@@ -107,7 +132,7 @@ export function useMetricTree(): UseMetricTreeResult {
 
       return sorted;
     },
-    [compareMetricGroups],
+    [createGroupComparer],
   );
 
   // ♻️ Lifecycle
