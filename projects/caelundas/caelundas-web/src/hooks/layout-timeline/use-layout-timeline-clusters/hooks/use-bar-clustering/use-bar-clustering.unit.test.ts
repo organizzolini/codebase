@@ -1,14 +1,35 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTimelineClusters } from "./use-timeline-clusters";
+import { useBarClustering } from "./use-bar-clustering";
 
-import type { TimelineBar } from "../../../components/layouts/layout-timeline/layout-timeline.types";
+import type { TimelineBar } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
-const { clusterTimelineBars, getClusterSpan } = renderHook(() =>
-  useTimelineClusters(),
-).result.current;
+/**
+ * The bars a hook clusters at a width, found through the zoom that gives it.
+ */
+function clusterTimelineBars(
+  bars: readonly GanttEvent<TimelineBar>[],
+  span: number,
+): GanttEvent<TimelineBar>[] {
+  // Month at zoom 1 covers a marker's width of 9 hours; scale the zoom to the width asked for.
+  const zoom = (9 * HOUR) / span;
+
+  return renderHook(() => useBarClustering(bars, { scale: "month", zoom }))
+    .result.current.bars;
+}
+
+/**
+ * How much time a marker's width covers at a scale and zoom.
+ */
+function getClusterSpan(
+  scale: "day" | "month" | "week" | "year",
+  zoom: number,
+): number {
+  return renderHook(() => useBarClustering([], { scale, zoom })).result.current
+    .span;
+}
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -49,8 +70,8 @@ function bar(row: string, minute: number, length = 0): GanttEvent<TimelineBar> {
   };
 }
 
-describe(useTimelineClusters, () => {
-  describe(getClusterSpan, () => {
+describe(useBarClustering, () => {
+  describe("span", () => {
     it.each([
       { expected: 9 * MINUTE, scale: "day", zoom: 1 },
       { expected: 0.6 * MINUTE, scale: "day", zoom: 15 },
@@ -74,7 +95,7 @@ describe(useTimelineClusters, () => {
     });
   });
 
-  describe(clusterTimelineBars, () => {
+  describe("bars", () => {
     it("draws thousands of overlapping markers as one count", () => {
       const crowded = Array.from({ length: 2000 }, (_, index) =>
         bar("aspect", index / 1000),
@@ -143,11 +164,25 @@ describe(useTimelineClusters, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineClusters());
+    const { result } = renderHook(() =>
+      useBarClustering([], { scale: "day", zoom: 1 }),
+    );
 
     expect(result.current).toStrictEqual({
-      clusterTimelineBars: expect.any(Function),
-      getClusterSpan: expect.any(Function),
+      bars: [],
+      span: expect.any(Number),
     });
+  });
+
+  it("keeps its bars across a rerender of the same inputs", () => {
+    const bars = [bar("aspect", 0), bar("aspect", 1)];
+    const { rerender, result } = renderHook(() =>
+      useBarClustering(bars, { scale: "day", zoom: 1 }),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.bars).toBe(first.bars);
   });
 });
