@@ -55,6 +55,19 @@ describe(useClusterInput, () => {
     ).toStrictEqual(["Aspect", "Sign"]);
   });
 
+  it("lists those groups in the API's order when it gave one", () => {
+    const { result } = renderHook(() =>
+      useClusterInput({
+        ...OPTIONS,
+        groupOrder: [{ id: "/0:id-Sign" }, { id: "/0:id-Aspect" }],
+      }),
+    );
+
+    expect(
+      result.current.groupsOf(BOTH).map((group) => group.label),
+    ).toStrictEqual(["Sign", "Aspect"]);
+  });
+
   it("adds and groups nothing when the layout does not merge", () => {
     const { result } = renderHook(() =>
       useClusterInput({ ...OPTIONS, enabled: false }),

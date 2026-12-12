@@ -11,8 +11,10 @@ import type {
 } from "../../../graphql/generated/operations";
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -40,6 +42,10 @@ export interface LayoutCalendarProperties {
    * The levels whose first groups the busy cells; the default's when empty.
    */
   grouping?: readonly EventGroupLevelInput[];
+  /**
+   * The API's order of the groups; by their tags' order when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;
@@ -48,10 +54,6 @@ export interface LayoutCalendarProperties {
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */
   onOpenDay?: DayOpener | undefined;
-  /**
-   * How the groups of a cell are ordered; by their tags' order when absent.
-   */
-  sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
 }
 

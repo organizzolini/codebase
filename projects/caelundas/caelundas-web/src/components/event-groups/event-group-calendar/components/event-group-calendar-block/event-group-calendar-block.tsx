@@ -52,12 +52,12 @@ export function EventGroupCalendarBlock(
   // 🪝 Hooks
   const { buildCalendarGroups } = useEventGroups();
   const { getGroupPillProperties } = usePill();
-  const sort = use(CellGroupOrderingContext);
+  const ordering = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const tree = expanded
     ? buildCalendarGroups(members, grouping ?? [], {
         colors: groupColors,
-        ...sort,
+        ...ordering,
       })
     : [];
   let nested: readonly EventGroupNode[] = [];

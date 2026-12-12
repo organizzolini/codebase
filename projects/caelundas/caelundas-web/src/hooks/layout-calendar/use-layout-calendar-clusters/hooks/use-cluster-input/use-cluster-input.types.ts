@@ -1,6 +1,9 @@
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";
 
@@ -22,6 +25,7 @@ export interface UseClusterInputOptions {
   fields: readonly EventGroupField[];
   firstDay: string;
   grouping: readonly EventGroupLevelInput[];
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   lastDay: string;
   timeZone: string;
 }

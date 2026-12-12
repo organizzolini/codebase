@@ -10,7 +10,7 @@ import type { UseBuildEventGroupsResult } from "./hooks/use-build-event-groups/u
 // 🏷️ Types
 
 /**
- * What orders and colors a cell's groups.
+ * What names, orders and colors a cell's groups.
  */
 export interface CalendarGroupOptions extends CellGroupOrdering {
   /**
@@ -24,7 +24,7 @@ export interface CalendarGroupOptions extends CellGroupOrdering {
  */
 export interface UseEventGroupsResult {
   /**
-   * Builds a cell's group tree, in the calendar's order and colors.
+   * Builds a cell's group tree, in the API's order, and colored.
    */
   buildCalendarGroups: (
     events: readonly CalendarEventRecord[],
