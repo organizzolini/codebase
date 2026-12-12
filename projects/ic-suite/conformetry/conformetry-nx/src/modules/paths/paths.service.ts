@@ -2,14 +2,14 @@ import path from "node:path";
 
 import {
   ConfigurationService,
-  InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
-import { resolveParentDirectory } from "@conformetry/generation";
+import { ParentService } from "@conformetry/generation";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
 import { InstancesService } from "../instances/instances.service";
+import { PatternsService } from "../patterns/patterns.service";
 import { ScopeService } from "../scope/scope.service";
 
 import {
@@ -19,16 +19,9 @@ import {
   PROJECT_INPUT_NAME,
   TYPE_INPUT_NAME,
 } from "./paths.constants";
-import {
-  findModulePath,
-  inferModuleParentPath,
-  matchesSegments,
-} from "./paths.utilities";
 
-import type {
-  AllowedDirectories,
-  ResolveGenerationPathArguments,
-} from "./paths.types";
+import type { AllowedDirectories } from "../patterns/patterns.types";
+import type { ResolveGenerationPathArguments } from "./paths.types";
 import type { Instance } from "@conformetry/configuration";
 import type { Tree } from "@nx/devkit";
 
@@ -45,6 +38,8 @@ export class PathsService {
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
     private readonly scopeService: ScopeService,
+    private readonly patternsService: PatternsService,
+    private readonly parentService: ParentService,
   ) {}
 
   // 🔐 Private Fields
@@ -52,38 +47,6 @@ export class PathsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Refuses a destination the generator's instances are not found in. */
-  private assertDirectoryAllowed(args: {
-    allowedDirectories: AllowedDirectories | undefined;
-    directory: string;
-    generatorName: string | undefined;
-    workspaceRoot: string;
-  }): void {
-    if (args.allowedDirectories?.enforced !== true) {
-      return;
-    }
-
-    const relativeDirectory = path
-      .relative(args.workspaceRoot, args.directory)
-      .split(path.sep)
-      .join("/");
-
-    if (
-      args.allowedDirectories.patterns.some((pattern) => {
-        return this.matchesDirectoryPattern({
-          directory: relativeDirectory,
-          pattern,
-        });
-      })
-    ) {
-      return;
-    }
-
-    throw new InputError(
-      `Generator ${args.generatorName} cannot generate into ${relativeDirectory === "" ? "the workspace root" : relativeDirectory}. Allowed directories: ${args.allowedDirectories.patterns.join(", ")}.`,
-    );
-  }
 
   /**
    * Locates a named module, refusing one the project does not have.
@@ -101,7 +64,7 @@ export class PathsService {
     workspaceRoot: string;
   }): Promise<string> {
     const modulePath =
-      findModulePath({
+      this.resolveModulePath({
         instances: args.instances,
         moduleName: args.moduleName,
       }) ?? (await this.resolveNestedModulePath(args));
@@ -193,7 +156,7 @@ export class PathsService {
   }): string {
     const directory = path.resolve(args.workspaceRoot, args.explicitDirectory);
 
-    this.assertDirectoryAllowed({
+    this.patternsService.assertDirectoryAllowed({
       allowedDirectories: args.allowedDirectories,
       directory,
       generatorName: args.generatorName,
@@ -201,6 +164,54 @@ export class PathsService {
     });
 
     return directory;
+  }
+
+  /**
+   * Infers where a project keeps its modules, from existing ones.
+   *
+   * The directory holding the most wins; no modules, no guess.
+   */
+  private resolveModuleParentPath(args: {
+    instances: Instance[];
+    projectRootPath: string;
+  }): string | undefined {
+    const countsByParent = new Map<string, number>();
+
+    for (const instance of args.instances) {
+      // An instance's path is already the parent: the template supplies the
+      // folder, so nothing is stripped here.
+      const parentPath = instance.path;
+
+      if (!parentPath.startsWith(args.projectRootPath + path.sep)) {
+        continue;
+      }
+
+      countsByParent.set(parentPath, (countsByParent.get(parentPath) ?? 0) + 1);
+    }
+
+    return [...countsByParent.entries()].toSorted(
+      ([left, leftCount], [right, rightCount]) => {
+        return rightCount - leftCount || left.localeCompare(right);
+      },
+    )[0]?.[0];
+  }
+
+  /**
+   * Finds the directory holding an existing module of the given name.
+   *
+   * Used when a generator adds files to an existing module.
+   */
+  private resolveModulePath(args: {
+    instances: Instance[];
+    moduleName: string;
+  }): string | undefined {
+    const instance = args.instances.find((entry) => {
+      return entry.name === args.moduleName;
+    });
+
+    return instance === undefined
+      ? undefined
+      : path.join(instance.path, instance.name);
   }
 
   /**
@@ -287,7 +298,7 @@ export class PathsService {
     if (args.type === undefined && firstAllowed !== undefined) {
       return path.resolve(
         args.workspaceRoot,
-        this.staticDirectoryPrefix(firstAllowed),
+        this.patternsService.staticDirectoryPrefix(firstAllowed),
       );
     }
 
@@ -304,7 +315,7 @@ export class PathsService {
         args.type,
     );
 
-    this.assertDirectoryAllowed({
+    this.patternsService.assertDirectoryAllowed({
       allowedDirectories: args.allowedDirectories,
       directory,
       generatorName: args.generatorName,
@@ -325,7 +336,7 @@ export class PathsService {
     tree: Tree;
     workspaceRoot: string;
   }): string {
-    const resolved = resolveParentDirectory({
+    const resolved = this.parentService.resolveParentDirectory({
       parent: args.parent,
       reader: {
         children: (directory) => args.tree.children(directory),
@@ -357,7 +368,7 @@ export class PathsService {
     }
 
     return (
-      inferModuleParentPath({
+      this.resolveModuleParentPath({
         instances: args.instances,
         projectRootPath: args.projectRootPath,
       }) ?? args.projectRootPath
@@ -411,21 +422,6 @@ export class PathsService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * Whether a workspace-relative directory is one a pattern admits.
-   *
-   * `*` matches part of one folder name, while `**` matches any number of folders.
-   */
-  public matchesDirectoryPattern(args: {
-    directory: string;
-    pattern: string;
-  }): boolean {
-    return matchesSegments({
-      directorySegments: path.posix.normalize(args.directory).split("/"),
-      patternSegments: args.pattern.split("/"),
-    });
-  }
 
   /**
    * Resolves the directory a generator's template tree is laid over.
@@ -490,15 +486,5 @@ export class PathsService {
       instances,
       projectRootPath,
     });
-  }
-
-  /** The folder a pattern points at before its first wildcard segment. */
-  public staticDirectoryPrefix(pattern: string): string {
-    const segments = pattern.split("/");
-    const globIndex = segments.findIndex((segment) => segment.includes("*"));
-
-    return (globIndex === -1 ? segments : segments.slice(0, globIndex)).join(
-      "/",
-    );
   }
 }

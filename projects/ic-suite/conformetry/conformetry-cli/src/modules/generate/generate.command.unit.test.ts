@@ -2,7 +2,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { ConfigurationService, InputError } from "@conformetry/configuration";
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService, ParentModule } from "@conformetry/generation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -42,6 +42,7 @@ describe(GenerateCommand, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(GenerateCommand, {
+      imports: [ParentModule],
       mocks: [ConfigurationService, GenerationService],
     });
 
@@ -73,6 +74,7 @@ describe(GenerateCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GenerateCommand, {
+      imports: [ParentModule],
       mocks: [ConfigurationService, GenerationService],
     });
 
@@ -81,6 +83,7 @@ describe(GenerateCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(GenerateCommand, {
+      imports: [ParentModule],
       mocks: [ConfigurationService, GenerationService],
     });
   });

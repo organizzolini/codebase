@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -6,10 +6,7 @@ import {
   InputError,
   missingDirectoryError,
 } from "@conformetry/configuration";
-import {
-  GenerationService,
-  resolveParentDirectory,
-} from "@conformetry/generation";
+import { GenerationService, ParentService } from "@conformetry/generation";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -47,6 +44,7 @@ export class GenerateCommand extends CommandRunner {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly generationService: GenerationService,
+    private readonly parentService: ParentService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -190,10 +188,13 @@ export class GenerateCommand extends CommandRunner {
 
     return options.parent === undefined
       ? options.directory
-      : resolveParentDirectory({
+      : this.parentService.resolveParentDirectory({
           parent: options.parent,
           reader: {
-            children: (folder) => readdirSync(folder),
+            // A missing scope root reads as empty, so the refusal names it.
+            children: (folder) => {
+              return existsSync(folder) ? readdirSync(folder) : [];
+            },
             isFile: (entry) => statSync(entry).isFile(),
           },
           scopeRoot: options.directory,

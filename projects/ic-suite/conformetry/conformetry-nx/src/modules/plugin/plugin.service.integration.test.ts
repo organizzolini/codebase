@@ -25,20 +25,44 @@ const GENERATORS = ["component", "module"].map((kind) => {
   };
 });
 
+/** A generator whose instances nest, through a recursive pattern. */
+const NESTED_GENERATOR = {
+  description: "A unit folder, nested or not",
+  inputs: { name: { description: "Name in kebab-case", type: "string" } },
+  instances: [
+    { patterns: ["src/units/**/units/*"], tags: ["type:application"] },
+  ],
+  name: "unit",
+  templatePath: "templates/unit",
+};
+
 describe("generating under a parent", () => {
   const readWorkspaceRoot = useTemporaryDirectory("nx-generate-parent");
 
   /** Writes a workspace with `events-calendar` as a top-level component and module. */
-  async function writeWorkspace(workspaceRoot: string): Promise<void> {
+  async function writeWorkspace(
+    workspaceRoot: string,
+    generators: object[] = GENERATORS,
+  ): Promise<void> {
     const files: Record<string, string> = {
       "app/project.json": JSON.stringify({
         name: "app",
         root: "app",
         tags: ["type:application"],
       }),
+      "app/src/components/card/card.md": "# card\n",
+      "app/src/components/events-calendar/components/card/card.md": "# card\n",
       "app/src/components/events-calendar/events-calendar.md": "# calendar\n",
       "app/src/modules/events-calendar/events-calendar.md": "# calendar\n",
-      "conformetry.config.json": JSON.stringify(GENERATORS),
+      ...(generators === GENERATORS
+        ? {}
+        : {
+            "app/src/units/alpha/units/beta/beta.md":
+              "# Beta\n\n## Usage\n\nSay hello to beta.\n",
+            "templates/unit/{{nameKebabCase}}/{{nameKebabCase}}.md":
+              "# {{namePascalCase}}\n\n## Usage\n\nSay hello to {{nameKebabCase}}.\n",
+          }),
+      "conformetry.config.json": JSON.stringify(generators),
       "nx.json": JSON.stringify({
         plugins: [
           {
@@ -106,5 +130,58 @@ describe("generating under a parent", () => {
     ).resolves.toStrictEqual([
       "app/src/modules/events-calendar/modules/day-cell/day-cell.md",
     ]);
+  });
+
+  it("refuses an unknown parent, naming the scope root", async () => {
+    await expect(
+      generate("component", {
+        name: "day-cell",
+        parent: "missing",
+        project: "app",
+      }),
+    ).rejects.toThrow("No unit named missing under app/src/components");
+  });
+
+  it("refuses a parent naming two units, listing both paths", async () => {
+    await expect(
+      generate("component", {
+        name: "day-cell",
+        parent: "card",
+        project: "app",
+      }),
+    ).rejects.toThrow(
+      "app/src/components/card, app/src/components/events-calendar/components/card",
+    );
+  });
+
+  it("finds and scores an instance nested under a parent", async () => {
+    const workspaceRoot = path.join(readWorkspaceRoot(), "nested");
+
+    await writeWorkspace(workspaceRoot, [NESTED_GENERATOR]);
+
+    const pluginService = await resolvePluginService();
+    const result = await pluginService.runValidation({
+      options: {},
+      project: { name: "app", root: "app", tags: ["type:application"] },
+      workspaceRoot,
+    });
+
+    expect(result.ok).toBe(true);
+
+    // A drifted nested instance fails, so the first pass was a real score.
+    await writeFile(
+      path.join(workspaceRoot, "app/src/units/alpha/units/beta/beta.md"),
+      "# Beta\n",
+      "utf8",
+    );
+
+    const drifted = await pluginService.runValidation({
+      options: {},
+      project: { name: "app", root: "app", tags: ["type:application"] },
+      workspaceRoot,
+    });
+
+    expect(drifted.ok).toBe(false);
+    expect(drifted.report).toContain("app/src/units/alpha/units/beta");
   });
 });

@@ -1,6 +1,8 @@
 import { ConfigurationModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
+import { ParentModule } from "../parent/parent.module";
+
 import { GenerationService } from "./generation.service";
 
 /**
@@ -8,8 +10,8 @@ import { GenerationService } from "./generation.service";
  */
 @Module({
   controllers: [],
-  exports: [GenerationService],
-  imports: [ConfigurationModule],
+  exports: [GenerationService, ParentModule],
+  imports: [ConfigurationModule, ParentModule],
   providers: [GenerationService],
 })
 export class GenerationModule {}
