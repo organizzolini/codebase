@@ -267,6 +267,20 @@ describe(GroupingService, () => {
     });
   });
 
+  describe("locate", () => {
+    it("finds a group anywhere in the tree by its id, and none for an unknown id", async () => {
+      expect.hasAssertions();
+
+      const tree = await datedTree();
+      const [year] = tree;
+      const [month] = year?.children ?? [];
+
+      expect(month).toBeDefined();
+      expect(service.locate(tree, month?.id ?? "")).toBe(month);
+      expect(service.locate(tree, "/0:1999")).toBeUndefined();
+    });
+  });
+
   describe("level", () => {
     it("marks each node with its level and whether it has children", async () => {
       expect.hasAssertions();

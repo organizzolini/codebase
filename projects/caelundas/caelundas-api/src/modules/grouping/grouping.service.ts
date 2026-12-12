@@ -109,24 +109,6 @@ export class GroupingService {
   }
 
   /**
-   * The node with an id, searched through the whole tree.
-   */
-  private locate(
-    nodes: readonly GroupNode[],
-    id: string,
-  ): GroupNode | undefined {
-    for (const node of nodes) {
-      const found = node.id === id ? node : this.locate(node.children, id);
-
-      if (found !== undefined) {
-        return found;
-      }
-    }
-
-    return undefined;
-  }
-
-  /**
    * The paths of the event's tags that sit directly beneath a parent tag.
    */
   private pickBeneath(
@@ -276,6 +258,24 @@ export class GroupingService {
       ),
       parent,
     }));
+  }
+
+  /**
+   * The node with an id, searched through the whole tree; undefined for an id the tree lacks.
+   */
+  public locate(
+    nodes: readonly GroupNode[],
+    id: string,
+  ): GroupNode | undefined {
+    for (const node of nodes) {
+      const found = node.id === id ? node : this.locate(node.children, id);
+
+      if (found !== undefined) {
+        return found;
+      }
+    }
+
+    return undefined;
   }
 
   /**

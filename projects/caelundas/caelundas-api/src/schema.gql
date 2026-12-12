@@ -789,6 +789,11 @@ type Query {
     page: EventPageInput
 
     """
+    The id of one group to page the events of, instead of the whole list: its events, all levels beneath it, paged as events, with no groups. A group with children still returns the events of every level beneath it; an id the grouping lacks has none.
+    """
+    parent: ID
+
+    """
     The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
     """
     select: EventSelectionInput

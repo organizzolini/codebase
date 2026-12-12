@@ -22,7 +22,7 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 - `layouts/` — what a layout draws: the `layout` query (`LayoutsService`: a timeline column's length at its scale).
 - `measures/` — what can be counted and its unit (`MeasuresService`): the catalog rows read through repositories, `modules/catalog` (`CatalogBuilderService`, which builds the catalog from the rows) and `modules/registry` (`MeasureRegistryService`, the code that aggregates each measure over events). `MeasuresService` also resolves metric slugs, orders the picker and lists the measures a metric reads.
 - `metrics/` — computes the metrics of events that meet a filter, as a whole and per group (`MetricsService`), in `modules/inputs`, `modules/results` and `modules/tree`.
-- `paging/` — pages the top-level rows (groups when grouped, events otherwise) after filter, sort and group (`PagingService`): the `page` argument of the `eventPage` query.
+- `paging/` — pages the top-level rows (groups when grouped, events otherwise) after filter, sort and group (`PagingService`): the `page` argument of the `eventPage` query, whose `parent` argument pages one group's events instead.
 - `selecting/` — reads the `isSelectable` flag and the `select` argument of `events` (`SelectingService`).
 - `skyfield/` — serves the `skyfield` query, which draws the animated star-field backdrop (`SkyfieldService`), from the stars and constellations read once at startup through TypeORM repositories.
 - `sorting/` — reads the `isSortable` flag and orders events and groups (`SortingService`).

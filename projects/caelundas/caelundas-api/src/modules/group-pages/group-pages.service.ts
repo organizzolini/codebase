@@ -182,20 +182,12 @@ export class GroupPagesService {
       query.grouping?.colorBy,
     );
     const page: Page = this.pagingService.sanitize(query.page);
-    const found = await this.eventsService.findEvents({ dates }, filter, {
-      grouping: this.groupingService.parse(cleanGrouping),
+    const ordered = await this.eventsService.readOrdered({ dates }, filter, {
+      grouping: cleanGrouping,
       index,
-    });
-    const tree = this.eventsService.orderGroups(
-      sort.length === 0
-        ? found
-        : this.eventsService.orderEvents(found, sort, index),
       sort,
-      {
-        grouping: this.groupingService.parse({ levels: cleanGrouping.levels }),
-        index,
-      },
-    );
+      withGroups: true,
+    });
     const columns = query.extras?.columns ?? [];
     const context: GroupPagesContext = {
       columns,
@@ -208,7 +200,7 @@ export class GroupPagesService {
     };
 
     return this.groupingService
-      .level(tree, { depth, parents: query.parents ?? [] })
+      .level(ordered.groups, { depth, parents: query.parents ?? [] })
       .map((level) =>
         this.page(level.nodes, context, {
           depth: 1,

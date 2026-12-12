@@ -63,9 +63,9 @@ describe(GroupPagesService, () => {
             describeDataset: vi
               .fn<() => Promise<{ timezone: string }>>()
               .mockResolvedValue({ timezone: "UTC" }),
-            findEvents: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
-            orderEvents: vi.fn<() => unknown[]>(() => []),
-            orderGroups: vi.fn<() => GroupNode[]>(() => [TOP]),
+            readOrdered: vi
+              .fn<() => Promise<{ events: unknown[]; groups: GroupNode[] }>>()
+              .mockResolvedValue({ events: [], groups: [TOP] }),
           },
         },
         {

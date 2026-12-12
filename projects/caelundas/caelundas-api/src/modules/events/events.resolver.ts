@@ -1,4 +1,4 @@
-import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
+import { Args as Arguments, ID, Query, Resolver } from "@nestjs/graphql";
 
 import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
 import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
@@ -18,6 +18,7 @@ import { TagsService } from "../tags/tags.service";
 import {
   DERIVED_TAG_ROOTS,
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
+  EVENT_PAGE_PARENT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
@@ -119,6 +120,12 @@ export class EventsResolver {
   public async eventPage(
     @Arguments({ type: () => EventPageArguments })
     query: GraphQLData<EventPageArguments>,
+    @Arguments("parent", {
+      description: EVENT_PAGE_PARENT_ARGUMENT_DESCRIPTION,
+      nullable: true,
+      type: () => ID,
+    })
+    parent?: null | string,
   ): Promise<GraphQLData<EventPageEntity>> {
     const index = await this.tagsService.index();
     const levels = this.sortingService.sanitize(query.sort, index);
@@ -126,33 +133,29 @@ export class EventsResolver {
     const { dates, filter } = this.filteringReadService.read(query, index, {
       required: true,
     });
-    const range = { dates };
     const cleanGrouping = this.groupableService.sanitize(
       index,
       query.grouping?.levels,
       query.grouping?.colorBy,
     );
     const page = this.pagingService.sanitize(query.page);
-    const grouping = this.groupingService.parse(cleanGrouping);
-    const found = await this.eventsService.findEvents(range, filter, {
-      grouping,
+    const under = parent ?? null;
+    // A flat page counts events, so it needs no group tree; a parent needs it.
+    const ordered = await this.eventsService.readOrdered({ dates }, filter, {
+      grouping: cleanGrouping,
       index,
+      sort: levels,
+      withGroups: under !== null || page.flat !== true,
     });
-    const events =
-      levels.length === 0
-        ? found
-        : this.eventsService.orderEvents(found, levels, index);
-    // A flat page counts events, so it needs no group tree.
-    const groups =
-      page.flat === true
-        ? []
-        : this.eventsService.orderGroups(events, levels, {
-            grouping: this.groupingService.parse({
-              levels: cleanGrouping.levels,
-            }),
-            index,
-          });
-    const paged = this.pagingService.apply(events, groups, page);
+    const scope =
+      under === null
+        ? ordered
+        : {
+            events:
+              this.groupingService.locate(ordered.groups, under)?.events ?? [],
+            groups: [],
+          };
+    const paged = this.pagingService.apply(scope.events, scope.groups, page);
 
     return {
       groups: paged.groups,
