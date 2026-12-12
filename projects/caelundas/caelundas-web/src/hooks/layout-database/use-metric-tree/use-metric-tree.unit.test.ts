@@ -90,6 +90,27 @@ describe(useMetricTree, () => {
   });
 
   describe(flattenMetricGroups, () => {
+    it("flattens the open groups to their subgroups", () => {
+      const groups = [
+        {
+          children: [{ id: "b", label: "B", level: 1, values: [] }],
+          id: "a",
+          label: "A",
+          level: 0,
+          values: [],
+        },
+      ] as unknown as MetricGroup[];
+
+      expect(
+        flattenMetricGroups(groups, new Set(["a"])).map(
+          (node) => node.group.id,
+        ),
+      ).toStrictEqual(["b"]);
+      expect(
+        flattenMetricGroups(groups, new Set()).map((node) => node.group.id),
+      ).toStrictEqual(["a"]);
+    });
+
     it("shows each group as itself while none is open", () => {
       const nodes = flattenMetricGroups(TREE, new Set());
 
