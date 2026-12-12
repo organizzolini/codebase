@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 import { DiscoveryModule } from "@nestjs/core";
 
-import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
+import { CodeModule } from "@codebase/meanderaw-core";
 
-import { CharacteristicContextService } from "./characteristic-context.service";
 import { CharacteristicsService } from "./characteristics.service";
+import { CharacteristicContextModule } from "./modules/characteristic-context/characteristic-context.module";
 import { PatternCharacteristicsModule } from "./modules/compound/modules/pattern/pattern-characteristics.module";
 import { StructureCharacteristicsModule } from "./modules/compound/modules/structure/structure-characteristics.module";
 import { EndCharacteristicsModule } from "./modules/path/modules/end/end-characteristics.module";
@@ -30,7 +30,7 @@ import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-ch
 @Module({
   controllers: [],
   exports: [
-    CharacteristicContextService,
+    CharacteristicContextModule,
     CharacteristicsService,
     CornerCharacteristicsModule,
     CrossCharacteristicsModule,
@@ -48,6 +48,7 @@ import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-ch
     TurnCharacteristicsModule,
   ],
   imports: [
+    CharacteristicContextModule,
     CodeModule,
     CornerCharacteristicsModule,
     CrossCharacteristicsModule,
@@ -57,7 +58,6 @@ import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-ch
     PatternCharacteristicsModule,
     ForkCharacteristicsModule,
     LetterCharacteristicsModule,
-    MatrixModule,
     PointCharacteristicsModule,
     RectangleCharacteristicsModule,
     RunCharacteristicsModule,
@@ -66,6 +66,6 @@ import { RunCharacteristicsModule } from "./modules/submatrix/modules/run/run-ch
     TopologyCharacteristicsModule,
     TurnCharacteristicsModule,
   ],
-  providers: [CharacteristicContextService, CharacteristicsService],
+  providers: [CharacteristicsService],
 })
 export class CharacteristicsModule {}

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { CodeEdge } from "../connectivity/connectivity.types";
+import type { CodeEdge } from "./modules/connectivity/connectivity.types";
 import type {
   HalfEdge,
   HalfEdgeGraph,

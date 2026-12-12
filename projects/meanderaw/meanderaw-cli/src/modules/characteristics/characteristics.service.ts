@@ -3,7 +3,6 @@ import { DiscoveryService } from "@nestjs/core";
 
 import { CodeService } from "@codebase/meanderaw-core";
 
-import { CharacteristicContextService } from "./characteristic-context.service";
 import {
   BOOLEAN_CHARACTERISTIC_KEY_SET,
   BOOLEAN_CHARACTERISTIC_KEYS,
@@ -14,6 +13,7 @@ import {
   NUMERIC_CHARACTERISTIC_KEYS,
   PATTERN_CHARACTERISTIC_KEY_SET,
 } from "./characteristics.constants";
+import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
 import { TileCrossingComponentDeltaCountCharacteristicService } from "./modules/path/modules/tile-crossing/tile-crossing-component-delta-count-characteristic.service";
 
 import type {

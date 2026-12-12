@@ -19,14 +19,14 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
-import { CorpusService } from "../corpus/corpus.service";
 
 import { DrawCommand } from "./draw.command";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
+import { CorpusService } from "./modules/corpus/corpus.service";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 
-import type { MeanderPageContent } from "./modules/index/draw-index.types";
+import type { MeanderPageContent } from "./modules/draw-index/draw-index.types";
 import type { CharacteristicRecord, Meander } from "@codebase/meanderaw-db";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type {

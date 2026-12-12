@@ -3,9 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GraphModule } from "../../../../../graph/graph.module";
-import { CharacteristicContextService } from "../../../../characteristic-context.service";
-import { ConnectivityService } from "../../../connectivity/connectivity.service";
+import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
+import { ConnectivityModule } from "../connectivity/connectivity.module";
 
 import { EndUtilitiesService } from "./end-utilities.service";
 import { EndsAreLatticeNeighborsCharacteristicService } from "./ends-are-lattice-neighbors-characteristic.service";
@@ -18,12 +17,8 @@ describe(EndsAreLatticeNeighborsCharacteristicService, () => {
     const built = await buildTestingModule(
       EndsAreLatticeNeighborsCharacteristicService,
       {
-        imports: [CodeModule, GraphModule, MatrixModule],
-        providers: [
-          CharacteristicContextService,
-          ConnectivityService,
-          EndUtilitiesService,
-        ],
+        imports: [CodeModule, ConnectivityModule, MatrixModule],
+        providers: [CharacteristicContextService, EndUtilitiesService],
       },
     );
 

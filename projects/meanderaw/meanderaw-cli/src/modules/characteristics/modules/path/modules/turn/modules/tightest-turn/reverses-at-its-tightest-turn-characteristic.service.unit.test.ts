@@ -3,10 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GraphModule } from "../../../../../../../graph/graph.module";
-import { CharacteristicContextService } from "../../../../../../characteristic-context.service";
-import { ConnectivityService } from "../../../../../connectivity/connectivity.service";
+import { CharacteristicContextService } from "../../../../../characteristic-context/characteristic-context.service";
 import { PointUtilitiesService } from "../../../../../submatrix/modules/point/point-utilities.service";
+import { ConnectivityModule } from "../../../connectivity/connectivity.module";
 
 import { ReversesAtItsTightestTurnCharacteristicService } from "./reverses-at-its-tightest-turn-characteristic.service";
 
@@ -18,12 +17,8 @@ describe(ReversesAtItsTightestTurnCharacteristicService, () => {
     const built = await buildTestingModule(
       ReversesAtItsTightestTurnCharacteristicService,
       {
-        imports: [CodeModule, GraphModule, MatrixModule],
-        providers: [
-          CharacteristicContextService,
-          ConnectivityService,
-          PointUtilitiesService,
-        ],
+        imports: [CodeModule, ConnectivityModule, MatrixModule],
+        providers: [CharacteristicContextService, PointUtilitiesService],
       },
     );
 

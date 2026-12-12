@@ -3,14 +3,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../../../characteristic-context.service";
+import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
-import { EastForkCountCharacteristicService } from "./east-fork-count-characteristic.service";
 import { ForkCountCharacteristicService } from "./fork-count-characteristic.service";
-import { NorthForkCountCharacteristicService } from "./north-fork-count-characteristic.service";
-import { SouthForkCountCharacteristicService } from "./south-fork-count-characteristic.service";
-import { WestForkCountCharacteristicService } from "./west-fork-count-characteristic.service";
+import { EastForkCountCharacteristicService } from "./modules/directional-fork-counts/east-fork-count-characteristic.service";
+import { NorthForkCountCharacteristicService } from "./modules/directional-fork-counts/north-fork-count-characteristic.service";
+import { SouthForkCountCharacteristicService } from "./modules/directional-fork-counts/south-fork-count-characteristic.service";
+import { WestForkCountCharacteristicService } from "./modules/directional-fork-counts/west-fork-count-characteristic.service";
 
 import type { CharacteristicContext } from "../../../../characteristics.types";
 

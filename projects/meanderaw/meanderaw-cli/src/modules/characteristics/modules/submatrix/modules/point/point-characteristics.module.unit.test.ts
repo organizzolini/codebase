@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../../../characteristic-context.service";
+import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
 
 import { EastEdgeCountCharacteristicService } from "./modules/directional-edge-counts/east-edge-count-characteristic.service";
 import { NorthEdgeCountCharacteristicService } from "./modules/directional-edge-counts/north-edge-count-characteristic.service";

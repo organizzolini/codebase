@@ -16,7 +16,7 @@ export default {
   // ladder roughly doubles (6, 12, 32, 128, 192, 256, 384) and 256 leaves real
   // headroom; expected to shrink once ticket #819 retires the procedural motifs.
   limits: [
-    ...directoryLimitsFor({ broadDirectories: 19 }),
+    ...directoryLimitsFor({ broadDirectories: 2 }),
     { metric: "Compiled JavaScript.size", value: "256 KB" },
   ],
 };

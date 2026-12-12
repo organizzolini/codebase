@@ -1,14 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { ConnectivityService } from "../../../../../connectivity/connectivity.service";
 import { PointUtilitiesService } from "../../../../../submatrix/modules/point/point-utilities.service";
+import { ConnectivityService } from "../../../connectivity/connectivity.service";
 
 import type {
   CharacteristicContext,
   CharacteristicEvaluator,
   CharacteristicMetadata,
 } from "../../../../../../characteristics.types";
-import type { CodeEdge } from "../../../../../connectivity/connectivity.types";
+import type { CodeEdge } from "../../../connectivity/connectivity.types";
 import type { TurnTraceMetrics } from "./reverses-at-its-tightest-turn.types";
 import type { Matrix } from "@codebase/meanderaw-core";
 

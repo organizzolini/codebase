@@ -7,7 +7,7 @@ import {
   expectModuleExports,
 } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../../../characteristic-context.service";
+import { CharacteristicContextService } from "../../../characteristic-context/characteristic-context.service";
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
 import { LetterCharacteristicsModule } from "./letter-characteristics.module";

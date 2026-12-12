@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { ConnectivityService } from "../../../connectivity/connectivity.service";
 import { PathUtilitiesService } from "../../path-utilities.service";
+import { ConnectivityService } from "../connectivity/connectivity.service";
 
 import type {
   CharacteristicContext,

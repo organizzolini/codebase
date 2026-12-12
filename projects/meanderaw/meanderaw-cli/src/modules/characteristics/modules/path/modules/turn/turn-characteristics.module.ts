@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { ConnectivityModule } from "../../../connectivity/connectivity.module";
 import { PointCharacteristicsModule } from "../../../submatrix/modules/point/point-characteristics.module";
 import { PathUtilitiesModule } from "../../path-utilities.module";
+import { ConnectivityModule } from "../connectivity/connectivity.module";
 
 import { InflectionCountCharacteristicService } from "./inflection-count-characteristic.service";
 import { MaxMonotonicTurnLengthCharacteristicService as MaximumMonotonicTurnLengthCharacteristicService } from "./max-monotonic-turn-length-characteristic.service";

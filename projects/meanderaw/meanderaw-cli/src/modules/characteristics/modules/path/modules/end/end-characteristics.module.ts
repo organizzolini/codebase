@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ConnectivityModule } from "../../../connectivity/connectivity.module";
+import { ConnectivityModule } from "../connectivity/connectivity.module";
 
 import { EndUtilitiesService } from "./end-utilities.service";
 import { EndsAreLatticeNeighborsCharacteristicService } from "./ends-are-lattice-neighbors-characteristic.service";

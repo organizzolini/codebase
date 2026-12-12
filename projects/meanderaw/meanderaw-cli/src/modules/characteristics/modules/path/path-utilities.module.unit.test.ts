@@ -8,8 +8,8 @@ import {
   expectModuleExports,
 } from "@codebase/testing/nestjs";
 
-import { CharacteristicContextService } from "../../characteristic-context.service";
 import { CharacteristicsModule } from "../../characteristics.module";
+import { CharacteristicContextService } from "../characteristic-context/characteristic-context.service";
 
 import { PathUtilitiesModule } from "./path-utilities.module";
 import { PathUtilitiesService } from "./path-utilities.service";

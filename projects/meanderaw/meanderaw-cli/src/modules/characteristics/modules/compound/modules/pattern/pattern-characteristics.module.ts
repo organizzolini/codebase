@@ -13,25 +13,25 @@ import { RunCharacteristicsModule } from "../../../submatrix/modules/run/run-cha
 import { CompoundUtilitiesModule } from "../../compound-utilities.module";
 import { StructureCharacteristicsModule } from "../structure/structure-characteristics.module";
 
-import { IsArcadeCharacteristicService } from "./modules/junctions/is-arcade-characteristic.service";
-import { IsCombCharacteristicService } from "./modules/junctions/is-comb-characteristic.service";
-import { IsCrossCharacteristicService } from "./modules/junctions/is-cross-characteristic.service";
-import { IsForkCharacteristicService } from "./modules/junctions/is-fork-characteristic.service";
-import { IsMeshCharacteristicService } from "./modules/junctions/is-mesh-characteristic.service";
-import { IsPureTreeCharacteristicService } from "./modules/junctions/is-pure-tree-characteristic.service";
-import { IsBarsCharacteristicService } from "./modules/plain-strands/is-bars-characteristic.service";
-import { IsDotsCharacteristicService } from "./modules/plain-strands/is-dots-characteristic.service";
-import { IsLinesCharacteristicService } from "./modules/plain-strands/is-lines-characteristic.service";
-import { IsParallelCharacteristicService } from "./modules/plain-strands/is-parallel-characteristic.service";
-import { IsSnakeCharacteristicService } from "./modules/plain-strands/is-snake-characteristic.service";
-import { IsWaterfallsCharacteristicService } from "./modules/plain-strands/is-waterfalls-characteristic.service";
-import { IsBoxesCharacteristicService } from "./modules/windings/is-boxes-characteristic.service";
-import { IsChainCharacteristicService } from "./modules/windings/is-chain-characteristic.service";
-import { IsClaspsCharacteristicService } from "./modules/windings/is-clasps-characteristic.service";
-import { IsDoubleChainCharacteristicService } from "./modules/windings/is-double-chain-characteristic.service";
-import { IsSwirlCharacteristicService } from "./modules/windings/is-swirl-characteristic.service";
-import { IsWhirlCharacteristicService } from "./modules/windings/is-whirl-characteristic.service";
-import { StrandUtilitiesService } from "./strand-utilities.service";
+import { IsParallelCharacteristicService } from "./modules/bent-strands/is-parallel-characteristic.service";
+import { IsSnakeCharacteristicService } from "./modules/bent-strands/is-snake-characteristic.service";
+import { IsWaterfallsCharacteristicService } from "./modules/bent-strands/is-waterfalls-characteristic.service";
+import { IsChainCharacteristicService } from "./modules/chain-windings/is-chain-characteristic.service";
+import { IsDoubleChainCharacteristicService } from "./modules/chain-windings/is-double-chain-characteristic.service";
+import { StrandUtilitiesService } from "./modules/chain-windings/strand-utilities.service";
+import { IsCrossCharacteristicService } from "./modules/crossing-junctions/is-cross-characteristic.service";
+import { IsMeshCharacteristicService } from "./modules/crossing-junctions/is-mesh-characteristic.service";
+import { IsBarsCharacteristicService } from "./modules/straight-strands/is-bars-characteristic.service";
+import { IsDotsCharacteristicService } from "./modules/straight-strands/is-dots-characteristic.service";
+import { IsLinesCharacteristicService } from "./modules/straight-strands/is-lines-characteristic.service";
+import { IsArcadeCharacteristicService } from "./modules/tree-junctions/is-arcade-characteristic.service";
+import { IsCombCharacteristicService } from "./modules/tree-junctions/is-comb-characteristic.service";
+import { IsForkCharacteristicService } from "./modules/tree-junctions/is-fork-characteristic.service";
+import { IsPureTreeCharacteristicService } from "./modules/tree-junctions/is-pure-tree-characteristic.service";
+import { IsBoxesCharacteristicService } from "./modules/whirl-windings/is-boxes-characteristic.service";
+import { IsClaspsCharacteristicService } from "./modules/whirl-windings/is-clasps-characteristic.service";
+import { IsSwirlCharacteristicService } from "./modules/whirl-windings/is-swirl-characteristic.service";
+import { IsWhirlCharacteristicService } from "./modules/whirl-windings/is-whirl-characteristic.service";
 
 /**
  * Provides and exports every compound pattern characteristic evaluator, one boolean per

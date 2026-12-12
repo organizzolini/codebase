@@ -9,16 +9,16 @@ import {
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 
 import { CharacteristicsModule } from "../characteristics/characteristics.module";
-import { CorpusModule } from "../corpus/corpus.module";
 import { EnumerationModule } from "../enumeration/enumeration.module";
 
 import { DrawCommand } from "./draw.command";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawRecordService } from "./modules/enumeration/draw-record.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
-import { DrawPoolService } from "./modules/pool/draw-pool.service";
-import { DrawWorkerService } from "./modules/pool/draw-worker.service";
+import { CorpusModule } from "./modules/corpus/corpus.module";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawPoolService } from "./modules/draw-enumeration/modules/draw-pool/draw-pool.service";
+import { DrawWorkerService } from "./modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
+import { DrawRecordService } from "./modules/draw-record/draw-record.service";
 
 /**
  * Registers the `draw` command and the services it runs: enumeration,

@@ -14,12 +14,12 @@ import {
   LEGACY_TILE_CROSSING_COMPONENT_DELTAS,
 } from "../../../testing/legacy-characteristics";
 import { tiled } from "../../../testing/meanders";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
+import { HISTORICAL_CORPUS } from "../draw/modules/corpus/modules/historical/historical-corpus.constants";
 
-import { CharacteristicContextService } from "./characteristic-context.service";
 import { CHARACTERISTIC_KEYS } from "./characteristics.constants";
 import { CharacteristicsModule } from "./characteristics.module";
 import { CharacteristicsService } from "./characteristics.service";
+import { CharacteristicContextService } from "./modules/characteristic-context/characteristic-context.service";
 
 import type { Characteristics } from "./characteristics.types";
 

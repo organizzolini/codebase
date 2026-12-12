@@ -12,13 +12,13 @@ import {
 import { LoggerService } from "@codebase/observability";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
-import { CorpusService } from "../corpus/corpus.service";
-import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
 
 import { IncompleteCodeDrawingError } from "./draw.constants";
-import { DrawCodeService } from "./modules/enumeration/draw-code.service";
-import { DrawEnumerationService } from "./modules/enumeration/draw-enumeration.service";
-import { DrawIndexService } from "./modules/index/draw-index.service";
+import { CorpusService } from "./modules/corpus/corpus.service";
+import { HISTORICAL_CORPUS } from "./modules/corpus/modules/historical/historical-corpus.constants";
+import { DrawCodeService } from "./modules/draw-code/draw-code.service";
+import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
+import { DrawIndexService } from "./modules/draw-index/draw-index.service";
 
 import type { DrawCommandOptions } from "./draw.types";
 

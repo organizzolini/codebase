@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ConnectivityModule } from "../../../connectivity/connectivity.module";
+import { ConnectivityModule } from "../connectivity/connectivity.module";
 
 import { TileCrossingComponentDeltaCountCharacteristicService } from "./tile-crossing-component-delta-count-characteristic.service";
 import { TileCrossingCountCharacteristicService } from "./tile-crossing-count-characteristic.service";

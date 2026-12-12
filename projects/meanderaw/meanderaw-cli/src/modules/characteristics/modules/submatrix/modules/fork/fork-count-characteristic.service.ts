@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { EastForkCountCharacteristicService } from "./east-fork-count-characteristic.service";
-import { NorthForkCountCharacteristicService } from "./north-fork-count-characteristic.service";
-import { SouthForkCountCharacteristicService } from "./south-fork-count-characteristic.service";
-import { WestForkCountCharacteristicService } from "./west-fork-count-characteristic.service";
+import { EastForkCountCharacteristicService } from "./modules/directional-fork-counts/east-fork-count-characteristic.service";
+import { NorthForkCountCharacteristicService } from "./modules/directional-fork-counts/north-fork-count-characteristic.service";
+import { SouthForkCountCharacteristicService } from "./modules/directional-fork-counts/south-fork-count-characteristic.service";
+import { WestForkCountCharacteristicService } from "./modules/directional-fork-counts/west-fork-count-characteristic.service";
 
 import type {
   CharacteristicContext,
