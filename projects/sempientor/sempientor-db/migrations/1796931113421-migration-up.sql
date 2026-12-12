@@ -27,7 +27,7 @@ comment on column affixes.attested is 'Whether Wiktionary acknowledges the affix
 comment on column affixes.form is 'The spelling of the affix, without hyphens';
 comment on column affixes.kind is 'Whether the affix begins or ends the words that bear it';
 comment on column affixes."language" is 'The language code of the affix, such as en';
-comment on column affixes.word_count is 'How many words bear the affix';
+comment on column affixes.word_count is 'How many distinct lemmas bear the affix, with a stem left';
 
 comment on table affixes is 'An affix: a prefix or suffix form that words in a language share';
 

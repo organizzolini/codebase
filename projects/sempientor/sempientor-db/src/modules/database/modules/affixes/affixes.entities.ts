@@ -53,7 +53,7 @@ export class Affix extends PostgresqlUpdatableEntity {
   language!: string;
 
   @Column("bigint", {
-    comment: "How many words bear the affix",
+    comment: "How many distinct lemmas bear the affix, with a stem left",
     default: 0,
     transformer: {
       from: Number,

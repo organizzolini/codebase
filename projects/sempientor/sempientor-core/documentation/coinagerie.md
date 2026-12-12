@@ -16,6 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
+- **atomically**:
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **bank**: A test candidate of a German survey that attestation fails through the lexicon.
@@ -51,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
 - **enpr**: A pronunciation respelling the lexicon gives some entries beside the IPA, which ingestion does not read.
 - **er**: ARPAbet symbol for the r-coloured vowel of bird, written ɝ in IPA, or ɚ when unstressed.
+- **etry**:
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
@@ -84,6 +86,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **isolation**: The transaction isolation level, which a test's stand-in transaction receives and ignores.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
+- **jit**:
 - **judgment**: A model's verdict on one candidate for one input, kept with the model and version that gave it; a new version adds another.
 - **kinder**: A fixture form: the comparative sense of the suffix er applied to the adjective kind, a candidate rather than an attested word.
 - **kindly**: A fixture reading of kind plus the suffix ish, whose suffix has no sense, used to test a synthesis for a morpheme with none known.
@@ -133,6 +136,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rarest**: The lowest probability among a model's seen segments and pairs, half of which caps the unseen floor.
 - **rationale**: The one sentence the commentator writes on why a candidate's parts were joined for the wanted meaning, kept to 300 characters.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
+- **recount**:
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
 - **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.

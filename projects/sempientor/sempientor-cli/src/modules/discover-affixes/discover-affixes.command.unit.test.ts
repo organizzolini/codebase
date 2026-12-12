@@ -43,6 +43,34 @@ describe(DiscoverAffixesCommand, () => {
     expect(instance.parseMinimumWords("5")).toBe(5);
   });
 
+  it("logs each chunk of links as the service reports it", async () => {
+    expect.hasAssertions();
+
+    const { instance, logger, mock } = await buildTestingModule(
+      DiscoverAffixesCommand,
+      { mocks: [SempientorDiscoverAffixesService] },
+    );
+    const chunk = { kind: "prefix", letter: "a", links: 9 } as const;
+
+    mock(SempientorDiscoverAffixesService).discoverAffixes.mockImplementation(
+      async (_input, onProgress) => {
+        onProgress?.(chunk);
+
+        const summary = await Promise.resolve(SUMMARY);
+
+        return summary;
+      },
+    );
+
+    await instance.run([], {});
+
+    expect(logger.log).toHaveBeenCalledWith(
+      expect.stringContaining("Linked"),
+      undefined,
+      chunk,
+    );
+  });
+
   it("discovers through the service with the options and logs the summary", async () => {
     expect.hasAssertions();
 
@@ -62,7 +90,10 @@ describe(DiscoverAffixesCommand, () => {
 
     await instance.run([], options);
 
-    expect(service.discoverAffixes).toHaveBeenCalledExactlyOnceWith(options);
+    expect(service.discoverAffixes).toHaveBeenCalledExactlyOnceWith(
+      options,
+      expect.any(Function),
+    );
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Discovered"),
       undefined,

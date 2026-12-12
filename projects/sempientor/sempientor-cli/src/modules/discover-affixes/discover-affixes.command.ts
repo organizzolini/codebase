@@ -79,7 +79,12 @@ export class DiscoverAffixesCommand extends CommandRunner {
     _passedParameters: string[],
     options: DiscoverAffixesCommandOptions = {},
   ): Promise<void> {
-    const summary = await this.discoverService.discoverAffixes(options);
+    const summary = await this.discoverService.discoverAffixes(
+      options,
+      (chunk) => {
+        this.logger.log("🔗 Linked a chunk of words", undefined, { ...chunk });
+      },
+    );
 
     this.logger.log("✨ Discovered the shared affixes", undefined, {
       ...summary,

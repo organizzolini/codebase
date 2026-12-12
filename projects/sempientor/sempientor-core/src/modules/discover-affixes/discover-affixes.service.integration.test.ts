@@ -417,6 +417,116 @@ describe(DiscoverAffixesService, () => {
     });
   });
 
+  it("keeps an affix that carries a sense, with its id and a recomputed count, but not its links", async () => {
+    expect.hasAssertions();
+
+    await discover.discoverAffixes();
+
+    const etry = await affixOf("etry", "suffix");
+
+    await database.dataSource.query(
+      "insert into morpheme_senses (morpheme_id, position) values ($1, 0)",
+      [etry?.id],
+    );
+    await discover.discoverAffixes({ minimumWords: 4 });
+
+    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
+      id: etry?.id,
+      word_count: 3,
+    });
+    await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual([]);
+
+    const senses = await database.dataSource.query<{ count: string }[]>(
+      "select count(*) from morpheme_senses where morpheme_id = $1",
+      [etry?.id],
+    );
+
+    expect(Number(senses[0]?.count)).toBe(1);
+    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
+  });
+
+  it("keeps a declared affix below the minimum, so the next morphemize run finds its id", async () => {
+    expect.hasAssertions();
+
+    const lines = await readLines("morphemization-lexicon.jsonl");
+
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(lines),
+    });
+
+    const bridged = await affixOf("un", "prefix");
+
+    await discover.discoverAffixes({ minimumWords: 100 });
+
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: true,
+      id: bridged?.id,
+    });
+    await expect(stemsOf("un", "prefix")).resolves.toStrictEqual([]);
+    await expect(
+      morphemize.morphemize({ identity: "again", stream: streamOf(lines) }),
+    ).resolves.toMatchObject({ decomposed: expect.any(Number) as number });
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      id: bridged?.id,
+    });
+  });
+
+  it("reports an empty summary for a language with no words", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      discover.discoverAffixes({ language: "xx" }),
+    ).resolves.toStrictEqual({
+      affixes: 0,
+      attested: 0,
+      linkedStems: 0,
+      links: 0,
+      prefixes: 0,
+      removed: 0,
+      suffixes: 0,
+      words: 0,
+    });
+  });
+
+  it("reports each chunk of links and commits the affixes before them, so a rerun heals an interrupted run", async () => {
+    expect.hasAssertions();
+
+    await discover.discoverAffixes();
+
+    const complete = await linkRows();
+    const chunks: string[] = [];
+
+    await database.dataSource.query("delete from word_affixes");
+
+    let seen = 0;
+
+    await expect(
+      discover.discoverAffixes({}, () => {
+        seen += 1;
+
+        if (seen === 3) {
+          throw new Error("interrupted");
+        }
+      }),
+    ).rejects.toThrow("interrupted");
+
+    const interrupted = await database.dataSource.query<{ count: string }[]>(
+      "select count(*) from word_affixes",
+    );
+
+    expect(Number(interrupted[0]?.count)).toBeGreaterThan(0);
+    expect(Number(interrupted[0]?.count)).toBeLessThan(complete.length);
+
+    await discover.discoverAffixes({}, ({ kind, letter }) => {
+      chunks.push(`${kind}:${letter}`);
+    });
+
+    expect(chunks).toContain("prefix:u");
+    expect(chunks).toContain("suffix:n");
+    await expect(linkRows()).resolves.toHaveLength(complete.length);
+  });
+
   it("refuses a minimum that is not a positive whole number", async () => {
     expect.hasAssertions();
 
