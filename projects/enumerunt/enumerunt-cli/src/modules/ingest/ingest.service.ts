@@ -1,0 +1,63 @@
+import { Injectable } from "@nestjs/common";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
+
+import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerunt-core";
+import { LoggerService } from "@codebase/observability";
+
+import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
+import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
+import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+
+import type { SequenceCaps } from "@codebase/enumerunt-core";
+
+/**
+ * Fills enumerunt-db from enumerunt-core in one transaction: the catalog,
+ * then the numbers and their edges, then every filter's bitmap.
+ */
+@Injectable()
+export class IngestService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+    private readonly catalogIngestService: CatalogIngestService,
+    private readonly numbersIngestService: NumbersIngestService,
+    private readonly filtersIngestService: FiltersIngestService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(IngestService.name);
+  }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  // 🌎 Public Methods
+
+  /**
+   * Rebuilds the catalog, numbers, edges and filters up to `maximum` in one transaction,
+   * with each sequence capped by `caps`.
+   */
+  async ingest(
+    maximum: number,
+    caps: SequenceCaps = DEFAULT_SEQUENCE_CAPS,
+  ): Promise<void> {
+    const started = Date.now();
+    const rows = this.numbersIngestService.compute(maximum, caps);
+
+    await this.dataSource.transaction(async (manager) => {
+      const ids = await this.catalogIngestService.write(manager);
+      await this.numbersIngestService.write(manager, rows);
+      await this.filtersIngestService.write(manager, rows.numbers, ids);
+    });
+
+    this.logger.info("🔢 Ingested the numbers", undefined, {
+      maximum,
+      milliseconds: Date.now() - started,
+    });
+  }
+}

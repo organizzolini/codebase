@@ -1,0 +1,185 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  ENUMERUNT_DATABASE_ENTITIES,
+  ENUMERUNT_DATABASE_MIGRATIONS,
+  EnumeruntDatabaseModule,
+} from "@codebase/enumerunt-db";
+import { LoggerModule } from "@codebase/observability";
+import {
+  ROARINGBITMAP_DOCKERFILE,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
+
+import { IngestService } from "./ingest.service";
+import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
+import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
+import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
+
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Starting Postgres and running the migrations takes longer than a test. */
+const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
+
+/** Every catalog row's slug or path, and id, so a rerun can prove the ids stayed. */
+const CATALOG_QUERY = `
+  select 'tags' as "table", slug, id::text as id from tags
+  union all select 'groups', slug, id::text from groups
+  union all select 'measures', slug, id::text from measures
+  union all select 'metrics', slug, id::text from metrics
+  union all select 'metric_expressions', path, id::text from metric_expressions
+  union all select 'oeis', id, id from oeis_sequences
+  order by 1, 2`;
+
+/** Every filter's group, slug and count, so a rerun can prove the counts stayed. */
+const FILTER_COUNTS_QUERY = `
+  select g.slug as "group", f.slug, f.count::text as count
+  from filters f join groups g on g.id = f.group_id
+  order by 1, 2`;
+
+/** A catalog row, as `CATALOG_QUERY` selects it. */
+interface CatalogRow {
+  readonly id: string;
+  readonly slug: string;
+  readonly table: string;
+}
+
+/** A filter count, as `FILTER_COUNTS_QUERY` selects it. */
+interface CountRow {
+  readonly count: string;
+  readonly group: string;
+  readonly slug: string;
+}
+
+describe(IngestService, () => {
+  let database: DatabaseTestingModule;
+  let service: IngestService;
+
+  /** The count of one filter in one group, or undefined when it does not exist. */
+  const countOf = async (
+    group: string,
+    slug: string,
+  ): Promise<string | undefined> => {
+    const rows = await database.dataSource.query<{ count: string }[]>(
+      "select f.count::text as count from filters f join groups g on g.id = f.group_id where g.slug = $1 and f.slug = $2",
+      [group, slug],
+    );
+
+    return rows[0]?.count;
+  };
+
+  beforeAll(async () => {
+    database = await startDatabaseTestingModule({
+      database: EnumeruntDatabaseModule,
+      dockerfile: ROARINGBITMAP_DOCKERFILE,
+      entities: [...ENUMERUNT_DATABASE_ENTITIES],
+      extensions: ["roaringbitmap"],
+      imports: [LoggerModule],
+      migrations: [...ENUMERUNT_DATABASE_MIGRATIONS],
+      project: "enumerunt",
+      providers: [
+        CatalogIngestService,
+        FiltersIngestService,
+        IngestService,
+        NumbersIngestService,
+      ],
+    });
+    service = database.module.get(IngestService);
+    await service.ingest(100);
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await database.close();
+  }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  it("counts the primes up to 100 in the prime filter", async () => {
+    expect.hasAssertions();
+
+    await expect(countOf("primality", "prime")).resolves.toBe("25");
+  });
+
+  it("counts the abundant numbers up to 100 in the abundant filter", async () => {
+    expect.hasAssertions();
+
+    await expect(countOf("abundance", "abundant")).resolves.toBe("22");
+  });
+
+  it("walks the divisor edges from 12 to its divisors 1, 2, 3, 4 and 6", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ value: string }[]>(
+      `with recursive divisors(value) as (
+         select source from divisor_edges where target = 12
+         union
+         select e.source from divisor_edges e join divisors d on e.target = d.value
+       )
+       select value::text as value from divisors order by value`,
+    );
+
+    expect(rows.map(({ value }) => value)).toStrictEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "6",
+    ]);
+  });
+
+  it("points the aliquot edge of 95 at its aliquot sum 25", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ target: string }[]>(
+      "select target::text as target from aliquot_edges where source = 95 and kind = 'aliquot'",
+    );
+
+    expect(rows).toStrictEqual([{ target: "25" }]);
+  });
+
+  it("keeps the catalog ids and the filter counts on a second run", async () => {
+    expect.hasAssertions();
+
+    const catalog =
+      await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY);
+    const counts =
+      await database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY);
+
+    expect(catalog).not.toHaveLength(0);
+    expect(counts).not.toHaveLength(0);
+
+    await service.ingest(100);
+
+    await expect(
+      database.dataSource.query<CatalogRow[]>(CATALOG_QUERY),
+    ).resolves.toStrictEqual(catalog);
+    await expect(
+      database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
+    ).resolves.toStrictEqual(counts);
+  });
+
+  it("gives every metric the root of its expression tree", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ linked: string }[]>(
+      "select count(*)::text as linked from metrics m join metric_expressions e on e.id = m.expression_id",
+    );
+
+    expect(rows).toStrictEqual([{ linked: "2" }]);
+  });
+
+  it("gives each root's children a tag filter", async () => {
+    expect.hasAssertions();
+
+    await expect(countOf("abundance", "deficient")).resolves.toBeDefined();
+    await expect(countOf("abundance", "perfect")).resolves.toBeDefined();
+  });
+
+  it("counts a parent tag's numbers with its children's", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ members: number[] }[]>(
+      "select rb_to_array(f.numbers) as members from filters f join groups g on g.id = f.group_id where g.slug = 'abundance' and f.slug = 'abundant'",
+    );
+
+    expect(rows[0]?.members).toStrictEqual(expect.arrayContaining([20, 70]));
+  });
+});

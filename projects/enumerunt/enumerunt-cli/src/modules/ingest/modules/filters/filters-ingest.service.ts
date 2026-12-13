@@ -1,0 +1,79 @@
+import { Injectable } from "@nestjs/common";
+
+import { GROUPS } from "@codebase/enumerunt-core";
+import { LoggerService } from "@codebase/observability";
+
+import { filterRowsOf, membersByTagOf } from "../../ingest.utilities";
+
+import type { CatalogIds, FilterRow, IngestedNumber } from "../../ingest.types";
+import type { EntityManager } from "typeorm";
+
+/**
+ * Builds every group's filters: one per tag child, one per distinct value,
+ * and one per non-empty range. Each bitmap is built in the database from
+ * its member numbers, so a filter's count is its bitmap's cardinality.
+ */
+@Injectable()
+export class FiltersIngestService {
+  // 🏗 Dependency Injection
+
+  constructor(private readonly logger: LoggerService) {
+    this.logger.setContext(FiltersIngestService.name);
+  }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Inserts one filter, its bitmap built from its members. */
+  private async insertFilter(
+    manager: EntityManager,
+    row: FilterRow,
+  ): Promise<void> {
+    await manager.query(
+      `insert into filters (group_id, slug, tag_id, value, start, "end", count, numbers)
+       values ($1, $2, $3, $4, $5, $6, $7, rb_build($8::int[]))`,
+      [
+        row.groupId,
+        row.slug,
+        row.tagId,
+        row.value,
+        row.start,
+        row.end,
+        row.members.length,
+        [...row.members],
+      ],
+    );
+  }
+
+  // 🌎 Public Methods
+
+  /** Empties `filters`, then writes every group's filters through `manager`. */
+  async write(
+    manager: EntityManager,
+    numbers: readonly IngestedNumber[],
+    ids: CatalogIds,
+  ): Promise<void> {
+    await manager.query("truncate filters");
+    const membersByTag = membersByTagOf(numbers);
+
+    for (const group of GROUPS) {
+      const groupId = ids.groups.get(group.slug);
+      if (groupId === undefined) {
+        throw new Error(`The catalog has no row for ${group.slug}`);
+      }
+
+      for (const row of filterRowsOf({
+        group,
+        groupId,
+        ids,
+        membersByTag,
+        numbers,
+      })) {
+        await this.insertFilter(manager, row);
+      }
+    }
+  }
+}

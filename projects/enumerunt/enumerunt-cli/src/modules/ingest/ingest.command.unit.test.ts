@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { IngestCommand } from "./ingest.command";
+import { DEFAULT_MAX } from "./ingest.constants";
+import { IngestService } from "./ingest.service";
+
+describe(IngestCommand, () => {
+  const testingModuleOptions = { mocks: [IngestService] };
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      IngestCommand,
+      testingModuleOptions,
+    );
+
+    expect(instance).toBeInstanceOf(IngestCommand);
+  });
+
+  it("sets logger context", async () => {
+    await expectLoggerContext(IngestCommand, testingModuleOptions);
+  });
+
+  it("ingests up to the default maximum when no --max is given", async () => {
+    expect.hasAssertions();
+
+    const built = await buildTestingModule(IngestCommand, testingModuleOptions);
+    await built.instance.run([]);
+
+    expect(built.mock(IngestService).ingest).toHaveBeenCalledExactlyOnceWith(
+      DEFAULT_MAX,
+    );
+  });
+
+  it("ingests up to the given --max", async () => {
+    expect.hasAssertions();
+
+    const built = await buildTestingModule(IngestCommand, testingModuleOptions);
+    await built.instance.run([], { max: 100 });
+
+    expect(built.mock(IngestService).ingest).toHaveBeenCalledExactlyOnceWith(
+      100,
+    );
+  });
+
+  it("parses a whole --max", async () => {
+    const { instance } = await buildTestingModule(
+      IngestCommand,
+      testingModuleOptions,
+    );
+
+    expect(instance.parseMaximum("100")).toBe(100);
+  });
+
+  it.each(["0", "1.5", "abc", "2147483648"])(
+    "rejects --max %s, which is not a whole number in range",
+    async (value) => {
+      const { instance } = await buildTestingModule(
+        IngestCommand,
+        testingModuleOptions,
+      );
+
+      expect(() => instance.parseMaximum(value)).toThrow(RangeError);
+    },
+  );
+});

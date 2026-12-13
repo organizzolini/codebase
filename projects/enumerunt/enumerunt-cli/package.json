@@ -1,11 +1,10 @@
 {
-  "type": "module",
   "dependencies": {
-    "@nestjs/common": "catalog:ic-suite",
-    "@nestjs/config": "catalog:",
     "@codebase/enumerunt-core": "workspace:*",
     "@codebase/enumerunt-db": "workspace:*",
     "@codebase/persistence": "workspace:*",
+    "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
     "@nestjs/typeorm": "catalog:",
     "nest-commander": "catalog:",
@@ -25,6 +24,7 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
+  "type": "module",
   "typeCoverage": {
     "atLeast": 100,
     "strict": true

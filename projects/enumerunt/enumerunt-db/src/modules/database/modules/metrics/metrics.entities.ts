@@ -47,7 +47,7 @@ export class Metric extends CatalogEntity {
 /**
  * One node of a metric's expression tree, in `metric_expressions`: a measure, another metric, or an operator over its children.
  *
- * A seeded closure-table tree: a metric's `expression_id` names its root, and `position` orders operands. No column identifies a node, so its natural key is its id.
+ * A seeded closure-table tree: a metric's `expression_id` names its root, and `position` orders operands. `path` is its natural key: the metric's slug, then each operand's position from the root, so a rerun keeps every id.
  */
 @Check(
   "metric_expressions_kind",
@@ -58,7 +58,7 @@ export class Metric extends CatalogEntity {
   unique: true,
   where: `"parent_id" IS NOT NULL`,
 })
-@Index("metric_expressions_natural_key", ["id"], { unique: true })
+@Index("metric_expressions_natural_key", ["path"], { unique: true })
 @Tree("closure-table", {
   ancestorColumnName: () => "ancestor_id",
   descendantColumnName: () => "descendant_id",
@@ -98,6 +98,10 @@ export class MetricExpression extends PostgresqlUpdatableEntity {
   /** The node it is an operand of, or none for the root. */
   @Column("uuid", { nullable: true })
   parentId?: null | string;
+
+  /** The natural key: the metric's slug, then each operand's position down to the node, such as `abundance/0/1`. */
+  @Column("text")
+  path!: string;
 
   /** Its place among its siblings, the operand order. */
   @Column("smallint")

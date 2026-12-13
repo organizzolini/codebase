@@ -2,8 +2,10 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
 
-import { environmentSchema } from "./enumerunt-cli.constants";
 import { LoggerModule } from "@codebase/observability";
+
+import { environmentSchema } from "./enumerunt-cli.constants";
+import { IngestModule } from "./modules/ingest/ingest.module";
 
 /**
  * Root NestJS application module, named for the project: `EnumeruntCliModule`.
@@ -17,6 +19,7 @@ import { LoggerModule } from "@codebase/observability";
         environmentSchema.parse(config),
     }),
     DiscoveryModule,
+    IngestModule,
     LoggerModule,
   ],
 })
