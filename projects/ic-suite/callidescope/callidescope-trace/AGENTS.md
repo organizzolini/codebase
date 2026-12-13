@@ -6,13 +6,12 @@ callables and React component trees in Callidescope. It depends on
 
 ## Modules
 
-- `callables/` — Resolves a human-typed callable address to the callable it names (`AddressService`).
+- `address/` — Resolves a human-typed callable address to the callable it names (`AddressService`).
+- `callables/` — Discovers every callable in the workspace and names each one (`CallablesService`, `CallableIdentityService`).
 - `classes/` — Resolves an interface or abstract member to the classes that implement it (`ClassesService`).
-- `documentation/` — Reads what a callable's documentation comment says about it (`DocumentationService`).
-- `edges/` — Finds the calls one callable makes, skipping nested bodies (`CallSitesService`).
 - `entries/` — Decides which callables are the roots of a call stack (`EntriesService`).
-- `graph/` — Shares generic cycle condensation and depth measurement (`GraphService`, `StronglyConnectedComponentsService`, `GraphDepthService`) across its `callables/`, `components/`, and `dom/` submodules.
+- `external/` — Decides whether a declaration lives outside the traced code (`ExternalService`).
+- `graph/` — Orchestrates graph assembly and measurement (`GraphService`) over its submodules: `edges/` finds the calls one callable makes (`CallSitesService`, `SymbolResolutionService`), `callable-graph/`, `callable-depth/` (with `callable-paths/` and `documentation/` below it), `component-*/`, and `dom-*/` measure callables, components, and DOM, and `graph-depth/` and `strongly-connected-components/` share generic depth measurement and cycle condensation.
 - `program/` — Builds compiler hosts that share parsed source files across programs (`CompilerHostService`).
 - `signatures/` — Reads what a callable takes and what it gives back (`SignaturesService`).
-- `tags/` — Classifies JSX tags with the owning program's TypeScript checker (`TagsService`).
 - `workspace/` — Decides which files a run leaves out of the graph (`FileFilterService`).

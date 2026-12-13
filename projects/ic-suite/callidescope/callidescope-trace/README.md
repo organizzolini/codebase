@@ -25,7 +25,7 @@ npm install --save-dev @callidescope/trace
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
-- **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
+- **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callable-graph`, `component-graph`, and `dom-graph` submodules
 
 ## React tree measurements
 

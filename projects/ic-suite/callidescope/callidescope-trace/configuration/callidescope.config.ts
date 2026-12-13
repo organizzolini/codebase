@@ -3,7 +3,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What callidescope-trace is held to, measured rather than assumed.
  *
- * Eleven frames to build a call graph and measure it. Nine is
+ * Eleven frames to build a call graph and measure it. Eight is
  * `CallablesService.describe`, which reads every part of a declaration to name
  * one callable, and is the widest thing here.
  *
@@ -18,7 +18,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 9,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 11,
   },
 };

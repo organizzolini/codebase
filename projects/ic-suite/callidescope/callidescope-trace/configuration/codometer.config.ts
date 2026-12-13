@@ -13,7 +13,7 @@ export default {
     },
   ],
   limits: [
-    ...directoryLimitsFor({ broadDirectories: 6 }),
+    ...directoryLimitsFor({ broadDirectories: 2 }),
     { metric: "Compiled JavaScript.size", value: "64 KB" },
   ],
 };

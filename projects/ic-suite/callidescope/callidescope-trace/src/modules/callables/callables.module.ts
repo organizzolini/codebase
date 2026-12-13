@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
+import { AddressModule } from "../address/address.module";
 import { ProgramModule } from "../program/program.module";
 import { WorkspaceModule } from "../workspace/workspace.module";
 
-import { AddressService } from "./address.service";
 import { CallableIdentityService } from "./callable-identity.service";
 import { CallablesService } from "./callables.service";
 
@@ -12,8 +12,8 @@ import { CallablesService } from "./callables.service";
  */
 @Module({
   controllers: [],
-  exports: [AddressService, CallableIdentityService, CallablesService],
-  imports: [ProgramModule, WorkspaceModule],
-  providers: [AddressService, CallableIdentityService, CallablesService],
+  exports: [AddressModule, CallableIdentityService, CallablesService],
+  imports: [AddressModule, ProgramModule, WorkspaceModule],
+  providers: [CallableIdentityService, CallablesService],
 })
 export class CallablesModule {}

@@ -5,7 +5,7 @@ import {
 } from "./programs";
 
 import type { CallableCollection } from "../src/modules/callables/callables.types";
-import type { ComponentTemplatesService } from "../src/modules/graph/modules/components/component-templates.service";
+import type { ComponentTemplatesService } from "../src/modules/graph/modules/component-templates/component-templates.service";
 import type { ReactTemplate } from "@callidescope/core";
 
 const JSX_DECLARATIONS = `

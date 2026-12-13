@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { CallablesModule } from "../callables/callables.module";
+import { AddressModule } from "../address/address.module";
 
 import { EntriesService } from "./entries.service";
 
@@ -12,7 +12,7 @@ import { EntriesService } from "./entries.service";
 @Module({
   controllers: [],
   exports: [EntriesService],
-  imports: [CallablesModule, LoggerModule],
+  imports: [AddressModule, LoggerModule],
   providers: [EntriesService],
 })
 export class EntriesModule {}

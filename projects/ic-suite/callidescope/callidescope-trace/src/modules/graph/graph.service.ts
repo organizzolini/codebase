@@ -1,20 +1,19 @@
 import { Injectable } from "@nestjs/common";
 
-import { EdgesService } from "../edges/edges.service";
-
-import { CallableGraphService } from "./modules/callables/callable-graph.service";
-import { ComponentGraphService } from "./modules/components/component-graph.service";
-import { ComponentMeasurementService } from "./modules/components/component-measurement.service";
-import { ComponentTemplatesService } from "./modules/components/component-templates.service";
-import { DomGraphService } from "./modules/dom/dom-graph.service";
-import { DomMeasurementService } from "./modules/dom/dom-measurement.service";
+import { CallableGraphService } from "./modules/callable-graph/callable-graph.service";
+import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
+import { ComponentTemplatesService } from "./modules/component-templates/component-templates.service";
+import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
+import { EdgesService } from "./modules/edges/edges.service";
 
 import type {
   AssembleCallableGraphArguments,
   MeasureReactArguments,
   MeasureReactCollectionArguments,
 } from "./graph.types";
-import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
+import type { AssembledCallableGraph } from "./modules/callable-graph/callable-graph.types";
 import type {
   CallableId,
   ReactResult,

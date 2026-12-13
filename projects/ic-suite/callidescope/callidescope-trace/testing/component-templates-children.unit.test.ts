@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ComponentTemplatesService } from "../src/modules/graph/modules/components/component-templates.service";
+import { ComponentTemplatesService } from "../src/modules/graph/modules/component-templates/component-templates.service";
 
 import { collectComponentTemplate } from "./component-templates";
 import { ANALYSIS_MODULES } from "./modules";
