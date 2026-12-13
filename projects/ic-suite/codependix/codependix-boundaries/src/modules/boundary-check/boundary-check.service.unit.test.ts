@@ -12,17 +12,16 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { BoundariesService } from "../boundaries/boundaries.service";
-
 import { BoundaryCheckService } from "./boundary-check.service";
-import { BoundaryFailureService } from "./boundary-failure.service";
-import { BoundaryGraphService } from "./boundary-graph.service";
+import { BoundariesService } from "./modules/boundaries/boundaries.service";
+import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
+import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
+import type { BoundaryCheckContext } from "./boundary-check.types";
 import type {
   BoundaryGraph,
   BoundaryViolation,
-} from "../boundaries/boundaries.types";
-import type { BoundaryCheckContext } from "./boundary-check.types";
+} from "./modules/boundaries/boundaries.types";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,

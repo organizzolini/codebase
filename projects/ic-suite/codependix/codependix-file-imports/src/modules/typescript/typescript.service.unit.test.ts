@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TypescriptImportGraphService } from "./typescript-import-graph.service";
-import { TypescriptProjectService } from "./typescript-project.service";
+import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
+import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 import { TypescriptService } from "./typescript.service";
 
 import type {

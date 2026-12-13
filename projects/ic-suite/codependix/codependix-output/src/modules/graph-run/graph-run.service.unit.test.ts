@@ -5,11 +5,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProjectGraphsService } from "../project-graphs/project-graphs.service";
-import { PythonImportsService } from "../python-imports/python-imports.service";
-import { WorkspaceGraphsService } from "../workspace-graphs/workspace-graphs.service";
-
 import { GraphRunService } from "./graph-run.service";
+import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";
+import { PythonImportsService } from "./modules/python-imports/python-imports.service";
+import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-graphs.service";
 
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { GraphRunOutcome } from "@codependix/core";

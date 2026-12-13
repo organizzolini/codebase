@@ -1,0 +1,158 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import ts from "typescript";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
+import { createTemporaryDirectory } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { TypescriptProjectConfigurationError } from "../../typescript.constants";
+
+import { TypescriptProjectService } from "./typescript-project.service";
+
+import type { TypescriptProject } from "../../typescript.types";
+
+/** Where the test projects keep their TypeScript configuration, under their root. */
+const PROJECT_TSCONFIG_PATH = "configuration/tsconfig.json";
+
+/** Writes a project holding one source file, and returns its description. */
+async function buildProject(args: {
+  configuration?: string;
+  name: string;
+  sources?: Record<string, string>;
+}): Promise<TypescriptProject> {
+  const workspaceRoot = createTemporaryDirectory("codependix-imports");
+  const root = path.join(workspaceRoot, "packages", args.name);
+
+  await mkdir(path.join(root, "src"), { recursive: true });
+  await mkdir(path.join(root, "configuration"), { recursive: true });
+  await writeFile(
+    path.join(root, PROJECT_TSCONFIG_PATH),
+    args.configuration ??
+      JSON.stringify({
+        compilerOptions: { moduleResolution: "bundler", noLib: true },
+        include: ["../src/**/*.ts"],
+      }),
+    "utf8",
+  );
+
+  for (const [name, text] of Object.entries(
+    args.sources ?? { "src/index.ts": "export function entry(): void {}\n" },
+  )) {
+    await writeFile(path.join(root, name), text, "utf8");
+  }
+
+  return {
+    absoluteRoot: root,
+    name: args.name,
+    tsconfigPath: path.join(root, PROJECT_TSCONFIG_PATH),
+  };
+}
+
+describe(TypescriptProjectService, () => {
+  let service: TypescriptProjectService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      TypescriptProjectService,
+    ));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(TypescriptProjectService);
+
+    expect(instance).toBeInstanceOf(TypescriptProjectService);
+  });
+
+  it("describes a project by its root, Nx name, and configured tsconfig path", () => {
+    const described = service.describeProject(
+      "/workspace/packages/example",
+      "example",
+      PROJECT_TSCONFIG_PATH,
+    );
+
+    expect(described).toStrictEqual({
+      absoluteRoot: "/workspace/packages/example",
+      name: "example",
+      tsconfigPath: path.join(
+        "/workspace/packages/example",
+        PROJECT_TSCONFIG_PATH,
+      ),
+    });
+  });
+
+  it("discovers only projects carrying a tsconfig at the configured path", async () => {
+    const withConfig = await buildProject({ name: "with-config" });
+    const withoutConfigRoot = path.dirname(withConfig.absoluteRoot);
+
+    const discovered = service.discoverProjects(
+      [
+        { absoluteRoot: withConfig.absoluteRoot, name: "with-config" },
+        { absoluteRoot: withoutConfigRoot, name: "without-config" },
+      ],
+      PROJECT_TSCONFIG_PATH,
+    );
+
+    expect(discovered.map((project) => project.name)).toStrictEqual([
+      "with-config",
+    ]);
+    expect(discovered[0]?.absoluteRoot).toBe(withConfig.absoluteRoot);
+  });
+
+  it("does not take a tsconfig at the project root for the configured one", async () => {
+    const project = await buildProject({ name: "misplaced" });
+
+    expect(
+      service.discoverProjects(
+        [{ absoluteRoot: project.absoluteRoot, name: "misplaced" }],
+        "tsconfig.json",
+      ),
+    ).toStrictEqual([]);
+  });
+
+  it("builds a program from a project's tsconfig", async () => {
+    const project = await buildProject({ name: "example" });
+
+    const projectProgram = service.buildProgram(project);
+
+    expect(projectProgram.program.getRootFileNames()).toHaveLength(1);
+    expect(projectProgram.project).toBe(project);
+  });
+
+  it("throws when a tsconfig cannot be read", async () => {
+    const project = await buildProject({
+      configuration: "{ not valid json",
+      name: "broken",
+    });
+
+    expect(() => service.buildProgram(project)).toThrow(
+      TypescriptProjectConfigurationError,
+    );
+  });
+
+  it("resolves a path through symlinks", () => {
+    expect(service.toRealPath("/workspace/packages/example/src/index.ts")).toBe(
+      ts.sys.realpath?.("/workspace/packages/example/src/index.ts"),
+    );
+  });
+
+  it("returns the path unchanged when the host offers no realpath", () => {
+    const mutableSys: { realpath?: ((path: string) => string) | undefined } =
+      ts.sys;
+    const originalRealpath = mutableSys.realpath;
+    mutableSys.realpath = undefined;
+
+    try {
+      expect(
+        service.toRealPath("/workspace/packages/example/src/index.ts"),
+      ).toBe("/workspace/packages/example/src/index.ts");
+    } finally {
+      mutableSys.realpath = originalRealpath;
+    }
+  });
+});

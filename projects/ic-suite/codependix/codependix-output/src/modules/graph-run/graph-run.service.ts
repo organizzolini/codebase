@@ -3,10 +3,6 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ProjectGraphsService } from "../project-graphs/project-graphs.service";
-import { PythonImportsService } from "../python-imports/python-imports.service";
-import { WorkspaceGraphsService } from "../workspace-graphs/workspace-graphs.service";
-
 import {
   EMPTY_GRAPH_RUN_OUTCOME,
   EMPTY_GRAPH_TYPE_PASS_OUTCOME,
@@ -15,13 +11,16 @@ import {
   NX_PROJECTS_GRAPH_TYPE,
   WORKSPACE_GRAPH_PROJECT_NAME,
 } from "./graph-run.constants";
+import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";
+import { PythonImportsService } from "./modules/python-imports/python-imports.service";
+import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-graphs.service";
 
-import type { WorkspaceGraphRunOutcome } from "../workspace-graphs/workspace-graphs.types";
 import type {
   CombinedGraphExports,
   GraphTypePassOutcome,
   MapRunResult,
 } from "./graph-run.types";
+import type { WorkspaceGraphRunOutcome } from "./modules/workspace-graphs/workspace-graphs.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/core";
 

@@ -106,7 +106,7 @@ like a typo.
 
 ## The two halves, and the one seam between them
 
-`src/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
+`src/modules/boundary-check/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
 `BoundaryGraph` and a list of rules go in, and violations come out.
 `src/modules/boundary-check/` is what turns a real workspace into those graphs
 — one adapter per level, plus the orchestration around them.

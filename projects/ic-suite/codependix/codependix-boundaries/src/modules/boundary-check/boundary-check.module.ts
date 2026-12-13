@@ -3,18 +3,15 @@ import {
   ModuleGraphModule,
   NestjsProjectModule,
 } from "@codependix/nestjs-modules";
-import {
-  NeighborhoodModule,
-  WorkspaceGraphModule,
-} from "@codependix/nx-projects";
+import { WorkspaceGraphModule } from "@codependix/nx-projects";
 import { Module } from "@nestjs/common";
 
-import { BoundariesModule } from "../boundaries/boundaries.module";
-
 import { BoundaryCheckService } from "./boundary-check.service";
-import { BoundaryFailureService } from "./boundary-failure.service";
-import { BoundaryGraphService } from "./boundary-graph.service";
-import { BoundaryOutcomeReportService } from "./boundary-outcome-report.service";
+import { BoundariesModule } from "./modules/boundaries/boundaries.module";
+import { BoundaryFailureModule } from "./modules/boundary-failure/boundary-failure.module";
+import { BoundaryGraphModule } from "./modules/boundary-graph/boundary-graph.module";
+import { BoundaryOutcomeReportModule } from "./modules/boundary-outcome-report/boundary-outcome-report.module";
+import { BoundaryReportModule } from "./modules/boundary-report/boundary-report.module";
 
 /** Wires rule evaluation together with the four graph builders it judges. */
 @Module({
@@ -22,24 +19,23 @@ import { BoundaryOutcomeReportService } from "./boundary-outcome-report.service"
   exports: [
     BoundariesModule,
     BoundaryCheckService,
-    BoundaryFailureService,
-    BoundaryGraphService,
-    BoundaryOutcomeReportService,
+    BoundaryFailureModule,
+    BoundaryGraphModule,
+    BoundaryOutcomeReportModule,
+    BoundaryReportModule,
   ],
   imports: [
     BoundariesModule,
+    BoundaryFailureModule,
+    BoundaryGraphModule,
+    BoundaryOutcomeReportModule,
+    BoundaryReportModule,
     ModuleGraphModule,
-    NeighborhoodModule,
     NestjsProjectModule,
     PythonModule,
     TypescriptModule,
     WorkspaceGraphModule,
   ],
-  providers: [
-    BoundaryCheckService,
-    BoundaryFailureService,
-    BoundaryGraphService,
-    BoundaryOutcomeReportService,
-  ],
+  providers: [BoundaryCheckService],
 })
 export class BoundaryCheckModule {}

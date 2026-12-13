@@ -3,7 +3,7 @@
 import type {
   BoundaryViolation,
   CodependixBoundaryLevel,
-} from "../boundaries/boundaries.types";
+} from "./modules/boundaries/boundaries.types";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,

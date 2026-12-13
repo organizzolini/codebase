@@ -9,9 +9,9 @@ export type {
   FileImportsWorkspaceGraph,
   FileImportsWorkspaceGraphEdge,
 } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.types";
-export { PythonImportParserService } from "./modules/python/modules/import-parser/python-import-parser.service";
-export { PythonImportGraphService } from "./modules/python/python-import-graph.service";
-export { PythonProjectService } from "./modules/python/python-project.service";
+export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
+export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";
+export { PythonProjectService } from "./modules/python/modules/python-project/python-project.service";
 export { PythonModule } from "./modules/python/python.module";
 export { PythonService } from "./modules/python/python.service";
 export type {
@@ -19,8 +19,8 @@ export type {
   PythonImportGraphEdge,
   PythonProject,
 } from "./modules/python/python.types";
-export { TypescriptImportGraphService } from "./modules/typescript/typescript-import-graph.service";
-export { TypescriptProjectService } from "./modules/typescript/typescript-project.service";
+export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
+export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/typescript/typescript.service";
 export type {

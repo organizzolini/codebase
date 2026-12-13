@@ -6,20 +6,14 @@ import {
 import { WorkspaceGraphService } from "@codependix/nx-projects";
 import { Injectable } from "@nestjs/common";
 
-import { BoundariesService } from "../boundaries/boundaries.service";
-
 import {
   BOUNDARY_LEVEL_ORDER,
   WORKSPACE_SCOPE,
 } from "./boundary-check.constants";
-import { BoundaryFailureService } from "./boundary-failure.service";
-import { BoundaryGraphService } from "./boundary-graph.service";
+import { BoundariesService } from "./modules/boundaries/boundaries.service";
+import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
+import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
-import type {
-  BoundaryGraph,
-  BoundaryViolation,
-  CodependixBoundaryLevel,
-} from "../boundaries/boundaries.types";
 import type {
   BoundaryCheckContext,
   BoundaryCheckFailure,
@@ -28,6 +22,11 @@ import type {
   BoundaryVerdict,
   LevelCheckArguments,
 } from "./boundary-check.types";
+import type {
+  BoundaryGraph,
+  BoundaryViolation,
+  CodependixBoundaryLevel,
+} from "./modules/boundaries/boundaries.types";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,

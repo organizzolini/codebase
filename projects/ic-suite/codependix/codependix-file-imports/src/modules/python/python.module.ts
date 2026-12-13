@@ -1,27 +1,20 @@
 import { Module } from "@nestjs/common";
 
-import { PythonImportParserService } from "./modules/import-parser/python-import-parser.service";
-import { PythonImportGraphService } from "./python-import-graph.service";
-import { PythonProjectService } from "./python-project.service";
+import { PythonImportGraphModule } from "./modules/python-import-graph/python-import-graph.module";
+import { PythonProjectModule } from "./modules/python-project/python-project.module";
 import { PythonService } from "./python.service";
 
 /**
  * Provides the `python` module's public surface, `PythonService`.
  *
- * `PythonProjectService`, `PythonImportParserService`, and
- * `PythonImportGraphService` stay internal collaborators — not exported —
- * so a consumer of this package reaches every Python capability through one
- * facade.
+ * `PythonProjectModule` and `PythonImportGraphModule` stay internal
+ * collaborators — not re-exported — so a consumer of this package reaches
+ * every Python capability through one facade.
  */
 @Module({
   controllers: [],
   exports: [PythonService],
-  imports: [],
-  providers: [
-    PythonImportGraphService,
-    PythonImportParserService,
-    PythonProjectService,
-    PythonService,
-  ],
+  imports: [PythonImportGraphModule, PythonProjectModule],
+  providers: [PythonService],
 })
 export class PythonModule {}
