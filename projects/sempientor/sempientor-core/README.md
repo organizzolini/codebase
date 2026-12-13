@@ -134,8 +134,8 @@ The contract also names what generates, `generationModel` and `generationVersion
 
 `SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
 
-- `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. `limit` and `offset` page it: senses are numbered by the most words any affix of their word has (words with none last), then by sense id, whether embedded or not; `offset` skips that many places, `limit` takes that many after them, and only the senses in that window still needing an embedding are sent, so a window may embed fewer than `limit`. See [daily paging](#daily-paging). A replaced model re-embeds only the rows it produced.
-- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. Only the file commands resume by byte offset; this run has none.
+- `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. `limit` caps how many senses one invocation embeds. Senses are ordered by the widest morpheme their word splits on (`word_morphemes`, the most words first; words with none last), then by sense id, and only senses still needing an embedding are sent. See [daily paging](#daily-paging). A replaced model re-embeds only the rows it produced.
+- It is a graph run keyed by `{ command: "embed", arguments: { model, dimensions } }`: each batch is saved as a checkpoint holding the last sense's place, so an interrupted run, a failed batch, a spent quota or a reached `limit` is followed by a rerun that resumes after it. A rerun with nothing missing finishes without a request.
 - `DailyQuotaExhaustedError` ends the run with `quotaExhausted: true` and no error; any other failure propagates after the batches already written.
 - The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
 
@@ -450,9 +450,9 @@ This project was generated from the [nestjs-service-project](../../configuration
 
 ## Daily paging
 
-`embed`, `induce`, `assay` and `semant` take `--limit` and `--offset` so the lexicon is processed in slices that fit the free daily quota; nothing persists between runs, so each day passes the next offset.
+`induce`, `assay` and `semant` take `--limit` and `--offset` so the lexicon is processed in slices that fit the free daily quota; `embed` takes `--limit` only and resumes from its checkpoint.
 
-- `embed`: senses are numbered by the most words any affix of their word has (words with none last), then sense id, whether embedded or not. `--offset` skips that many places, `--limit` takes that many after them, and only senses in the window lacking an embedding are embedded, so a window can embed fewer than `--limit`.
+- `embed`: `--limit` caps the senses one run embeds; the run checkpoints its place, so the next run resumes after it (no offset).
 - `assay`: candidates that passed form blocking and attestation are numbered by the most words any of their affixes has (none last), then form, then id; the window works as for `embed`, judging only candidates still without a verdict.
 - `induce`: `--affixes` is the window size and `--offset` the affixes to skip, affixes ordered by words descending then id. Clustering and definitions both follow that window, `--limit` caps definitions inside it, and paging over every window defines every sense.
 - `semant`: one word, so `--offset` skips ranked readings and `--limit` takes that many after them.

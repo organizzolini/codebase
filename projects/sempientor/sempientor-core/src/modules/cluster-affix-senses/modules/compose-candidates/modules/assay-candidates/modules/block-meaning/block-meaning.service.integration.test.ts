@@ -30,6 +30,7 @@ import { DeterministicModelService } from "../../../../../../../deterministic-mo
 import { hashVector } from "../../../../../../../deterministic-model/deterministic-model.utilities";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { DiscoverAffixesModule } from "../../../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
@@ -357,7 +358,11 @@ describe(BlockMeaningService, () => {
          from affixes m where m.id = s.affix_id`,
     );
     // The senses are now embedded the way a run embeds them, by the deterministic model.
-    await new EmbedSensesService(database.dataSource, embedded).embedSenses();
+    await new EmbedSensesService(
+      database.dataSource,
+      embedded,
+      database.module.get(GraphRunsService),
+    ).embedSenses();
 
     const composed = await database.module
       .get(ComposeCandidatesService)

@@ -98,10 +98,10 @@ The result goes to standard output and every log line to standard error, so `--f
 
 ```bash
 nx run sempientor-cli:start --args="embed"
-nx run sempientor-cli:start --args="embed --limit 500000 --offset 500000"
+nx run sempientor-cli:start --args="embed --limit 500000"
 ```
 
-Embeds the senses that have no embedding, or whose stored model or dimensions differ from the configured ones, into `senses.embedding` through `@codebase/inference`, in requests of at most 500 and each written before the next. Senses are numbered in a fixed order, those of words bearing the widest affix (most words) first and words with no affix last, then by sense id, whether embedded or not; `--offset` (`-o`) skips that many places, `--limit` (`-n`) takes that many places after them, and only the senses in that window still lacking an embedding are embedded, so a window may embed fewer than its limit. Run `discover-affixes` first so the order exists; the [Daily embedding routine](#daily-embedding-routine) pages the whole lexicon. It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL` (for example `nvidia/nemotron-3.5-embed-8b:free`) in `configuration/.env` or the environment; both are optional for every other command. Run `ingest` first. Logs how many senses were embedded and skipped, the requests sent, and the model and dimensions recorded. When the daily quota is spent it logs a warning and exits zero; run it again after the window to resume. The daily count lives in memory in one process, so a rerun before the real window ends can reach OpenRouter's live 429, which is retried up to 10 times and then fails non-zero. A rerun embeds only what is left in its window.
+Embeds the senses that have no embedding, or whose stored model or dimensions differ from the configured ones, into `senses.embedding` through `@codebase/inference`, in requests of at most 500 and each written before the next. It runs as a graph run keyed by the model and dimensions: after every batch it checkpoints the last sense embedded, so `--limit` (`-n`) caps the senses one invocation embeds, and a run stopped by that limit or by the daily quota resumes after its last sense on the next invocation. Senses are ordered by the widest morpheme their word splits on (`word_morphemes`, the most words first; words with none last), then by sense id. Run `discover-affixes` first so the order exists. It needs `OPENROUTER_API_KEY` and `OPENROUTER_EMBEDDING_MODEL` (for example `nvidia/nemotron-3.5-embed-8b:free`) in `configuration/.env` or the environment; both are optional for every other command. Run `ingest` first. Logs how many senses were embedded and skipped, the requests sent, and the model and dimensions recorded. When the daily quota is spent it logs a warning and exits zero; run it again to resume. The daily count lives in memory in one process, so a rerun before the real window ends can reach OpenRouter's live 429, which is retried up to 10 times and then fails non-zero. A rerun with nothing missing sends no request.
 
 ## Induce
 
@@ -225,22 +225,16 @@ It needs `embed` first and `OPENROUTER_EMBEDDING_MODEL`, as `probe` does, makes 
 
 ## Daily embedding routine
 
-The free OpenRouter embedding quota is about 1,000 requests a day, and a request carries at most 500 senses, so a day embeds about 500,000 senses. The full lexicon is about 1.79 million senses, so the first pass takes about four days. Nothing is remembered between runs: each day passes the next absolute offset, which is the day's number less one, times the limit.
+The free OpenRouter embedding quota is about 1,000 requests a day, and a request carries at most 500 senses, so a day embeds about 500,000 senses. The full lexicon is about 1.79 million senses, so the first pass takes about four days. Each day runs the same command; the checkpoint carries the position from one day to the next.
 
 ```bash
-# Day 1: places 0 to 499,999
+# Each day: embeds up to 500,000 senses, then resumes where the previous day stopped
 nx run sempientor-cli:start --args="embed --limit 500000"
-# Day 2: places 500,000 to 999,999
-nx run sempientor-cli:start --args="embed --offset 500000 --limit 500000"
-# Day 3: places 1,000,000 to 1,499,999
-nx run sempientor-cli:start --args="embed --offset 1000000 --limit 500000"
-# Day 4: places 1,500,000 to the end
-nx run sempientor-cli:start --args="embed --offset 1500000 --limit 500000"
 ```
 
-- **Absolute places.** Senses are numbered in one fixed order (widest affix first, then sense id), embedded or not, so day N takes `--offset (N-1)×limit`. A window may embed fewer senses than its limit, because senses already embedded in it are skipped, so a rerun of a day's command is safe and spends only what is left.
-- **A spent quota is not a failure.** The run logs a warning and exits zero; run the same command again after the window and it resumes. The daily count lives in one process's memory, so a rerun before the real window ends can meet OpenRouter's live 429, which is retried and then fails non-zero.
-- **Finish a pass before the data changes.** Places are counted over the current data, so a new `ingest`, `morphemize` or `discover-affixes` between days shifts them, and a later window may skip or repeat senses. Finish the four days first, then re-ingest, and run a last `embed` without an offset to pick up anything left behind.
+- **Resumes, not paged.** A run saves its position after every batch, so a rerun picks up after the last sense embedded, whether the last run stopped at its limit or at the quota. A rerun with nothing missing finishes at once.
+- **A spent quota is not a failure.** The run logs a warning and exits zero; run the same command again and it resumes. The daily count lives in one process's memory, so a rerun before the real window ends can meet OpenRouter's live 429, which is retried and then fails non-zero.
+- **Finish a pass before the data changes.** Senses are ordered by the widest morpheme of their word, so a new `morphemize` or `discover-affixes` between days can reorder the rest, and a resumed run may skip or repeat senses. Finish the pass first, then re-ingest, and run a last `embed` to pick up anything left behind.
 - **The quota is shared.** `induce` and `assay` also send requests to the provider and may draw on the same daily allowance, so keep their days apart from an embedding day, or give them what the embedding left.
 
 Once the senses are embedded, page the other commands the same way:

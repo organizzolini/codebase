@@ -16,6 +16,7 @@ import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
@@ -199,6 +200,7 @@ describe(SimilarSensesService, () => {
     await new EmbedSensesService(
       database.dataSource,
       new DeterministicModelService(),
+      database.module.get(GraphRunsService),
     ).embedSenses();
 
     const [sense] = await database.dataSource.query<
@@ -233,6 +235,7 @@ describe(SimilarSensesService, () => {
         await new EmbedSensesService(
           database.dataSource,
           new DeterministicModelService(),
+          database.module.get(GraphRunsService),
         ).embedSenses();
 
         // Ten senses fan out from the query among hundreds of unrelated hash vectors,
@@ -329,7 +332,11 @@ describe(SimilarSensesService, () => {
 
       const model = new DeterministicModelService();
 
-      await new EmbedSensesService(database.dataSource, model).embedSenses();
+      await new EmbedSensesService(
+        database.dataSource,
+        model,
+        database.module.get(GraphRunsService),
+      ).embedSenses();
       await database.dataSource.query(
         "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
         [ids.slice(0, 30)],

@@ -29,6 +29,7 @@ import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
@@ -318,6 +319,7 @@ describe(AssaySurveyService, () => {
     await new EmbedSensesService(
       database.dataSource,
       new DeterministicModelService(),
+      database.module.get(GraphRunsService),
     ).embedSenses();
     // Disclosed test input: a counted corpus naming two candidate forms, written for this test.
     await database.module.get(AttestCandidatesService).loadFrequenciesFile({
