@@ -1,9 +1,8 @@
 import "@codebase/testing/react/setup";
-import { afterAll, afterEach, aroundEach, beforeAll, beforeEach } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
 import {
   resetGraphqlMockServer,
-  runInGraphqlMockServerBoundary,
   startGraphqlMockServer,
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
@@ -53,8 +52,6 @@ globalThis.ResizeObserver = class {
   unobserve = ignore;
 };
 
-aroundEach(runInGraphqlMockServerBoundary);
-
 beforeAll(() => {
   startGraphqlMockServer();
 });
@@ -63,7 +60,9 @@ beforeEach(() => {
   installViewport();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // First, as a response still in flight would fill the caches again.
+  await resetGraphqlMockServer();
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
   CONSTANTS_CACHE.clear();
@@ -72,7 +71,6 @@ afterEach(() => {
   PAGES_CACHE.clear();
   METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
-  resetGraphqlMockServer();
 });
 
 afterAll(() => {

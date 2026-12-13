@@ -1,23 +1,21 @@
-import { graphqlMockServer } from "./graphql-mock-server.constants";
+import {
+  graphqlMockServer,
+  PENDING_REQUESTS,
+  REAL_SET_TIMEOUT,
+  REQUEST_EVENTS,
+  SETTLE_LIMIT_TURNS,
+  SETTLED_TURNS,
+} from "./graphql-mock-server.constants";
 
 // 🌎 Public Functions
 
 /**
- * Drops the handlers a test added, leaving the server as it started. Call it
- * from the project's Vitest `afterEach`.
+ * Waits for the requests a test left unanswered, then drops its handlers.
+ * Await it first in the project's Vitest `afterEach`.
  */
-export function resetGraphqlMockServer(): void {
+export async function resetGraphqlMockServer(): Promise<void> {
+  await settle();
   graphqlMockServer.resetHandlers();
-}
-
-/**
- * Runs a test in its own msw boundary, so a request it leaves in flight
- * answers with its handlers, not the next test's.
- */
-export async function runInGraphqlMockServerBoundary(
-  runTest: () => Promise<void>,
-): Promise<void> {
-  await graphqlMockServer.boundary(runTest)();
 }
 
 /**
@@ -26,6 +24,14 @@ export async function runInGraphqlMockServerBoundary(
  */
 export function startGraphqlMockServer(): void {
   graphqlMockServer.listen({ onUnhandledFrame: "error" });
+  graphqlMockServer.events.on("request:start", ({ requestId }) => {
+    PENDING_REQUESTS.add(requestId);
+    REQUEST_EVENTS.count += 1;
+  });
+  graphqlMockServer.events.on("request:end", ({ requestId }) => {
+    PENDING_REQUESTS.delete(requestId);
+    REQUEST_EVENTS.count += 1;
+  });
 }
 
 /**
@@ -36,3 +42,32 @@ export function stopGraphqlMockServer(): void {
 }
 
 // 🔏 Private Functions
+
+/** Resolves on the event loop's next turn. */
+async function nextTurn(): Promise<void> {
+  await new Promise((resolve) => {
+    REAL_SET_TIMEOUT(resolve, 0);
+  });
+}
+
+/**
+ * Resolves once no request has started or ended for {@link SETTLED_TURNS}
+ * turns with none pending, or after {@link SETTLE_LIMIT_TURNS} turns.
+ */
+async function settle(): Promise<void> {
+  let quiet = 0;
+
+  for (
+    let turn = 0;
+    turn < SETTLE_LIMIT_TURNS && quiet < SETTLED_TURNS;
+    turn += 1
+  ) {
+    const seen = REQUEST_EVENTS.count;
+
+    await nextTurn();
+    quiet =
+      seen === REQUEST_EVENTS.count && PENDING_REQUESTS.size === 0
+        ? quiet + 1
+        : 0;
+  }
+}

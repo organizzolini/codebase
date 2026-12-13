@@ -71,11 +71,45 @@ describe("the GraphQL mock server", () => {
         HttpResponse.json({ data: { greeting: "salve" } }),
       ),
     );
-    resetGraphqlMockServer();
+    await resetGraphqlMockServer();
 
     await expect(failure("Greeting")).resolves.toMatch(
       /Cannot bypass a request/u,
     );
+  });
+
+  it("answers a request still in flight at reset with the handlers it was sent under", async () => {
+    graphqlMockServer.use(
+      api.query("Greeting", () =>
+        HttpResponse.json({ data: { greeting: "salve" } }),
+      ),
+    );
+    const sent = query("Greeting");
+
+    await resetGraphqlMockServer();
+    graphqlMockServer.use(
+      api.query("Greeting", () =>
+        HttpResponse.json({ data: { greeting: "vale" } }),
+      ),
+    );
+
+    await expect(sent).resolves.toStrictEqual({
+      body: JSON.stringify({ data: { greeting: "salve" } }),
+      status: 200,
+    });
+  });
+
+  it("resets even when a request in flight never answers", async () => {
+    graphqlMockServer.use(
+      api.query("Greeting", async () => {
+        await new Promise(() => {});
+
+        return HttpResponse.json({ data: null });
+      }),
+    );
+    void query("Greeting").catch(() => {});
+
+    await expect(resetGraphqlMockServer()).resolves.toBeUndefined();
   });
 
   it("fails a request no handler answers", async () => {

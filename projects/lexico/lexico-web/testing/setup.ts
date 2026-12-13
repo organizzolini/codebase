@@ -1,10 +1,9 @@
 import "@codebase/testing/react/setup";
 
-import { afterAll, afterEach, aroundEach, beforeAll, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
 import {
   resetGraphqlMockServer,
-  runInGraphqlMockServerBoundary,
   startGraphqlMockServer,
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
@@ -35,14 +34,12 @@ vi.stubGlobal(
 );
 Element.prototype.scrollIntoView = vi.fn<Element["scrollIntoView"]>();
 
-aroundEach(runInGraphqlMockServerBoundary);
-
 beforeAll(() => {
   startGraphqlMockServer();
 });
 
-afterEach(() => {
-  resetGraphqlMockServer();
+afterEach(async () => {
+  await resetGraphqlMockServer();
 });
 
 afterAll(() => {
