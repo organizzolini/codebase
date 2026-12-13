@@ -8,8 +8,11 @@ import { useEventGroups } from "./use-event-groups";
 
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CellGroupOrdering } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 const { buildCalendarGroups, buildEventGroups, orderEventGroups } = renderHook(
   () => useEventGroups(),
@@ -17,29 +20,10 @@ const { buildCalendarGroups, buildEventGroups, orderEventGroups } = renderHook(
 
 const DEFAULT_GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const DAY = "2026-03-03T10:00:00Z";
-// The roots as the API lists them: Sign, Body, Aspect, Lunar; Body is flagged out of default grouping, so it comes after the rest.
-const ROOTS = new Map([
-  ["Aspect", 2],
-  ["Body", 5],
-  ["Lunar", 3],
-  ["Sign", 0],
-]);
-const PLAIN: CellGroupOrdering = {
-  aggregates: [],
-  fields: [],
-  isSorted: false,
-  roots: ROOTS,
-};
+const PLAIN: CellGroupOrdering = { fields: [], groupOrder: undefined };
 
 function labels(nodes: readonly EventGroupNode[]): string[] {
   return nodes.map((group) => group.label);
-}
-
-function withSorts(
-  aggregates: readonly QuerySortLevel[],
-  isSorted = false,
-): CellGroupOrdering {
-  return { ...PLAIN, aggregates, isSorted };
 }
 
 describe(useEventGroups, () => {
@@ -64,88 +48,21 @@ describe(useEventGroups, () => {
     });
   });
 
-  describe(orderEventGroups, () => {
-    function node(id: string, children: EventGroupNode[] = []): EventGroupNode {
-      return {
-        children,
-        count: 1,
-        events: [],
-        id,
-        key: id,
-        label: id,
-        level: 0,
-        path: [id],
-      };
-    }
-
-    const ids = (nodes: readonly EventGroupNode[]): string[] =>
-      nodes.map((current) => current.id);
-    const nodes = (): EventGroupNode[] => [
-      node("/0:mars", [node("/0:mars/1:b"), node("/0:mars/1:a")]),
-      node("/0:venus"),
-      node("/0:moon"),
-    ];
-
-    it("leaves the groups as built when the API gave no order", () => {
-      expect(ids(orderEventGroups(nodes(), undefined))).toStrictEqual([
-        "/0:mars",
-        "/0:venus",
-        "/0:moon",
-      ]);
-      expect(ids(orderEventGroups(nodes(), null))).toStrictEqual([
-        "/0:mars",
-        "/0:venus",
-        "/0:moon",
-      ]);
-    });
-
-    it("orders every level as the API listed its groups", () => {
-      const [mars, ...rest] = orderEventGroups(nodes(), [
-        { id: "/0:venus" },
-        {
-          children: [{ id: "/0:mars/1:a" }, { id: "/0:mars/1:b" }],
-          id: "/0:mars",
-        },
-        { id: "/0:moon" },
-      ]).toReversed();
-
-      expect(ids(rest.toReversed())).toStrictEqual(["/0:venus", "/0:mars"]);
-      expect(mars?.id).toBe("/0:moon");
-      expect(
-        ids(
-          orderEventGroups(nodes(), [
-            { id: "/0:venus" },
-            {
-              children: [{ id: "/0:mars/1:a" }, { id: "/0:mars/1:b" }],
-              id: "/0:mars",
-            },
-          ])[1]?.children ?? [],
-        ),
-      ).toStrictEqual(["/0:mars/1:a", "/0:mars/1:b"]);
-    });
-
-    it("puts a group the API did not list last, keeping built order among those", () => {
-      expect(ids(orderEventGroups(nodes(), [{ id: "/0:moon" }]))).toStrictEqual(
-        ["/0:moon", "/0:mars", "/0:venus"],
-      );
-    });
-  });
-
   describe(buildCalendarGroups, () => {
-    it("falls an event under every root it carries, the roots the data flags as grouping by default first", () => {
+    it("falls an event under every root it carries, in tag order", () => {
       const groups = buildCalendarGroups(
         [createRecord("a", DAY, DAY, ["Body", "Duration", "Sign"])],
         DEFAULT_GROUPING,
         PLAIN,
       );
 
-      expect(labels(groups)).toStrictEqual(["Sign", "Body", "Duration"]);
+      expect(labels(groups)).toStrictEqual(["Body", "Duration", "Sign"]);
       expect(groups.map((group) => group.events.length)).toStrictEqual([
         1, 1, 1,
       ]);
     });
 
-    it("orders the roots as the API lists them, not alphabetically", () => {
+    it("orders the roots by tag rank, as the timeline does", () => {
       expect(
         labels(
           buildCalendarGroups(
@@ -154,7 +71,7 @@ describe(useEventGroups, () => {
             PLAIN,
           ),
         ),
-      ).toStrictEqual(["Sign", "Aspect", "Lunar"]);
+      ).toStrictEqual(["Aspect", "Lunar", "Sign"]);
     });
 
     it("falls under a root of attributes as under any other", () => {
@@ -169,12 +86,12 @@ describe(useEventGroups, () => {
       ).toStrictEqual(["Body", "Temporality"]);
     });
 
-    it("orders by the roots only at the first level of the default grouping", () => {
+    it("orders every level by tag rank, the first of the default grouping too", () => {
       const record = createRecord("a", DAY, DAY, ["Aspect", "Sign"]);
 
       expect(
         labels(buildCalendarGroups([record], [{ field: "tag:*" }], PLAIN)),
-      ).toStrictEqual(["Sign", "Aspect"]);
+      ).toStrictEqual(["Aspect", "Sign"]);
       expect(
         labels(
           buildCalendarGroups([record], [{ depth: 1, field: "tag:*" }], PLAIN),
@@ -292,7 +209,7 @@ describe(useEventGroups, () => {
       expect(group?.children.map((child) => child.key)).toStrictEqual(["fire"]);
     });
 
-    it("splits events into groups in the order of the roots, each in every group it has a key for", () => {
+    it("splits events into groups in tag order, each in every group it has a key for", () => {
       const groups = buildCalendarGroups(
         [
           createRecord("a", DAY, DAY, ["Sign"]),
@@ -303,14 +220,14 @@ describe(useEventGroups, () => {
         PLAIN,
       );
 
-      expect(labels(groups)).toStrictEqual(["Sign", "Aspect", "Body"]);
+      expect(labels(groups)).toStrictEqual(["Aspect", "Body", "Sign"]);
       expect(groups.map((group) => group.events.length)).toStrictEqual([
-        1, 2, 1,
+        2, 1, 1,
       ]);
     });
 
-    describe("under a sort", () => {
-      // Sign has one event, Aspect two, Body three; tag order is Sign, Aspect, Body.
+    describe("under the API's order", () => {
+      // Sign has one event, Aspect two, Body three; natural order is Aspect, Body, Sign.
       const events = [
         createRecord("a", "2026-03-03T12:00:00Z", DAY, ["Sign"]),
         createRecord("b", "2026-03-03T11:00:00Z", DAY, ["Aspect"]),
@@ -319,82 +236,130 @@ describe(useEventGroups, () => {
         createRecord("e", "2026-03-03T14:00:00Z", DAY, ["Body"]),
         createRecord("f", "2026-03-03T15:00:00Z", DAY, ["Body"]),
       ];
-      const count = (sortDirection: "ASC" | "DESC"): QuerySortLevel => ({
-        sortDirection,
-        sortKey: "COUNT",
+      const deeper = (
+        id: string,
+        root: string,
+        sub: string,
+      ): CalendarEventRecord => ({
+        ...createRecord(id, DAY, DAY, [root]),
+        groups: [
+          [groupKey({ key: root, label: root, path: root, rank: root })],
+          [groupKey({ key: sub, label: sub, path: sub, rank: sub })],
+        ],
       });
-      const order = (options: CellGroupOrdering): string[] =>
-        labels(buildCalendarGroups(events, DEFAULT_GROUPING, options));
+      const TWO_LEVELS = [{ field: "tag:a" }, { field: "tag:b" }];
+      const nested = [
+        deeper("a", "sign", "x"),
+        deeper("b", "sign", "y"),
+        deeper("c", "aspect", "x"),
+        deeper("d", "aspect", "y"),
+        deeper("e", "body", "x"),
+        deeper("f", "body", "y"),
+      ];
 
-      it("keeps the tag order with no sort", () => {
-        expect(order(PLAIN)).toStrictEqual(["Sign", "Aspect", "Body"]);
-      });
+      // The API's order for a tree: every level reversed from the natural one.
+      const reversed = (nodes: readonly EventGroupNode[]): GroupOrder[] =>
+        nodes.toReversed().map((group) => ({
+          children: reversed(group.children),
+          id: group.id,
+        }));
+      const outline = (nodes: readonly EventGroupNode[]): unknown[] =>
+        nodes.map((group) => [group.id, outline(group.children)]);
+      // The groups of the whole tree that the cell also has, in the whole tree's order.
+      const restrict = (
+        whole: readonly EventGroupNode[],
+        cell: readonly EventGroupNode[],
+      ): EventGroupNode[] => {
+        const kept: EventGroupNode[] = [];
 
-      it("orders the groups by count when the sort is by count", () => {
-        expect(order(withSorts([count("DESC")]))).toStrictEqual([
-          "Body",
-          "Aspect",
-          "Sign",
-        ]);
-        expect(order(withSorts([count("ASC")]))).toStrictEqual([
-          "Sign",
-          "Aspect",
-          "Body",
-        ]);
-      });
+        for (const group of whole) {
+          const match = cell.find((other) => other.id === group.id);
 
-      it("lets an earlier event sort win over a later count, and a count win over a later event sort", () => {
-        // An event sort ends the sorts that measure a group.
-        expect(order(withSorts([], true))).toStrictEqual([
-          "Sign",
-          "Aspect",
-          "Body",
-        ]);
-        expect(order(withSorts([count("DESC")], true))).toStrictEqual([
-          "Body",
-          "Aspect",
-          "Sign",
-        ]);
-      });
+          if (match !== undefined) {
+            kept.push({
+              ...group,
+              children: restrict(group.children, match.children),
+            });
+          }
+        }
 
-      it("keeps the order the events came in when the sort is by an event key", () => {
-        expect(order(withSorts([], true))).toStrictEqual([
-          "Sign",
-          "Aspect",
-          "Body",
-        ]);
-        expect(
-          labels(
-            buildCalendarGroups(
-              events.toReversed(),
-              DEFAULT_GROUPING,
-              withSorts([], true),
-            ),
-          ),
-        ).toStrictEqual(["Body", "Aspect", "Sign"]);
-      });
-
-      it("keeps the order at every level, the keyless group last", () => {
-        const deeper = (id: string, sub?: string): CalendarEventRecord => ({
-          ...createRecord(id, DAY, DAY, ["Aspect"]),
-          groups: [
-            [groupKey({ key: "root", label: "Aspect", path: "Aspect" })],
-            sub === undefined
-              ? []
-              : [groupKey({ key: sub, label: sub, path: sub })],
-          ],
+        return kept;
+      };
+      // The cell's tree, the one the table's order gives it, and the one as built.
+      const outlinesOf = (
+        all: readonly CalendarEventRecord[],
+        cell: readonly CalendarEventRecord[],
+        grouping: readonly EventGroupLevelInput[],
+      ): { built: unknown[]; expected: unknown[]; natural: unknown[] } => {
+        const groupOrder = reversed(buildEventGroups(all, grouping, []));
+        const whole = orderEventGroups(
+          buildEventGroups(all, grouping, []),
+          groupOrder,
+        );
+        const built = buildCalendarGroups(cell, grouping, {
+          fields: [],
+          groupOrder,
         });
-        const [group] = buildCalendarGroups(
-          [deeper("a"), deeper("b", "zed"), deeper("c", "alpha")],
-          [{ field: "tag:a" }, { field: "tag:b" }],
-          withSorts([], true),
+
+        return {
+          built: outline(built),
+          expected: outline(
+            restrict(whole, buildEventGroups(cell, grouping, [])),
+          ),
+          natural: outline(buildEventGroups(cell, grouping, [])),
+        };
+      };
+
+      it("lists a cell's groups as the table lists the whole range's, by the default grouping", () => {
+        const { built, expected, natural } = outlinesOf(
+          events,
+          events.slice(1, 5),
+          DEFAULT_GROUPING,
         );
 
-        expect(labels(group?.children ?? [])).toStrictEqual([
-          "zed",
-          "alpha",
-          "No tag:b",
-        ]);
+        expect(built).toStrictEqual(expected);
+        expect(built).not.toStrictEqual(natural);
+      });
+
+      it("lists a cell's groups as the table lists the whole range's, at every level", () => {
+        const { built, expected, natural } = outlinesOf(
+          nested,
+          nested.slice(1, 6),
+          TWO_LEVELS,
+        );
+
+        expect(built).toStrictEqual(expected);
+        expect(built).not.toStrictEqual(natural);
+      });
+
+      it("lists the groups in tag order, the timeline's, with no order from the API", () => {
+        const natural = labels(buildEventGroups(events, DEFAULT_GROUPING, []));
+
+        expect(natural).toStrictEqual(["Aspect", "Body", "Sign"]);
+        expect(
+          labels(buildCalendarGroups(events, DEFAULT_GROUPING, PLAIN)),
+        ).toStrictEqual(natural);
+        expect(
+          labels(
+            buildCalendarGroups(events, DEFAULT_GROUPING, {
+              ...PLAIN,
+              groupOrder: null,
+            }),
+          ),
+        ).toStrictEqual(natural);
+      });
+
+      it("puts a group the API did not list last", () => {
+        const groupOrder = [{ id: "/0:id-Body" }];
+
+        expect(
+          labels(
+            buildCalendarGroups(events, DEFAULT_GROUPING, {
+              ...PLAIN,
+              groupOrder,
+            }),
+          ),
+        ).toStrictEqual(["Body", "Aspect", "Sign"]);
       });
     });
 

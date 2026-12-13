@@ -45,10 +45,10 @@ export type UseLayoutCalendarProperties = Pick<
   | "facets"
   | "groupColors"
   | "grouping"
+  | "groupOrder"
   | "layout"
   | "onAllDayModeChange"
   | "onOpenDay"
-  | "sort"
   | "timeZone"
 >;
 

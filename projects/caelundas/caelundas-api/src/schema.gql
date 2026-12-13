@@ -267,11 +267,6 @@ One page of the list. Its rows are groups when grouped and events otherwise, and
 """
 type EventPage {
   """
-  The events of the page's rows: the page's own when ungrouped, the ones in the page's groups otherwise; each with what the select argument keeps.
-  """
-  events: [CalendarEvent!]! @deprecated(reason: "Read nodes.")
-
-  """
   The page's top-level groups with the groups beneath them, each counting its distinct events; none when ungrouped.
   """
   groups: [EventGroupNode!]!
@@ -280,29 +275,10 @@ type EventPage {
   nodes: [CalendarEvent!]!
 
   """Where this page sits among the pages."""
-  page: EventPageInfo! @deprecated(reason: "Read pageInfo.")
-
-  """Where this page sits among the pages."""
   pageInfo: NumberedPageInfo!
-
-  """
-  How many top-level rows the whole list holds: groups when grouped, events otherwise.
-  """
-  total: Int! @deprecated(reason: "Read totalCount.")
 
   """How many rows the whole list holds, across every page."""
   totalCount: Int!
-}
-
-type EventPageInfo {
-  """How many pages the whole list takes: at least one."""
-  count: Int!
-
-  """The page's place, from 1, kept within the pages there are."""
-  number: Int!
-
-  """How many top-level rows a page holds at most."""
-  size: Int!
 }
 
 """
@@ -317,14 +293,8 @@ input EventPageInput {
   """The most rows a page holds; the API's default when absent."""
   limit: Int
 
-  """The page's place among the pages, from 1."""
-  number: Int @deprecated(reason: "Send page.")
-
   """The page's place among the pages, from 1; the first when absent."""
   page: Int
-
-  """How many top-level rows a page holds."""
-  size: Int @deprecated(reason: "Send limit.")
 }
 
 input EventSelectionInput {

@@ -358,11 +358,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
   An event with no key at a level is drawn in a "No …" group, as the table does.
-  `buildCalendarGroups` orders and colors a cell's tree for the calendar: the root
-  facets in the API's order (`getRootOrder`) under the default, groups below
-  in tag order, and under a Sort the Sort strip's sorts and metric aggregates
-  (`toGroupSort`); a group takes the scheme's color for its key, else its events'
-  most common color. Pills show the group's icon, name and count
+  Every layout orders groups the same way: by the API's order under a Sort (the
+  table's page lists it, and the loader reads `eventGroups` for the timeline,
+  month, week and day, which the calendar applies to each cell's tree by group
+  id), and by tag rank
+  otherwise. `buildCalendarGroups` also colors a cell's tree: a group takes the
+  scheme's color for its key, else its events' most common color. Pills show the group's icon, name and count
   and open in place. The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,

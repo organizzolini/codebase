@@ -12,7 +12,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the events with edge blocks, and each one's first-level groups.
+ * Gives the events with edge blocks, and each one's first-level groups, in the API's order.
  */
 export function useClusterInput(
   options: Readonly<UseClusterInputOptions>,
@@ -24,12 +24,13 @@ export function useClusterInput(
     fields,
     firstDay,
     grouping,
+    groupOrder,
     lastDay,
     timeZone,
   } = options;
 
   // 🪝 Hooks
-  const { buildEventGroups } = useEventGroups();
+  const { buildEventGroups, orderEventGroups } = useEventGroups();
 
   // 🏗 Setup
   const edges = useMemo(
@@ -46,7 +47,10 @@ export function useClusterInput(
   const groupsOf = useMemo(() => {
     const byEvent = new Map<CalendarEventRecord, EventGroupNode[]>();
     const groups = enabled
-      ? buildEventGroups(all, grouping.slice(0, 1), fields)
+      ? orderEventGroups(
+          buildEventGroups(all, grouping.slice(0, 1), fields),
+          groupOrder,
+        )
       : [];
 
     for (const group of groups) {
@@ -57,7 +61,15 @@ export function useClusterInput(
 
     return (event: CalendarEventRecord): readonly EventGroupNode[] =>
       byEvent.get(event) ?? [];
-  }, [all, buildEventGroups, enabled, fields, grouping]);
+  }, [
+    all,
+    buildEventGroups,
+    enabled,
+    fields,
+    groupOrder,
+    grouping,
+    orderEventGroups,
+  ]);
 
   // 🎁 Result
   return { all, edges, groupsOf };
