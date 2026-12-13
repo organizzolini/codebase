@@ -1,7 +1,9 @@
 import type {
   EventFilterGroupInput,
+  EventGroupExtrasInput,
   EventGroupingInput,
   EventSelectionInput,
+  GroupPageNodeFieldsFragment,
   MetricGroupFieldsFragment,
   MetricValueFieldsFragment,
   PageInfoFieldsFragment,
@@ -32,6 +34,84 @@ export interface EventsReadQuery {
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;
   sort?: null | QuerySortLevel[] | undefined;
+}
+
+/**
+ * What each group counts or measures beyond its events: the API's extras.
+ */
+export type GroupExtras = EventGroupExtrasInput;
+
+/**
+ * One group as the API answered it: the next level its depth opened, when it did.
+ */
+export type GroupNodeAnswered = GroupPageNodeFieldsFragment & {
+  childPage?: GroupPageAnswered | null;
+};
+
+/**
+ * One group of a level as the API answered it; the next level is its own page.
+ */
+export interface GroupNodeRead {
+  columnCounts?: readonly number[];
+  count: number;
+  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  /** Its first page of events, when the depth reached it and it has no children. */
+  events: EventPageRead | null;
+  hasChildren: boolean;
+  id: string;
+  key: null | string;
+  label: string;
+  level: number;
+  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
+  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
+}
+
+/**
+ * One page of a level as the API answered it, with the levels its groups opened into.
+ */
+export interface GroupPageAnswered {
+  nodes: GroupNodeAnswered[];
+  pageInfo: PageInfoFieldsFragment;
+  parent: null | string;
+  totalCount: number;
+}
+
+/**
+ * One page of a level: the groups beneath a parent, the empty id at the top.
+ */
+export interface GroupPageRead {
+  nodes: GroupNodeRead[];
+  page: PageData;
+  parent: string;
+}
+
+/**
+ * What a read of group pages asks beyond the query: how deep to open, what to count, the page, and the parents.
+ */
+export interface GroupPagesOptions {
+  depth: number;
+  extras?: GroupExtras | undefined;
+  page: PageQuery;
+  parents: readonly string[];
+}
+
+/**
+ * A group the tree holds: `children` is null until its level is loaded, and empty when it has none.
+ */
+export interface LoadedGroup {
+  children: LoadedGroup[] | null;
+  columnCounts?: readonly number[];
+  count: number;
+  dayCounts?: NonNullable<GroupPageNodeFieldsFragment["dayCounts"]>;
+  /** Its first page of events once read; null before. */
+  events: EventPageRead | null;
+  hasChildren: boolean;
+  id: string;
+  key: null | string;
+  label: string;
+  level: number;
+  previews?: NonNullable<GroupPageNodeFieldsFragment["previews"]>;
+  values?: NonNullable<GroupPageNodeFieldsFragment["values"]>;
 }
 
 /**

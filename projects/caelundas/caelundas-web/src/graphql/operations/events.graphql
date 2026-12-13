@@ -15,6 +15,7 @@ query EventPage(
   $sort: [EventSortLevelInput!]
   $select: EventSelectionInput
   $page: EventPageInput
+  $parent: ID
 ) {
   eventPage(
     filter: $filter
@@ -22,6 +23,7 @@ query EventPage(
     sort: $sort
     select: $select
     page: $page
+    parent: $parent
   ) {
     totalCount
     pageInfo {

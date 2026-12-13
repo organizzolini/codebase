@@ -98,7 +98,7 @@ export async function findEventGroups(
  * Reads one page of events with its groups and place, once per query.
  */
 export async function findEventPage(
-  query: EventsReadQuery & { page: PageQuery },
+  query: EventsReadQuery & { page: PageQuery; parent?: string },
 ): Promise<EventPageRead> {
   const key = JSON.stringify(query);
   // Kept without a callback, so the call stack beneath a page read stays short.
@@ -108,6 +108,7 @@ export async function findEventPage(
       filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
       page: query.page,
+      ...(query.parent === undefined ? {} : { parent: query.parent }),
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });
@@ -249,6 +250,27 @@ export function toEventGroupingInput(
 }
 
 /**
+ * Maps an event the API answered to the calendar's record, reading its
+ * instants as dates.
+ */
+export function toEventRecord(
+  event: CalendarEventFieldsFragment,
+): CalendarEventRecord {
+  return {
+    color: null,
+    durationMinutes: event.durationMinutes ?? 0,
+    end: new Date(event.end),
+    groups: event.groups,
+    id: event.id,
+    name: event.name ?? "",
+    note: event.note,
+    start: new Date(event.start),
+    tags: event.tags,
+    timezone: event.timezone,
+  };
+}
+
+/**
  * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
  */
 export function toEventSelectInput(
@@ -384,27 +406,6 @@ function pushWritten<TWritten>(
   if (written !== null) {
     list.push(written);
   }
-}
-
-/**
- * Maps an event the API answered to the calendar's record, reading its
- * instants as dates.
- */
-function toEventRecord(
-  event: CalendarEventFieldsFragment,
-): CalendarEventRecord {
-  return {
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    groups: event.groups,
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    tags: event.tags,
-    timezone: event.timezone,
-  };
 }
 
 /**
