@@ -2,23 +2,6 @@
 
 import type { MorphemeKind } from "@codebase/sempientor-db";
 
-/** What a judge's reply did to a group of candidates. */
-export interface AppliedJudgments {
-  readonly blocked: BlockedCandidate[];
-  readonly judgments: VerdictToRecord[];
-
-  /** Candidates in the group the reply left pending. */
-  readonly unjudged: number;
-}
-
-/** A candidate the judge found a different word already carries. */
-export interface BlockedCandidate {
-  readonly candidateId: string;
-  readonly form: string;
-
-  /** The similar senses the judge named, best match first. */
-  readonly senseIds: readonly string[];
-}
 /** A candidate's text: its form and the description built from its parts. */
 export interface CandidateDescription {
   readonly candidateId: string;
@@ -90,11 +73,4 @@ export interface RatedReading {
   readonly id: string;
   readonly rating: number;
   readonly verdict: string;
-}
-
-/** One verdict on a candidate and the input it was judged from. */
-export interface VerdictToRecord {
-  readonly candidateId: string;
-  readonly input: string;
-  readonly verdict: "failed" | "passed";
 }

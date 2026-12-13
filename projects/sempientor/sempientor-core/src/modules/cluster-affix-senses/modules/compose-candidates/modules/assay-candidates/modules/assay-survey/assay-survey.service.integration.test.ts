@@ -1,4 +1,13 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { ZodError } from "zod";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
@@ -64,8 +73,14 @@ const JUDGING_ORDER = [
 
 /** What the scripted model refuses on. */
 interface Script {
+  /** A form whose rating the reply garbles, out of range, every time it is asked. */
+  readonly garbled?: string;
+
   /** Judging calls to allow before the quota is spent. */
   readonly judgeCalls?: number;
+
+  /** The judging call, counted from 1, whose reply fits no schema. */
+  readonly unreadableCall?: number;
 }
 
 /** One reading as the database holds it. */
@@ -136,11 +151,19 @@ class JudgingModel implements Model {
 
     this.judgeCalls += 1;
 
+    if (this.judgeCalls === this.script.unreadableCall) {
+      throw new ZodError([]);
+    }
+
     const judgments = [...prompt.matchAll(/<reading n="(\d+)">\n(.+)/gu)].map(
       ([, number, form]) => {
         this.judged.push(form ?? "");
 
-        return { rating: 0.9, reading: Number(number), verdict: "passed" };
+        return {
+          rating: form === this.script.garbled ? 7 : 0.9,
+          reading: Number(number),
+          verdict: "passed",
+        };
       },
     );
 
@@ -457,5 +480,67 @@ describe(AssaySurveyService, () => {
     expect(
       rest.map(([, { meaning_verdict: verdict }]) => verdict),
     ).toStrictEqual(rest.map(() => null));
+  });
+
+  it("leaves a reading whose rating the reply garbled unjudged, offers it once, and finishes the rest", async () => {
+    expect.hasAssertions();
+
+    const model = new JudgingModel({ garbled: "unkind" });
+    const summary = await serviceWith(model).assaySurvey({
+      judgeBatchSize: 2,
+      surveyId,
+    });
+    const stored = await readings();
+
+    expect(summary).toMatchObject({ finished: true, judged: 6, unrated: 1 });
+    expect(model.judged.filter((form) => form === "unkind")).toHaveLength(1);
+    expect(model.judged).toHaveLength(7);
+    expect(stored.get("unkind")?.meaning_verdict).toBeNull();
+    expect(stored.get("unkind")?.judge_rating).toBe(0.5);
+    expect(
+      [...stored]
+        .filter(([form]) => form !== "unkind")
+        .map(([, { meaning_verdict: verdict }]) => verdict),
+    ).toStrictEqual(Array.from({ length: 6 }, () => "passed"));
+  });
+
+  it("leaves the readings of an unreadable reply unjudged, offers them once, and finishes the rest", async () => {
+    expect.hasAssertions();
+
+    const model = new JudgingModel({ unreadableCall: 1 });
+    const summary = await serviceWith(model).assaySurvey({
+      judgeBatchSize: 2,
+      surveyId,
+    });
+    const stored = await readings();
+
+    expect(summary).toMatchObject({ finished: true, judged: 5, unrated: 2 });
+    expect(model.judged).toStrictEqual(JUDGING_ORDER.slice(2));
+    expect(stored.get("unfair")?.meaning_verdict).toBeNull();
+    expect(stored.get("kindish")?.meaning_verdict).toBeNull();
+    expect(stored.get("unkind")?.meaning_verdict).toBe("passed");
+  });
+
+  it("writes a rating and its rescore together, so a failed rescore leaves the reading unjudged", async () => {
+    expect.hasAssertions();
+
+    const scoring = database.module.get(ScoreCoinagesService);
+
+    vi.spyOn(scoring, "rescore").mockRejectedValueOnce(new Error("crashed"));
+
+    await expect(
+      serviceWith(new JudgingModel()).assaySurvey({ surveyId }),
+    ).rejects.toThrow("crashed");
+
+    const stored = await readings();
+
+    expect(
+      [...stored.values()].map(
+        ({ judge_rating: rating, meaning_verdict: verdict }) => [
+          rating,
+          verdict,
+        ],
+      ),
+    ).toStrictEqual(Array.from({ length: 7 }, () => [0.5, null]));
   });
 });

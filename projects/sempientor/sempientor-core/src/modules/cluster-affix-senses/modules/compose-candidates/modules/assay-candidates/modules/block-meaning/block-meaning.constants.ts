@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { assayVerdict } from "@codebase/sempientor-db";
 
+import { EMBEDDING_COLUMN_WIDTH } from "../../../../../../../embed-senses/embed-senses.constants";
+
 import type { MorphemeKind } from "@codebase/sempientor-db";
 
 // 🔐 Private Constants
@@ -181,7 +183,7 @@ export const SENSE_WORDS_SQL = `
 /** Stores a batch of gloss embeddings. */
 export const STORE_EMBEDDINGS_SQL = `
   update coinage_readings r
-     set gloss_embedding = v.vector::halfvec(4096), gloss_embedding_model = $3,
+     set gloss_embedding = v.vector::halfvec(${EMBEDDING_COLUMN_WIDTH}), gloss_embedding_model = $3,
          updated_at = now()
     from unnest($1::uuid[], $2::text[]) as v(id, vector)
    where r.id = v.id`;
@@ -195,7 +197,7 @@ export const STORE_PLACEMENTS_SQL = `
            select max(1 - (r.gloss_embedding <=> s.embedding))
              from senses s
             where s.word_id = r.word_id and s.embedding is not null
-              and s.embedding_model = $4 and s.embedding_dimensions = 4096) < $5, false),
+              and s.embedding_model = $4 and s.embedding_dimensions = ${EMBEDDING_COLUMN_WIDTH}) < $5, false),
          updated_at = now()
     from unnest($1::uuid[], $2::uuid[], $3::float8[]) as v(id, word_id, similarity)
    where r.id = v.id`;

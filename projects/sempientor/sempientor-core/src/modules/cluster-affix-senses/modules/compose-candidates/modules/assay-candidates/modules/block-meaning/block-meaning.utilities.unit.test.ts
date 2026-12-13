@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import { JUDGE_INSTRUCTIONS, judgmentsSchema } from "./block-meaning.constants";
 import {
-  applyJudgments,
   chunk,
   describeParts,
   groupDescriptions,
@@ -344,37 +343,6 @@ describe("block meaning utilities", () => {
           [UNFAIR.neighbors, WRAPER.neighbors, WRAPER.neighbors],
         ),
       ).toStrictEqual([["s2"], undefined, []]);
-    });
-  });
-
-  describe(applyJudgments, () => {
-    it("fails a candidate whose senses are named, passes one named none, and counts an omitted one unjudged", () => {
-      expect.hasAssertions();
-
-      const group = [UNFAIR, WRAPER, { ...WRAPER, candidateId: "c" }];
-      const applied = applyJudgments(group, {
-        judgments: [
-          { candidate: 1, carriedBy: [2] },
-          { candidate: 2, carriedBy: [] },
-        ],
-      });
-
-      expect(applied).toStrictEqual({
-        blocked: [{ candidateId: "a", form: "unfair", senseIds: ["s2"] }],
-        judgments: [
-          {
-            candidateId: "a",
-            input: `${JUDGE_INSTRUCTIONS}\n\n${judgedInput(UNFAIR)}`,
-            verdict: "failed",
-          },
-          {
-            candidateId: "b",
-            input: `${JUDGE_INSTRUCTIONS}\n\n${judgedInput(WRAPER)}`,
-            verdict: "passed",
-          },
-        ],
-        unjudged: 1,
-      });
     });
   });
 });

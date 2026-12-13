@@ -11,54 +11,16 @@ import type {
   readingJudgmentsSchema,
 } from "./block-meaning.constants";
 import type {
-  AppliedJudgments,
-  BlockedCandidate,
   CandidateDescription,
   Neighbor,
   NeighboredCandidate,
   PartRow,
   PendingReading,
   RatedReading,
-  VerdictToRecord,
 } from "./block-meaning.types";
 import type { z } from "zod";
 
 // 🌎 Public Functions
-
-/** Fails the candidates the judge named senses for and passes the rest it answered; omitted or garbled ones are left out. */
-export function applyJudgments(
-  group: readonly NeighboredCandidate[],
-  output: z.output<typeof judgmentsSchema>,
-): AppliedJudgments {
-  const judged = interpretJudgments(
-    output,
-    group.map(({ neighbors }) => neighbors),
-  );
-  const blocked: BlockedCandidate[] = [];
-  const judgments: VerdictToRecord[] = [];
-
-  for (const [index, candidate] of group.entries()) {
-    const senseIds = judged[index];
-
-    if (senseIds !== undefined) {
-      judgments.push({
-        candidateId: candidate.candidateId,
-        input: `${JUDGE_INSTRUCTIONS}\n\n${judgedInput(candidate)}`,
-        verdict: senseIds.length > 0 ? "failed" : "passed",
-      });
-
-      if (senseIds.length > 0) {
-        blocked.push({
-          candidateId: candidate.candidateId,
-          form: candidate.form,
-          senseIds,
-        });
-      }
-    }
-  }
-
-  return { blocked, judgments, unjudged: group.length - judgments.length };
-}
 
 /** The ratings the reply gave, by reading; one missing, repeated or outside the group is left out. */
 export function applyReadingJudgments(

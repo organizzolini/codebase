@@ -141,12 +141,15 @@ export class BlockMeaningService {
     if (rated.length > 0) {
       const ids = rated.map(({ id }) => id);
 
-      await this.dataSource.query(STORE_JUDGMENTS_SQL, [
-        ids,
-        rated.map(({ rating }) => rating),
-        rated.map(({ verdict }) => verdict),
-      ]);
-      await this.scoreCoinages.rescore(surveyId, ids);
+      // One transaction, so a judged reading never keeps a score from before its rating.
+      await this.dataSource.transaction(async (manager) => {
+        await manager.query(STORE_JUDGMENTS_SQL, [
+          ids,
+          rated.map(({ rating }) => rating),
+          rated.map(({ verdict }) => verdict),
+        ]);
+        await this.scoreCoinages.rescore(surveyId, ids, manager);
+      });
     }
 
     const ratedIds = new Set(rated.map(({ id }) => id));

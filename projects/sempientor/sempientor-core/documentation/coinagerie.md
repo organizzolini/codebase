@@ -64,6 +64,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
+- **garble**: To damage a field of a scripted reply so the schema rejects it.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
