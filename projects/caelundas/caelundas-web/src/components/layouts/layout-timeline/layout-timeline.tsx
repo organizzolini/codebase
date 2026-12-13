@@ -1,5 +1,7 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
+import { useLayoutTimelineRows } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows";
+import { useLayoutTimelineTree } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
@@ -98,15 +100,19 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
-  const timeline = useLayoutTimeline({
-    compact,
+  const timelineRows = useLayoutTimelineRows({
     events,
     facets,
     groupColors,
     grouping,
     groupOrder,
-    scale,
-    timeZone,
+  });
+  const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
+  const timelineTree = useLayoutTimelineTree({
+    compact,
+    grouping,
+    resources: timeline.resources,
+    rows: timelineRows.rows,
   });
 
   // 🏗 Setup
@@ -123,13 +129,13 @@ export function LayoutTimeline(
       ref={timeline.setContainer}
       className={className}
       data-testid="layout-timeline"
-      style={timeline.treeStyle}
+      style={timelineTree.style}
     >
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
-        columns={timeline.columns}
-        {...timeline.groups}
+        columns={timelineRows.columns}
+        {...timelineTree.groups}
         date={anchor}
         events={timeline.shownBars}
         onDateChange={onDateChange}
@@ -141,7 +147,7 @@ export function LayoutTimeline(
         resources={timeline.resources}
         scale={scale}
         timeZone={timeZone}
-        treePanel={timeline.treePanel}
+        treePanel={timelineTree.panel}
         zoom={timeline.zoom}
         zoomRange={timeline.zoomRange}
       >
