@@ -144,9 +144,8 @@ testing/
 
 ### Conventions
 
-- **Hooks.** A hook file has no private module functions. Each becomes a
-  `useMemo` or `useCallback` member, so results stay stable; a closure declared
-  inside a hook may stay plain, but then its identity changes every render.
+- **Hooks.** A hook file has no private module functions. Each piece of logic
+  becomes a `useMemo` or `useCallback` member, so results stay stable.
   Callidescope counts a member as a frame under its hook and as one callee toward
   its breadth (limits: depth 6, breadth 8). A member that calls another member of
   the same hook, a property it received, or a destructured result adds neither.

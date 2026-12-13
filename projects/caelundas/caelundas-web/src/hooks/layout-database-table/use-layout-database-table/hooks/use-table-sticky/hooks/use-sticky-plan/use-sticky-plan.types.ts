@@ -37,7 +37,7 @@ export interface UseStickyPlanResult {
     containerTop: number,
   ) => number | undefined;
   /**
-   * Where a stuck group's visible part ends, or the top.
+   * Where a stuck group's visible part ends; the top when gone.
    */
   getVisibleBottom: (
     row: StickyRow,
@@ -45,7 +45,7 @@ export interface UseStickyPlanResult {
     containerTop: number,
   ) => number;
   /**
-   * How each row shows under the sticky stack: pushed out, cut.
+   * How each row shows under the sticky stack, whole or cut.
    */
   planStickyRows: (
     rows: readonly StickyRow[],
