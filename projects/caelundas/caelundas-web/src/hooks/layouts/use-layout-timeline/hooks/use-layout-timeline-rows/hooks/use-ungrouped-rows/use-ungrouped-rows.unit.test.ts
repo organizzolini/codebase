@@ -1,5 +1,7 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 
 import { useUngroupedRows } from "./use-ungrouped-rows";
 
@@ -31,6 +33,8 @@ vi.mock(
   },
 );
 
+const { toGanttEvent } = renderHook(() => useGanttEvents()).result.current;
+
 /**
  * An event at the start of an hour.
  */
@@ -52,8 +56,12 @@ function record(): CalendarEventRecord {
 }
 
 describe(useUngroupedRows, () => {
+  afterEach(() => {
+    replaced.getEventLabel = undefined;
+  });
+
   it("returns its result", () => {
-    const { result } = renderHook(() => useUngroupedRows());
+    const { result } = renderHook(() => useUngroupedRows({ toGanttEvent }));
 
     expect(result.current).toStrictEqual({
       toUngroupedRows: expect.any(Function),
@@ -61,7 +69,9 @@ describe(useUngroupedRows, () => {
   });
 
   it("keeps its function across a rerender of the same inputs", () => {
-    const { rerender, result } = renderHook(() => useUngroupedRows());
+    const { rerender, result } = renderHook(() =>
+      useUngroupedRows({ toGanttEvent }),
+    );
     const first = result.current.toUngroupedRows;
 
     rerender();
@@ -70,7 +80,9 @@ describe(useUngroupedRows, () => {
   });
 
   it("puts every event on the one row, titled by a changed getEventLabel after a rerender", () => {
-    const { rerender, result } = renderHook(() => useUngroupedRows());
+    const { rerender, result } = renderHook(() =>
+      useUngroupedRows({ toGanttEvent }),
+    );
     const first = result.current.toUngroupedRows;
     const rows = first([record()]);
 
@@ -88,7 +100,5 @@ describe(useUngroupedRows, () => {
     expect(result.current.toUngroupedRows([record()]).events[0]?.title).toBe(
       "glyphs",
     );
-
-    replaced.getEventLabel = undefined;
   });
 });

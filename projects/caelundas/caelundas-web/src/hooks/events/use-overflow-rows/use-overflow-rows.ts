@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
+import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useTable } from "../../layout-database-table/use-table/use-table";
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
-import { useDayRange } from "./hooks/use-day-range/use-day-range";
-
+import type { DayRange } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   OverflowRow,
@@ -19,10 +19,18 @@ import type {
 export function useOverflowRows(): UseOverflowRowsResult {
   // 🪝 Hooks
   const { getDayListing } = useTable();
-  const { getDayRange } = useDayRange();
   const { getEventRowHeight } = useEventRowHeight();
 
   // 🏗 Setup
+  // The range of days from one day through another, one day when no last day is given.
+  const getDayRange = useCallback(
+    (from: string, timeZone: string, lastDay: string = from): DayRange => ({
+      from,
+      through: addCalendarDays(lastDay, 1),
+      timeZone,
+    }),
+    [],
+  );
 
   // 💪 Handlers
   const getRowKey = useCallback(
@@ -59,5 +67,5 @@ export function useOverflowRows(): UseOverflowRowsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getRowHeight, getRowKey, listDayEvents };
+  return { getDayRange, getRowHeight, getRowKey, listDayEvents };
 }

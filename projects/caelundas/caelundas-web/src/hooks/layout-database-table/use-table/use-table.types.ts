@@ -1,42 +1,30 @@
-import type {
-  DayRange,
-  TableColumn,
-  TablePaging,
-  TableRowModel,
-  TagCellEntry,
-} from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type {
-  EventGroupField,
-  EventGroupNode,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { DayRange } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseTableCellsResult } from "../use-table-cells/use-table-cells.types";
+import type { UseTableCellTextResult } from "./hooks/use-table-cell-text/use-table-cell-text.types";
+import type { UseTableColumnsResult } from "./hooks/use-table-columns/use-table-columns.types";
+import type { UseTableRowListResult } from "./hooks/use-table-row-list/use-table-row-list.types";
 
 // 🏷️ Types
 
 /**
  * What table gives.
  */
-export interface UseTableResult {
-  /**
-   * A time as the table writes it, in the data's zone.
-   */
-  formatCellTime: (date: Date, timeZone: string) => string;
-  /**
-   * How long an event lasts as its largest units, or "Instant".
-   */
-  formatEventDuration: (record: CalendarEventRecord) => string;
-  /**
-   * What a column's cell shows for an event: its name.
-   */
-  getCellText: (
-    record: CalendarEventRecord,
-    column: TableColumn,
-    timeZone: string,
-  ) => string;
-  /**
-   * A column's width as a CSS length.
-   */
-  getColumnWidth: (column: TableColumn) => string;
+export interface UseTableResult
+  extends
+    Pick<
+      UseTableCellsResult,
+      | "formatCellTime"
+      | "getTagCellEntries"
+      | "isPositionColumn"
+      | "isTimeColumn"
+    >,
+    Pick<
+      UseTableColumnsResult,
+      "getColumnWidth" | "getTableWidth" | "resolveColumns"
+    >,
+    Pick<UseTableRowListResult, "toTableRows">,
+    UseTableCellTextResult {
   /**
    * The day the table lists an event under, and whether.
    */
@@ -44,40 +32,4 @@ export interface UseTableResult {
     record: CalendarEventRecord,
     range: DayRange,
   ) => null | { day: string; ongoing: boolean };
-  /**
-   * The width of the table, the whole of its room.
-   */
-  getTableWidth: (columns: readonly TableColumn[]) => string;
-  /**
-   * The tags an event has beneath a path, each once.
-   */
-  getTagCellEntries: (
-    record: CalendarEventRecord,
-    prefix: string,
-  ) => TagCellEntry[];
-  /**
-   * Whether a column leads the table and says an event's place.
-   */
-  isPositionColumn: (column: TableColumn) => boolean;
-  /**
-   * Whether a column shows a time or a length of time.
-   */
-  isTimeColumn: (column: TableColumn) => boolean;
-  /**
-   * The columns a link's ids name, in order; unknown ids.
-   */
-  resolveColumns: (
-    ids: readonly string[] | undefined,
-    fields: readonly EventGroupField[],
-  ) => TableColumn[];
-  /**
-   * The table's rows, depth first: each group, then what is open.
-   */
-  toTableRows: (
-    groups: readonly EventGroupNode[],
-    events: readonly CalendarEventRecord[],
-    view: Readonly<
-      TablePaging & { expanded: ReadonlySet<string>; isOrdered?: boolean }
-    >,
-  ) => TableRowModel[];
 }

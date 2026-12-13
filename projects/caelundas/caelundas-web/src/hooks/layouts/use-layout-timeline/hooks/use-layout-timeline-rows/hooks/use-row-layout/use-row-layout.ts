@@ -30,16 +30,16 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the timeline draws: its rows and bars, the count column, and the visible-rows watch.
+ * Gives what the timeline draws: its rows and bars, and the count column.
  */
 export function useRowLayout(): UseRowLayoutResult {
   // 🪝 Hooks
-  const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
   const { buildEventGroups, orderEventGroups } = useEventGroups();
   const { addEventsRow, placeGroupRow, toGanttEvent, toPending } =
     useGanttEvents();
+  const { toUngroupedRows } = useUngroupedRows({ toGanttEvent });
 
   // 🏗 Setup
   // The tree panel's one extra column: how many distinct events each row holds.

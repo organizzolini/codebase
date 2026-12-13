@@ -1,3 +1,4 @@
+import type { DayRange } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
@@ -14,6 +15,10 @@ export interface OverflowRow {
  * What a busy day's event list needs of its rows.
  */
 export interface UseOverflowRowsResult {
+  /**
+   * The range of days from one day through another.
+   */
+  getDayRange: (from: string, timeZone: string, lastDay?: string) => DayRange;
   /**
    * Every row is one event's, as tall as its tags need.
    */
