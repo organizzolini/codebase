@@ -4,9 +4,9 @@ import {
   HEXACHORD_SYLLABLE_SEMITONES,
   LETTER_PITCH_CLASSES,
   SEMITONES_PER_OCTAVE,
-} from "../../music.constants";
+} from "./music.constants";
 
-import type { HexachordSyllable } from "../../music.types";
+import type { HexachordSyllable } from "./music.types";
 
 // 🌎 Public Functions
 

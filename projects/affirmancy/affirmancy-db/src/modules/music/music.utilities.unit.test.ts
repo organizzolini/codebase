@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPitchSeed } from "../pitch/pitch.utilities";
-
-import { HEXACHORD_SEEDS } from "./hexachord.constants";
-import { deriveHexachordSyllables } from "./hexachord.utilities";
+import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
+import { buildPitchSeed } from "./modules/pitch/pitch.utilities";
+import { deriveHexachordSyllables } from "./music.utilities";
 
 const NATURAL_LETTERS: readonly string[] = ["C", "D", "E", "F", "G", "A", "B"];
 
@@ -45,7 +44,7 @@ function naturalLetterIndex(letter: string): number {
   return NATURAL_LETTERS.indexOf(letter);
 }
 
-describe("hexachord utilities", () => {
+describe("music utilities", () => {
   describe("hexachord syllables", () => {
     it.each(GAMUT_NOTES)(
       "gives %s (MIDI %i) the syllables %j across the gamut",

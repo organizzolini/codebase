@@ -1,7 +1,8 @@
-import { slugify } from "../../../../database.utilities";
-import { GRAMMAR_NAME_ORDER } from "../../grammar.constants";
+import { slugify } from "../../database.utilities";
 
-import type { GrammarValueNames } from "../../grammar.types";
+import { GRAMMAR_NAME_ORDER } from "./grammar.constants";
+
+import type { GrammarValueNames } from "./grammar.types";
 
 // 🌎 Public Functions
 

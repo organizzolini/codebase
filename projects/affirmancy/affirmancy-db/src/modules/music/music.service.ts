@@ -13,10 +13,10 @@ import { GUIDONIAN_HAND_POSITION_SEEDS } from "./modules/guidonian-hand-position
 import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entities";
 import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
 import { Hexachord } from "./modules/hexachord/hexachord.entities";
-import { deriveHexachordSyllables } from "./modules/hexachord/hexachord.utilities";
 import { PITCH_SEEDS } from "./modules/pitch/pitch.constants";
 import { Pitch } from "./modules/pitch/pitch.entities";
 import { Solfeggio } from "./modules/solfeggio/solfeggio.entities";
+import { deriveHexachordSyllables } from "./music.utilities";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

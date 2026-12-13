@@ -20,9 +20,10 @@ A domain nests the domains and entities that belong to it under its own
 `modules` folder, one level at a time, and a plain grouping folder may sit
 between them. Keep every folder to the eight entries the codometer Directory
 Breadth limit allows, counting `.gitkeep`, by nesting a unit under what uses
-it. Seven folders stay wider because each of their units is required by a
-template or shared by its siblings: `src/modules`, `database`, `database/modules/grammar`,
-`card`, `kabbalah`, `element` and `subject`. The domains are:
+it. Eight folders stay wider because each of their units is required by a
+template, shared by its siblings or a test of their service: `src/modules`,
+`music`, `database`, `database/modules/grammar`, `card`, `kabbalah`, `element`
+and `subject`. The domains are:
 
 - `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
   polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
@@ -69,7 +70,7 @@ in the caller's transaction and writes only what differs, so a second run change
 nothing, and it never deletes.
 
 A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
-seed time by `describeGrammarName` in `modules/grammar/grammar.utilities.ts` (a column cannot
+seed time by `describeGrammarName` in `grammar.utilities.ts` (a column cannot
 read other tables, so it is not a generated column). It joins the chosen values
 in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
 aspect, voice, mood, form), says "First Person" for the person, and drops
