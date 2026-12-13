@@ -25,6 +25,7 @@ import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
+import { splitsFromWordAffixes } from "../../../../../testing/splits";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
@@ -219,6 +220,7 @@ describe(MatchMorphemesService, () => {
       .get(MorphemizeService)
       .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     await database.dataSource.query(
       `update senses set embedding = v.vector::halfvec(${WIDTH}),

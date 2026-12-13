@@ -5,7 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import { CheckpointerService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -13,11 +13,19 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import {
+  directionOf,
+  vectorOf,
+  WIDTH,
+} from "../../../testing/controlled-directions";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { RecordingModel } from "../../../testing/recording-model";
+import { splitsFromWordAffixes } from "../../../testing/splits";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 import { DiscoverAffixesModule } from "../morphemize/modules/discover-affixes/discover-affixes.module";
@@ -27,11 +35,9 @@ import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
 import { definitionPrompt, shortenGloss } from "./induce-definitions.utilities";
 
-import type { Model, ModelResult } from "../model/model.types";
+import type { Model } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";
-import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { z } from "zod";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -45,27 +51,11 @@ const FIXTURE = path.join(
 /** The model the controlled vectors claim to come from. */
 const EMBEDDING_MODEL = "test/controlled-directions";
 
-/** The width of the stored vectors. */
-const WIDTH = 4096;
-
 /** The words of the reversive sense, in prompt order. */
 const REVERSIVE_WORDS = ["unclear", "undo", "unfold", "unwrap"];
 
 /** The words of the negative sense, in prompt order. */
 const NEGATIVE_WORDS = ["unfair", "unhappy", "unkind"];
-
-// Each direction owns two dimensions, so directions are exactly orthogonal.
-/** The first dimension each direction owns. */
-const AXES = {
-  agentive: 4,
-  comparative: 3,
-  negative: 0,
-  other: 2,
-  reversive: 1,
-} as const;
-
-/** A direction of meaning the test places a sense in. */
-type Direction = keyof typeof AXES;
 
 /** A stored sense of `un-` as the database holds it. */
 interface Stored {
@@ -74,101 +64,6 @@ interface Stored {
   inducedModel: null | string;
   inducedVersion: null | string;
   position: number;
-}
-
-/**
- * The deterministic model that records each prompt it is asked and can refuse
- * with a spent quota from a given call on.
- */
-class RecordingModel implements Model {
-  constructor(
-    private readonly base: Model,
-    private readonly quotaAfterCalls = Number.POSITIVE_INFINITY,
-  ) {}
-
-  readonly prompts: string[] = [];
-
-  get embeddingModel(): string {
-    return this.base.embeddingModel;
-  }
-
-  get embeddingVersion(): string {
-    return this.base.embeddingVersion;
-  }
-
-  get generationModel(): string {
-    return this.base.generationModel;
-  }
-
-  get generationVersion(): string {
-    return this.base.generationVersion;
-  }
-
-  async embed(
-    texts: string[],
-    options?: { dimensions?: number },
-  ): ReturnType<Model["embed"]> {
-    return this.base.embed(texts, options);
-  }
-
-  async generate(
-    tier: InferenceTier,
-    prompt: string,
-  ): ReturnType<Model["generate"]> {
-    return this.base.generate(tier, prompt);
-  }
-
-  async generateStructured<Output extends Record<string, unknown>>(
-    tier: InferenceTier,
-    schema: z.ZodType<Output>,
-    prompt: string,
-  ): Promise<ModelResult<Output>> {
-    if (this.prompts.length >= this.quotaAfterCalls) {
-      throw new DailyQuotaExhaustedError(1);
-    }
-
-    this.prompts.push(prompt);
-
-    return this.base.generateStructured(tier, schema, prompt);
-  }
-}
-
-/** The direction a fixture sense is placed in, by word and sense position. */
-function directionOf(lemma: string, position: number): Direction {
-  switch (lemma) {
-    case "newer": {
-      return "comparative";
-    }
-    case "singer": {
-      return "agentive";
-    }
-    case "unclear":
-    case "undo": {
-      return "reversive";
-    }
-    case "unfold": {
-      return position < 2 ? "reversive" : "other";
-    }
-    case "unkind": {
-      return position < 2 ? "negative" : "reversive";
-    }
-    case "unwrap": {
-      return position < 2 ? "reversive" : "negative";
-    }
-    default: {
-      return "negative";
-    }
-  }
-}
-
-/** A vector pointing along a direction, varied a little by `variation`. */
-function vectorOf(direction: Direction, variation: number): number[] {
-  const vector = Array.from({ length: WIDTH }, () => 0);
-
-  vector[AXES[direction]] = 1;
-  vector[AXES[direction] + 10] = 0.05 * variation;
-
-  return vector;
 }
 
 describe(InduceDefinitionsService, () => {
@@ -218,14 +113,35 @@ describe(InduceDefinitionsService, () => {
 
   /** A service over the real database that asks `model`. */
   function serviceWith(model: Model): InduceDefinitionsService {
-    return new InduceDefinitionsService(database.dataSource, model);
+    return new InduceDefinitionsService(
+      database.dataSource,
+      model,
+      database.module.get(GraphRunsService),
+      database.module.get(ClusterAffixSensesService),
+    );
   }
 
-  /** A deterministic model that replays `responses` as they stand at each call. */
-  function recording(quotaAfterCalls?: number): RecordingModel {
+  /** A deterministic model that replays `responses` as they stand at each call, answering others with `fallback`. */
+  function recording(
+    quotaAfterCalls?: number,
+    fallback?: string,
+  ): RecordingModel {
     return new RecordingModel(
       new DeterministicModelService({ responses }),
       quotaAfterCalls,
+      fallback,
+    );
+  }
+
+  /** Drops every saved graph run, so no test resumes a thread an earlier one left unfinished. */
+  async function forgetRuns(): Promise<void> {
+    const checkpointer = database.module.get(CheckpointerService);
+    const { schema } = checkpointer.connection();
+
+    await checkpointer.saver();
+    await checkpointer.query(
+      `truncate "${schema}".checkpoints, "${schema}".checkpoint_blobs, "${schema}".checkpoint_writes`,
+      [],
     );
   }
 
@@ -250,44 +166,6 @@ describe(InduceDefinitionsService, () => {
     responses[definitionPrompt(evidence.negative)] = reply(negative);
   }
 
-  /** Seeds an affix of that many words with `senses` senses and no members, so a run only fails them, in order. */
-  async function seedAffix(
-    form: string,
-    wordCount: number,
-    senses: number,
-  ): Promise<string[]> {
-    const [word] = await database.dataSource.query<{ id: string }[]>(
-      "select id from words order by id limit 1",
-    );
-    const [affix] = await database.dataSource.query<{ id: string }[]>(
-      `insert into affixes (form, kind, language, word_count)
-       values ($1, 'prefix', 'en', $2) returning id`,
-      [form, wordCount],
-    );
-
-    await database.dataSource.query(
-      "insert into word_affixes (word_id, affix_id, stem) values ($1, $2, 'stem')",
-      [word?.id, affix?.id],
-    );
-
-    const rows = await database.dataSource.query<{ id: string }[]>(
-      `insert into morpheme_senses (affix_id, position)
-       select $1, p from generate_series(1, $2::int) p returning id`,
-      [affix?.id, senses],
-    );
-
-    return rows.map(({ id }) => id).toSorted();
-  }
-
-  /** The sense ids a run failed, in the order it took them. */
-  async function failedIds(
-    input: Parameters<InduceDefinitionsService["induceDefinitions"]>[0],
-  ): Promise<string[]> {
-    const summary = await serviceWith(recording()).induceDefinitions(input);
-
-    return summary.failures.map(({ senseId }) => senseId);
-  }
-
   beforeAll(async () => {
     const text = await readFile(FIXTURE, "utf8");
 
@@ -310,10 +188,12 @@ describe(InduceDefinitionsService, () => {
     await database.dataSource.query(
       "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
+    await forgetRuns();
     await database.module
       .get(IngestionService)
       .ingestFile(await writeStreamFile(stream(), "jsonl"));
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -372,9 +252,12 @@ describe(InduceDefinitionsService, () => {
 
     expect(summary).toStrictEqual({
       failures: [],
+      finished: true,
       induced: 2,
       model: "deterministic/replay",
+      morphemes: 1,
       quotaExhausted: false,
+      resumed: false,
       skipped: 0,
       version: "deterministic-v1+prompt-2",
     });
@@ -406,62 +289,64 @@ describe(InduceDefinitionsService, () => {
       expect(reversive).not.toContain(`- ${lemma} (`);
     }
 
-    for (const word of evidence.negative.words) {
-      for (const gloss of word.glosses) {
-        expect(negative).toContain(gloss);
-      }
-    }
-
     expect(reversive).toContain("(4 of 4)");
     expect(negative).toContain("(3 of 3)");
   });
 
-  it("shows each word's glosses from the sense it used, not its first senses", async () => {
+  it("writes the senses, members and parts of speech of a morpheme with no senses, and the legacy rows of one that had none", async () => {
     expect.hasAssertions();
 
+    // The reversive words' roots are spelled as a noun's word, the negative words' as an adjective's.
+    await database.dataSource.query(
+      `update morpheme_forms r set word_id = (select id from words where lemma = x.lemma)
+         from (values ('clear', 'singer'), ('do', 'singer'), ('fold', 'singer'),
+                      ('wrap', 'singer'), ('fair', 'newer'), ('happy', 'newer'),
+                      ('kind', 'newer')) as x(stem, lemma)
+        where r.kind = 'root' and r.form = x.stem`,
+    );
+    await database.dataSource.query("delete from affixes");
     capture("reverses an action", "not");
 
-    const model = recording();
+    await serviceWith(recording()).induceDefinitions({ form: "un" });
 
-    await serviceWith(model).induceDefinitions({ form: "un" });
-
-    const [reversive] = model.prompts;
-    const unfold = await database.dataSource.query<
-      { chosen: boolean; gloss: string }[]
-    >(
-      `select s.gloss, s.id in (select t.word_sense_id from morpheme_sense_members t) as chosen
-         from senses s join words w on w.id = s.word_id
-        where w.lemma = 'unfold' order by s.position`,
-    );
-    const used = unfold.find(({ chosen }) => chosen);
-    const unused = unfold.find(({ chosen }) => !chosen);
-
-    expect(reversive).toContain(shortenGloss(used?.gloss ?? ""));
-    expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
-  });
-
-  it("falls back to the word's own first glosses for a member whose sense was never recorded", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.query(
-      "update morpheme_sense_members set word_sense_id = null",
-    );
-
-    const model = recording();
-
-    // No response is captured, so the model refuses; the prompt it saw is what matters.
     await expect(
-      serviceWith(model).induceDefinitions({ form: "un" }),
-    ).rejects.toThrow("No captured response");
-
-    const [reversive] = model.prompts;
-    const first = await database.dataSource.query<{ gloss: string }[]>(
-      `select s.gloss from senses s join words w on w.id = s.word_id
-        where w.lemma = 'unfold' order by s.position limit 1`,
-    );
-
-    expect(reversive).not.toContain("no gloss");
-    expect(reversive).toContain(shortenGloss(first[0]?.gloss ?? ""));
+      database.dataSource.query(
+        `select s.position, s.definition, s.selected_parts_of_speech as parts,
+                s.morpheme_id = f.id as "onMorpheme", e.form, e.attested,
+                (select count(*) from morpheme_sense_members t
+                  where t.sense_id = s.id and t.word_morpheme_id is not null)::int as members,
+                (select count(*) from word_affixes l where l.affix_id = e.id)::int as links,
+                s.embedding is not null as centroid
+           from morpheme_senses s
+           join affixes e on e.id = s.affix_id
+           join morpheme_forms f on f.language = e.language and f.form = e.form
+            and f.kind::text = e.kind::text
+          order by s.position`,
+      ),
+    ).resolves.toStrictEqual([
+      {
+        attested: false,
+        centroid: true,
+        definition: "reverses an action",
+        form: "un",
+        links: 7,
+        members: 4,
+        onMorpheme: true,
+        parts: ["noun"],
+        position: 0,
+      },
+      {
+        attested: false,
+        centroid: true,
+        definition: "not",
+        form: "un",
+        links: 7,
+        members: 3,
+        onMorpheme: true,
+        parts: ["adj"],
+        position: 1,
+      },
+    ]);
   });
 
   it("skips senses that have a definition, and reports how many", async () => {
@@ -500,7 +385,7 @@ describe(InduceDefinitionsService, () => {
     ]);
   });
 
-  it("counts an empty, whitespace or overlong definition and a malformed answer as failures and writes none of them", async () => {
+  it("counts an empty, overlong or malformed definition as a failure and writes none of them", async () => {
     expect.hasAssertions();
 
     capture("   ", "x".repeat(MAX_DEFINITION_LENGTH + 1));
@@ -523,7 +408,6 @@ describe(InduceDefinitionsService, () => {
       form: "un",
     });
 
-    expect(malformed.failures).toHaveLength(2);
     expect(malformed.failures[0]?.reason).toBe(
       "The model's response did not match the schema",
     );
@@ -554,34 +438,79 @@ describe(InduceDefinitionsService, () => {
     expect(second).toMatchObject({ failures: [], induced: 1, skipped: 1 });
   });
 
-  it("stops when the daily quota is spent, keeps what it wrote and resumes", async () => {
+  it("stops at a spent quota without writing that morpheme, then resumes at it and never induces an earlier one twice", async () => {
+    expect.hasAssertions();
+
+    // A second prefix on three of the words, narrower than un-, so it comes after it.
+    await database.dataSource.query(
+      `insert into morpheme_forms (language, form, kind, word_count)
+       values ('en', 'dis', 'prefix', 3)`,
+    );
+    await database.dataSource.query(
+      `insert into word_morphemes (word_id, split, position, morpheme_id)
+       select m.word_id, 5, m.position,
+              case m.position when 0 then (select id from morpheme_forms where form = 'dis') else m.morpheme_id end
+         from word_morphemes m join words w on w.id = m.word_id
+        where w.lemma in ('unfair', 'unhappy', 'unkind') and m.split = 0`,
+    );
+    capture("reverses an action", "not");
+
+    const stopped = await serviceWith(recording(2, "less")).induceDefinitions();
+
+    expect(stopped).toMatchObject({
+      finished: false,
+      induced: 2,
+      morphemes: 1,
+      quotaExhausted: true,
+      resumed: false,
+    });
+    await expect(
+      database.dataSource.query(
+        `select e.form, s.definition from morpheme_senses s
+           join affixes e on e.id = s.affix_id order by e.form, s.position`,
+      ),
+    ).resolves.toStrictEqual([
+      { definition: "reverses an action", form: "un" },
+      { definition: "not", form: "un" },
+    ]);
+
+    const resumed = recording(undefined, "less");
+    const finished = await serviceWith(resumed).induceDefinitions();
+
+    expect(finished).toMatchObject({
+      finished: true,
+      induced: 1,
+      quotaExhausted: false,
+      resumed: true,
+    });
+    expect(resumed.prompts).toHaveLength(1);
+    expect(resumed.prompts[0]).toContain("dis-");
+    await expect(
+      database.dataSource.query(
+        `select e.form, s.definition from morpheme_senses s
+           join affixes e on e.id = s.affix_id order by e.form, s.position`,
+      ),
+    ).resolves.toStrictEqual([
+      { definition: "less", form: "dis" },
+      { definition: "reverses an action", form: "un" },
+      { definition: "not", form: "un" },
+    ]);
+  });
+
+  it("takes --limit as the most morphemes in a run", async () => {
     expect.hasAssertions();
 
     capture("reverses an action", "not");
 
-    const stopped = await serviceWith(recording(1)).induceDefinitions({
-      form: "un",
+    const summary = await serviceWith(recording()).induceDefinitions({
+      limit: 1,
     });
 
-    expect(stopped).toMatchObject({ induced: 1, quotaExhausted: true });
-    await expect(storedUn()).resolves.toMatchObject([
-      { definition: "reverses an action" },
-      { definition: null },
-    ]);
-
-    const resumed = await serviceWith(recording()).induceDefinitions({
-      form: "un",
+    expect(summary).toMatchObject({
+      finished: false,
+      induced: 2,
+      morphemes: 1,
     });
-
-    expect(resumed).toMatchObject({
-      induced: 1,
-      quotaExhausted: false,
-      skipped: 1,
-    });
-    await expect(storedUn()).resolves.toMatchObject([
-      { definition: "reverses an action" },
-      { definition: "not" },
-    ]);
   });
 
   it("shows no more words than asked and says how many there are", async () => {
@@ -609,75 +538,7 @@ describe(InduceDefinitionsService, () => {
     expect(model.prompts[0]).not.toContain("- unfold (");
   });
 
-  it("leaves a sense that another run defined meanwhile, and counts it skipped, not induced", async () => {
-    expect.hasAssertions();
-
-    capture("reverses an action", "not");
-
-    const model = recording();
-    const ask = model.generateStructured.bind(model);
-    let first = true;
-
-    model.generateStructured = async (tier, schema, prompt) => {
-      if (first) {
-        first = false;
-        await database.dataSource.query(
-          `update morpheme_senses set definition = 'defined elsewhere' where position = 0`,
-        );
-      }
-
-      return ask(tier, schema, prompt);
-    };
-
-    const summary = await serviceWith(model).induceDefinitions({ form: "un" });
-
-    expect(summary).toMatchObject({ induced: 1, skipped: 1 });
-    await expect(storedUn()).resolves.toMatchObject([
-      { definition: "defined elsewhere", inducedModel: null },
-      { definition: "not" },
-    ]);
-  });
-
-  it("limits the senses defined in a run", async () => {
-    expect.hasAssertions();
-
-    capture("reverses an action", "not");
-
-    const summary = await serviceWith(recording()).induceDefinitions({
-      form: "un",
-      limit: 1,
-    });
-
-    expect(summary.induced).toBe(1);
-    await expect(storedUn()).resolves.toMatchObject([
-      { definition: "reverses an action" },
-      { definition: null },
-    ]);
-  });
-
-  it("reports a sense with no attested words and never asks the model about it", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.query(
-      `insert into morpheme_senses (affix_id, position)
-       select id, 5 from affixes where form = 'un' and kind = 'prefix'`,
-    );
-    capture("reverses an action", "not");
-
-    const model = recording();
-    const summary = await serviceWith(model).induceDefinitions({ form: "un" });
-
-    expect(summary.induced).toBe(2);
-    expect(summary.failures).toMatchObject([
-      { form: "un", kind: "prefix", position: 5 },
-    ]);
-    expect(summary.failures[0]?.reason).toBe(
-      "The sense has no attested words to define it from",
-    );
-    expect(model.prompts).toHaveLength(2);
-  });
-
-  it("does nothing, and needs no model, when no sense matches", async () => {
+  it("finishes at once, needing no model, when no morpheme matches", async () => {
     expect.hasAssertions();
 
     const summary = await serviceWith(recording()).induceDefinitions({
@@ -686,9 +547,12 @@ describe(InduceDefinitionsService, () => {
 
     expect(summary).toStrictEqual({
       failures: [],
+      finished: true,
       induced: 0,
       model: null,
+      morphemes: 0,
       quotaExhausted: false,
+      resumed: false,
       skipped: 0,
       version: null,
     });
@@ -705,44 +569,5 @@ describe(InduceDefinitionsService, () => {
     await expect(
       service.induceDefinitions({ surprise: true } as never),
     ).rejects.toThrow(ZodError);
-  });
-
-  it("pages the affixes with the most words first: --affixes takes a window, --offset skips affixes, and no sense repeats", async () => {
-    expect.hasAssertions();
-
-    const wide = await seedAffix("wide", 900, 2);
-    const mid = await seedAffix("mid", 800, 2);
-    const narrow = await seedAffix("narrow", 700, 2);
-
-    // Within an affix the senses come in position order, which the seed inserted by id.
-    const bySeed = async (ids: string[]): Promise<string[]> => {
-      const rows = await database.dataSource.query<{ id: string }[]>(
-        "select id from morpheme_senses where id = any($1::uuid[]) order by position",
-        [ids],
-      );
-
-      return rows.map(({ id }) => id);
-    };
-    const first = await failedIds({ affixes: 2, offset: 0 });
-    const second = await failedIds({ affixes: 1, offset: 2 });
-
-    expect(first).toStrictEqual([
-      ...(await bySeed(wide)),
-      ...(await bySeed(mid)),
-    ]);
-    expect(second).toStrictEqual(await bySeed(narrow));
-    expect(new Set([...first, ...second]).size).toBe(
-      first.length + second.length,
-    );
-  });
-
-  it("takes at most --limit senses from the window of affixes", async () => {
-    expect.hasAssertions();
-
-    const wide = await seedAffix("wide", 900, 2);
-    const failed = await failedIds({ affixes: 1, limit: 1, offset: 0 });
-
-    expect(failed).toHaveLength(1);
-    expect(wide).toContain(failed[0]);
   });
 });

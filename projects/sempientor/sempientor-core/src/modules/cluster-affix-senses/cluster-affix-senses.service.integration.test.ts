@@ -13,6 +13,7 @@ import {
 } from "@codebase/sempientor-db";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
+import { splitsFromWordAffixes } from "../../../testing/splits";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
@@ -240,6 +241,7 @@ describe(ClusterAffixSensesService, () => {
 
     await ingestService.ingestFile(await writeStreamFile(stream(), "jsonl"));
     await discoverService.discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -279,7 +281,6 @@ describe(ClusterAffixSensesService, () => {
 
     expect(affixes).toStrictEqual([
       {
-        affixId: expect.any(String) as string,
         assignedWords: UN_WORDS,
         clusters: 2,
         droppedForAssignment: 0,
@@ -287,6 +288,7 @@ describe(ClusterAffixSensesService, () => {
         embeddingModel: MODEL,
         form: "un",
         kind: "prefix",
+        morphemeId: expect.any(String) as string,
         outlierSenses: 3,
         sensesClustered: 22,
         skipped: false,
@@ -545,10 +547,10 @@ describe(ClusterAffixSensesService, () => {
 
     const all = await service.clusterAffixSenses({ minimumWords: 1 });
     const ordered = await database.dataSource.query<{ id: string }[]>(
-      `select id from affixes order by word_count desc, id`,
+      `select id from morpheme_forms where kind in ('prefix', 'suffix') order by word_count desc, id`,
     );
 
-    expect(all.affixes.map(({ affixId }) => affixId)).toStrictEqual(
+    expect(all.affixes.map(({ morphemeId }) => morphemeId)).toStrictEqual(
       ordered.map(({ id }) => id),
     );
     expect(all.affixes[0]).toMatchObject({ form: "un", kind: "prefix" });

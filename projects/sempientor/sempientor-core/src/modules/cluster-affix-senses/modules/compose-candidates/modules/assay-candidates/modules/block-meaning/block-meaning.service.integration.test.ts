@@ -26,6 +26,7 @@ import {
   writeStreamFile,
 } from "../../../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
+import { splitsFromWordAffixes } from "../../../../../../../../../testing/splits";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { hashVector } from "../../../../../../../deterministic-model/deterministic-model.utilities";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
@@ -324,6 +325,7 @@ describe(BlockMeaningService, () => {
       .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
     // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
     await database.dataSource.query("update affixes set word_count = 1");
 

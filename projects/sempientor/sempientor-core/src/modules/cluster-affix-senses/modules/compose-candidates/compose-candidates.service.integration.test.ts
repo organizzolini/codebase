@@ -17,6 +17,7 @@ import {
   writeStreamFile,
 } from "../../../../../testing/line-files";
 import { addSingWord } from "../../../../../testing/review-survey";
+import { splitsFromWordAffixes } from "../../../../../testing/splits";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
@@ -237,6 +238,7 @@ describe(ComposeCandidatesService, () => {
       .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

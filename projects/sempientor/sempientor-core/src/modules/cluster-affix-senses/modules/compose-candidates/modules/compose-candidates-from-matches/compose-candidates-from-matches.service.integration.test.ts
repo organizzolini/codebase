@@ -25,6 +25,7 @@ import {
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../testing/review-survey";
+import { splitsFromWordAffixes } from "../../../../../../../testing/splits";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { EmbeddingWidthError } from "../../../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
@@ -281,6 +282,7 @@ describe(ComposeCandidatesFromMatchesService, () => {
       .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

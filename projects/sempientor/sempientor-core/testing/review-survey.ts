@@ -12,6 +12,7 @@ import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discov
 import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
 import { writeStreamFile } from "./line-files";
+import { splitsFromWordAffixes } from "./splits";
 
 import type { DataSource } from "@codebase/sempientor-db";
 import type { Type } from "@nestjs/common";
@@ -125,6 +126,7 @@ export async function seedReviewSurvey(
     .morphemizeFile(await writeStreamFile(words, "jsonl"));
   await addSingWord(database.dataSource);
   await database.module.get(DiscoverAffixesService).discoverAffixes();
+  await splitsFromWordAffixes(database.dataSource);
 
   const senses = await database.dataSource.query<
     { id: string; position: number }[]

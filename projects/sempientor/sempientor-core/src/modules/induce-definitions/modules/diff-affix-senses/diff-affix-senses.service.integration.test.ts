@@ -16,6 +16,7 @@ import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
+import { splitsFromWordAffixes } from "../../../../../testing/splits";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
@@ -159,6 +160,7 @@ describe(DiffAffixSensesService, () => {
         await writeStreamFile(stream([...wordLines, ...affixLines]), "jsonl"),
       );
     await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await splitsFromWordAffixes(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

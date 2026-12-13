@@ -110,7 +110,7 @@ nx run sempientor-cli:start --args="induce"
 nx run sempientor-cli:start --args="induce --form un --kind prefix --force"
 ```
 
-Discovers each affix's senses in three steps: clusters the embedded senses of the words bearing it (`--affixes` sets the window of affixes, the one with most words first, 100 by default, and `--offset` (`-o`) skips that many before it, so the next window starts at the offset plus `--affixes`; definitions follow the same window, so paging over every window defines every sense) and assigns every word that bears it to one sense, has the configured model define each sense (`--limit` caps how many), then logs how the induced senses diverge from the dictionary's own affix entries. It also stores each induced sense's centroid (the normalized mean of its members' embeddings) for `syntax`; senses induced before that column existed get one on the next run. `--form`, `--kind`, `--language` and `--embedding-model` narrow the run; `--offset` counts after `--form` and `--kind` have narrowed the affixes, so it skips affixes of that kind, not of all. `--maximum-senses` (2,000 by default) caps the embedded senses clustered for one affix: an affix with more is clustered from a stable sample, the same one on every run (see [Known limits](#known-limits)). It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `discover-affixes` and `embed` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every matching sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
+Discovers each affix's senses, one prefix or suffix at a time, the one with most words first, as a resumable graph run: it clusters the embedded senses of the words split on it (`word_morphemes`), merges senses whose centroids are near-duplicates (cosine 0.9 or more), assigns every word that bears it to one sense, notes the base parts of speech each sense selects, has the configured model define each sense, and only then writes the morpheme's senses, members and legacy affix rows in one transaction, so a spent daily quota leaves no morpheme half-written. It then logs how the induced senses diverge from the dictionary's own affix entries. `--limit` caps how many affixes the run takes; a run stopped by it or by the quota leaves a checkpoint, and the next run with the same `--form`, `--kind`, `--language` and `--embedding-model` resumes at the next affix. It also stores each induced sense's centroid (the normalized mean of its members' embeddings) for `syntax`. `--maximum-senses` (2,000 by default) caps the embedded senses clustered for one affix: an affix with more is clustered from a stable sample, the same one on every run (see [Known limits](#known-limits)). It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, and `ingest`, `morphemize`, `discover-affixes` and `embed` first. Without `--force` only senses lacking a definition are sent to the model, so a rerun spends nothing on defined senses and a re-cluster keeps the definitions of unchanged clusters; `--force` redefines every sense, one model call each, replacing its definition. A spent daily quota logs a warning and exits zero; run it again to resume. Senses the model could not define are logged with their reasons and make the command exit non-zero after the diff has been logged.
 
 ## Survey
 
@@ -240,15 +240,14 @@ nx run sempientor-cli:start --args="embed --limit 500000"
 Once the senses are embedded, page the other commands the same way:
 
 ```bash
-# induce: a window of affixes a day; day N skips (N-1) windows
-nx run sempientor-cli:start --args="induce --affixes 100 --offset 0"
-nx run sempientor-cli:start --args="induce --affixes 100 --offset 100 --limit 500"
+# induce: affixes a day; the run resumes at the next affix by itself
+nx run sempientor-cli:start --args="induce --limit 100"
 # assay: absolute places over a survey's candidates, as for embed
 nx run sempientor-cli:start --args="assay <surveyId> --limit 5000"
 nx run sempientor-cli:start --args="assay <surveyId> --offset 5000 --limit 5000"
 ```
 
-`induce` orders affixes by word count descending then id, so its window is the affixes from `--offset` for `--affixes` of them, and the next day starts at the offset plus the window; `--limit` caps the definitions the model writes inside the window, and rerunning the same window continues with the senses still undefined. `assay` numbers its candidates in a fixed order too (widest affix first, then form), so day N is `--offset (N-1)×limit`. `semant` takes the same flags for one word's ranked readings.
+`induce` orders affixes by word count descending then id and checkpoints after each one, so every run resumes at the next affix; `--limit` caps the affixes a run takes. `assay` numbers its candidates in a fixed order too (widest affix first, then form), so day N is `--offset (N-1)×limit`. `semant` takes the same flags for one word's ranked readings.
 
 ## Known limits
 
