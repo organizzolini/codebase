@@ -1,9 +1,9 @@
 // 🏷️ Types
 
-import type { UrlSort } from "../../../components/calendar/events-calendar/calendar-search.schemas";
-import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { UrlSort } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas";
+import type { QueryParameters } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 
 /**

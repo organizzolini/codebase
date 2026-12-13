@@ -1,6 +1,6 @@
+import type { UseSkyfieldControlsResult } from "../../../../page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.types";
+import type { UseSkyfieldSettingsResult } from "../../../../page/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 import type { QueryMenuInput } from "../../../../query/use-query-menu-tree/use-query-menu-tree.types";
-import type { UseSkyfieldControlsResult } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.types";
-import type { UseSkyfieldSettingsResult } from "../../../../skyfield/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

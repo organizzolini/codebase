@@ -4,8 +4,8 @@ The shared OpenRouter chat model for any NestJS project here, built on
 `@langchain/openrouter`, and the Postgres checkpointer LangGraph graphs save
 their runs with. It is a library: no command, no server. A consumer
 imports `InferenceModule` and validates its environment with
-`inferenceEnvironmentSchema` (`OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, the
-model id) in its root `ConfigModule`. An application that runs graphs also
+`inferenceEnvironmentSchema` (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, the
+model id, and an optional `OPENROUTER_EMBEDDING_MODEL`) in its root `ConfigModule`. An application that runs graphs also
 imports `CheckpointerModule.forRoot({ project })`.
 
 ## Modules
@@ -25,6 +25,30 @@ imports `CheckpointerModule.forRoot({ project })`.
   attempt carries `AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS)` (two
   minutes, in `inference.constants.ts`), so a stalled request throws a
   `TimeoutError`, which the loop retries.
+- `embeddings`: `EmbeddingsService.request(model, texts, { dimensions? })` makes
+  one `POST /api/v1/embeddings` (`encoding_format` `float`, plain text, no
+  prefix) after `RateLimiterService.acquire()`, with the key and a two-minute
+  timeout. It returns the vectors in input order, the model OpenRouter says
+  produced them, and token usage. A non-success status throws
+  `InferenceHttpError`; a malformed or short body throws an `InferenceMissError`.
+  It never retries. `InferenceService.embed(model, texts, options)` does:
+  batches of 500 texts, each through `withRetries` with an embedding policy of
+  ten attempts, a 60-second backoff ceiling and jitter, so backing off outlasts a
+  spent minute. A 5xx on a batch of two or more halves it instead of repeating
+  it; a lone text retries. The method returns the full vector; narrowing to an
+  index slice belongs to the caller. The model id passes through unchanged, so a
+  `@preset/<slug>` id is sent as is; that form has not been confirmed by a live
+  call. Tests stub `fetch`. `embed` is all-or-nothing: a later batch's failure
+  discards earlier batches' vectors, so callers pass slices of at most 500 texts
+  per call and checkpoint after each. `DailyQuotaExhaustedError` means stop,
+  checkpoint, resume after the window. The daily count is in memory per process
+  (a restart resets it) and the key's 1,000 a day is shared with generation
+  calls the limiter never sees.
+- `rate-limiter`: `RateLimiterService.acquire()` is a token bucket at the
+  free-model bounds, 20 requests a minute and 1,000 a day. It queues callers in
+  order, makes them wait for a refilled token, and throws
+  `DailyQuotaExhaustedError` once 1,000 requests went out in the last 24 hours.
+  Only embedding requests pass through it; chat calls do not.
 - `checkpointer`: `CheckpointerModule.forRoot({ project })` (global, like
   `PostgresqlModule.forRoot`) provides `CheckpointerService`. It connects with
   `<PROJECT>_POSTGRES_*` through `postgresConnection` from

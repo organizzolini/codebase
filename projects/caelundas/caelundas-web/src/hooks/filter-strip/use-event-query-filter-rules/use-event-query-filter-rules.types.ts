@@ -1,4 +1,4 @@
-import type { EventQueryPick } from "../../../components/events/event-query-menu/event-query-menu.types";
+import type { EventQueryPick } from "../../../components/events/event-menu/event-menu.types";
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 // 🏷️ Types

@@ -1,11 +1,11 @@
 // 🏷️ Types
 
+import type { TableRowModel } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
+import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableRowModel } from "../../../../../components/layouts/table/table.types";
-import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 

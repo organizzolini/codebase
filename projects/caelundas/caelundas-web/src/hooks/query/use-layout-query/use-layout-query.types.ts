@@ -1,5 +1,5 @@
-import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
-import type { LayoutParameters } from "../../layout/use-layout-parameters/use-layout-parameters.types";
+import type { QueryParameters } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.types";
+import type { LayoutParameters } from "../../layouts/use-layout-parameters/use-layout-parameters.types";
 
 // 🏷️ Types
 

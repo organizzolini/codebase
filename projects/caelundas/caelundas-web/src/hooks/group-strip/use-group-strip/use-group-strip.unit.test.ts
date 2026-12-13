@@ -11,7 +11,7 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 import { useGroupStrip } from "./use-group-strip";
 
 import type { StripFold } from "../../../components/controls/query-strip/query-strip.types";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 
 const FACETS = [
   facet({

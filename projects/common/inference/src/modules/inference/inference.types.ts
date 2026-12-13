@@ -7,6 +7,17 @@ import type { z } from "zod";
 
 // 🏷️ Types
 
+/** Vectors in input order, and the model OpenRouter says produced them. */
+export interface EmbeddingResult {
+  readonly model: string;
+  readonly vectors: number[][];
+}
+
+/** Options for one `embed` call. */
+export interface EmbedOptions {
+  readonly dimensions?: number;
+}
+
 /** Where an error keeps the HTTP status or the system error code. */
 export interface FailureShape {
   readonly cause?: unknown;
@@ -30,6 +41,14 @@ export interface InferenceResult<Output> {
 
 /** A sampling tier: how much freedom the model gets. */
 export type InferenceTier = keyof typeof INFERENCE_TIER_TEMPERATURES;
+
+/** How a retry loop paces and limits its attempts. */
+export interface RetryPolicy {
+  readonly jitter: boolean;
+  readonly maximumAttempts: number;
+  readonly maximumDelay: number;
+  readonly shouldRetry: (error: unknown) => boolean;
+}
 
 /** The messages for a structured call and the caller's abort signal. */
 export interface StructuredRequest {

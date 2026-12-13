@@ -1,20 +1,20 @@
-import { useCalendarDays } from "../../../../calendar/use-calendar-days/use-calendar-days";
-import { useEventGroupTree } from "../../../../group-strip/use-event-group-tree/use-event-group-tree";
-import { useTableGroupsState } from "../../../../skyfield/use-table-groups-state/use-table-groups-state";
-import { useTableGroups } from "../../../../skyfield/use-table-groups/use-table-groups";
-import { useTable } from "../../../../skyfield/use-table/use-table";
+import { useTableGroups } from "../../../../layout-database-table/use-table-groups/use-table-groups";
+import { useTable } from "../../../../layout-database-table/use-table/use-table";
+import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
+import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
+import { useEventGroups } from "../../../../query-data/use-event-groups/use-event-groups";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
 
 // 🧩 Hook
 
 /**
- * Gives the row builders functions.
+ * Gathers the helpers that build table rows from query groups: group ids, levels, icons, ranges, ordering and reset key.
  */
 export function useRowBuilders(): UseRowBuildersResult {
   // 🪝 Hooks
   const { getRangeDates } = useCalendarDays();
-  const { reduceTableGroups } = useTableGroupsState();
+  const { reduceLayoutGroups } = useLayoutGroupsState();
   const {
     getLevelIcons,
     keepListedGroups,
@@ -24,7 +24,7 @@ export function useRowBuilders(): UseRowBuildersResult {
     toResetKey,
   } = useTableGroups();
   const { toTableRows } = useTable();
-  const { buildEventGroups, orderEventGroups } = useEventGroupTree();
+  const { buildEventGroups, orderEventGroups } = useEventGroups();
 
   // 🏗 Setup
 
@@ -42,7 +42,7 @@ export function useRowBuilders(): UseRowBuildersResult {
     listGroupIds,
     listGroupLevels,
     orderEventGroups,
-    reduceTableGroups,
+    reduceLayoutGroups,
     toResetKey,
     toTableRows,
   };

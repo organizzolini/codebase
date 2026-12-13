@@ -1,4 +1,4 @@
-import { useTagIcons } from "../../../hooks/tags/use-tag-icons/use-tag-icons";
+import { useTagIcons } from "../../../hooks/controls/use-tag-icons/use-tag-icons";
 import { TagIconsContext } from "../tag-lead/tag-lead-icons.constants";
 
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";

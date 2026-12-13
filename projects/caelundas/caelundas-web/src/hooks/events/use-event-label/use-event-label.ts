@@ -1,17 +1,16 @@
 import {
+  CLUSTER_ID_PREFIX,
   SPACES,
   WORD_START,
-} from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.constants";
-import { CLUSTER_ID_PREFIX } from "../../calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.constants";
+} from "./use-event-label.constants";
 
-import type { CalendarEventRecord } from "../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventLabel } from "../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
-import type { UseEventLabelResult } from "./use-event-label.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventLabel, UseEventLabelResult } from "./use-event-label.types";
 
 // 🧩 Hook
 
 /**
- * Gives the event label functions.
+ * Splits an event's name into symbols and English words, starting where its note says.
  */
 export function useEventLabel(): UseEventLabelResult {
   // 🪝 Hooks

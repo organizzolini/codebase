@@ -1,12 +1,12 @@
-import { DAY_MILLISECONDS } from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.constants";
+import { DAY_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
   parseCalendarDate,
-} from "../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
-import { useCalendarDays } from "../../calendar/use-calendar-days/use-calendar-days";
-import { TIMELINE_SCALES } from "../../layout/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../layout/use-layout-parameters/layout-names.utilities";
+} from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { TIMELINE_SCALES } from "../../layouts/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../layouts/use-layout-parameters/layout-names.utilities";
+import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 
 import {
   DATE_PICKER_MODES,
@@ -26,7 +26,7 @@ import type {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../layout/use-layout-parameters/layout-names.types";
+} from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseCalendarDatePickerResult } from "./use-calendar-date-picker.types";
 
 // 🧩 Hook

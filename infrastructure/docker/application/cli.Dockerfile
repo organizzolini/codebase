@@ -5,7 +5,7 @@
 
 # The workspace install: the pnpm closure of one project, with its dev dependencies. The full
 # (not slim) Node image carries the toolchain a native addon compiles with (g++, make, python3), and this stage never ships.
-FROM node:26.13.1-trixie AS install
+FROM node:26.14.0-trixie AS install
 ARG PROJECT
 # Native dependencies to rebuild after the install, which skips scripts.
 ARG REBUILT_PACKAGES=""
@@ -47,7 +47,7 @@ RUN mkdir /out && \
 # What the Node runtime keeps from Debian: `tini`. The `app` directory is owned by the runtime user, and `node` is reachable on PATH,
 # as the entrypoint and a Kubernetes `command` name it.
 # The tini version is Debian trixie's; Dependabot does not track it, so a base image bump that moves trixie past it needs the new version here.
-FROM node:26.13.1-trixie-slim AS runtime-tools
+FROM node:26.14.0-trixie-slim AS runtime-tools
 RUN apt-get update && \
     apt-get install --yes --no-install-recommends tini=0.19.0-3+b8 && \
     rm -rf /var/lib/apt/lists/* && \

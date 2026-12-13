@@ -5,9 +5,16 @@ import { ConfigService } from "@nestjs/config";
 
 import { LoggerService } from "@codebase/observability";
 
+import { EmbeddingsService } from "../embeddings/embeddings.service";
+import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
+
 import {
+  EMBEDDING_BATCH_SIZE,
   EMPTY_USAGE,
+  INFERENCE_EMBEDDING_MAXIMUM_ATTEMPTS,
+  INFERENCE_EMBEDDING_MAXIMUM_DELAY_MILLISECONDS,
   INFERENCE_MAXIMUM_ATTEMPTS,
+  INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
   INFERENCE_TIER_TEMPERATURES,
   INFERENCE_TIMEOUT_MILLISECONDS,
   InferenceMissError,
@@ -15,15 +22,21 @@ import {
 } from "./inference.constants";
 import {
   addUsage,
+  asError,
+  chunk,
+  delayBefore,
+  isServerFailure,
   isTransientFailure,
   pause,
-  retryDelay,
 } from "./inference.utilities";
 
 import type {
+  EmbeddingResult,
+  EmbedOptions,
   InferenceConfiguration,
   InferenceResult,
   InferenceTier,
+  RetryPolicy,
   StructuredRequest,
   TokenUsage,
 } from "./inference.types";
@@ -35,6 +48,7 @@ import type { z } from "zod";
 /**
  * Calls one configured OpenRouter model at any of four temperature tiers,
  * retrying failures with exponential backoff and reporting token usage.
+ * Every request, chat or embedding, takes a slot from the shared limiter.
  */
 @Injectable()
 export class InferenceService {
@@ -44,17 +58,51 @@ export class InferenceService {
     @Inject(ConfigService)
     private readonly configuration: InferenceConfiguration,
     private readonly logger: LoggerService,
+    private readonly embeddings: EmbeddingsService,
+    private readonly rateLimiter: RateLimiterService,
   ) {
     this.logger.setContext(InferenceService.name);
   }
 
   // 🔐 Private Fields
 
+  private readonly chatPolicy: RetryPolicy = {
+    jitter: false,
+    maximumAttempts: INFERENCE_MAXIMUM_ATTEMPTS,
+    maximumDelay: INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+    shouldRetry: isTransientFailure,
+  };
+
+  private readonly embeddingPolicy: RetryPolicy = {
+    jitter: true,
+    maximumAttempts: INFERENCE_EMBEDDING_MAXIMUM_ATTEMPTS,
+    maximumDelay: INFERENCE_EMBEDDING_MAXIMUM_DELAY_MILLISECONDS,
+    shouldRetry: isTransientFailure,
+  };
+
   private readonly models = new Map<InferenceTier, ChatOpenRouter>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Embeds one batch through the retry loop. */
+  private async embedBatch(
+    model: string,
+    texts: string[],
+    options: EmbedOptions,
+  ): Promise<InferenceResult<EmbeddingResult>> {
+    return this.withRetries(
+      async () => this.embeddings.request(model, texts, options),
+      {
+        ...this.embeddingPolicy,
+        // A failing batch is halved, not repeated; one text is retried.
+        shouldRetry: (error) =>
+          isTransientFailure(error) &&
+          !(texts.length > 1 && isServerFailure(error)),
+      },
+    );
+  }
 
   /** Builds each tier's model once, on first use. */
   private model(tier: InferenceTier): ChatOpenRouter {
@@ -108,6 +156,7 @@ export class InferenceService {
    */
   private async withRetries<Output>(
     attempt: () => Promise<InferenceResult<Output>>,
+    policy: RetryPolicy = this.chatPolicy,
     signal?: AbortSignal,
   ): Promise<InferenceResult<Output>> {
     let usage = EMPTY_USAGE;
@@ -125,17 +174,17 @@ export class InferenceService {
         signal?.throwIfAborted();
 
         if (
-          attemptNumber >= INFERENCE_MAXIMUM_ATTEMPTS ||
-          !isTransientFailure(error)
+          attemptNumber >= policy.maximumAttempts ||
+          !policy.shouldRetry(error)
         ) {
-          throw error instanceof Error ? error : new Error(String(error));
+          throw asError(error);
         }
 
-        const delay = retryDelay(attemptNumber);
+        const delay = delayBefore(attemptNumber, policy);
         this.logger.warn("⚠️ Retrying a failed inference call", undefined, {
           attempt: attemptNumber,
           delay,
-          reason: error instanceof Error ? error.message : String(error),
+          reason: asError(error).message,
         });
         await pause(delay, signal);
         signal?.throwIfAborted();
@@ -145,24 +194,60 @@ export class InferenceService {
 
   // 🌎 Public Methods
 
+  /** Embeds texts in order, in batches of 500 that halve on a 5xx. */
+  async embed(
+    model: string,
+    texts: string[],
+    options: EmbedOptions = {},
+  ): Promise<InferenceResult<EmbeddingResult>> {
+    const pending = chunk(texts, EMBEDDING_BATCH_SIZE);
+    const vectors: number[][] = [];
+    let usage = EMPTY_USAGE;
+    let producedBy = model;
+
+    for (let batch = pending.shift(); batch; batch = pending.shift()) {
+      try {
+        const result = await this.embedBatch(model, batch, options);
+
+        vectors.push(...result.output.vectors);
+        usage = addUsage(usage, result.usage);
+        producedBy = result.output.model;
+      } catch (error) {
+        if (batch.length < 2 || !isServerFailure(error)) {
+          throw error;
+        }
+
+        pending.unshift(...chunk(batch, Math.ceil(batch.length / 2)));
+      }
+    }
+
+    return { output: { model: producedBy, vectors }, usage };
+  }
+
   /** Generates text at the tier's temperature. */
   async generate(
     tier: InferenceTier,
     input: BaseLanguageModelInput,
     signal?: AbortSignal,
   ): Promise<InferenceResult<string>> {
-    return this.withRetries(async () => {
-      const message = await this.model(tier).invoke(input, {
-        signal: this.signalFor(signal),
-      });
-      const usage = this.usageOf(message);
+    return this.withRetries(
+      async () => {
+        await this.rateLimiter.acquire();
 
-      if (message.text.trim() === "") {
-        throw new InferenceMissError("The model returned blank text", usage);
-      }
+        const message = await this.model(tier).invoke(input, {
+          signal: this.signalFor(signal),
+        });
+        const usage = this.usageOf(message);
 
-      return { output: message.text, usage };
-    }, signal);
+        if (message.text.trim() === "") {
+          throw new InferenceMissError("The model returned blank text", usage);
+        }
+
+        return { output: message.text, usage };
+      },
+      this.chatPolicy,
+      signal,
+    );
   }
 
   /** Generates output that must satisfy the Zod schema; a miss is retried. */
@@ -180,19 +265,25 @@ export class InferenceService {
       includeRaw: true,
     });
 
-    return this.withRetries(async () => {
-      const { parsed, raw } = await runnable.invoke(input, {
-        signal: this.signalFor(signal),
-      });
+    return this.withRetries(
+      async () => {
+        await this.rateLimiter.acquire();
 
-      if (parsed === null) {
-        throw new InferenceMissError(
-          "The model response did not match the schema",
-          this.usageOf(raw),
-        );
-      }
+        const { parsed, raw } = await runnable.invoke(input, {
+          signal: this.signalFor(signal),
+        });
 
-      return { output: parsed, usage: this.usageOf(raw) };
-    }, signal);
+        if (parsed === null) {
+          throw new InferenceMissError(
+            "The model response did not match the schema",
+            this.usageOf(raw),
+          );
+        }
+
+        return { output: parsed, usage: this.usageOf(raw) };
+      },
+      this.chatPolicy,
+      signal,
+    );
   }
 }

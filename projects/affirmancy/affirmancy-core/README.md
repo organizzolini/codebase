@@ -7,6 +7,10 @@ writes each grammar in parallel, and then rewrites clashing affirmations over up
 rounds, keeping any repeat it cannot clear. `ThreadsService.listThreads`, `viewThread`, `renderThread` and `renderThreads`
 read the threads back. See `AGENTS.md` for the details.
 
+## Rate limit
+
+Every chat call the graphs make through `@codebase/inference`'s `InferenceService` takes a slot from the shared rate limiter (the free-tier ceilings of 20 requests a minute and 1,000 a day), so a graph run waits when the minute is spent and a spent day surfaces as `DailyQuotaExhaustedError`.
+
 ## Test
 
 ```bash

@@ -55,6 +55,7 @@ testing/
 ### Adding Shared GraphQL Logic
 
 Add a symbol here only when two APIs, or one API and a test harness, need it.
+A factory that builds a decorated GraphQL type, such as `Numbered` or `createEdgeType`, returns a class expression and applies the decorators by hand (`Field(...)(prototype, key)`, `ObjectType(name)(Class)`), since `max-classes-per-file` ignores class expressions.
 Put it in the module for the side it serves. Anything naming a specific API's entities, such as `DeletableType`, stays in
 that API.
 

@@ -1,7 +1,7 @@
 import { useLayoutStrip } from "../../../../../hooks/query-strip/use-layout-strip/use-layout-strip";
 import { QueryStripView } from "../../../../controls/query-strip/query-strip-view";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

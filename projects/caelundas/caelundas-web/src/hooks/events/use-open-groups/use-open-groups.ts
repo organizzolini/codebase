@@ -1,26 +1,19 @@
-import { NAME_TINT_PERCENT } from "../../../components/layouts/table/components/table-name-cell/table-name-cell.constants";
-import { useCalendarGroups } from "../../calendar/use-calendar-groups/use-calendar-groups";
-import { useNameTint } from "../../params/use-name-tint/use-name-tint";
-import { useEventOutline } from "../use-event-outline/use-event-outline";
+import { useNameTint } from "../use-name-tint/use-name-tint";
+import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 
-import type {
-  CalendarEventGroup,
-  CellGroupOrdering,
-} from "../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { SubGroups } from "../../../components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
-import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
+import { useEventOutline } from "./hooks/use-event-outline/use-event-outline";
+
 import type { UseOpenGroupsResult } from "./use-open-groups.types";
 import type { CSSProperties } from "react";
 
 // 🧩 Hook
 
 /**
- * Gives the open groups functions.
+ * Decides which group cards start open, how a card is classed and tinted, and how opening toggles.
  */
 export function useOpenGroups(): UseOpenGroupsResult {
   // 🪝 Hooks
   const { getNameTint } = useNameTint();
-  const { groupCalendarEvents, isDefaultGrouping } = useCalendarGroups();
   const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
@@ -36,42 +29,6 @@ export function useOpenGroups(): UseOpenGroupsResult {
     };
   }
 
-  /**
-   * The groups nested in a group: the next level that splits its events by a key; none for the default grouping.
-   */
-  function getSubGroups(
-    group: CalendarEventGroup,
-    options: Readonly<{
-      colors: ReadonlyMap<string, string> | undefined;
-      grouping: readonly EventGroupLevelInput[] | undefined;
-      level: number;
-      sort: CellGroupOrdering;
-    }>,
-  ): SubGroups {
-    const { colors, grouping, level, sort } = options;
-
-    // The default grouping lists a level per depth beneath the roots; only a grouping the link names nests.
-    if (grouping === undefined || isDefaultGrouping(grouping)) {
-      return { groups: [], level };
-    }
-
-    for (let next = level + 1; next < grouping.length; next += 1) {
-      const groups = groupCalendarEvents(group.events, {
-        colors,
-        grouping,
-        level: next,
-        ...sort,
-      });
-
-      // A level where no event has a key would be one "Other" group holding them all.
-      if (groups.some((candidate) => candidate.key !== null)) {
-        return { groups, level: next };
-      }
-    }
-
-    return { groups: [], level };
-  }
-
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -79,7 +36,6 @@ export function useOpenGroups(): UseOpenGroupsResult {
     getCardClassName,
     getCardStyle,
     getInitialOpen,
-    getSubGroups,
     toggleOpen,
   };
 }

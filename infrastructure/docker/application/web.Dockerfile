@@ -5,7 +5,7 @@
 
 # The workspace install: the pnpm closure of one project, with its dev dependencies. The full
 # (not slim) Node image carries the toolchain a native addon compiles with (g++, make, python3), and this stage never ships.
-FROM node:26.13.1-trixie AS install
+FROM node:26.14.0-trixie AS install
 ARG PROJECT
 ENV npm_config_store_dir=/pnpm/store
 WORKDIR /workspace

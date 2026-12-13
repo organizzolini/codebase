@@ -10,11 +10,11 @@ import {
 import { useEventFilterTree } from "../../filter-strip/use-event-filter-tree/use-event-filter-tree";
 import { useEventQueryFilterRules } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules";
 
-import type { QueryParameters } from "../../../components/calendar/events-calendar/calendar-search.types";
 import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { QueryParameters } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { UseEventFilterTreeResult } from "../../filter-strip/use-event-filter-tree/use-event-filter-tree.types";
 import type { UseEventQueryFilterRulesResult } from "../../filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.types";

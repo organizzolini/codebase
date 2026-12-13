@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
-import { createEventGroupFields } from "../../src/components/calendar/events-calendar/calendar-search.utilities";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+} from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
@@ -19,7 +19,7 @@ import {
   mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
-import { useBuildEventGroups } from "../../src/hooks/group-strip/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
+import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
@@ -271,10 +271,9 @@ export function serveCalendarApi(
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
-        const { flat, number, size } = variables.page ?? {
-          number: 1,
-          size: 100,
-        };
+        const flat = variables.page?.flat;
+        const limit = variables.page?.limit ?? 100;
+        const number = variables.page?.page ?? 1;
         const groups = findPageGroups(found, {
           eventGroups: options.eventGroups,
           facets: findFacets(events, tree, roots, {
@@ -284,16 +283,16 @@ export function serveCalendarApi(
           levels: flat === true ? [] : (variables.grouping?.levels ?? []),
         });
         const rows = groups.length > 0 ? groups : found;
-        const count = Math.max(1, Math.ceil(rows.length / size));
+        const count = Math.max(1, Math.ceil(rows.length / limit));
         const place = Math.min(number, count);
-        const from = (place - 1) * size;
+        const from = (place - 1) * limit;
 
         return {
           eventPage: {
-            events: groups.length > 0 ? found : found.slice(from, from + size),
-            groups: groups.slice(from, from + size),
-            page: { count, number: place, size },
-            total: rows.length,
+            groups: groups.slice(from, from + limit),
+            nodes: groups.length > 0 ? found : found.slice(from, from + limit),
+            pageInfo: { count, limit, page: place },
+            totalCount: rows.length,
           },
         };
       });

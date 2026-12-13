@@ -21,8 +21,8 @@ import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-mode
 import { ViewStrip } from "./view-strip";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { UrlSort } from "../../../../calendar/events-calendar/calendar-search.schemas";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
+import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
 
 const FACETS = [
   facet({

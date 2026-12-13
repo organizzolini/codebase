@@ -6,7 +6,7 @@ import { createSearchWrapper } from "../../../../testing/render-with-search";
 import { useSelectQuery } from "./use-select-query";
 
 import type { SearchWrapper } from "../../../../testing/render-with-search";
-import type { LayoutName } from "../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseSelectQueryResult } from "./use-select-query.types";
 
 /**

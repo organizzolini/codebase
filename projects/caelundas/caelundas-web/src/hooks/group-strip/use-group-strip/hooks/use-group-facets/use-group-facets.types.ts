@@ -4,7 +4,7 @@ import type {
 } from "../../../../../components/controls/query-strip/query-strip.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../../layout/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../layouts/use-layout-parameters/layout-names.types";
 import type { UseQueryStripFacetResult } from "../../../../query-strip/use-query-strip-facet/use-query-strip-facet.types";
 import type { UseGroupStripReplaceResult } from "../../../use-group-strip-replace/use-group-strip-replace.types";
 import type { UseGroupStripRunsResult } from "../../../use-group-strip-runs/use-group-strip-runs.types";

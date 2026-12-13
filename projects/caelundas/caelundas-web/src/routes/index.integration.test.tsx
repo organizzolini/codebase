@@ -803,7 +803,7 @@ describe("index", () => {
 
       const pages = readServedApi().requests.eventPages;
 
-      expect(pages.map((request) => request.page?.number)).toStrictEqual([
+      expect(pages.map((request) => request.page?.page)).toStrictEqual([
         1, 2, 3,
       ]);
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);
@@ -812,7 +812,7 @@ describe("index", () => {
     it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
       await renderCalendarRoute("/?layout.date=2026-03-01");
 
-      await screen.findByTestId("month");
+      await screen.findByTestId("layout-calendar-month");
 
       const section = document.querySelector("section");
 

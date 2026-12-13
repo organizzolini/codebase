@@ -2,11 +2,11 @@ import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
+import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type {
   CalendarEventRecord,
   TagMenuFlag,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventFilterOption } from "../../../filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -102,6 +102,10 @@ export interface EventGroupField {
  */
 export interface EventGroupNode {
   children: EventGroupNode[];
+  /**
+   * Its tag's color, else the one most of its events share.
+   */
+  color?: string | undefined;
   /**
    * How many distinct events the group holds, however many of its own
    * groups each of them also falls in.

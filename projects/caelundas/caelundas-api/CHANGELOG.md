@@ -1,3 +1,31 @@
+## 0.0.32 (2026-12-12)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the deprecated event page fields from the API ([#3051](https://github.com/organizzolini/codebase/pull/3051), [#3050](https://github.com/organizzolini/codebase/issues/3050))
+
+## 0.0.31 (2026-12-12)
+
+### 🚀 Features
+
+- **interface,caelundas:** ✨ page caelundas events through shared numbered-page types ([#2998](https://github.com/organizzolini/codebase/pull/2998), [#2995](https://github.com/organizzolini/codebase/issues/2995))
+
+## 0.0.30 (2026-12-12)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.29 (2026-12-12)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.28 (2026-12-12)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.27 (2026-12-12)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.26 (2026-12-12)
 
 ### 🚀 Features

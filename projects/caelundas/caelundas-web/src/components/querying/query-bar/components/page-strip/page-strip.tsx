@@ -15,8 +15,8 @@ import { QUERY_STRIP_MENU_CLASS_NAME } from "../../../../controls/query-strip/qu
 
 import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
 
-import type { LayoutName } from "../../../../../hooks/layout/use-layout-parameters/layout-names.types";
-import type { PageData } from "../../../../calendar/events-calendar/components/events-api/events-api.types";
+import type { LayoutName } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { PageData } from "../query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

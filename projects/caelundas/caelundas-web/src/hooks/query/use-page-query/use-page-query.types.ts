@@ -1,19 +1,19 @@
 // 🏷️ Types
 
 /**
- * A new page number, or a new size.
+ * A new page number, or a new row limit.
  */
 export interface PageChange {
+  limit?: number;
   page?: number;
-  size?: number;
 }
 
 /**
  * The page number and rows a page holds.
  */
 export interface PageQuery {
+  limit: number;
   page: number;
-  size: number;
 }
 
 /**
