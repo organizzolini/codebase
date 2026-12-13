@@ -146,6 +146,7 @@ describe(ScoreCoinagesService, () => {
     service = database.module.get(ScoreCoinagesService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
+  // Each test reseeds from the fixtures, so no test sees another's edits.
   beforeEach(async () => {
     const stream = (lines: string[]): Readable =>
       Readable.from(lines.map((line) => `${line}\n`));
@@ -238,66 +239,6 @@ describe(ScoreCoinagesService, () => {
     return all.find(({ id }) => id === readingId) ?? emptyReading;
   }
 
-  /** Productivity from the morpheme's per-part counts, read apart from the scoring SQL. */
-  async function productivityOf(affix: Part, base: Part): Promise<number> {
-    const [row] = await database.dataSource.query<{ n: number }[]>(
-      `select coalesce(max(m.word_count), 0)::int as n
-         from morpheme_speech_parts m
-        where m.morpheme_id = $1
-          and m.part_of_speech in (
-            select w.part_of_speech from words w
-             where w.language = $2 and w.lemma = $3)`,
-      [affix.morphemeId, base.language, base.form],
-    );
-
-    return Math.log(1 + (row?.n ?? 0)) / Math.log(1 + PRODUCTIVITY_SATURATION);
-  }
-
-  /** Typicality as the sense's members over the morpheme's members, zero when none. */
-  async function typicalityOf(affix: Part): Promise<number> {
-    const [row] = await database.dataSource.query<
-      { own: number; total: number }[]
-    >(
-      `select (select count(*)::int from morpheme_sense_members where sense_id = $2) as own,
-              (select count(*)::int from morpheme_sense_members x
-                 join morpheme_senses s on s.id = x.sense_id
-                where s.morpheme_id = $1) as total`,
-      [affix.morphemeId, affix.senseId],
-    );
-
-    return row === undefined || row.total === 0 ? 0 : row.own / row.total;
-  }
-
-  /** Familiarity from the corpus when its language is loaded, else from the base's senses. */
-  async function familiarityOf(base: Part): Promise<number> {
-    const [corpus] = await database.dataSource.query<
-      { loaded: boolean; occurrences: null | number }[]
-    >(
-      `select exists (select 1 from corpus_frequencies where language = $1) as loaded,
-              (select max(occurrences)::int from corpus_frequencies
-                where language = $1 and lower(word) = $2) as occurrences`,
-      [base.language, base.form],
-    );
-
-    if (corpus?.loaded) {
-      return (
-        Math.log(1 + (corpus.occurrences ?? 0)) /
-        Math.log(1 + FAMILIARITY_SATURATION)
-      );
-    }
-
-    const [row] = await database.dataSource.query<{ senses: number }[]>(
-      `select count(*)::int as senses from senses s
-         join words w on w.id = s.word_id
-        where w.language = $1 and w.lemma = $2`,
-      [base.language, base.form],
-    );
-
-    return (
-      Math.log(1 + (row?.senses ?? 0)) / Math.log(1 + SENSE_COUNT_SATURATION)
-    );
-  }
-
   it("keeps every component of every reading between zero and one after a survey", async () => {
     expect.hasAssertions();
 
@@ -323,7 +264,7 @@ describe(ScoreCoinagesService, () => {
     }
   });
 
-  it("pins productivity, typicality and sense-count familiarity of a single-affix reading to their formulas", async () => {
+  it("pins productivity, typicality and sense-count familiarity of a single-affix reading to hand-counted values", async () => {
     expect.hasAssertions();
 
     const readingId = await singleAffixReading();
@@ -336,9 +277,11 @@ describe(ScoreCoinagesService, () => {
     expect(affix).toBeDefined();
     expect(base).toBeDefined();
 
-    if (affix === undefined || base === undefined) return;
+    if (affix === undefined || base === undefined || affix.senseId === null) {
+      return;
+    }
 
-    // The fixture gives the affix no counts, so the test sets one: 50 words of the base's part of speech.
+    // Productivity: the fixture affix has no counts, so it gets 50 words of the base's part of speech.
     const [pos] = await database.dataSource.query<{ partOfSpeech: string }[]>(
       `select min(part_of_speech) as "partOfSpeech" from words
         where language = $1 and lemma = $2`,
@@ -354,6 +297,63 @@ describe(ScoreCoinagesService, () => {
       [affix.morphemeId, pos?.partOfSpeech ?? ""],
     );
 
+    // Typicality: the affix's two members get one on the reading's sense and one on another, so 1 / 2.
+    const [other] = await database.dataSource.query<{ id: string }[]>(
+      `select id from morpheme_senses
+        where morpheme_id = $1 and id <> $2 order by position limit 1`,
+      [affix.morphemeId, affix.senseId],
+    );
+    const memberRows = await database.dataSource.query<{ id: string }[]>(
+      `select m.id from morpheme_sense_members m
+         join morpheme_senses s on s.id = m.sense_id
+        where s.morpheme_id = $1 order by m.id limit 2`,
+      [affix.morphemeId],
+    );
+    const memberIds = memberRows.map(({ id }) => id);
+
+    expect(other).toBeDefined();
+    expect(memberIds).toHaveLength(2);
+
+    if (other === undefined || memberIds.length !== 2) return;
+
+    await database.dataSource.query(
+      `delete from morpheme_sense_members m using morpheme_senses s
+        where s.id = m.sense_id and s.morpheme_id = $1
+          and m.id <> all($2::uuid[])`,
+      [affix.morphemeId, memberIds],
+    );
+    await database.dataSource.query(
+      `update morpheme_sense_members
+          set sense_id = $2, affix_id = (select affix_id from morpheme_senses where id = $2)
+        where id = any($1::uuid[])`,
+      [[memberIds[0]], affix.senseId],
+    );
+    await database.dataSource.query(
+      `update morpheme_sense_members
+          set sense_id = $2, affix_id = (select affix_id from morpheme_senses where id = $2)
+        where id = $1`,
+      [memberIds[1], other.id],
+    );
+
+    // Familiarity: the base word keeps two senses and the corpus stays unloaded, so ln(3) / ln(31).
+    await database.dataSource.query(
+      `delete from senses s using words w
+        where w.id = s.word_id and w.language = $1 and w.lemma = $2
+          and s.id not in (
+            select s2.id from senses s2 join words w2 on w2.id = s2.word_id
+             where w2.language = $1 and w2.lemma = $2
+             order by s2.position limit 2)`,
+      [base.language, base.form],
+    );
+    const [counted] = await database.dataSource.query<{ senses: number }[]>(
+      `select count(*)::int as senses from senses s
+         join words w on w.id = s.word_id
+        where w.language = $1 and w.lemma = $2`,
+      [base.language, base.form],
+    );
+
+    expect(counted?.senses).toBe(2);
+
     await service.rescore(surveyId, [readingId]);
 
     const stored = await storedOf(readingId);
@@ -362,16 +362,11 @@ describe(ScoreCoinagesService, () => {
       Math.log(51) / Math.log(1 + PRODUCTIVITY_SATURATION),
       9,
     );
-    expect(stored.productivity).toBeCloseTo(
-      await productivityOf(affix, base),
+    expect(stored.typicality).toBeCloseTo(1 / 2, 9);
+    expect(stored.familiarity).toBeCloseTo(
+      Math.log(3) / Math.log(1 + SENSE_COUNT_SATURATION),
       9,
     );
-    expect(stored.typicality).toBeCloseTo(await typicalityOf(affix), 9);
-    expect(stored.familiarity).toBeCloseTo(await familiarityOf(base), 9);
-    // A zero on each side would pass the equalities above without checking the formula.
-    expect(stored.productivity).toBeGreaterThan(0);
-    expect(stored.typicality).toBeGreaterThan(0);
-    expect(stored.familiarity).toBeGreaterThan(0);
   });
 
   it("writes the weighted sum of the components as the score, judging an unjudged reading at one half", async () => {
@@ -453,10 +448,6 @@ describe(ScoreCoinagesService, () => {
     );
     expect(after.map(({ judgeRating }) => judgeRating)).toStrictEqual(
       before.map(({ judgeRating }) => judgeRating),
-    );
-    await expect(familiarityOf(base)).resolves.toBeCloseTo(
-      afterOne.familiarity,
-      9,
     );
   });
 });

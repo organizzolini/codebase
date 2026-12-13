@@ -18,7 +18,7 @@ export const SCORE_WEIGHTS = {
   typicality: 0.2,
 } as const;
 
-/** Affixed words of the base's part of speech at which productivity saturates. Equal in value to ranking's, but tuned apart: this one is stored. */
+/** Affixed words of the base's part of speech at which productivity saturates. Ranking has its own constant of the same value; scoring keeps this one so retuning ranking never changes the stored scores. */
 export const PRODUCTIVITY_SATURATION = 1000;
 
 /** Corpus occurrences at which a base word counts as fully familiar. */
