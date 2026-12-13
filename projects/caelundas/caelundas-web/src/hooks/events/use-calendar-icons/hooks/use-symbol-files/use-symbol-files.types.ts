@@ -13,7 +13,7 @@ export interface SymbolIcon {
  */
 export interface UseSymbolFilesResult {
   /**
-   * The files a symbol at an index is drawn with, and its character count.
+   * Files drawing a symbol at an index, and its character count.
    */
   findSymbolFiles: (
     chars: readonly string[],
@@ -29,7 +29,7 @@ export interface UseSymbolFilesResult {
     leading: boolean,
   ) => undefined | { icons: SymbolIcon[]; length: number };
   /**
-   * The icons a symbol's files are drawn as, if all are among the files.
+   * Icons for the files, or nothing if any file is unknown.
    */
   toIcons: (files: readonly (string | undefined)[]) => SymbolIcon[] | undefined;
 }

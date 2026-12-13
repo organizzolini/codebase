@@ -31,7 +31,7 @@ export function useSymbolFiles(): UseSymbolFilesResult {
     ): { files: readonly (string | undefined)[]; length: number } => {
       const character = chars.slice(index, index + 1).join("");
       const decan = FILE_BY_DECAN[character];
-      const skip = chars[index + 1] === "️" ? 2 : 1;
+      const skip = chars[index + 1] === "\uFE0F" ? 2 : 1;
 
       if (decan !== undefined && chars[index + skip] === KEYCAP) {
         return { files: [decan], length: skip + 1 };

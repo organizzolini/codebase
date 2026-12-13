@@ -45,7 +45,9 @@ describe(useSymbolFiles, () => {
     });
 
     it("takes the keycap with a decan digit", () => {
-      expect(findSymbolFiles(["1", "️", "⃣"], 0, false)).toStrictEqual({
+      expect(
+        findSymbolFiles(["1", "\uFE0F", "\u20E3"], 0, false),
+      ).toStrictEqual({
         files: ["ingress-first-decan-icon.svg"],
         length: 3,
       });
