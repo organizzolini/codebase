@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.2](https://github.com/organizzolini/codebase/compare/v6.38.1...v6.38.2) (2026-12-13)
+
+### 📝 Documentation
+
+* **documentation:** 📝 simplify the root readme project tree and rename its software header ([#3160](https://github.com/organizzolini/codebase/issues/3160)) ([bb89aeb](https://github.com/organizzolini/codebase/commit/bb89aebe5d267c3f7659e6e5a24c0dbfe7549f01)), closes [#3153](https://github.com/organizzolini/codebase/issues/3153)
+
+### 📦 Build System
+
+* **dependencies,lexico,caelundas:** ⬆️ adopt msw 3 and drop the typescript-msw codegen plugin ([#3138](https://github.com/organizzolini/codebase/issues/3138)) ([21e88a9](https://github.com/organizzolini/codebase/commit/21e88a9071ff9a797bf841d1803d7122ea77f0a8)), closes [#3052](https://github.com/organizzolini/codebase/issues/3052) [#3048](https://github.com/organizzolini/codebase/issues/3048) [#2961](https://github.com/organizzolini/codebase/issues/2961)
+
 ## [6.38.1](https://github.com/organizzolini/codebase/compare/v6.38.0...v6.38.1) (2026-12-13)
 
 ### 🐛 Bug Fixes

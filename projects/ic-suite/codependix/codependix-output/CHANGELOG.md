@@ -1,3 +1,14 @@
+## 0.0.128 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.126
+- Updated codependix-configuration to 0.0.128
+- Updated codependix-file-imports to 0.0.126
+- Updated codependix-nx-projects to 0.0.127
+- Updated codependix-boundaries to 0.0.128
+- Updated codependix-core to 0.0.126
+
 ## 0.0.127 (2026-12-13)
 
 ### 🧱 Updated Dependencies
