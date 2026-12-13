@@ -209,6 +209,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **usable**: A reading left after an attested word's own reading is dropped, which a forced inference may infer from.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
+- **wiktionary**: Whether a split or morpheme form is listed by the Wiktionary etymology, rather than only found by discovery.
 - **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 - **woman**: A fixture sense in the probe test, the operand an analogy adds.

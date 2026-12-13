@@ -144,6 +144,39 @@ describe(MorphemizeService, () => {
     ]);
   }
 
+  /** A bare entry line for a word the fixture does not hold, with its `templates`. */
+  function entryLine(
+    word: string,
+    partOfSpeech: string,
+    templates: unknown[],
+  ): string {
+    return JSON.stringify({
+      etymology_templates: templates,
+      lang_code: "en",
+      pos: partOfSpeech,
+      senses: [],
+      word,
+    });
+  }
+
+  /** The splits of a word as `[split, position, form, kind, listed, lemma of its word]`. */
+  async function splitsOf(
+    lemma: string,
+    partOfSpeech: string,
+  ): Promise<unknown[]> {
+    return database.dataSource.query(
+      `select wm.split, wm.position, m.form, m.kind::text as kind,
+              wm.in_wiktionary as "inWiktionary", hw.lemma as "wordLemma"
+         from word_morphemes wm
+         join words w on w.id = wm.word_id
+         join morpheme_forms m on m.id = wm.morpheme_id
+         left join words hw on hw.id = m.word_id
+        where w.lemma = $1 and w.part_of_speech = $2
+        order by wm.split, wm.position`,
+      [lemma, partOfSpeech],
+    );
+  }
+
   /** The row count of one table. */
   async function countOf(table: string): Promise<number> {
     const rows = await database.dataSource.query<{ count: string }[]>(
@@ -374,12 +407,16 @@ describe(MorphemizeService, () => {
       countOf("morphemes"),
       countOf("morphemizations"),
       countOf("morphemization_parts"),
+      countOf("morpheme_forms"),
+      countOf("word_morphemes"),
     ]);
     const again = await morphemize.morphemizeFile(file);
     const after = await Promise.all([
       countOf("morphemes"),
       countOf("morphemizations"),
       countOf("morphemization_parts"),
+      countOf("morpheme_forms"),
+      countOf("word_morphemes"),
     ]);
 
     expect(after).toStrictEqual(before);
@@ -421,6 +458,7 @@ describe(MorphemizeService, () => {
       },
     ]);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
+    await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
   it("drops the alternative readings a reread no longer states", async () => {
@@ -440,6 +478,7 @@ describe(MorphemizeService, () => {
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toHaveLength(1);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
+    await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
   it("reclassifies a morpheme without leaving the old kind's row behind", async () => {
@@ -498,6 +537,84 @@ describe(MorphemizeService, () => {
       { parts: [], status: "unmorphemized" },
     ]);
     await expect(countOf("morphemization_parts")).resolves.toBe(0);
+    await expect(countOf("word_morphemes")).resolves.toBe(0);
+  });
+
+  it("records a reading as a split of the word's morphemes, linking a root to the word it spells", async () => {
+    expect.hasAssertions();
+
+    await lexicon.ingestFile(
+      await writeLinesFile([
+        entryLine("happy", "adj", []),
+        entryLine("unhappiness", "noun", []),
+      ]),
+    );
+
+    await morphemize.morphemizeFile(
+      await writeLinesFile([
+        entryLine("unhappiness", "noun", [affix("un-", "happy", "-ness")]),
+      ]),
+    );
+
+    await expect(splitsOf("unhappiness", "noun")).resolves.toStrictEqual([
+      {
+        form: "un",
+        inWiktionary: true,
+        kind: "prefix",
+        position: 0,
+        split: 1,
+        wordLemma: null,
+      },
+      {
+        form: "happy",
+        inWiktionary: true,
+        kind: "root",
+        position: 1,
+        split: 1,
+        wordLemma: "happy",
+      },
+      {
+        form: "ness",
+        inWiktionary: true,
+        kind: "suffix",
+        position: 2,
+        split: 1,
+        wordLemma: null,
+      },
+    ]);
+  });
+
+  it("records each reading of a word as its own split, numbered from one", async () => {
+    expect.hasAssertions();
+
+    await lexicon.ingestFile(
+      await writeLinesFile([entryLine("unlockable", "adj", [])]),
+    );
+
+    await morphemize.morphemizeFile(
+      await writeLinesFile([
+        entryLine("unlockable", "adj", [
+          affix("un-", "lock", "-able"),
+          affix("unlock", "-able"),
+        ]),
+      ]),
+    );
+
+    const splits = (await splitsOf("unlockable", "adj")) as {
+      form: string;
+      position: number;
+      split: number;
+    }[];
+
+    expect(
+      splits.map(({ form, position, split }) => [split, position, form]),
+    ).toStrictEqual([
+      [1, 0, "un"],
+      [1, 1, "lock"],
+      [1, 2, "able"],
+      [2, 0, "unlock"],
+      [2, 1, "able"],
+    ]);
   });
 
   it("morphemizes a local snapshot by its file name", async () => {
