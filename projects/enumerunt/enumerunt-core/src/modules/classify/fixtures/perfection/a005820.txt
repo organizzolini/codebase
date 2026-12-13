@@ -1,0 +1,2 @@
+# OEIS A005820, values up to 10000, from https://oeis.org/A005820/b005820.txt
+120 672

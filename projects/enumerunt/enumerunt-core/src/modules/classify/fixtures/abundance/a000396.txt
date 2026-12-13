@@ -1,0 +1,2 @@
+# OEIS A000396, values up to 10000, from https://oeis.org/A000396/b000396.txt
+6 28 496 8128

@@ -1,0 +1,2 @@
+# OEIS A006037, values up to 10000, from https://oeis.org/A006037/b006037.txt
+70 836 4030 5830 7192 7912 9272

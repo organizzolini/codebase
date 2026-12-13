@@ -1,0 +1,1 @@
+# OEIS A027687, values up to 10000, from https://oeis.org/A027687/b027687.txt

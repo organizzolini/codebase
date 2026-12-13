@@ -1,3 +1,6 @@
 abundancy
+Alaoglu
+Erdos
+hemi
 infinitary
 OEIS
