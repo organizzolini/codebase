@@ -13,6 +13,9 @@ export interface ListOutputPathsArguments {
   workingDirectory: string;
 }
 
+/** Measured scope: one project, or the repository holding it. */
+export type MeasurementScope = "project" | "repository";
+
 /** Arguments accepted when resolving where each output goes. */
 export interface ResolveDestinationsArguments {
   configuration: ResolvedCodometerConfiguration;

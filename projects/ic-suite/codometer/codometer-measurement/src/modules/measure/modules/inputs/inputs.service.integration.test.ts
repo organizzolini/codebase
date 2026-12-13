@@ -10,7 +10,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   TARGET_FIXTURE_FILES,
   TARGET_FIXTURE_SYMLINKS,
-} from "../../../testing/target-tree";
+} from "../../../../../testing/target-tree";
 
 import { InputsService } from "./inputs.service";
 

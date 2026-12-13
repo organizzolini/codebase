@@ -4,13 +4,13 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { CustomizationModule } from "../customization/customization.module";
 import { DiscoveryModule } from "../discovery/discovery.module";
-import { InputsModule } from "../inputs/inputs.module";
-import { LimitsModule } from "../limits/limits.module";
-import { SizeModule } from "../size/size.module";
 
 import { MeasureService } from "./measure.service";
+import { CustomizationModule } from "./modules/customization/customization.module";
+import { InputsModule } from "./modules/inputs/inputs.module";
+import { LimitsModule } from "./modules/limits/limits.module";
+import { SizeModule } from "./modules/size/size.module";
 
 /**
  * Wires every analyzer a measurement run joins, and the service that joins them.

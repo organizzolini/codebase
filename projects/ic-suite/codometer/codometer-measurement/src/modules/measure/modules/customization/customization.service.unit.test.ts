@@ -2,9 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TreeService } from "../tree/tree.service";
-
 import { CustomizationService } from "./customization.service";
+import { TreeService } from "./modules/tree/tree.service";
 
 import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
 

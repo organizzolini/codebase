@@ -1,9 +1,8 @@
 // 🏷️ Types
 
-import type {
-  CodometerCompression,
-  ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
+import type { MeasurementScope } from "../../../destinations/destinations.types";
+import type { TargetSize } from "../../delivery.types";
+import type { ResolvedCodometerMarkdownOutput } from "@codometer/configuration";
 import type { CodeStatisticsResult } from "@codometer/core";
 
 /** Arguments accepted when building the anchor helpers a writer is handed. */
@@ -12,9 +11,6 @@ export interface BuildAnchorHelpersArguments {
   content: string;
   destination: ResolvedCodometerMarkdownOutput;
 }
-
-/** Measured scope: one project, or the repository holding it. */
-export type MeasurementScope = "project" | "repository";
 
 /** Arguments accepted when rendering the built-in badge report. */
 export interface RenderBadgesArguments {
@@ -48,13 +44,6 @@ export interface SyncMarkdownArguments {
   scope: MeasurementScope;
   statistics: CodeStatisticsResult;
   targets: readonly TargetSize[];
-}
-
-/** A declared target's size; only measured targets reach the badges. */
-export interface TargetSize {
-  bytes: number;
-  compression: CodometerCompression;
-  name: string;
 }
 
 /** Arguments accepted when wrapping rendered content in the anchor markers. */

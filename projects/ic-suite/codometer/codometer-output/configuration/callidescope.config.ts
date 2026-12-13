@@ -3,10 +3,11 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What codometer-output is held to, measured rather than assumed.
  *
- * Sixteen is the widest callable anywhere in this repository:
- * `MarkdownService.buildBadgeGroups`, which assembles a badge for every measure
- * a report holds. It is written down here so that narrowing it shows up as a
- * change to this line rather than as nothing at all.
+ * Seven is the widest callable. `MarkdownService.buildBadgeGroups`, which
+ * assembled a badge for every measure a report holds and named sixteen
+ * callables, now names seven and hands each run of groups to a private step.
+ * It is written down here so that narrowing it shows up as a change to this
+ * line rather than as nothing at all.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so
@@ -19,7 +20,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 16,
+    maximumCallableBreadth: 7,
     maximumCallableDepth: 11,
   },
 };

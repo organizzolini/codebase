@@ -5,14 +5,14 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MarkdownBadgeService } from "./markdown-badge.service";
-import { MarkdownGroupsService } from "./markdown-groups.service";
 import {
   CODOMETER_SECTION_HEADING,
   MissingMarkdownPathError,
   REGEX_SPECIAL_CHARACTERS,
   TRAILING_NEWLINES,
 } from "./markdown.constants";
+import { MarkdownBadgeService } from "./modules/markdown-badge/markdown-badge.service";
+import { MarkdownGroupsService } from "./modules/markdown-groups/markdown-groups.service";
 
 import type {
   BuildAnchorHelpersArguments,
@@ -78,25 +78,14 @@ export class MarkdownService {
   private buildBadgeGroups(args: RenderDocumentArguments): string {
     const { statistics } = args;
 
-    return [
+    return this.joinNonEmptyGroups([
       this.badgeService.buildRepositoryGroup(statistics, args.scope),
       this.badgeService.buildTargetsGroup(args.targets),
-      this.groupsService.buildTypescriptGroup(statistics),
-      this.groupsService.buildJavascriptGroup(statistics),
-      this.groupsService.buildPythonGroup(statistics),
-      this.groupsService.buildJsonGroup(statistics),
-      this.groupsService.buildYamlGroup(statistics),
-      this.groupsService.buildTomlGroup(statistics),
-      this.groupsService.buildShellGroup(statistics),
-      this.groupsService.buildSqlGroup(statistics),
-      this.groupsService.buildHclGroup(statistics),
-      this.groupsService.buildCssGroup(statistics),
+      ...this.buildSourceAndDataGroups(statistics),
+      ...this.buildScriptAndStyleGroups(statistics),
       this.badgeService.buildCustomGroup(statistics),
-      this.groupsService.buildJupyterGroup(statistics),
-      this.groupsService.buildMarkdownGroup(statistics),
-    ]
-      .filter((group) => group !== "")
-      .join("\n\n");
+      ...this.buildNotebookAndProseGroups(statistics),
+    ]);
   }
 
   /**
@@ -111,11 +100,50 @@ export class MarkdownService {
     );
   }
 
+  /** Renders the Jupyter and Markdown groups, in render order. */
+  private buildNotebookAndProseGroups(
+    statistics: CodeStatisticsResult,
+  ): string[] {
+    return [
+      this.groupsService.buildJupyterGroup(statistics),
+      this.groupsService.buildMarkdownGroup(statistics),
+    ];
+  }
+
+  /** Renders the shell, SQL, HCL and CSS groups, in render order. */
+  private buildScriptAndStyleGroups(
+    statistics: CodeStatisticsResult,
+  ): string[] {
+    return [
+      this.groupsService.buildShellGroup(statistics),
+      this.groupsService.buildSqlGroup(statistics),
+      this.groupsService.buildHclGroup(statistics),
+      this.groupsService.buildCssGroup(statistics),
+    ];
+  }
+
+  /** Renders the TypeScript, JavaScript, Python, JSON, YAML and TOML groups, in render order. */
+  private buildSourceAndDataGroups(statistics: CodeStatisticsResult): string[] {
+    return [
+      this.groupsService.buildTypescriptGroup(statistics),
+      this.groupsService.buildJavascriptGroup(statistics),
+      this.groupsService.buildPythonGroup(statistics),
+      this.groupsService.buildJsonGroup(statistics),
+      this.groupsService.buildYamlGroup(statistics),
+      this.groupsService.buildTomlGroup(statistics),
+    ];
+  }
+
   /**
    * Escape a configured marker so it can be searched for literally.
    */
   private escapeRegex(input: string): string {
     return input.replaceAll(REGEX_SPECIAL_CHARACTERS, String.raw`\$&`);
+  }
+
+  /** Joins the groups that rendered something, one blank line apart. */
+  private joinNonEmptyGroups(groups: string[]): string {
+    return groups.filter((group) => group !== "").join("\n\n");
   }
 
   /**

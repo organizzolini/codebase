@@ -2,11 +2,9 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { RenderModule } from "../render/render.module";
-
-import { MarkdownBadgeService } from "./markdown-badge.service";
-import { MarkdownGroupsService } from "./markdown-groups.service";
 import { MarkdownService } from "./markdown.service";
+import { MarkdownBadgeModule } from "./modules/markdown-badge/markdown-badge.module";
+import { MarkdownGroupsModule } from "./modules/markdown-groups/markdown-groups.module";
 
 /**
  * NestJS module that provides markdown badge block writing.
@@ -14,7 +12,7 @@ import { MarkdownService } from "./markdown.service";
 @Module({
   controllers: [],
   exports: [MarkdownService],
-  imports: [LoggerModule, RenderModule],
-  providers: [MarkdownBadgeService, MarkdownGroupsService, MarkdownService],
+  imports: [LoggerModule, MarkdownBadgeModule, MarkdownGroupsModule],
+  providers: [MarkdownService],
 })
 export class MarkdownModule {}

@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   TARGET_FIXTURE_FILES,
   TARGET_FIXTURE_SYMLINKS,
-} from "../../../testing/target-tree";
+} from "../../../../../testing/target-tree";
 
 import { GZIP_LEVEL, UnreadableTargetFileError } from "./size.constants";
 import { SizeService } from "./size.service";

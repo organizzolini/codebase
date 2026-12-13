@@ -5,14 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CustomizationService } from "../customization/customization.service";
 import { DiscoveryService } from "../discovery/discovery.service";
-import { InputsService } from "../inputs/inputs.service";
-import { LimitsService } from "../limits/limits.service";
-import { MetricIndexService } from "../limits/metric-index.service";
-import { SizeService } from "../size/size.service";
 
 import { MeasureService } from "./measure.service";
+import { CustomizationService } from "./modules/customization/customization.service";
+import { InputsService } from "./modules/inputs/inputs.service";
+import { LimitsService } from "./modules/limits/limits.service";
+import { MetricIndexService } from "./modules/limits/metric-index.service";
+import { SizeService } from "./modules/size/size.service";
 
 import type { DiscoveryResult } from "../discovery/discovery.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

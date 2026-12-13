@@ -1,8 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { RenderFormatService } from "../render/render-format.service";
+import { RenderFormatService } from "../../../../../render/render-format.service";
 
-import type { MeasurementScope, TargetSize } from "./markdown.types";
+import type { MeasurementScope } from "../../../../../destinations/destinations.types";
+import type { TargetSize } from "../../../../delivery.types";
 import type {
   CodeStatisticsResult,
   CodometerStatisticGroup,
@@ -54,11 +55,18 @@ export class MarkdownBadgeService {
     statistics: CodeStatisticsResult,
     group: CodometerStatisticGroup,
   ): string[] {
-    return statistics.custom
-      .filter((statistic) => statistic.group === group)
-      .map((statistic) =>
-        this.buildBadge(statistic.label, statistic.count, statistic.color),
-      );
+    // A guarded loop rather than `filter` then `map`, to keep a frame off the deepest stack.
+    const badges: string[] = [];
+
+    for (const statistic of statistics.custom) {
+      if (statistic.group === group) {
+        badges.push(
+          this.buildBadge(statistic.label, statistic.count, statistic.color),
+        );
+      }
+    }
+
+    return badges;
   }
 
   /**

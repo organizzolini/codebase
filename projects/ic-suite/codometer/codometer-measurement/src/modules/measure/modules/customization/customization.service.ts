@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { TreeService } from "../tree/tree.service";
+import { TreeService } from "./modules/tree/tree.service";
 
 import type { CustomizationInput } from "./customization.types";
 import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";

@@ -1,8 +1,13 @@
 // 🏷️ Types
 
 import type { DiscoveryResult } from "../discovery/discovery.types";
-import type { EvaluatedLimit, TargetMetricIndex } from "../limits/limits.types";
-import type { SizeResult } from "../size/size.types";
+import type {
+  DuplicateTargetFinding,
+  EvaluatedLimit,
+  LimitFailure,
+  TargetMetricIndex,
+} from "./modules/limits/limits.types";
+import type { SizeResult } from "./modules/size/size.types";
 import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
@@ -24,6 +29,13 @@ export interface AnalyzeFilesArguments {
   statistics: ResolvedCodometerCustomStatistic[];
   symbolCounters: TypescriptSymbolCounter[];
   workingDirectory: string;
+}
+
+/** Arguments accepted when ordering a run's failures into one list. */
+export interface CombineFailuresArguments {
+  duplicates: readonly DuplicateTargetFinding[];
+  inputFailures: readonly ReportFailure[];
+  limitFailures: readonly LimitFailure[];
 }
 
 /** One input's analysis results; skipped ones are `undefined`, not zero. */

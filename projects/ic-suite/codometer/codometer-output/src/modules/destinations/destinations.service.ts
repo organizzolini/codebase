@@ -9,9 +9,9 @@ import {
 } from "@codometer/configuration";
 import { Injectable } from "@nestjs/common";
 
-import type { MeasurementScope } from "../markdown/markdown.types";
 import type {
   ListOutputPathsArguments,
+  MeasurementScope,
   ResolveDestinationsArguments,
   ResolveDestinationsResult,
   ResolvedJsonDestination,

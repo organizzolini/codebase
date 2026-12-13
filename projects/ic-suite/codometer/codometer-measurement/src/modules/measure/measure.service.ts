@@ -2,23 +2,24 @@ import { DEFAULT_INPUT_NAME } from "@codometer/configuration";
 import { LanguagesService } from "@codometer/languages";
 import { Injectable } from "@nestjs/common";
 
-import { CustomizationService } from "../customization/customization.service";
 import { DiscoveryService } from "../discovery/discovery.service";
-import { InputsService } from "../inputs/inputs.service";
-import { LimitsService } from "../limits/limits.service";
-import { MetricIndexService } from "../limits/metric-index.service";
-import { SizeService } from "../size/size.service";
 
 import { EMPTY_CODE_STATISTICS_RESULT } from "./measure.constants";
+import { CustomizationService } from "./modules/customization/customization.service";
+import { InputsService } from "./modules/inputs/inputs.service";
+import { LimitsService } from "./modules/limits/limits.service";
+import { MetricIndexService } from "./modules/limits/metric-index.service";
+import { SizeService } from "./modules/size/size.service";
 
-import type { LimitFailure } from "../limits/limits.types";
 import type {
   AnalyzeFilesArguments,
+  CombineFailuresArguments,
   InputMeasurement,
   MeasureArguments,
   MeasureInputArguments,
   MeasurementResult,
 } from "./measure.types";
+import type { LimitFailure } from "./modules/limits/limits.types";
 import type {
   CodometerAnalysis,
   ResolvedCodometerInput,
@@ -155,6 +156,21 @@ export class MeasureService {
       genericDeclarations: typescriptStats.genericDeclarations,
       interfaces: typescriptStats.interfaces,
     };
+  }
+
+  /**
+   * Orders a run's failures: inputs that threw, then duplicate targets, then breached limits.
+   */
+  private combineFailures(args: CombineFailuresArguments): ReportFailure[] {
+    return [
+      ...args.inputFailures,
+      ...args.duplicates.map((duplicate) => ({
+        kind: "input" as const,
+        reason: duplicate.reason,
+        subject: duplicate.target,
+      })),
+      ...this.readLimitFailures(args.limitFailures),
+    ];
   }
 
   /** Reads whatever an input's measurement threw as a printable sentence. */
@@ -321,15 +337,11 @@ export class MeasureService {
     );
 
     return {
-      failures: [
-        ...failures,
-        ...duplicates.map((duplicate) => ({
-          kind: "input" as const,
-          reason: duplicate.reason,
-          subject: duplicate.target,
-        })),
-        ...this.readLimitFailures(evaluation.failures),
-      ],
+      failures: this.combineFailures({
+        duplicates,
+        inputFailures: failures,
+        limitFailures: evaluation.failures,
+      }),
       indexes,
       inputs,
       limits: evaluation.limits,

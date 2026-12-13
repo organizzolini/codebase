@@ -8,6 +8,7 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:output",
+    "layout:nested",
     "name:codometer-output",
     "type:package"
   ],

@@ -3,16 +3,14 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What codometer-languages is held to, measured rather than assumed.
  *
- * Eleven frames to walk one language's source, and twelve callees in the
- * `analyze()` that dispatches to a language — one per analyzer this package
- * holds, which is the one callable here whose width is the design rather than
- * something to narrow.
+ * Eleven frames to walk one language's source, and eight callees at the
+ * widest callable. `analyze()` once named all twelve analyzers; it now names
+ * six, and hands the rest to two private steps that keep its call order.
  *
- * Twelve rather than the eleven a run pointed at this package alone reports.
- * The gate widens its trace along the Nx dependency graph, and the wider
- * program resolves one more analyzer behind that dispatch — so the gate's
- * number is the one written down here, because the gate is the thing that
- * enforces it.
+ * Eight rather than what a run pointed at this package alone reports. The gate
+ * widens its trace along the Nx dependency graph, and the wider program
+ * resolves more behind each call — so the gate's number is the one written
+ * down here, because the gate is the thing that enforces it.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so
@@ -25,7 +23,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 12,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 11,
   },
 };

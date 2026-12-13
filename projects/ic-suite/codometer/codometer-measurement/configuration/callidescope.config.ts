@@ -11,9 +11,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Fourteen is one measurement run reaching all the way through the language
  * analyzers it joins — `measure` to an input, to its files, to one language's
  * comments, to one comment's own budget — which used to be measured against
- * `codometer-cli`'s sixteen because the join lived there. Nine is that same
- * join's fan-out: `measure` personally names every analyzer it composes, which
- * is the arrangement working rather than drifting.
+ * `codometer-cli`'s sixteen because the join lived there. Eight is that same
+ * join's fan-out: `measure` names the analyzers it composes, and hands the
+ * ordering of its failures to a private step.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
@@ -21,7 +21,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 9,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 14,
   },
 };

@@ -1,13 +1,11 @@
 import { DEFAULT_JSON_INDENTATION } from "@codometer/configuration";
 import { Injectable } from "@nestjs/common";
 
-import { JsonService } from "../json/json.service";
-import { MarkdownService } from "../markdown/markdown.service";
-
 import { DEFAULT_MARKDOWN_DESTINATION } from "./delivery.constants";
+import { JsonService } from "./modules/json/json.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
 
-import type { TargetSize } from "../markdown/markdown.types";
-import type { DeliverArguments } from "./delivery.types";
+import type { DeliverArguments, TargetSize } from "./delivery.types";
 import type { RunMode } from "@codometer/configuration";
 import type { MeasurementResult } from "@codometer/measurement";
 

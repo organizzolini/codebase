@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { MarkdownBadgeService } from "./markdown-badge.service";
+import { MarkdownBadgeService } from "../markdown-badge/markdown-badge.service";
 
 import type { CodeStatisticsResult } from "@codometer/core";
 

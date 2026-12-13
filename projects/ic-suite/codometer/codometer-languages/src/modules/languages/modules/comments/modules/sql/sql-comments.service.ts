@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { SQL_LINE_COMMENT_PATTERN } from "../../../languages/modules/sql/sql.constants";
+import { SQL_LINE_COMMENT_PATTERN } from "../../../sql/sql.constants";
 
 import type { CommentToken } from "../../comments.types";
 

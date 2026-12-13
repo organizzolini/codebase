@@ -3,16 +3,15 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CommentsService } from "../comments/comments.service";
-import { LanguageCommentsService } from "../comments/language-comments.service";
-import { CssCommentsService } from "../comments/modules/css/css-comments.service";
-import { HashCommentsService } from "../comments/modules/hash/hash-comments.service";
-import { HclCommentsService } from "../comments/modules/hcl/hcl-comments.service";
-import { SqlCommentsService } from "../comments/modules/sql/sql-comments.service";
-import { TypescriptCommentsService } from "../comments/modules/typescript/typescript-comments.service";
-import { YamlCommentsService } from "../comments/modules/yaml/yaml-comments.service";
-
 import { LanguagesService } from "./languages.service";
+import { CommentsService } from "./modules/comments/comments.service";
+import { LanguageCommentsService } from "./modules/comments/language-comments.service";
+import { CssCommentsService } from "./modules/comments/modules/css/css-comments.service";
+import { HashCommentsService } from "./modules/comments/modules/hash/hash-comments.service";
+import { HclCommentsService } from "./modules/comments/modules/hcl/hcl-comments.service";
+import { SqlCommentsService } from "./modules/comments/modules/sql/sql-comments.service";
+import { TypescriptCommentsService } from "./modules/comments/modules/typescript/typescript-comments.service";
+import { YamlCommentsService } from "./modules/comments/modules/yaml/yaml-comments.service";
 import { CssService } from "./modules/css/css.service";
 import { HclService } from "./modules/hcl/hcl.service";
 import { JsonService } from "./modules/json/json.service";
@@ -25,8 +24,8 @@ import { TomlService } from "./modules/toml/toml.service";
 import { TypescriptService } from "./modules/typescript/typescript.service";
 import { YamlService } from "./modules/yaml/yaml.service";
 
-import type { CommentCounter } from "../comments/comments.types";
 import type { DiscoveredLanguageFiles } from "./languages.types";
+import type { CommentCounter } from "./modules/comments/comments.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
 

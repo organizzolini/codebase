@@ -5,7 +5,7 @@ import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DiscoveryService } from "./discovery.service";
-import { IgnoreRulesService } from "./ignore-rules.service";
+import { IgnoreRulesService } from "./modules/ignore-rules/ignore-rules.service";
 
 import type { DiscoveryResult } from "./discovery.types";
 import type * as TestingPackage from "@codebase/testing";

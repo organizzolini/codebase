@@ -1,11 +1,15 @@
 // 🏷️ Types
 
 import type {
+  MeasurementScope,
   ResolvedMarkdownDestination,
   RunDestinations,
 } from "../destinations/destinations.types";
-import type { MeasurementScope } from "../markdown/markdown.types";
-import type { MeasureFormat, RunMode } from "@codometer/configuration";
+import type {
+  CodometerCompression,
+  MeasureFormat,
+  RunMode,
+} from "@codometer/configuration";
 import type { CodometerReport } from "@codometer/core";
 import type { MeasurementResult } from "@codometer/measurement";
 
@@ -21,4 +25,11 @@ export interface DeliverArguments {
   mode: RunMode;
   report: CodometerReport;
   scope: MeasurementScope;
+}
+
+/** A declared target's size; only measured targets reach the badges. */
+export interface TargetSize {
+  bytes: number;
+  compression: CodometerCompression;
+  name: string;
 }

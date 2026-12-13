@@ -7,12 +7,12 @@ import { LoggerService } from "@codebase/observability";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "../render/render-format.service";
+import { RenderFormatService } from "../../../render/render-format.service";
 
-import { MarkdownBadgeService } from "./markdown-badge.service";
-import { MarkdownGroupsService } from "./markdown-groups.service";
 import { MissingMarkdownPathError } from "./markdown.constants";
 import { MarkdownService } from "./markdown.service";
+import { MarkdownBadgeService } from "./modules/markdown-badge/markdown-badge.service";
+import { MarkdownGroupsService } from "./modules/markdown-groups/markdown-groups.service";
 
 import type {
   ResolvedCodometerCustomStatistic,

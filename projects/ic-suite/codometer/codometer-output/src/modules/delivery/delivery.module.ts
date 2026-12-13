@@ -1,9 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { JsonModule } from "../json/json.module";
-import { MarkdownModule } from "../markdown/markdown.module";
-
 import { DeliveryService } from "./delivery.service";
+import { JsonModule } from "./modules/json/json.module";
+import { MarkdownModule } from "./modules/markdown/markdown.module";
 
 /**
  * NestJS module that writes every resolved output a run produces.
