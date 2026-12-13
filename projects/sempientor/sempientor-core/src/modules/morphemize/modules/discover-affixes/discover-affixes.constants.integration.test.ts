@@ -416,6 +416,24 @@ describe("discover affixes real splits", () => {
     });
   });
 
+  it("splits fortyish on -ish alone, not on -yish with the stem fort", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `insert into words (language, lemma, part_of_speech)
+       select 'en', l, 'adj' from unnest($1::text[]) as t(l)`,
+      [["fool", "foolish", "forty", "fortyish", "fort", "to", "toyish"]],
+    );
+    await discover.discoverAffixes();
+
+    // The shorter affix leaves the longer stem, so -yish is -ish with a letter of its stem.
+    await expect(splitsOf("fortyish")).resolves.toStrictEqual([
+      expect.objectContaining({ form: "forty", position: 0 }),
+      expect.objectContaining({ form: "ish", position: 1 }),
+    ]);
+    await expect(formOf("yish", "suffix")).resolves.toBeUndefined();
+  });
+
   it("changes nothing when it runs twice", async () => {
     expect.hasAssertions();
 

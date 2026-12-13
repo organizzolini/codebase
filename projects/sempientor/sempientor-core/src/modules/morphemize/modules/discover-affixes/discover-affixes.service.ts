@@ -75,7 +75,7 @@ export class DiscoverAffixesService {
 
   // 🔏 Private Methods
 
-  /** Finds the real splits among the candidates: those whose first restored stem is another scanned word. */
+  /** Finds the real splits among the candidates: those whose first restored stem is another scanned word, and whose affix holds no shorter real one of the word. */
   private async chooseRealSplits(
     runner: QueryRunner,
     kind: "prefix" | "suffix",
@@ -90,13 +90,26 @@ export class DiscoverAffixesService {
     const lemmas = new Set(found.map(({ lemma }) => lemma));
 
     // A restored stem equal to the word itself (`bake` for `bake`) is no split, so the next one is tried.
-    return candidates.flatMap((candidate) => {
+    const real = candidates.flatMap((candidate) => {
       const stem = restored
         .get(candidate.stem)
         ?.find((word) => lemmas.has(word) && word !== candidate.lemma);
 
       return stem === undefined ? [] : [{ ...candidate, stem }];
     });
+
+    // An affix holding a shorter real one (`-yish` holds `-ish`) only moves a letter into the stem.
+    return real.filter(
+      (candidate) =>
+        !real.some(
+          (other) =>
+            other.wordId === candidate.wordId &&
+            other.form !== candidate.form &&
+            (kind === "prefix"
+              ? candidate.form.startsWith(other.form)
+              : candidate.form.endsWith(other.form)),
+        ),
+    );
   }
 
   /** Runs `batch.sql` once for each letter `batch.letters` returns, with `batch.parameters` then the letter. */
