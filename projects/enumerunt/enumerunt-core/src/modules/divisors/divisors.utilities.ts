@@ -70,6 +70,8 @@ export function divisorSum(
 /** Prime exponents of n, by trial division up to its square root. Throws a RangeError for n < 1. */
 export function factorize(n: bigint): ReadonlyMap<bigint, number> {
   assertPositive(n);
+  // Number trial division is exact below 2^53 and far faster; bigint covers the rest.
+  if (n <= BigInt(Number.MAX_SAFE_INTEGER)) return factorizeNumber(Number(n));
 
   const factors = new Map<bigint, number>();
   let rest = n;
@@ -112,6 +114,29 @@ function allowedExponents(variant: DivisorVariant, a: number): number[] {
 /** Rejects n below 1, which has no prime factorization to walk. */
 function assertPositive(n: bigint): void {
   if (n < 1n) throw new RangeError(`expected n >= 1, got ${n}`);
+}
+
+/** Prime exponents of a Number below 2^53, by trial division by 2, 3, then 6k ± 1. */
+function factorizeNumber(value: number): Map<bigint, number> {
+  const factors = new Map<bigint, number>();
+  let rest = value;
+  const divideOut = (prime: number): void => {
+    while (rest % prime === 0) {
+      rest /= prime;
+      const key = BigInt(prime);
+      factors.set(key, (factors.get(key) ?? 0) + 1);
+    }
+  };
+
+  divideOut(2);
+  divideOut(3);
+  for (let index = 5; index * index <= rest; index += 6) {
+    divideOut(index);
+    divideOut(index + 2);
+  }
+  if (rest > 1) factors.set(BigInt(rest), 1);
+
+  return factors;
 }
 
 /** Greatest common divisor of two positive values. */

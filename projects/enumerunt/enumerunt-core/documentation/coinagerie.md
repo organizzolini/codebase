@@ -13,13 +13,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **colossally**:
 - **critical**:
 - **denominator**:
+- **divide**:
 - **divisor**:
 - **exponent**:
 - **factorize**:
+- **fate**:
 - **gcd**:
 - **hemi**:
 - **highly**:
 - **largest**:
+- **longer**:
 - **numerator**:
 - **oei**:
 - **perfect**:

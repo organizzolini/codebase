@@ -79,6 +79,16 @@ describe("divisors utilities", () => {
       expect(factorize(1n)).toStrictEqual(new Map());
     });
 
+    it("maps the three primes of 2^53 - 1, the largest safe Number", () => {
+      expect(factorize(9_007_199_254_740_991n)).toStrictEqual(
+        new Map([
+          [6361n, 1],
+          [69431n, 1],
+          [20394401n, 1],
+        ]),
+      );
+    });
+
     it("rejects values below 1", () => {
       expect(() => factorize(0n)).toThrow(RangeError);
       expect(() => factorize(-4n)).toThrow(RangeError);

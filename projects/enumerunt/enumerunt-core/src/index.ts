@@ -18,3 +18,16 @@ export {
   divisorSum,
   factorize,
 } from "./modules/divisors/divisors.utilities";
+export { DEFAULT_SEQUENCE_CAPS } from "./modules/sequences/sequences.constants";
+export { SequencesModule } from "./modules/sequences/sequences.module";
+export { SequencesService } from "./modules/sequences/sequences.service";
+export type {
+  FateException,
+  SequenceCaps,
+  SequenceFate,
+  SequenceKind,
+} from "./modules/sequences/sequences.types";
+export {
+  follow,
+  followWithExceptions,
+} from "./modules/sequences/sequences.utilities";
