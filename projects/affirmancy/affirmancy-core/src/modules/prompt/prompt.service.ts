@@ -141,8 +141,11 @@ export class PromptService {
   ): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
       ...this.subjectValues(input.subject),
-      affirmations: input.texts
-        .map((text, index) => `- ${index + 1}: ${text}`)
+      affirmations: input.lines
+        .map(
+          ({ facetName, text }, index) =>
+            `- ${index + 1}${facetName === undefined ? "" : ` (facet: ${facetName})`}: ${text}`,
+        )
         .join("\n"),
     });
   }

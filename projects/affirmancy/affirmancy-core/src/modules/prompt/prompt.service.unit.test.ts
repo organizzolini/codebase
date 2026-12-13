@@ -142,17 +142,37 @@ describe(PromptService, () => {
     expect(user?.content).toContain("BRIEF TEXT");
   });
 
-  it("lists each affirmation under a short number for the distinctness judge", async () => {
+  it("lists each affirmation under a short number, with its facet when it has one", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsJudgeDistinctness({
+      lines: [
+        { facetName: "The leap", text: "I trust the unknown" },
+        { text: "I will trust the unknown" },
+      ],
       subject: SUBJECT,
-      texts: ["I trust the unknown", "I will trust the unknown"],
     });
 
-    expect(user?.content).toContain("- 1: I trust the unknown");
+    expect(user?.content).toContain(
+      "- 1 (facet: The leap): I trust the unknown",
+    );
     expect(user?.content).toContain("- 2: I will trust the unknown");
     expect(system?.content).toContain("affirmationLabels");
     expect(system?.content).toContain("keeperLabel");
+  });
+
+  it("tells the judge a clash is a paraphrase, not a shared theme or facet", async () => {
+    const service = await buildService();
+    const [system, user] = service.affirmationsJudgeDistinctness({
+      lines: [{ text: "I trust the unknown" }],
+      subject: SUBJECT,
+    });
+    const both = `${system?.content}\n${user?.content}`;
+
+    expect(both).toContain("paraphrase");
+    expect(both).toContain("nothing lost");
+    expect(both).toContain("more than three");
+    expect(both).toContain("different facets");
+    expect(both).toContain("few or no clashes");
   });
 
   it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {

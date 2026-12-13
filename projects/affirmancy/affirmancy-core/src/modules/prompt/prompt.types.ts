@@ -70,10 +70,14 @@ export interface PromptGrammarValue {
   readonly note: string;
 }
 
-/** The judge's inputs: line texts, numbered from 1 in order. */
+/** The judge's inputs: the lines, numbered from 1 in order. */
 export interface PromptJudgeDistinctnessInput {
+  /** The lines to judge, each with its planned facet when it has one. */
+  readonly lines: readonly {
+    readonly facetName?: string | undefined;
+    readonly text: string;
+  }[];
   readonly subject: PromptSubject;
-  readonly texts: readonly string[];
 }
 
 /** A LangChain chat message; an alias because it needs an index signature. */

@@ -104,8 +104,8 @@ export class AffirmationGraphService {
     signal: AbortSignal | undefined,
   ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
     const messages = this.prompts.affirmationsJudgeDistinctness({
+      lines,
       subject: state.subject,
-      texts: lines.map(({ text }) => text),
     });
     const result = await this.inference.generateStructured(
       "analytical",
