@@ -80,6 +80,42 @@ export interface LinkChunk {
 /** Hears each committed chunk; a throw stops the run. */
 export type LinkProgress = (chunk: LinkChunk) => void;
 
+/** A word of one affix kind's letter chunk, with the affix it may bear. */
+export interface SplitCandidate {
+  /** The affix's spelling. */
+  readonly form: string;
+
+  /** The word's lemma. */
+  readonly lemma: string;
+
+  /** What is left of the lemma without the affix. */
+  readonly stem: string;
+
+  /** The id of the word row. */
+  readonly wordId: string;
+}
+
+/** One split search: the affix kind, the letter of its words, the options. */
+export interface SplitFind {
+  /** Whether the search finds prefixes or suffixes. */
+  readonly kind: "prefix" | "suffix";
+
+  /** The first or last letter of the words searched. */
+  readonly letter: string;
+
+  /** The run's options. */
+  readonly options: DiscoverAffixesOptions;
+}
+
+/** A word row found by one page of the split search. */
+export interface SplitWord {
+  /** The id of the word row. */
+  readonly id: string;
+
+  /** The lemma of the word. */
+  readonly lemma: string;
+}
+
 /** An affix with the most words, as a run's summary names it. */
 export interface TopAffix {
   /** Whether Wiktionary acknowledges the affix. */

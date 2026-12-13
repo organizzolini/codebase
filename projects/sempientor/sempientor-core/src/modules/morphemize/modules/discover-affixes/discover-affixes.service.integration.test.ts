@@ -66,6 +66,42 @@ interface AffixRow {
   word_count: number;
 }
 
+/** Lemmas and their parts of speech: the whole lexicon of these tests. */
+const LEXICON: [string, string][] = [
+  ["bake", "verb"],
+  ["baker", "noun"],
+  ["baked", "verb"],
+  ["hope", "noun"],
+  ["hop", "verb"],
+  ["word", "noun"],
+  ["sword", "noun"],
+  ["run", "verb"],
+  ["runner", "noun"],
+  ["happy", "adj"],
+  ["happier", "adj"],
+  ["happiness", "noun"],
+  ["dark", "adj"],
+  ["darkness", "noun"],
+  ["kind", "adj"],
+  ["kindness", "noun"],
+  ["business", "noun"],
+  ["cat", "noun"],
+  ["cats", "noun"],
+  ["dog", "noun"],
+  ["dogs", "noun"],
+];
+
+/** One row of a split, with the word and morpheme named. */
+interface SplitRow {
+  form: string;
+  inWiktionary: boolean;
+  kind: string;
+  lemma: string;
+  position: number;
+  rootWord: null | string;
+  split: number;
+}
+
 describe(DiscoverAffixesService, () => {
   let database: DatabaseTestingModule;
   let discover: DiscoverAffixesService;
@@ -732,5 +768,196 @@ describe(DiscoverAffixesService, () => {
     await expect(
       discover.discoverAffixes({ minimumStemLength: 1.5 }),
     ).rejects.toThrow("minimumStemLength");
+  });
+
+  describe("real splits", () => {
+    /** The splits of one word, in order. */
+    async function splitsOf(lemma: string): Promise<SplitRow[]> {
+      return database.dataSource.query<SplitRow[]>(
+        `select w.lemma, wm.split::int as split, wm.position::int as position,
+                f.form, f.kind::text as kind, wm.in_wiktionary as "inWiktionary",
+                rw.lemma as "rootWord"
+           from word_morphemes wm
+           join words w on w.id = wm.word_id
+           join morpheme_forms f on f.id = wm.morpheme_id
+           left join words rw on rw.id = f.word_id
+          where w.lemma = $1
+          order by wm.split, wm.position`,
+        [lemma],
+      );
+    }
+
+    /** One morpheme form by its natural key, undefined when there is none. */
+    async function formOf(
+      form: string,
+      kind: string,
+    ): Promise<
+      undefined | { id: string; inWiktionary: boolean; wordCount: number }
+    > {
+      const rows = await database.dataSource.query<
+        { id: string; inWiktionary: boolean; wordCount: number }[]
+      >(
+        `select id, in_wiktionary as "inWiktionary", word_count::int as "wordCount"
+           from morpheme_forms where language = 'en' and form = $1 and kind::text = $2`,
+        [form, kind],
+      );
+
+      return rows[0];
+    }
+
+    /** The part-of-speech counts of an affix, ordered by part of speech. */
+    async function speechPartsOf(
+      form: string,
+      kind: string,
+    ): Promise<[string, number][]> {
+      const rows = await database.dataSource.query<
+        { count: number; part: string }[]
+      >(
+        `select s.part_of_speech as part, s.word_count::int as count
+           from morpheme_speech_parts s
+           join morpheme_forms f on f.id = s.morpheme_id
+          where f.form = $1 and f.kind::text = $2
+          order by s.part_of_speech`,
+        [form, kind],
+      );
+
+      return rows.map(({ count, part }) => [part, count]);
+    }
+
+    /** Everything the run writes to the new tables, ids and timestamps included. */
+    async function newRows(): Promise<unknown[]> {
+      return Promise.all(
+        ["morpheme_forms", "word_morphemes", "morpheme_speech_parts"].map(
+          async (table) =>
+            database.dataSource.query(`select * from ${table} order by id`),
+        ),
+      );
+    }
+
+    beforeEach(async () => {
+      await database.dataSource.query(
+        "truncate table affixes, morphemes, morpheme_forms, words cascade",
+      );
+      await database.dataSource.query(
+        `insert into words (language, lemma, part_of_speech)
+         select 'en', l, p from unnest($1::text[], $2::text[]) as t(l, p)`,
+        [LEXICON.map(([lemma]) => lemma), LEXICON.map(([, part]) => part)],
+      );
+      // Wiktionary lists happiness as happy + ness, and declares -s.
+      await database.dataSource.query(
+        `with happy as (select id from words where lemma = 'happy'),
+              root as (
+                insert into morpheme_forms (form, kind, in_wiktionary, word_id)
+                select 'happy', 'root', true, id from happy returning id),
+              affix as (
+                insert into morpheme_forms (form, kind, in_wiktionary)
+                values ('ness', 'suffix', true), ('s', 'suffix', true)
+                returning id, form),
+              word as (select id from words where lemma = 'happiness')
+         insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
+         select word.id, 1, 0, root.id, true from word, root
+         union all
+         select word.id, 1, 1, affix.id, true from word, affix where affix.form = 'ness'`,
+      );
+    });
+
+    it("links baker to bake as a split of its own", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      await expect(splitsOf("baker")).resolves.toStrictEqual([
+        {
+          form: "bake",
+          inWiktionary: false,
+          kind: "root",
+          lemma: "baker",
+          position: 0,
+          rootWord: "bake",
+          split: 1,
+        },
+        {
+          form: "er",
+          inWiktionary: false,
+          kind: "suffix",
+          lemma: "baker",
+          position: 1,
+          rootWord: null,
+          split: 1,
+        },
+      ]);
+      await expect(splitsOf("runner")).resolves.toMatchObject([
+        { form: "run", rootWord: "run" },
+        { form: "er" },
+      ]);
+    });
+
+    it("gives happiness one split even though its etymology lists it", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      const rows = await splitsOf("happiness");
+
+      expect(rows).toHaveLength(2);
+      expect(rows.every((row) => row.inWiktionary && row.split === 1)).toBe(
+        true,
+      );
+      await expect(formOf("happy", "root")).resolves.toMatchObject({
+        inWiktionary: true,
+      });
+    });
+
+    it("drops one-letter junk and keeps -s because Wiktionary declares it", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      await expect(formOf("e", "suffix")).resolves.toBeUndefined();
+      await expect(formOf("d", "suffix")).resolves.toBeUndefined();
+      await expect(formOf("s", "prefix")).resolves.toBeUndefined();
+      await expect(formOf("s", "suffix")).resolves.toMatchObject({
+        inWiktionary: true,
+        wordCount: 2,
+      });
+    });
+
+    it("counts -ness by its real splits, not by the words that end in it", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      await expect(formOf("ness", "suffix")).resolves.toMatchObject({
+        wordCount: 3,
+      });
+      await expect(splitsOf("business")).resolves.toStrictEqual([]);
+    });
+
+    it("counts an affix's split words by their part of speech", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      await expect(speechPartsOf("er", "suffix")).resolves.toStrictEqual([
+        ["adj", 1],
+        ["noun", 2],
+      ]);
+      await expect(speechPartsOf("ness", "suffix")).resolves.toStrictEqual([
+        ["noun", 3],
+      ]);
+    });
+
+    it("changes nothing when it runs twice", async () => {
+      expect.hasAssertions();
+
+      await discover.discoverAffixes();
+
+      const first = await newRows();
+
+      await discover.discoverAffixes();
+      await discover.discoverAffixes();
+
+      await expect(newRows()).resolves.toStrictEqual(first);
+    });
   });
 });

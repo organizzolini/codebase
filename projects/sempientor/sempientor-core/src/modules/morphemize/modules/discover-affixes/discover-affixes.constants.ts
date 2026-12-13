@@ -5,6 +5,9 @@ import { z } from "zod";
 /** How many affixes, the ones with most words, a run's summary names. */
 const TOP_AFFIX_COUNT = 10;
 
+/** How many words one page of the split search reads. */
+const SPLIT_PAGE_SIZE = 5000;
+
 /** Lower-case letters only: no phrase, hyphenated form or name. */
 const SCANNED_LEMMA = "lemma ~ '^[[:alpha:]]+$' and lemma = lower(lemma)";
 
@@ -21,7 +24,7 @@ export const discoverAffixesInputSchema = z.object({
 /** Turns JIT off, then makes temporary tables lasting the run's connection. */
 export const CREATE_WORKING_TABLES = [
   "set jit = off",
-  "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes",
+  "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes, pg_temp.wiktionary_affixes, pg_temp.split_affixes, pg_temp.real_splits",
   "create temporary table discovery_lemmas (lemma text not null)",
   `create temporary table discovered_affixes (
      form text not null,
@@ -29,11 +32,29 @@ export const CREATE_WORKING_TABLES = [
      word_count bigint not null,
      primary key (kind, form)
    )`,
+  `create temporary table wiktionary_affixes (
+     form text not null,
+     kind text not null,
+     primary key (kind, form)
+   )`,
+  `create temporary table split_affixes (
+     form text not null,
+     kind text not null,
+     primary key (kind, form)
+   )`,
+  `create temporary table real_splits (
+     word_id uuid not null,
+     kind text not null,
+     form text not null,
+     letter text not null,
+     stem_lemma text not null,
+     primary key (word_id, kind, form)
+   )`,
 ] as const;
 
 /** Drops the working tables so a pooled connection keeps none. */
 export const DROP_WORKING_TABLES =
-  "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes";
+  "drop table if exists pg_temp.discovery_lemmas, pg_temp.discovered_affixes, pg_temp.wiktionary_affixes, pg_temp.split_affixes, pg_temp.real_splits";
 
 /** Restores the connection's JIT default. */
 export const RESET_JIT = "reset jit";
@@ -171,7 +192,6 @@ export const LINK_PREFIXES = `with linked as (
     returning 1)
   select count(*)::int as count from linked`;
 
-// shortcut: the stem strips letters only, so `baker` leaves `bak`, not `bake`; a silent-e or doubled-consonant stem finds no stem word. Recall gap, follow-up of #2979.
 /** Links words ending `$4` to suffixes and stem words; counts links. */
 export const LINK_SUFFIXES = `with linked as (
     insert into word_affixes (word_id, affix_id, stem, stem_word_id)
@@ -192,6 +212,163 @@ export const LINK_SUFFIXES = `with linked as (
           is distinct from (excluded.stem, excluded.stem_word_id)
     returning 1)
   select count(*)::int as count from linked`;
+
+/** Fills the declared affixes: a Wiktionary morpheme or an affix entry names each. */
+export const FILL_WIKTIONARY_AFFIXES = `insert into wiktionary_affixes (kind, form)
+  select kind::text, form from morpheme_forms
+   where language = $1 and in_wiktionary and kind in ('prefix', 'suffix')
+  union
+  select w.part_of_speech, trim(both '-' from w.lemma) from words w
+   where w.language = $1 and w.part_of_speech in ('prefix', 'suffix')
+     and trim(both '-' from w.lemma) ~ '^[[:alpha:]]+$'`;
+
+/** Fills the affixes a split may use: counted ones of two letters or more, and declared ones of any length. */
+export const FILL_SPLIT_AFFIXES = `insert into split_affixes (kind, form)
+  select kind, form from discovered_affixes where length(form) > 1
+  union
+  select kind, form from wiktionary_affixes`;
+
+/** The next page of words beginning `$2`, after the word `$3` and `$4`. */
+export const NEXT_PREFIX_WORDS = `select w.id, w.lemma
+  from words w join discovery_lemmas l on l.lemma = w.lemma
+ where w.language = $1 and left(w.lemma, 1) = $2 and (w.lemma, w.id) > ($3, $4::uuid)
+ order by w.lemma, w.id limit ${SPLIT_PAGE_SIZE}`;
+
+/** The next page of words ending `$2`, after the word `$3` and `$4`. */
+export const NEXT_SUFFIX_WORDS = `select w.id, w.lemma
+  from words w join discovery_lemmas l on l.lemma = w.lemma
+ where w.language = $1 and right(w.lemma, 1) = $2 and (w.lemma, w.id) > ($3, $4::uuid)
+ order by w.lemma, w.id limit ${SPLIT_PAGE_SIZE}`;
+
+/** Every prefix the words `$1` and `$2` may begin with, a stem of `$3` letters or more left. */
+export const PREFIX_CANDIDATES = `select w.id as "wordId", w.lemma, left(w.lemma, s.size) as form,
+         substr(w.lemma, s.size + 1) as stem
+    from unnest($1::uuid[], $2::text[]) as w(id, lemma)
+   cross join lateral generate_series(1, length(w.lemma) - $3::int) as s(size)
+    join split_affixes a on a.kind = 'prefix' and a.form = left(w.lemma, s.size)`;
+
+/** Every suffix the words `$1` and `$2` may end with, a stem of `$3` letters or more left. */
+export const SUFFIX_CANDIDATES = `select w.id as "wordId", w.lemma, right(w.lemma, s.size) as form,
+         left(w.lemma, length(w.lemma) - s.size) as stem
+    from unnest($1::uuid[], $2::text[]) as w(id, lemma)
+   cross join lateral generate_series(1, length(w.lemma) - $3::int) as s(size)
+    join split_affixes a on a.kind = 'suffix' and a.form = right(w.lemma, s.size)`;
+
+/** Which of the stems `$1` are scanned words. */
+export const WORDS_AMONG = `select lemma from discovery_lemmas where lemma = any($1::text[])`;
+
+/** The letters of the real splits of kind `$1`, one chunk each. */
+export const SPLIT_LETTERS =
+  "select distinct letter from real_splits where kind = $1 order by 1";
+
+/** Records real splits: `$1` words, `$3` forms and `$4` stem words, each of kind `$2` and ending `$5`. */
+export const RECORD_REAL_SPLITS = `insert into real_splits (word_id, kind, form, letter, stem_lemma)
+  select r.word_id, $2, r.form, $5, r.stem_lemma
+    from unnest($1::uuid[], $3::text[], $4::text[]) as r(word_id, form, stem_lemma)
+  on conflict do nothing`;
+
+/** Forgets the splits of an affix with fewer than `$1` words, unless it is declared. */
+export const DELETE_THIN_SPLITS = `delete from real_splits r
+  where (r.kind, r.form) in (
+    select s.kind, s.form from real_splits s join words w on w.id = s.word_id
+     group by s.kind, s.form having count(distinct w.lemma) < $1::int)
+    and not exists (
+      select 1 from wiktionary_affixes d where d.kind = r.kind and d.form = r.form)`;
+
+/** Stores the affixes of the chunk (`$2` kind, `$3` letter), marking declared ones. */
+export const UPSERT_SPLIT_AFFIXES = `insert into morpheme_forms (language, form, kind, in_wiktionary)
+  select $1, r.form, r.kind::morpheme_kind,
+         exists (select 1 from wiktionary_affixes d where d.kind = r.kind and d.form = r.form)
+    from (select distinct kind, form from real_splits where kind = $2 and letter = $3) r
+   order by r.form
+  on conflict (language, kind, form) do update
+    set in_wiktionary = true, updated_at = now()
+  where not morpheme_forms.in_wiktionary and excluded.in_wiktionary`;
+
+/** Stores the stem words of the chunk as roots, never changing one that exists. */
+export const UPSERT_SPLIT_ROOTS = `insert into morpheme_forms (language, form, kind, word_id)
+  select $1, r.stem_lemma, 'root'::morpheme_kind,
+         (select sw.id from words sw where sw.language = $1 and sw.lemma = r.stem_lemma
+           order by sw.part_of_speech, sw.etymology_number limit 1)
+    from (select distinct stem_lemma from real_splits where kind = $2 and letter = $3) r
+   order by r.stem_lemma
+  on conflict (language, kind, form) do update
+    set word_id = excluded.word_id, updated_at = now()
+  where morpheme_forms.word_id is null`;
+
+/** Writes a split for each real split of the chunk whose word has no split with that affix at that edge. */
+export const WRITE_SPLITS = `with pending as (
+    select r.word_id, r.kind, f.id as affix_id, rf.id as root_id,
+           row_number() over (partition by r.word_id order by r.form) as ordinal
+      from real_splits r
+      join morpheme_forms f on f.language = $1 and f.kind = r.kind::morpheme_kind and f.form = r.form
+      join morpheme_forms rf on rf.language = $1 and rf.kind = 'root' and rf.form = r.stem_lemma
+     where r.kind = $2 and r.letter = $3
+       and not exists (
+         select 1 from word_morphemes e
+          where e.word_id = r.word_id and e.morpheme_id = f.id
+            and e.position = case r.kind when 'prefix' then 0 else (
+              select max(x.position) from word_morphemes x
+               where x.word_id = e.word_id and x.split = e.split) end)),
+  numbered as (
+    select p.word_id, p.kind, p.affix_id, p.root_id,
+           coalesce((select max(m.split) from word_morphemes m where m.word_id = p.word_id), 0)
+             + p.ordinal as split
+      from pending p)
+  insert into word_morphemes (word_id, split, position, morpheme_id)
+  select n.word_id, n.split, v.position, v.morpheme_id
+    from numbered n
+   cross join lateral (values
+     (0, case n.kind when 'prefix' then n.affix_id else n.root_id end),
+     (1, case n.kind when 'prefix' then n.root_id else n.affix_id end)
+   ) as v(position, morpheme_id)
+   order by n.word_id, n.split, v.position`;
+
+/** Sets each affix's word count to its number of real splits. */
+export const COUNT_SPLIT_WORDS = `update morpheme_forms f
+     set word_count = coalesce(c.count, 0), updated_at = now()
+    from morpheme_forms g
+    left join (select kind, form, count(*) as count from real_splits group by kind, form) c
+      on c.kind = g.kind::text and c.form = g.form
+   where f.id = g.id and f.language = $1 and f.kind in ('prefix', 'suffix')
+     and f.word_count is distinct from coalesce(c.count, 0)`;
+
+/** Writes, per affix and part of speech, the number of real splits of such words. */
+export const UPSERT_SPEECH_PARTS = `insert into morpheme_speech_parts (morpheme_id, part_of_speech, word_count)
+  select f.id, w.part_of_speech, count(*)
+    from real_splits r
+    join words w on w.id = r.word_id
+    join morpheme_forms f on f.language = $1 and f.kind = r.kind::morpheme_kind and f.form = r.form
+   group by f.id, w.part_of_speech
+   order by f.id, w.part_of_speech
+  on conflict (morpheme_id, part_of_speech) do update
+    set word_count = excluded.word_count, updated_at = now()
+  where morpheme_speech_parts.word_count is distinct from excluded.word_count`;
+
+/** Deletes part-of-speech counts no real split supports. */
+export const DELETE_STALE_SPEECH_PARTS = `delete from morpheme_speech_parts s
+  using morpheme_forms f
+  where f.id = s.morpheme_id and f.language = $1
+    and not exists (
+      select 1 from real_splits r join words w on w.id = r.word_id
+       where r.kind = f.kind::text and r.form = f.form and w.part_of_speech = s.part_of_speech)`;
+
+/** Deletes discovered splits, those Wiktionary does not list, whose affix is no longer a real split of the word. */
+export const DELETE_STALE_SPLITS = `delete from word_morphemes d
+  using words w
+  where w.id = d.word_id and w.language = $1 and not d.in_wiktionary
+    and not exists (
+      select 1 from word_morphemes a
+        join morpheme_forms f on f.id = a.morpheme_id
+        join real_splits r on r.word_id = a.word_id and r.kind = f.kind::text and r.form = f.form
+       where a.word_id = d.word_id and a.split = d.split)`;
+
+/** Deletes undeclared affixes no split, sense or coinage still uses. */
+export const DELETE_UNUSED_SPLIT_AFFIXES = `delete from morpheme_forms f
+  where f.language = $1 and f.kind in ('prefix', 'suffix') and not f.in_wiktionary
+    and not exists (select 1 from word_morphemes m where m.morpheme_id = f.id)
+    and not exists (select 1 from morpheme_senses s where s.morpheme_id = f.id)
+    and not exists (select 1 from coinage_reading_parts p where p.morpheme_id = f.id)`;
 
 /** What a run reports when the language holds no affix at all. */
 export const NO_AFFIXES = {

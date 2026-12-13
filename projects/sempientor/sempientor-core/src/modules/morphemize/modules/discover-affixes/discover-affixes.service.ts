@@ -6,24 +6,43 @@ import {
   ANALYZE_AFFIXES,
   ANALYZE_LEMMAS,
   COUNT_PREFIXES,
+  COUNT_SPLIT_WORDS,
   COUNT_STORED,
   COUNT_SUFFIXES,
   CREATE_WORKING_TABLES,
   DELETE_STALE_AFFIXES,
   DELETE_STALE_LINKS,
+  DELETE_STALE_SPEECH_PARTS,
+  DELETE_STALE_SPLITS,
+  DELETE_THIN_SPLITS,
+  DELETE_UNUSED_SPLIT_AFFIXES,
   discoverAffixesInputSchema,
   DROP_WORKING_TABLES,
   FILL_LEMMAS,
+  FILL_SPLIT_AFFIXES,
+  FILL_WIKTIONARY_AFFIXES,
   FIRST_LETTERS,
   LAST_LETTERS,
   LINK_PREFIXES,
   LINK_SUFFIXES,
+  NEXT_PREFIX_WORDS,
+  NEXT_SUFFIX_WORDS,
   NO_AFFIXES,
+  PREFIX_CANDIDATES,
+  RECORD_REAL_SPLITS,
   RECOUNT_KEPT_AFFIXES,
   RESET_JIT,
   SET_ATTESTED,
+  SPLIT_LETTERS,
+  SUFFIX_CANDIDATES,
   UPSERT_AFFIXES,
+  UPSERT_SPEECH_PARTS,
+  UPSERT_SPLIT_AFFIXES,
+  UPSERT_SPLIT_ROOTS,
+  WORDS_AMONG,
+  WRITE_SPLITS,
 } from "./discover-affixes.constants";
+import { restoredStems } from "./discover-affixes.utilities";
 
 import type {
   DiscoverAffixesInput,
@@ -32,6 +51,9 @@ import type {
   LetterBatch,
   LinkBatch,
   LinkProgress,
+  SplitCandidate,
+  SplitFind,
+  SplitWord,
 } from "./discover-affixes.types";
 import type { QueryRunner } from "typeorm";
 
@@ -53,6 +75,29 @@ export class DiscoverAffixesService {
 
   // 🔏 Private Methods
 
+  /** Finds the real splits among the candidates: those whose first restored stem is another scanned word. */
+  private async chooseRealSplits(
+    runner: QueryRunner,
+    kind: "prefix" | "suffix",
+    candidates: SplitCandidate[],
+  ): Promise<SplitCandidate[]> {
+    const restored = new Map(
+      candidates.map(({ stem }) => [stem, restoredStems(stem, kind)]),
+    );
+    const found = await runner.manager.query<{ lemma: string }[]>(WORDS_AMONG, [
+      [...new Set([...restored.values()].flat())],
+    ]);
+    const lemmas = new Set(found.map(({ lemma }) => lemma));
+
+    return candidates.flatMap((candidate) => {
+      const stem = restored
+        .get(candidate.stem)
+        ?.find((word) => lemmas.has(word) && word !== candidate.lemma);
+
+      return stem === undefined ? [] : [{ ...candidate, stem }];
+    });
+  }
+
   /** Runs `batch.sql` once for each letter `batch.letters` returns, with `batch.parameters` then the letter. */
   private async eachLetter(
     runner: QueryRunner,
@@ -64,6 +109,63 @@ export class DiscoverAffixesService {
 
     for (const { letter } of letters) {
       await runner.manager.query(batch.sql, [...batch.parameters, letter]);
+    }
+  }
+
+  /** Finds the real splits of the words with one first or last letter, a page of words at a time. */
+  private async findSplitsByLetter(
+    runner: QueryRunner,
+    { kind, letter, options }: SplitFind,
+  ): Promise<void> {
+    const prefix = kind === "prefix";
+    let cursor: [string, string] = ["", "00000000-0000-0000-0000-000000000000"];
+
+    for (;;) {
+      const words = await runner.manager.query<SplitWord[]>(
+        prefix ? NEXT_PREFIX_WORDS : NEXT_SUFFIX_WORDS,
+        [options.language, letter, ...cursor],
+      );
+      const last = words.at(-1);
+
+      if (last === undefined) {
+        return;
+      }
+
+      cursor = [last.lemma, last.id];
+
+      const candidates = await runner.manager.query<SplitCandidate[]>(
+        prefix ? PREFIX_CANDIDATES : SUFFIX_CANDIDATES,
+        [
+          words.map(({ id }) => id),
+          words.map(({ lemma }) => lemma),
+          options.minimumStemLength,
+        ],
+      );
+      const real = await this.chooseRealSplits(runner, kind, candidates);
+
+      await runner.manager.query(RECORD_REAL_SPLITS, [
+        real.map(({ wordId }) => wordId),
+        kind,
+        real.map(({ form }) => form),
+        real.map(({ stem }) => stem),
+        letter,
+      ]);
+    }
+  }
+
+  /** Runs `work` in a transaction, rolled back whole on a failure. */
+  private async inTransaction(
+    runner: QueryRunner,
+    work: () => Promise<void>,
+  ): Promise<void> {
+    await runner.startTransaction();
+
+    try {
+      await work();
+      await runner.commitTransaction();
+    } catch (error) {
+      await runner.rollbackTransaction();
+      throw error;
     }
   }
 
@@ -159,6 +261,56 @@ export class DiscoverAffixesService {
     }
   }
 
+  /** Finds every real split of both kinds, keeps the affixes enough words split on, and writes them chunk by chunk. */
+  private async storeSplits(
+    runner: QueryRunner,
+    options: DiscoverAffixesOptions,
+  ): Promise<void> {
+    const { language, minimumWords } = options;
+    const { manager } = runner;
+
+    await manager.query(FILL_WIKTIONARY_AFFIXES, [language]);
+    await manager.query(FILL_SPLIT_AFFIXES);
+
+    for (const kind of ["prefix", "suffix"] as const) {
+      const letters = await manager.query<{ letter: string }[]>(
+        kind === "prefix" ? FIRST_LETTERS : LAST_LETTERS,
+      );
+
+      for (const { letter } of letters) {
+        await this.findSplitsByLetter(runner, { kind, letter, options });
+      }
+    }
+
+    await manager.query(DELETE_THIN_SPLITS, [minimumWords]);
+
+    for (const kind of ["prefix", "suffix"] as const) {
+      const letters = await manager.query<{ letter: string }[]>(SPLIT_LETTERS, [
+        kind,
+      ]);
+
+      for (const { letter } of letters) {
+        await this.inTransaction(runner, async () => {
+          for (const statement of [
+            UPSERT_SPLIT_AFFIXES,
+            UPSERT_SPLIT_ROOTS,
+            WRITE_SPLITS,
+          ]) {
+            await manager.query(statement, [language, kind, letter]);
+          }
+        });
+      }
+    }
+
+    await this.inTransaction(runner, async () => {
+      await manager.query(UPSERT_SPEECH_PARTS, [language]);
+      await manager.query(DELETE_STALE_SPEECH_PARTS, [language]);
+      await manager.query(DELETE_STALE_SPLITS, [language]);
+      await manager.query(COUNT_SPLIT_WORDS, [language]);
+      await manager.query(DELETE_UNUSED_SPLIT_AFFIXES, [language]);
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -189,6 +341,8 @@ export class DiscoverAffixesService {
           parameters: [language, minimumAffixLength, minimumStemLength],
         });
       }
+
+      await this.storeSplits(runner, options);
 
       const [stored = NO_AFFIXES] = await runner.manager.query<
         Omit<DiscoverAffixesSummary, "removed">[]

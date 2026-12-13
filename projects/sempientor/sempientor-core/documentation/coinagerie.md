@@ -12,6 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **affricate**: A stop released into a fricative, written tʃ or dʒ, which the learner keeps as one segment rather than a cluster of two.
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
+- **among**:
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
 - **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
