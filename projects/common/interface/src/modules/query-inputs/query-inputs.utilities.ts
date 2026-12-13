@@ -1,0 +1,68 @@
+import type {
+  FilterNodeValue,
+  FilterTreeLimits,
+  RawFilterNode,
+} from "./query-inputs.types";
+
+// 🌎 Public Functions
+
+/** How many of a filter node's keys it sets. */
+export function countSetKeys(node: FilterNodeValue): number {
+  return [node.and, node.or, node.not, node.filter, node.range].filter(
+    (value) => isSet(value),
+  ).length;
+}
+
+/** Whether a value is present, neither null nor undefined. */
+export function isSet<T>(value: T): value is NonNullable<T> {
+  return value !== null && value !== undefined;
+}
+
+/**
+ * Whether a raw filter tree stays within both limits, walked without recursion.
+ */
+export function isWithinFilterTreeLimits(
+  root: unknown,
+  limits: FilterTreeLimits,
+): boolean {
+  const pending: { depth: number; node: unknown }[] = [
+    { depth: 1, node: root },
+  ];
+  let discovered = 1;
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    for (const child of childrenOf(next.node)) {
+      discovered += 1;
+      if (next.depth + 1 > limits.depth || discovered > limits.nodes) {
+        return false;
+      }
+      pending.push({ depth: next.depth + 1, node: child });
+    }
+  }
+
+  return true;
+}
+
+/** The root of a raw `filtering` input, or undefined when it has none. */
+export function readRoot(filtering: unknown): unknown {
+  return isRecord(filtering) ? filtering.root : undefined;
+}
+
+// 🔏 Private Functions
+
+/** The children a raw filter node holds: its and, its or and its not. */
+function* childrenOf(node: unknown): Generator {
+  if (!isRecord(node)) return;
+  if (isList(node.and)) yield* node.and;
+  if (isList(node.or)) yield* node.or;
+  if (isRecord(node.not)) yield node.not;
+}
+
+/** Whether a value is a list. */
+function isList(value: unknown): value is unknown[] {
+  return Array.isArray(value);
+}
+
+/** Whether a value is a non-null object, read as a raw filter node. */
+function isRecord(value: unknown): value is RawFilterNode {
+  return typeof value === "object" && value !== null;
+}
