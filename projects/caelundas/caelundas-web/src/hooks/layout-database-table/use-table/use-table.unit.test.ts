@@ -621,7 +621,6 @@ describe(useTable, () => {
       getCellText: expect.any(Function),
       getColumnWidth: expect.any(Function),
       getDayListing: expect.any(Function),
-      getDayRange: expect.any(Function),
       getTableWidth: expect.any(Function),
       getTagCellEntries: expect.any(Function),
       isPositionColumn: expect.any(Function),

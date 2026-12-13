@@ -116,6 +116,8 @@ export function useTableNavigation(
     toTodayRange,
   ]);
 
+  // 💪 Handlers
+
   // ♻️ Lifecycle
   useEffect(() => {
     onNavigationChange(navigation);

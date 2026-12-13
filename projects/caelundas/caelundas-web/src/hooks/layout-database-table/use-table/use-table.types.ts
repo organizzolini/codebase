@@ -45,10 +45,6 @@ export interface UseTableResult {
     range: DayRange,
   ) => null | { day: string; ongoing: boolean };
   /**
-   * The range of days from one day through another, one day.
-   */
-  getDayRange: (from: string, timeZone: string, lastDay?: string) => DayRange;
-  /**
    * The width of the table, the whole of its room.
    */
   getTableWidth: (columns: readonly TableColumn[]) => string;

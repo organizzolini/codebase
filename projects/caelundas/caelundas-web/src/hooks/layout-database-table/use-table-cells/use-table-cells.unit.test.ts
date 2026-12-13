@@ -96,4 +96,15 @@ describe(useTableCells, () => {
       expect(isTimeColumn(column("tag"))).toBe(false);
     });
   });
+
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTableCells());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.formatCellTime).toBe(first.formatCellTime);
+    expect(result.current.getTagCellText).toBe(first.getTagCellText);
+    expect(result.current.isPositionColumn).toBe(first.isPositionColumn);
+  });
 });

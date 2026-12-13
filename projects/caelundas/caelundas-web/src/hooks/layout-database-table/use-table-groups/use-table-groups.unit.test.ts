@@ -18,4 +18,15 @@ describe(useTableGroups, () => {
       toResetKey: expect.anything(),
     });
   });
+
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTableGroups());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.keepListedGroups).toBe(first.keepListedGroups);
+    expect(result.current.listGroupIds).toBe(first.listGroupIds);
+    expect(result.current.toResetKey).toBe(first.toResetKey);
+  });
 });
