@@ -32,7 +32,7 @@ export interface UseTableCellTextResult {
    */
   formatEventDuration: (record: CalendarEventRecord) => string;
   /**
-   * What a column's cell shows for an event: its name.
+   * What a column's cell shows for an event.
    */
   getCellText: (
     record: CalendarEventRecord,

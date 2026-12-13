@@ -8,7 +8,7 @@ import type { EventGroupField } from "../../../../../components/querying/query-b
  */
 export interface UseTableColumnsResult {
   /**
-   * The column an id names; none.
+   * The column an id names, if any.
    */
   findColumn: (
     id: string,
@@ -31,7 +31,7 @@ export interface UseTableColumnsResult {
    */
   getTableWidth: (columns: readonly TableColumn[]) => string;
   /**
-   * The columns a link's ids name, in order; unknown ids.
+   * The columns a link's ids name, or the defaults.
    */
   resolveColumns: (
     ids: readonly string[] | undefined,

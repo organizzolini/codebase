@@ -11,21 +11,21 @@ import type { UseLayoutMetricsResult } from "../../../use-layout-metrics/use-lay
  */
 export interface UseChartStateResult {
   /**
-   * The sorts after a click on a metric's sort button: appended.
+   * The sorts after a click on a metric's sort button.
    */
   cycleMetricSort: (
     sorts: readonly QuerySortLevel[] | undefined,
     metric: string,
   ) => QuerySortLevel[] | undefined;
   /**
-   * Why there is no chart to draw: a failed read, metrics.
+   * Why no chart is drawn, or nothing when one is.
    */
   findChartsNotice: (
     layout: Pick<UseLayoutMetricGroupsResult, "data" | "rows"> &
       Pick<UseLayoutMetricsResult, "status">,
   ) => ChartsNoticeKind | undefined;
   /**
-   * The way a metric's sort orders the groups; none.
+   * How a metric's sort orders the groups, if one does.
    */
   findMetricSortDirection: (
     sorts: readonly QuerySortLevel[] | undefined,

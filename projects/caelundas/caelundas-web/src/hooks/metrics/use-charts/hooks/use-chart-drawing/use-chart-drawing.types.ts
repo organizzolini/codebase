@@ -11,7 +11,7 @@ import type {
  */
 export interface UseChartDrawingResult {
   /**
-   * The piece at a position of a bar; none.
+   * The piece at a position of a bar, if any.
    */
   findChartSegment: (
     bar: ChartBar,
@@ -22,21 +22,21 @@ export interface UseChartDrawingResult {
    */
   findPreviousPaint: (plain: boolean) => ChartPaint;
   /**
-   * How a piece of a bar is painted: its color, else.
+   * How a piece is painted: its color or the default.
    */
   findSeriesPaint: (color: string | undefined, plain: boolean) => ChartPaint;
   /**
-   * Whether no bar nor piece has a color, as when colors.
+   * Whether no bar or piece is colored, as when colors are off.
    */
   isMonochrome: (bars: readonly ChartBar[]) => boolean;
   /**
-   * The first rows of a tooltip's list, the previous period's among.
+   * A tooltip's first rows, and how many were left out.
    */
   limitTooltipRows: <Row extends { name?: unknown }>(
     rows: readonly Row[] | undefined,
   ) => { hidden: number; shown: Row[] };
   /**
-   * A chart's stacked series, one per stack position, so they stay.
+   * A chart's stacked series, one per stack position.
    */
   listChartSeries: (bars: readonly ChartBar[]) => number[];
   /**

@@ -28,7 +28,7 @@ export interface UseGroupKeepingResult {
     listed: null | readonly GroupOrder[] | undefined,
   ) => EventGroupNode[];
   /**
-   * The table's data by value, so the pages loaded stay.
+   * The table's data by value, so loaded pages are kept.
    */
   toResetKey: (
     data: Readonly<{

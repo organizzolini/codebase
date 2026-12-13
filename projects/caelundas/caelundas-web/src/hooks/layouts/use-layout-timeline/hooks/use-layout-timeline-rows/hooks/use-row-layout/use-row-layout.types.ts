@@ -28,7 +28,7 @@ export interface TimelineRowsOptions {
 }
 
 /**
- * What row layout gives: rows, count column and visible-rows watch.
+ * What row layout gives: rows, bars and the count column.
  */
 export interface UseRowLayoutResult {
   /**

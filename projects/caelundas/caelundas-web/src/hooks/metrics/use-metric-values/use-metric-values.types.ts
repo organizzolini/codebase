@@ -18,7 +18,7 @@ export interface UseMetricValuesResult {
     slug: string,
   ) => MetricValueFieldsFragment | undefined;
   /**
-   * How a metric moved from the previous period: the change.
+   * How a metric moved from the previous period.
    */
   formatMetricChange: (
     metric: Readonly<MetricFieldsFragment>,
@@ -26,7 +26,7 @@ export interface UseMetricValuesResult {
     previous: null | number,
   ) => MetricChange;
   /**
-   * A metric's number as text, by its unit: separated counts.
+   * A metric's number as text, by its unit.
    */
   formatMetricValue: (
     metric: Readonly<MetricFieldsFragment>,

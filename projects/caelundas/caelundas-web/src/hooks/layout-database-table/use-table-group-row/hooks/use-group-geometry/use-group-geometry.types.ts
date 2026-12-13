@@ -13,7 +13,7 @@ export interface UseGroupGeometryResult {
    */
   getGroupIndent: (depth: number) => string;
   /**
-   * Where a group's header sticks, as a CSS length: below.
+   * Where a group's header sticks, as a CSS length.
    */
   getGroupTop: (depth: number) => string;
 }

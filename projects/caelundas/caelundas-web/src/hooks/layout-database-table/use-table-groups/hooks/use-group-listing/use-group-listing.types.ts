@@ -7,7 +7,7 @@ import type { EventGroupNode } from "../../../../../components/querying/query-ba
  */
 export interface UseGroupListingResult {
   /**
-   * The ids of the first path through the groups: the first.
+   * The ids of the first path through the groups, top down.
    */
   listFirstPath: (groups: readonly EventGroupNode[]) => string[];
   /**
@@ -21,7 +21,7 @@ export interface UseGroupListingResult {
    */
   listGroupIds: (groups: readonly EventGroupNode[]) => string[];
   /**
-   * The level of every group of the tree, in the order.
+   * The level of every group, in the order of their ids.
    */
   listGroupLevels: (groups: readonly EventGroupNode[]) => number[];
 }

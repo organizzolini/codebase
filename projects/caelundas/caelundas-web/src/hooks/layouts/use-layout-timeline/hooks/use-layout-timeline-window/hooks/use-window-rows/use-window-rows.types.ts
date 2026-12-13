@@ -20,7 +20,7 @@ export interface TimelineViewport {
 }
 
 /**
- * What timeline window gives.
+ * What window rows gives.
  */
 export interface UseWindowRowsResult {
   /**

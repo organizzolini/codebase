@@ -144,18 +144,20 @@ testing/
 
 ### Conventions
 
-- **Hooks.** A hook file has no private module functions. Each piece of logic is a
-  `useMemo` or `useCallback` member, so results stay stable. Callidescope counts a
-  member as a frame under its hook and as one callee toward its breadth (limits:
-  depth 6, breadth 8). A member that calls another member of the same hook, a
-  property it received, or a destructured result adds neither. When a hook has no
-  frame left, flatten its chain: the caller calls the sub-hook and passes the
-  result down as an argument, instead of the hook calling it. This trades depth
-  for breadth. A function with one user lives in that user; it becomes its own
-  sub-hook only as a separate concern. A sub-hook lives at `use-*/hooks/use-*/`
-  beneath its one caller, never in a component folder. Where nesting would pass the
-  folder depth ceiling, it sits beside its caller (as six timeline sub-hooks do),
-  and it may import its parent's constants.
+- **Hooks.** A hook file has no private module functions. Each becomes a
+  `useMemo` or `useCallback` member, so results stay stable; a closure declared
+  inside a hook may stay plain, but then its identity changes every render.
+  Callidescope counts a member as a frame under its hook and as one callee toward
+  its breadth (limits: depth 6, breadth 8). A member that calls another member of
+  the same hook, a property it received, or a destructured result adds neither.
+  When a hook has no frame left, flatten its chain: the caller calls the sub-hook
+  and passes the result down as an argument, instead of the hook calling it. This
+  trades depth for breadth. A function with one user lives in that user; it
+  becomes its own sub-hook only as a separate concern. A sub-hook lives at
+  `use-*/hooks/use-*/` beneath its caller (or, when several hooks share it,
+  beneath one of them, and the others import it from there), never in a component
+  folder. Where nesting would pass the folder depth ceiling, it sits beside its
+  caller, and it may import its parent's constants.
 - **Non-React code** (the loader, the API client, the search schema reader, route test
   helpers) lives only in `*.utilities.ts` files, next to `*.constants.ts`,
   `*.schemas.ts` and `*.types.ts`.
