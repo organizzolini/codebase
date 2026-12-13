@@ -20,6 +20,7 @@ ghain
 giyeok
 graphy
 hanzi
+happi
 hippopotomonstrosesquippedaliophobia
 jeem
 jing
@@ -39,6 +40,7 @@ morphemize
 morphemized
 morphemizer
 morphemizes
+napp
 neuro
 newerer
 nieun
@@ -66,6 +68,7 @@ tian
 tieut
 tion
 undoable
+undoubles
 unfairer
 unjudged
 unkinder
