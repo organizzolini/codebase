@@ -117,11 +117,11 @@ src/
                                  # use-query-strip family they share
     filter-strip/, group-strip/  # The Filter and Group strips' own hooks
     query-data/                  # The data layer's hooks: use-calendar-loader,
-                                 # use-calendar-days, use-event-groups (the one group tree), use-calendar-format
+                                 # use-calendar-days, use-event-groups (the one group tree), use-event-format
                                  # and the color hooks
     events/                      # The hooks under event drawing and its time labels
-    layouts/                     # The routed page: use-layouts, use-calendar-viewport,
-                                 # use-calendar-pages, use-layout-group-expansion, the link's
+    layouts/                     # The routed page: use-layouts, use-wide-viewport,
+                                 # use-event-pages, use-layout-group-expansion, the link's
                                  # layout keys and names (use-layout-parameters, use-layout-names)
                                  # and use-layout-timeline, whose rows, tree, scale, window,
                                  # clusters, lanes and bar dialog sit in its hooks/
@@ -326,7 +326,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useCalendarViewport` (`src/hooks/layouts/use-calendar-viewport/`): a
+- Three widths are told apart, in `useWideViewport` (`src/hooks/layouts/use-wide-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -478,7 +478,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   offer, and the Color menu's panel picks it, under its Color events switch, with the same field
   picker and tag tree. The loader reads it as one more level after the
   grouping's, so each event arrives with its keys for it in `groups`;
-  `createColorScheme` (`useCalendarColorSchemes`) turns
+  `createColorScheme` (`useColorSchemes`) turns
   them into colors, handing out the palette in the tree's order, from the
   weekdays, hours and durations known ahead, or from a key's own text for a
   period. An event with several values, such as an aspect between two planets,

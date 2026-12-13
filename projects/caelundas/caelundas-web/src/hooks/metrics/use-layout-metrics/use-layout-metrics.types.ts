@@ -3,7 +3,7 @@ import type { EventFilterQuery } from "../../../components/querying/query-bar/co
 import type { MetricsData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
 

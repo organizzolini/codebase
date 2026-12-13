@@ -8,14 +8,14 @@ const replaced = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../query-data/use-calendar-color-derive/use-calendar-color-derive"),
+  import("../../query-data/use-color-derive/use-color-derive"),
   async (importOriginal) => {
     const actual = await importOriginal();
 
     return {
       ...actual,
-      useCalendarColorDerive: () => {
-        const real = actual.useCalendarColorDerive();
+      useColorDerive: () => {
+        const real = actual.useColorDerive();
 
         return {
           ...real,

@@ -4,7 +4,7 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {

@@ -1,4 +1,4 @@
-import { useCalendarColorDerive } from "../../../../query-data/use-calendar-color-derive/use-calendar-color-derive";
+import { useColorDerive } from "../../../../query-data/use-color-derive/use-color-derive";
 
 import type { PendingGroup } from "../../../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
@@ -11,7 +11,7 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
  */
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks
-  const { deriveChildColor, readOklch } = useCalendarColorDerive();
+  const { deriveChildColor, readOklch } = useColorDerive();
 
   // 🏗 Setup
 

@@ -5,7 +5,7 @@ import { EventCalendar } from "@codebase/presentation";
 
 import { WeekNavigation } from "./week-navigation";
 
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 /**

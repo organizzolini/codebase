@@ -21,8 +21,8 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type {
   CalendarEventRecord,

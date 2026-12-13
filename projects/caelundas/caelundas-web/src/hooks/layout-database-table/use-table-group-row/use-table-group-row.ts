@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useNameTint } from "../../events/use-name-tint/use-name-tint";
 import { GROUP_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
-import { useCalendarColorDerive } from "../../query-data/use-calendar-color-derive/use-calendar-color-derive";
+import { useColorDerive } from "../../query-data/use-color-derive/use-color-derive";
 
 import { useGroupGeometry } from "./hooks/use-group-geometry/use-group-geometry";
 
@@ -18,7 +18,7 @@ import type { CSSProperties } from "react";
  */
 export function useTableGroupRow(): UseTableGroupRowResult {
   // 🪝 Hooks
-  const { deriveChildColor, readOklch } = useCalendarColorDerive();
+  const { deriveChildColor, readOklch } = useColorDerive();
   const { getNameTint } = useNameTint();
   const { getGroupHeight, getGroupIndent, getGroupTop } = useGroupGeometry();
 

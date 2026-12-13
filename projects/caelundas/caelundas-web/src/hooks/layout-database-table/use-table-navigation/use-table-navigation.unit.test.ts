@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTableNavigation } from "./use-table-navigation";
 
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseTableNavigationOptions } from "./use-table-navigation.types";
 
 function createOptions(): UseTableNavigationOptions {
