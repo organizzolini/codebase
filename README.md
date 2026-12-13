@@ -89,6 +89,7 @@
 `│ ├` **[coinagerie-core](projects/ic-suite/coinagerie/coinagerie-core)** - Shared vocabulary and glossary contracts [![npm](https://img.shields.io/npm/v/@coinagerie/core?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/core)\
 `│ ├` **[coinagerie-agents](projects/ic-suite/coinagerie/coinagerie-agents)** - Guidance for using vocabulary tools\
 `│ └` **[coinagerie-examples](projects/ic-suite/coinagerie/coinagerie-examples)** - Examples of vocabulary collection features\
+`│`\
 `├` 🤝 **common** — Shared utilities across projects\
 `│├` **🐘 [persistence](projects/common/persistence)** - Shared Postgres connections and migrations, plus table copy and graph commands\
 `│├` **✉️ [interface](projects/common/interface)** - Shared GraphQL package for APIs and their clients, in server and client modules\
