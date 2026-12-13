@@ -150,8 +150,7 @@ describe(useMetricOptions, () => {
 
     rerender();
 
-    expect(result.current.getMetricOptions).toBe(first.getMetricOptions);
-    expect(result.current.resolveMetrics).toBe(first.resolveMetrics);
+    expect(result.current).toStrictEqual(first);
   });
 
   it("returns its result", () => {

@@ -12,6 +12,7 @@ function renderNavigation(
   anchor: Date,
   layout: "day" | "week" = "week",
 ): {
+  rerender: () => void;
   result: { current: ReturnType<typeof useToolbarNavigation> };
 } {
   return renderHook(() =>
@@ -147,5 +148,17 @@ describe(useToolbarNavigation, () => {
 
     expect(result.current.navigation.title).toBe("March 2026");
     expect(next).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("keeps its navigation and handler across a rerender", () => {
+    const { rerender, result } = renderNavigation(THURSDAY);
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.navigation).toBe(first.navigation);
+    expect(result.current.handleNavigationChange).toBe(
+      first.handleNavigationChange,
+    );
   });
 });

@@ -103,8 +103,6 @@ describe(useTableCells, () => {
 
     rerender();
 
-    expect(result.current.formatCellTime).toBe(first.formatCellTime);
-    expect(result.current.getTagCellText).toBe(first.getTagCellText);
-    expect(result.current.isPositionColumn).toBe(first.isPositionColumn);
+    expect(result.current).toStrictEqual(first);
   });
 });

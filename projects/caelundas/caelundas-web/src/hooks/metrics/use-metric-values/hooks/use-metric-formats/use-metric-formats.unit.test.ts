@@ -66,6 +66,6 @@ describe(useMetricFormats, () => {
 
     rerender();
 
-    expect(result.current.formatInstant).toBe(first.formatInstant);
+    expect(result.current).toStrictEqual(first);
   });
 });

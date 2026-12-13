@@ -60,7 +60,7 @@ describe(useTableRowList, () => {
 
     rerender({ getListLimit: all });
 
-    expect(result.current.toTableRows).toBe(first.toTableRows);
+    expect(result.current).toStrictEqual(first);
     expect(
       first.toTableRows([], EVENTS, VIEW).map((row) => row.id),
     ).toStrictEqual(["a", "b"]);

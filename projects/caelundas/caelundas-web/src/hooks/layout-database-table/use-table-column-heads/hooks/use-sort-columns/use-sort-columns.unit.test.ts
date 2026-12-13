@@ -30,8 +30,7 @@ describe(useSortColumns, () => {
 
     rerender();
 
-    expect(result.current.createSortActions).toBe(first.createSortActions);
-    expect(result.current.setColumnSort).toBe(first.setColumnSort);
+    expect(result.current).toStrictEqual(first);
   });
 
   it("sorts a column first and clears it again", () => {

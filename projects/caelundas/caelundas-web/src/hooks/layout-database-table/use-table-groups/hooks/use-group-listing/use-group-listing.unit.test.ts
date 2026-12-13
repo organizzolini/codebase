@@ -42,8 +42,7 @@ describe(useGroupListing, () => {
 
     rerender();
 
-    expect(result.current.listGroupIds).toBe(first.listGroupIds);
-    expect(result.current.listGroupEntries).toBe(first.listGroupEntries);
+    expect(result.current).toStrictEqual(first);
   });
 
   it("lists the first path, and each group's id and level sorted by id", () => {

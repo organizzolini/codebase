@@ -36,8 +36,7 @@ describe(useGroupKeeping, () => {
 
     rerender();
 
-    expect(result.current.keepListedGroups).toBe(first.keepListedGroups);
-    expect(result.current.toResetKey).toBe(first.toResetKey);
+    expect(result.current).toStrictEqual(first);
   });
 
   it("keeps only the groups listed, with the count listed", () => {

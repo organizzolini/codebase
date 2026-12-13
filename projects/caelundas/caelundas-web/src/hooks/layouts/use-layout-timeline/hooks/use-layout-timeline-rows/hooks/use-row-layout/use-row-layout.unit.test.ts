@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useBuildEventGroups } from "../../../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 
@@ -159,6 +159,10 @@ function toTitles(resources: readonly GanttResource[]): unknown[] {
 }
 
 describe(useRowLayout, () => {
+  afterEach(() => {
+    replaced.getEventLabel = undefined;
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useRowLayout());
 
@@ -198,8 +202,6 @@ describe(useRowLayout, () => {
       result.current.toTimelineRows([record(0)], [], { fields: [] }).events[0]
         ?.title,
     ).toBe("glyphs");
-
-    replaced.getEventLabel = undefined;
   });
 
   describe(toTimelineRows, () => {
