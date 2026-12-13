@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { requireSuccess } from "../../processes.utilities";
 import { ExecutionService } from "../execution/execution.service";
-import { requireSuccess } from "../execution/execution.utilities";
 
 import type {
   ExecutionOptions,

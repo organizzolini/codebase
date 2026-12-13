@@ -30,6 +30,7 @@
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
+    "layout:nested",
     "name:processes",
     "type:package"
   ],

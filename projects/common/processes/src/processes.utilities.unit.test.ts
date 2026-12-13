@@ -3,13 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   commandLine,
   describeError,
-  describeSignal,
-  describeThrown,
   requireSuccess,
   requireVariable,
-  resolveStdio,
   stderrOf,
-} from "./execution.utilities";
+} from "./processes.utilities";
 
 describe("utilities", () => {
   describe(describeError, () => {
@@ -19,39 +16,6 @@ describe("utilities", () => {
 
     it("returns any other value as text", () => {
       expect(describeError(42)).toBe("42");
-    });
-  });
-
-  describe(describeThrown, () => {
-    it("describes an error by its system code and message", () => {
-      const error = Object.assign(new Error("bad"), { code: "EINVAL" });
-
-      expect(describeThrown(error)).toStrictEqual({
-        code: "EINVAL",
-        message: "bad",
-      });
-    });
-
-    it("leaves the code out when the error has none", () => {
-      expect(describeThrown(new Error("boom"))).toStrictEqual({
-        message: "boom",
-      });
-    });
-
-    it("describes a value that is not an error as text", () => {
-      expect(describeThrown("refused")).toStrictEqual({ message: "refused" });
-    });
-  });
-
-  describe(describeSignal, () => {
-    it("describes death by a signal", () => {
-      expect(describeSignal("SIGKILL")).toStrictEqual({
-        message: "terminated by signal SIGKILL",
-      });
-    });
-
-    it("describes nothing when there was no signal", () => {
-      expect(describeSignal(null)).toBeUndefined();
     });
   });
 
@@ -93,24 +57,6 @@ describe("utilities", () => {
       expect(() => requireVariable("A", value)).toThrow(
         new Error("❌ A is unset"),
       );
-    });
-  });
-
-  describe(resolveStdio, () => {
-    it("pipes both outputs and inherits input when it tees", () => {
-      expect(resolveStdio({ output: "tee" }, undefined)).toStrictEqual([
-        "inherit",
-        "pipe",
-        "pipe",
-      ]);
-    });
-
-    it("ignores input when it only captures", () => {
-      expect(resolveStdio({}, undefined)).toStrictEqual([
-        "ignore",
-        "pipe",
-        "pipe",
-      ]);
     });
   });
 
