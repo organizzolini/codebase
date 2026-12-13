@@ -59,13 +59,13 @@ export type UseLayoutCalendarProperties = Pick<
  */
 export interface UseLayoutCalendarResult {
   /**
+   * How the groups of a cell are ordered.
+   */
+  cellGroupOrdering: CellGroupOrdering;
+  /**
    * The class names of the calendar's content, which scrolls on a phone's week.
    */
   contentClassName: string | undefined;
   frame: LayoutCalendarFrame;
   grid: LayoutCalendarGrid;
-  /**
-   * How the groups of a cell are ordered.
-   */
-  groupSort: CellGroupOrdering;
 }

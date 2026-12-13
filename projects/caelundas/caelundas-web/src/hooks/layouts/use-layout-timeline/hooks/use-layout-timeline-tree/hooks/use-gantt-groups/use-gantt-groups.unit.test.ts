@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTimelineGroups } from "./use-timeline-groups";
+import { useGanttGroups } from "./use-gantt-groups";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 
@@ -26,9 +26,9 @@ const ROWS: TimelineRows = {
   ],
 };
 
-describe(useTimelineGroups, () => {
+describe(useGanttGroups, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { result } = renderHook(() => useGanttGroups(ROWS, []));
 
     expect(result.current).toStrictEqual({
       collapsedGroups: expect.any(Array) as unknown[],
@@ -38,7 +38,7 @@ describe(useTimelineGroups, () => {
   });
 
   it("opens only the first group, and follows the Gantt's toggles", () => {
-    const { result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { result } = renderHook(() => useGanttGroups(ROWS, []));
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
 
@@ -79,7 +79,7 @@ describe(useTimelineGroups, () => {
         { children: [], id: "/0:b", title: "b" },
       ],
     };
-    const { result } = renderHook(() => useTimelineGroups(nested, []));
+    const { result } = renderHook(() => useGanttGroups(nested, []));
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
   });
@@ -91,13 +91,13 @@ describe(useTimelineGroups, () => {
       groups: new Map(),
       resources: [{ id: "all", title: "All events" }],
     };
-    const { result } = renderHook(() => useTimelineGroups(flat, []));
+    const { result } = renderHook(() => useGanttGroups(flat, []));
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { rerender, result } = renderHook(() => useGanttGroups(ROWS, []));
     const first = result.current;
 
     rerender();

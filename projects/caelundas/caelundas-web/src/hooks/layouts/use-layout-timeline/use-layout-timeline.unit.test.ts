@@ -30,7 +30,7 @@ const OPTIONS: Omit<UseLayoutTimelineOptions, "timelineRows"> = {
 };
 
 // The component calls both hooks, rows first, and passes the rows in.
-function useTimeline(
+function useRowsAndTimeline(
   options: Readonly<typeof OPTIONS>,
 ): UseLayoutTimelineResult {
   const timelineRows = useLayoutTimelineRows(ROWS_OPTIONS);
@@ -64,7 +64,7 @@ describe(useLayoutTimeline, () => {
   });
 
   it("clusters the markers of one row and draws the one row of an ungrouped timeline", () => {
-    const { result } = renderHook(() => useTimeline(OPTIONS));
+    const { result } = renderHook(() => useRowsAndTimeline(OPTIONS));
 
     expect(result.current.resources.map((row) => row.title)).toStrictEqual([
       "All events",
@@ -75,14 +75,14 @@ describe(useLayoutTimeline, () => {
 
   it("keeps the markers apart at a day zoomed in", () => {
     const { result } = renderHook(() =>
-      useTimeline({ ...OPTIONS, scale: "day" }),
+      useRowsAndTimeline({ ...OPTIONS, scale: "day" }),
     );
 
     expect(result.current.zoomRange.max).toBe(15);
   });
 
   it("keeps what it gives across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
     const first = result.current;
 
     rerender();
@@ -106,7 +106,7 @@ describe(useLayoutTimeline, () => {
         public observe = vi.fn();
       },
     );
-    const { rerender, result } = renderHook(() => useTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
 
     act(() => {
       result.current.setContainer(document.createElement("div"));
@@ -120,7 +120,7 @@ describe(useLayoutTimeline, () => {
   });
 
   it("keeps its handlers across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
     const first = result.current;
 
     rerender();

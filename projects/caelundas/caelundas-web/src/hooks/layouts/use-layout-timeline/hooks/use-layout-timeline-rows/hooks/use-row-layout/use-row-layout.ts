@@ -7,7 +7,7 @@ import {
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
 import { useEventGroups } from "../../../../../../query-data/use-event-groups/use-event-groups";
-import { useTimelineEvents } from "../use-timeline-events/use-timeline-events";
+import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
@@ -19,8 +19,8 @@ import type { CalendarEventRecord } from "../../../../../../../components/queryi
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type {
   TimelineRowsOptions,
-  UseTimelineResult,
-} from "./use-timeline.types";
+  UseRowLayoutResult,
+} from "./use-row-layout.types";
 import type {
   GanttColumn,
   GanttEvent,
@@ -32,14 +32,14 @@ import type {
 /**
  * Gives what the timeline draws: its rows and bars, the count column, and the visible-rows watch.
  */
-export function useTimeline(): UseTimelineResult {
+export function useRowLayout(): UseRowLayoutResult {
   // 🪝 Hooks
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
   const { buildEventGroups, orderEventGroups } = useEventGroups();
   const { addEventsRow, placeGroupRow, toGanttEvent, toPending } =
-    useTimelineEvents();
+    useGanttEvents();
 
   // 🏗 Setup
   // The tree panel's one extra column: how many distinct events each row holds.

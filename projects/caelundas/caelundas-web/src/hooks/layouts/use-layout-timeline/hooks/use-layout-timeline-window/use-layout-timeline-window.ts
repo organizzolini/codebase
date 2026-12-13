@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useTimelineWindow } from "./hooks/use-timeline-window/use-timeline-window";
 import { useVisibleRows } from "./hooks/use-visible-rows/use-visible-rows";
+import { useWindowRows } from "./hooks/use-window-rows/use-window-rows";
 
 import type { TimelineLayout } from "../use-layout-timeline-lanes/use-layout-timeline-lanes.types";
 import type { UseLayoutTimelineWindowResult } from "./use-layout-timeline-window.types";
@@ -16,7 +16,7 @@ export function useLayoutTimelineWindow(
 ): UseLayoutTimelineWindowResult {
   // 🪝 Hooks
   const { getVisibleTimelineRows, isSameRowSet, windowTimelineBars } =
-    useTimelineWindow();
+    useWindowRows();
   const { watchVisibleRows } = useVisibleRows(getVisibleTimelineRows);
   // The rows on screen, which alone get their bars, as last measured; `null` until laid out.
   const [measured, setMeasured] = useState<{

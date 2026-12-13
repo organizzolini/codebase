@@ -5,9 +5,9 @@ import type { CalendarEvent } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What week events gives.
+ * What event calendar events gives.
  */
-export interface UseWeekEventsResult {
+export interface UseEventCalendarEventsResult {
   /**
    * The events the event calendar draws: none for the month.
    */

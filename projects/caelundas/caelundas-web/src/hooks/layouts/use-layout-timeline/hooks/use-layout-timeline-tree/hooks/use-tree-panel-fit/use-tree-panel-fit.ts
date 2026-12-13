@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useTreeWidth } from "../use-tree-width/use-tree-width";
 
 import type { TreePanelBase } from "../use-tree-width/use-tree-width.types";
-import type { UseTimelineTreeResult } from "./use-timeline-tree.types";
+import type { UseTreePanelFitResult } from "./use-tree-panel-fit.types";
 import type { GanttResource } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -11,11 +11,11 @@ import type { GanttResource } from "@codebase/presentation";
 /**
  * Fits the tree panel to the rows showing, so it widens and narrows as groups open and close.
  */
-export function useTimelineTree(
+export function useTreePanelFit(
   resources: readonly GanttResource[],
   collapsed: readonly string[],
   base: Readonly<TreePanelBase>,
-): UseTimelineTreeResult {
+): UseTreePanelFitResult {
   // 🪝 Hooks
   const { measureTreePanel, toTreePaneStyle } = useTreeWidth();
   const panel = useMemo(

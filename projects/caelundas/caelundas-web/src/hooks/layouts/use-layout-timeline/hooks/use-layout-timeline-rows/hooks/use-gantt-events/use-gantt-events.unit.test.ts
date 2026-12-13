@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTimelineEvents } from "./use-timeline-events";
+import { useGanttEvents } from "./use-gantt-events";
 
 import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -43,9 +43,9 @@ function record(color: null | string): CalendarEventRecord {
   };
 }
 
-describe(useTimelineEvents, () => {
+describe(useGanttEvents, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineEvents());
+    const { result } = renderHook(() => useGanttEvents());
 
     expect(result.current).toStrictEqual({
       addEventsRow: expect.any(Function),
@@ -56,7 +56,7 @@ describe(useTimelineEvents, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimelineEvents());
+    const { rerender, result } = renderHook(() => useGanttEvents());
     const first = result.current;
 
     rerender();
@@ -68,8 +68,7 @@ describe(useTimelineEvents, () => {
   });
 
   it("adds an untitled events row beneath a row", () => {
-    const { addEventsRow } = renderHook(() => useTimelineEvents()).result
-      .current;
+    const { addEventsRow } = renderHook(() => useGanttEvents()).result.current;
     const children: GanttResource[] = [];
 
     expect(addEventsRow({ children, id: "a" })).toStrictEqual({
@@ -81,8 +80,7 @@ describe(useTimelineEvents, () => {
   });
 
   it("adds a group's row under its parent, noting its count and group", () => {
-    const { placeGroupRow } = renderHook(() => useTimelineEvents()).result
-      .current;
+    const { placeGroupRow } = renderHook(() => useGanttEvents()).result.current;
     const children: GanttResource[] = [];
     const layout = {
       colors: new Map([["a", "#fff"]]),
@@ -106,8 +104,7 @@ describe(useTimelineEvents, () => {
   });
 
   it("draws an event read-only in its row, colored when the data colors it", () => {
-    const { toGanttEvent } = renderHook(() => useTimelineEvents()).result
-      .current;
+    const { toGanttEvent } = renderHook(() => useGanttEvents()).result.current;
     const label = { details: undefined, glyphs: "G", name: "N" };
 
     expect(toGanttEvent(record(null), "row", label)).toMatchObject({
@@ -126,7 +123,7 @@ describe(useTimelineEvents, () => {
   });
 
   it("lists the groups last first, each under the parent", () => {
-    const { toPending } = renderHook(() => useTimelineEvents()).result.current;
+    const { toPending } = renderHook(() => useGanttEvents()).result.current;
     const parent = { children: [], id: "" };
 
     expect(

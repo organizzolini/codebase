@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 /**
  * The group rows the timeline lists, to register.
  */
-export interface TimelineGroupList {
+export interface GanttGroupList {
   /**
    * The ids of the first path down the rows, which start open.
    */
@@ -21,7 +21,7 @@ export interface TimelineGroupList {
 /**
  * The Gantt's closed groups, its change handler, and its row labels.
  */
-export interface UseTimelineGroupsResult {
+export interface UseGanttGroupsResult {
   /**
    * The ids of the group rows to draw closed.
    */

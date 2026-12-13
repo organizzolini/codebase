@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTimelineWindow } from "./use-timeline-window";
+import { useWindowRows } from "./use-window-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 const { getVisibleTimelineRows, isSameRowSet, windowTimelineBars } = renderHook(
-  () => useTimelineWindow(),
+  () => useWindowRows(),
 ).result.current;
 
 const ROWS = Array.from({ length: 500 }, (_, index) => ({
@@ -24,7 +24,7 @@ function bar(row: string): GanttEvent<TimelineBar> {
   return { end: at, id: row, resourceId: row, start: at, title: row };
 }
 
-describe(useTimelineWindow, () => {
+describe(useWindowRows, () => {
   describe(getVisibleTimelineRows, () => {
     it("keeps the rows on screen and a few beyond each edge", () => {
       const visible = getVisibleTimelineRows(ROWS, {
@@ -79,7 +79,7 @@ describe(useTimelineWindow, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineWindow());
+    const { result } = renderHook(() => useWindowRows());
 
     expect(result.current).toStrictEqual({
       getVisibleTimelineRows: expect.any(Function),
@@ -89,7 +89,7 @@ describe(useTimelineWindow, () => {
   });
 
   it("returns the same functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimelineWindow());
+    const { rerender, result } = renderHook(() => useWindowRows());
     const first = result.current;
 
     rerender();

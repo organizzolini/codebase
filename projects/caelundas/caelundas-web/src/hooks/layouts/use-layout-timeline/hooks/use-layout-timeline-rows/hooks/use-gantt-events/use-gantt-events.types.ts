@@ -11,9 +11,9 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What timeline events gives.
+ * What gantt events gives.
  */
-export interface UseTimelineEventsResult {
+export interface UseGanttEventsResult {
   /**
    * Adds the row a leaf group's events are drawn on.
    */

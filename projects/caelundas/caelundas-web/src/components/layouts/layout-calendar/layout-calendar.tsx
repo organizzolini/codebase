@@ -57,7 +57,7 @@ export function LayoutCalendar(
       data-testid="layout-calendar"
       style={{ display: "contents" }}
     >
-      <CellGroupOrderingContext value={calendar.groupSort}>
+      <CellGroupOrderingContext value={calendar.cellGroupOrdering}>
         {layout === "month" ? (
           <LayoutCalendarMonth
             anchor={anchor}

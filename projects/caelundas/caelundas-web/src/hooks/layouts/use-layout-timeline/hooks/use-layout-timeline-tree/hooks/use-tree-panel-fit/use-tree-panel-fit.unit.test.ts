@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTimelineTree } from "./use-timeline-tree";
+import { useTreePanelFit } from "./use-tree-panel-fit";
 
 import type { GanttResource } from "@codebase/presentation";
 
@@ -15,9 +15,9 @@ const ROWS: GanttResource[] = [
   },
 ];
 
-describe(useTimelineTree, () => {
+describe(useTreePanelFit, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineTree(ROWS, [], BASE));
+    const { result } = renderHook(() => useTreePanelFit(ROWS, [], BASE));
 
     expect(result.current).toStrictEqual({
       panel: { nameColumnWidth: 344, width: 440 },
@@ -26,8 +26,8 @@ describe(useTimelineTree, () => {
   });
 
   it("narrows the panel when a group closes", () => {
-    const open = renderHook(() => useTimelineTree(ROWS, [], BASE));
-    const closed = renderHook(() => useTimelineTree(ROWS, ["a"], BASE));
+    const open = renderHook(() => useTreePanelFit(ROWS, [], BASE));
+    const closed = renderHook(() => useTreePanelFit(ROWS, ["a"], BASE));
 
     expect(closed.result.current.panel.nameColumnWidth).toBe(176);
     expect(open.result.current.panel.nameColumnWidth).toBeGreaterThan(

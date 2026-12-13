@@ -2,14 +2,14 @@ import { useCallback } from "react";
 
 import { useVirtualWindow } from "../../../../../../page/use-virtual-window/use-virtual-window";
 
-import { TIMELINE_OVERSCAN } from "./use-timeline-window.constants";
+import { TIMELINE_OVERSCAN } from "./use-window-rows.constants";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
 import type {
   TimelineRowBox,
   TimelineViewport,
-  UseTimelineWindowResult,
-} from "./use-timeline-window.types";
+  UseWindowRowsResult,
+} from "./use-window-rows.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -17,7 +17,7 @@ import type { GanttEvent } from "@codebase/presentation";
 /**
  * Picks the on-screen timeline rows plus a margin, and keeps only their bars.
  */
-export function useTimelineWindow(): UseTimelineWindowResult {
+export function useWindowRows(): UseWindowRowsResult {
   // 🪝 Hooks
   const { getRowOffsets, getVirtualWindow } = useVirtualWindow();
 

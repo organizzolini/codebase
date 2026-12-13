@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useBuildEventGroups } from "../../../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 
-import { useTimeline } from "./use-timeline";
+import { useRowLayout } from "./use-row-layout";
 
 import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -49,7 +49,7 @@ vi.mock(
   },
 );
 
-const { toTimelineRows } = renderHook(() => useTimeline()).result.current;
+const { toTimelineRows } = renderHook(() => useRowLayout()).result.current;
 
 const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
   .current;
@@ -158,9 +158,9 @@ function toTitles(resources: readonly GanttResource[]): unknown[] {
   return titles;
 }
 
-describe(useTimeline, () => {
+describe(useRowLayout, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimeline());
+    const { result } = renderHook(() => useRowLayout());
 
     expect(result.current).toStrictEqual({
       toCountColumns: expect.any(Function),
@@ -169,7 +169,7 @@ describe(useTimeline, () => {
   });
 
   it("keeps its functions across a rerender of the same inputs", () => {
-    const { rerender, result } = renderHook(() => useTimeline());
+    const { rerender, result } = renderHook(() => useRowLayout());
     const first = result.current;
 
     rerender();
@@ -179,7 +179,7 @@ describe(useTimeline, () => {
   });
 
   it("draws bars titled by a changed getEventLabel after a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimeline());
+    const { rerender, result } = renderHook(() => useRowLayout());
     const first = result.current.toTimelineRows;
 
     expect(first([record(0)], [], { fields: [] }).events[0]?.title).toBe(

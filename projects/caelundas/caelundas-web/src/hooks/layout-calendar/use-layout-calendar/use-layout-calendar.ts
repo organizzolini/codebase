@@ -8,9 +8,9 @@ import {
 import { useLayoutCalendarClusters } from "../use-layout-calendar-clusters/use-layout-calendar-clusters";
 
 import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { useGroupSort } from "./hooks/use-group-sort/use-group-sort";
+import { useCellGroupOrdering } from "./hooks/use-cell-group-ordering/use-cell-group-ordering";
+import { useEventCalendarEvents } from "./hooks/use-event-calendar-events/use-event-calendar-events";
 import { useLayoutCalendarScale } from "./hooks/use-layout-calendar-scale/use-layout-calendar-scale";
-import { useWeekEvents } from "./hooks/use-week-events/use-week-events";
 
 import type {
   UseLayoutCalendarProperties,
@@ -41,13 +41,13 @@ export function useLayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const { toCalendarEvents } = useWeekEvents();
-  const { groupSort } = useGroupSort({ facets, groupOrder });
+  const { toCalendarEvents } = useEventCalendarEvents();
+  const { cellGroupOrdering } = useCellGroupOrdering({ facets, groupOrder });
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
     events,
-    fields: groupSort.fields,
+    fields: cellGroupOrdering.fields,
     groupColors,
     grouping,
     groupOrder,
@@ -115,9 +115,9 @@ export function useLayoutCalendar(
 
   // 🎁 Result
   return {
+    cellGroupOrdering,
     contentClassName: scale.geometry.contentClassName,
     frame,
     grid,
-    groupSort,
   };
 }

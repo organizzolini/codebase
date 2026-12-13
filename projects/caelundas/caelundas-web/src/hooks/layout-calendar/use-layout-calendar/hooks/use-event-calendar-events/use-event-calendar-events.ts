@@ -5,7 +5,7 @@ import { useCalendarLoader } from "../../../../query-data/use-calendar-loader/us
 
 import type { CalendarEventsContext } from "../../../../../components/layouts/layout-calendar/components/layout-calendar-week/layout-calendar-week.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseWeekEventsResult } from "./use-week-events.types";
+import type { UseEventCalendarEventsResult } from "./use-event-calendar-events.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -13,7 +13,7 @@ import type { CalendarEvent } from "@codebase/presentation";
 /**
  * Gives how the events a layout draws become the event calendar's: none for the month, and a block's long event behind its block.
  */
-export function useWeekEvents(): UseWeekEventsResult {
+export function useEventCalendarEvents(): UseEventCalendarEventsResult {
   // 🪝 Hooks
   const { toCalendarEvent } = useCalendarLoader();
 

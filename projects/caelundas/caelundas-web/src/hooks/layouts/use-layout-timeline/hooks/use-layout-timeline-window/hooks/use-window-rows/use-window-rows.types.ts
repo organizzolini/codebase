@@ -22,7 +22,7 @@ export interface TimelineViewport {
 /**
  * What timeline window gives.
  */
-export interface UseTimelineWindowResult {
+export interface UseWindowRowsResult {
   /**
    * Ids of rows on screen plus a few beyond each edge.
    */

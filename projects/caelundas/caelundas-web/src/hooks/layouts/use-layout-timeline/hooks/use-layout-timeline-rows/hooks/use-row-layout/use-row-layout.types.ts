@@ -28,9 +28,9 @@ export interface TimelineRowsOptions {
 }
 
 /**
- * What the timeline draws: rows, count column and visible-rows watch.
+ * What row layout gives: rows, count column and visible-rows watch.
  */
-export interface UseTimelineResult {
+export interface UseRowLayoutResult {
   /**
    * The tree panel's extra column of event counts.
    */

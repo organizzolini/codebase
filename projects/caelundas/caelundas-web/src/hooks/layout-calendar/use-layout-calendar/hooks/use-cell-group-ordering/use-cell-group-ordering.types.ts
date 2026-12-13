@@ -7,14 +7,14 @@ import type { FacetFieldsFragment } from "../../../../../graphql/generated/opera
 /**
  * The facets that name its roots, and the API's order of groups.
  */
-export interface UseGroupSortProperties {
+export interface UseCellGroupOrderingProperties {
   facets: readonly FacetFieldsFragment[];
   groupOrder: null | readonly GroupOrder[] | undefined;
 }
 
 /**
- * What builds a cell's groups, and how they are ordered.
+ * What cell group ordering gives.
  */
-export interface UseGroupSortResult {
-  groupSort: CellGroupOrdering;
+export interface UseCellGroupOrderingResult {
+  cellGroupOrdering: CellGroupOrdering;
 }

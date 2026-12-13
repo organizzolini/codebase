@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 /**
  * The tree panel fitted to the rows, and its pane's style.
  */
-export interface UseTimelineTreeResult {
+export interface UseTreePanelFitResult {
   /**
    * The Gantt's tree panel, its names column as wide as the widest row.
    */

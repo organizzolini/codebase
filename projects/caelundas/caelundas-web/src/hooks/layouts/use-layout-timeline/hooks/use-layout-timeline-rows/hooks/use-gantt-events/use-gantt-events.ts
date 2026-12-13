@@ -8,7 +8,7 @@ import type {
 import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
-import type { UseTimelineEventsResult } from "./use-timeline-events.types";
+import type { UseGanttEventsResult } from "./use-gantt-events.types";
 import type { GanttEvent } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -16,7 +16,7 @@ import type { GanttEvent } from "@codebase/presentation";
 /**
  * Gives the pieces a timeline lays groups out with: the groups still to place, each group's row, its events row, and an event's bar.
  */
-export function useTimelineEvents(): UseTimelineEventsResult {
+export function useGanttEvents(): UseGanttEventsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
