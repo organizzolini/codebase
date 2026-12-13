@@ -1,62 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_MEANING } from "./assay-survey.constants";
-import { addPage } from "./assay-survey.utilities";
+import { advance, remainingOf } from "./assay-survey.utilities";
 
-import type { BlockMeaningSummary } from "../block-meaning/block-meaning.types";
+import type { AssayState } from "./assay-survey.types";
 
-/** A page that judged two candidates and failed one, naming a blocker. */
-const PAGE: BlockMeaningSummary = {
-  blocked: [{ candidateId: "a", form: "unnew", senseIds: ["s"] }],
-  embedRequests: 1,
-  failed: 1,
-  judgeRequests: 2,
-  lastPlace: 4,
-  model: "model",
-  passed: 1,
-  pending: 3,
-  quotaExhausted: false,
-  unjudged: 1,
-  unsearched: 0,
-  version: "version",
-};
+/** A state in a phase with a budget. */
+function stateIn(
+  phase: AssayState["phase"],
+  budget: null | number,
+): AssayState {
+  return { budget, cursor: "last", phase, processed: 3, unrated: [] };
+}
 
-describe(addPage, () => {
-  it("adds a page to a run that has taken none", () => {
-    expect(addPage(EMPTY_MEANING, PAGE)).toStrictEqual({
-      blocked: PAGE.blocked,
-      embedRequests: 1,
-      failed: 1,
-      judgeRequests: 2,
-      model: "model",
-      pages: 1,
-      passed: 1,
-      pending: 3,
-      unjudged: 1,
-      unsearched: 0,
-      version: "version",
+describe("assay survey utilities", () => {
+  describe(advance, () => {
+    it("moves each phase to the next with no cursor and the count kept", () => {
+      expect(advance(stateIn("embed", null))).toStrictEqual({
+        cursor: null,
+        phase: "nearest",
+        processed: 3,
+      });
+      expect(advance(stateIn("nearest", null)).phase).toBe("judge");
+    });
+
+    it("stays in the last phase", () => {
+      expect(advance(stateIn("judge", null)).phase).toBe("judge");
     });
   });
 
-  it("adds every count and keeps every blocker over two pages", () => {
-    const second = {
-      ...PAGE,
-      blocked: [{ candidateId: "b", form: "unsinge", senseIds: ["t"] }],
-      unsearched: 2,
-    };
-    const total = addPage(addPage(EMPTY_MEANING, PAGE), second);
-
-    expect(total).toMatchObject({
-      embedRequests: 2,
-      failed: 2,
-      judgeRequests: 4,
-      pages: 2,
-      pending: 6,
-      unsearched: 2,
+  describe(remainingOf, () => {
+    it("is the budget, or unlimited without one", () => {
+      expect(remainingOf(stateIn("embed", 4))).toBe(4);
+      expect(remainingOf(stateIn("embed", null))).toBe(
+        Number.POSITIVE_INFINITY,
+      );
     });
-    expect(total.blocked.map(({ form }) => form)).toStrictEqual([
-      "unnew",
-      "unsinge",
-    ]);
   });
 });

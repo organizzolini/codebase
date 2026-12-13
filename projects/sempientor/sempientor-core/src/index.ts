@@ -17,10 +17,9 @@ export type {
 export { AssaySurveyModule as SempientorAssaySurveyModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.module";
 export { AssaySurveyService as SempientorAssaySurveyService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
 export type {
+  AssayPhase,
   AssaySurveyInput,
   AssaySurveySummary,
-  FormSummary,
-  MeaningSummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.types";
 export { AttestCandidatesModule as SempientorAttestCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.module";
 export { AttestCandidatesService as SempientorAttestCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";

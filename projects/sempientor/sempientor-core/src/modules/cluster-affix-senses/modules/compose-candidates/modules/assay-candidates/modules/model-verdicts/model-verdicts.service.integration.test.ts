@@ -14,14 +14,16 @@ import {
 } from "@codebase/sempientor-db";
 
 import {
+  recordAttestation,
+  recordFormBlocking,
+} from "../../../../../../../../../testing/legacy-assays";
+import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { OCCUPANCIES_SQL } from "../../../../compose-candidates.constants";
-import { AssayCandidatesModule } from "../../assay-candidates.module";
-import { AssayCandidatesService } from "../../assay-candidates.service";
 
 import { ModelVerdictsModule } from "./model-verdicts.module";
 import { ModelVerdictsService } from "./model-verdicts.service";
@@ -45,7 +47,6 @@ const inputOf = (form: string): string =>
   `Does a word carry the meaning of ${form}?`;
 
 describe(ModelVerdictsService, () => {
-  let assays: AssayCandidatesService;
   let database: DatabaseTestingModule;
   let service: ModelVerdictsService;
   let surveyId: string;
@@ -100,11 +101,10 @@ describe(ModelVerdictsService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, AssayCandidatesModule, ModelVerdictsModule],
+      imports: [IngestionModule, ModelVerdictsModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
-    assays = database.module.get(AssayCandidatesService);
     service = database.module.get(ModelVerdictsService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -132,15 +132,12 @@ describe(ModelVerdictsService, () => {
       [surveyId, FORMS],
     );
     await database.dataSource.query(OCCUPANCIES_SQL, [surveyId, "en"]);
-    await assays.assayFormBlocking(surveyId);
-    await assays.recordVerdicts({
-      assay: "attestation",
-      verdicts: [
-        { candidateId: await idOf("unnew"), verdict: "passed" },
-        { candidateId: await idOf("unsinge"), verdict: "passed" },
-        { candidateId: await idOf("wraper"), verdict: "failed" },
-      ],
-    });
+    await recordFormBlocking(database.dataSource, surveyId);
+    await recordAttestation(database.dataSource, [
+      { candidateId: await idOf("unnew"), verdict: "passed" },
+      { candidateId: await idOf("unsinge"), verdict: "passed" },
+      { candidateId: await idOf("wraper"), verdict: "failed" },
+    ]);
   });
 
   afterAll(async () => {

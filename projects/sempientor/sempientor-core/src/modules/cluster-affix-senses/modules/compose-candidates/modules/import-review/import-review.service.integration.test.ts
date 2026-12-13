@@ -20,7 +20,6 @@ import { DiscoverAffixesModule } from "../../../../../morphemize/modules/discove
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
-import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { ExportCandidatesModule } from "../export-candidates/export-candidates.module";
 import { ExportCandidatesService } from "../export-candidates/export-candidates.service";
@@ -112,7 +111,6 @@ describe(ImportReviewService, () => {
         DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
-        AssayCandidatesModule,
         ModelVerdictsModule,
         RecordCoinagesModule,
         ExportCandidatesModule,

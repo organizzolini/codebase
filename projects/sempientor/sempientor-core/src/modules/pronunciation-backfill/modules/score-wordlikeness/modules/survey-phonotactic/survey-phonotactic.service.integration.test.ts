@@ -32,9 +32,9 @@ import { scoreTranscription } from "../../score-wordlikeness.utilities";
 import { SurveyPhonotacticModule } from "./survey-phonotactic.module";
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
-import type { AssayCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/assay-candidates.service";
-import type { AttestCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
 import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
+import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
+import type { Model } from "../../../../../model/model.types";
 import type {
   SurveyPhonotacticInput,
   SurveyPhonotacticSummary,
@@ -376,18 +376,18 @@ describe(SurveyPhonotacticService, () => {
     await learnFixtures();
 
     const { surveyId } = await run();
-    const assayCandidates = createMock<AssayCandidatesService>();
+    const meaning = createMock<BlockMeaningService>();
     const assay = new AssaySurveyService(
-      assayCandidates,
-      createMock<AttestCandidatesService>(),
-      createMock<BlockMeaningService>(),
       database.dataSource,
+      createMock<GraphRunsService>(),
+      meaning,
+      createMock<Model>(),
     );
 
     await expect(assay.assaySurvey({ surveyId })).rejects.toThrow(
       /phonotactic survey/u,
     );
-    expect(assayCandidates.assayFormBlocking).not.toHaveBeenCalled();
+    expect(meaning.embedGlosses).not.toHaveBeenCalled();
     await expect(
       database.dataSource.query(
         "select 1 from candidates where survey_id = $1 and form_verdict is not null",

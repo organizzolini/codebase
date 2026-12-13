@@ -1,36 +1,5 @@
 // 🏷️ Types
 
-import type { attestCandidatesInputSchema } from "./attest-candidates.constants";
-import type { z } from "zod";
-
-/** Whether each source attests one pending candidate. */
-export interface AttestationFinding {
-  readonly candidateId: string;
-  readonly corpus: boolean;
-  readonly lexicon: boolean;
-}
-
-/** What an attestation run is asked. */
-export type AttestCandidatesInput = z.input<typeof attestCandidatesInputSchema>;
-
-/** What one run did; counts cover the candidates it assayed. */
-export interface AttestCandidatesSummary {
-  /** Candidates assayed, whatever the verdict. */
-  readonly assayed: number;
-
-  /** Candidates the lexicon and the corpus both attest, failed. */
-  readonly both: number;
-
-  /** Candidates only the corpus attests, failed. */
-  readonly corpusOnly: number;
-
-  /** Candidates only the lexicon attests, failed. */
-  readonly lexiconOnly: number;
-
-  /** Candidates neither source attests, passed. */
-  readonly passed: number;
-}
-
 /** A local corpus file and its language. */
 export interface LoadFrequenciesFileInput {
   /** Lines per transaction; defaults to the graph runs line batch size. */

@@ -19,9 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
-- **bank**: A test candidate of a German survey that attestation fails through the lexicon.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
-- **blocker**: A sense of a different word that the judge names as already carrying a candidate's meaning, which fails the candidate.
 - **cancellation**: Operands of a probe whose weighted unit vectors sum to nearly nothing, within the precision the stored vectors keep, which leaves no direction to probe.
 - **centre**: The point midway between a cell's edges on every axis, from which its nearest senses are measured.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
@@ -66,7 +64,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
-- **german**: A test survey whose language parameter is de, which no English lexicon word or corpus row attests.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
@@ -87,6 +84,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **interrupt**: To stop a run partway, as a lost connection does; the embedding run keeps the batches already written and a rerun takes the rest.
 - **invoke**: To run a compiled graph once: `GraphRunsService.run` invokes the batch loop with a fresh state on a new thread, or with `null` to continue the saved one.
 - **ipa**: The International Phonetic Alphabet transcription of how a word is said.
+- **ish**: A test suffix meaning somewhat, applied to the base kind.
 - **isolation**: The transaction isolation level, which a test's stand-in transaction receives and ignores.
 - **iy**: ARPAbet symbol for the vowel of see, written i in IPA.
 - **jh**: ARPAbet symbol for the consonant of judge, written dʒ in IPA.
@@ -125,6 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
 - **partner**: The live cluster of a higher label a cluster is most similar to, kept so the closest pair is found without comparing every pair.
 - **peel**: To strip a known prefix or suffix off the edge of a word, restoring the base's spelling, to find the roots it may be built from.
+- **phase**: One of the three steps of an assay, which a resumed run continues in.
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.
@@ -195,8 +194,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **undecided**: Describes a survivor with no review decision and no coinage yet, which the export lists and a summary counts as awaiting review.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
-- **unfairly**: A test candidate that neither the fixture lexicon nor the fixture corpus attests, so attestation passes it.
-- **unfasten**: A fixture corpus word, counted twice in the glosses, that no fixture lemma spells, so only the corpus attests it.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
 - **unjudged**: Describes a candidate the judge's reply omitted or garbled, left pending and counted so a rerun judges it.
 - **unkind**: A fixture word and candidate: the negative sense of un applied to kind, occupied by the attested entry of the same spelling.
@@ -206,8 +203,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
 - **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
-- **unsearched**: Describes a candidate whose description found no embedded sense to compare, left pending and never sent to the judge.
-- **unseemly**: A test candidate the corpus attests through its capitalized token, once, so only a low occurrence floor passes it.
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
@@ -216,7 +211,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
 - **wiktionary**: Whether a split or morpheme form is listed by the Wiktionary etymology, rather than only found by discovery.
-- **window**: The pending candidates one blocking run takes after a form, whose last form starts the next window.
 - **winter**: A fixture adjective whose entry has no gloss, used to test that a word with no senses is still written.
 - **woman**: A fixture sense in the probe test, the operand an analogy adds.
 - **wordlikeness**: How English a phoneme sequence sounds, scored as the mean log probability of its positioned segments and pairs.

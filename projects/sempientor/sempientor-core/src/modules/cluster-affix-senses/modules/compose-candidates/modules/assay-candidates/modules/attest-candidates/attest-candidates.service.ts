@@ -3,45 +3,32 @@ import { Injectable } from "@nestjs/common";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
-import { AssayCandidatesService } from "../../assay-candidates.service";
 
 import {
-  attestCandidatesInputSchema,
   EMPTY_LOAD_SUMMARY,
-  EMPTY_SUMMARY,
-  FINDINGS_SQL,
   languageSchema,
-  SURVEY_LANGUAGE_SQL,
   UPSERT_FREQUENCIES_SQL,
 } from "./attest-candidates.constants";
 import {
   addLoadSummaries,
   parseFrequencyLine,
-  tally,
-  toVerdict,
 } from "./attest-candidates.utilities";
 
 import type {
-  AttestationFinding,
-  AttestCandidatesInput,
-  AttestCandidatesSummary,
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
 } from "./attest-candidates.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Assays whether a survey's candidates are already words, against the attested
- * lexicon and a frequency corpus the user loads, ignoring case. A candidate
- * either source attests fails and is kept with that source; a rerun assays only
- * the pending ones. It calls no model and no network.
+ * Loads the frequency corpus a user supplies into the database, a batch of
+ * lines at a time as a resumable graph run. It calls no model and no network.
  */
 @Injectable()
 export class AttestCandidatesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly assayCandidates: AssayCandidatesService,
     private readonly dataSource: DataSource,
     private readonly graphRuns: GraphRunsService,
   ) {}
@@ -88,43 +75,6 @@ export class AttestCandidatesService {
   }
 
   // 🌎 Public Methods
-
-  /** Assays every pending candidate of the survey in batches, recording each verdict. */
-  async attestCandidates(
-    input: AttestCandidatesInput,
-  ): Promise<AttestCandidatesSummary> {
-    const { batchSize, minimumOccurrences, surveyId } =
-      attestCandidatesInputSchema.parse(input);
-    const [survey] = await this.dataSource.query<{ language: string }[]>(
-      SURVEY_LANGUAGE_SQL,
-      [surveyId],
-    );
-
-    if (survey === undefined) {
-      throw new Error(`The survey ${surveyId} does not exist.`);
-    }
-
-    const findNext = async (): Promise<AttestationFinding[]> =>
-      this.dataSource.query<AttestationFinding[]>(FINDINGS_SQL, [
-        surveyId,
-        batchSize,
-        survey.language,
-        minimumOccurrences,
-      ]);
-    let summary: AttestCandidatesSummary = EMPTY_SUMMARY;
-    let findings = await findNext();
-
-    while (findings.length > 0) {
-      await this.assayCandidates.recordVerdicts({
-        assay: "attestation",
-        verdicts: findings.map((finding) => toVerdict(finding)),
-      });
-      summary = tally(summary, findings);
-      findings = await findNext();
-    }
-
-    return summary;
-  }
 
   /**
    * Loads a local corpus file after the lines already saved, skipping

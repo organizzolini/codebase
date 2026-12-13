@@ -19,7 +19,6 @@ import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
 import { ComposeCandidatesService } from "../../compose-candidates.service";
-import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { DefineCoinagesModule } from "../define-coinages/define-coinages.module";
 import { DefineCoinagesService } from "../define-coinages/define-coinages.service";
@@ -113,7 +112,6 @@ describe(RenderDictionaryService, () => {
         DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
-        AssayCandidatesModule,
         ModelVerdictsModule,
         RecordCoinagesModule,
         ExportCandidatesModule,

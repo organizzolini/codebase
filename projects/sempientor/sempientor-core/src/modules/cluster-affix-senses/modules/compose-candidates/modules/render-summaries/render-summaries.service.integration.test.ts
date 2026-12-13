@@ -19,7 +19,6 @@ import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
 import { ComposeCandidatesService } from "../../compose-candidates.service";
-import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { ModelVerdictsService } from "../assay-candidates/modules/model-verdicts/model-verdicts.service";
 import { ExportCandidatesModule } from "../export-candidates/export-candidates.module";
@@ -98,7 +97,6 @@ describe(RenderSummariesService, () => {
         DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
-        AssayCandidatesModule,
         ModelVerdictsModule,
         RecordCoinagesModule,
         ExportCandidatesModule,

@@ -1,8 +1,6 @@
 // 🏷️ Types
 
-import type { blockMeaningInputSchema } from "./block-meaning.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
-import type { z } from "zod";
 
 /** What a judge's reply did to a group of candidates. */
 export interface AppliedJudgments {
@@ -21,49 +19,6 @@ export interface BlockedCandidate {
   /** The similar senses the judge named, best match first. */
   readonly senseIds: readonly string[];
 }
-
-/** What a meaning blocking run is asked. */
-export type BlockMeaningInput = z.input<typeof blockMeaningInputSchema>;
-
-/** What one run did; counts cover the pending candidates it took. */
-export interface BlockMeaningSummary {
-  /** The candidates the judge failed, with the senses it named. */
-  readonly blocked: readonly BlockedCandidate[];
-
-  /** Embedding requests the run sent. */
-  readonly embedRequests: number;
-
-  /** Candidates failed: a different word carries the meaning. */
-  readonly failed: number;
-
-  /** Judging requests the run sent. */
-  readonly judgeRequests: number;
-
-  /** The place of the last pending candidate taken, null when none was. */
-  readonly lastPlace: null | number;
-
-  /** The model that judged. */
-  readonly model: string;
-
-  /** Candidates passed: no different word carries the meaning. */
-  readonly passed: number;
-
-  /** Pending candidates the run took, whatever came of them. */
-  readonly pending: number;
-
-  /** Whether the daily quota ended the run before it finished. */
-  readonly quotaExhausted: boolean;
-
-  /** Candidates left pending because the reply omitted or garbled them. */
-  readonly unjudged: number;
-
-  /** Candidates left pending because the search found no sense to judge. */
-  readonly unsearched: number;
-
-  /** The implementation that judged. */
-  readonly version: string;
-}
-
 /** A candidate's text: its form and the description built from its parts. */
 export interface CandidateDescription {
   readonly candidateId: string;
@@ -72,6 +27,18 @@ export interface CandidateDescription {
 
   /** The forms of the candidate's roots, whose own senses are no blocker. */
   readonly rootForms: readonly string[];
+}
+
+/** What one judging request did. */
+export interface JudgedBatch {
+  /** Readings the request carried, rated or not. */
+  readonly attempted: number;
+
+  /** Readings the reply rated and the run recorded. */
+  readonly judged: number;
+
+  /** Ids of the readings the reply left unrated. */
+  readonly unrated: readonly string[];
 }
 
 /** A sense of an existing word, near a candidate in meaning. */
@@ -100,15 +67,29 @@ export interface PartRow {
   readonly kind: MorphemeKind;
 }
 
-/** A run's tally while it works, which a summary is made from. */
-export interface Run {
-  readonly blocked: BlockedCandidate[];
-  embedRequests: number;
-  judged: number;
-  judgeRequests: number;
-  quotaExhausted: boolean;
-  unjudged: number;
-  unsearched: number;
+/** A reading with its composed gloss and the word nearest it. */
+export interface PendingReading {
+  readonly form: string;
+  readonly gloss: null | string;
+  readonly id: string;
+  readonly nearestLemma: null | string;
+  readonly nearestSimilarity: null | number;
+}
+
+/** What one placing batch did. */
+export interface PlacedBatch {
+  /** Readings placed. */
+  readonly count: number;
+
+  /** The id of the last reading placed, null when none was. */
+  readonly last: null | string;
+}
+
+/** A rating the reply gave one reading. */
+export interface RatedReading {
+  readonly id: string;
+  readonly rating: number;
+  readonly verdict: string;
 }
 
 /** One verdict on a candidate and the input it was judged from. */

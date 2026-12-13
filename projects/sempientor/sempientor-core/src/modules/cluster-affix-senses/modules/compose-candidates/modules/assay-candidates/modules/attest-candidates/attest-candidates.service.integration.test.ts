@@ -18,8 +18,6 @@ import {
 } from "../../../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
-import { AssayCandidatesModule } from "../../assay-candidates.module";
-import { AssayCandidatesService } from "../../assay-candidates.service";
 
 import { AttestCandidatesModule } from "./attest-candidates.module";
 import { AttestCandidatesService } from "./attest-candidates.service";
@@ -41,57 +39,10 @@ const FIXTURES = path.join(
 /** Genuine counts of the words in the glosses of the fixture lexicon. */
 const CORPUS_FILE = path.join(FIXTURES, "corpus-frequencies.tsv");
 
-// Forms a lemma spells (unkind, undo, UNWRAP in capitals), forms only the corpus spells
-// (unfasten, and unseemly from its Unseemly), and gaps.
-/** Eight candidate forms: five attested, three gaps. */
-const FORMS = [
-  "unkind",
-  "UNWRAP",
-  "undo",
-  "unfasten",
-  "unseemly",
-  "unnew",
-  "unsinge",
-  "wraper",
-];
-
 describe(AttestCandidatesService, () => {
   let database: DatabaseTestingModule;
   let service: AttestCandidatesService;
-  let surveyId: string;
   let wordLines: string[];
-
-  /** Inserts candidates with these forms into a survey. */
-  async function addCandidates(survey: string, forms: string[]): Promise<void> {
-    await database.dataSource.query(
-      `insert into candidates (survey_id, form) select $1, f from unnest($2::text[]) as t(f)`,
-      [survey, forms],
-    );
-  }
-
-  /** Every candidate of a survey with its recorded verdict and source, by form. */
-  async function recorded(
-    survey = surveyId,
-  ): Promise<Record<string, [null | string, null | string]>> {
-    const rows = await database.dataSource.query<
-      {
-        attestation_source: null | string;
-        attestation_verdict: null | string;
-        form: string;
-      }[]
-    >(
-      `select form, attestation_verdict, attestation_source from candidates
-        where survey_id = $1 order by form`,
-      [survey],
-    );
-
-    return Object.fromEntries(
-      rows.map((row) => [
-        row.form,
-        [row.attestation_verdict, row.attestation_source],
-      ]),
-    );
-  }
 
   /** The stored count of a word in a language, if any. */
   async function occurrencesOf(
@@ -117,7 +68,7 @@ describe(AttestCandidatesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [AssayCandidatesModule, AttestCandidatesModule, IngestionModule],
+      imports: [AttestCandidatesModule, IngestionModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -132,181 +83,12 @@ describe(AttestCandidatesService, () => {
       .get(IngestionService)
       .ingestFile(await writeLinesFile(wordLines));
     await service.loadFrequenciesFile({ path: CORPUS_FILE });
-
-    const [survey] = await database.dataSource.query<{ id: string }[]>(
-      `insert into surveys (kind, parameters) values ('morphological', '{}')
-       returning id`,
-    );
-
-    surveyId = survey?.id ?? "";
-    await addCandidates(surveyId, FORMS);
   });
 
   afterAll(async () => {
     await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
-
-  it("fails a form the lexicon or the corpus attests, whatever its case, and passes a gap", async () => {
-    expect.hasAssertions();
-
-    await expect(service.attestCandidates({ surveyId })).resolves.toStrictEqual(
-      {
-        assayed: FORMS.length,
-        both: 1,
-        corpusOnly: 2,
-        lexiconOnly: 2,
-        passed: 3,
-      },
-    );
-    await expect(recorded()).resolves.toStrictEqual({
-      undo: ["failed", "both"],
-      unfasten: ["failed", "corpus"],
-      unkind: ["failed", "lexicon"],
-      unnew: ["passed", null],
-      unseemly: ["failed", "corpus"],
-      unsinge: ["passed", null],
-      UNWRAP: ["failed", "lexicon"],
-      wraper: ["passed", null],
-    });
-  });
-
-  it("keeps a failed candidate and finds it by its verdict", async () => {
-    expect.hasAssertions();
-
-    await service.attestCandidates({ surveyId });
-
-    const assay = database.module.get(AssayCandidatesService);
-    const failed = await assay.narrowCandidates({
-      attestation: "failed",
-      surveyId,
-    });
-    const counted = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from candidates where survey_id = $1",
-      [surveyId],
-    );
-
-    expect(failed.map(({ form }) => form).toSorted()).toStrictEqual(
-      ["UNWRAP", "undo", "unfasten", "unkind", "unseemly"].toSorted(),
-    );
-    expect(Number(counted[0]?.count)).toBe(FORMS.length);
-  });
-
-  it("assays only the pending candidates on a rerun and never revises a verdict", async () => {
-    expect.hasAssertions();
-
-    await service.attestCandidates({ surveyId });
-    await service.loadFrequenciesFile({
-      path: await writeLinesFile(["wraper\t7"], "tsv"),
-    });
-    await addCandidates(surveyId, ["unfair", "unfairly"]);
-
-    await expect(service.attestCandidates({ surveyId })).resolves.toStrictEqual(
-      { assayed: 2, both: 0, corpusOnly: 0, lexiconOnly: 1, passed: 1 },
-    );
-    await expect(recorded()).resolves.toMatchObject({
-      unfair: ["failed", "lexicon"],
-      unfairly: ["passed", null],
-      wraper: ["passed", null],
-    });
-    await expect(service.attestCandidates({ surveyId })).resolves.toStrictEqual(
-      { assayed: 0, both: 0, corpusOnly: 0, lexiconOnly: 0, passed: 0 },
-    );
-  });
-
-  it("counts a corpus word as attesting only at the occurrence floor", async () => {
-    expect.hasAssertions();
-
-    await service.attestCandidates({ minimumOccurrences: 2, surveyId });
-
-    await expect(recorded()).resolves.toMatchObject({
-      unfasten: ["failed", "corpus"],
-      unseemly: ["passed", null],
-    });
-  });
-
-  it("reaches the same verdicts in small batches", async () => {
-    expect.hasAssertions();
-
-    await service.attestCandidates({ batchSize: 3, surveyId });
-
-    await expect(recorded()).resolves.toMatchObject({
-      undo: ["failed", "both"],
-      unnew: ["passed", null],
-      UNWRAP: ["failed", "lexicon"],
-    });
-  });
-
-  it("assays in the survey's language, so another language's lexicon and corpus do not attest", async () => {
-    expect.hasAssertions();
-
-    const [german] = await database.dataSource.query<{ id: string }[]>(
-      `insert into surveys (kind, parameters) values ('morphological', '{"language":"de"}')
-       returning id`,
-    );
-    const germanId = german?.id ?? "";
-
-    await addCandidates(germanId, ["unkind", "unfasten"]);
-    await service.attestCandidates({ surveyId: germanId });
-
-    await expect(recorded(germanId)).resolves.toStrictEqual({
-      unfasten: ["passed", null],
-      unkind: ["passed", null],
-    });
-  });
-
-  it("attests a German word and a German corpus row in the German survey", async () => {
-    expect.hasAssertions();
-
-    // Disclosed test input: a German lemma and corpus row, written for this test.
-    await database.dataSource.query(
-      `insert into words (language, lemma, part_of_speech) values ('de', 'Bank', 'noun')`,
-    );
-    await service.loadFrequenciesFile({
-      language: "de",
-      path: await writeLinesFile(["hand\t2"], "tsv"),
-    });
-
-    const [german] = await database.dataSource.query<{ id: string }[]>(
-      `insert into surveys (kind, parameters) values ('morphological', '{"language":"de"}')
-       returning id`,
-    );
-    const germanId = german?.id ?? "";
-
-    await addCandidates(germanId, ["bank", "hand", "unkind"]);
-    await service.attestCandidates({ surveyId: germanId });
-
-    await expect(recorded(germanId)).resolves.toStrictEqual({
-      bank: ["failed", "lexicon"],
-      hand: ["failed", "corpus"],
-      unkind: ["passed", null],
-    });
-  });
-
-  it("attests against the lexicon alone when no corpus is loaded", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.query("truncate table corpus_frequencies");
-    await service.attestCandidates({ surveyId });
-
-    await expect(recorded()).resolves.toMatchObject({
-      undo: ["failed", "lexicon"],
-      unfasten: ["passed", null],
-    });
-  });
-
-  it("rejects an unknown survey and invalid input", async () => {
-    expect.hasAssertions();
-
-    await expect(
-      service.attestCandidates({
-        surveyId: "019b0000-0000-7000-8000-000000000001",
-      }),
-    ).rejects.toThrow("does not exist");
-    await expect(
-      service.attestCandidates({ batchSize: 0, surveyId }),
-    ).rejects.toThrow(ZodError);
-  });
 
   describe("loading a corpus", () => {
     /** A corpus file of `lines`; the counts below are synthetic, written for this test. */

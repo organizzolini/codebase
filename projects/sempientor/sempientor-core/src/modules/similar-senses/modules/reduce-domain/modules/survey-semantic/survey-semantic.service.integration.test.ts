@@ -36,9 +36,9 @@ import { ReduceDomainService } from "../../reduce-domain.service";
 
 import { SurveySemanticService } from "./survey-semantic.service";
 
-import type { AssayCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/assay-candidates.service";
-import type { AttestCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
 import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
+import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
+import type { Model } from "../../../../../model/model.types";
 import type { AxisInput } from "../../reduce-domain.types";
 import type { SurveySemanticInput } from "./survey-semantic.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -450,18 +450,18 @@ describe(SurveySemanticService, () => {
       expect.hasAssertions();
 
       const { surveyId } = await survey.surveySemantic(input());
-      const assayCandidates = createMock<AssayCandidatesService>();
+      const meaning = createMock<BlockMeaningService>();
       const assay = new AssaySurveyService(
-        assayCandidates,
-        createMock<AttestCandidatesService>(),
-        createMock<BlockMeaningService>(),
         database.dataSource,
+        createMock<GraphRunsService>(),
+        meaning,
+        createMock<Model>(),
       );
 
       await expect(assay.assaySurvey({ surveyId })).rejects.toThrow(
         /semantic survey: its candidates are empty cells/u,
       );
-      expect(assayCandidates.assayFormBlocking).not.toHaveBeenCalled();
+      expect(meaning.embedGlosses).not.toHaveBeenCalled();
     });
 
     it("exports its cells only with pending included, best cell first, with the cell as evidence", async () => {

@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { recordFormBlocking } from "../../../../../../../testing/legacy-assays";
 import {
   removeLineFiles,
   writeStreamFile,
@@ -19,8 +20,6 @@ import {
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
 import { OCCUPANCIES_SQL } from "../../compose-candidates.constants";
-import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
-import { AssayCandidatesService } from "../assay-candidates/assay-candidates.service";
 
 import {
   CandidateNotFoundError,
@@ -78,7 +77,7 @@ describe(RecordCoinagesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, AssayCandidatesModule, RecordCoinagesModule],
+      imports: [IngestionModule, RecordCoinagesModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -109,9 +108,7 @@ describe(RecordCoinagesService, () => {
       [surveyId, FORMS],
     );
     await database.dataSource.query(OCCUPANCIES_SQL, [surveyId, "en"]);
-    await database.module
-      .get(AssayCandidatesService)
-      .assayFormBlocking(surveyId);
+    await recordFormBlocking(database.dataSource, surveyId);
   });
 
   afterAll(async () => {

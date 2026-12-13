@@ -1,46 +1,51 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
+import {
+  EMBED_BATCH_SIZE,
+  MODEL,
+} from "../../../../../../../model/model.constants";
 import {
   SEMANTIC_SURVEY_MARKER,
   SURVEY_MARKER,
 } from "../../../../compose-candidates.constants";
-import { AssayCandidatesService } from "../../assay-candidates.service";
-import { AttestCandidatesService } from "../attest-candidates/attest-candidates.service";
 import { BlockMeaningService } from "../block-meaning/block-meaning.service";
 
 import {
+  ASSAY_PHASES,
   assaySurveyInputSchema,
-  EMPTY_MEANING,
-  FORM_COUNTS_SQL,
   SURVEY_MARKER_SQL,
 } from "./assay-survey.constants";
-import { addPage } from "./assay-survey.utilities";
+import { advance, remainingOf } from "./assay-survey.utilities";
 
+import type { BatchResult } from "../../../../../../../graph-runs/graph-runs.types";
+import type { Model } from "../../../../../../../model/model.types";
 import type {
+  AssayContext,
+  AssayState,
   AssaySurveyInput,
-  AssaySurveyOptions,
   AssaySurveySummary,
-  FormSummary,
-  MeaningSummary,
+  Tally,
 } from "./assay-survey.types";
 
 /**
- * Runs a survey's candidates through the assays in cost order: form blocking,
- * then attestation, then meaning blocking, the only one that asks a model.
- * A spent daily quota ends the run with `quotaExhausted` set and everything
- * recorded kept, and a rerun resumes at the candidates still pending.
+ * Fills a survey's meaning columns in three phases of one resumable run: embed
+ * each reading's composed gloss, place it against the nearest word, then have
+ * the model judge it. One graph loop does a batch per checkpoint, the state
+ * names the phase, and `limit` is one budget of readings across the phases, so
+ * a rerun continues in the phase and at the reading where the last one stopped.
  */
 @Injectable()
 export class AssaySurveyService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly assayCandidates: AssayCandidatesService,
-    private readonly attestCandidates: AttestCandidatesService,
-    private readonly blockMeaning: BlockMeaningService,
     private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
+    private readonly blockMeaning: BlockMeaningService,
+    @Inject(MODEL) private readonly model: Model,
   ) {}
 
   // 🔐 Private Fields
@@ -49,61 +54,83 @@ export class AssaySurveyService {
 
   // 🔏 Private Methods
 
-  /** Records form blocking and returns the survey's totals with how many verdicts changed. */
-  private async assayForm(surveyId: string): Promise<FormSummary> {
-    const changed = await this.assayCandidates.assayFormBlocking(surveyId);
-    const [counts] = await this.dataSource.query<
-      { failed: string; passed: string }[]
-    >(FORM_COUNTS_SQL, [surveyId]);
+  /** Embeds the next readings, or moves to the nearest phase when none is left. */
+  private async embedBatch(
+    state: AssayState,
+    { surveyId, tally }: AssayContext,
+  ): Promise<BatchResult<AssayState>> {
+    const count = await this.blockMeaning.embedGlosses(
+      surveyId,
+      Math.min(EMBED_BATCH_SIZE, remainingOf(state)),
+    );
+
+    tally.embedded += count;
+    tally.embedRequests += count > 0 ? 1 : 0;
+
+    return count === 0
+      ? advance(state)
+      : { cursor: null, processed: state.processed + count };
+  }
+
+  /** Judges the next readings in one request, or ends the run when none is left. */
+  private async judgeBatch(
+    state: AssayState,
+    { judgeBatchSize, surveyId, tally }: AssayContext,
+  ): Promise<"done" | BatchResult<AssayState>> {
+    const batch = await this.blockMeaning.judgeReadings(
+      surveyId,
+      Math.min(judgeBatchSize, remainingOf(state)),
+      state.unrated,
+    );
+
+    if (batch.attempted === 0) {
+      return "done";
+    }
+
+    tally.judged += batch.judged;
+    tally.judgeRequests += 1;
+    tally.unrated += batch.unrated.length;
 
     return {
-      changed,
-      failed: Number(counts?.failed),
-      passed: Number(counts?.passed),
+      cursor: null,
+      processed: state.processed + batch.attempted,
+      unrated: [...state.unrated, ...batch.unrated],
     };
   }
 
-  /** Pages through the pending candidates of the window of places from `offset` for `limit`, until none is left or the quota is spent. */
-  private async assayMeaning({
-    judgeBatchSize,
-    limit,
-    neighbors,
-    offset,
-    pageSize,
-    surveyId,
-  }: AssaySurveyOptions): Promise<{
-    meaning: MeaningSummary;
-    quotaExhausted: boolean;
-  }> {
-    let meaning: MeaningSummary = EMPTY_MEANING;
-    let quotaExhausted = false;
-    let place = offset;
-    const through = limit === undefined ? undefined : offset + limit;
-
-    while (!quotaExhausted) {
-      const page = await this.blockMeaning.blockMeaning({
-        judgeBatchSize,
-        limit: pageSize,
-        neighbors,
-        offset: place,
-        surveyId,
-        through,
-      });
-
-      meaning = addPage(meaning, page);
-      quotaExhausted = page.quotaExhausted;
-
-      if (page.lastPlace === null) {
-        break;
-      }
-
-      place = page.lastPlace;
+  /** Does the next batch of the state's phase, or moves on when the phase has nothing left. */
+  private async nextBatch(
+    state: AssayState,
+    context: AssayContext,
+  ): Promise<"done" | BatchResult<AssayState>> {
+    if (state.phase === "embed") {
+      return this.embedBatch(state, context);
     }
 
-    return { meaning, quotaExhausted };
+    return state.phase === "nearest"
+      ? this.placeBatch(state, context)
+      : this.judgeBatch(state, context);
   }
 
-  /** Rejects a phonotactic or semantic survey, whose candidates are no spellings for the assays to judge. */
+  /** Places the next embedded readings after the cursor, or moves to the judge phase when none is left. */
+  private async placeBatch(
+    state: AssayState,
+    { surveyId, tally }: AssayContext,
+  ): Promise<BatchResult<AssayState>> {
+    const placed = await this.blockMeaning.placeReadings(
+      surveyId,
+      state.cursor,
+      Math.min(EMBED_BATCH_SIZE, remainingOf(state)),
+    );
+
+    tally.placed += placed.count;
+
+    return placed.count === 0
+      ? advance(state)
+      : { cursor: placed.last, processed: state.processed + placed.count };
+  }
+
+  /** Rejects a phonotactic or semantic survey, whose candidates are no spellings to read. */
   private async rejectSurveyWithoutSpellings(surveyId: string): Promise<void> {
     const [row] = await this.dataSource.query<{ marker: null | string }[]>(
       SURVEY_MARKER_SQL,
@@ -116,38 +143,63 @@ export class AssaySurveyService {
 
     if (row.marker === SURVEY_MARKER) {
       throw new Error(
-        `Survey ${surveyId} is a phonotactic survey: its candidates are sound sequences, and the form, attestation and meaning assays judge spellings.`,
+        `Survey ${surveyId} is a phonotactic survey: its candidates are sound sequences, and the assay reads spellings.`,
       );
     }
 
     if (row.marker === SEMANTIC_SURVEY_MARKER) {
       throw new Error(
-        `Survey ${surveyId} is a semantic survey: its candidates are empty cells of a space of meanings with no spelling, and the form, attestation and meaning assays judge spellings.`,
+        `Survey ${surveyId} is a semantic survey: its candidates are empty cells of a space of meanings with no spelling, and the assay reads spellings.`,
       );
     }
   }
 
   // 🌎 Public Methods
 
-  /** Assays the survey in cost order and reports what each removed; a quota stop is no error; phonotactic and semantic surveys are rejected. */
+  /** Runs the survey's assay from where its last run stopped; a quota or budget stop is no error. */
   async assaySurvey(input: AssaySurveyInput): Promise<AssaySurveySummary> {
-    const parsed = assaySurveyInputSchema.parse(input);
+    const { judgeBatchSize, limit, surveyId } =
+      assaySurveyInputSchema.parse(input);
 
-    await this.rejectSurveyWithoutSpellings(parsed.surveyId);
+    await this.rejectSurveyWithoutSpellings(surveyId);
 
-    const form = await this.assayForm(parsed.surveyId);
-    const attestation = await this.attestCandidates.attestCandidates({
-      minimumOccurrences: parsed.minimumOccurrences,
-      surveyId: parsed.surveyId,
+    const tally: Tally = {
+      embedded: 0,
+      embedRequests: 0,
+      judged: 0,
+      judgeRequests: 0,
+      placed: 0,
+      unrated: 0,
+    };
+    const graph = await this.graphRuns.batchLoop<AssayState>({
+      nextBatch: async (state) =>
+        this.nextBatch(state, { judgeBatchSize, surveyId, tally }),
     });
-    const { meaning, quotaExhausted } = await this.assayMeaning(parsed);
+    const outcome = await this.graphRuns.run(
+      graph,
+      { arguments: { surveyId }, command: "assay" },
+      {
+        budget: limit ?? null,
+        initial: {
+          cursor: null,
+          phase: ASSAY_PHASES[0],
+          processed: 0,
+          unrated: [],
+        },
+      },
+    );
 
     return {
-      attestation,
-      form,
-      meaning,
-      quotaExhausted,
-      surveyId: parsed.surveyId,
+      ...tally,
+      finished: outcome.finished,
+      model: this.model.generationModel,
+      phase: outcome.state.phase,
+      quotaExhausted: outcome.stoppedBy === "quota",
+      resumed: outcome.resumed,
+      ...(outcome.stoppedBy === undefined
+        ? {}
+        : { stoppedBy: outcome.stoppedBy }),
+      surveyId,
     };
   }
 }

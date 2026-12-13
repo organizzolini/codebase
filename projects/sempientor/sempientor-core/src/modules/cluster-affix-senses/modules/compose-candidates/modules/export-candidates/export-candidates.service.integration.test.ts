@@ -9,6 +9,7 @@ import {
 } from "@codebase/sempientor-db";
 
 import { DraftingModel } from "../../../../../../../testing/drafting-model";
+import { recordAttestation } from "../../../../../../../testing/legacy-assays";
 import { removeLineFiles } from "../../../../../../../testing/line-files";
 import {
   markReview as mark,
@@ -19,8 +20,6 @@ import { DiscoverAffixesModule } from "../../../../../morphemize/modules/discove
 import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
 import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
-import { AssayCandidatesModule } from "../assay-candidates/assay-candidates.module";
-import { AssayCandidatesService } from "../assay-candidates/assay-candidates.service";
 import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
 import { ModelVerdictsService } from "../assay-candidates/modules/model-verdicts/model-verdicts.service";
 import { DefineCoinagesModule } from "../define-coinages/define-coinages.module";
@@ -96,7 +95,6 @@ const goldenText = (survey: string, unnew: string, unsinge: string): string =>
 const DEFINITION = "Not new in the way that matters.";
 
 describe(ExportCandidatesService, () => {
-  let assays: AssayCandidatesService;
   let database: DatabaseTestingModule;
   let service: ExportCandidatesService;
   let surveyId: string;
@@ -159,7 +157,6 @@ describe(ExportCandidatesService, () => {
         DiscoverAffixesModule,
         ClusterAffixSensesModule,
         ComposeCandidatesModule,
-        AssayCandidatesModule,
         ModelVerdictsModule,
         RecordCoinagesModule,
         ExportCandidatesModule,
@@ -170,7 +167,6 @@ describe(ExportCandidatesService, () => {
       project: "sempientor",
     });
     service = database.module.get(ExportCandidatesService);
-    assays = database.module.get(AssayCandidatesService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
@@ -194,10 +190,9 @@ describe(ExportCandidatesService, () => {
   it("excludes a candidate that failed attestation or whose latest meaning verdict failed", async () => {
     expect.hasAssertions();
 
-    await assays.recordVerdicts({
-      assay: "attestation",
-      verdicts: [{ candidateId: await idOf("kinder"), verdict: "failed" }],
-    });
+    await recordAttestation(database.dataSource, [
+      { candidateId: await idOf("kinder"), verdict: "failed" },
+    ]);
     await judge("unsinge", "failed");
 
     await expect(ranked()).resolves.toStrictEqual([

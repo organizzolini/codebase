@@ -4,13 +4,13 @@ import { Readable } from "node:stream";
 
 import { ClusterAffixSensesService } from "../src/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { ComposeCandidatesService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.service";
-import { AssayCandidatesService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/assay-candidates.service";
 import { ModelVerdictsService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/model-verdicts/model-verdicts.service";
 import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
 import { IngestionService } from "../src/modules/ingestion/ingestion.service";
 import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
+import { recordAttestation, recordFormBlocking } from "./legacy-assays";
 import { writeStreamFile } from "./line-files";
 import { splitsFromWordAffixes } from "./splits";
 
@@ -150,21 +150,17 @@ export async function seedReviewSurvey(
   const composed = await database.module
     .get(ComposeCandidatesService)
     .composeCandidates();
-  const assays = database.module.get(AssayCandidatesService);
 
-  await assays.assayFormBlocking(composed.surveyId);
+  await recordFormBlocking(database.dataSource, composed.surveyId);
 
   const passed = await database.dataSource.query<{ id: string }[]>(
     "select id from candidates where form_verdict = 'passed' order by form",
   );
 
-  await assays.recordVerdicts({
-    assay: "attestation",
-    verdicts: passed.map(({ id }) => ({
-      candidateId: id,
-      verdict: "passed" as const,
-    })),
-  });
+  await recordAttestation(
+    database.dataSource,
+    passed.map(({ id }) => ({ candidateId: id, verdict: "passed" as const })),
+  );
 
   return composed.surveyId;
 }
