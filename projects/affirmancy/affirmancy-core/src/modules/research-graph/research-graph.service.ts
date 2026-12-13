@@ -7,8 +7,8 @@ import { LoggerService } from "@codebase/observability";
 
 import { PromptService } from "../prompt/prompt.service";
 import { describeSubjectType } from "../prompt/prompt.utilities";
+import { ResearchService } from "../research/research.service";
 
-import { ResearchService } from "./modules/research/research.service";
 import {
   THREAD_APPLICATION,
   ThreadFailedError,

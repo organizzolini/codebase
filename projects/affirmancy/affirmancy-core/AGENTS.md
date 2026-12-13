@@ -13,13 +13,14 @@ shaped like and the affirmations the graphs store).
 ## Modules
 
 Every folder under `src/modules` is a module, and a module nests the modules
-that belong to it under its own `modules` folder. `research-graph` nests
-`research`, its only caller, and `research` nests the web research toolchain
-(`searxng`, `source-download` and `source-extraction`). `research-graph`,
-`affirmation-graph`, `prompt`, `reference-document` and `threads` are siblings at
-the top: `research-graph` holds the pieces both `reference-document` and
-`affirmation-graph` build on, so those two depend on it, and nothing it holds
-depends on either. The names below are module names, not folder paths.
+that belong to it under its own `modules` folder. `research` nests the web
+research toolchain (`searxng`, `source-download` and `source-extraction`).
+`research` sits at the top because two modules use it: `research-graph` and
+`affirmancy-cli`'s preflight. `research-graph`, `affirmation-graph`, `prompt`,
+`reference-document` and `threads` are siblings at the top: `research-graph` holds
+the pieces both `reference-document` and `affirmation-graph` build on, so those two
+depend on it, and nothing it holds depends on either. The names below are module
+names, not folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), and the Zod schemas the answers are

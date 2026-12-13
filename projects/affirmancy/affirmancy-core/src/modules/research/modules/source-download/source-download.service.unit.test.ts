@@ -12,7 +12,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { stubFetch } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { loadSourceFixture } from "../../../../../../../testing/source-fixtures";
+import { loadSourceFixture } from "../../../../../testing/source-fixtures";
 
 import {
   SOURCE_DOWNLOAD_MAXIMUM_BYTES,

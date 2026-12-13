@@ -31,15 +31,15 @@ import {
   validationResultSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
-import { NoSourcesError } from "../research-graph/modules/research/research.constants";
-import { ResearchService } from "../research-graph/modules/research/research.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
+import { NoSourcesError } from "../research/research.constants";
+import { ResearchService } from "../research/research.service";
 import { ThreadsService } from "../threads/threads.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 
-import type { ResearchSource } from "../research-graph/modules/research/research.types";
+import type { ResearchSource } from "../research/research.types";
 import type { RetryDelay } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

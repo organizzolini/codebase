@@ -59,34 +59,6 @@ export type {
   ReferenceDocumentState,
   ReferenceDocumentUpdate,
 } from "./modules/reference-document/reference-document.types";
-export {
-  SEARXNG_DEFAULT_HOST,
-  SEARXNG_RESULT_COUNT,
-  SEARXNG_START_COMMAND,
-  searxngEnvironmentSchema,
-  SearxngUnreachableError,
-} from "./modules/research-graph/modules/research/modules/searxng/searxng.constants";
-export { SearxngModule } from "./modules/research-graph/modules/research/modules/searxng/searxng.module";
-export { SearxngService } from "./modules/research-graph/modules/research/modules/searxng/searxng.service";
-export type { SearxngResult } from "./modules/research-graph/modules/research/modules/searxng/searxng.types";
-export { SourceDownloadModule } from "./modules/research-graph/modules/research/modules/source-download/source-download.module";
-export { SourceDownloadService } from "./modules/research-graph/modules/research/modules/source-download/source-download.service";
-export { SourceExtractionModule } from "./modules/research-graph/modules/research/modules/source-extraction/source-extraction.module";
-export { SourceExtractionService } from "./modules/research-graph/modules/research/modules/source-extraction/source-extraction.service";
-export type {
-  ExtractedSource,
-  SourceExtractor,
-  SourcePage,
-} from "./modules/research-graph/modules/research/modules/source-extraction/source-extraction.types";
-export {
-  affirmancyEnvironmentSchema,
-  NoSourcesError,
-  RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
-  RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,
-} from "./modules/research-graph/modules/research/research.constants";
-export { ResearchModule } from "./modules/research-graph/modules/research/research.module";
-export { ResearchService } from "./modules/research-graph/modules/research/research.service";
-export type { ResearchSource } from "./modules/research-graph/modules/research/research.types";
 export type { ModelCall } from "./modules/research-graph/research-graph-call.types";
 export {
   NO_TOKEN_USAGE,
@@ -105,6 +77,34 @@ export type {
   ThreadKind,
   ThreadMetadata,
 } from "./modules/research-graph/research-graph.types";
+export {
+  SEARXNG_DEFAULT_HOST,
+  SEARXNG_RESULT_COUNT,
+  SEARXNG_START_COMMAND,
+  searxngEnvironmentSchema,
+  SearxngUnreachableError,
+} from "./modules/research/modules/searxng/searxng.constants";
+export { SearxngModule } from "./modules/research/modules/searxng/searxng.module";
+export { SearxngService } from "./modules/research/modules/searxng/searxng.service";
+export type { SearxngResult } from "./modules/research/modules/searxng/searxng.types";
+export { SourceDownloadModule } from "./modules/research/modules/source-download/source-download.module";
+export { SourceDownloadService } from "./modules/research/modules/source-download/source-download.service";
+export { SourceExtractionModule } from "./modules/research/modules/source-extraction/source-extraction.module";
+export { SourceExtractionService } from "./modules/research/modules/source-extraction/source-extraction.service";
+export type {
+  ExtractedSource,
+  SourceExtractor,
+  SourcePage,
+} from "./modules/research/modules/source-extraction/source-extraction.types";
+export {
+  affirmancyEnvironmentSchema,
+  NoSourcesError,
+  RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
+  RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,
+} from "./modules/research/research.constants";
+export { ResearchModule } from "./modules/research/research.module";
+export { ResearchService } from "./modules/research/research.service";
+export type { ResearchSource } from "./modules/research/research.types";
 export { ThreadsModule } from "./modules/threads/threads.module";
 export { ThreadsService } from "./modules/threads/threads.service";
 export type {

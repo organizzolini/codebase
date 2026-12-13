@@ -10,11 +10,14 @@ import {
   recursionLimitFor,
   retryDelayMilliseconds,
   sleep,
+  summarizeReviews,
   sumTokenUsage,
+  toCandidateReview,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
 
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
+import type { CandidateReview, Verdict } from "./affirmation-graph.types";
 
 describe("affirmation graph utilities", () => {
   describe(cleanAffirmationText, () => {
@@ -233,6 +236,161 @@ describe("affirmation graph utilities", () => {
         name: "Indicative",
         note: "States a fact",
       });
+    });
+  });
+
+  describe(toCandidateReview, () => {
+    const grammar = {
+      emoji: "⭐",
+      examples: [],
+      id: "grammar-1",
+      name: "Present",
+      note: "now",
+    };
+    const verdictOf = (
+      valid: boolean,
+      reason: null | string | undefined,
+    ): Verdict => ({
+      call: {
+        answer: "a",
+        messages: [],
+        stage: valid ? "validate_grammar" : "validate_subject",
+        tier: "validator",
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      },
+      reason,
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      valid,
+    });
+
+    it("passes a text both validators accepted, and keeps both calls", () => {
+      const result = toCandidateReview({
+        attempt: 2,
+        grammar,
+        grammarVerdict: verdictOf(true, null),
+        subjectVerdict: verdictOf(true, undefined),
+        text: "I am",
+      });
+
+      expect(result.failures).toStrictEqual([]);
+      expect(result.calls).toHaveLength(2);
+      expect(result.usages).toHaveLength(2);
+      expect(result.review).toStrictEqual({
+        attempt: 2,
+        grammar: { reason: null, valid: true },
+        grammarId: "grammar-1",
+        passed: true,
+        subject: { reason: null, valid: true },
+        text: "I am",
+      });
+    });
+
+    it("rejects a text either validator refused, naming each refusal", () => {
+      const result = toCandidateReview({
+        attempt: 1,
+        grammar,
+        grammarVerdict: verdictOf(false, "wrong tense"),
+        subjectVerdict: verdictOf(true, null),
+        text: "I am",
+      });
+
+      expect(result.review.passed).toBe(false);
+      expect(result.review.grammar).toStrictEqual({
+        reason: "wrong tense",
+        valid: false,
+      });
+      expect(result.failures).toStrictEqual([
+        "[⭐ Present] 'I am': wrong tense",
+      ]);
+    });
+  });
+
+  describe(summarizeReviews, () => {
+    const grammar = {
+      emoji: "⭐",
+      examples: [],
+      id: "grammar-1",
+      name: "Present",
+      note: "now",
+    };
+    const usage = { inputTokens: 1, outputTokens: 2, totalTokens: 3 };
+    const reviewOf = (text: string, passed: boolean): CandidateReview => ({
+      calls: [],
+      failures: passed ? [] : [`rejected ${text}`],
+      review: {
+        attempt: 1,
+        grammar: { reason: null, valid: passed },
+        grammarId: "grammar-1",
+        passed,
+        subject: { reason: null, valid: true },
+        text,
+      },
+      usages: [usage, usage],
+    });
+    const state: AffirmationGraphState = {
+      attempt: 1,
+      attemptPassed: false,
+      candidates: ["a", "b", "c"],
+      document: "",
+      documentAnalysis: "",
+      grammarIndex: 0,
+      grammars: [],
+      keptTexts: [],
+      modelCalls: [],
+      outcomes: [],
+      query: "",
+      rejectedCount: 1,
+      reviews: [],
+      sourceAnalysis: "",
+      sources: "",
+      subject: { name: "Head", typeName: "Color" },
+      subjectId: "subject-1",
+      subjectType: "color",
+      threadId: "thread-1",
+      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+      validationFailures: [],
+    };
+
+    it("keeps the passing texts and counts the rejected, the cost and the failures", () => {
+      const update = summarizeReviews(state, grammar, [
+        reviewOf("a", true),
+        reviewOf("b", false),
+        reviewOf("c", true),
+      ]);
+
+      expect(update.keptTexts).toStrictEqual(["a", "c"]);
+      expect(update.attemptPassed).toBe(false);
+      expect(update.rejectedCount).toBe(2);
+      expect(update.tokenUsage).toStrictEqual({
+        inputTokens: 6,
+        outputTokens: 12,
+        totalTokens: 18,
+      });
+      expect(update.validationFailures).toStrictEqual(["rejected b"]);
+      expect(update.reviews).toHaveLength(3);
+    });
+
+    it("completes the grammar once three are kept, counting earlier kept texts", () => {
+      const update = summarizeReviews(
+        { ...state, candidates: ["c"], keptTexts: ["a", "b"] },
+        grammar,
+        [reviewOf("c", true)],
+      );
+
+      expect(update.keptTexts).toStrictEqual(["a", "b", "c"]);
+      expect(update.attemptPassed).toBe(true);
+    });
+
+    it("adds a failure when the attempt wrote fewer texts than were wanted", () => {
+      const update = summarizeReviews(
+        { ...state, candidates: ["a"] },
+        grammar,
+        [reviewOf("a", true)],
+      );
+
+      expect(update.validationFailures).toStrictEqual([
+        "[⭐ Present] 1 of 3 wanted affirmations were written",
+      ]);
     });
   });
 });

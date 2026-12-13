@@ -7,16 +7,16 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PromptService } from "../prompt/prompt.service";
+import { NoSourcesError } from "../research/research.constants";
+import { ResearchService } from "../research/research.service";
 
-import { NoSourcesError } from "./modules/research/research.constants";
-import { ResearchService } from "./modules/research/research.service";
 import {
   THREAD_APPLICATION,
   ThreadFailedError,
 } from "./research-graph.constants";
 import { ResearchGraphService } from "./research-graph.service";
 
-import type { ResearchSource } from "./modules/research/research.types";
+import type { ResearchSource } from "../research/research.types";
 import type { ResearchState } from "./research-graph.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

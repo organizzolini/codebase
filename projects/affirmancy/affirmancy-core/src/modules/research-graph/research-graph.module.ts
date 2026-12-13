@@ -5,8 +5,8 @@ import { CheckpointerModule } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 
 import { PromptModule } from "../prompt/prompt.module";
+import { ResearchModule } from "../research/research.module";
 
-import { ResearchModule } from "./modules/research/research.module";
 import { THREAD_APPLICATION } from "./research-graph.constants";
 import { ResearchGraphService } from "./research-graph.service";
 
