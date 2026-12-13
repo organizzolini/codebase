@@ -84,6 +84,16 @@ describe("database utilities", () => {
         username: "sample_username",
       });
     });
+
+    it("accepts the roaringbitmap column type, which TypeORM does not know", () => {
+      const dataSource = createDataSource({
+        entities: [],
+        migrations: [],
+        project: "sample",
+      });
+
+      expect(dataSource.driver.supportedDataTypes).toContain("roaringbitmap");
+    });
   });
 
   describe(postgresConnection, () => {
@@ -482,6 +492,16 @@ describe("database utilities", () => {
         migrated: executor.mock.calls.length,
       };
     };
+
+    it("accepts the roaringbitmap column type on the data source it opens", async () => {
+      vi.spyOn(DataSource.prototype, "initialize").mockResolvedValue(
+        createMock<DataSource>(),
+      );
+
+      const dataSource = await openDataSource({ type: "postgres" });
+
+      expect(dataSource.driver.supportedDataTypes).toContain("roaringbitmap");
+    });
 
     it("applies no migrations when the project gave none", async () => {
       await expect(open([])).resolves.toStrictEqual({
