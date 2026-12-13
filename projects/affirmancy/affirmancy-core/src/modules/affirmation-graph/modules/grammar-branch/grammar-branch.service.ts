@@ -73,7 +73,7 @@ export class GrammarBranchService {
     const result = await this.inference.generateStructured(
       "creative",
       generatedAffirmationsSchema,
-      { input: messages },
+      { input: messages, signal: input.signal },
     );
 
     // The facet is fixed by position before a text that cleans to nothing is dropped, so the drop leaves a shortfall.
@@ -114,6 +114,7 @@ export class GrammarBranchService {
           attempt,
           document: input.document,
           grammar: input.grammar,
+          signal: input.signal,
           subject: input.subject,
           text,
         }),
@@ -199,6 +200,7 @@ export class GrammarBranchService {
 
     while (
       attempt < AFFIRMATION_MAXIMUM_ATTEMPTS &&
+      !input.signal?.aborted &&
       pendingFacets(input.facets, kept).length > 0
     ) {
       attempt += 1;

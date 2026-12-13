@@ -343,4 +343,48 @@ describe(GrammarBranchService, () => {
       retryDelay.mock.calls.map(([milliseconds]) => milliseconds),
     ).toStrictEqual([1000, 2000, 4000, 8000, 10_000]);
   });
+
+  it("hands the caller's signal to the model and its reviews, and starts no attempt after an abort", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+    const inference = createMock<InferenceService>();
+    const retryDelay = vi.fn<RetryDelay>();
+
+    inference.generateStructured.mockImplementation(async () => {
+      await Promise.resolve();
+      controller.abort(new Error("run failed"));
+
+      return {
+        output: { affirmations: ["I am strong"] },
+        usage: USAGE,
+      };
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return rejectedReview(text);
+      },
+    );
+
+    await instance.writeGrammar(branchInput({ signal: controller.signal }));
+
+    expect(inference.generateStructured).toHaveBeenCalledTimes(1);
+    expect(
+      inference.generateStructured.mock.calls.map((call) => call[2].signal),
+    ).toStrictEqual([controller.signal]);
+    expect(mock(CandidateReviewService).reviewCandidate).toHaveBeenCalledWith(
+      expect.objectContaining({ signal: controller.signal }),
+    );
+    expect(retryDelay).not.toHaveBeenCalled();
+  });
 });

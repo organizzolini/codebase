@@ -29,6 +29,8 @@ export interface GrammarBranchInput {
   readonly facets: readonly Facet[];
   readonly grammar: IdentifiedGrammar;
   readonly grammarIndex: number;
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
   readonly subject: PromptSubject;
   readonly subjectId: string;
   readonly subjectType: SubjectType;

@@ -8,6 +8,8 @@ export interface CandidateReviewRequest {
   readonly attempt: number;
   readonly document: string;
   readonly grammar: IdentifiedGrammar;
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
   readonly subject: PromptSubject;
   readonly text: string;
 }

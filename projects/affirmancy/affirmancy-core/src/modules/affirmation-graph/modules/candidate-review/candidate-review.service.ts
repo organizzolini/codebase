@@ -48,7 +48,7 @@ export class CandidateReviewService {
     const result = await this.inference.generateStructured(
       "validator",
       validationResultSchema,
-      { input: messages },
+      { input: messages, signal: request.signal },
     );
 
     return {

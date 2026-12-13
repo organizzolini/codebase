@@ -332,4 +332,45 @@ describe(DistinctnessService, () => {
     expect(update.rewrittenCount).toBe(0);
     expect(update.validationFailures).toHaveLength(6);
   });
+
+  it("hands the caller's signal to the rewrite and its review, and starts no attempt after an abort", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+    const inference = createMock<InferenceService>();
+    const retryDelay = vi.fn<RetryDelay>();
+
+    inference.generateStructured.mockImplementation(async () => {
+      await Promise.resolve();
+      controller.abort(new Error("run failed"));
+
+      return {
+        output: { affirmation: "I rest in the tide", facetName: "Tide" },
+        usage: USAGE,
+      };
+    });
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I rest in the tide", false),
+    );
+
+    await instance.rewriteClash(rewriteInput({ signal: controller.signal }));
+
+    expect(inference.generateStructured).toHaveBeenCalledTimes(1);
+    expect(
+      inference.generateStructured.mock.calls.map((call) => call[2].signal),
+    ).toStrictEqual([controller.signal]);
+    expect(mock(CandidateReviewService).reviewCandidate).toHaveBeenCalledWith(
+      expect.objectContaining({ signal: controller.signal }),
+    );
+    expect(retryDelay).not.toHaveBeenCalled();
+  });
 });

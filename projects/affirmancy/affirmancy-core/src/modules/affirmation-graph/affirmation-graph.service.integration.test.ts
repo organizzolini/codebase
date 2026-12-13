@@ -514,7 +514,12 @@ describe(AffirmationGraphService, () => {
       const prompts = database.module.get(PromptService);
       const subject = { name: "Head", typeName: "Color" };
 
-      expect(inference.generate.mock.calls).toStrictEqual([
+      expect(
+        inference.generate.mock.calls.map(([tier, messages]) => [
+          tier,
+          messages,
+        ]),
+      ).toStrictEqual([
         [
           "analytical",
           prompts.affirmationsAnalyzeSources({
@@ -1252,6 +1257,26 @@ describe(AffirmationGraphService, () => {
       expect(result.distinctness.knownRepeats).toContainEqual({
         texts: ["I welcome code0", "I welcome code0"],
       });
+    });
+
+    it("hands the run's abort signal to every model call, rewrites included", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree);
+
+      await service.run(headSubject);
+
+      const signals = [
+        ...inference.generate.mock.calls.map((call) => call[2]),
+        ...inference.generateStructured.mock.calls.map(
+          (call) => call[2].signal,
+        ),
+      ];
+
+      expect(signals.length).toBeGreaterThan(100);
+      expect(signals.every((signal) => signal instanceof AbortSignal)).toBe(
+        true,
+      );
     });
 
     it("keeps the original text when every attempt fails validation", async () => {

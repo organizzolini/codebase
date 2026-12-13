@@ -20,6 +20,8 @@ export interface DocumentResult {
 /** A text-writing model call. */
 export interface DocumentStep {
   readonly messages: PromptMessage[];
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
   readonly stage: string;
   readonly tier: InferenceTier;
 }

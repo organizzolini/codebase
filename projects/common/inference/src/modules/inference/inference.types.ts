@@ -34,7 +34,7 @@ export type InferenceTier = keyof typeof INFERENCE_TIER_TEMPERATURES;
 /** The messages for a structured call and the caller's abort signal. */
 export interface StructuredRequest {
   readonly input: BaseLanguageModelInput;
-  readonly signal?: AbortSignal;
+  readonly signal?: AbortSignal | undefined;
 }
 
 /** Token counts for one call, ready to persist. */

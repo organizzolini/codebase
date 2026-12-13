@@ -47,6 +47,19 @@ export class DistinctnessService {
 
   // 🔏 Private Methods
 
+  /** Whether another try may start: none passed yet, tries remain, and the run has not aborted. */
+  private canAttempt(
+    input: ClashRewriteInput,
+    attempt: number,
+    passedText: string | undefined,
+  ): boolean {
+    return (
+      passedText === undefined &&
+      attempt < AFFIRMATION_MAXIMUM_ATTEMPTS &&
+      !input.signal?.aborted
+    );
+  }
+
   /** One try: asks the creative tier for a rewrite, then has both validators judge it. */
   private async rewriteAttempt(
     input: ClashRewriteInput,
@@ -65,7 +78,7 @@ export class DistinctnessService {
     const result = await this.inference.generateStructured(
       "creative",
       rewrittenAffirmationSchema,
-      { input: messages },
+      { input: messages, signal: input.signal },
     );
     const call: ModelCall = {
       answer: JSON.stringify(result.output),
@@ -91,6 +104,7 @@ export class DistinctnessService {
       attempt,
       document: input.document,
       grammar: input.grammar,
+      signal: input.signal,
       subject: input.subject,
       text,
     });
@@ -114,7 +128,7 @@ export class DistinctnessService {
     let writtenFacetName: string | undefined;
     let attempt = 0;
 
-    while (passedText === undefined && attempt < AFFIRMATION_MAXIMUM_ATTEMPTS) {
+    while (this.canAttempt(input, attempt, passedText)) {
       attempt += 1;
 
       if (attempt > 1) {

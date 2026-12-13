@@ -97,4 +97,34 @@ describe(CandidateReviewService, () => {
       expect.stringContaining("'I am free': Wrong mood"),
     ]);
   });
+
+  it("hands the caller's signal to both validators", async () => {
+    const inference = createMock<InferenceService>();
+    const controller = new AbortController();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { valid: true },
+      usage: USAGE,
+    });
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    await instance.reviewCandidate({
+      attempt: 1,
+      document: "THE DOCUMENT",
+      grammar: GRAMMAR,
+      signal: controller.signal,
+      subject: { name: "Head", typeName: "Color" },
+      text: "I am free",
+    });
+
+    expect(
+      inference.generateStructured.mock.calls.map((call) => call[2].signal),
+    ).toStrictEqual([controller.signal, controller.signal]);
+  });
 });

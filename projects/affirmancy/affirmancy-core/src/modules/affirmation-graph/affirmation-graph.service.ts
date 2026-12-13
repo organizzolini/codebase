@@ -101,6 +101,7 @@ export class AffirmationGraphService {
   private async judgeDistinctness(
     state: AffirmationGraphState,
     lines: readonly StoredAffirmation[],
+    signal: AbortSignal | undefined,
   ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
     const messages = this.prompts.affirmationsJudgeDistinctness({
       subject: state.subject,
@@ -109,7 +110,7 @@ export class AffirmationGraphService {
     const result = await this.inference.generateStructured(
       "analytical",
       distinctnessVerdictSchema,
-      { input: messages },
+      { input: messages, signal },
     );
 
     return {
@@ -186,10 +187,11 @@ export class AffirmationGraphService {
   /** Calls the model for text and keeps the call. */
   private async writeDocument({
     messages,
+    signal,
     stage,
     tier,
   }: DocumentStep): Promise<DocumentResult> {
-    const result = await this.inference.generate(tier, messages);
+    const result = await this.inference.generate(tier, messages, signal);
 
     return {
       call: {
@@ -208,12 +210,14 @@ export class AffirmationGraphService {
   /** The Python pipeline's `analyze_document`: the analysis the affirmation prompt reads. */
   async analyzeDocument(
     state: AffirmationGraphState,
+    signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
       messages: this.prompts.affirmationsAnalyzeDocument({
         document: state.document,
         subject: state.subject,
       }),
+      signal,
       stage: "analyze_document",
       tier: "analytical",
     });
@@ -228,12 +232,14 @@ export class AffirmationGraphService {
   /** The Python pipeline's `analyze_sources`: a research brief from the pages. */
   async analyzeSources(
     state: AffirmationGraphState,
+    signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
       messages: this.prompts.affirmationsAnalyzeSources({
         sources: state.sources,
         subject: state.subject,
       }),
+      signal,
       stage: "analyze_sources",
       tier: "analytical",
     });
@@ -248,13 +254,14 @@ export class AffirmationGraphService {
   /** The distinctness check: groups clashing lines by a duplicate check, then the judge, and records the groups without rewriting them. */
   async checkDistinctness(
     state: AffirmationGraphState,
+    signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
     const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
     const deterministic = findNearDuplicateGroups(lines);
     const judgment =
       lines.length === 0
         ? undefined
-        : await this.judgeDistinctness(state, lines);
+        : await this.judgeDistinctness(state, lines, signal);
     const clashGroups = mergeClashGroups(
       deterministic,
       judgment?.groups ?? [],
@@ -276,12 +283,14 @@ export class AffirmationGraphService {
   /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
   async generateDocument(
     state: AffirmationGraphState,
+    signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
       messages: this.prompts.affirmationsGenerateDocument({
         sourceAnalysis: state.sourceAnalysis,
         subject: state.subject,
       }),
+      signal,
       stage: "generate_document",
       tier: "generative",
     });
@@ -296,6 +305,7 @@ export class AffirmationGraphService {
   /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
   async planFacets(
     state: AffirmationGraphState,
+    signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
     const messages = this.prompts.affirmationsPlanFacets({
       documentAnalysis: state.documentAnalysis,
@@ -305,7 +315,7 @@ export class AffirmationGraphService {
     const result = await this.inference.generateStructured(
       "analytical",
       facetPlanSchema,
-      { input: messages },
+      { input: messages, signal },
     );
 
     return {
@@ -348,24 +358,26 @@ export class AffirmationGraphService {
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),
       )
-      .addNode(nodes.analyzeSources, async (state) =>
-        this.analyzeSources(state),
+      .addNode(nodes.analyzeSources, async (state, config) =>
+        this.analyzeSources(state, config.signal),
       )
-      .addNode(nodes.generateDocument, async (state) =>
-        this.generateDocument(state),
+      .addNode(nodes.generateDocument, async (state, config) =>
+        this.generateDocument(state, config.signal),
       )
-      .addNode(nodes.analyzeDocument, async (state) =>
-        this.analyzeDocument(state),
+      .addNode(nodes.analyzeDocument, async (state, config) =>
+        this.analyzeDocument(state, config.signal),
       )
-      .addNode(nodes.planFacets, async (state) => this.planFacets(state))
-      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput) =>
-        this.grammarBranch.writeGrammar(input),
+      .addNode(nodes.planFacets, async (state, config) =>
+        this.planFacets(state, config.signal),
       )
-      .addNode(nodes.checkDistinctness, async (state) =>
-        this.checkDistinctness(state),
+      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput, config) =>
+        this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
       )
-      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput) =>
-        this.distinctness.rewriteClash(input),
+      .addNode(nodes.checkDistinctness, async (state, config) =>
+        this.checkDistinctness(state, config.signal),
+      )
+      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput, config) =>
+        this.distinctness.rewriteClash({ ...input, signal: config.signal }),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)

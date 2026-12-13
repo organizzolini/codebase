@@ -45,6 +45,8 @@ export interface ClashRewriteInput {
   readonly grammar: IdentifiedGrammar;
   /** The line to rewrite; its id, grammar, rank and facet stay with it. */
   readonly replacing: StoredAffirmation;
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
   readonly subject: PromptSubject;
 }
 
