@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,
@@ -29,7 +30,11 @@ import type { SynthesizedDefinitions } from "../synthesize-definitions/synthesiz
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const MOCKS = [MorphemizeWordService, SynthesizeDefinitionsService];
+const MOCKS = [
+  GraphRunsService,
+  MorphemizeWordService,
+  SynthesizeDefinitionsService,
+];
 
 const HAPPY_SENSE: WordSense = {
   etymologyNumber: 0,
@@ -134,6 +139,7 @@ const DEFINITIONS: SynthesizedDefinitions = {
 
 /** The service over a mocked morphemizer, which answers with the given word. */
 interface Built extends BuiltTestingModule<SemantService> {
+  graphRuns: DeepMocked<GraphRunsService>;
   morphemizer: DeepMocked<MorphemizeWordService>;
   synthesizer: DeepMocked<SynthesizeDefinitionsService>;
 }
@@ -141,13 +147,14 @@ interface Built extends BuiltTestingModule<SemantService> {
 /** The service built over the mocks, the morphemizer answering `morphemized`. */
 async function build(morphemized: MorphemizedWord): Promise<Built> {
   const built = await buildTestingModule(SemantService, { mocks: MOCKS });
+  const graphRuns = built.mock(GraphRunsService);
   const morphemizer = built.mock(MorphemizeWordService);
   const synthesizer = built.mock(SynthesizeDefinitionsService);
 
   morphemizer.morphemizeWord.mockResolvedValue(morphemized);
   synthesizer.synthesizeDefinitions.mockResolvedValue(DEFINITIONS);
 
-  return { ...built, morphemizer, synthesizer };
+  return { ...built, graphRuns, morphemizer, synthesizer };
 }
 
 describe(SemantService, () => {
@@ -157,6 +164,40 @@ describe(SemantService, () => {
     });
 
     expect(instance).toBeInstanceOf(SemantService);
+  });
+
+  describe("recording", () => {
+    it("records each answer once, keyed by the request as parsed", async () => {
+      expect.hasAssertions();
+
+      const { graphRuns, instance } = await build(HAPPY);
+      const result = await instance.semant({ limit: 2, word: " Happy " });
+
+      expect(graphRuns.recordOnce).toHaveBeenCalledExactlyOnceWith(
+        {
+          arguments: {
+            includeDictionary: true,
+            language: "en",
+            limit: 2,
+            offset: 0,
+            word: "happy",
+          },
+          command: "semant",
+        },
+        result,
+      );
+    });
+
+    it("records nothing for a refused request", async () => {
+      expect.hasAssertions();
+
+      const { graphRuns, instance } = await build(HAPPY);
+
+      await expect(instance.semant({ word: "7up" })).rejects.toThrow(
+        SemantInputError,
+      );
+      expect(graphRuns.recordOnce).not.toHaveBeenCalled();
+    });
   });
 
   describe("an attested word with the dictionary included", () => {

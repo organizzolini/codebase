@@ -44,6 +44,9 @@ export interface SemantReading {
   readonly synthesis: null | Synthesis;
 }
 
+/** A request once parsed: the word normalized and every default filled in. */
+export type SemantRequest = z.output<typeof semantInputSchema>;
+
 /** What the word means, from where, and how it was read. */
 export interface SemantResult {
   readonly attested: boolean;

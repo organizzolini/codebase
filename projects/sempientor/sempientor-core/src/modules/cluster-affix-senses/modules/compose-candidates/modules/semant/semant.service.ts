@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
+import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,
@@ -29,12 +30,12 @@ import type {
   MorphemeSequence,
   MorphemizedWord,
 } from "../morphemize-word/morphemize-word.types";
-import type { SemantInput, SemantResult } from "./semant.types";
+import type { SemantInput, SemantRequest, SemantResult } from "./semant.types";
 
 /**
  * Answers what a word means: the dictionary's definitions when it is attested
  * and they are wanted, otherwise definitions inferred from its morphemes by one
- * model request. It records nothing.
+ * model request. Each answer is recorded once in a thread of its own.
  */
 @Injectable()
 export class SemantService {
@@ -43,6 +44,7 @@ export class SemantService {
   constructor(
     private readonly morphemizer: MorphemizeWordService,
     private readonly synthesizer: SynthesizeDefinitionsService,
+    private readonly graphRuns: GraphRunsService,
   ) {}
 
   // 🔐 Private Fields
@@ -50,6 +52,67 @@ export class SemantService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The answer to a parsed request: the dictionary's, else an inference from its readings, else none. */
+  private async answer(request: SemantRequest): Promise<SemantResult> {
+    const { includeDictionary, language, limit, offset, word } = request;
+    // One reading more than skipped and asked for, since forcing inference drops the word's own
+    // reading, which ranks first; `truncated` and `sequencesFound` are computed after.
+    const morphemized = await this.morphemizer.morphemizeWord({
+      language,
+      limit: limit + offset + 1,
+      word,
+    });
+    const entries = groupDictionary(morphemized.attestedSenses);
+    const answeredByDictionary = includeDictionary && entries.length > 0;
+    const { found, note, sequences } = selectReadings(
+      morphemized,
+      answeredByDictionary,
+      { limit, offset },
+    );
+    const shared = {
+      attested: morphemized.attested,
+      includeDictionary,
+      language: morphemized.language,
+      model: null,
+      note: null,
+      quotaExhausted: false,
+      requests: 0,
+      sequencesFound: found,
+      truncated: found > offset + sequences.length,
+      version: null,
+      word: morphemized.word,
+    };
+
+    if (answeredByDictionary) {
+      return {
+        ...shared,
+        dictionary: entries,
+        readings: toReadings(sequences, [], offset),
+        source: "dictionary",
+      };
+    }
+
+    if (sequences.length === 0) {
+      return {
+        ...shared,
+        dictionary: null,
+        note: note === null ? null : SEMANT_NOTES.none,
+        readings: [],
+        source: "none",
+      };
+    }
+
+    return this.infer(morphemized, {
+      includeDictionary,
+      limit,
+      note,
+      offset,
+      sequences,
+      sequencesFound: shared.sequencesFound,
+      truncated: shared.truncated,
+    });
+  }
 
   /** The inference over the readings, or a result saying the quota stopped it; any other model error is typed. */
   private async infer(
@@ -130,68 +193,29 @@ export class SemantService {
 
   // 🌎 Public Methods
 
-  /** Answers from the dictionary if the word is attested and it is wanted, else infers from its morphemes. */
+  /** Answers from the dictionary if the word is attested and it is wanted, else infers from its morphemes, and records the answer. */
   async semant(input: SemantInput): Promise<SemantResult> {
     const parsed = semantInputSchema.safeParse(input);
 
     if (!parsed.success) throw new SemantInputError(parsed.error);
 
-    const { includeDictionary, language, limit, offset, word } = parsed.data;
-    // One reading more than skipped and asked for, since forcing inference drops the word's own
-    // reading, which ranks first; `truncated` and `sequencesFound` are computed after.
-    const morphemized = await this.morphemizer.morphemizeWord({
-      language,
-      limit: limit + offset + 1,
-      word,
-    });
-    const entries = groupDictionary(morphemized.attestedSenses);
-    const answeredByDictionary = includeDictionary && entries.length > 0;
-    const { found, note, sequences } = selectReadings(
-      morphemized,
-      answeredByDictionary,
-      { limit, offset },
+    const request = parsed.data;
+    const result = await this.answer(request);
+
+    await this.graphRuns.recordOnce(
+      {
+        arguments: {
+          includeDictionary: request.includeDictionary,
+          language: request.language,
+          limit: request.limit,
+          offset: request.offset,
+          word: request.word,
+        },
+        command: "semant",
+      },
+      result,
     );
-    const shared = {
-      attested: morphemized.attested,
-      includeDictionary,
-      language: morphemized.language,
-      model: null,
-      note: null,
-      quotaExhausted: false,
-      requests: 0,
-      sequencesFound: found,
-      truncated: found > offset + sequences.length,
-      version: null,
-      word: morphemized.word,
-    };
 
-    if (answeredByDictionary) {
-      return {
-        ...shared,
-        dictionary: entries,
-        readings: toReadings(sequences, [], offset),
-        source: "dictionary",
-      };
-    }
-
-    if (sequences.length === 0) {
-      return {
-        ...shared,
-        dictionary: null,
-        note: note === null ? null : SEMANT_NOTES.none,
-        readings: [],
-        source: "none",
-      };
-    }
-
-    return this.infer(morphemized, {
-      includeDictionary,
-      limit,
-      note,
-      offset,
-      sequences,
-      sequencesFound: shared.sequencesFound,
-      truncated: shared.truncated,
-    });
+    return result;
   }
 }

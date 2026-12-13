@@ -8,7 +8,7 @@ import type {
   PlainSequence,
   RootForm,
   Split,
-  StatedPartRow,
+  SplitPartRow,
   WordSense,
   WordSenseRow,
 } from "./morphemize-word.types";
@@ -51,17 +51,14 @@ export function caseVariants(forms: readonly string[]): string[] {
   ];
 }
 
-/** Reads stated decompositions, one sequence per morphemization, as stated. */
-export function groupStatedParts(
-  rows: readonly StatedPartRow[],
+/** Reads each split of the word as one sequence, stated when Wiktionary lists it. */
+export function groupSplitParts(
+  rows: readonly SplitPartRow[],
 ): PlainSequence[] {
-  const groups = new Map<string, StatedPartRow[]>();
+  const groups = new Map<string, SplitPartRow[]>();
 
   for (const row of rows) {
-    groups.set(row.morphemizationId, [
-      ...(groups.get(row.morphemizationId) ?? []),
-      row,
-    ]);
+    groups.set(row.splitId, [...(groups.get(row.splitId) ?? []), row]);
   }
 
   return [...groups.values()].map((parts) =>
@@ -74,7 +71,7 @@ export function groupStatedParts(
           morphemeId,
           usage,
         })),
-      true,
+      parts.some(({ inWiktionary }) => inWiktionary),
     ),
   );
 }

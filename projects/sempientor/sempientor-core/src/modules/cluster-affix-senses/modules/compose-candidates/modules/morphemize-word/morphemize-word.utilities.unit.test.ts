@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   affixForms,
   caseVariants,
-  groupStatedParts,
+  groupSplitParts,
   mergeSequences,
   plainSequence,
   preferDecomposed,
@@ -248,25 +248,27 @@ describe("morphemize-word utilities", () => {
     });
   });
 
-  describe(groupStatedParts, () => {
-    it("groups parts by morphemization and sorts each by position", () => {
+  describe(groupSplitParts, () => {
+    it("groups parts by split and sorts each by position, stated only when listed", () => {
       const part = (
-        morphemizationId: string,
+        splitId: string,
         position: number,
         form: string,
         kind: "prefix" | "root",
-      ): Parameters<typeof groupStatedParts>[0][number] => ({
+        inWiktionary = true,
+      ): Parameters<typeof groupSplitParts>[0][number] => ({
         form,
+        inWiktionary,
         kind,
         morphemeId: `${kind}-${form}`,
-        morphemizationId,
         position,
+        splitId,
         usage: 2,
       });
-      const sequences = groupStatedParts([
+      const sequences = groupSplitParts([
         part("z", 1, "happy", "root"),
         part("z", 0, "un", "prefix"),
-        part("y", 0, "doable", "root"),
+        part("y", 0, "doable", "root", false),
       ]);
 
       expect(sequences.map((sequence) => sequenceKey(sequence))).toStrictEqual([
@@ -276,7 +278,10 @@ describe("morphemize-word utilities", () => {
       expect(sequences.map(({ affixUsage }) => affixUsage)).toStrictEqual([
         2, 0,
       ]);
-      expect(sequences.every(({ stated }) => stated)).toBe(true);
+      expect(sequences.map(({ stated }) => stated)).toStrictEqual([
+        true,
+        false,
+      ]);
     });
   });
 

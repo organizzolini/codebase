@@ -10,13 +10,13 @@ import {
   AFFIXES_SQL,
   morphemizeWordInputSchema,
   ROOTS_SQL,
-  STATED_PARTS_SQL,
+  SPLIT_PARTS_SQL,
   WORD_SENSES_SQL,
 } from "./morphemize-word.constants";
 import {
   affixForms,
   caseVariants,
-  groupStatedParts,
+  groupSplitParts,
   mergeSequences,
   preferDecomposed,
   rankSequences,
@@ -33,7 +33,7 @@ import type {
   MorphemizeWordInput,
   PlainSequence,
   RootForm,
-  StatedPartRow,
+  SplitPartRow,
   WordSense,
   WordSenseRow,
 } from "./morphemize-word.types";
@@ -62,8 +62,8 @@ export class MorphemizeWordService {
     language: string,
     word: string,
   ): Promise<PlainSequence[]> {
-    const stated = groupStatedParts(
-      await manager.query<StatedPartRow[]>(STATED_PARTS_SQL, [
+    const wordSplits = groupSplitParts(
+      await manager.query<SplitPartRow[]>(SPLIT_PARTS_SQL, [
         language,
         caseVariants([word]),
         AFFIX_PARTS_OF_SPEECH,
@@ -86,7 +86,7 @@ export class MorphemizeWordService {
       return root === undefined ? [] : [splitSequence(split, root)];
     });
 
-    return preferDecomposed(mergeSequences([...stated, ...segmented]));
+    return preferDecomposed(mergeSequences([...wordSplits, ...segmented]));
   }
 
   /** The senses of every morpheme: roots by form, reusing `known`, others by row. */

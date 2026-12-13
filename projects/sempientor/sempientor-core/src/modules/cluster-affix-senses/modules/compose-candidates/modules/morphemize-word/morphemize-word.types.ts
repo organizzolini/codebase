@@ -117,13 +117,18 @@ export interface Split {
   readonly suffixes: Affix[];
 }
 
-/** One part of a stated decomposition, as the database returns it. */
-export interface StatedPartRow {
+/** One morpheme of a split of the word, as the database returns it. */
+export interface SplitPartRow {
   readonly form: string;
+
+  /** Whether Wiktionary's etymology lists the split, else it was discovered. */
+  readonly inWiktionary: boolean;
   readonly kind: MorphemeKind;
   readonly morphemeId: string;
-  readonly morphemizationId: string;
   readonly position: number;
+
+  /** The word and split number, which name one split. */
+  readonly splitId: string;
   readonly usage: number;
 }
 
