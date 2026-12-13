@@ -12,17 +12,17 @@ import { useRowLabels } from "../use-row-labels/use-row-labels";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { UseGanttGroupsResult } from "./use-gantt-groups.types";
+import type { UseGroupRegistryResult } from "./use-group-registry.types";
 
 // 🧩 Hook
 
 /**
  * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; the first path starts open.
  */
-export function useGanttGroups(
+export function useGroupRegistry(
   rows: TimelineRows,
   grouping: readonly EventGroupLevelInput[],
-): UseGanttGroupsResult {
+): UseGroupRegistryResult {
   // 🪝 Hooks
   const { reduceLayoutGroups } = useLayoutGroupsState();
   const { getLevelIcons } = useTableGroups();

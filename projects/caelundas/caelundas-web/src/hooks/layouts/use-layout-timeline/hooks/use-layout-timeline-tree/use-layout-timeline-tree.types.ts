@@ -1,6 +1,6 @@
 import type { TimelineRows } from "../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { UseGanttGroupsResult } from "./hooks/use-gantt-groups/use-gantt-groups.types";
+import type { UseGroupRegistryResult } from "./hooks/use-group-registry/use-group-registry.types";
 import type { TreePanelBase } from "./hooks/use-tree-width/use-tree-width.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { CSSProperties } from "react";
@@ -27,7 +27,7 @@ export interface UseLayoutTimelineTreeOptions {
  * The Gantt's group props, tree panel, and the pane-width style.
  */
 export interface UseLayoutTimelineTreeResult {
-  groups: UseGanttGroupsResult;
+  groups: UseGroupRegistryResult;
   panel: TreePanelBase;
   style: CSSProperties;
 }

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useGanttGroups } from "./use-gantt-groups";
+import { useGroupRegistry } from "./use-group-registry";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 
@@ -26,9 +26,9 @@ const ROWS: TimelineRows = {
   ],
 };
 
-describe(useGanttGroups, () => {
+describe(useGroupRegistry, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGanttGroups(ROWS, []));
+    const { result } = renderHook(() => useGroupRegistry(ROWS, []));
 
     expect(result.current).toStrictEqual({
       collapsedGroups: expect.any(Array) as unknown[],
@@ -38,7 +38,7 @@ describe(useGanttGroups, () => {
   });
 
   it("opens only the first group, and follows the Gantt's toggles", () => {
-    const { result } = renderHook(() => useGanttGroups(ROWS, []));
+    const { result } = renderHook(() => useGroupRegistry(ROWS, []));
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
 
@@ -79,7 +79,7 @@ describe(useGanttGroups, () => {
         { children: [], id: "/0:b", title: "b" },
       ],
     };
-    const { result } = renderHook(() => useGanttGroups(nested, []));
+    const { result } = renderHook(() => useGroupRegistry(nested, []));
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
   });
@@ -91,13 +91,13 @@ describe(useGanttGroups, () => {
       groups: new Map(),
       resources: [{ id: "all", title: "All events" }],
     };
-    const { result } = renderHook(() => useGanttGroups(flat, []));
+    const { result } = renderHook(() => useGroupRegistry(flat, []));
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGanttGroups(ROWS, []));
+    const { rerender, result } = renderHook(() => useGroupRegistry(ROWS, []));
     const first = result.current;
 
     rerender();
