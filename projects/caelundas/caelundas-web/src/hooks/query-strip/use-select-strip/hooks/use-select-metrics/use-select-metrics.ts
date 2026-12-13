@@ -6,7 +6,7 @@ import { METRICS_PLACEHOLDER } from "../../../../../components/querying/query-ba
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 import { useFacetMenu } from "../../../../controls/use-facet-menu/use-facet-menu";
 import { useMetricCatalog } from "../../../../layout-database/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "../../../../layout-database/use-metric-values/use-metric-values";
+import { useMetricOptions } from "../../../../layout-database/use-metric-options/use-metric-options";
 
 import type {
   QueryFacetModel,
@@ -28,7 +28,7 @@ export function useSelectMetrics(
   const { fold, layout, onChange, value: linked } = properties;
 
   // 🪝 Hooks
-  const { getMetricOptions, resolveMetrics } = useMetricValues();
+  const { getMetricOptions, resolveMetrics } = useMetricOptions();
   const { catalog } = useMetricCatalog();
   const { moveListItem } = useFacetMenu();
 

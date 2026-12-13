@@ -11,10 +11,6 @@ describe(useMetricValues, () => {
       findMetricValue: expect.anything(),
       formatMetricChange: expect.anything(),
       formatMetricValue: expect.anything(),
-      getMetricOptions: expect.anything(),
-      isInstantMetric: expect.anything(),
-      listChartMetrics: expect.anything(),
-      resolveMetrics: expect.anything(),
     });
   });
 });

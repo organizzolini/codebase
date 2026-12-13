@@ -1,6 +1,6 @@
 import type { UseChartsResult } from "../../../use-charts/use-charts.types";
 import type { UseMetricCompactResult } from "../../../use-metric-compact/use-metric-compact.types";
-import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
+import type { UseMetricOptionsResult } from "../../../use-metric-options/use-metric-options.types";
 
 // 🏷️ Types
 
@@ -33,7 +33,7 @@ export interface UseChartPartsResult {
    */
   formatMetricValueCompact: UseMetricCompactResult["formatMetricValueCompact"];
   /**
-   * The listChartMetrics of useMetricValues.
+   * The listChartMetrics of useMetricOptions.
    */
-  listChartMetrics: UseMetricValuesResult["listChartMetrics"];
+  listChartMetrics: UseMetricOptionsResult["listChartMetrics"];
 }

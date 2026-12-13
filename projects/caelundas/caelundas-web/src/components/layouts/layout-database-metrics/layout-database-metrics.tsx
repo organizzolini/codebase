@@ -1,5 +1,5 @@
 import { useMetricCatalog } from "../../../hooks/layout-database/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "../../../hooks/layout-database/use-metric-values/use-metric-values";
+import { useMetricOptions } from "../../../hooks/layout-database/use-metric-options/use-metric-options";
 import { LayoutDatabaseCharts } from "../layout-database-charts/layout-database-charts";
 import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-totals";
 
@@ -41,7 +41,7 @@ export function LayoutDatabaseMetrics(
   const { className, compare = false, layout, metrics, ...rest } = properties;
 
   // 🪝 Hooks
-  const { resolveMetrics } = useMetricValues();
+  const { resolveMetrics } = useMetricOptions();
   const { catalog, error, retry, status } = useMetricCatalog();
 
   // 🏗 Setup

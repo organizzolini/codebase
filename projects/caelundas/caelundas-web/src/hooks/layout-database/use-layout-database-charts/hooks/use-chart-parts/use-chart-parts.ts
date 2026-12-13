@@ -1,6 +1,6 @@
 import { useCharts } from "../../../use-charts/use-charts";
 import { useMetricCompact } from "../../../use-metric-compact/use-metric-compact";
-import { useMetricValues } from "../../../use-metric-values/use-metric-values";
+import { useMetricOptions } from "../../../use-metric-options/use-metric-options";
 
 import type { UseChartPartsResult } from "./use-chart-parts.types";
 
@@ -12,7 +12,7 @@ import type { UseChartPartsResult } from "./use-chart-parts.types";
 export function useChartParts(): UseChartPartsResult {
   // 🪝 Hooks
   const { formatMetricValueCompact } = useMetricCompact();
-  const { listChartMetrics } = useMetricValues();
+  const { listChartMetrics } = useMetricOptions();
   const {
     buildChartBars,
     colorMetricGroups,
