@@ -1,14 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
-import type { DiscoveredCallable } from "../../../../../callables/callables.types";
-import type { CallGraph } from "../../../../graph.types";
+import type { DiscoveredCallable } from "../../../callables/callables.types";
+import type { CallGraph } from "../../graph.types";
 import type {
   BreadthMeasurement,
   CallableBreadth,
   CallableDirectCalls,
   CallableReference,
   MeasureBreadthArguments,
-} from "../../callable-graph.types";
+} from "../callable-graph/callable-graph.types";
 import type { CallableId } from "@callidescope/core";
 
 /**

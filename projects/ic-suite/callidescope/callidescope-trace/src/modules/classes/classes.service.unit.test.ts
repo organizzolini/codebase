@@ -5,10 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { buildFixtureProgram } from "../../../testing/programs";
-import { ExternalService } from "../external/external.service";
 
 import { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./classes.constants";
 import { ClassesService } from "./classes.service";
+import { ExternalService } from "./modules/external/external.service";
 
 import type { ImplementationLookup } from "./classes.types";
 

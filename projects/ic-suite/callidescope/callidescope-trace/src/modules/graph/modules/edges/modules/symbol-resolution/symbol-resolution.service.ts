@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
 import { ClassesService } from "../../../../../classes/classes.service";
-import { ExternalService } from "../../../../../external/external.service";
+import { ExternalService } from "../../../../../classes/modules/external/external.service";
 import {
   COMPUTED_MEMBER_CALL,
   DYNAMIC_CALL,

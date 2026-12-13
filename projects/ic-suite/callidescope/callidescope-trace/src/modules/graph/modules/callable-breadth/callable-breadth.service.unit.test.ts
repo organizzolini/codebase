@@ -2,18 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildDiscoveredCallable } from "../../../../../../../testing";
-import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
-import { GraphDepthService } from "../../../graph-depth/graph-depth.service";
-import { StronglyConnectedComponentsService } from "../../../strongly-connected-components/strongly-connected-components.service";
-import { CallableGraphService } from "../../callable-graph.service";
+import { buildDiscoveredCallable } from "../../../../../testing";
+import { ANALYSIS_MODULES } from "../../../../../testing/modules";
+import { CallableGraphService } from "../callable-graph/callable-graph.service";
+import { GraphDepthService } from "../graph-depth/graph-depth.service";
+import { StronglyConnectedComponentsService } from "../strongly-connected-components/strongly-connected-components.service";
 
 import { CallableBreadthService } from "./callable-breadth.service";
 
 import type {
   BreadthMeasurement,
   CallableBreadth,
-} from "../../callable-graph.types";
+} from "../callable-graph/callable-graph.types";
 import type { CallableId, CallEdge } from "@callidescope/core";
 
 /** Builds an edge between two identifiers. */

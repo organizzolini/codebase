@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
-import { ExternalService } from "../external/external.service";
-
 import { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./classes.constants";
+import { ExternalService } from "./modules/external/external.service";
 
 import type { ProjectProgram } from "../program/program.types";
 import type {

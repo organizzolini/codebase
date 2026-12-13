@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { GraphService } from "./graph.service";
+import { CallableBreadthModule } from "./modules/callable-breadth/callable-breadth.module";
 import { CallableDepthModule } from "./modules/callable-depth/callable-depth.module";
 import { CallableGraphModule } from "./modules/callable-graph/callable-graph.module";
 import { ComponentChildrenModule } from "./modules/component-children/component-children.module";
@@ -19,6 +20,7 @@ import { StronglyConnectedComponentsModule } from "./modules/strongly-connected-
 @Module({
   controllers: [],
   exports: [
+    CallableBreadthModule,
     CallableDepthModule,
     CallableGraphModule,
     ComponentChildrenModule,
@@ -32,6 +34,7 @@ import { StronglyConnectedComponentsModule } from "./modules/strongly-connected-
     StronglyConnectedComponentsModule,
   ],
   imports: [
+    CallableBreadthModule,
     CallableDepthModule,
     CallableGraphModule,
     ComponentChildrenModule,

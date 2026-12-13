@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComponentTemplatesService } from "../src/modules/graph/modules/component-templates/component-templates.service";
+import { TagsService } from "../src/modules/graph/modules/component-templates/modules/tags/tags.service";
 
 import { collectComponentTemplate } from "./component-templates";
 import { ANALYSIS_MODULES } from "./modules";
@@ -13,6 +14,7 @@ describe(ComponentTemplatesService, () => {
   beforeAll(async () => {
     const { instance } = await buildTestingModule(ComponentTemplatesService, {
       imports: [...ANALYSIS_MODULES],
+      providers: [TagsService],
     });
     service = instance;
   });

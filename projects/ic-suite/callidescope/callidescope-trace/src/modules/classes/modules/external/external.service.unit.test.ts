@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ANALYSIS_MODULES } from "../../../testing/modules";
+import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 
 import { ExternalService } from "./external.service";
 

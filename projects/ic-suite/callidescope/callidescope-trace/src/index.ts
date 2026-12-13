@@ -1,11 +1,3 @@
-// 📤 Exports
-export { AddressService } from "./modules/address/address.service";
-export type {
-  CallableAddressCandidate,
-  CallableAddressResolution,
-  ResolveAddressArguments,
-  UnresolvedCallableAddress,
-} from "./modules/address/address.types";
 export { CallableIdentityService } from "./modules/callables/callable-identity.service";
 export { ANONYMOUS_MEMBER_NAME } from "./modules/callables/callables.constants";
 export { CallablesModule } from "./modules/callables/callables.module";
@@ -17,6 +9,14 @@ export type {
   DescribeCallableArguments,
   DiscoveredCallable,
 } from "./modules/callables/callables.types";
+// 📤 Exports
+export { AddressService } from "./modules/callables/modules/address/address.service";
+export type {
+  CallableAddressCandidate,
+  CallableAddressResolution,
+  ResolveAddressArguments,
+  UnresolvedCallableAddress,
+} from "./modules/callables/modules/address/address.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";
 export { ClassesModule } from "./modules/classes/classes.module";
 export { ClassesService } from "./modules/classes/classes.service";
@@ -24,6 +24,7 @@ export type {
   BuildHierarchyArguments,
   ImplementationLookup,
 } from "./modules/classes/classes.types";
+export { ExternalService } from "./modules/classes/modules/external/external.service";
 export {
   BARREL_FILE_SUFFIX,
   BOOTSTRAP_FILE_SUFFIX,
@@ -38,7 +39,6 @@ export type {
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,
 } from "./modules/entries/entries.types";
-export { ExternalService } from "./modules/external/external.service";
 export { GraphModule } from "./modules/graph/graph.module";
 export { GraphService } from "./modules/graph/graph.service";
 export type {
@@ -53,6 +53,7 @@ export type {
   MeasureReactCollectionArguments,
   ReactRootGroup,
 } from "./modules/graph/graph.types";
+export { CallableBreadthService } from "./modules/graph/modules/callable-breadth/callable-breadth.service";
 export { MAXIMUM_CALL_ADDRESS_STACKS } from "./modules/graph/modules/callable-depth/callable-depth.constants";
 export { CallableDepthService } from "./modules/graph/modules/callable-depth/callable-depth.service";
 export { CallablePathsService } from "./modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
@@ -73,7 +74,6 @@ export type {
   CallAddressTreeResult,
   MeasureBreadthArguments,
 } from "./modules/graph/modules/callable-graph/callable-graph.types";
-export { CallableBreadthService } from "./modules/graph/modules/callable-graph/modules/callable-breadth/callable-breadth.service";
 export { ComponentChildrenService } from "./modules/graph/modules/component-children/component-children.service";
 export { ComponentGraphService } from "./modules/graph/modules/component-graph/component-graph.service";
 export type {

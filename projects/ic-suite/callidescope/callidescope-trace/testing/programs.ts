@@ -4,7 +4,7 @@ import ts from "typescript";
 import { CallableIdentityService } from "../src/modules/callables/callable-identity.service";
 import { CallablesService } from "../src/modules/callables/callables.service";
 import { ClassesService } from "../src/modules/classes/classes.service";
-import { ExternalService } from "../src/modules/external/external.service";
+import { ExternalService } from "../src/modules/classes/modules/external/external.service";
 import { EdgesService } from "../src/modules/graph/modules/edges/edges.service";
 import { CallSitesService } from "../src/modules/graph/modules/edges/modules/call-sites/call-sites.service";
 import { SymbolResolutionService } from "../src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";

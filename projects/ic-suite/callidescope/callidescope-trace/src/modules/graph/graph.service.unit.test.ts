@@ -12,8 +12,8 @@ import {
 } from "../../../testing/programs";
 
 import { GraphService } from "./graph.service";
+import { CallableBreadthService } from "./modules/callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "./modules/callable-graph/callable-graph.service";
-import { CallableBreadthService } from "./modules/callable-graph/modules/callable-breadth/callable-breadth.service";
 import { ComponentChildrenService } from "./modules/component-children/component-children.service";
 import { ComponentGraphService } from "./modules/component-graph/component-graph.service";
 import { ComponentMeasurementService } from "./modules/component-measurement/component-measurement.service";
@@ -23,6 +23,9 @@ import { DomGraphService } from "./modules/dom-graph/dom-graph.service";
 import { DomMeasurementService } from "./modules/dom-measurement/dom-measurement.service";
 import { DomTreeService } from "./modules/dom-measurement/modules/dom-tree/dom-tree.service";
 import { EdgesModule } from "./modules/edges/edges.module";
+import { EdgesService } from "./modules/edges/edges.service";
+import { CallSitesService } from "./modules/edges/modules/call-sites/call-sites.service";
+import { SymbolResolutionService } from "./modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { GraphDepthService } from "./modules/graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "./modules/strongly-connected-components/strongly-connected-components.service";
 
@@ -76,18 +79,26 @@ function assemble(files: Record<string, string>): AssembledCallableGraph {
   });
 }
 
+const EDGE_PROVIDERS = [
+  EdgesService,
+  CallSitesService,
+  SymbolResolutionService,
+];
+
 describe(GraphService, () => {
   let service: GraphService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
+      providers: EDGE_PROVIDERS,
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GraphService, {
       imports: [...ANALYSIS_MODULES],
+      providers: EDGE_PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(GraphService);

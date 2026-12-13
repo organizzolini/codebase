@@ -3,12 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildDiscoveredCallable } from "../../../testing";
-import { ANALYSIS_MODULES } from "../../../testing/modules";
+import { buildDiscoveredCallable } from "../../../../../testing";
+import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 
 import { AddressService } from "./address.service";
 
-import type { DiscoveredCallable } from "../callables/callables.types";
+import type { DiscoveredCallable } from "../../callables.types";
 
 const WORKSPACE_ROOT = "/workspace";
 

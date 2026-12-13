@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import { ClassesModule } from "../../../../../classes/classes.module";
-import { ExternalModule } from "../../../../../external/external.module";
 
 import { SymbolResolutionService } from "./symbol-resolution.service";
 
@@ -11,7 +10,7 @@ import { SymbolResolutionService } from "./symbol-resolution.service";
 @Module({
   controllers: [],
   exports: [SymbolResolutionService],
-  imports: [ClassesModule, ExternalModule],
+  imports: [ClassesModule],
   providers: [SymbolResolutionService],
 })
 export class SymbolResolutionModule {}

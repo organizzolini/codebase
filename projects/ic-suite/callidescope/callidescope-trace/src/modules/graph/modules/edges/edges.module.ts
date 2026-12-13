@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { ExternalModule } from "../../../external/external.module";
+import { ClassesModule } from "../../../classes/classes.module";
 import { ProgramModule } from "../../../program/program.module";
 import { WorkspaceModule } from "../../../workspace/workspace.module";
 
@@ -18,7 +18,7 @@ import { SymbolResolutionModule } from "./modules/symbol-resolution/symbol-resol
   exports: [CallSitesModule, EdgesService, SymbolResolutionModule],
   imports: [
     CallSitesModule,
-    ExternalModule,
+    ClassesModule,
     LoggerModule,
     ProgramModule,
     SymbolResolutionModule,

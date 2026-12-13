@@ -7,7 +7,7 @@ import {
   LINE_DISAMBIGUATOR_PATTERN,
 } from "./address.constants";
 
-import type { DiscoveredCallable } from "../callables/callables.types";
+import type { DiscoveredCallable } from "../../callables.types";
 import type {
   CallableAddressCandidate,
   CallableAddressResolution,

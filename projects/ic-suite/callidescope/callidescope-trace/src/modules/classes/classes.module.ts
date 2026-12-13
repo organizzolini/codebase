@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ExternalModule } from "../external/external.module";
-
 import { ClassesService } from "./classes.service";
+import { ExternalModule } from "./modules/external/external.module";
 
 /**
  * Provides the lookups edge resolution consults for every call site.

@@ -7,8 +7,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { buildDiscoveredCallable } from "../../../../../../../testing";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { SignaturesService } from "../../../../../signatures/signatures.service";
+import { CallableBreadthService } from "../../../callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../../../callable-graph/callable-graph.service";
-import { CallableBreadthService } from "../../../callable-graph/modules/callable-breadth/callable-breadth.service";
 import { GraphDepthService } from "../../../graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "../../../strongly-connected-components/strongly-connected-components.service";
 
@@ -85,6 +85,7 @@ describe(CallablePathsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CallablePathsService, {
       imports: [...ANALYSIS_MODULES],
+      providers: [DocumentationService],
     });
 
     expect(instance).toBeInstanceOf(CallablePathsService);

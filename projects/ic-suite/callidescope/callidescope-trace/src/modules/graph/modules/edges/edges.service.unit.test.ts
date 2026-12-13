@@ -62,6 +62,7 @@ describe(EdgesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(EdgesService, {
       imports: [...ANALYSIS_MODULES],
+      providers: [CallSitesService, SymbolResolutionService],
     });
 
     expect(instance).toBeInstanceOf(EdgesService);

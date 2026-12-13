@@ -5,7 +5,7 @@ import ts from "typescript";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ExternalService } from "../../../external/external.service";
+import { ExternalService } from "../../../classes/modules/external/external.service";
 import { ProgramService } from "../../../program/program.service";
 import { WorkspaceService } from "../../../workspace/workspace.service";
 

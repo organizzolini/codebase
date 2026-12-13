@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { buildFixtureProgram } from "../../../../../../../testing/programs";
 import { ClassesService } from "../../../../../classes/classes.service";
-import { ExternalService } from "../../../../../external/external.service";
+import { ExternalService } from "../../../../../classes/modules/external/external.service";
 import { EXTERNAL_CALL } from "../../edges.constants";
 
 import { SymbolResolutionService } from "./symbol-resolution.service";

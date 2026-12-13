@@ -8,6 +8,7 @@ import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 import { ComponentTemplatesService as ExportedComponentTemplatesService } from "../../../../index";
 
 import { ComponentTemplatesService } from "./component-templates.service";
+import { TagsService } from "./modules/tags/tags.service";
 
 describe(ComponentTemplatesService, () => {
   let service: ComponentTemplatesService;
@@ -15,6 +16,7 @@ describe(ComponentTemplatesService, () => {
   beforeAll(async () => {
     const { instance } = await buildTestingModule(ComponentTemplatesService, {
       imports: [...ANALYSIS_MODULES],
+      providers: [TagsService],
     });
     service = instance;
   });
@@ -37,6 +39,7 @@ describe(ComponentTemplatesService, () => {
 
     const { instance } = await buildTestingModule(ComponentTemplatesService, {
       imports: [...ANALYSIS_MODULES],
+      providers: [TagsService],
     });
 
     expect(instance).toBeInstanceOf(ComponentTemplatesService);

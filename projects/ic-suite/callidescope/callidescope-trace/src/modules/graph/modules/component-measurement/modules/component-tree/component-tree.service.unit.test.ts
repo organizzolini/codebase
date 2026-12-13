@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { collectComponentTemplate } from "../../../../../../../testing/component-templates";
 import { ANALYSIS_MODULES } from "../../../../../../../testing/modules";
 import { ComponentTemplatesService } from "../../../component-templates/component-templates.service";
+import { TagsService } from "../../../component-templates/modules/tags/tags.service";
 import { ComponentMeasurementService } from "../../component-measurement.service";
 
 import { ComponentTreeService } from "./component-tree.service";
@@ -20,7 +21,7 @@ describe(ComponentTreeService, () => {
     ));
     ({ instance: templatesService } = await buildTestingModule(
       ComponentTemplatesService,
-      { imports: [...ANALYSIS_MODULES] },
+      { imports: [...ANALYSIS_MODULES], providers: [TagsService] },
     ));
   });
 

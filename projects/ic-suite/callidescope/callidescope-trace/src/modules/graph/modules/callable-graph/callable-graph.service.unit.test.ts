@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../../../testing/modules";
+import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { GraphDepthService } from "../graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "../strongly-connected-components/strongly-connected-components.service";
 
 import { CallableGraphService } from "./callable-graph.service";
-import { CallableBreadthService } from "./modules/callable-breadth/callable-breadth.service";
 
 import type { AssembledCallableGraph } from "./callable-graph.types";
 import type { CallEdge } from "@callidescope/core";

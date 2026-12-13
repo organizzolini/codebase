@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../../../testing/modules";
+import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../callable-graph/callable-graph.service";
-import { CallableBreadthService } from "../callable-graph/modules/callable-breadth/callable-breadth.service";
 import { StronglyConnectedComponentsService } from "../strongly-connected-components/strongly-connected-components.service";
 
 import { GraphDepthService } from "./graph-depth.service";

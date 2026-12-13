@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import { CallableBreadthService } from "../callable-breadth/callable-breadth.service";
 import { GraphDepthService } from "../graph-depth/graph-depth.service";
 import { StronglyConnectedComponentsService } from "../strongly-connected-components/strongly-connected-components.service";
-
-import { CallableBreadthService } from "./modules/callable-breadth/callable-breadth.service";
 
 import type { CallGraph } from "../../graph.types";
 import type { EdgeCollection } from "../edges/edges.types";

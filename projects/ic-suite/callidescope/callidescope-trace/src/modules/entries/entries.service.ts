@@ -3,7 +3,7 @@ import ts from "typescript";
 
 import { LoggerService } from "@codebase/observability";
 
-import { AddressService } from "../address/address.service";
+import { AddressService } from "../callables/modules/address/address.service";
 
 import {
   BARREL_FILE_SUFFIX,

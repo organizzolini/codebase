@@ -18,14 +18,11 @@ npm install --save-dev @callidescope/trace
 
 - **`program`** — compiles the traced TypeScript projects
 - **`workspace`** — resolves which projects and files are in scope
-- **`callables`** — discovers the callable declarations
-- **`entry-points`** — resolves configured entry points
-- **`class-hierarchy`** — resolves interface members to concrete implementations, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`
+- **`callables`** — discovers the callable declarations and resolves a typed address to one (`address` submodule)
+- **`entries`** — resolves configured entry points
+- **`classes`** — resolves interface members to concrete implementations, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`, and decides which declarations are external (`external` submodule)
 - **`signatures`** — reads callable signatures
-- **`documentation`** — reads a callable's documentation comment
-- **`edges`** — resolves call sites to callee declarations
-- **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
-- **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callable-graph`, `component-graph`, and `dom-graph` submodules
+- **`graph`** — orchestrates graph assembly and measurement across its submodules: `edges` resolves call sites to callee declarations, `callable-depth` and `callable-paths` read each stack (with `documentation` for a callable's comment), `component-templates` classifies JSX tags through `tags`, and `graph-depth` and `strongly-connected-components` share the cycle condensation and depth algorithms
 
 ## React tree measurements
 
