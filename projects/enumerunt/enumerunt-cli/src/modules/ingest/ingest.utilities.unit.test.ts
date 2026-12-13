@@ -302,16 +302,48 @@ describe("ingest utilities", () => {
       expect(row.slug).toBe("1-9");
     });
 
-    it("names a fractional range by its half-open ends, past float noise", () => {
+    it("names a fractional range by its start, with each dot written as a dash", () => {
       const row = bucketRow({
         group: groupOf("field-range"),
         groupId: "g",
-        key: 2,
+        key: 3,
         members: [],
         width: 0.1,
       });
 
-      expect(row.slug).toBe("0.2-0.3");
+      expect(row.slug).toBe("0-3");
+    });
+
+    it("keeps as many decimals in the start as the width has", () => {
+      const halfWidth = (key: number): string =>
+        bucketRow({
+          group: groupOf("field-range"),
+          groupId: "g",
+          key,
+          members: [],
+          width: 0.5,
+        }).slug;
+
+      expect(halfWidth(3)).toBe("1-5");
+      expect(halfWidth(4)).toBe("2-0");
+    });
+
+    it("gives every filter slug of every group a kebab slug unique within its group", () => {
+      const numbers = numberRows(1000, DEFAULT_SEQUENCE_CAPS).numbers;
+      const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+      for (const group of GROUPS) {
+        const slugs = filterRowsOf({
+          group,
+          groupId: "g",
+          ids: catalogIds(),
+          membersByTag: membersByTagOf(numbers),
+          numbers,
+        }).map(({ slug }) => slug);
+
+        expect(slugs.filter((slug) => !kebab.test(slug))).toStrictEqual([]);
+        expect(new Set(slugs).size).toBe(slugs.length);
+      }
     });
 
     it("starts a number range's first bucket at 1, since numbers start there", () => {

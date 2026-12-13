@@ -325,9 +325,15 @@ export function numberRows(maximum: number, caps: SequenceCaps): NumberRows {
 
 // 🔏 Private Functions
 
-/** The slug of a range: `1-5` for an integer width, `0.1-0.2` otherwise. */
+/**
+ * The slug of a range: `1000-1099` for an integer width, else its start with
+ * as many decimals as the width, dot as dash (`1-5` for [1.5, 2)).
+ */
 function rangeSlug(start: number, end: number, width: number): string {
-  return Number.isInteger(width) ? `${start}-${end - 1}` : `${start}-${end}`;
+  if (Number.isInteger(width)) return `${start}-${end - 1}`;
+
+  const decimals = String(width).split(".")[1]?.length ?? 0;
+  return start.toFixed(decimals).replace(".", "-");
 }
 
 /** Rounds to nine decimals, so a float edge like 0.30000000000000004 is 0.3. */
