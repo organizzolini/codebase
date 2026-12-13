@@ -62,9 +62,12 @@ jobs:
             targets: typecheck-code,format-code,deprecate-code
             name: Static
             emoji: 🧑‍⚕️
+          # A lockfile change lints every project in one eslint batch, which caches
+          # nothing until it ends; cold on a merge-queue commit it ran past 12.
           - target: lint-code
             name: Lint
             emoji: 🧶
+            timeout-minutes: 24
           # A leg of its own, since with Static these took past the default limit.
           # Keep `targets` equal to `guard-code`'s `dependsOn` in `nx.json`, less
           # the gates with legs below: a gate named in no leg is checked by nothing.
@@ -119,8 +122,8 @@ jobs:
             # A cold run (no cached test output) takes up to about 15 minutes,
             # set by the web suite (815s) since the CLI's end-to-end tests
             # run in 5 to 8 minutes, so the default 12 cancels it on any
-            # change that invalidates the cache. 20 leaves room.
-            timeout-minutes: 20
+            # change that invalidates the cache. 24 leaves room.
+            timeout-minutes: 24
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬
@@ -159,11 +162,11 @@ jobs:
             emoji: 🧑‍🚀
           # Builds and tests the devcontainer image for a pull request that changes it,
           # without publishing; Continuous Deployment pushes it on `main`. A cold build
-          # takes about 15 minutes with the linter install, so 20 leaves room.
+          # takes about 15 minutes with the linter install, so 24 leaves room.
           - target: build-devcontainer
             name: Devcontainer
             emoji: 🧑‍🏭
-            timeout-minutes: 20
+            timeout-minutes: 24
 
     steps:
       # Decides first whether the job has work to do, so the skip decision below knows
