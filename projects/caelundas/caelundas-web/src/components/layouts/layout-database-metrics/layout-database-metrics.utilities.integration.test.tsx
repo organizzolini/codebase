@@ -94,10 +94,12 @@ describe("metric layouts", () => {
 
     await screen.findByTestId("layout-database-totals");
 
-    expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
-      "progressive-events",
-      "events",
-    ]);
+    await waitFor(() => {
+      expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+        "progressive-events",
+        "events",
+      ]);
+    });
   });
 
   it("still opens a link that names a metric by its old name", async () => {
@@ -107,9 +109,12 @@ describe("metric layouts", () => {
 
     await screen.findByTestId("layout-database-totals");
 
-    expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
-      "duration",
-    ]);
+    await waitFor(() => {
+      expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
+        "duration",
+      ]);
+    });
+
     expect(
       within(screen.getByRole("group", { name: "Select" })).getByText(
         "Duration",

@@ -45,16 +45,17 @@ flows one way:
    client holds only what the API cannot know: lane packing, clustering, and
    the tree of groups a layout draws.
 
-Tests run on the mocked API: `serveGraphqlApi(...handlers)` from
-`testing/graphql-api.ts` registers the generated MSW handlers on the shared
-server in `testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.ts`.
+Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
+in `testing/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
+from `testing/graphql-api.ts` serves handlers on it through the shared server in
+`testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
 The web app reads the `caelundas-api` schema through typed operations, as
 `lexico-web` does. `codegen.ts` reads the documents in `src/graphql/operations/` (one per query:
-dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
-`mocks.ts` (MSW handlers) to `src/graphql/generated/`. The generated files are
+dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (the types and typed documents) to
+`src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
 validators: those redeclare the enums and inputs these operations take.
@@ -107,7 +108,7 @@ src/
     page/                        # Page chrome: toolbar, date picker and the skyfield backdrop
   graphql/
     operations/                  # One .graphql document per query
-    generated/                   # Generated typed documents and MSW handlers
+    generated/                   # Generated typed documents
   hooks/                         # Hooks live only here, as <group>/use-*/, never in a component folder
     query/                       # The link's query keys, one use*Query hook each (use-filter-query,
                                  # use-group-query, use-sort-query, use-select-query, use-page-query,
@@ -136,7 +137,7 @@ src/
                                  # (use-skyfield, use-skyfield-parameters) and the virtual list
                                  # and its empty-state helpers
 testing/
-  graphql-api.ts                 # Serves generated MSW handlers over the shared server
+  graphql-api.ts                 # Serves handlers on the typed link over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   render-with-search.tsx         # Renders a component on a memory router: its hooks read and write a real link
