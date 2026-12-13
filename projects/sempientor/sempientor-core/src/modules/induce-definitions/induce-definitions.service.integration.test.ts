@@ -19,6 +19,7 @@ import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
+import { MissingCapturedResponseError } from "../deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
@@ -80,10 +81,11 @@ interface Stored {
  */
 class RecordingModel implements Model {
   constructor(
-    private readonly base: Model,
     private readonly answers: () => Record<string, unknown>,
     private readonly quotaAfterCalls = Number.POSITIVE_INFINITY,
   ) {}
+
+  private readonly base = new DeterministicModelService({ responses: {} });
 
   readonly prompts: string[] = [];
 
@@ -128,11 +130,21 @@ class RecordingModel implements Model {
 
     this.prompts.push(prompt);
 
-    return modelAnswering(this.answers(), prompt).generateStructured(
-      tier,
-      schema,
-      prompt,
-    );
+    const [sense = "", marker = ""] =
+      Object.entries(SENSE_MARKERS).find(([, listed]) =>
+        prompt.includes(listed),
+      ) ?? [];
+    const answers = this.answers();
+
+    if (!Object.hasOwn(answers, sense)) {
+      throw new MissingCapturedResponseError(
+        `no answer captured for the "${sense}" sense (marker "${marker}"): ${prompt}`,
+      );
+    }
+
+    return new DeterministicModelService({
+      responses: { [prompt]: answers[sense] },
+    }).generateStructured(tier, schema, prompt);
   }
 }
 
@@ -168,23 +180,6 @@ function directionOf(lemma: string, position: number): Direction {
       return "negative";
     }
   }
-}
-
-/** A deterministic model answering by the sense a prompt asks about. */
-function modelAnswering(
-  answers: Record<string, unknown>,
-  prompt: string,
-): DeterministicModelService {
-  const [sense = ""] =
-    Object.entries(SENSE_MARKERS).find(([, marker]) =>
-      prompt.includes(marker),
-    ) ?? [];
-
-  return new DeterministicModelService({
-    responses: Object.hasOwn(answers, sense)
-      ? { [prompt]: answers[sense] }
-      : {},
-  });
 }
 
 /** A vector pointing along a direction, varied a little by `variation`. */
@@ -250,11 +245,7 @@ describe(InduceDefinitionsService, () => {
 
   /** A deterministic model that replays `responses` as they stand at each call. */
   function recording(quotaAfterCalls?: number): RecordingModel {
-    return new RecordingModel(
-      new DeterministicModelService({ responses: {} }),
-      () => responses,
-      quotaAfterCalls,
-    );
+    return new RecordingModel(() => responses, quotaAfterCalls);
   }
 
   /** The stored senses of `un-`, in position order. */

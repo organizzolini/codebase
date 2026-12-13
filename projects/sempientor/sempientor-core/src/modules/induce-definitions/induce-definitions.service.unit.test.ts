@@ -174,10 +174,14 @@ describe(InduceDefinitionsService, () => {
     it("names the affix, counts the words shown and lists each with its glosses", async () => {
       const { prompt } = await induceOne({ form: "un", kind: "prefix" }, rows);
 
-      expect(prompt).toContain('English prefix "un-"');
-      expect(prompt).toContain("(2 of 3)");
-      expect(prompt).toContain("- unfair (adj): not fair; not just");
-      expect(prompt).toContain("- unkind (adj): no gloss");
+      expect(prompt)
+        .toBe(`You are a lexicographer. Define one sense of the English prefix "un-".
+Say what the affix adds to a word, in the way a dictionary does, such as "one who does X" or "not X".
+Use at most twenty words. Do not repeat the affix, list examples or quote the words below.
+
+Words that bear this sense (2 of 3), with their dictionary glosses:
+- unfair (adj): not fair; not just
+- unkind (adj): no gloss`);
     });
 
     it("gives the same text for the same evidence", async () => {
