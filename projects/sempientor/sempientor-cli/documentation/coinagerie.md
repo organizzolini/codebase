@@ -54,7 +54,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-cli command application.
 - **sense**: One definition of an attested word, with its examples.
 - **similarity**: Cosine similarity of a matched sense to the description, shown beside each part of a `syntax` candidate; 1 is the same direction.
-- **sound**: A candidate's wordlikeness mapped to between 0 and 1 and shown by `syntax`; approximate, since it scores the parts' pronunciations joined end to end.
 - **stem**: What a word is left with once an affix is cut off, as letters; `discover-affixes` stores it with each word's link to the affix.
 - **survey**: The command that records which candidate forms are occupied and which are gaps, composed from induced affix senses or enumerated as monosyllables.
 - **synthesis**: What the model infers for one reading in `semant`: a primary definition, alternatives, a part of speech and commentary.

@@ -18,7 +18,7 @@ import type { SyntaxCommandOptions } from "./syntax.types";
  */
 @Command({
   arguments: "<description...>",
-  description: `Suggest words for a meaning. The description, typed as words, is embedded, matched to the root and affix morphemes whose senses lie nearest it, composed into candidate words, screened for sound and for an existing word of the same spelling or meaning, ranked, and the best are given a rationale and commentary. Existing words stay in the ranking, marked, unless --no-include-dictionary shows only gaps; a candidate another word's meaning blocks is dropped and named. It needs OPENROUTER_API_KEY, OPENROUTER_EMBEDDING_MODEL (the model that embedded the senses) and OPENROUTER_MODEL; the typed description and the glosses of the candidates' parts are sent to a hosted model (OpenRouter), unlike the commands that call none. Prints Markdown, or with --format json every field, on standard output. Exits zero for any answer, including no candidate, a model that failed or ran out of quota part way, which the output states; a bad flag, a missing model variable and a failure that is not the model's exit non-zero. It reads only: ingest, morphemize, induce, embed and learn-phonotactics first`,
+  description: `Suggest words for a meaning. The description, typed as words, is embedded, matched to the root and affix morphemes whose senses lie nearest it, composed into candidate words, screened for an existing word of the same spelling or meaning, ranked, and the best are given a rationale and commentary. Each candidate is ranked by its fit to the description times the score of its stored reading, and the results are kept varied: at most two of one base word or affix sense unless too few remain. A candidate that breaks English spelling, or is an existing word with no new sense, is hidden; --include-dictionary keeps existing words, marked. A candidate another word's meaning blocks is dropped and named. It needs OPENROUTER_API_KEY, OPENROUTER_EMBEDDING_MODEL (the model that embedded the senses) and OPENROUTER_MODEL; the typed description and the glosses of the candidates' parts are sent to a hosted model (OpenRouter), unlike the commands that call none. Prints Markdown, or with --format json every field, on standard output. Exits zero for any answer, including no candidate, a model that failed or ran out of quota part way, which the output states; a bad flag, a missing model variable and a failure that is not the model's exit non-zero. It records one graph thread per query in the checkpoint tables and never resumes one, but reads only the lexicon: ingest, morphemize, induce, embed and learn-phonotactics first`,
   name: "syntax",
 })
 @Injectable()
@@ -59,10 +59,10 @@ export class SyntaxCommand extends CommandRunner {
     return format;
   }
 
-  /** Parses `--include-dictionary`, a flag, on by default. */
+  /** Parses `--include-dictionary`, a flag, off by default. */
   @Option({
     description:
-      "Keep existing words in the ranking, marked as such, the default; --no-include-dictionary shows only the gaps",
+      "Keep existing words in the ranking, marked as such; by default only gaps and new senses of existing words are shown",
     flags: "--include-dictionary",
   })
   parseIncludeDictionary(): true {
@@ -93,15 +93,6 @@ export class SyntaxCommand extends CommandRunner {
     }
 
     return limit;
-  }
-
-  /** Parses `--no-include-dictionary`, a flag that shows only gaps. */
-  @Option({
-    description: "Show only words no dictionary entry or corpus word spells",
-    flags: "--no-include-dictionary",
-  })
-  parseNoIncludeDictionary(): false {
-    return false;
   }
 
   /** Reads the description, joined from its words, and prints the answer in the format. */
