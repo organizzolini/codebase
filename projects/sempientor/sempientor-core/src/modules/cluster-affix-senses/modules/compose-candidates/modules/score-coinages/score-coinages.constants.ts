@@ -18,7 +18,7 @@ export const SCORE_WEIGHTS = {
   typicality: 0.2,
 } as const;
 
-/** Affixed words of the base's part of speech at which productivity saturates. */
+/** Affixed words of the base's part of speech at which productivity saturates. Equal in value to ranking's, but tuned apart: this one is stored. */
 export const PRODUCTIVITY_SATURATION = 1000;
 
 /** Corpus occurrences at which a base word counts as fully familiar. */
@@ -27,10 +27,8 @@ export const FAMILIARITY_SATURATION = 100_000;
 /** Senses of a base word at which it counts as fully familiar without a corpus. */
 export const SENSE_COUNT_SATURATION = 30;
 
-// $1 is the survey, $2 the reading ids or null for every reading, $3 the productivity
-// saturation, $4 the corpus saturation, $5 the sense count saturation, $6 to $9 the weights
-// of productivity, typicality, familiarity and judge. A reading with no affix or no root
-// keeps zero for the component it lacks.
+// $1 survey; $2 reading ids or null for all; $3 to $5 the saturations; $6 to $9 the weights
+// of productivity, typicality, familiarity and judge. A missing affix or root scores zero.
 /** Recomputes every component and the score of the readings, in one statement. */
 export const RESCORE_SQL = `
   with readings as (
@@ -74,22 +72,35 @@ export const RESCORE_SQL = `
            avg(typicality) as typicality
       from affix_scores
      group by coinage_id),
+  base_languages as (
+    select distinct language, form from bases),
+  corpus_languages as (
+    select distinct f.language
+      from corpus_frequencies f
+     where f.language in (select language from base_languages)),
+  corpus_counts as (
+    select b.language, b.form, max(f.occurrences) as occurrences
+      from base_languages b
+      join corpus_frequencies f
+        on f.language = b.language and lower(f.word) = b.form
+     group by b.language, b.form),
+  sense_counts as (
+    select b.language, b.form, count(*)::float8 as senses
+      from base_languages b
+      join words w on w.language = b.language and w.lemma = b.form
+      join senses s on s.word_id = w.id
+     group by b.language, b.form),
   base_familiarity as (
     select b.coinage_id,
            least(1, greatest(0, case
-             when exists (select 1 from corpus_frequencies f
-                           where f.language = b.language)
-             then ln(1 + coalesce((
-                    select max(f.occurrences) from corpus_frequencies f
-                     where f.language = b.language and lower(f.word) = b.form),
-                    0)::float8) / ln(1 + $4::float8)
-             else ln(1 + (
-                    select count(*) from senses s
-                      join words w on w.id = s.word_id
-                     where w.language = b.language and w.lemma = b.form)::float8)
-                  / ln(1 + $5::float8)
+             when cl.language is not null
+               then ln(1 + coalesce(cc.occurrences, 0)::float8) / ln(1 + $4::float8)
+             else ln(1 + coalesce(sc.senses, 0)) / ln(1 + $5::float8)
            end)) as familiarity
-      from bases b),
+      from bases b
+      left join corpus_languages cl on cl.language = b.language
+      left join corpus_counts cc on cc.language = b.language and cc.form = b.form
+      left join sense_counts sc on sc.language = b.language and sc.form = b.form),
   scored as (
     select r.id as coinage_id,
            coalesce(am.productivity, 0) as productivity,

@@ -1,4 +1,4 @@
-// 🔑 Public Types
+// 🏷️ Types
 
 /** A reading's four components, each from zero to one. */
 export interface ScoreComponents {

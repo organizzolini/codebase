@@ -41,6 +41,7 @@ export const DEFAULT_WEIGHTS = {
 export const DEFAULT_AFFIX_SHARE = 0.25;
 
 /** The sound of a candidate with no pronunciation to score; it does not rank. */
+// shortcut: Task 12 removes the sound column from syntax; until then an unrated sound reads as neutral, one half.
 export const UNRATED_SOUND = 0.5;
 
 /** Why a candidate was left without commentary. */

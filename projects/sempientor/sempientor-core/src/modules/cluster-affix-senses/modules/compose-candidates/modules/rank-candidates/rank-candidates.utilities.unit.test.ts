@@ -7,6 +7,7 @@ import {
   DEFAULT_AFFIX_SHARE,
   DEFAULT_WEIGHTS,
   PRODUCTIVITY_SATURATION,
+  UNRATED_SOUND,
 } from "./rank-candidates.constants";
 import {
   checkCommentary,
@@ -186,7 +187,7 @@ describe("rank candidates utilities", () => {
           phonotactics: { score: null, transcription: null, unseen: null },
         });
 
-        expect(unrated.phonotactic).toBe(0.5);
+        expect(unrated.phonotactic).toBe(UNRATED_SOUND);
         expect(unrated.phonotacticScored).toBe(false);
         expect(componentsOf({}).phonotacticScored).toBe(true);
       });

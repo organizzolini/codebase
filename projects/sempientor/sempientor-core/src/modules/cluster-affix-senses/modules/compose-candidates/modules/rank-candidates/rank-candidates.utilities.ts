@@ -167,7 +167,7 @@ function numberOf(entry: unknown): number {
   return parsed.success ? parsed.data.candidate : 0;
 }
 
-/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the unrated value when unscored. */
+/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the unrated value when unrated. */
 function phonotacticFit(phonotactics: Phonotactics): number {
   return phonotactics.score === null
     ? UNRATED_SOUND

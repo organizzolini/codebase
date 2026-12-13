@@ -34,6 +34,11 @@ import { ClusterAffixSensesService } from "../../../../cluster-affix-senses.serv
 import { ComposeCandidatesModule } from "../../compose-candidates.module";
 import { ComposeCandidatesService } from "../../compose-candidates.service";
 
+import {
+  FAMILIARITY_SATURATION,
+  PRODUCTIVITY_SATURATION,
+  SENSE_COUNT_SATURATION,
+} from "./score-coinages.constants";
 import { ScoreCoinagesModule } from "./score-coinages.module";
 import { ScoreCoinagesService } from "./score-coinages.service";
 import { weightedScore } from "./score-coinages.utilities";
@@ -60,6 +65,15 @@ const BASES_FIXTURE = path.join(
 
 /** The model the controlled vectors claim to come from. */
 const MODEL = "test/controlled-directions";
+
+/** One part of a reading, with the affix's sense it applies. */
+interface Part {
+  form: string;
+  kind: string;
+  language: string;
+  morphemeId: string;
+  senseId: null | string;
+}
 
 /** Every component of a reading as the database stores it. */
 interface StoredReading {
@@ -187,6 +201,103 @@ describe(ScoreCoinagesService, () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
+  /** The first reading with exactly one affix on a root that is a word. */
+  async function singleAffixReading(): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      `select c.id from coinage_readings c
+         join coinage_reading_parts p on p.coinage_id = c.id
+         join morpheme_forms f on f.id = p.morpheme_id
+        where c.survey_id = $1
+        group by c.id
+       having count(*) = 2
+          and count(*) filter (where f.kind::text in ('prefix', 'suffix')) = 1
+          and count(*) filter (where f.kind::text = 'root' and f.word_id is not null) = 1
+        order by c.id limit 1`,
+      [surveyId],
+    );
+
+    return row?.id ?? "";
+  }
+
+  /** The parts of a reading, in word order, with the sense the affix applies. */
+  async function partsOf(readingId: string): Promise<Part[]> {
+    return database.dataSource.query<Part[]>(
+      `select f.id as "morphemeId", f.form, f.kind::text as kind,
+              f.language, p.sense_id as "senseId"
+         from coinage_reading_parts p
+         join morpheme_forms f on f.id = p.morpheme_id
+        where p.coinage_id = $1 order by p.position`,
+      [readingId],
+    );
+  }
+
+  /** The stored row of one reading. */
+  async function storedOf(readingId: string): Promise<StoredReading> {
+    const all = await readings();
+
+    return all.find(({ id }) => id === readingId) ?? emptyReading;
+  }
+
+  /** Productivity from the morpheme's per-part counts, read apart from the scoring SQL. */
+  async function productivityOf(affix: Part, base: Part): Promise<number> {
+    const [row] = await database.dataSource.query<{ n: number }[]>(
+      `select coalesce(max(m.word_count), 0)::int as n
+         from morpheme_speech_parts m
+        where m.morpheme_id = $1
+          and m.part_of_speech in (
+            select w.part_of_speech from words w
+             where w.language = $2 and w.lemma = $3)`,
+      [affix.morphemeId, base.language, base.form],
+    );
+
+    return Math.log(1 + (row?.n ?? 0)) / Math.log(1 + PRODUCTIVITY_SATURATION);
+  }
+
+  /** Typicality as the sense's members over the morpheme's members, zero when none. */
+  async function typicalityOf(affix: Part): Promise<number> {
+    const [row] = await database.dataSource.query<
+      { own: number; total: number }[]
+    >(
+      `select (select count(*)::int from morpheme_sense_members where sense_id = $2) as own,
+              (select count(*)::int from morpheme_sense_members x
+                 join morpheme_senses s on s.id = x.sense_id
+                where s.morpheme_id = $1) as total`,
+      [affix.morphemeId, affix.senseId],
+    );
+
+    return row === undefined || row.total === 0 ? 0 : row.own / row.total;
+  }
+
+  /** Familiarity from the corpus when its language is loaded, else from the base's senses. */
+  async function familiarityOf(base: Part): Promise<number> {
+    const [corpus] = await database.dataSource.query<
+      { loaded: boolean; occurrences: null | number }[]
+    >(
+      `select exists (select 1 from corpus_frequencies where language = $1) as loaded,
+              (select max(occurrences)::int from corpus_frequencies
+                where language = $1 and lower(word) = $2) as occurrences`,
+      [base.language, base.form],
+    );
+
+    if (corpus?.loaded) {
+      return (
+        Math.log(1 + (corpus.occurrences ?? 0)) /
+        Math.log(1 + FAMILIARITY_SATURATION)
+      );
+    }
+
+    const [row] = await database.dataSource.query<{ senses: number }[]>(
+      `select count(*)::int as senses from senses s
+         join words w on w.id = s.word_id
+        where w.language = $1 and w.lemma = $2`,
+      [base.language, base.form],
+    );
+
+    return (
+      Math.log(1 + (row?.senses ?? 0)) / Math.log(1 + SENSE_COUNT_SATURATION)
+    );
+  }
+
   it("keeps every component of every reading between zero and one after a survey", async () => {
     expect.hasAssertions();
 
@@ -212,6 +323,57 @@ describe(ScoreCoinagesService, () => {
     }
   });
 
+  it("pins productivity, typicality and sense-count familiarity of a single-affix reading to their formulas", async () => {
+    expect.hasAssertions();
+
+    const readingId = await singleAffixReading();
+    const parts = await partsOf(readingId);
+    const affix = parts.find(
+      ({ kind }) => kind === "prefix" || kind === "suffix",
+    );
+    const base = parts.find(({ kind }) => kind === "root");
+
+    expect(affix).toBeDefined();
+    expect(base).toBeDefined();
+
+    if (affix === undefined || base === undefined) return;
+
+    // The fixture gives the affix no counts, so the test sets one: 50 words of the base's part of speech.
+    const [pos] = await database.dataSource.query<{ partOfSpeech: string }[]>(
+      `select min(part_of_speech) as "partOfSpeech" from words
+        where language = $1 and lemma = $2`,
+      [base.language, base.form],
+    );
+    await database.dataSource.query(
+      "delete from morpheme_speech_parts where morpheme_id = $1",
+      [affix.morphemeId],
+    );
+    await database.dataSource.query(
+      `insert into morpheme_speech_parts (morpheme_id, part_of_speech, word_count)
+       values ($1, $2, 50)`,
+      [affix.morphemeId, pos?.partOfSpeech ?? ""],
+    );
+
+    await service.rescore(surveyId, [readingId]);
+
+    const stored = await storedOf(readingId);
+
+    expect(stored.productivity).toBeCloseTo(
+      Math.log(51) / Math.log(1 + PRODUCTIVITY_SATURATION),
+      9,
+    );
+    expect(stored.productivity).toBeCloseTo(
+      await productivityOf(affix, base),
+      9,
+    );
+    expect(stored.typicality).toBeCloseTo(await typicalityOf(affix), 9);
+    expect(stored.familiarity).toBeCloseTo(await familiarityOf(base), 9);
+    // A zero on each side would pass the equalities above without checking the formula.
+    expect(stored.productivity).toBeGreaterThan(0);
+    expect(stored.typicality).toBeGreaterThan(0);
+    expect(stored.familiarity).toBeGreaterThan(0);
+  });
+
   it("writes the weighted sum of the components as the score, judging an unjudged reading at one half", async () => {
     expect.hasAssertions();
 
@@ -226,29 +388,63 @@ describe(ScoreCoinagesService, () => {
     );
   });
 
-  it("rescores only the readings asked for, and none for an empty list", async () => {
+  it("recomputes only the readings asked for, leaving every other score as it was", async () => {
     expect.hasAssertions();
 
-    const [first, ...rest] = await readings();
+    await database.dataSource.query(
+      "update coinage_readings set score = 0.123 where survey_id = $1",
+      [surveyId],
+    );
+    const readingId = await singleAffixReading();
 
     await expect(service.rescore(surveyId, [])).resolves.toBe(0);
-    await expect(service.rescore(surveyId, [first?.id ?? ""])).resolves.toBe(1);
-    expect(rest.length).toBeGreaterThan(0);
+    await expect(service.rescore(surveyId, [readingId])).resolves.toBe(1);
+
+    const stored = await readings();
+
+    expect(stored.find(({ id }) => id === readingId)?.score).toBeCloseTo(
+      expectedScore(await storedOf(readingId)),
+      9,
+    );
+
+    const others = stored.filter(({ id }) => id !== readingId);
+
+    expect(others.length).toBeGreaterThan(0);
+    expect(others.map(({ score }) => score)).toStrictEqual(
+      others.map(() => 0.123),
+    );
   });
 
-  it("changes only familiarity when a corpus loads after the survey", async () => {
+  it("moves familiarity to the corpus formula after a late corpus load, and the score follows it", async () => {
     expect.hasAssertions();
+
+    const readingId = await singleAffixReading();
+    const parts = await partsOf(readingId);
+    const base = parts.find(({ kind }) => kind === "root");
+
+    expect(base).toBeDefined();
+
+    if (base === undefined) return;
 
     await service.rescore(surveyId);
     const before = await readings();
+    const beforeOne = await storedOf(readingId);
 
     await database.dataSource.query(
-      `insert into corpus_frequencies (language, word, occurrences)
-       select 'en', form, 1 from morpheme_forms where kind = 'root' and language = 'en'`,
+      "insert into corpus_frequencies (language, word, occurrences) values ($1, $2, 5000)",
+      [base.language, base.form],
     );
     await service.rescore(surveyId);
     const after = await readings();
+    const afterOne = await storedOf(readingId);
 
+    expect(afterOne.familiarity).toBeCloseTo(
+      Math.log(5001) / Math.log(1 + FAMILIARITY_SATURATION),
+      9,
+    );
+    expect(afterOne.familiarity).not.toBeCloseTo(beforeOne.familiarity, 6);
+    expect(afterOne.score).toBeCloseTo(expectedScore(afterOne), 9);
+    expect(afterOne.score).not.toBeCloseTo(beforeOne.score, 6);
     expect(after.map(({ productivity }) => productivity)).toStrictEqual(
       before.map(({ productivity }) => productivity),
     );
@@ -258,8 +454,9 @@ describe(ScoreCoinagesService, () => {
     expect(after.map(({ judgeRating }) => judgeRating)).toStrictEqual(
       before.map(({ judgeRating }) => judgeRating),
     );
-    expect(after.map(({ familiarity }) => familiarity)).not.toStrictEqual(
-      before.map(({ familiarity }) => familiarity),
+    await expect(familiarityOf(base)).resolves.toBeCloseTo(
+      afterOne.familiarity,
+      9,
     );
   });
 });
