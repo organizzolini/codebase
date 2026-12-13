@@ -64,11 +64,7 @@ export const SENSE_WORDS_SQL = `
                      from (select distinct s.position, s.gloss
                              from senses s
                             where s.id in (select u.word_sense_id from used u
-                                            where u.word_id = w.id)
-                               or (s.word_id = w.id
-                                   and exists (select 1 from used u
-                                                where u.word_id = w.id
-                                                  and u.word_sense_id is null))) g),
+                                            where u.word_id = w.id)) g),
                   array[]::text[]) as glosses
     from used o
     join words w on w.id = o.word_id
@@ -79,5 +75,4 @@ export const SENSE_WORDS_SQL = `
 /** Why a sense was left without a definition. */
 export const FAILURE_REASONS = {
   badResponse: "The model's response did not match the schema",
-  noWords: "The sense has no attested words to define it from",
 } as const;

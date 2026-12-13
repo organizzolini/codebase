@@ -5,7 +5,6 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { CheckpointerService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -18,6 +17,7 @@ import {
   vectorOf,
   WIDTH,
 } from "../../../testing/controlled-directions";
+import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { RecordingModel } from "../../../testing/recording-model";
 import { splitsFromWordAffixes } from "../../../testing/splits";
@@ -133,18 +133,6 @@ describe(InduceDefinitionsService, () => {
     );
   }
 
-  /** Drops every saved graph run, so no test resumes a thread an earlier one left unfinished. */
-  async function forgetRuns(): Promise<void> {
-    const checkpointer = database.module.get(CheckpointerService);
-    const { schema } = checkpointer.connection();
-
-    await checkpointer.saver();
-    await checkpointer.query(
-      `truncate "${schema}".checkpoints, "${schema}".checkpoint_blobs, "${schema}".checkpoint_writes`,
-      [],
-    );
-  }
-
   /** The stored senses of `un-`, in position order. */
   async function storedUn(): Promise<Stored[]> {
     return database.dataSource.query<Stored[]>(
@@ -188,7 +176,7 @@ describe(InduceDefinitionsService, () => {
     await database.dataSource.query(
       "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
-    await forgetRuns();
+    await forgetRuns(database);
     await database.module
       .get(IngestionService)
       .ingestFile(await writeStreamFile(stream(), "jsonl"));
@@ -349,6 +337,59 @@ describe(InduceDefinitionsService, () => {
     ]);
   });
 
+  it("shows each word's glosses from the sense it used, not its first senses", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const model = recording();
+
+    await serviceWith(model).induceDefinitions({ form: "un" });
+
+    const [reversive] = model.prompts;
+    const unfold = await database.dataSource.query<
+      { chosen: boolean; gloss: string }[]
+    >(
+      `select s.gloss, s.id in (select t.word_sense_id from morpheme_sense_members t) as chosen
+         from senses s join words w on w.id = s.word_id
+        where w.lemma = 'unfold' order by s.position`,
+    );
+    const used = unfold.find(({ chosen }) => chosen);
+    const unused = unfold.find(({ chosen }) => !chosen);
+
+    expect(reversive).toContain(shortenGloss(used?.gloss ?? ""));
+    expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
+  });
+
+  it("leaves a sense that another run defined meanwhile, counting it skipped, not induced", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const model = recording();
+    const ask = model.generateStructured.bind(model);
+    let first = true;
+
+    model.generateStructured = async (tier, schema, prompt) => {
+      if (first) {
+        first = false;
+        await database.dataSource.query(
+          `update morpheme_senses set definition = 'defined elsewhere' where position = 0`,
+        );
+      }
+
+      return ask(tier, schema, prompt);
+    };
+
+    const summary = await serviceWith(model).induceDefinitions({ form: "un" });
+
+    expect(summary).toMatchObject({ induced: 1, skipped: 1 });
+    await expect(storedUn()).resolves.toMatchObject([
+      { definition: "defined elsewhere", inducedModel: null },
+      { definition: "not" },
+    ]);
+  });
+
   it("skips senses that have a definition, and reports how many", async () => {
     expect.hasAssertions();
 
@@ -495,6 +536,25 @@ describe(InduceDefinitionsService, () => {
       { definition: "reverses an action", form: "un" },
       { definition: "not", form: "un" },
     ]);
+  });
+
+  it("keys the run by the embedding model it resolved, so a run without the flag resumes under it", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const stopped = await serviceWith(recording(1)).induceDefinitions({
+      form: "un",
+    });
+
+    expect(stopped).toMatchObject({ quotaExhausted: true, resumed: false });
+
+    const resumed = await serviceWith(recording()).induceDefinitions({
+      embeddingModel: EMBEDDING_MODEL,
+      form: "un",
+    });
+
+    expect(resumed).toMatchObject({ finished: true, resumed: true });
   });
 
   it("takes --limit as the most morphemes in a run", async () => {

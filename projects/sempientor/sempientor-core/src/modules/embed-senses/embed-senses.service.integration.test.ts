@@ -12,10 +12,7 @@ import {
   vi,
 } from "vitest";
 
-import {
-  CheckpointerService,
-  DailyQuotaExhaustedError,
-} from "@codebase/inference";
+import { DailyQuotaExhaustedError } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -23,6 +20,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { hashVector } from "../deterministic-model/deterministic-model.utilities";
@@ -143,18 +141,6 @@ describe(EmbedSensesService, () => {
     return new EmbedSensesService(database.dataSource, model, graphRuns);
   }
 
-  /** Drops every saved graph run, so no test resumes a thread an earlier one left unfinished. */
-  async function forgetRuns(): Promise<void> {
-    const checkpointer = database.module.get(CheckpointerService);
-    const { schema } = checkpointer.connection();
-
-    await checkpointer.saver();
-    await checkpointer.query(
-      `truncate "${schema}".checkpoints, "${schema}".checkpoint_blobs, "${schema}".checkpoint_writes`,
-      [],
-    );
-  }
-
   /** Every sense with its embedding columns, by id. */
   async function storedSenses(): Promise<Map<string, StoredSense>> {
     const rows = await database.dataSource.query<
@@ -247,7 +233,7 @@ describe(EmbedSensesService, () => {
     await database.dataSource.query(
       "truncate table ingestion_checkpoints, affixes, morphemes, morpheme_forms, word_morphemes, senses, pronunciations, words cascade",
     );
-    await forgetRuns();
+    await forgetRuns(database);
 
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);

@@ -157,5 +157,59 @@ export const LEGACY_WORD_AFFIXES_SQL = `
     set stem = excluded.stem, stem_word_id = excluded.stem_word_id, updated_at = now()
   returning id, word_id as "wordId"`;
 
+/** Frees the positions of kept senses while they move. */
+export const CLEAR_POSITIONS_SQL = `
+  update morpheme_senses set position = -1 - position, updated_at = now()
+        where id = any($1::uuid[])`;
+
+/** Sets kept senses at their new positions. */
+export const MOVE_TO_SQL = `
+  update morpheme_senses set position = v.position, updated_at = now()
+         from unnest($1::uuid[], $2::int[]) as v(id, position)
+        where morpheme_senses.id = v.id`;
+
+/** Records the chosen word sense of each member that differs. */
+export const REFRESH_WORD_SENSES_SQL = `
+  update morpheme_sense_members t set word_sense_id = v.word_sense_id, updated_at = now()
+         from unnest($1::uuid[], $2::uuid[]) as v(word_morpheme_id, word_sense_id)
+        where t.word_morpheme_id = v.word_morpheme_id
+          and t.word_sense_id is distinct from v.word_sense_id`;
+
+/** Sets the parts of speech of kept senses. */
+export const KEPT_PARTS_SQL = `
+  update morpheme_senses s
+          set selected_parts_of_speech = string_to_array(v.parts, ','), updated_at = now()
+         from unnest($1::uuid[], $2::text[]) as v(id, parts)
+        where s.id = v.id`;
+
+/** Fills kept senses' definitions that are still null, or all when $5 is true. */
+export const KEPT_DEFINITIONS_SQL = `
+  update morpheme_senses s
+          set definition = v.definition, induced_model = v.model,
+              induced_version = v.version, updated_at = now()
+         from unnest($1::uuid[], $2::text[], $3::text[], $4::text[])
+              as v(id, definition, model, version)
+        where s.id = v.id and ($5::boolean or s.definition is null)
+        returning s.id`;
+
+/** Inserts new senses with their parts of speech and definitions. */
+export const NEW_SENSES_SQL = `
+  insert into morpheme_senses
+         (affix_id, morpheme_id, position, selected_parts_of_speech,
+          definition, induced_model, induced_version)
+       select $1, $2, v.position, string_to_array(v.parts, ','),
+              v.definition, v.model, v.version
+         from unnest($3::int[], $4::text[], $5::text[], $6::text[], $7::text[])
+              as v(position, parts, definition, model, version)`;
+
+/** Inserts the members of the new senses. */
+export const NEW_MEMBERS_SQL = `
+  insert into morpheme_sense_members
+         (affix_id, word_affix_id, word_morpheme_id, sense_id, word_sense_id)
+       select $1, v.word_affix_id, v.word_morpheme_id, s.id, v.word_sense_id
+         from unnest($2::uuid[], $3::uuid[], $4::int[], $5::uuid[])
+              as v(word_affix_id, word_morpheme_id, position, word_sense_id)
+         join morpheme_senses s on s.affix_id = $1 and s.position = v.position`;
+
 /** Checks a vector the database wrote out as text. */
 export const vectorSchema = z.array(z.number());

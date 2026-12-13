@@ -223,3 +223,15 @@ export interface StoredSense {
   readonly position: number;
   readonly wordMorphemeIds: string[];
 }
+
+/** What a write is given: the definitions by cluster signature, and whether to replace existing ones. */
+export interface WriteOptions {
+  readonly definitions: ReadonlyMap<string, SenseDefinition>;
+  readonly force: boolean;
+}
+
+/** What a write did: the clustering, and how many definitions it stored. */
+export interface WrittenPlan {
+  readonly clustering: AffixClustering;
+  readonly definitionsWritten: number;
+}

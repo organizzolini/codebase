@@ -108,10 +108,7 @@ export class InduceDefinitionsService {
 
       tally.asked = true;
 
-      const outcome =
-        evidence.words.length === 0
-          ? { reason: FAILURE_REASONS.noWords }
-          : await this.ask(definitionPrompt(evidence));
+      const outcome = await this.ask(definitionPrompt(evidence));
 
       if ("reason" in outcome) {
         tally.failures.push({
@@ -207,13 +204,16 @@ export class InduceDefinitionsService {
       skipped: 0,
     };
     const definitions = await this.defineClusters(plan, checked, batch);
-    const written = await this.cluster.writePlan(plan, definitions);
+    const { clustering, definitionsWritten } = await this.cluster.writePlan(
+      plan,
+      { definitions, force: checked.force },
+    );
 
     tally.asked ||= batch.asked;
     tally.failures.push(...batch.failures);
-    tally.induced += definitions.size;
-    tally.morphemes += written.skipped ? 0 : 1;
-    tally.skipped += batch.skipped;
+    tally.induced += definitionsWritten;
+    tally.morphemes += clustering.skipped ? 0 : 1;
+    tally.skipped += batch.skipped + definitions.size - definitionsWritten;
 
     return {
       cursor: JSON.stringify({
@@ -222,6 +222,28 @@ export class InduceDefinitionsService {
       }),
       processed: processed + 1,
     };
+  }
+
+  /** The model the run clusters by: the one asked for, else the only one that embedded a sense; null when none did. */
+  private async resolveEmbeddingModel(
+    requested: string | undefined,
+  ): Promise<null | string> {
+    if (requested !== undefined) {
+      return requested;
+    }
+
+    const rows = await this.dataSource.query<{ model: string }[]>(
+      `select distinct embedding_model as model from senses
+        where embedding is not null limit 2`,
+    );
+
+    if (rows.length > 1) {
+      throw new Error(
+        "Senses are embedded by several models; pass --embedding-model to choose one.",
+      );
+    }
+
+    return rows[0]?.model ?? null;
   }
 
   // 🌎 Public Methods
@@ -235,7 +257,10 @@ export class InduceDefinitionsService {
   async induceDefinitions(
     input: InduceDefinitionsInput = {},
   ): Promise<InduceDefinitionsSummary> {
-    const checked = induceDefinitionsInputSchema.parse(input);
+    const parsed = induceDefinitionsInputSchema.parse(input);
+    const embeddingModel = await this.resolveEmbeddingModel(
+      parsed.embeddingModel,
+    );
     const tally: Tally = {
       asked: false,
       failures: [],
@@ -243,16 +268,32 @@ export class InduceDefinitionsService {
       morphemes: 0,
       skipped: 0,
     };
+
+    if (embeddingModel === null) {
+      return {
+        failures: [],
+        finished: true,
+        induced: 0,
+        model: null,
+        morphemes: 0,
+        quotaExhausted: false,
+        resumed: false,
+        skipped: 0,
+        version: null,
+      };
+    }
+
+    const checked = { ...parsed, embeddingModel };
     const graph = await this.graphRuns.batchLoop<BatchState>({
       nextBatch: async (state) => this.induceNextBatch(state, checked, tally),
     });
-    const { embeddingModel, form, kind, language } = checked;
+    const { form, kind, language } = checked;
     const outcome = await this.graphRuns.run(
       graph,
       {
         arguments: {
+          embeddingModel,
           language,
-          ...(embeddingModel === undefined ? {} : { embeddingModel }),
           ...(form === undefined ? {} : { form }),
           ...(kind === undefined ? {} : { kind }),
         },
