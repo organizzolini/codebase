@@ -23,9 +23,10 @@ import type {
 import type { EntityManager } from "typeorm";
 
 /**
- * Reads a lexicon stream of Wiktionary-derived entries into words, senses and
- * pronunciations, a batch per graph checkpoint so it resumes by byte offset. Words upsert on language, lemma, part of speech
- * and etymology number; when two entries share that key the later one wins.
+ * Reads a lexicon file of Wiktionary-derived entries into words, senses and
+ * pronunciations, a batch per graph checkpoint so it resumes by byte offset.
+ * Words upsert on language, lemma, part of speech and etymology number; when
+ * two entries share that key the later one wins.
  */
 @Injectable()
 export class IngestionService {

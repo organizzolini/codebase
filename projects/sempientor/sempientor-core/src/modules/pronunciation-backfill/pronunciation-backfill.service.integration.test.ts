@@ -12,7 +12,11 @@ import {
   Word,
 } from "@codebase/sempientor-db";
 
-import { healFile, writeLinesFile } from "../../../testing/line-files";
+import {
+  healFile,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
@@ -115,6 +119,7 @@ describe(PronunciationBackfillService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -215,7 +220,12 @@ describe(PronunciationBackfillService, () => {
   it("resumes at the committed byte offset and ends as a clean run does", async () => {
     expect.hasAssertions();
 
-    await backfill.backfillFile(DICTIONARY);
+    const withEntry = (entry: string): string[] =>
+      dictionaryLines.map((line, index) => (index === 10 ? entry : line));
+
+    await backfill.backfillFile(
+      await writeLinesFile(withEntry("ab0c AE1 B"), "dict"),
+    );
 
     const clean = await pronunciations();
 
@@ -223,12 +233,7 @@ describe(PronunciationBackfillService, () => {
       "delete from pronunciations where source = 'pronunciation-dictionary'",
     );
 
-    const file = await writeLinesFile(
-      dictionaryLines.map((line, index) =>
-        index === 10 ? "ab\u0000c AE1 B" : line,
-      ),
-      "dict",
-    );
+    const file = await writeLinesFile(withEntry("ab\u0000c AE1 B"), "dict");
 
     await expect(backfill.backfillFile(file, { batchSize: 4 })).rejects.toThrow(
       /0x00/u,
@@ -251,14 +256,26 @@ describe(PronunciationBackfillService, () => {
   it("a changed file size starts a new thread", async () => {
     expect.hasAssertions();
 
-    const file = await writeLinesFile(dictionaryLines.slice(0, 4), "dict");
+    const file = await writeLinesFile(
+      dictionaryLines.map((line, index) =>
+        index === 10 ? "ab\u0000c AE1 B" : line,
+      ),
+      "dict",
+    );
 
-    await backfill.backfillFile(file);
-    await appendFile(file, `${dictionaryLines[4] ?? ""}\n`);
+    await expect(backfill.backfillFile(file, { batchSize: 4 })).rejects.toThrow(
+      /0x00/u,
+    );
 
-    const grown = await backfill.backfillFile(file);
+    await healFile(file);
+    await appendFile(file, `${dictionaryLines[0] ?? ""}\n`);
 
-    expect(grown).toMatchObject({ entriesRead: 5, resumedFrom: 0 });
+    const grown = await backfill.backfillFile(file, { batchSize: 4 });
+
+    expect(grown).toMatchObject({
+      linesRead: DICTIONARY_ENTRIES + 1,
+      resumedFrom: 0,
+    });
   });
 
   it("skips comments and blank lines, counts malformed ones, and matches any case and layout", async () => {

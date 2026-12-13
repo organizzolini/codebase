@@ -20,7 +20,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../testing/line-files";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { hashVector } from "../deterministic-model/deterministic-model.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
@@ -245,6 +245,7 @@ describe(EmbedSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

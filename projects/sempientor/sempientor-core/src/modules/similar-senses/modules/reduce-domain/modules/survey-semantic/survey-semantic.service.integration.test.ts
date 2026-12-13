@@ -13,7 +13,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../../../../../testing/line-files";
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
 import { AWAITING_SQL } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.constants";
 import { ExportCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";
@@ -228,6 +231,7 @@ describe(SurveySemanticService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

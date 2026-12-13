@@ -9,6 +9,7 @@ import {
 } from "@codebase/sempientor-db";
 
 import { DraftingModel } from "../../../../../../../testing/drafting-model";
+import { removeLineFiles } from "../../../../../../../testing/line-files";
 import {
   markReview as mark,
   seedReviewSurvey,
@@ -177,6 +178,7 @@ describe(ExportCandidatesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

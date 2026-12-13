@@ -12,7 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../testing/line-files";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
@@ -250,6 +250,7 @@ describe(ClusterAffixSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

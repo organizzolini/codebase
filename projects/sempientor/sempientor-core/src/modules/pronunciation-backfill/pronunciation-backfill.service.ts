@@ -29,9 +29,10 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Fills in the pronunciations the lexicon lacks from a pronunciation
- * dictionary file, a batch per graph checkpoint so it resumes by byte offset. An entry matches every English word row of
- * that lemma, ignoring case; rows with a lexicon pronunciation are left alone,
- * the others gain one `pronunciation-dictionary` row per entry.
+ * dictionary file, a batch per graph checkpoint so it resumes by byte offset. An
+ * entry matches every English word row of that lemma, ignoring case; rows with
+ * a lexicon pronunciation are left alone, the others gain one
+ * `pronunciation-dictionary` row per entry.
  */
 @Injectable()
 export class PronunciationBackfillService {

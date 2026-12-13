@@ -14,7 +14,11 @@ import {
   Word,
 } from "@codebase/sempientor-db";
 
-import { healFile, writeLinesFile } from "../../../testing/line-files";
+import {
+  healFile,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 
 import { IngestionModule } from "./ingestion.module";
 import { IngestionService } from "./ingestion.service";
@@ -145,6 +149,7 @@ describe(IngestionService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -330,14 +335,22 @@ describe(IngestionService, () => {
   it("a changed file size starts a new thread", async () => {
     expect.hasAssertions();
 
-    const file = await writeLinesFile(fixtureLines.slice(0, 4));
+    const file = await writeLinesFile(
+      fixtureLines
+        .slice(0, 12)
+        .map((line, index) => (index === 7 ? withNul(line) : line)),
+    );
 
-    await service.ingestFile(file);
-    await appendFile(file, `${fixtureLines[4] ?? ""}\n`);
+    await expect(service.ingestFile(file, { batchSize: 5 })).rejects.toThrow(
+      /0x00/u,
+    );
 
-    const grown = await service.ingestFile(file);
+    await healFile(file);
+    await appendFile(file, `${fixtureLines[12] ?? ""}\n`);
 
-    expect(grown).toMatchObject({ entriesRead: 5, resumedFrom: 0 });
+    const grown = await service.ingestFile(file, { batchSize: 5 });
+
+    expect(grown).toMatchObject({ linesRead: 13, resumedFrom: 0 });
   });
 
   it("counts lines that are not entries and carries on", async () => {

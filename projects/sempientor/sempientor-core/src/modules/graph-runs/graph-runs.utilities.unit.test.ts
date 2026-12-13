@@ -1,8 +1,6 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
 
-import { describe, expect, it } from "vitest";
+import { removeLineFiles, writeTextFile } from "../../../testing/line-files";
 
 import {
   batchRecursionLimit,
@@ -12,11 +10,7 @@ import {
 
 /** Writes `text` to a new file and returns its path. */
 async function fileOf(text: string): Promise<string> {
-  const file = path.join(await mkdtemp(path.join(tmpdir(), "lines-")), "f.txt");
-
-  await writeFile(file, text);
-
-  return file;
+  return writeTextFile(text);
 }
 
 /** Every `{ line, nextByteOffset }` `readLinesFrom` yields. */
@@ -33,6 +27,8 @@ async function readAll(
 }
 
 describe("graph-runs utilities", () => {
+  afterAll(removeLineFiles);
+
   describe(stableHash, () => {
     it("ignores key order, at every depth", () => {
       expect(stableHash({ a: 1, b: { c: 2, d: 3 } })).toBe(

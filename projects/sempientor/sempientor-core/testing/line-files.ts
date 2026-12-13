@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+/** The temporary directories this test file made, until `removeLineFiles`. */
+const directories: string[] = [];
+
+/** The backslash that opens a JSON unicode escape. */
+const BACKSLASH = String.fromCodePoint(0x5c);
 
 /**
  * Swaps the NUL a bad line carries, raw or as a JSON escape, for a `0`
@@ -13,8 +19,19 @@ export async function healFile(file: string): Promise<void> {
   await writeFile(
     file,
     text
-      .replaceAll(String.raw`\u0000`, String.raw`\u0030`)
-      .replaceAll("\0", "0"),
+      .replaceAll(`${BACKSLASH}u0000`, `${BACKSLASH}u0030`)
+      .replaceAll(String.fromCodePoint(0), "0"),
+  );
+}
+
+/** Removes every file the helpers above wrote; call it in `afterAll`. */
+export async function removeLineFiles(): Promise<void> {
+  await Promise.all(
+    directories
+      .splice(0)
+      .map(async (directory) =>
+        rm(directory, { force: true, recursive: true }),
+      ),
   );
 }
 
@@ -26,12 +43,7 @@ export async function writeLinesFile(
   lines: string[],
   extension = "jsonl",
 ): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "sempientor-lines-"));
-  const file = path.join(directory, `${randomUUID()}.${extension}`);
-
-  await writeFile(file, lines.map((line) => `${line}\n`).join(""));
-
-  return file;
+  return writeTextFile(lines.map((line) => `${line}\n`).join(""), extension);
 }
 
 /**
@@ -48,13 +60,24 @@ export async function writeStreamFile(
     chunks.push(chunk);
   }
 
+  return writeTextFile(
+    Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
+    extension,
+  );
+}
+
+/** Writes `content` exactly as given to a new uniquely named file and returns its path. */
+export async function writeTextFile(
+  content: string | Uint8Array,
+  extension = "jsonl",
+): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "sempientor-lines-"));
+
+  directories.push(directory);
+
   const file = path.join(directory, `${randomUUID()}.${extension}`);
 
-  await writeFile(
-    file,
-    Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))),
-  );
+  await writeFile(file, content);
 
   return file;
 }

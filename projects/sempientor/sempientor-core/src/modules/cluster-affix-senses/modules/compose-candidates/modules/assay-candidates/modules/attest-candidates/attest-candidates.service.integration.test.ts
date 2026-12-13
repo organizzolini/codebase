@@ -13,6 +13,7 @@ import {
 
 import {
   healFile,
+  removeLineFiles,
   writeLinesFile,
 } from "../../../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
@@ -142,6 +143,7 @@ describe(AttestCandidatesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -348,22 +350,37 @@ describe(AttestCandidatesService, () => {
       await expect(occurrencesOf("undo")).resolves.toBe(3);
     });
 
+    /** Twelve corpus lines, the eighth carrying `word` in place of its own. */
+    function corpusLines(word = "word7"): string[] {
+      return Array.from({ length: 12 }, (_, index) =>
+        index === 7 ? `${word}\t8` : `word${index}\t${index + 1}`,
+      );
+    }
+
+    /** Every stored count, in order. */
+    async function snapshot(): Promise<unknown[]> {
+      return database.dataSource.query(
+        "select language, word, occurrences::text from corpus_frequencies order by 1, 2",
+      );
+    }
+
     it("resumes at the committed byte offset and ends as a clean run does", async () => {
       expect.hasAssertions();
 
-      const lines = Array.from(
-        { length: 12 },
-        (_, index) => `word${index}\t${index + 1}`,
-      );
-      const file = await corpusOf(
-        ...lines.map((line, index) => (index === 7 ? "x\u0000\t1" : line)),
-      );
+      await service.loadFrequenciesFile({
+        batchSize: 3,
+        path: await corpusOf(...corpusLines("x0")),
+      });
+
+      const clean = await snapshot();
+
+      await database.dataSource.query("truncate table corpus_frequencies");
+
+      const file = await corpusOf(...corpusLines("x\u0000"));
 
       await expect(
         service.loadFrequenciesFile({ batchSize: 3, path: file }),
       ).rejects.toThrow(/0x00/u);
-      await expect(occurrencesOf("word2")).resolves.toBe(3);
-      await expect(occurrencesOf("word9")).resolves.toBeUndefined();
 
       await healFile(file);
 
@@ -374,8 +391,7 @@ describe(AttestCandidatesService, () => {
         resumedFrom: 6,
         rowsWritten: 6,
       });
-      await expect(occurrencesOf("word11")).resolves.toBe(12);
-      await expect(occurrencesOf("x0")).resolves.toBe(1);
+      await expect(snapshot()).resolves.toStrictEqual(clean);
       await expect(
         database.dataSource.query(
           "select count(*) c from ingestion_checkpoints",
@@ -386,26 +402,38 @@ describe(AttestCandidatesService, () => {
     it("a changed file size starts a new thread", async () => {
       expect.hasAssertions();
 
-      const file = await corpusOf("alpha\t5", "beta\t2");
-
-      await service.loadFrequenciesFile({ path: file });
-      await appendFile(file, "gamma\t1\n");
+      const file = await corpusOf(...corpusLines("x\u0000"));
 
       await expect(
-        service.loadFrequenciesFile({ path: file }),
-      ).resolves.toMatchObject({ linesRead: 3, resumedFrom: 0 });
+        service.loadFrequenciesFile({ batchSize: 3, path: file }),
+      ).rejects.toThrow(/0x00/u);
+
+      await healFile(file);
+      await appendFile(file, "word99\t1\n");
+
+      await expect(
+        service.loadFrequenciesFile({ batchSize: 3, path: file }),
+      ).resolves.toMatchObject({ linesRead: 13, resumedFrom: 0 });
     });
 
     it("a changed language starts a new thread", async () => {
       expect.hasAssertions();
 
-      const file = await corpusOf("alpha\t5", "beta\t2", "gamma\t1");
-
-      await service.loadFrequenciesFile({ batchSize: 1, path: file });
+      const file = await corpusOf(...corpusLines("x\u0000"));
 
       await expect(
-        service.loadFrequenciesFile({ language: "de", path: file }),
-      ).resolves.toMatchObject({ resumedFrom: 0 });
+        service.loadFrequenciesFile({ batchSize: 3, path: file }),
+      ).rejects.toThrow(/0x00/u);
+
+      await healFile(file);
+
+      await expect(
+        service.loadFrequenciesFile({
+          batchSize: 3,
+          language: "de",
+          path: file,
+        }),
+      ).resolves.toMatchObject({ linesRead: 12, resumedFrom: 0 });
     });
 
     it("skips blank and malformed lines and lets the last of a repeated word win", async () => {

@@ -12,7 +12,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../../../testing/line-files";
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../testing/line-files";
 import { addSingWord } from "../../../../../testing/review-survey";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
@@ -263,6 +266,7 @@ describe(ComposeCandidatesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

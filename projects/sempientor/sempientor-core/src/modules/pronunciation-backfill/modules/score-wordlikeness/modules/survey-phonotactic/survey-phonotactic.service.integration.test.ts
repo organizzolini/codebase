@@ -13,7 +13,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../../../../../testing/line-files";
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
@@ -151,6 +154,7 @@ describe(SurveyPhonotacticService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

@@ -10,7 +10,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { healFile, writeLinesFile } from "../../../testing/line-files";
+import {
+  healFile,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
@@ -116,6 +120,30 @@ describe(MorphemizeService, () => {
     return [...byAlternative.values()];
   }
 
+  /** Every morphemization with its parts, and the affixes and morphemes, without generated columns. */
+  async function snapshot(): Promise<unknown[]> {
+    const query = async (sql: string): Promise<unknown[]> =>
+      database.dataSource.query(sql);
+
+    return Promise.all([
+      query(
+        `select w.lemma, w.part_of_speech, w.etymology_number, m.alternative, m.status,
+                p.position, coalesce(e.form, f.form) as form,
+                coalesce(e.kind::text, f.kind::text) as kind
+           from morphemizations m
+           join words w on w.id = m.word_id
+           left join morphemization_parts p on p.morphemization_id = m.id
+           left join morphemes e on e.id = p.root_id
+           left join affixes f on f.id = p.affix_id
+          order by 1, 2, 3, 4, 6`,
+      ),
+      query(
+        "select language, form, kind, attested from affixes order by 1, 2, 3",
+      ),
+      query("select language, form, kind from morphemes order by 1, 2, 3"),
+    ]);
+  }
+
   /** The row count of one table. */
   async function countOf(table: string): Promise<number> {
     const rows = await database.dataSource.query<{ count: string }[]>(
@@ -150,6 +178,7 @@ describe(MorphemizeService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -515,13 +544,22 @@ describe(MorphemizeService, () => {
   it("resumes at the committed byte offset and ends as a clean run does", async () => {
     expect.hasAssertions();
 
-    const file = await writeLinesFile(
+    const withWord = (word: string): string[] =>
       lexiconLines.map((line, index) =>
-        index === 20
-          ? JSON.stringify({ ...JSON.parse(line), word: "x\u0000y" })
-          : line,
-      ),
+        index === 20 ? JSON.stringify({ ...JSON.parse(line), word }) : line,
+      );
+
+    await morphemize.morphemizeFile(await writeLinesFile(withWord("x0y")), {
+      batchSize: 8,
+    });
+
+    const clean = await snapshot();
+
+    await database.dataSource.query(
+      "truncate table affixes, morphemes, morphemizations cascade",
     );
+
+    const file = await writeLinesFile(withWord("x\u0000y"));
 
     await expect(
       morphemize.morphemizeFile(file, { batchSize: 8 }),
@@ -535,21 +573,33 @@ describe(MorphemizeService, () => {
       linesRead: LEXICON_ENTRIES - 16,
       resumedFrom: 16,
     });
-    await expect(countOf("morphemizations")).resolves.toBe(LEXICON_ENTRIES - 2);
-    await expect(countOf("morphemization_parts")).resolves.toBe(FIXTURE_PARTS);
+    await expect(snapshot()).resolves.toStrictEqual(clean);
     await expect(countOf("ingestion_checkpoints")).resolves.toBe(0);
   });
 
   it("a changed file size starts a new thread", async () => {
     expect.hasAssertions();
 
-    const file = await writeLinesFile(lexiconLines.slice(0, 4));
+    const file = await writeLinesFile(
+      lexiconLines.map((line, index) =>
+        index === 20
+          ? JSON.stringify({ ...JSON.parse(line), word: "x\u0000y" })
+          : line,
+      ),
+    );
 
-    await morphemize.morphemizeFile(file);
-    await appendFile(file, `${lexiconLines[4] ?? ""}\n`);
+    await expect(
+      morphemize.morphemizeFile(file, { batchSize: 8 }),
+    ).rejects.toThrow(/0x00/u);
 
-    const grown = await morphemize.morphemizeFile(file);
+    await healFile(file);
+    await appendFile(file, `${lexiconLines[0] ?? ""}\n`);
 
-    expect(grown).toMatchObject({ entriesRead: 5, resumedFrom: 0 });
+    const grown = await morphemize.morphemizeFile(file, { batchSize: 8 });
+
+    expect(grown).toMatchObject({
+      linesRead: LEXICON_ENTRIES + 1,
+      resumedFrom: 0,
+    });
   });
 });

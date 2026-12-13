@@ -11,7 +11,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { writeStreamFile } from "../../../../../testing/line-files";
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { MorphemizeModule } from "../../morphemize.module";
@@ -190,6 +193,7 @@ describe(DiscoverAffixesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

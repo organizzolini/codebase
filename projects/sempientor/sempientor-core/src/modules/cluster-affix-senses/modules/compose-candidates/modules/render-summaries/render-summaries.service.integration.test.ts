@@ -7,6 +7,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { removeLineFiles } from "../../../../../../../testing/line-files";
 import {
   judgePassed,
   markReview as mark,
@@ -115,6 +116,7 @@ describe(RenderSummariesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

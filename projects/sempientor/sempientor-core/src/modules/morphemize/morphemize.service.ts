@@ -32,9 +32,9 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Links each ingested word to the roots and attested affixes its etymology
- * templates state, from a lexicon file, a batch per graph checkpoint so it resumes by byte offset. A word the
- * templates do not decompose is recorded as unmorphemized; a rerun replaces
- * readings, drops stale parts and morphemes nothing uses.
+ * templates state, from a lexicon file, a batch per graph checkpoint so it resumes by byte
+ * offset. A word the templates do not decompose is recorded as unmorphemized;
+ * a rerun replaces readings, drops stale parts and morphemes nothing uses.
  */
 @Injectable()
 export class MorphemizeService {

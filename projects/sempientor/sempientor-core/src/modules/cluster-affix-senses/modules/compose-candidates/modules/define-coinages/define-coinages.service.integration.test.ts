@@ -11,6 +11,7 @@ import {
   CANDIDATE_TAG,
   DraftingModel,
 } from "../../../../../../../testing/drafting-model";
+import { removeLineFiles } from "../../../../../../../testing/line-files";
 import {
   markReview as mark,
   seedReviewSurvey,
@@ -132,6 +133,7 @@ describe(DefineCoinagesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
