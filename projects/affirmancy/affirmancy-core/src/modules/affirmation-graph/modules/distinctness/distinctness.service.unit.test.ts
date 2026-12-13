@@ -373,4 +373,99 @@ describe(DistinctnessService, () => {
     );
     expect(retryDelay).not.toHaveBeenCalled();
   });
+
+  it("keeps the line and records the failure when the rewrite call throws", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({
+        output: { affirmation: "I hold the tide", facetName: "Tide" },
+        usage: USAGE,
+      })
+      .mockRejectedValueOnce(new Error("the model timed out"));
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I hold the tide", false),
+    );
+
+    const update = await instance.rewriteClash(rewriteInput());
+
+    expect(inference.generateStructured).toHaveBeenCalledTimes(2);
+    expect(mock(GenerationService).updateText).not.toHaveBeenCalled();
+    expect(update).toMatchObject({
+      rewrittenCount: 0,
+      storedAffirmations: [],
+      tokenUsage: USAGE,
+    });
+    expect(update.modelCalls).toHaveLength(1);
+    expect(update.validationFailures).toContain(
+      "Rewrite of 'I hold the sea again' failed: the model timed out",
+    );
+  });
+
+  it("rethrows a failed rewrite call when the run has already aborted", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockImplementation(async () => {
+      await Promise.resolve();
+      controller.abort(new Error("run failed"));
+
+      throw new Error("the model timed out");
+    });
+    const { instance } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    await expect(
+      instance.rewriteClash(rewriteInput({ signal: controller.signal })),
+    ).rejects.toThrow("the model timed out");
+  });
+
+  it("still throws when the database fails to store a passing rewrite", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmation: "I rest in the tide", facetName: "Tide" },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(DistinctnessService, {
+      mocks: [CandidateReviewService, GenerationService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockResolvedValue(
+      review("I rest in the tide", true),
+    );
+    mock(GenerationService).updateText.mockRejectedValue(
+      new Error("database down"),
+    );
+
+    await expect(instance.rewriteClash(rewriteInput())).rejects.toThrow(
+      "database down",
+    );
+  });
 });

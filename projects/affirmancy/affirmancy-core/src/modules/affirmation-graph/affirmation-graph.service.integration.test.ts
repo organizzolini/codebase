@@ -1301,6 +1301,30 @@ describe(AffirmationGraphService, () => {
       ).toHaveLength(2);
     });
 
+    it("keeps the line and finishes the run when its rewrite call fails", async () => {
+      expect.hasAssertions();
+
+      answerWithSlots(duplicateAtSlotThree, {
+        rewrite: () => {
+          throw new Error("the model timed out");
+        },
+      });
+
+      const result = await service.run(headSubject);
+      const stored = await storedByGrammar(result.threadId);
+
+      expect(stored).toHaveLength(48);
+      expect(
+        stored.filter(({ text }) => text === "I welcome code0"),
+      ).toHaveLength(2);
+      expect(result.validationFailures).toStrictEqual(
+        expect.arrayContaining([
+          expect.stringContaining("the model timed out"),
+        ]),
+      );
+      expect(result.distinctness.knownRepeats).toHaveLength(1);
+    });
+
     it("never has more than the maximum concurrency in flight across rewrites", async () => {
       expect.hasAssertions();
 

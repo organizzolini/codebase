@@ -17,7 +17,10 @@ import {
 } from "../../affirmation-graph.utilities";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
 
-import { facetNameAfterRewrite } from "./distinctness.utilities";
+import {
+  describeRewriteFailure,
+  facetNameAfterRewrite,
+} from "./distinctness.utilities";
 
 import type { ModelCall } from "../../../research-graph/research-graph-call.types";
 import type { RetryDelay } from "../../affirmation-graph.types";
@@ -119,28 +122,65 @@ export class DistinctnessService {
     };
   }
 
-  // 🌎 Public Methods
-
-  /** Rewrites one line until a rewrite passes both validators; keeps the line when none does. */
-  async rewriteClash(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
+  /** Tries rewrites until one passes, tries run out, or a model call fails. */
+  private async rewriteUntilPassed(input: ClashRewriteInput): Promise<{
+    attempts: ClashRewriteAttempt[];
+    failure: string | undefined;
+    passedText: string | undefined;
+    writtenFacetName: string | undefined;
+  }> {
     const attempts: ClashRewriteAttempt[] = [];
     let passedText: string | undefined;
     let writtenFacetName: string | undefined;
     let attempt = 0;
+    let failure: string | undefined;
 
-    while (this.canAttempt(input, attempt, passedText)) {
+    while (
+      failure === undefined &&
+      this.canAttempt(input, attempt, passedText)
+    ) {
       attempt += 1;
 
       if (attempt > 1) {
         await this.retryDelay(retryDelayMilliseconds(attempt - 1));
       }
 
-      const result = await this.rewriteAttempt(input, attempt);
+      const result = await this.tryRewriteAttempt(input, attempt);
 
-      attempts.push(result);
-      passedText = result.passedText;
-      writtenFacetName = result.facetName;
+      if (typeof result === "string") {
+        failure = result;
+      } else {
+        attempts.push(result);
+        passedText = result.passedText;
+        writtenFacetName = result.facetName;
+      }
     }
+
+    return { attempts, failure, passedText, writtenFacetName };
+  }
+
+  /** One try, or its failure line when a model call throws; an aborted run rethrows. */
+  private async tryRewriteAttempt(
+    input: ClashRewriteInput,
+    attempt: number,
+  ): Promise<ClashRewriteAttempt | string> {
+    try {
+      return await this.rewriteAttempt(input, attempt);
+    } catch (error) {
+      if (input.signal?.aborted) {
+        throw error;
+      }
+
+      return describeRewriteFailure(input.replacing.text, error);
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /** Rewrites one line until a rewrite passes both validators; keeps the line when none does or a model call fails. */
+  async rewriteClash(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
+    const { attempts, failure, passedText, writtenFacetName } =
+      await this.rewriteUntilPassed(input);
 
     const facetName = facetNameAfterRewrite(
       input.facets,
@@ -167,7 +207,10 @@ export class DistinctnessService {
               },
             ],
       tokenUsage: sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
-      validationFailures: attempts.flatMap(({ failures }) => failures),
+      validationFailures: [
+        ...attempts.flatMap(({ failures }) => failures),
+        ...(failure === undefined ? [] : [failure]),
+      ],
     };
   }
 }

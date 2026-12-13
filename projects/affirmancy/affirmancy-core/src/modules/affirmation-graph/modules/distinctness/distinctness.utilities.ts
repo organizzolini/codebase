@@ -23,6 +23,11 @@ export function countFacetUsage(
   }));
 }
 
+/** A failed rewrite call as the state keeps it: `Rewrite of 'text' failed: message`. */
+export function describeRewriteFailure(text: string, error: unknown): string {
+  return `Rewrite of '${text}' failed: ${error instanceof Error ? error.message : String(error)}`;
+}
+
 /** The facet a rewrite is tagged with: the one it named when that is a known facet, otherwise the old tag. */
 export function facetNameAfterRewrite(
   facets: readonly Facet[],
