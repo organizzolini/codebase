@@ -5,7 +5,7 @@ import { RenderModule } from "../../../../../render/render.module";
 import { MarkdownBadgeService } from "./markdown-badge.service";
 
 /**
- * NestJS module that renders one badge, and the sections beneath the badge groups.
+ * NestJS module that renders shields.io badges, the badge groups, and the custom statistic sections of a markdown report.
  */
 @Module({
   controllers: [],

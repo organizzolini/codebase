@@ -1,6 +1,5 @@
 import { ConfigurationModule } from "@codometer/configuration";
 import { DiscoveryModule as CodometerDiscoveryModule } from "@codometer/measurement";
-import { JsonModule, MarkdownModule } from "@codometer/output";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { DiscoveryModule } from "@nestjs/core";
@@ -30,8 +29,6 @@ import { MeasureModule } from "./modules/measure/measure.module";
     MeasureModule,
     CodometerDiscoveryModule,
     ConfigurationModule,
-    JsonModule,
-    MarkdownModule,
   ],
 })
 export class CodometerCliModule {}

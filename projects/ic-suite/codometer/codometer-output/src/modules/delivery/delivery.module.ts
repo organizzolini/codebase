@@ -9,7 +9,7 @@ import { MarkdownModule } from "./modules/markdown/markdown.module";
  */
 @Module({
   controllers: [],
-  exports: [DeliveryService],
+  exports: [DeliveryService, JsonModule, MarkdownModule],
   imports: [JsonModule, MarkdownModule],
   providers: [DeliveryService],
 })
