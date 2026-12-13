@@ -1,4 +1,5 @@
 import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
+import type { UseTableOpenResult } from "../../query/use-group-query/hooks/use-table-open/use-table-open.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { UseLayoutTimelineBarDialogResult } from "./hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.types";
 import type { UseLayoutTimelineRowsOptions } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows.types";
@@ -15,9 +16,20 @@ import type { CSSProperties } from "react";
 // 🏷️ Types
 
 /**
+ * What the timeline reads from its parts above it: the groups its levels loaded, and the open groups.
+ */
+export interface UseLayoutTimelineData {
+  groups: UseLayoutTimelineRowsOptions["groups"];
+  open: Pick<UseTableOpenResult, "dispatch" | "state">;
+}
+
+/**
  * The events and how the timeline draws them.
  */
-export interface UseLayoutTimelineOptions extends UseLayoutTimelineRowsOptions {
+export interface UseLayoutTimelineOptions extends Omit<
+  UseLayoutTimelineRowsOptions,
+  "expanded" | "groups"
+> {
   /**
    * Narrows the row names for a phone, leaving the time more room.
    */

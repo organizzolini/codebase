@@ -19,10 +19,10 @@ import type {
 export function useLayoutTimelineTree(
   options: Readonly<UseLayoutTimelineTreeOptions>,
 ): UseLayoutTimelineTreeResult {
-  const { compact, grouping, resources, rows } = options;
+  const { compact, grouping, open, resources, rows } = options;
 
   // 🪝 Hooks
-  const groups = useTimelineGroups(rows, grouping);
+  const groups = useTimelineGroups(rows, grouping, open);
   // The names column fits the widest row showing, so it follows every open and close.
   const { panel, style } = useTimelineTree(
     resources,

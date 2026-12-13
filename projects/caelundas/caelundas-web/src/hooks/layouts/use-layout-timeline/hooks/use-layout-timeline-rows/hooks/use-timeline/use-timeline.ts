@@ -6,7 +6,7 @@ import {
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
-import { useEventGroups } from "../../../../../../query-data/use-event-groups/use-event-groups";
+import { useEventColors } from "../../../../../../query-data/use-event-colors/use-event-colors";
 import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
 import type { TimelineBar } from "../../../../../../../components/events/event-timeline/event-timeline.types";
@@ -15,11 +15,11 @@ import type {
   RowLayout,
   TimelineRows,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
 import type {
+  TimelineLoaded,
   TimelineRowsOptions,
   UseTimelineResult,
 } from "./use-timeline.types";
@@ -32,65 +32,60 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the timeline draws: its rows and bars, the count column, and the visible-rows watch.
+ * Gives what the timeline draws: its rows and bars, and the count column.
  */
 export function useTimeline(): UseTimelineResult {
   // 🪝 Hooks
   const { toUngroupedRows } = useUngroupedRows();
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { buildEventGroups, orderEventGroups } = useEventGroups();
+  const { colorEvents } = useEventColors();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const toTimelineRows = useCallback(
     (
-      events: readonly CalendarEventRecord[],
-      grouping: readonly EventGroupLevelInput[],
-      options: Readonly<TimelineRowsOptions>,
+      { events, expanded, groups, isGrouped }: Readonly<TimelineLoaded>,
+      { colorOf, tagColors }: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
-      const { fields, groupOrder, tagColors } = options;
-
-      if (grouping.length === 0) {
+      if (!isGrouped) {
         return toUngroupedRows(events);
       }
 
-      const sorted = orderEventGroups(
-        buildEventGroups(events, grouping, fields),
-        groupOrder,
-      );
+      const loadedGroups = groups ?? [];
       const layout: RowLayout = {
         colors:
           tagColors === undefined
             ? new Map()
-            : createNodeColors(sorted, tagColors),
+            : createNodeColors(loadedGroups, tagColors),
         counts: new Map(),
         groups: new Map(),
       };
       const resources: GanttResource[] = [];
       const bars: GanttEvent<TimelineBar>[] = [];
       // Depth first without recursion, so the stack stays flat.
-      const pending = toPending(sorted, { children: resources, id: "" });
+      const pending = toPending(loadedGroups, { children: resources, id: "" });
 
-      for (
-        let group = pending.pop();
-        group !== undefined;
-        group = pending.pop()
-      ) {
-        const row = placeGroupRow(group, layout);
+      for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+        const { group } = item;
+        const placed = placeGroupRow(item, layout);
 
-        if (group.node.children.length === 0) {
-          // A leaf group's events go on a row of their own beneath its row.
-          const eventsRow = addEventsRow(row);
+        if (group.children !== null) {
+          pending.push(...toPending(group.children, placed.row));
+        }
 
-          for (const record of group.node.events) {
+        if (!group.hasChildren) {
+          // A leaf group's events are drawn on the row beneath it, once read.
+          for (const record of colorEvents(
+            readLeafEvents(group, expanded),
+            colorOf !== undefined,
+            colorOf,
+          )) {
             bars.push(
-              toGanttEvent(record, eventsRow.id, getEventLabel(record)),
+              toGanttEvent(record, placed.nestedId, getEventLabel(record)),
             );
           }
-        } else {
-          pending.push(...toPending(group.node.children, row));
         }
       }
 
@@ -101,7 +96,7 @@ export function useTimeline(): UseTimelineResult {
         resources,
       };
     },
-    [buildEventGroups, orderEventGroups],
+    [colorEvents, createNodeColors],
   );
 
   // ♻️ Lifecycle
@@ -116,36 +111,40 @@ export function useTimeline(): UseTimelineResult {
 // 🔏 Private Functions
 
 /**
- * Adds the row a leaf group's events are drawn on, beneath the group's own, with no name or count.
- */
-function addEventsRow(row: PendingGroup["parent"]): { id: string } {
-  const id = `${row.id}:events`;
-
-  row.children.push({ children: [], id, title: "" });
-
-  return { id };
-}
-
-/**
- * Adds the group's own row under its parent, noting its events; a row with nothing nested stays a plain row.
+ * Adds the group's own row under its parent, and a row beneath it with no name or count: where a leaf's events are drawn, or what a group not yet opened will open into.
  */
 function placeGroupRow(
   group: PendingGroup,
   layout: RowLayout,
-): PendingGroup["parent"] {
-  const { node, parent } = group;
-  const row = { children: [], id: node.id };
+): { nestedId: string; row: PendingGroup["parent"] } {
+  const { group: loaded, parent } = group;
+  const row: PendingGroup["parent"] = { children: [], id: loaded.id };
+  const nestedId = `${loaded.id}:${loaded.hasChildren ? "children" : "events"}`;
 
-  parent.children.push({ ...row, title: node.label });
-  layout.counts.set(node.id, node.count);
-  layout.groups.set(node.id, {
-    color: layout.colors.get(node.id),
-    fallback: node.key === null,
-    key: node.key,
-    level: node.level,
+  parent.children.push({ ...row, title: loaded.label });
+  layout.counts.set(loaded.id, loaded.count);
+  layout.groups.set(loaded.id, {
+    color: layout.colors.get(loaded.id),
+    fallback: loaded.key === null,
+    key: loaded.key,
+    level: loaded.level,
   });
 
-  return row;
+  if (!loaded.hasChildren || loaded.children === null) {
+    row.children.push({ children: [], id: nestedId, title: "" });
+  }
+
+  return { nestedId, row };
+}
+
+/**
+ * The events an open leaf group has read: none until its page comes in, and none once it is closed, whatever was kept.
+ */
+function readLeafEvents(
+  group: LoadedGroup,
+  expanded: ReadonlySet<string>,
+): readonly CalendarEventRecord[] {
+  return expanded.has(group.id) ? (group.events?.events ?? []) : [];
 }
 
 /**
@@ -195,14 +194,14 @@ function toGanttEvent(
  * The groups still to lay out under a row, the last first, so the stack pops them in order.
  */
 function toPending(
-  nodes: readonly EventGroupNode[],
+  groups: readonly LoadedGroup[],
   parent: PendingGroup["parent"],
 ): PendingGroup[] {
   const pending: PendingGroup[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const node of nodes.toReversed()) {
-    pending.push({ node, parent });
+  for (const group of groups.toReversed()) {
+    pending.push({ group, parent });
   }
 
   return pending;

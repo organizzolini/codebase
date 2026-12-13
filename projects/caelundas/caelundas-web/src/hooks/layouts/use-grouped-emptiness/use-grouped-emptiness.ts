@@ -12,7 +12,7 @@ import type {
 // 🧩 Hook
 
 /**
- * The notice of why a grouped table lists nothing, read as for any empty days once its top level answers with a total of none; null while it holds groups.
+ * The notice of why a grouped table or timeline lists nothing, read as for any empty days once its top level answers with a total of none; null while it holds groups.
  */
 export function useGroupedEmptiness(
   settle: EmptinessContext | null,
@@ -24,7 +24,7 @@ export function useGroupedEmptiness(
   const [lastSettle, setLastSettle] = useState(settle);
 
   // 🏗 Setup
-  // A new load makes the held page stale until the table reads its top level again; the strip keeps it, the notice does not.
+  // A new load makes the held page stale until the layout reads its top level again; the strip keeps it, the notice does not.
   if (settle !== lastSettle) {
     setLastSettle(settle);
     setIsCurrent(false);

@@ -358,9 +358,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   root, Body and Temporality included, and a pill opens one tag depth at a time.
   An event with no key at a level is drawn in a "No …" group, as the table does.
   Every layout orders groups the same way: by the API's order under a Sort (the
-  table's page lists it, and the loader reads `eventGroups` for the timeline,
-  month, week and day, which the calendar applies to each cell's tree by group
-  id), and by tag rank
+  table's page lists it, the timeline's group pages come in the API's order, and
+  the loader reads `eventGroups` for month, week and day, which the calendar
+  applies to each cell's tree by group id), and by tag rank
   otherwise. `buildCalendarGroups` also colors a cell's tree: a group takes the
   scheme's color for its key, else its events' most common color. Pills show the group's icon, name and count
   and open in place. The week and day's all-day row
@@ -491,6 +491,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
+  A grouped timeline reads its rows one level at a time through `useGroupLevels`
+  (the loader reads no flat page or group order for it): a closed group is its
+  title and count with no bars, an open leaf's events come from its own
+  `eventPage` and are read on page by page until every one is drawn.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count

@@ -22,13 +22,20 @@ import { renderCalendarRoute } from "../../../../testing/render-route";
  * The timeline's tree of rows, as each row's title reads, in order.
  */
 async function findTimelineRows(): Promise<string[]> {
-  const timeline = await screen.findByTestId("layout-timeline");
+  // The groups are read after the timeline is drawn, so the rows are waited for.
+  return waitFor(() => {
+    const rows = [
+      ...screen
+        .getByTestId("layout-timeline")
+        .querySelectorAll(
+          '[data-slot="gantt-tree-pane"] [data-slot="gantt-row-group"]',
+        ),
+    ].map((row) => row.textContent);
 
-  return [
-    ...timeline.querySelectorAll(
-      '[data-slot="gantt-tree-pane"] [data-slot="gantt-row-group"]',
-    ),
-  ].map((row) => row.textContent);
+    expect(rows.length).toBeGreaterThan(0);
+
+    return rows;
+  }, BUILDER_WAIT);
 }
 
 // Aspect's children, then the bodies, as a link holds them.
@@ -43,6 +50,23 @@ const BODY_GROUPING = encodeURIComponent(
 
 // Grouped by year, which holds every event once, as the markers these tests count are.
 const YEAR_GROUPING = encodeURIComponent(JSON.stringify([{ field: "year" }]));
+
+/**
+ * The caret that opens the year group of a timeline grouped by year.
+ */
+async function findYearToggle(): Promise<HTMLElement> {
+  const timeline = await screen.findByTestId("layout-timeline");
+  const [toggle] = await within(
+    timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
+      timeline,
+  ).findAllByRole("button", { name: "2026" });
+
+  if (toggle === undefined) {
+    throw new Error("No toggle named 2026");
+  }
+
+  return toggle;
+}
 
 // The groups a link holds open: none starts open, so a test names the ones it draws.
 function openGroups(...ids: string[]): string {
@@ -194,9 +218,174 @@ describe("calendar timeline", () => {
     );
     const api = readServedApi();
 
-    expect(
-      api.requests.eventPages.map(({ filter }) => readRequestedDays(filter)),
-    ).toStrictEqual([[expected.first, expected.last]]);
+    await waitFor(() => {
+      expect(
+        api.requests.groupPages.map(({ filter }) => readRequestedDays(filter)),
+      ).toStrictEqual([[expected.first, expected.last]]);
+    });
+  });
+
+  describe("timeline reads its groups one level at a time", () => {
+    it("draws a closed group as its title and count with no bars, reading no flat page and no whole tree", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      );
+
+      await expect(findTimelineRows()).resolves.toStrictEqual(["20264"]);
+
+      const { eventGroups, eventPages, groupPages } = readServedApi().requests;
+
+      expect(
+        screen.queryAllByRole("button", { name: /^Mercury/u }),
+      ).toHaveLength(0);
+      expect(eventPages).toHaveLength(0);
+      expect(eventGroups).toHaveLength(0);
+      expect(groupPages).toHaveLength(1);
+      expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
+    });
+
+    it("draws a leaf's events once it is opened, from its own page", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      );
+
+      const timeline = await screen.findByTestId("layout-timeline");
+      const [toggle] = await within(
+        timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
+          timeline,
+      ).findAllByRole("button", { name: "2026" });
+
+      if (toggle === undefined) {
+        throw new Error("No toggle named 2026");
+      }
+
+      fireEvent.click(toggle);
+
+      await screen.findByRole("button", { name: /^Mercury Retrograde/u });
+
+      expect(
+        readServedApi().requests.eventPages.map(({ parent }) => parent),
+      ).toStrictEqual(["/0:2026"]);
+    });
+
+    it("reads every level beneath the top in one request on a pill's Expand all", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
+      );
+
+      await findTimelineRows();
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Aspect options" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Expand all" }),
+      );
+
+      await waitFor(async () => {
+        await expect(findTimelineRows()).resolves.toContain("Mars1");
+      }, BUILDER_WAIT);
+
+      expect(
+        readServedApi().requests.groupPages.filter(
+          (read) => (read.depth ?? 0) > 1,
+        ),
+      ).toMatchObject([{ depth: 3, parents: [] }]);
+    });
+
+    it("draws no bar of a leaf once it is closed again, though its events were read", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      );
+
+      const toggle = await findYearToggle();
+
+      fireEvent.click(toggle);
+      await screen.findByRole("button", { name: /^Mercury Retrograde/u });
+      fireEvent.click(toggle);
+
+      await waitFor(() => {
+        expect(
+          screen.queryAllByRole("button", { name: /^Mercury Retrograde/u }),
+        ).toHaveLength(0);
+      });
+    });
+
+    it("says so, over the rows that are there, when a page it reads fails", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      );
+
+      const toggle = await findYearToggle();
+
+      readServedApi().fail("page lost");
+      fireEvent.click(toggle);
+
+      await expect(
+        screen.findByText(
+          /Some of the timeline could not be loaded: .*page lost/u,
+        ),
+      ).resolves.toBeDefined();
+      expect(screen.getByTestId("layout-timeline")).toBeDefined();
+      await expect(findTimelineRows()).resolves.toStrictEqual(["20264", ""]);
+    });
+
+    it("keeps the Gantt drawn while a new scale reads its top level", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+        { api: { delay: 400 } },
+      );
+
+      await findTimelineRows();
+
+      const before = readServedApi().requests.groupPages.length;
+      let skeletons = 0;
+      const watch = new MutationObserver(() => {
+        if (
+          document.querySelector(
+            '[data-testid="layout-timeline"][aria-busy="true"]',
+          ) !== null
+        ) {
+          skeletons += 1;
+        }
+      });
+
+      watch.observe(document.body, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+      });
+      await pickTimelineScale("Week");
+      await waitFor(() => {
+        expect(readServedApi().requests.groupPages.length).toBeGreaterThan(
+          before,
+        );
+      });
+      await findTimelineRows();
+      watch.disconnect();
+
+      // No skeleton took the rows' place while the new top level was pending.
+      expect(skeletons).toBe(0);
+    });
+
+    it("names why a grouped timeline is empty once its top level answers with none", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-05-01&group=${YEAR_GROUPING}`,
+      );
+
+      await expect(screen.findByText(/^No events/u)).resolves.toBeDefined();
+      expect(screen.getByTestId("layout-empty")).toBeDefined();
+    });
+
+    it("reads an ungrouped timeline's events as a flat page, as before", async () => {
+      await renderCalendarRoute("/?layout=timeline&layout.date=2026-03-04", {
+        api: { tags: [] },
+      });
+
+      await screen.findByRole("button", { name: /^Mercury Retrograde/u });
+
+      expect(readServedApi().requests.groupPages).toHaveLength(0);
+      expect(readServedApi().requests.eventPages).toHaveLength(1);
+    });
   });
 
   it("opens an old link's retired quarter scale on the month", async () => {
@@ -205,9 +394,11 @@ describe("calendar timeline", () => {
     );
     const api = readServedApi();
 
-    expect(
-      api.requests.eventPages.map(({ filter }) => readRequestedDays(filter)),
-    ).toStrictEqual([["2026-02-28", "2026-04-01"]]);
+    await waitFor(() => {
+      expect(
+        api.requests.groupPages.map(({ filter }) => readRequestedDays(filter)),
+      ).toStrictEqual([["2026-02-28", "2026-04-01"]]);
+    });
   });
 
   it.each([

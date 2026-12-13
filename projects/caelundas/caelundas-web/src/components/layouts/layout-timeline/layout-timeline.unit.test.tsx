@@ -10,7 +10,6 @@ describe(LayoutTimeline, () => {
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         className="layout-timeline"
         events={[]}
-        facets={[]}
         grouping={[]}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
@@ -28,7 +27,6 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        facets={[]}
         grouping={[]}
         onDateChange={() => {}}
         onNavigationChange={() => {}}
@@ -46,7 +44,6 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        facets={[]}
         grouping={[]}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}
@@ -66,7 +63,6 @@ describe(LayoutTimeline, () => {
       <LayoutTimeline
         anchor={new Date("2026-03-15T12:00:00.000Z")}
         events={[]}
-        facets={[]}
         grouping={[]}
         onDateChange={() => {}}
         onNavigationChange={onNavigationChange}

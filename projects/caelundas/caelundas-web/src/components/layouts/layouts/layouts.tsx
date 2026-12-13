@@ -92,7 +92,7 @@ export interface LayoutsProperties {
    */
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The order the API gave the table's and timeline's groups under the sort; as built when absent.
+   * The order the API gave the groups of the calendar's cells under the sort; as built when absent.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
@@ -144,7 +144,7 @@ export interface LayoutsProperties {
    */
   scale?: TimelineScale | undefined;
   /**
-   * How the timeline orders its groups; as built when absent.
+   * How the table and timeline order their groups; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
@@ -244,10 +244,15 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : layout === "timeline" ? (
           <LayoutTimeline
             {...shared}
+            colorOf={colorOf}
             compact={compact}
             events={events}
-            {...groups}
+            filter={properties.eventFilter}
+            groupColors={groupColors}
+            grouping={grouping}
+            onPageChange={properties.onPageChange}
             scale={scale}
+            sort={sort}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics

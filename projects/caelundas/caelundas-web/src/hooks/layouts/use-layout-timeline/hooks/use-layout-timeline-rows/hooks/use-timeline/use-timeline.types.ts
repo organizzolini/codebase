@@ -1,26 +1,34 @@
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { EventGroupField } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GanttColumn } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * What lays out the rows besides the events and grouping.
+ * What the timeline lays out: the events of an ungrouped one, or the groups a grouped one has read so far.
+ */
+export interface TimelineLoaded {
+  events: readonly CalendarEventRecord[];
+  /**
+   * The ids of the open groups: only an open leaf's events are drawn.
+   */
+  expanded: ReadonlySet<string>;
+  /**
+   * The top level with the levels loaded beneath it; null until it loads.
+   */
+  groups: null | readonly LoadedGroup[];
+  isGrouped: boolean;
+}
+
+/**
+ * What colors the rows and bars besides what is laid out.
  */
 export interface TimelineRowsOptions {
   /**
-   * The fields the grouping's levels name.
+   * Colors an event as the loaded ones are, for the events of the groups; they stay uncolored when absent.
    */
-  fields: readonly EventGroupField[];
-  /**
-   * The order the API gave the groups; as built when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
   /**
    * Colors by tag id; absent when colors are off.
    */
@@ -28,7 +36,7 @@ export interface TimelineRowsOptions {
 }
 
 /**
- * What the timeline draws: rows, count column and visible-rows watch.
+ * What the timeline draws: rows and count column.
  */
 export interface UseTimelineResult {
   /**
@@ -36,11 +44,10 @@ export interface UseTimelineResult {
    */
   toCountColumns: (counts: ReadonlyMap<string, number>) => GanttColumn[];
   /**
-   * Lays events out as Gantt rows by a grouping.
+   * Lays the events of an ungrouped timeline, or the groups a grouped one has read, out as Gantt rows.
    */
   toTimelineRows: (
-    events: readonly CalendarEventRecord[],
-    grouping: readonly EventGroupLevelInput[],
+    loaded: Readonly<TimelineLoaded>,
     options: Readonly<TimelineRowsOptions>,
   ) => TimelineRows;
 }

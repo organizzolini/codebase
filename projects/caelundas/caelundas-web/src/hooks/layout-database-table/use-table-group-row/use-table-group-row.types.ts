@@ -5,6 +5,15 @@ import type { CSSProperties } from "react";
 // 🏷️ Types
 
 /**
+ * What coloring a group reads of it: its id, tag, and the groups beneath it, none while unread.
+ */
+export interface ColorableGroup {
+  children: null | readonly ColorableGroup[];
+  id: string;
+  key: null | string;
+}
+
+/**
  * What table group row gives.
  */
 export interface UseTableGroupRowResult {
@@ -12,7 +21,7 @@ export interface UseTableGroupRowResult {
    * Colors every group by its node id: a tag's own color.
    */
   createNodeColors: (
-    roots: readonly EventGroupNode[],
+    roots: readonly ColorableGroup[],
     tagColors: ReadonlyMap<string, string>,
   ) => ReadonlyMap<string, string>;
   /**

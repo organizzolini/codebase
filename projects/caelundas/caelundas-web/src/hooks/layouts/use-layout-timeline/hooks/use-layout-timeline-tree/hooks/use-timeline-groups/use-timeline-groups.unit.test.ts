@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useTableOpen } from "../../../../../../query/use-group-query/hooks/use-table-open/use-table-open";
+
 import { useTimelineGroups } from "./use-timeline-groups";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
@@ -28,7 +30,9 @@ const ROWS: TimelineRows = {
 
 describe(useTimelineGroups, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { result } = renderHook(() =>
+      useTimelineGroups(ROWS, [], useTableOpen()),
+    );
 
     expect(result.current).toStrictEqual({
       collapsedGroups: expect.any(Array) as unknown[],
@@ -38,7 +42,9 @@ describe(useTimelineGroups, () => {
   });
 
   it("opens no group at first, and follows the Gantt's toggles", () => {
-    const { result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { result } = renderHook(() =>
+      useTimelineGroups(ROWS, [], useTableOpen()),
+    );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
 
@@ -73,7 +79,9 @@ describe(useTimelineGroups, () => {
         { children: [], id: "/0:b", title: "b" },
       ],
     };
-    const { result } = renderHook(() => useTimelineGroups(nested, []));
+    const { result } = renderHook(() =>
+      useTimelineGroups(nested, [], useTableOpen()),
+    );
 
     expect(result.current.collapsedGroups).toStrictEqual([
       "/0:a",
@@ -89,13 +97,17 @@ describe(useTimelineGroups, () => {
       groups: new Map(),
       resources: [{ id: "all", title: "All events" }],
     };
-    const { result } = renderHook(() => useTimelineGroups(flat, []));
+    const { result } = renderHook(() =>
+      useTimelineGroups(flat, [], useTableOpen()),
+    );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() => useTimelineGroups(ROWS, []));
+    const { rerender, result } = renderHook(() =>
+      useTimelineGroups(ROWS, [], useTableOpen()),
+    );
     const first = result.current;
 
     rerender();

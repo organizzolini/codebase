@@ -4,21 +4,6 @@ import type { GanttResource } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 /**
- * The group rows the timeline lists, to register.
- */
-export interface TimelineGroupList {
-  /**
-   * The ids of the first path down the rows, which start open.
-   */
-  firstPath: readonly string[];
-  groupIds: readonly string[];
-  /**
-   * The level of each group id, in the ids' order.
-   */
-  groupLevels: readonly number[];
-}
-
-/**
  * The Gantt's closed groups, its change handler, and its row labels.
  */
 export interface UseTimelineGroupsResult {

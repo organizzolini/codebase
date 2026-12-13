@@ -14,6 +14,7 @@ import {
 import {
   getLayoutDays,
   parseCalendarDate,
+  toDays,
 } from "../data-days/calendar-days.utilities";
 import { toSortLevels } from "../data-search/calendar-search.schemas";
 import {
@@ -26,7 +27,6 @@ import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
-  DAY_LENGTH,
   FACETS_CACHE,
   FIRST_PAINT_PAGES,
   GROUPS_CACHE,
@@ -126,8 +126,8 @@ export async function loadCalendar(
       events,
       following,
       layout: search.layout,
-      // A grouped table reads its groups itself, so it loads no events to explain.
-      readsGroups: isGroupedTable(search, grouping),
+      // A grouped table or timeline reads its groups itself, so it loads no events to explain.
+      readsGroups: isGroupedLayout(search, grouping),
     },
     settle,
   );
@@ -143,7 +143,7 @@ export async function loadCalendar(
     following: following === null ? null : { ...following, settle },
     grouping,
     groupOrder,
-    groupsSettle: isGroupedTable(search, grouping) ? settle : null,
+    groupsSettle: isGroupedLayout(search, grouping) ? settle : null,
     page,
     pageQuery: {
       limit: search.limit ?? DEFAULT_PAGE_SIZE,
@@ -192,13 +192,16 @@ function hasShown(
 }
 
 /**
- * Whether the table lists groups, which it reads one level at a time itself.
+ * Whether the table or timeline lists groups, which it reads one level at a time itself.
  */
-function isGroupedTable(
+function isGroupedLayout(
   search: CalendarSearch,
   grouping: readonly EventGroupLevelInput[],
 ): boolean {
-  return search.layout === "table" && grouping.length > 0;
+  return (
+    (search.layout === "table" || search.layout === "timeline") &&
+    grouping.length > 0
+  );
 }
 
 /**
@@ -301,7 +304,7 @@ async function readEvents(
 }> {
   const { query, selected } = queries;
 
-  if (isGroupedTable(search, context.grouping)) {
+  if (isGroupedLayout(search, context.grouping)) {
     return { events: [], following: null, groupOrder: null, page: null };
   }
 
@@ -411,16 +414,6 @@ function resolveGrouping(
   const resolved = resolveEventGrouping(search.group ?? [], fields);
 
   return resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved;
-}
-
-/**
- * The first and last local day of a span of UTC midnights, which stand for calendar days.
- */
-function toDays(span: DateSpan): readonly [string, string] {
-  return [
-    span.start.toISOString().slice(0, DAY_LENGTH),
-    new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
-  ];
 }
 
 /**

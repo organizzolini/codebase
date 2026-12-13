@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useTableOpen } from "../../query/use-group-query/hooks/use-table-open/use-table-open";
+
 import { useLayoutTimeline } from "./use-layout-timeline";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -22,7 +24,6 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
 const OPTIONS: UseLayoutTimelineOptions = {
   compact: false,
   events: EVENTS,
-  facets: [],
   grouping: [],
   scale: "month",
   timeZone: "UTC",
@@ -34,7 +35,9 @@ describe(useLayoutTimeline, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { result } = renderHook(() =>
+      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+    );
 
     expect(result.current).toStrictEqual({
       columns: expect.any(Array) as unknown[],
@@ -53,7 +56,9 @@ describe(useLayoutTimeline, () => {
   });
 
   it("clusters the markers of one row and draws the one row of an ungrouped timeline", () => {
-    const { result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { result } = renderHook(() =>
+      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+    );
 
     expect(result.current.resources.map((row) => row.title)).toStrictEqual([
       "All events",
@@ -64,14 +69,19 @@ describe(useLayoutTimeline, () => {
 
   it("keeps the markers apart at a day zoomed in", () => {
     const { result } = renderHook(() =>
-      useLayoutTimeline({ ...OPTIONS, scale: "day" }),
+      useLayoutTimeline(
+        { ...OPTIONS, scale: "day" },
+        { groups: null, open: useTableOpen() },
+      ),
     );
 
     expect(result.current.zoomRange.max).toBe(15);
   });
 
   it("keeps what it gives across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() =>
+      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+    );
     const first = result.current;
 
     rerender();
@@ -97,7 +107,9 @@ describe(useLayoutTimeline, () => {
         public observe = vi.fn();
       },
     );
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() =>
+      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+    );
 
     act(() => {
       result.current.setContainer(document.createElement("div"));
@@ -111,7 +123,9 @@ describe(useLayoutTimeline, () => {
   });
 
   it("keeps its handlers across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() =>
+      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+    );
     const first = result.current;
 
     rerender();

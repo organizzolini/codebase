@@ -7,6 +7,7 @@ import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layo
 import { useLayoutTimelineWindow } from "./hooks/use-layout-timeline-window/use-layout-timeline-window";
 
 import type {
+  UseLayoutTimelineData,
   UseLayoutTimelineOptions,
   UseLayoutTimelineResult,
 } from "./use-layout-timeline.types";
@@ -18,26 +19,21 @@ import type {
  */
 export function useLayoutTimeline(
   options: Readonly<UseLayoutTimelineOptions>,
+  data: Readonly<UseLayoutTimelineData>,
 ): UseLayoutTimelineResult {
-  const {
-    compact,
-    events,
-    facets,
-    groupColors,
-    grouping,
-    groupOrder,
-    scale,
-    timeZone,
-  } = options;
+  const { colorOf, compact, events, groupColors, grouping, scale, timeZone } =
+    options;
+  const { groups: loadedGroups, open } = data;
 
   // 🪝 Hooks
   const { handleZoomChange, zoom, zoomRange } = useLayoutTimelineScale(scale);
   const { columns, rows } = useLayoutTimelineRows({
+    colorOf,
     events,
-    facets,
+    expanded: open.state.expanded,
     groupColors,
     grouping,
-    groupOrder,
+    groups: loadedGroups,
   });
   const clusters = useLayoutTimelineClusters(rows.events, { scale, zoom });
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.
@@ -49,6 +45,7 @@ export function useLayoutTimeline(
   const { groups, panel, style } = useLayoutTimelineTree({
     compact,
     grouping,
+    open,
     resources: layout.resources,
     rows,
   });

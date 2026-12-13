@@ -3,6 +3,7 @@ import { DEFAULT_TIMELINE_SCALE } from "../../../../../../../hooks/layouts/use-l
 import {
   BUFFER_DAYS,
   DATE_FORMATS,
+  DAY_LENGTH,
   DAY_MILLISECONDS,
   MAXIMUM_RANGE_DAYS,
   MONTH_LEADING_DAYS,
@@ -129,6 +130,16 @@ export function parseCalendarDate(date: string | undefined, today: Date): Date {
  */
 export function shiftDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MILLISECONDS);
+}
+
+/**
+ * The first and last local day of a span of UTC midnights, which stand for calendar days.
+ */
+export function toDays(span: DateSpan): readonly [string, string] {
+  return [
+    span.start.toISOString().slice(0, DAY_LENGTH),
+    new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
+  ];
 }
 
 // 🔏 Private Functions

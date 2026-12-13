@@ -1,98 +1,76 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-
-import { useBuildEventGroups } from "../../../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
+import { describe, expect, it } from "vitest";
 
 import { useTimeline } from "./use-timeline";
 
-import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GanttResource } from "@codebase/presentation";
 
-// Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
-vi.mock(
-  import("../../../../../../query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups"),
-  async (importOriginal) => {
-    const original = await importOriginal();
-    const build = vi.fn(original.useBuildEventGroups().buildEventGroups);
-
-    return {
-      ...original,
-      useBuildEventGroups: () => ({ buildEventGroups: build }),
-    };
-  },
-);
-
 const { toTimelineRows } = renderHook(() => useTimeline()).result.current;
 
-const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
-  .current;
+// Every group the tests draw is open, but for the one that names which are.
+const EVERY_ID = new Set([
+  "2026",
+  "a",
+  "big",
+  "closed",
+  "empty",
+  "full",
+  "hollow",
+  "moon",
+  "none",
+  "read",
+  "sun",
+]);
 
 /**
- * The titles of the rows the timeline draws for a tree, each with the titles nested beneath it.
+ * The titles of the rows the timeline draws for groups, each with the titles nested beneath it.
  */
-function drawTree(tree: EventGroupNode[]): {
+function drawGroups(groups: LoadedGroup[]): {
   groups: ReadonlyMap<string, unknown>;
   rows: unknown[];
 } {
-  vi.mocked(buildEventGroups).mockReturnValueOnce(tree);
-
-  const drawn = toTimelineRows([record(0)], [{ field: "year" }], {
-    fields: [],
-  });
+  const drawn = toTimelineRows(
+    { events: [], expanded: EVERY_ID, groups, isGrouped: true },
+    {},
+  );
 
   return { groups: drawn.groups, rows: toTitles(drawn.resources) };
 }
 
 /**
- * The timeline's rows for a tree with empty groups among it, as the titles of the rows read.
+ * A group that holds events and no subgroups, with the events read so far, none when its first page is unread.
  */
-function listRowTitles(): {
-  bars: number;
-  counts: number[];
-  titles: string[];
-} {
-  vi.mocked(buildEventGroups).mockReturnValueOnce([
-    node("full", [record(0), record(1)]),
-    node("empty", []),
-    node("hollow", [], [node("hollow-a", []), node("hollow-b", [])]),
-  ]);
-
-  const rows = toTimelineRows([record(0), record(1)], [{ field: "year" }], {
-    fields: [],
-  });
-  const titles: string[] = [];
-
-  for (const resource of rows.resources) {
-    titles.push(resource.title);
-  }
-
-  return {
-    bars: rows.events.length,
-    counts: [...rows.counts.values()],
-    titles,
-  };
-}
-
-/**
- * A group of the tree, with the events it holds and its subgroups.
- */
-function node(
+function leaf(
   id: string,
-  events: CalendarEventRecord[],
-  children: EventGroupNode[] = [],
-  path: readonly string[] = [id],
-): EventGroupNode {
+  events: CalendarEventRecord[] | null,
+  count = events?.length ?? 0,
+): LoadedGroup {
   return {
-    children,
-    count: events.length,
-    events,
+    children: [],
+    count,
+    events:
+      events === null
+        ? null
+        : {
+            events,
+            groupOrder: [],
+            page: { count: 1, limit: 100, page: 1, total: events.length },
+          },
+    hasChildren: false,
     id,
     key: id,
     label: id,
     level: 0,
-    path,
   };
+}
+
+/**
+ * A group with subgroups: those read, or none read yet when `children` is null.
+ */
+function parent(id: string, children: LoadedGroup[] | null): LoadedGroup {
+  return { ...leaf(id, null, 1), children, hasChildren: true };
 }
 
 /**
@@ -143,38 +121,80 @@ describe(useTimeline, () => {
   });
 
   describe(toTimelineRows, () => {
-    it("makes a row for every group, empty ones too, always", () => {
-      const { titles } = listRowTitles();
-
-      expect(titles).toStrictEqual(["full", "empty", "hollow"]);
-    });
-
-    it("draws no row for a tag not ticked between a root and the ticked tags beneath it", () => {
-      const sun = node("sun", [record(0)], [], ["Moon", "Sun"]);
-      const mercury = node("mercury", [record(0)], [], ["Planet", "Mercury"]);
-      const { rows } = drawTree([node("aries", [record(0)], [sun, mercury])]);
+    it("makes a row for every group read, empty ones too, each with a row beneath to open into", () => {
+      const { rows } = drawGroups([
+        leaf("full", [record(0), record(1)]),
+        leaf("empty", [], 0),
+        parent("hollow", null),
+      ]);
 
       expect(rows).toStrictEqual([
-        { aries: [{ sun: [""] }, { mercury: [""] }] },
+        { full: [""] },
+        { empty: [""] },
+        { hollow: [""] },
       ]);
     });
 
-    it("nests a tag ticked beneath another ticked tag under it", () => {
-      const sun = node("sun", [record(0)], [], ["Moon", "Sun"]);
-      const moon = node("moon", [record(0)], [sun], ["Moon"]);
-      const { rows } = drawTree([moon]);
+    it("draws a bar for each event of a leaf that was read, and none for a leaf that was not", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          groups: [leaf("read", [record(0), record(1)]), leaf("closed", null)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(drawn.events.map((bar) => bar.resourceId)).toStrictEqual([
+        "read:events",
+        "read:events",
+      ]);
+    });
+
+    it("draws no bar of a leaf once it is closed, though its events were kept", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: new Set(["open"]),
+          groups: [leaf("open", [record(0)]), leaf("shut", [record(1)])],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(drawn.events.map((bar) => bar.resourceId)).toStrictEqual([
+        "open:events",
+      ]);
+    });
+
+    it("counts a group by its own count, not the events read", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          groups: [leaf("big", [record(0)], 400)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(drawn.counts.get("big")).toBe(400);
+    });
+
+    it("nests the subgroups read under their group", () => {
+      const { rows } = drawGroups([parent("moon", [leaf("sun", [record(0)])])]);
 
       expect(rows).toStrictEqual([{ moon: [{ sun: [""] }] }]);
     });
 
     it("keeps a derived field's row and flags the group with no value as a fallback", () => {
-      const none: EventGroupNode = {
-        ...node("none", [record(0)]),
+      const none: LoadedGroup = {
+        ...leaf("none", [record(0)]),
         key: null,
         label: "No Year",
-        path: ["No Year"],
       };
-      const { groups, rows } = drawTree([node("2026", [record(0)]), none]);
+      const { groups, rows } = drawGroups([leaf("2026", [record(0)]), none]);
 
       expect(rows).toStrictEqual([{ 2026: [""] }, { "No Year": [""] }]);
       expect([...groups.values()]).toStrictEqual([
@@ -183,10 +203,39 @@ describe(useTimeline, () => {
       ]);
     });
 
+    it("colors the bars of a group by the color it is given", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          groups: [leaf("a", [record(0)])],
+          isGrouped: true,
+        },
+        { colorOf: () => "#123456" },
+      );
+
+      expect(drawn.events[0]?.color).toBe("#123456");
+    });
+
+    it("draws no row while the groups are unread", () => {
+      const drawn = toTimelineRows(
+        { events: [], expanded: EVERY_ID, groups: null, isGrouped: true },
+        {},
+      );
+
+      expect(drawn.resources).toStrictEqual([]);
+    });
+
     it("lists every event on one row when ungrouped", () => {
-      const rows = toTimelineRows([record(0)], [], {
-        fields: [],
-      });
+      const rows = toTimelineRows(
+        {
+          events: [record(0)],
+          expanded: EVERY_ID,
+          groups: null,
+          isGrouped: false,
+        },
+        {},
+      );
 
       expect(rows.resources).toHaveLength(1);
       expect(rows.events).toHaveLength(1);

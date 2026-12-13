@@ -1,7 +1,5 @@
 import { useMemo } from "react";
 
-import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-
 import { useTimeline } from "./hooks/use-timeline/use-timeline";
 
 import type {
@@ -12,30 +10,30 @@ import type {
 // 🧩 Hook
 
 /**
- * Lays the events out as the timeline's rows, bars and count column, made anew only when the events or their grouping change.
+ * Lays the events out as the timeline's rows, bars and count column, made anew only when the events or the groups read change.
  */
 export function useLayoutTimelineRows(
   options: Readonly<UseLayoutTimelineRowsOptions>,
 ): UseLayoutTimelineRowsResult {
-  const { events, facets, groupColors, grouping, groupOrder } = options;
+  const { colorOf, events, expanded, groupColors, grouping, groups } = options;
 
   // 🪝 Hooks
   const { toCountColumns, toTimelineRows } = useTimeline();
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const isGrouped = grouping.length > 0;
   const { columns, rows } = useMemo(() => {
-    const laid = toTimelineRows(events, grouping, {
-      fields,
-      groupOrder,
-      tagColors: groupColors,
-    });
+    const laid = toTimelineRows(
+      { events, expanded, groups, isGrouped },
+      { colorOf, tagColors: groupColors },
+    );
 
     return { columns: toCountColumns(laid.counts), rows: laid };
   }, [
+    colorOf,
     events,
-    fields,
+    expanded,
     groupColors,
-    groupOrder,
-    grouping,
+    groups,
+    isGrouped,
     toCountColumns,
     toTimelineRows,
   ]);
