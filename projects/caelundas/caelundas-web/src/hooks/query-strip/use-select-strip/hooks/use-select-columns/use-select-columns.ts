@@ -8,6 +8,7 @@ import {
 } from "../../../../../components/querying/query-bar/components/select-strip/select-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
 import { TagLead } from "../../../../../components/tags/tag-lead/tag-lead";
+import { useTable } from "../../../../layout-database-table/use-table/use-table";
 import { useQueryStripFacet } from "../../../use-query-strip-facet/use-query-strip-facet";
 import { useSelectParts } from "../use-select-parts/use-select-parts";
 
@@ -32,7 +33,10 @@ export function useSelectColumns(
   const { fields, fold, onChange, tags, value: columns } = properties;
 
   // 🪝 Hooks
-  const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts();
+  const table = useTable();
+  const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts({
+    table,
+  });
   const { createFacetMenu, createMenuModel } = useQueryStripFacet();
   const items = useMemo(() => createColumnItems(tags), [tags]);
   const isColumnChoice = useCallback(

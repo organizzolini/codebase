@@ -1,6 +1,10 @@
+import { useMemo } from "react";
+
 import { Table as TableRoot } from "@codebase/presentation";
 
 import { useLayoutDatabaseTable } from "../../../hooks/layout-database-table/use-layout-database-table/use-layout-database-table";
+import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
+import { createEventGroupFields } from "../../querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
@@ -21,18 +25,24 @@ export function LayoutDatabaseTable(
     properties;
 
   // 🪝 Hooks
+  const fields = useMemo(
+    () => createEventGroupFields(properties.facets),
+    [properties.facets],
+  );
+  const tableRows = useTableRows({
+    ...properties,
+    fields,
+    sort: properties.sort,
+  });
+  const { levelIcons, more, rows, toggle } = tableRows;
   const {
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
-  } = useLayoutDatabaseTable(properties);
+  } = useLayoutDatabaseTable({ ...properties, fields, tableRows });
 
   // 🏗 Setup
 

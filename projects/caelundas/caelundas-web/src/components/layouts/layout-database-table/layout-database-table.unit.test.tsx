@@ -179,6 +179,37 @@ describe(LayoutDatabaseTable, () => {
     expect(screen.getAllByTestId("event-database")).toHaveLength(1);
   });
 
+  it("shows a group a second table of the same provider opened", () => {
+    const properties = {
+      anchor: new Date("2026-03-01T12:00:00.000Z"),
+      events: EVENTS,
+      facets: FACETS,
+      grouping: [{ field: "tag:type" }],
+      onNavigationChange: () => {},
+      timeZone: "UTC",
+    };
+
+    render(
+      <LayoutGroupsProvider>
+        <LayoutDatabaseTable {...properties} />
+        <LayoutDatabaseTable {...properties} />
+      </LayoutGroupsProvider>,
+    );
+
+    for (const ingress of screen
+      .getAllByRole("button", { name: /Ingress/u })
+      .slice(0, 1)) {
+      fireEvent.click(ingress);
+    }
+
+    expect(
+      screen
+        .getAllByRole("button", { name: /Ingress/u })
+        .map((header) => header.getAttribute("aria-expanded")),
+    ).toStrictEqual(["true", "true"]);
+    expect(screen.getAllByTestId("event-database")).toHaveLength(6);
+  });
+
   it("titles the days it lists to the toolbar", () => {
     const onNavigationChange = vi.fn();
 

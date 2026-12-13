@@ -5,8 +5,6 @@ import {
   NO_COLUMNS,
   NUMBER_COLUMN,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
 import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 import { useTable } from "../use-table/use-table";
@@ -30,18 +28,16 @@ export function useLayoutDatabaseTable(
   const {
     anchor,
     columns: columnIds = NO_COLUMNS,
-    events,
-    facets,
-    firstPosition,
+    fields,
     groupColors,
     grouping,
-    groupOrder,
     lastDay,
     onNavigationChange,
     onRangeChange,
-    sort,
+    tableRows,
     timeZone,
   } = options;
+  const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
@@ -55,26 +51,13 @@ export function useLayoutDatabaseTable(
     timeZone,
   });
   const grouped = grouping.length > 0;
-  const { columns, fields } = useMemo(() => {
-    const groupFields = createEventGroupFields(facets);
-    const picked = resolveColumns(columnIds, groupFields);
-
-    return {
-      columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
-      fields: groupFields,
-    };
-  }, [columnIds, facets, grouped, resolveColumns]);
-  const { levelIcons, more, rows, toggle } = useTableRows({
-    anchor,
-    events,
-    fields,
-    firstPosition,
-    grouping,
-    groupOrder,
-    lastDay,
-    sort,
-    timeZone,
-  });
+  const columns = useMemo(
+    () => [
+      grouped ? GROUP_COLUMN : NUMBER_COLUMN,
+      ...resolveColumns(columnIds, fields),
+    ],
+    [columnIds, fields, grouped, resolveColumns],
+  );
   const nodeColors = useMemo(
     () => createRowColors(rows, groupColors),
     [groupColors, rows, createRowColors],
@@ -104,12 +87,8 @@ export function useLayoutDatabaseTable(
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
   };
 }
