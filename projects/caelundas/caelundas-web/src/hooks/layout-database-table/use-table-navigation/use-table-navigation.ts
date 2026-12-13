@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { DAY_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
+import { useCalendarRange } from "../../query-data/use-calendar-range/use-calendar-range";
 
 import type {
   UseTableNavigationOptions,
@@ -21,7 +22,8 @@ export function useTableNavigation(
     options;
 
   // 🪝 Hooks
-  const { formatCalendarDate, getRangeDates, isWholeMonth } = useCalendarDays();
+  const { formatCalendarDate, isWholeMonth } = useCalendarDays();
+  const { getRangeDates } = useCalendarRange();
 
   // 🏗 Setup
   // The span a step lands on: the next or previous month, else the same number of days on or back.

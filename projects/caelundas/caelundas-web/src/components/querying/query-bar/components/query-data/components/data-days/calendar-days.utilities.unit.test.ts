@@ -2,12 +2,13 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
+import { useCalendarRange } from "../../../../../../../hooks/query-data/use-calendar-range/use-calendar-range";
 
 import { getLayoutDays, parseCalendarDate } from "./calendar-days.utilities";
 
-const { getRangeDates, getZonedMidnight, isWholeMonth } = renderHook(() =>
-  useCalendarDays(),
-).result.current;
+const { getRangeDates } = renderHook(() => useCalendarRange()).result.current;
+const { getZonedMidnight, isWholeMonth } = renderHook(() => useCalendarDays())
+  .result.current;
 
 const THURSDAY = parseCalendarDate("2026-10-22", new Date());
 

@@ -28,6 +28,16 @@ describe(useCalendarColorDerive, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useCalendarColorDerive());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.deriveChildColor).toBe(first.deriveChildColor);
+    expect(result.current.readOklch).toBe(first.readOklch);
+  });
+
   describe(deriveChildColor, () => {
     it("is deterministic and writes an oklch color", () => {
       const first = derive("#3b82f6", {

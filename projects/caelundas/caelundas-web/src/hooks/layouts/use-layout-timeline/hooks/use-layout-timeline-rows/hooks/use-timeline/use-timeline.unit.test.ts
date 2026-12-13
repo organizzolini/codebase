@@ -7,7 +7,33 @@ import { useTimeline } from "./use-timeline";
 
 import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
 import type { GanttResource } from "@codebase/presentation";
+
+const replaced = vi.hoisted(() => ({
+  getEventLabel: undefined as
+    | ((event: CalendarEventRecord) => EventLabel)
+    | undefined,
+}));
+
+vi.mock(
+  import("../../../../../../events/use-event-label/use-event-label"),
+  async (importOriginal) => {
+    const original = await importOriginal();
+
+    return {
+      ...original,
+      useEventLabel: () => {
+        const real = original.useEventLabel();
+
+        return {
+          ...real,
+          getEventLabel: replaced.getEventLabel ?? real.getEventLabel,
+        };
+      },
+    };
+  },
+);
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
@@ -140,6 +166,40 @@ describe(useTimeline, () => {
       toCountColumns: expect.any(Function),
       toTimelineRows: expect.any(Function),
     });
+  });
+
+  it("keeps its functions across a rerender of the same inputs", () => {
+    const { rerender, result } = renderHook(() => useTimeline());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.toCountColumns).toBe(first.toCountColumns);
+    expect(result.current.toTimelineRows).toBe(first.toTimelineRows);
+  });
+
+  it("draws bars titled by a changed getEventLabel after a rerender", () => {
+    const { rerender, result } = renderHook(() => useTimeline());
+    const first = result.current.toTimelineRows;
+
+    expect(first([record(0)], [], { fields: [] }).events[0]?.title).toBe(
+      "Event 0",
+    );
+
+    replaced.getEventLabel = () => ({
+      details: undefined,
+      glyphs: "glyphs",
+      name: "name",
+    });
+    rerender();
+
+    expect(result.current.toTimelineRows).not.toBe(first);
+    expect(
+      result.current.toTimelineRows([record(0)], [], { fields: [] }).events[0]
+        ?.title,
+    ).toBe("glyphs");
+
+    replaced.getEventLabel = undefined;
   });
 
   describe(toTimelineRows, () => {

@@ -9,7 +9,6 @@ describe(useCalendarDays, () => {
 
     expect(result.current).toStrictEqual({
       formatCalendarDate: expect.anything(),
-      getRangeDates: expect.anything(),
       getZonedMidnight: expect.anything(),
       isWholeMonth: expect.anything(),
     });
@@ -22,20 +21,8 @@ describe(useCalendarDays, () => {
     rerender();
 
     expect(result.current.formatCalendarDate).toBe(first.formatCalendarDate);
-    expect(result.current.getRangeDates).toBe(first.getRangeDates);
     expect(result.current.getZonedMidnight).toBe(first.getZonedMidnight);
     expect(result.current.isWholeMonth).toBe(first.isWholeMonth);
-  });
-
-  describe("getRangeDates", () => {
-    it("gives the first and last day a range layout shows", () => {
-      const { getRangeDates } = renderHook(() => useCalendarDays()).result
-        .current;
-
-      expect(
-        getRangeDates(new Date("2026-03-04T00:00:00.000Z"), "2026-03-10"),
-      ).toStrictEqual({ first: "2026-03-04", last: "2026-03-10" });
-    });
   });
 
   describe("getZonedMidnight", () => {

@@ -426,6 +426,18 @@ describe(useLayoutGroupsState, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useLayoutGroupsState());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.areSameIds).toBe(first.areSameIds);
+    expect(result.current.getCollapseActions).toBe(first.getCollapseActions);
+    expect(result.current.reduceLayoutGroups).toBe(first.reduceLayoutGroups);
+    expect(result.current.toggleExpanded).toBe(first.toggleExpanded);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useLayoutGroupsState());
 
