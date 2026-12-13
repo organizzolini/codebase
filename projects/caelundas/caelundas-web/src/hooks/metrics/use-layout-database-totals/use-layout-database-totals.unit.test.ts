@@ -56,6 +56,50 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
+    const { result: parts } = renderHook(
+      () => {
+        const read = useLayoutMetrics(options);
+        const groups = useLayoutMetricGroups(read.data, {
+          rootsUntilTouched: true,
+          sort: options.sort,
+        });
+
+        return { groups, read };
+      },
+      { wrapper: MetricCatalogFixture },
+    );
+
+    await waitFor(() => {
+      expect(parts.current.read.status).toBe("ready");
+    });
+
+    const { result } = renderHook(
+      () =>
+        useLayoutDatabaseTotals({
+          ...options,
+          groups: parts.current.groups,
+          read: parts.current.read,
+        }),
+      { wrapper },
+    );
+
+    expect(result.current).toStrictEqual({
+      cards: expect.any(Array) as unknown[],
+      data: expect.anything(),
+      error: undefined,
+      expanded: new Set<string>(),
+      refetch: expect.any(Function) as () => void,
+      status: "ready",
+      toggle: expect.any(Function) as () => void,
+    });
+  });
+
+  it("returns its result while loading", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const options = createOptions();
     const { result } = renderHook(() => useLayout(options), {
       wrapper: MetricCatalogFixture,
     });

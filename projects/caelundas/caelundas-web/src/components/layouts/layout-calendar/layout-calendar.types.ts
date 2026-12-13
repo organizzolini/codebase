@@ -14,24 +14,14 @@ import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 
 /**
- * A scale's layout: the vendored calendar's class names, page-or-content scrolling.
- */
-export interface LayoutCalendarGeometry {
-  classNames: Record<string, string>;
-  contentClassName: string | undefined;
-  scrollMode: "contained" | "page";
-}
-
-/**
  * Events and layout to draw, and a navigation reporter.
  */
-export interface LayoutCalendarProperties {
+export interface CalendarLayoutProperties {
   /**
    * How much of the week's all-day row shows; the groups when absent.
    */
   allDayMode?: AllDayMode | undefined;
   anchor: Date;
-  className?: string;
   compact: boolean;
   events: readonly CalendarEventRecord[];
   /**
@@ -56,4 +46,13 @@ export interface LayoutCalendarProperties {
    */
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
+}
+
+/**
+ * A scale's layout: the vendored calendar's class names, page-or-content scrolling.
+ */
+export interface LayoutCalendarGeometry {
+  classNames: Record<string, string>;
+  contentClassName: string | undefined;
+  scrollMode: "contained" | "page";
 }

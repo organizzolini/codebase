@@ -1,6 +1,6 @@
 import type {
-  LayoutDatabaseTableProperties,
   TableColumn,
+  TableLayoutProperties,
 } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
@@ -11,7 +11,7 @@ import type { RefObject as ReferenceObject, UIEvent } from "react";
 /**
  * The table's properties, its group fields, and its rows.
  */
-export interface UseLayoutDatabaseTableOptions extends Readonly<LayoutDatabaseTableProperties> {
+export interface UseLayoutDatabaseTableOptions extends Readonly<TableLayoutProperties> {
   /**
    * The group fields the table's facets give, the tag columns' choices.
    */

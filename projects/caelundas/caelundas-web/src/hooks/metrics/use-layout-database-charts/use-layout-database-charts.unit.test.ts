@@ -68,6 +68,55 @@ describe(useLayoutDatabaseCharts, () => {
     serveCalendarApi();
 
     const options = createOptions();
+    const { result: parts } = renderHook(
+      () => {
+        const chartParts = useChartParts();
+        const { catalog } = useMetricCatalog();
+        const metrics = chartParts.listChartMetrics(catalog, options.metrics);
+        const read = useLayoutMetrics({ ...options, metrics });
+        const groups = useLayoutMetricGroups(read.data, {
+          rootsUntilTouched: true,
+          sort: options.sort,
+        });
+
+        return { chartParts, groups, metrics, read };
+      },
+      { wrapper: MetricCatalogFixture },
+    );
+
+    await waitFor(() => {
+      expect(parts.current.read.status).toBe("ready");
+    });
+
+    const { result } = renderHook(
+      () =>
+        useLayoutDatabaseCharts({
+          ...options,
+          groups: parts.current.groups,
+          metrics: parts.current.metrics,
+          parts: parts.current.chartParts,
+          read: parts.current.read,
+        }),
+      { wrapper },
+    );
+
+    expect(result.current).toStrictEqual({
+      charts: expect.any(Array) as unknown[],
+      error: undefined,
+      notice: undefined,
+      open: expect.any(Function) as () => void,
+      refetch: expect.any(Function) as () => void,
+      status: "ready",
+      toggle: expect.any(Function) as () => void,
+    });
+  });
+
+  it("returns its result while loading", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const options = createOptions();
     const { result } = renderHook(() => useLayout(options), {
       wrapper: MetricCatalogFixture,
     });

@@ -11,7 +11,7 @@ import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/u
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
-import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table.types";
+import type { TableLayoutProperties } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
 import type { UseLayoutDatabaseTableResult } from "./use-layout-database-table.types";
@@ -46,7 +46,7 @@ const FACETS = [
 ];
 
 function renderTable(
-  properties: Partial<LayoutDatabaseTableProperties> = {},
+  properties: Partial<TableLayoutProperties> = {},
 ): ReturnType<typeof renderHook<ReturnType<typeof useTableWith>, unknown>> {
   return renderHook(() =>
     useTableWith({
@@ -64,7 +64,7 @@ function renderTable(
 /**
  * The table's hook given the fields and rows its component hands it.
  */
-function useTableWith(properties: LayoutDatabaseTableProperties): {
+function useTableWith(properties: TableLayoutProperties): {
   table: UseLayoutDatabaseTableResult;
   tableRows: UseTableRowsResult;
 } {
@@ -80,6 +80,37 @@ function useTableWith(properties: LayoutDatabaseTableProperties): {
 
 describe(useLayoutDatabaseTable, () => {
   it("returns its result", () => {
+    const properties: TableLayoutProperties = {
+      anchor: new Date("2026-03-01T12:00:00.000Z"),
+      events: EVENTS,
+      facets: FACETS,
+      grouping: [],
+      onNavigationChange: () => {},
+      timeZone: "UTC",
+    };
+    const fields = createEventGroupFields(properties.facets);
+    const { result: rows } = renderHook(() =>
+      useTableRows({ ...properties, fields, sort: undefined }),
+    );
+    const { result } = renderHook(() =>
+      useLayoutDatabaseTable({
+        ...properties,
+        fields,
+        tableRows: rows.current,
+      }),
+    );
+
+    expect(result.current).toStrictEqual({
+      bodyReference: { current: null },
+      columns: expect.any(Array),
+      headReference: { current: null },
+      nodeColors: undefined,
+      syncScroll: expect.any(Function),
+      tableStyle: { width: expect.any(String) },
+    });
+  });
+
+  it("returns its result beside the rows it was given", () => {
     const { result } = renderTable();
 
     expect(result.current.table).toStrictEqual({

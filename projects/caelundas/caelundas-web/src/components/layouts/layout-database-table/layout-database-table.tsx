@@ -10,8 +10,17 @@ import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
 
-import type { LayoutDatabaseTableProperties } from "./layout-database-table.types";
+import type { TableLayoutProperties } from "./layout-database-table.types";
 import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The table's query, columns and handlers, and its class name.
+ */
+export interface LayoutDatabaseTableProperties extends TableLayoutProperties {
+  className?: string;
+}
 
 // 🧩 Component
 

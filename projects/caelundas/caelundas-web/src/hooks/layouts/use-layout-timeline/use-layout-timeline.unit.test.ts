@@ -44,7 +44,12 @@ describe(useLayoutTimeline, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useTimeline(OPTIONS));
+    const { result: rows } = renderHook(() =>
+      useLayoutTimelineRows(ROWS_OPTIONS),
+    );
+    const { result } = renderHook(() =>
+      useLayoutTimeline({ ...OPTIONS, timelineRows: rows.current }),
+    );
 
     expect(result.current).toStrictEqual({
       dialog: expect.anything(),

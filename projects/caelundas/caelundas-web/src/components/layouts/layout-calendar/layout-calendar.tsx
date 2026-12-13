@@ -5,8 +5,17 @@ import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-c
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 import { NO_GROUPING } from "./layout-calendar.constants";
 
-import type { LayoutCalendarProperties } from "./layout-calendar.types";
+import type { CalendarLayoutProperties } from "./layout-calendar.types";
 import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * The calendar's events and layout, and its class name.
+ */
+export interface LayoutCalendarProperties extends CalendarLayoutProperties {
+  className?: string;
+}
 
 // 🧩 Component
 
