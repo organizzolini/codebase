@@ -3,7 +3,7 @@ import {
   TREE,
 } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 
-import { useGroupRegistry } from "./hooks/use-group-registry/use-group-registry";
+import { useGanttGroups } from "./hooks/use-gantt-groups/use-gantt-groups";
 import { useTreePanelFit } from "./hooks/use-tree-panel-fit/use-tree-panel-fit";
 
 import type {
@@ -22,7 +22,7 @@ export function useLayoutTimelineTree(
   const { compact, grouping, resources, rows } = options;
 
   // 🪝 Hooks
-  const groups = useGroupRegistry(rows, grouping);
+  const groups = useGanttGroups(rows, grouping);
   // The names column fits the widest row showing, so it follows every open and close.
   const { panel, style } = useTreePanelFit(
     resources,

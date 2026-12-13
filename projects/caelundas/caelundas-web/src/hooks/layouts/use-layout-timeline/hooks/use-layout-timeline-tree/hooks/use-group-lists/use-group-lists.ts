@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from "react";
 
-import { ID_SEPARATOR } from "../use-group-registry/use-group-registry.constants";
+import { ID_SEPARATOR } from "../use-gantt-groups/use-gantt-groups.constants";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { GroupRegistry } from "../use-group-registry/use-group-registry.types";
+import type { GanttGroupList } from "../use-gantt-groups/use-gantt-groups.types";
 import type { UseGroupListsResult } from "./use-group-lists.types";
 import type { GanttResource } from "@codebase/presentation";
 
@@ -16,7 +16,7 @@ export function useGroupLists(rows: TimelineRows): UseGroupListsResult {
   // 🪝 Hooks
   // The group rows of a timeline, their levels, and the first path down them: the first group at each level.
   const listTimelineGroups = useCallback(
-    (timelineRows: TimelineRows): GroupRegistry => {
+    (timelineRows: TimelineRows): GanttGroupList => {
       const groupIds: string[] = [];
       const groupLevels: number[] = [];
 
