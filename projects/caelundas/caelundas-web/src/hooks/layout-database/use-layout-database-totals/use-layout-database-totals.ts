@@ -1,5 +1,3 @@
-import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
 
 import { useTotals } from "./hooks/use-totals/use-totals";
@@ -20,11 +18,8 @@ export function useLayoutDatabaseTotals(
   // 🪝 Hooks
   const { toTotalsCards } = useTotals();
   const { catalog } = useMetricCatalog();
-  const read = useLayoutMetrics(options);
-  const { data, expanded, toggle } = useLayoutMetricGroups(read.data, {
-    rootsUntilTouched: true,
-    sort: options.sort,
-  });
+  const { groups, read } = options;
+  const { data, expanded, toggle } = groups;
 
   // 🏗 Setup
   const cards = toTotalsCards(data?.total ?? [], catalog.bySlug);

@@ -1,14 +1,21 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { LayoutGroupsProvider } from "../../../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
+import { LayoutGroupsContext } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
+import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { UseLayoutDatabaseTotalsOptions } from "./use-layout-database-totals.types";
+import type { MetricLayoutProperties } from "../../../components/layouts/layout-database-metrics/metrics-layout.types";
+import type { UseLayoutDatabaseTotalsResult } from "./use-layout-database-totals.types";
+import type { ReactNode } from "react";
 
-function createOptions(): UseLayoutDatabaseTotalsOptions {
+function createOptions(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
@@ -21,6 +28,27 @@ function createOptions(): UseLayoutDatabaseTotalsOptions {
   };
 }
 
+/** The totals as the layout composes them: its hooks' results passed down. */
+function useLayout(
+  options: Readonly<MetricLayoutProperties>,
+): UseLayoutDatabaseTotalsResult {
+  const read = useLayoutMetrics(options);
+  const groups = useLayoutMetricGroups(read.data, {
+    rootsUntilTouched: true,
+    sort: options.sort,
+  });
+
+  return useLayoutDatabaseTotals({ ...options, groups, read });
+}
+
+function wrapper({ children }: { children: ReactNode }): ReactNode {
+  return createElement(
+    MetricCatalogFixture,
+    null,
+    createElement(LayoutGroupsProvider, null, children),
+  );
+}
+
 describe(useLayoutDatabaseTotals, () => {
   it("returns its result", async () => {
     expect.hasAssertions();
@@ -28,7 +56,7 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
+    const { result } = renderHook(() => useLayout(options), {
       wrapper: MetricCatalogFixture,
     });
 
@@ -53,7 +81,7 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
+    const { result } = renderHook(() => useLayout(options), {
       wrapper: MetricCatalogFixture,
     });
 
@@ -75,7 +103,7 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
+    const { result } = renderHook(() => useLayout(options), {
       wrapper: MetricCatalogFixture,
     });
 
@@ -88,5 +116,35 @@ describe(useLayoutDatabaseTotals, () => {
     });
 
     expect([...result.current.expanded]).toStrictEqual(["/0:beta"]);
+  });
+
+  it("shares the groups it opens with the page's other layouts", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const options = createOptions();
+    const { result } = renderHook(
+      () => ({ shared: use(LayoutGroupsContext), totals: useLayout(options) }),
+      { wrapper },
+    );
+
+    await waitFor(() => {
+      expect(result.current.totals.status).toBe("ready");
+    });
+
+    act(() => {
+      result.current.totals.toggle("/0:beta");
+    });
+
+    expect([...result.current.shared.state.expanded]).toStrictEqual([
+      "/0:beta",
+    ]);
+
+    act(() => {
+      result.current.totals.toggle("/0:beta");
+    });
+
+    expect(result.current.shared.state.expanded.size).toBe(0);
   });
 });

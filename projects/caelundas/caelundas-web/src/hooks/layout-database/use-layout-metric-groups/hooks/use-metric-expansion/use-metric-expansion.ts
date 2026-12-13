@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 
-import { useLayoutGroupExpansion } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion";
 import { NONE_OPEN } from "../../use-layout-metric-groups.constants";
 
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
 import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
-import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
+import type {
+  UseMetricExpansionOptions,
+  UseMetricExpansionResult,
+} from "./use-metric-expansion.types";
 
 // 🧩 Hook
 
@@ -16,13 +17,13 @@ import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
  */
 export function useMetricExpansion(
   data: MetricsData | undefined,
-  rootsUntilTouched: boolean,
-  describeMetricGroups: UseMetricTreeResult["describeMetricGroups"],
+  options: Readonly<UseMetricExpansionOptions>,
 ): UseMetricExpansionResult {
+  const { describeMetricGroups, groupExpansion, rootsUntilTouched } = options;
+
   // 🪝 Hooks
-  const { groups } = useLayoutGroupExpansion();
   const { findPickedGroup } = usePickedGroup();
-  const { dispatch, state } = groups;
+  const { dispatch, state } = groupExpansion.groups;
 
   // 🏗 Setup
   // Until someone opens or closes a group, the state holds the table's lazy first path, which a chart would draw as dozens of bars.

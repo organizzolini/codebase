@@ -3,6 +3,8 @@ import { useId } from "react";
 import { Button } from "@codebase/presentation";
 
 import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
+import { useLayoutMetricGroups } from "../../../hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups";
+import { useLayoutMetrics } from "../../../hooks/layout-database/use-layout-metrics/use-layout-metrics";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { LayoutSkeleton } from "../../layout-states/layout-skeleton/layout-skeleton";
 
@@ -29,8 +31,13 @@ export function LayoutDatabaseTotals(
   const { className, compare, groupColors, timeZone } = properties;
 
   // 🪝 Hooks
+  const read = useLayoutMetrics(properties);
+  const groups = useLayoutMetricGroups(read.data, {
+    rootsUntilTouched: true,
+    sort: properties.sort,
+  });
   const { cards, data, error, expanded, refetch, status, toggle } =
-    useLayoutDatabaseTotals(properties);
+    useLayoutDatabaseTotals({ ...properties, groups, read });
   const labelId = useId();
 
   // 🏗 Setup

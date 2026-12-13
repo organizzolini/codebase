@@ -7,6 +7,9 @@ import type {
   MetricFieldsFragment,
   SortDirection,
 } from "../../../graphql/generated/operations";
+import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
+import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-metrics.types";
+import type { UseChartPartsResult } from "./hooks/use-chart-parts/use-chart-parts.types";
 
 // 🏷️ Types
 
@@ -24,9 +27,17 @@ export interface LayoutChart {
 }
 
 /**
- * The charts' metrics, sorts, groups and colors, from the layout's properties.
+ * The layout's properties, its charted metrics, and what it read and grouped.
  */
-export type UseLayoutDatabaseChartsOptions = Readonly<MetricLayoutProperties>;
+export interface UseLayoutDatabaseChartsOptions extends Readonly<MetricLayoutProperties> {
+  groups: UseLayoutMetricGroupsResult;
+  /**
+   * The metrics charted: the layout's own, less those that cannot be.
+   */
+  metrics: readonly string[];
+  parts: UseChartPartsResult;
+  read: UseLayoutMetricsResult;
+}
 
 /**
  * A chart per metric, or why none, and how groups open.

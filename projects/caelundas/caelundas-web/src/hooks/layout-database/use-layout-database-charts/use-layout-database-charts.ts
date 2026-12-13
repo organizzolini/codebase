@@ -1,10 +1,6 @@
 import { useMemo } from "react";
 
-import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
-
-import { useChartParts } from "./hooks/use-chart-parts/use-chart-parts";
 
 import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type {
@@ -21,9 +17,16 @@ import type {
 export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
 ): UseLayoutDatabaseChartsResult {
-  const { compare, groupColors, onSortChange, sort } = options;
-
-  // 🪝 Hooks
+  const {
+    compare,
+    groupColors,
+    groups,
+    metrics,
+    onSortChange,
+    parts,
+    read,
+    sort,
+  } = options;
   const {
     buildChartBars,
     colorMetricGroups,
@@ -31,19 +34,11 @@ export function useLayoutDatabaseCharts(
     findChartsNotice,
     findMetricSortDirection,
     formatMetricValueCompact,
-    listChartMetrics,
-  } = useChartParts();
+  } = parts;
+  const { colorGroups, data, open, rows, toggle } = groups;
+
+  // 🪝 Hooks
   const { catalog } = useMetricCatalog();
-  // Dates cannot be charted, so a link that names them draws the rest.
-  const metrics = useMemo(
-    () => listChartMetrics(catalog, options.metrics),
-    [catalog, options.metrics, listChartMetrics],
-  );
-  const read = useLayoutMetrics({ ...options, metrics });
-  const { colorGroups, data, open, rows, toggle } = useLayoutMetricGroups(
-    read.data,
-    { rootsUntilTouched: true, sort },
-  );
   const colors = useMemo(
     () => colorMetricGroups(colorGroups, groupColors),
     [colorGroups, groupColors, colorMetricGroups],
