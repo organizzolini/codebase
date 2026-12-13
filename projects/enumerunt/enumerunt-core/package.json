@@ -14,6 +14,7 @@
     "vitest": "catalog:"
   },
   "main": "src/index.ts",
+  "name": "@codebase/enumerunt-core",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
