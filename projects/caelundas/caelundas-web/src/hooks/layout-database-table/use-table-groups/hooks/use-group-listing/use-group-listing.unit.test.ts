@@ -53,4 +53,13 @@ describe(useGroupListing, () => {
     expect(result.current.listGroupIds(TREE)).toStrictEqual(["a", "b", "b1"]);
     expect(result.current.listGroupLevels(TREE)).toStrictEqual([0, 0, 1]);
   });
+
+  it("keeps an entry for each of two groups that share an id", () => {
+    const { result } = renderHook(() => useGroupListing());
+    const shared = [group("a", 0, [group("a", 1)]), group("a", 2)];
+
+    expect(result.current.listGroupEntries(shared)).toHaveLength(3);
+    expect(result.current.listGroupIds(shared)).toStrictEqual(["a", "a", "a"]);
+    expect(result.current.listGroupLevels(shared)).toStrictEqual([2, 0, 1]);
+  });
 });

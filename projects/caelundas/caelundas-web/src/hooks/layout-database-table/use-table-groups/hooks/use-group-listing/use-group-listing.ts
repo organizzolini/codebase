@@ -29,19 +29,25 @@ export function useGroupListing(): UseGroupListingResult {
   // Every group's id and level, sorted by id.
   const listGroupEntries = useCallback(
     (groups: readonly EventGroupNode[]): { id: string; level: number }[] => {
-      const levels = new Map<string, number>();
+      // Levels per id in visit order, so nodes sharing an id each keep an entry.
+      const levelsById = new Map<string, number[]>();
       const pending = [...groups];
 
       for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-        levels.set(node.id, node.level);
+        levelsById.set(node.id, [
+          ...(levelsById.get(node.id) ?? []),
+          node.level,
+        ]);
         pending.push(...node.children);
       }
 
       // Loops rather than a comparator or a mapping callback keep the call stacks shallow.
       const entries: { id: string; level: number }[] = [];
 
-      for (const id of [...levels.keys()].toSorted()) {
-        entries.push({ id, level: levels.get(id) ?? 0 });
+      for (const id of [...levelsById.keys()].toSorted()) {
+        for (const level of levelsById.get(id) ?? []) {
+          entries.push({ id, level });
+        }
       }
 
       return entries;
