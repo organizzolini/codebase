@@ -12,33 +12,20 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const MOCKS = [SempientorAssaySurveyService];
 
-const BLOCKED = { candidateId: "c", form: "unnew", senseIds: ["s"] };
 const SUMMARY: AssaySurveySummary = {
-  attestation: {
-    assayed: 10,
-    both: 0,
-    corpusOnly: 1,
-    lexiconOnly: 5,
-    passed: 4,
-  },
-  form: { changed: 10, failed: 5, passed: 5 },
-  meaning: {
-    blocked: [BLOCKED],
-    embedRequests: 1,
-    failed: 1,
-    judgeRequests: 2,
-    model: "model",
-    pages: 2,
-    passed: 3,
-    pending: 4,
-    unjudged: 0,
-    unsearched: 0,
-    version: "version",
-  },
+  embedded: 7,
+  embedRequests: 1,
+  finished: true,
+  judged: 7,
+  judgeRequests: 2,
+  model: "model",
+  phase: "judge",
+  placed: 7,
   quotaExhausted: false,
+  resumed: false,
   surveyId: "survey",
+  unrated: 0,
 };
-const { blocked: _blocked, ...MEANING_COUNTS } = SUMMARY.meaning;
 
 /** The command's testing module with its mocked service. */
 interface Built extends BuiltTestingModule<AssayCommand> {
@@ -73,23 +60,15 @@ describe(AssayCommand, () => {
 
     expect(instance.parseJudgeBatchSize("20")).toBe(20);
     expect(instance.parseLimit("100")).toBe(100);
-    expect(instance.parseMinimumOccurrences("2")).toBe(2);
-    expect(instance.parseNeighbors("7")).toBe(7);
-    expect(instance.parseOffset("40")).toBe(40);
 
-    expect(() => instance.parseOffset("-1")).toThrow("Too small");
+    expect(() => instance.parseLimit("0")).toThrow("Too small");
   });
 
-  it("assays the survey with the options and logs what each assay removed", async () => {
+  it("assays the survey with the options and logs what the run did", async () => {
     expect.hasAssertions();
 
     const { assay, instance, logger } = await build();
-    const options = {
-      judgeBatchSize: 20,
-      limit: 100,
-      neighbors: 7,
-      offset: 40,
-    };
+    const options = { judgeBatchSize: 20, limit: 100 };
 
     await instance.run(["survey"], options);
 
@@ -98,20 +77,9 @@ describe(AssayCommand, () => {
       surveyId: "survey",
     });
     expect(logger.log).toHaveBeenCalledWith(
-      expect.stringContaining("Meaning blocked"),
+      expect.stringContaining("Assayed the survey"),
       undefined,
-      { blocked: [BLOCKED] },
-    );
-    expect(logger.log).toHaveBeenCalledWith(
-      expect.stringContaining("Assayed"),
-      undefined,
-      {
-        attestation: SUMMARY.attestation,
-        form: SUMMARY.form,
-        meaning: MEANING_COUNTS,
-        quotaExhausted: false,
-        surveyId: "survey",
-      },
+      SUMMARY,
     );
     expect(logger.warn).not.toHaveBeenCalled();
   });
@@ -121,8 +89,9 @@ describe(AssayCommand, () => {
 
     const { instance, logger } = await build({
       ...SUMMARY,
-      meaning: { ...SUMMARY.meaning, blocked: [] },
+      finished: false,
       quotaExhausted: true,
+      stoppedBy: "quota",
     });
 
     await expect(instance.run(["survey"], {})).resolves.toBeUndefined();

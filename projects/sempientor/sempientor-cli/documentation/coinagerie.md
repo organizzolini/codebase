@@ -39,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **occupancy**: The record that an attested word occupies a candidate's form; the survey command reports how many a run adds.
 - **occupy**: To be an attested word spelled exactly as a candidate form.
 - **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
+- **phase**: One of the three steps of an assay, which a resumed run continues in.
 - **phonotactic**: Describes the survey of sound sequences English phonology permits, scored by how English they sound.
 - **pole**: One end of a named axis, given to the reduce command as a probe expression on either side of vs.
 - **productivity**: How many attested words realize an affix sense, which the survey command's minimum filters on.
@@ -60,10 +61,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.
 - **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first, shown in the test's summary.
 - **unattested**: Describes an enumerated sound sequence that no English word is pronounced as, which the phonotactic survey records as a gap.
-- **unjudged**: Counts the candidates the judge's reply left pending, which the next `assay` run takes again.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
 - **unproductive**: Describes an affix sense with fewer members than the minimum productivity, which the survey leaves out and counts.
-- **unsearched**: Counts the candidates whose description found no embedded sense to compare, left pending and never judged.
+- **unrated**: Counts the readings a judge's reply left without a rating, which the run does not offer again.
 - **unseen**: Counts the segments and pairs of a sequence that the corpus never shows, which the survey logs beside its score.
 
 <!-- coinagerie:end -->
