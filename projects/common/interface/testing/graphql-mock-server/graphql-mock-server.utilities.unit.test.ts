@@ -15,9 +15,8 @@ const ENDPOINT = "https://api.example.com/graphql";
 const api = graphql.link(ENDPOINT);
 
 /**
- * Rejects with the message the request failed with: msw 3 raises the unhandled
- * request inside the fetch, which rejects with a generic error, so the message
- * sits on its cause. Fails the test if the request resolves instead.
+ * Returns why a request failed, read from the cause msw 3 wraps in a generic
+ * fetch error. Fails the test if the request resolves.
  */
 async function failure(name: string): Promise<string> {
   try {
