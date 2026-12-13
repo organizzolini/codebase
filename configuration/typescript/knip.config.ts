@@ -212,6 +212,22 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // enumerunt-db: Shared TypeORM entities, migrations, and data source
+    "projects/enumerunt/enumerunt-db": {
+      // The data source is read by the TypeORM command line the `migration`
+      // target runs, by path rather than by import.
+      entry: [
+        "src/modules/database/data-source.constants.ts",
+        "migrations/**/*.ts",
+      ],
+      ignoreDependencies: [
+        // The Postgres driver TypeORM loads by name at connection time, so
+        // no import reaches it.
+        "pg",
+      ],
+      project: ["src/**/*.ts", "migrations/**/*.ts"],
+    },
+
     // caelundas-db: Shared TypeORM entities, migration, and read model
     "projects/caelundas/caelundas-db": {
       // The data source and the migration are read by the TypeORM command

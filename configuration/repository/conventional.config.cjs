@@ -101,6 +101,11 @@ const scopes = [
   },
   {
     description:
+      "Number explorer: attributes of the positive integers through a core, CLI, database, API and web",
+    name: "enumerunt",
+  },
+  {
+    description:
       "Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)",
     name: "configuration",
   },

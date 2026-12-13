@@ -35,6 +35,8 @@
 `││├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `││├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
 `││└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
+`│├` 🧮 **enumerunt** — Explores the positive integers and their attributes\
+`││└` **[enumerunt-db](projects/enumerunt/enumerunt-db)** - Stores the numbers and their attributes\
 `│├` 👁️ **ic-suite**\
 `││├` 👔 **conformetry** — Generates code and checks template conformance\
 `│││├` **[conformetry-nx](projects/ic-suite/conformetry/conformetry-nx)** - Adds generation tools to workspace projects [![npm](https://img.shields.io/npm/v/@conformetry/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/nx)\

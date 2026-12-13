@@ -121,8 +121,8 @@ export const commonWordExclusions: string[] = `
 const repositoryWordExclusions: string[] = `
   affirmancy application caelundas callidescope callidescopeignore
   codependix codometer codometerignore coinagerie compliance conformetry
-  context core deprecate dispatch documentation execa fold guard handoff ic
-  infrastructure installation kubectl lexico map meanderaw
+  context core deprecate dispatch documentation enumerunt execa fold guard
+  handoff ic infrastructure installation kubectl lexico map meanderaw
   observability pnpm presentation prompt refresh structure suite
   synchronization triage typecheck validation wiki
 `

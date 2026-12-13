@@ -8,12 +8,22 @@ projects:
     databases:
       - production
       - staging
+  - name: enumerunt
+    databases:
+      - production
+      - staging
+    extensions:
+      - roaringbitmap
 
 cluster:
   name: postgres
   instances: 1
   # Exact PostgreSQL 18 minor, pinned
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-trixie
+  # Pull secrets for every image the Cluster pulls; the roaringbitmap extension
+  # image is a private ghcr package, so the kubelet needs one
+  imagePullSecrets:
+    - name: ghcr-pull
   storage:
     size: 20Gi
     storageClass: linode-block-storage-retain
@@ -26,6 +36,11 @@ cluster:
   postgresql:
     shared_preload_libraries:
       - pg_stat_statements
+    # Extension images mounted as image volumes; pg_roaringbitmap is pinned to 1.3.0
+    extensions:
+      - name: roaringbitmap
+        image:
+          reference: ghcr.io/organizzolini/roaringbitmap:1.3.0-18-trixie
     # PostgreSQL settings; CloudNativePG takes string values only
     parameters:
       shared_buffers: 256MB

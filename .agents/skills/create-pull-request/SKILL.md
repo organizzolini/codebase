@@ -60,6 +60,7 @@ Generated from [conventional.config.cjs](../../../configuration/repository/conve
 | `ic-suite` | Code measurement and validation toolchains and their shared conventions |
 | `affirmancy` | NestJS CLI and Postgres schema that generate affirmations through OpenRouter |
 | `caelundas` | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris) |
+| `enumerunt` | Number explorer: attributes of the positive integers through a core, CLI, database, API and web |
 | `configuration` | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.) |
 | `compliance` | GitHub issue and pull request metadata, repository governance, and external resource policies |
 | `conformetry` | Code generator templates and validation tests for generated instances |

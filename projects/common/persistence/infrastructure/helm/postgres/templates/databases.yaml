@@ -1,5 +1,6 @@
 {{- range .Values.projects }}
 {{- $project := .name }}
+{{- $extensions := .extensions }}
 {{- range .databases }}
 ---
 apiVersion: postgresql.cnpg.io/v1
@@ -17,5 +18,10 @@ spec:
   extensions:
     - name: pg_stat_statements
       ensure: present
+    {{- range $extensions }}
+    - name: {{ . }}
+      ensure: present
+      schema: {{ $project }}
+    {{- end }}
 {{- end }}
 {{- end }}

@@ -58,6 +58,7 @@ effectful
 elipssis
 embla
 emotable
+enumerunt
 epubs
 esconfig
 eslint
