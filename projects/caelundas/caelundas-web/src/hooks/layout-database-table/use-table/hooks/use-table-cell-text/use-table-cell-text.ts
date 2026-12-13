@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { COMPACT_SPAN } from "../../../../layout-database/use-metric-values/hooks/use-duration-span/use-duration-span.constants";
+import { COMPACT_SPAN } from "../../../../metrics/use-metric-values/hooks/use-duration-span/use-duration-span.constants";
 
 import type { TableColumn } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";

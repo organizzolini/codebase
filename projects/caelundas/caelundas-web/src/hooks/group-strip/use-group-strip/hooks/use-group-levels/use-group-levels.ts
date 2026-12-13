@@ -5,8 +5,8 @@ import {
   TAG_PARENT,
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { NONE_OPEN } from "../../../../layout-database/use-layout-metric-groups/use-layout-metric-groups.constants";
 import { isMetricLayout } from "../../../../layouts/use-layout-parameters/layout-names.utilities";
+import { NONE_OPEN } from "../../../../metrics/use-layout-metric-groups/use-layout-metric-groups.constants";
 import { useEventGroupTags } from "../../../use-event-group-tags/use-event-group-tags";
 
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";

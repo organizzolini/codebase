@@ -1,5 +1,5 @@
-import { useMetricCatalog } from "../../../hooks/layout-database/use-metric-catalog/use-metric-catalog";
-import { useMetricOptions } from "../../../hooks/layout-database/use-metric-options/use-metric-options";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-catalog/use-metric-catalog";
+import { useMetricOptions } from "../../../hooks/metrics/use-metric-options/use-metric-options";
 import { LayoutDatabaseCharts } from "../layout-database-charts/layout-database-charts";
 import { LayoutDatabaseTotals } from "../layout-database-totals/layout-database-totals";
 

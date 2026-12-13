@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CATALOG, getMetric } from "../../../../testing/metrics/metric-catalog";
-import { useMetricValues } from "../../../hooks/layout-database/use-metric-values/use-metric-values";
+import { useMetricValues } from "../../../hooks/metrics/use-metric-values/use-metric-values";
 
 import { OLD_METRIC_ALIASES } from "./layout-database-metrics.constants";
 import {

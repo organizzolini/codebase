@@ -1,7 +1,7 @@
 import { render, renderHook } from "@testing-library/react";
 
 import { MetricCatalogContext } from "../../src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { useBuildMetricCatalog } from "../../src/hooks/layout-database/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog";
+import { useBuildMetricCatalog } from "../../src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 

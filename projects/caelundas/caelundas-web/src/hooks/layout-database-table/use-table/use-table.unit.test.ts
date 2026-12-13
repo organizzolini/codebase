@@ -34,7 +34,7 @@ vi.mock(
   },
 );
 vi.mock(
-  import("../../layout-database/use-metric-values/hooks/use-duration-span/use-duration-span"),
+  import("../../metrics/use-metric-values/hooks/use-duration-span/use-duration-span"),
   async (importOriginal) => {
     const actual = await importOriginal();
 

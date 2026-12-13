@@ -2,9 +2,9 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
-import { useLayoutMetricGroups } from "../../../hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../../../hooks/layout-database/use-layout-metrics/use-layout-metrics";
+import { useLayoutDatabaseTotals } from "../../../hooks/metrics/use-layout-database-totals/use-layout-database-totals";
+import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
+import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { LayoutSkeleton } from "../../layout-states/layout-skeleton/layout-skeleton";
 

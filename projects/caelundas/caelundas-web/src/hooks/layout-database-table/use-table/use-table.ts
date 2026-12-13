@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useDurationSpan } from "../../layout-database/use-metric-values/hooks/use-duration-span/use-duration-span";
+import { useDurationSpan } from "../../metrics/use-metric-values/hooks/use-duration-span/use-duration-span";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
 import { useTableCells } from "../use-table-cells/use-table-cells";
 

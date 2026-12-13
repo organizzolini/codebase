@@ -9,8 +9,8 @@ import {
   TAG_SORT_PREFIX,
 } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.constants";
 import { TagIcon } from "../../../../../components/tags/tag-icon/tag-icon";
-import { useMetricOptions } from "../../../../layout-database/use-metric-options/use-metric-options";
 import { isMetricLayout } from "../../../../layouts/use-layout-parameters/layout-names.utilities";
+import { useMetricOptions } from "../../../../metrics/use-metric-options/use-metric-options";
 import { useSelectStripScope } from "../../../use-select-strip-scope/use-select-strip-scope";
 import { useSortParts } from "../use-sort-parts/use-sort-parts";
 

@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { useChartParts } from "../../../hooks/layout-database/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts";
-import { useLayoutDatabaseCharts } from "../../../hooks/layout-database/use-layout-database-charts/use-layout-database-charts";
-import { useLayoutMetricGroups } from "../../../hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../../../hooks/layout-database/use-layout-metrics/use-layout-metrics";
-import { useMetricCatalog } from "../../../hooks/layout-database/use-metric-catalog/use-metric-catalog";
+import { useChartParts } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts";
+import { useLayoutDatabaseCharts } from "../../../hooks/metrics/use-layout-database-charts/use-layout-database-charts";
+import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
+import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-catalog/use-metric-catalog";
 
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";

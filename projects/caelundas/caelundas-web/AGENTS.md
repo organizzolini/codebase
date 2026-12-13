@@ -127,8 +127,8 @@ src/
                                  # clusters, lanes and bar dialog sit in its hooks/
     layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
                                  # its hooks/, and the cluster, month, week-edge and all-day hooks
-    layout-database/             # The metrics, charts and totals hooks, among them
-                                 # use-layout-metrics and use-metric-catalog
+    metrics/                     # The metric hooks (catalog, values, options, charts, totals),
+                                 # among them use-layout-metrics and use-metric-catalog
     layout-database-table/       # The table hooks every layout reads (use-table and its cells,
                                  # groups, group row and navigation) and use-layout-database-table
     controls/                    # The hooks under the pills and the tag icons and leads
