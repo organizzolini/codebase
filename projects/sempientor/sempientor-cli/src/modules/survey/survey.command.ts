@@ -23,7 +23,7 @@ import type { SurveyCommandOptions } from "./survey.types";
 @Command({
   arguments: "<kind> [seed...]",
   description:
-    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies each induced affix sense to the attested roots it selects, to the depth asked, and records every form as a candidate: occupied when an attested word is spelled as it, a gap otherwise; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
+    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies every induced affix sense to every root that is a word, and records each form with its parts and senses as a reading, flagged for a broken spelling, an existing word and a base part of speech the sense does not select, never dropped; it also records candidates to the depth asked, occupied when an attested word is spelled as it, a gap otherwise; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
   name: "survey",
 })
 @Injectable()
@@ -203,7 +203,8 @@ export class SurveyCommand extends CommandRunner {
 
   /** Parses `--minimum-productivity`, the fewest members a sense needs. */
   @Option({
-    description: "Fewest attested members an affix sense needs, 1 by default",
+    description:
+      "Fewest members a sense, or real splits an affix, needs; 1 by default",
     flags: "-p, --minimum-productivity <count>",
   })
   parseMinimumProductivity(value: string): number {
