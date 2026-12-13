@@ -69,6 +69,7 @@ undoable
 unfairer
 unjudged
 unkinder
+unlockable
 unmorphemized
 unnew
 unnewer
