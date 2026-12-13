@@ -3,7 +3,6 @@ import { toSortLevelInputs } from "../../../sort-strip/sort-strip.utilities";
 
 import { queryApi, toEventRecord, withDateRule } from "./events-api.utilities";
 
-import type { GroupPagesQueryVariables } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../data-loader/calendar-records.types";
 import type {
   EventPageRead,
@@ -24,10 +23,16 @@ export async function findGroupPages(
   query: EventsReadQuery,
   options: GroupPagesOptions,
 ): Promise<GroupPageRead[]> {
-  const { eventGroupPages } = await queryApi(
-    GroupPagesDocument,
-    toVariables(query, options),
-  );
+  const { eventGroupPages } = await queryApi(GroupPagesDocument, {
+    depth: options.depth,
+    extras: options.extras,
+    filter: withDateRule(query.filter ?? null, query.days),
+    grouping: query.grouping,
+    page: options.page,
+    parents: [...options.parents],
+    select: query.select,
+    sort: toSortLevelInputs(query.sort ?? []),
+  });
   const pages: GroupPageRead[] = [];
   const queue: GroupPageAnswered[] = [...eventGroupPages];
 
@@ -113,23 +118,4 @@ function toGroupNode(
   }
 
   return read;
-}
-
-/**
- * The variables of the query: the date rule in its filter, the sort as the API reads it.
- */
-function toVariables(
-  query: EventsReadQuery,
-  options: GroupPagesOptions,
-): GroupPagesQueryVariables {
-  return {
-    depth: options.depth,
-    extras: options.extras ?? null,
-    filter: withDateRule(query.filter ?? null, query.days),
-    grouping: query.grouping ?? null,
-    page: options.page,
-    parents: [...options.parents],
-    select: query.select ?? null,
-    sort: toSortLevelInputs(query.sort ?? []),
-  };
 }

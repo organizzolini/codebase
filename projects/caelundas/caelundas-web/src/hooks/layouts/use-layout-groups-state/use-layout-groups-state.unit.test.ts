@@ -110,6 +110,25 @@ describe(useLayoutGroupsState, () => {
       ).toBe(0);
     });
 
+    it("tells each Expand all from the last by a serial, with the levels it opens", () => {
+      const first = reduceLayoutGroups(state, {
+        levels: [0],
+        type: "expand-all",
+      });
+      const second = reduceLayoutGroups(first, {
+        levels: [0, 1],
+        type: "expand-all",
+      });
+
+      expect(state.expansion).toBeNull();
+      expect(first.expansion).toStrictEqual({ levels: [0], serial: 1 });
+      expect(second.expansion).toStrictEqual({ levels: [0, 1], serial: 2 });
+      expect(
+        reduceLayoutGroups(second, { levels: [0], type: "collapse-all" })
+          .expansion,
+      ).toStrictEqual({ levels: [0, 1], serial: 2 });
+    });
+
     it("leaves the groups of other levels as they are", () => {
       const open = reduceLayoutGroups(state, {
         levels: [1],
@@ -280,6 +299,17 @@ describe(useLayoutGroupsState, () => {
       expect(
         reduceLayoutGroups(touched, { ...data, type: "reset" }).touched,
       ).toBe(false);
+    });
+
+    it("drops the open ids a loaded level no longer holds, for the link to follow, and nothing when none go", () => {
+      const open = { ...state, expanded: new Set(["a", "gone"]) };
+      const pruned = reduceLayoutGroups(open, { ids: ["a"], type: "prune" });
+
+      expect([...pruned.expanded]).toStrictEqual(["a"]);
+      expect(pruned.touched).toBe(true);
+      expect(reduceLayoutGroups(pruned, { ids: ["a"], type: "prune" })).toBe(
+        pruned,
+      );
     });
 
     it("loads a list a page past what shows, by its own id", () => {

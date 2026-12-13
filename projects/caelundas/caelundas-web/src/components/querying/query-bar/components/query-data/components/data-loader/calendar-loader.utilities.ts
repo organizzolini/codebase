@@ -122,7 +122,13 @@ export async function loadCalendar(
   );
   const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
-    { events, following, layout: search.layout },
+    {
+      events,
+      following,
+      layout: search.layout,
+      // A grouped table reads its groups itself, so it loads no events to explain.
+      readsGroups: isGroupedTable(search, grouping),
+    },
     settle,
   );
 
@@ -137,7 +143,12 @@ export async function loadCalendar(
     following: following === null ? null : { ...following, settle },
     grouping,
     groupOrder,
+    groupsSettle: isGroupedTable(search, grouping) ? settle : null,
     page,
+    pageQuery: {
+      limit: search.limit ?? DEFAULT_PAGE_SIZE,
+      page: search.page ?? 1,
+    },
     views,
   };
 }
@@ -152,10 +163,13 @@ async function describeLoadedEmptiness(
     events: readonly CalendarEventRecord[];
     following: unknown;
     layout: CalendarSearch["layout"];
+    readsGroups: boolean;
   }>,
   settle: EmptinessContext,
 ): Promise<CalendarEmptiness | null> {
-  return loaded.following === null && !isMetricLayout(loaded.layout)
+  return loaded.following === null &&
+    !loaded.readsGroups &&
+    !isMetricLayout(loaded.layout)
     ? describeEmptiness({ ...settle, events: loaded.events })
     : null;
 }
@@ -175,6 +189,16 @@ function hasShown(
   }
 
   return false;
+}
+
+/**
+ * Whether the table lists groups, which it reads one level at a time itself.
+ */
+function isGroupedTable(
+  search: CalendarSearch,
+  grouping: readonly EventGroupLevelInput[],
+): boolean {
+  return search.layout === "table" && grouping.length > 0;
 }
 
 /**
@@ -276,6 +300,10 @@ async function readEvents(
   page: null | PageData;
 }> {
   const { query, selected } = queries;
+
+  if (isGroupedTable(search, context.grouping)) {
+    return { events: [], following: null, groupOrder: null, page: null };
+  }
 
   if (search.layout === "table") {
     const paged = {

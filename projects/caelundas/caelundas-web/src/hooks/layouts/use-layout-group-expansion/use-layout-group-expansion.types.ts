@@ -1,5 +1,14 @@
 import type { Dispatch } from "react";
 
+// 🏷️ Types
+/**
+ * An Expand all, by the levels it opens and a serial that tells one ask from the next.
+ */
+export interface ExpansionRequest {
+  levels: readonly number[];
+  serial: number;
+}
+
 /**
  * Every change to the shared state.
  */
@@ -22,7 +31,10 @@ export type LayoutGroupsAction =
        * The groups to open, the one picked last.
        */
       ids: readonly string[];
-      picked: PickedGroup;
+      /**
+       * Named for the Group strip when a click opened them; absent when a read did.
+       */
+      picked?: PickedGroup | undefined;
       type: "open";
     }
   | {
@@ -47,6 +59,7 @@ export type LayoutGroupsAction =
       groupLevels: readonly number[];
       type: "reset";
     }
+  | { ids: readonly string[]; type: "prune" }
   | { listId: string; shown: number; type: "more" };
 
 /**
@@ -57,6 +70,10 @@ export interface LayoutGroupsState {
    * The groups whose contents show; the rest show only their headers.
    */
   expanded: ReadonlySet<string>;
+  /**
+   * The last Expand all asked for, which a layout that loads its groups as they open answers by reading the levels beneath; each ask is another serial.
+   */
+  expansion: ExpansionRequest | null;
   groupIds: readonly string[];
   /**
    * The level of each group id, in the ids' order.
@@ -105,7 +122,6 @@ export interface LayoutGroupsValue {
   state: LayoutGroupsState;
 }
 
-// 🏷️ Types
 /**
  * A group opened by clicking it, named for the Group strip.
  */

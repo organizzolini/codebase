@@ -10,6 +10,7 @@ import type {
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type * as EventsApi from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import type * as GroupPagesApi from "../../../components/querying/query-bar/components/query-data/components/data-api/group-pages-api.utilities";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GroupLevelsQuery } from "./use-group-levels.types";
 
 const { findEventPage, findGroupPages } = vi.hoisted(() => ({
@@ -92,6 +93,30 @@ function node(
   };
 }
 
+/**
+ * An event as the API reads it, told apart by its number.
+ */
+function toRecord(index: number): CalendarEventRecord {
+  const at = new Date(Date.UTC(2026, 2, index));
+
+  return {
+    color: null,
+    durationMinutes: 0,
+    end: at,
+    groups: [],
+    id: `event-${String(index)}`,
+    name: `Event ${String(index)}`,
+    note: "",
+    start: at,
+    tags: [],
+    timezone: "UTC",
+  };
+}
+
+const EVENT_ONE = toRecord(1);
+const EVENT_TWO = toRecord(2);
+const PAGE_ONE_OF_TWO = { count: 2, limit: 1, page: 1, total: 2 };
+const PAGE_TWO_OF_TWO = { count: 2, limit: 1, page: 2, total: 2 };
 const OTHER: GroupLevelsQuery = { days: ["2026-04-01", "2026-04-30"] };
 const GROUPED: GroupLevelsQuery = {
   ...QUERY,
@@ -125,8 +150,18 @@ describe(useGroupLevels, () => {
       groups: null,
       isLoading: true,
       loadMore: expect.any(Function),
+      loadMoreEvents: expect.any(Function),
       pages: expect.any(Map),
     });
+  });
+
+  it("is not loading, and reads nothing, while the query is disabled", () => {
+    const { result } = renderHook(() =>
+      useGroupLevels({ ...QUERY, disabled: true }, new Set()),
+    );
+
+    expect(result.current.isLoading).toBe(false);
+    expect(findGroupPages).not.toHaveBeenCalled();
   });
 
   it("reads the top level alone when nothing is open", async () => {
@@ -554,5 +589,69 @@ describe(useGroupLevels, () => {
     expect(findEventPage.mock.calls[0]?.[0]).toMatchObject({ parent: B });
     expect(findGroupPages).toHaveBeenCalledTimes(1);
     expect(findGroupPages.mock.calls[0]?.[1]).toMatchObject({ parents: [] });
+  });
+
+  it("reads the page of the top level the query names", async () => {
+    expect.hasAssertions();
+
+    serve([
+      level("", [node(A, false)], { count: 3, limit: 1, page: 3, total: 3 }),
+    ]);
+
+    const { result } = renderHook(() =>
+      useGroupLevels({ ...QUERY, page: 3, pageSize: 1 }, new Set()),
+    );
+
+    await waitFor(() => {
+      expect(result.current.groups).toHaveLength(1);
+    });
+
+    expect(findGroupPages.mock.calls[0]?.[1]).toMatchObject({
+      page: { limit: 1, page: 3 },
+      parents: [],
+    });
+  });
+
+  it("reads nothing for a disabled query", () => {
+    const { result } = renderHook(() =>
+      useGroupLevels({ ...GROUPED, disabled: true }, new Set([B])),
+    );
+
+    expect(findGroupPages).not.toHaveBeenCalled();
+    expect(findEventPage).not.toHaveBeenCalled();
+    expect(result.current.groups).toBeNull();
+  });
+
+  it("reads the next page of a group's events and appends it", async () => {
+    expect.hasAssertions();
+
+    const first = { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO };
+    const second = { ...EVENTS, events: [EVENT_TWO], page: PAGE_TWO_OF_TWO };
+
+    serve([level("", [node(B, false)])]);
+    findEventPage.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+
+    const { result } = renderHook(() => useGroupLevels(GROUPED, new Set([B])));
+
+    await waitFor(() => {
+      expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
+    });
+    await act(async () => {
+      await Promise.all([
+        result.current.loadMoreEvents(B),
+        result.current.loadMoreEvents(B),
+      ]);
+    });
+
+    expect(findEventPage).toHaveBeenCalledTimes(2);
+    expect(findEventPage.mock.calls[1]?.[0]).toMatchObject({
+      page: { page: 2 },
+      parent: B,
+    });
+    expect(result.current.groups?.[0]?.events?.events).toStrictEqual([
+      EVENT_ONE,
+      EVENT_TWO,
+    ]);
+    expect(result.current.groups?.[0]?.events?.page.page).toBe(2);
   });
 });

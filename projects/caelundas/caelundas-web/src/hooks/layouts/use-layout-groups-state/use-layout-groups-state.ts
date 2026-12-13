@@ -29,6 +29,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
       action.type === "collapse-all" ||
       action.type === "expand-all" ||
       action.type === "open" ||
+      action.type === "prune" ||
       action.type === "register" ||
       action.type === "reset" ||
       action.type === "toggle"
@@ -58,6 +59,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
           | "collapse-all"
           | "expand-all"
           | "open"
+          | "prune"
           | "register"
           | "reset"
           | "toggle";
@@ -70,6 +72,10 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
 
     if (action.type === "open") {
       return openLayoutGroups(state, action);
+    }
+
+    if (action.type === "prune") {
+      return pruneLayoutGroups(state, action);
     }
 
     // A layout that arrives keeps which groups are open: it opens only the first path of groups no layout has shown yet.
@@ -160,6 +166,18 @@ function keepPickedGroups(
 }
 
 /**
+ * The last Expand all, with a new serial when this action is another one.
+ */
+function nextExpansion(
+  state: LayoutGroupsState,
+  action: Extract<LayoutGroupsAction, { type: "collapse-all" | "expand-all" }>,
+): LayoutGroupsState["expansion"] {
+  return action.type === "expand-all"
+    ? { levels: action.levels, serial: (state.expansion?.serial ?? 0) + 1 }
+    : state.expansion;
+}
+
+/**
  * The state after some groups open, which the user has touched.
  */
 function openLayoutGroups(
@@ -172,6 +190,27 @@ function openLayoutGroups(
     ...state,
     expanded,
     picked: keepPickedGroups(state, expanded, action.picked),
+    touched: true,
+  };
+}
+
+/**
+ * The state with only the open ids a loaded level still holds, which the link then follows; the same state when none goes.
+ */
+function pruneLayoutGroups(
+  state: LayoutGroupsState,
+  action: Extract<LayoutGroupsAction, { type: "prune" }>,
+): LayoutGroupsState {
+  if (hasSameMembers(state.expanded, action.ids)) {
+    return state;
+  }
+
+  const expanded = new Set(action.ids);
+
+  return {
+    ...state,
+    expanded,
+    picked: keepPickedGroups(state, expanded),
     touched: true,
   };
 }
@@ -264,6 +303,7 @@ function setLevelsExpanded(
   return {
     ...state,
     expanded,
+    expansion: nextExpansion(state, action),
     picked: keepPickedGroups(state, expanded),
     touched: true,
   };

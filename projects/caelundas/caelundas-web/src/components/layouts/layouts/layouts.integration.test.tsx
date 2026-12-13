@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -164,7 +170,19 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
     const api = readServedApi();
 
-    const reads = [...api.requests.events, ...api.requests.eventPages];
+    // A grouped table reads its days as group pages, once it has drawn.
+    await waitFor(() => {
+      expect(
+        !expected.link.startsWith("table") ||
+          api.requests.groupPages.length > 0,
+      ).toBe(true);
+    });
+
+    const reads = [
+      ...api.requests.events,
+      ...api.requests.eventPages,
+      ...api.requests.groupPages,
+    ];
 
     expect(reads.map(({ filter }) => readRequestedDays(filter))).toStrictEqual([
       [expected.first, expected.last],
@@ -177,7 +195,11 @@ describe("calendar views", () => {
     );
     const api = readServedApi();
 
-    expect(readRequestedDays(api.requests.eventPages[0]?.filter)?.[1]).toBe(
+    await waitFor(() => {
+      expect(api.requests.groupPages).toHaveLength(1);
+    });
+
+    expect(readRequestedDays(api.requests.groupPages[0]?.filter)?.[1]).toBe(
       "2027-03-04",
     );
   });

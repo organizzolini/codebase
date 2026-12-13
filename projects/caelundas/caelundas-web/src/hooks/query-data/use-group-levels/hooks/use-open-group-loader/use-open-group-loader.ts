@@ -28,6 +28,10 @@ export function useOpenGroupLoader(
 
   // ♻️ Lifecycle
   useEffect(() => {
+    if (latest.current.query.disabled === true) {
+      return;
+    }
+
     // A query returned to starts with nothing asked, as its store does.
     if (asked.current.key !== key) {
       asked.current = { claimed: new Set<string>(), key };
@@ -50,7 +54,11 @@ export function useOpenGroupLoader(
 
     // The API reads the top level only when no parent is named, so it is its own request, sent beside the open groups'.
     if (!store.levels.has(TOP_LEVEL) && claim(TOP_LEVEL, "level")) {
-      readLevels({ depth: 1, page: 1, parents: [] }).catch(fail);
+      readLevels({
+        depth: 1,
+        page: latest.current.query.page ?? 1,
+        parents: [],
+      }).catch(fail);
     }
 
     if (parents.length > 0) {

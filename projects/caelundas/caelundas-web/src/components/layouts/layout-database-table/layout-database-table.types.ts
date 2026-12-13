@@ -68,36 +68,40 @@ export interface TablePaging {
  */
 export type TableRowModel =
   | {
-      depth: number;
       /**
-       * The list it follows the first events of: a group's id, or the flat list's.
+       * How many distinct values the group shows in each column of the table, in the columns' order.
        */
-      groupId: string;
-      id: string;
-      kind: "more";
-      /**
-       * How many events loading more adds: a page, or what is left of the list.
-       */
-      next: number;
-      /**
-       * How many events of the list are not shown yet.
-       */
-      remaining: number;
-      /**
-       * How many events of the list are shown.
-       */
-      shown: number;
-      /**
-       * How many events the list holds.
-       */
-      total: number;
-    }
-  | {
+      columnCounts: readonly number[];
       depth: number;
       expanded: boolean;
       id: string;
       kind: "group";
       node: EventGroupNode;
+    }
+  | {
+      depth: number;
+      /**
+       * The list it follows the first of: the id of a group whose events or groups it lists, or the flat list's.
+       */
+      groupId: string;
+      id: string;
+      kind: "more";
+      /**
+       * How many rows loading more adds: a page, or what is left of the list.
+       */
+      next: number;
+      /**
+       * How many rows of the list are not shown yet.
+       */
+      remaining: number;
+      /**
+       * How many rows of the list are shown.
+       */
+      shown: number;
+      /**
+       * How many rows the list holds.
+       */
+      total: number;
     }
   | {
       depth: number;

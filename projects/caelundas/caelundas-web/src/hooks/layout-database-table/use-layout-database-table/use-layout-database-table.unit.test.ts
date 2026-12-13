@@ -5,11 +5,47 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
+import { INITIAL_LAYOUT_GROUPS } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
+import { useTableColumns } from "../../query/use-group-query/hooks/use-table-columns/use-table-columns";
+import { useTableOpen } from "../../query/use-group-query/hooks/use-table-open/use-table-open";
+import { useTableQuery } from "../../query/use-group-query/hooks/use-table-query/use-table-query";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
 import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseLayoutDatabaseTableOptions } from "./use-layout-database-table.types";
+
+const { LEVELS } = vi.hoisted(() => ({
+  LEVELS: {
+    error: null,
+    expandAll: vi.fn(),
+    groups: [],
+    isLoading: false,
+    loadMore: vi.fn(),
+    loadMoreEvents: vi.fn(),
+    pages: new Map(),
+  },
+}));
+
+vi.mock(import("../../query-data/use-group-levels/use-group-levels"), () => ({
+  useGroupLevels: vi.fn(() => LEVELS),
+}));
+
+/**
+ * The table's hook, given what its component reads for it.
+ */
+function useTable(
+  properties: UseLayoutDatabaseTableOptions,
+): ReturnType<typeof useLayoutDatabaseTable> {
+  const columns = useTableColumns(properties);
+  const open = useTableOpen();
+  const query = useTableQuery(properties, columns);
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+
+  return useLayoutDatabaseTable(properties, { columns, levels, open });
+}
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
@@ -46,7 +82,7 @@ function renderTable(
   typeof renderHook<ReturnType<typeof useLayoutDatabaseTable>, unknown>
 > {
   return renderHook(() =>
-    useLayoutDatabaseTable({
+    useTable({
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
@@ -61,14 +97,21 @@ function renderTable(
 describe(useLayoutDatabaseTable, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useLayoutDatabaseTable({
-        anchor: new Date("2026-03-01T12:00:00.000Z"),
-        events: EVENTS,
-        facets: FACETS,
-        grouping: [],
-        onNavigationChange: () => {},
-        timeZone: "UTC",
-      }),
+      useLayoutDatabaseTable(
+        {
+          anchor: new Date("2026-03-01T12:00:00.000Z"),
+          events: EVENTS,
+          facets: FACETS,
+          grouping: [],
+          onNavigationChange: () => {},
+          timeZone: "UTC",
+        },
+        {
+          columns: [],
+          levels: LEVELS,
+          open: { dispatch: () => {}, state: INITIAL_LAYOUT_GROUPS },
+        },
+      ),
     );
 
     expect(result.current).toStrictEqual({
@@ -91,7 +134,7 @@ describe(useLayoutDatabaseTable, () => {
     const grouping = [{ field: "tag:type" }];
     const anchor = new Date("2026-03-01T12:00:00.000Z");
     const { rerender, result } = renderHook(() =>
-      useLayoutDatabaseTable({
+      useTable({
         anchor,
         events: EVENTS,
         facets: FACETS,

@@ -1,3 +1,4 @@
+import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   MetricsInput,
   MetricsQuery,
@@ -56,6 +57,24 @@ const TREE: readonly Share[] = [
     share: 4,
   },
 ];
+
+/**
+ * The tree as the nodes the group pages answer, so the groups an open id names are found there as they are in the metrics' answers.
+ */
+export function toMetricGroupNodes(
+  parts: readonly Share[] = TREE,
+): EventGroupNode[] {
+  return parts.map((part) => ({
+    children: toMetricGroupNodes(part.parts),
+    count: part.share,
+    events: [],
+    id: part.id,
+    key: part.id.split(":").at(-1) ?? "",
+    label: part.label,
+    level: part.id.split("/").length - 2,
+    path: [part.label],
+  }));
+}
 
 // The same tree with groups that hold no events: Void beneath Alpha, Zero, and Hollow whose subgroups are all empty, as the previous period's groups are when compared.
 const WITH_EMPTY_GROUPS: readonly Share[] = [

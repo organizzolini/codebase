@@ -16,7 +16,7 @@ import type {
 // 🌎 Public Functions
 
 /**
- * The store with one group's first page of events added, on a store of the same query.
+ * The store with a page of one group's events added, on a store of the same query: a later page follows the events kept, one that is not later changes nothing.
  */
 export function applyEvents(
   previous: GroupLevelsStore,
@@ -24,11 +24,24 @@ export function applyEvents(
   entry: Readonly<{ parent: string; read: LoadedEvents }>,
 ): GroupLevelsStore {
   const base = previous.key === key ? previous : emptyStore(key);
+  const kept = base.events.get(entry.parent);
 
-  return {
-    ...base,
-    events: new Map(base.events).set(entry.parent, entry.read),
-  };
+  if (kept === undefined) {
+    return {
+      ...base,
+      events: new Map(base.events).set(entry.parent, entry.read),
+    };
+  }
+
+  return entry.read.page.page > kept.page.page
+    ? {
+        ...base,
+        events: new Map(base.events).set(entry.parent, {
+          ...entry.read,
+          events: [...kept.events, ...entry.read.events],
+        }),
+      }
+    : base;
 }
 
 /**
@@ -223,7 +236,10 @@ function findMissingRead(
  * Whether an id names a group at the last of a grouping's levels, which has no children; false when the grouping has none.
  */
 function isLastLevel(id: string, levelCount: number): boolean {
-  return levelCount > 0 && countLevels(id) >= levelCount;
+  // Counted here rather than by countLevels, which would be one more frame beneath every read.
+  const named = id.match(/\/\d+:/gu)?.length ?? 0;
+
+  return levelCount > 0 && named >= levelCount;
 }
 
 /**

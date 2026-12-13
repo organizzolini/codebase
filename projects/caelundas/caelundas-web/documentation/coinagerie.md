@@ -183,6 +183,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **semisquare**:
 - **septile**: The 51.43-degree aspect, a seventh harmonic, mapped to its own PNG icon in the glyph set.
 - **septuple**: Stellium label for a cluster of seven bodies, mapped to a symbol in the stellium constants.
+- **serial**:
 - **sesquiquadrate**:
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { use } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -13,8 +13,23 @@ import { LayoutGroupsProvider } from "../layouts/components/layout-groups-provid
 import { LayoutDatabaseTable } from "./layout-database-table";
 
 import type { LayoutGroupsValue } from "../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { useGroupLevels as UseGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import type { UseGroupLevelsResult } from "../../../hooks/query-data/use-group-levels/use-group-levels.types";
+import type {
+  LoadedGroup,
+  PageData,
+} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
+
+const { useGroupLevels } = vi.hoisted(() => ({
+  useGroupLevels: vi.fn<typeof UseGroupLevels>(),
+}));
+
+vi.mock(
+  import("../../../hooks/query-data/use-group-levels/use-group-levels"),
+  () => ({ useGroupLevels }),
+);
 
 const FACETS = [
   facet({
@@ -59,11 +74,53 @@ function event(
   };
 }
 
-const EVENTS = [
-  event("a", { id: "aspect", name: "Aspect" }),
-  event("b", { id: "aspect", name: "Aspect" }),
-  event("c", { id: "ingress", name: "Ingress" }),
-];
+const FIRST = event("a", { id: "aspect", name: "Aspect" });
+const SECOND = event("b", { id: "aspect", name: "Aspect" });
+const THIRD = event("c", { id: "ingress", name: "Ingress" });
+const EVENTS = [FIRST, SECOND, THIRD];
+
+/**
+ * A leaf group the API read, with its first page of events.
+ */
+function leaf(
+  id: string,
+  events: readonly CalendarEventRecord[],
+  page?: PageData,
+): LoadedGroup {
+  return {
+    children: [],
+    columnCounts: [0, events.length, 0, 0],
+    count: page?.total ?? events.length,
+    events: {
+      events: [...events],
+      groupOrder: [],
+      page: page ?? { count: 1, limit: 100, page: 1, total: events.length },
+    },
+    hasChildren: false,
+    id,
+    key: id,
+    label: id === "/0:aspect" ? "Aspect" : "Ingress",
+    level: 0,
+  };
+}
+
+/**
+ * What the levels hold: the groups the API read at the top.
+ */
+function levels(
+  groups: LoadedGroup[],
+  loadMoreEvents = vi.fn(),
+): UseGroupLevelsResult {
+  return {
+    error: null,
+    expandAll: vi.fn(),
+    groups,
+    isLoading: false,
+    loadMore: vi.fn(),
+    loadMoreEvents,
+    pages: new Map(),
+  };
+}
 
 function positions(): string[] {
   return screen
@@ -88,6 +145,13 @@ function renderTable(
 }
 
 describe(LayoutDatabaseTable, () => {
+  beforeEach(() => {
+    useGroupLevels.mockReset();
+    useGroupLevels.mockReturnValue(
+      levels([leaf("/0:aspect", [FIRST, SECOND]), leaf("/0:ingress", [THIRD])]),
+    );
+  });
+
   it("applies its class name", () => {
     render(
       <LayoutDatabaseTable
@@ -104,6 +168,33 @@ describe(LayoutDatabaseTable, () => {
     expect(screen.getByTestId("layout-database-table").className).toBe(
       "layout-database-table",
     );
+  });
+
+  it("hands up where the top level's page stands, once it is read", () => {
+    const onPageChange = vi.fn();
+    const page: PageData = { count: 2, limit: 1, page: 1, total: 2 };
+
+    useGroupLevels.mockReturnValue({
+      ...levels([leaf("/0:aspect", [FIRST])]),
+      pages: new Map([["", page]]),
+    });
+    renderTable({ onPageChange });
+
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(page);
+  });
+
+  it("shows the loading state while the first groups are read", () => {
+    useGroupLevels.mockReturnValue({
+      ...levels([]),
+      groups: null,
+      isLoading: true,
+    });
+    renderTable();
+
+    expect(
+      screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
+    ).toBe("true");
+    expect(screen.queryByTestId("calendar-table-body")).toBeNull();
   });
 
   it("keeps the header out of the scroller, in step with it", () => {
@@ -152,6 +243,10 @@ describe(LayoutDatabaseTable, () => {
 
     expect(screen.getAllByTestId("event-group-database")).toHaveLength(2);
     expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
+    // The group rows say the counts the API gave, not ones counted from events.
+    expect(screen.getAllByTestId("table-group-count")[0]?.textContent).toBe(
+      "2 distinct",
+    );
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["Group", "Name", "Start", "End"]);
@@ -248,7 +343,22 @@ describe(LayoutDatabaseTable, () => {
       expect(positions().slice(0, 2)).toStrictEqual(["1", "2"]);
     });
 
-    it("shows a page of a group's events and loads a page more when pressed", () => {
+    it("shows a page of a group's events and asks for the next page of them when pressed", () => {
+      const loadMoreEvents = vi.fn();
+
+      useGroupLevels.mockReturnValue(
+        levels(
+          [
+            leaf("/0:aspect", many.slice(0, 100), {
+              count: 3,
+              limit: 100,
+              page: 1,
+              total: 250,
+            }),
+          ],
+          loadMoreEvents,
+        ),
+      );
       render(tree(many, { grouping: [{ field: "tag:type" }] }));
       fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
@@ -260,19 +370,13 @@ describe(LayoutDatabaseTable, () => {
           .querySelector("button") as HTMLElement,
       );
 
-      expect(screen.getAllByTestId("event-database")).toHaveLength(200);
+      expect(loadMoreEvents).toHaveBeenCalledExactlyOnceWith("/0:aspect");
     });
 
-    it("keeps what a group loaded when it draws again with the same data made anew", () => {
+    it("reads its groups again only when the query really changes", () => {
       const grouping = [{ field: "tag:type" }];
       const { rerender } = render(tree(many, { grouping }));
 
-      fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
-      fireEvent.click(
-        screen
-          .getByTestId("table-more-row")
-          .querySelector("button") as HTMLElement,
-      );
       rerender(tree([...many], { grouping }));
       rerender(
         tree(
@@ -281,37 +385,22 @@ describe(LayoutDatabaseTable, () => {
         ),
       );
 
-      expect(screen.getAllByTestId("event-database")).toHaveLength(200);
+      const keys = useGroupLevels.mock.calls.map(([query]) =>
+        JSON.stringify(query),
+      );
+
+      expect(new Set(keys).size).toBe(1);
+
+      rerender(tree(many, { grouping, lastDay: "2026-03-29" }));
+
+      expect(JSON.stringify(useGroupLevels.mock.lastCall?.[0])).not.toBe(
+        keys[0],
+      );
     });
 
-    it("starts over when the events really change", () => {
-      const grouping = [{ field: "tag:type" }];
-      const { rerender } = render(tree(many, { grouping }));
-
-      fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
-      fireEvent.click(
-        screen
-          .getByTestId("table-more-row")
-          .querySelector("button") as HTMLElement,
-      );
-      rerender(tree(many.slice(0, 150), { grouping }));
-
-      expect(screen.getAllByTestId("event-database")).toHaveLength(100);
-    });
-
-    it("keeps only the groups the API put on the page", () => {
-      render(
-        tree(
-          [
-            event("a", { id: "ingress", name: "Ingress" }),
-            event("b", { id: "aspect", name: "Aspect" }),
-          ],
-          {
-            grouping: [{ field: "tag:type" }],
-            groupOrder: [{ id: "/0:aspect" }],
-          },
-        ),
-      );
+    it("lists only the groups the API read", () => {
+      useGroupLevels.mockReturnValue(levels([leaf("/0:aspect", [FIRST])]));
+      render(tree([], { grouping: [{ field: "tag:type" }] }));
 
       expect(
         screen.getAllByRole("button", { name: /Aspect|Ingress/u }),

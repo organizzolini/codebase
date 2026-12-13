@@ -14,6 +14,7 @@ import type {
  */
 export const INITIAL_LAYOUT_GROUPS: LayoutGroupsState = {
   expanded: new Set(),
+  expansion: null,
   groupIds: [],
   groupLevels: [],
   limits: new Map(),

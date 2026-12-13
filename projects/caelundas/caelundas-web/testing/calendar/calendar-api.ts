@@ -13,6 +13,7 @@ import {
   mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
+  mockGroupPagesQuery,
   mockMetricCatalogQuery,
   mockMetricsQuery,
   mockSkyfieldQuery,
@@ -21,13 +22,15 @@ import {
 } from "../../src/graphql/generated/mocks";
 import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
-import { findMetrics } from "../metrics/calendar-metrics";
+import { findMetrics, toMetricGroupNodes } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
 import { DERIVED_FACETS } from "./calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
+import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
 import { orderFixtureEvents } from "./calendar-sort";
 
+import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
@@ -37,6 +40,7 @@ import type {
   EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
+  GroupPagesQueryVariables,
   MetricsInput,
   SkyfieldInput,
   SkyfieldQuery,
@@ -60,6 +64,7 @@ export interface CalendarApi {
     eventGroups: EventGroupsQueryVariables[];
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
+    groupPages: GroupPagesQueryVariables[];
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     tagRoots: TagRootsQueryVariables[];
@@ -78,7 +83,7 @@ export interface CalendarApiOptions {
   catalogError?: string;
   defaultId?: string;
   /**
-   * How long every events or page read after the first takes, as a slow connection
+   * How long every events, page or group page read after the first takes, as a slow connection
    * would.
    */
   delay?: number;
@@ -93,6 +98,10 @@ export interface CalendarApiOptions {
    */
   eventGroups?: EventGroupsQuery["eventGroups"];
   events?: readonly FixtureEvent[];
+  /**
+   * Answers the group pages with the groups the metrics' answers have, as the real API's groups are the same across its reads.
+   */
+  groupsLikeMetrics?: boolean;
   /**
    * Answers no read at all, like an API that is never reached.
    */
@@ -226,6 +235,7 @@ export function serveCalendarApi(
       eventGroups: [],
       eventPages: [],
       events: [],
+      groupPages: [],
       metrics: [],
       skyfield: [],
       tagRoots: [],
@@ -271,6 +281,26 @@ export function serveCalendarApi(
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
+
+        // A group's own events: the page of the events of the one group the parent names.
+        if (variables.parent !== undefined && variables.parent !== null) {
+          return {
+            eventPage: {
+              groups: [],
+              ...answerGroupEvents(
+                buildGroupTree(found, {
+                  facets: findFacets(events, tree, roots, {
+                    filter: variables.filter,
+                  }),
+                  levels: variables.grouping?.levels ?? [],
+                }),
+                found,
+                variables,
+              ),
+            },
+          };
+        }
+
         const flat = variables.page?.flat;
         const limit = variables.page?.limit ?? 100;
         const number = variables.page?.page ?? 1;
@@ -294,6 +324,34 @@ export function serveCalendarApi(
             pageInfo: { count, limit, page: place },
             totalCount: rows.length,
           },
+        };
+      });
+    }),
+    mockGroupPagesQuery(async ({ variables }) => {
+      api.requests.groupPages.push(variables);
+
+      if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.delay);
+        });
+      }
+
+      return answer(() => {
+        const found = findEvents(events, tree, variables);
+
+        return {
+          eventGroupPages: answerGroupPages(
+            options.groupsLikeMetrics === true
+              ? toMetricGroupNodes()
+              : buildGroupTree(found, {
+                  facets: findFacets(events, tree, roots, {
+                    filter: variables.filter,
+                  }),
+                  levels: variables.grouping?.levels ?? [],
+                }),
+            found,
+            variables,
+          ),
         };
       });
     }),
@@ -359,6 +417,47 @@ export function serveCalendarApi(
   served = api;
 
   return api;
+}
+
+/**
+ * The groups the events fall in at each level of a grouping, as the web builds them.
+ */
+function buildGroupTree(
+  found: EventsQuery["events"],
+  context: Readonly<{
+    facets: TagRootsQuery["tagRoots"];
+    levels: readonly EventGroupLevelInput[];
+  }>,
+): EventGroupNode[] {
+  if (context.levels.length === 0) {
+    return [];
+  }
+
+  const records = found.map((event) => ({
+    color: null,
+    durationMinutes: event.durationMinutes ?? 0,
+    end: new Date(event.end),
+    groups: event.groups,
+    id: event.id,
+    name: event.name ?? "",
+    note: event.note,
+    start: new Date(event.start),
+    tags: event.tags,
+    timezone: event.timezone,
+  }));
+  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
+    .current;
+
+  return buildEventGroups(
+    records,
+    context.levels.map((level) => ({
+      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
+      field: level.field,
+      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
+      tags: [...(level.tags ?? [])],
+    })),
+    createEventGroupFields(context.facets),
+  );
 }
 
 /**
@@ -649,34 +748,12 @@ function findPageGroups(
     levels: readonly EventGroupLevelInput[];
   }>,
 ): PageGroup[] {
-  if (context.levels.length === 0) {
+  const built = buildGroupTree(found, context);
+
+  if (built.length === 0) {
     return [];
   }
 
-  const records = found.map((event) => ({
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    groups: event.groups,
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    tags: event.tags,
-    timezone: event.timezone,
-  }));
-  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
-    .current;
-  const built = buildEventGroups(
-    records,
-    context.levels.map((level) => ({
-      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
-      field: level.field,
-      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
-      tags: [...(level.tags ?? [])],
-    })),
-    createEventGroupFields(context.facets),
-  );
   const counts = new Map<string, number>();
   const queue = [...built];
 

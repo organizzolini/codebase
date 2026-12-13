@@ -1,10 +1,8 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
 import { useTableGroupRow } from "../../../../../hooks/layout-database-table/use-table-group-row/use-table-group-row";
-import { useTableGroups } from "../../../../../hooks/layout-database-table/use-table-groups/use-table-groups";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
@@ -27,13 +25,12 @@ export interface EventGroupDatabaseProperties {
   nodeColors?: ReadonlyMap<string, string> | undefined;
   onToggle?: ((id: string) => void) | undefined;
   row: Extract<TableRowModel, { kind: "group" }>;
-  timeZone: string;
 }
 
 // 🧩 Component
 
 /**
- * Renders a group as a row with a cell per column: the group column holds its pill, the rest count distinct values.
+ * Renders a group as a row with a cell per column: the group column holds its pill, the rest say how many distinct values the API counted.
  */
 export function EventGroupDatabase(
   properties: Readonly<EventGroupDatabaseProperties>,
@@ -45,17 +42,11 @@ export function EventGroupDatabase(
     nodeColors,
     onToggle,
     row,
-    timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const { getGroupCounts } = useTableGroups();
   const { getGroupHeight, getGroupIndent, getGroupTint, getGroupTop } =
     useTableGroupRow();
-  const counts = useMemo(
-    () => getGroupCounts(row.node, columns, timeZone),
-    [columns, row.node, timeZone, getGroupCounts],
-  );
 
   // 🏗 Setup
   const Chevron = row.expanded ? ChevronDown : ChevronRight;
@@ -101,12 +92,12 @@ export function EventGroupDatabase(
               {row.node.label}
             </button>
           ) : null}
-          {column.kind !== "group" && (counts[index] ?? 0) > 0 ? (
+          {column.kind !== "group" && (row.columnCounts[index] ?? 0) > 0 ? (
             <span
               className={`${PILL_CLASS_NAME} text-xs`}
               data-testid="table-group-count"
             >
-              {counts[index]} distinct
+              {row.columnCounts[index]} distinct
             </span>
           ) : null}
         </TableCell>

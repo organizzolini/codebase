@@ -144,7 +144,9 @@ describe("charts layout", () => {
   it(
     "draws only the top-level groups until one opens, then keeps that across layouts",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
+        api: { groupsLikeMetrics: true },
+      });
 
       await screen.findAllByRole("button", { name: "Alpha: 6" }, BUILDER_WAIT);
 
@@ -257,7 +259,9 @@ describe("charts layout", () => {
   it(
     "keeps a group opened in the chart across layouts, drawing no button for it in the Group strip",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04", {
+        api: { groupsLikeMetrics: true },
+      });
 
       fireEvent.click(await findBar("Alpha: 6"));
 

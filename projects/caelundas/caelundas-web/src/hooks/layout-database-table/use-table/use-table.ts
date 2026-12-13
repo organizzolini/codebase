@@ -313,7 +313,14 @@ function toTableRows(
     const { depth, node } = item;
     const expanded = open.has(node.id);
 
-    rows.push({ depth, expanded, id: node.id, kind: "group", node });
+    rows.push({
+      columnCounts: [],
+      depth,
+      expanded,
+      id: node.id,
+      kind: "group",
+      node,
+    });
 
     if (expanded && node.children.length === 0) {
       appendEvents(rows, {

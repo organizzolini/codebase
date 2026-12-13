@@ -78,6 +78,27 @@ describe("use-group-levels utilities", () => {
 
       expect(store.events.get("/0:a")).toBe(EVENTS);
     });
+
+    it("appends a later page and ignores one that is not later", () => {
+      const first = {
+        ...EVENTS,
+        page: { count: 2, limit: 1, page: 1, total: 2 },
+      };
+      const second = {
+        ...EVENTS,
+        page: { count: 2, limit: 1, page: 2, total: 2 },
+      };
+      const kept = applyEvents(
+        applyEvents(emptyStore("k"), "k", { parent: "/0:a", read: first }),
+        "k",
+        { parent: "/0:a", read: second },
+      );
+
+      expect(kept.events.get("/0:a")?.page.page).toBe(2);
+      expect(applyEvents(kept, "k", { parent: "/0:a", read: first })).toBe(
+        kept,
+      );
+    });
   });
 
   describe(findMissing, () => {

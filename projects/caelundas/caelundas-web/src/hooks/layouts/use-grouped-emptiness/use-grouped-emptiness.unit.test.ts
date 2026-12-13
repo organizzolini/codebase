@@ -1,0 +1,89 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { useGroupedEmptiness } from "./use-grouped-emptiness";
+
+import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { EmptinessContext } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
+
+const SETTLE: EmptinessContext = {
+  dataset: null,
+  filtered: false,
+  visible: {
+    end: new Date("2026-04-01T00:00:00.000Z"),
+    start: new Date("2026-03-01T00:00:00.000Z"),
+  },
+};
+const NONE: PageData = { count: 1, limit: 100, page: 1, total: 0 };
+const SOME: PageData = { count: 1, limit: 100, page: 1, total: 3 };
+
+describe(useGroupedEmptiness, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useGroupedEmptiness(SETTLE));
+
+    expect(result.current).toStrictEqual({
+      emptiness: null,
+      onTablePageChange: expect.any(Function),
+      tablePage: null,
+    });
+  });
+
+  it("names the empty days once the top level holds no group, and nothing while it holds some", async () => {
+    const { result } = renderHook(() => useGroupedEmptiness(SETTLE));
+
+    expect(result.current.emptiness).toBeNull();
+
+    act(() => {
+      result.current.onTablePageChange(NONE);
+    });
+
+    await waitFor(() => {
+      expect(result.current.emptiness).toStrictEqual({ kind: "database" });
+    });
+
+    act(() => {
+      result.current.onTablePageChange(SOME);
+    });
+
+    expect(result.current.emptiness).toBeNull();
+    expect(result.current.tablePage).toBe(SOME);
+  });
+
+  it("keeps the last page but names no empty days from a total read for an earlier load", async () => {
+    const { rerender, result } = renderHook(
+      ({ settle }) => useGroupedEmptiness(settle),
+      { initialProps: { settle: SETTLE } },
+    );
+
+    act(() => {
+      result.current.onTablePageChange(NONE);
+    });
+
+    await waitFor(() => {
+      expect(result.current.emptiness).not.toBeNull();
+    });
+
+    rerender({ settle: { ...SETTLE } });
+
+    expect(result.current.tablePage).toBe(NONE);
+    expect(result.current.emptiness).toBeNull();
+
+    act(() => {
+      result.current.onTablePageChange(NONE);
+    });
+
+    await waitFor(() => {
+      expect(result.current.emptiness).not.toBeNull();
+    });
+  });
+
+  it("says nothing for a layout that lists no groups", () => {
+    const { result } = renderHook(() => useGroupedEmptiness(null));
+
+    act(() => {
+      result.current.onTablePageChange(NONE);
+    });
+
+    expect(result.current.emptiness).toBeNull();
+  });
+});

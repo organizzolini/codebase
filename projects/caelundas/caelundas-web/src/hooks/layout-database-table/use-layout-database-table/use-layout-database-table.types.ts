@@ -1,9 +1,22 @@
 import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
+import type {
+  UseTableRowsData,
+  UseTableRowsResult,
+} from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
 import type { RefObject as ReferenceObject, UIEvent } from "react";
 
 // 🏷️ Types
+
+/**
+ * What the table is given beside its properties: its columns, the levels of groups read for it, and its open groups.
+ */
+export interface UseLayoutDatabaseTableData extends UseTableRowsData {
+  /**
+   * The first column, then the ones picked.
+   */
+  columns: readonly TableColumn[];
+}
 
 /**
  * The table's data and scroll wiring, from its properties.

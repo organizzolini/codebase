@@ -36,6 +36,7 @@ import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/layouts/use-calendar-pages/use-calendar-pages";
 import { useIndexParts } from "../hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
+import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness";
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
 import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
@@ -53,6 +54,7 @@ import type { QuerySortLevel } from "../components/querying/query-bar/components
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
 import type { UseCalendarPagesResult } from "../hooks/layouts/use-calendar-pages/use-calendar-pages.types";
+import type { UseGroupedEmptinessResult } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
 
@@ -94,6 +96,7 @@ export const Route = createFileRoute("/")({
 // The day and layout follow the link at once; the events they show catch up when the reload behind them lands.
 function IndexCalendar(
   properties: Readonly<{
+    grouped: UseGroupedEmptinessResult;
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
@@ -101,7 +104,8 @@ function IndexCalendar(
     timeZone: string;
   }>,
 ): ReactNode {
-  const { isWide, layout, layoutHandlers, loaded, timeZone } = properties;
+  const { grouped, isWide, layout, layoutHandlers, loaded, timeZone } =
+    properties;
 
   // 🪝 Hooks
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
@@ -175,7 +179,10 @@ function IndexCalendar(
                       effectiveFilter={loaded.filter}
                       facets={loaded.facets}
                       layout={layout}
-                      page={loaded.page}
+                      page={
+                        loaded.page ??
+                        (layout === "table" ? grouped.tablePage : null)
+                      }
                       views={loaded.views}
                     />
                   )}
@@ -189,10 +196,12 @@ function IndexCalendar(
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}
                   onDayOpen={layoutHandlers.handleDayOpen}
+                  onPageChange={grouped.onTablePageChange}
                   onRangeChange={(range) => {
                     layoutHandlers.handleRangeChange(layout, range);
                   }}
                   onSortChange={handleSortChange}
+                  pageQuery={loaded.pageQuery}
                   scale={search["layout.scale"]}
                   sort={sort}
                   timeZone={timeZone}
@@ -282,12 +291,15 @@ function IndexPage(): ReactNode {
     subscribeToViewport,
   } = useIndexParts();
   const loaded = useCalendarPages(Route.useLoaderData());
-  const filter = Route.useSearch({ select: (search) => search.filter });
-  const group = Route.useSearch({ select: (search) => search.group });
-  const columns = Route.useSearch({
-    select: (search) => search["select.columns"],
+  const grouped = useGroupedEmptiness(loaded.groupsSettle);
+  const { columns, filter, group, sort } = Route.useSearch({
+    select: (search) => ({
+      columns: search["select.columns"],
+      filter: search.filter,
+      group: search.group,
+      sort: search.sort,
+    }),
   });
-  const sort = Route.useSearch({ select: (search) => search.sort });
   const { dropUnofferedTags } = useUnofferedTags();
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);
@@ -309,6 +321,8 @@ function IndexPage(): ReactNode {
       ),
     [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
   );
+
+  const emptiness = grouped.emptiness ?? loaded.emptiness;
 
   // 💪 Handlers
 
@@ -334,16 +348,17 @@ function IndexPage(): ReactNode {
       <h1 className="sr-only">Caelundas</h1>
       <IndexLoadingMore isLoading={loaded.isLoadingMore} />
       <IndexCalendar
+        grouped={grouped}
         isWide={isWide}
         layout={layout}
         layoutHandlers={layoutHandlers}
         loaded={loaded}
         timeZone={timeZone}
       />
-      {loaded.emptiness === null || isReloading ? null : (
+      {emptiness === null || isReloading ? null : (
         <IndexEmptiness
           effectiveFilter={loaded.filter}
-          emptiness={loaded.emptiness}
+          emptiness={emptiness}
           layout={layout}
           onJump={layoutHandlers.handleDateChange}
         />

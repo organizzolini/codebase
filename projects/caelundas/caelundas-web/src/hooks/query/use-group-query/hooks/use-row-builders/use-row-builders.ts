@@ -2,29 +2,22 @@ import { useTableGroups } from "../../../../layout-database-table/use-table-grou
 import { useTable } from "../../../../layout-database-table/use-table/use-table";
 import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
-import { useEventGroups } from "../../../../query-data/use-event-groups/use-event-groups";
+import { useEventColors } from "../../../../query-data/use-event-colors/use-event-colors";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
 
 // 🧩 Hook
 
 /**
- * Gathers the helpers that build table rows from query groups: group ids, levels, icons, ranges, ordering and reset key.
+ * Gathers the helpers that build table rows: event colors, level icons, the days of a range, the shared state's reducer and the flat rows.
  */
 export function useRowBuilders(): UseRowBuildersResult {
   // 🪝 Hooks
   const { getRangeDates } = useCalendarDays();
   const { reduceLayoutGroups } = useLayoutGroupsState();
-  const {
-    getLevelIcons,
-    keepListedGroups,
-    listFirstPath,
-    listGroupIds,
-    listGroupLevels,
-    toResetKey,
-  } = useTableGroups();
+  const { getLevelIcons } = useTableGroups();
   const { toTableRows } = useTable();
-  const { buildEventGroups, orderEventGroups } = useEventGroups();
+  const { colorEvents } = useEventColors();
 
   // 🏗 Setup
 
@@ -34,16 +27,10 @@ export function useRowBuilders(): UseRowBuildersResult {
 
   // 🎁 Result
   return {
-    buildEventGroups,
+    colorEvents,
     getLevelIcons,
     getRangeDates,
-    keepListedGroups,
-    listFirstPath,
-    listGroupIds,
-    listGroupLevels,
-    orderEventGroups,
     reduceLayoutGroups,
-    toResetKey,
     toTableRows,
   };
 }

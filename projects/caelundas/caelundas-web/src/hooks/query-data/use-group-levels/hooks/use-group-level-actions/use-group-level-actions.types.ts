@@ -12,4 +12,6 @@ export interface UseGroupLevelActionsResult {
   fail: (reason: unknown) => void;
   /** Reads the next page of the groups beneath a parent. */
   loadMore: (parent: string) => Promise<void>;
+  /** Reads the next page of a group's events. */
+  loadMoreEvents: (parent: string) => Promise<void>;
 }

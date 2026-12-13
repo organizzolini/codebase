@@ -29,6 +29,10 @@ import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-da
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../querying/query-bar/components/filter-strip/filter-strip.types";
 import type {
+  PageData,
+  PageQuery,
+} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -120,6 +124,10 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
+   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
@@ -127,6 +135,10 @@ export interface LayoutsProperties {
    * Called with the table's new sorts.
    */
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  /**
+   * The page of the table's top level the link asks for; the first page when absent.
+   */
+  pageQuery?: PageQuery | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -176,7 +188,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     navigation,
     scale,
   });
-  const { events, groupColors } = useCalendarColorings({
+  const { colorOf, events, groupColors } = useCalendarColorings({
     colors,
     events: loadedEvents,
     facets,
@@ -216,14 +228,18 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         {layout === "table" ? (
           <LayoutDatabaseTable
             {...shared}
+            colorOf={colorOf}
             columns={columns}
             events={events}
+            filter={properties.eventFilter}
             firstPosition={properties.firstPosition}
             {...groups}
             lastDay={properties.lastDay}
             onColumnsChange={onColumnsChange}
+            onPageChange={properties.onPageChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
+            pageQuery={properties.pageQuery}
           />
         ) : layout === "timeline" ? (
           <LayoutTimeline

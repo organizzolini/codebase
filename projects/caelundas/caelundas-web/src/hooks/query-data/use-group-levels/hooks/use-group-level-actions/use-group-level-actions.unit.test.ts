@@ -14,7 +14,7 @@ describe(useGroupLevelActions, () => {
           new Set(),
           undefined,
         ),
-        vi.fn(),
+        { readEvents: vi.fn(), readLevels: vi.fn() },
       ),
     );
 
@@ -23,6 +23,7 @@ describe(useGroupLevelActions, () => {
       expandAll: expect.any(Function),
       fail: expect.any(Function),
       loadMore: expect.any(Function),
+      loadMoreEvents: expect.any(Function),
     });
   });
 });

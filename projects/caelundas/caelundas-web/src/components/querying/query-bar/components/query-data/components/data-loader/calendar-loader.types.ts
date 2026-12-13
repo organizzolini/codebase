@@ -56,9 +56,17 @@ export interface CalendarData {
    */
   groupOrder: GroupOrder[] | null;
   /**
-   * Where the table's page sits among its pages; null on every other layout, which are not paged.
+   * What explains a grouped table's empty top level, which the table reports; null on every other layout.
+   */
+  groupsSettle: EmptinessContext | null;
+  /**
+   * Where the ungrouped table's page sits among its pages; null on every other layout, and on a grouped table, whose groups report their own pages.
    */
   page: null | PageData;
+  /**
+   * The page of the table's top level the link asks for, whichever layout shows.
+   */
+  pageQuery: PageQuery;
   /**
    * The named filters the calendar offers, resolved against the data's tags
    * by the API.

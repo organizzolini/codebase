@@ -2,7 +2,7 @@ import type { UseTableGroupsResult } from "../../../../layout-database-table/use
 import type { UseTableResult } from "../../../../layout-database-table/use-table/use-table.types";
 import type { UseLayoutGroupsStateResult } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state.types";
 import type { UseCalendarDaysResult } from "../../../../query-data/use-calendar-days/use-calendar-days.types";
-import type { UseEventGroupsResult } from "../../../../query-data/use-event-groups/use-event-groups.types";
+import type { UseEventColorsResult } from "../../../../query-data/use-event-colors/use-event-colors.types";
 
 // 🏷️ Types
 
@@ -11,9 +11,9 @@ import type { UseEventGroupsResult } from "../../../../query-data/use-event-grou
  */
 export interface UseRowBuildersResult {
   /**
-   * The buildEventGroups of useEventGroups.
+   * The colorEvents of useEventColors.
    */
-  buildEventGroups: UseEventGroupsResult["buildEventGroups"];
+  colorEvents: UseEventColorsResult["colorEvents"];
   /**
    * The getLevelIcons of useTableGroups.
    */
@@ -23,33 +23,9 @@ export interface UseRowBuildersResult {
    */
   getRangeDates: UseCalendarDaysResult["getRangeDates"];
   /**
-   * The keepListedGroups of useTableGroups.
-   */
-  keepListedGroups: UseTableGroupsResult["keepListedGroups"];
-  /**
-   * The listFirstPath of useTableGroups.
-   */
-  listFirstPath: UseTableGroupsResult["listFirstPath"];
-  /**
-   * The listGroupIds of useTableGroups.
-   */
-  listGroupIds: UseTableGroupsResult["listGroupIds"];
-  /**
-   * The listGroupLevels of useTableGroups.
-   */
-  listGroupLevels: UseTableGroupsResult["listGroupLevels"];
-  /**
-   * The orderEventGroups of useEventGroups.
-   */
-  orderEventGroups: UseEventGroupsResult["orderEventGroups"];
-  /**
    * The reduceLayoutGroups of useLayoutGroupsState.
    */
   reduceLayoutGroups: UseLayoutGroupsStateResult["reduceLayoutGroups"];
-  /**
-   * The toResetKey of useTableGroups.
-   */
-  toResetKey: UseTableGroupsResult["toResetKey"];
   /**
    * The toTableRows of useTable.
    */

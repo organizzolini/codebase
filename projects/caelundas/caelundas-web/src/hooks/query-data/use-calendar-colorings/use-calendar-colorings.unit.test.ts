@@ -106,6 +106,7 @@ describe(useCalendarColorings, () => {
     );
 
     expect(result.current).toStrictEqual({
+      colorOf: expect.any(Function),
       events: [],
       groupColors: expect.any(Map),
       scheme: expect.anything(),

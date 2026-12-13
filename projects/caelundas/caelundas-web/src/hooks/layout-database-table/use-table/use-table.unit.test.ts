@@ -26,15 +26,7 @@ const {
   resolveColumns,
   toTableRows,
 } = renderHook(() => useTable()).result.current;
-const {
-  countGroupValues,
-  getGroupCounts,
-  keepListedGroups,
-  listFirstPath,
-  listGroupIds,
-  listGroupLevels,
-  toResetKey,
-} = renderHook(() => useTableGroups()).result.current;
+const { keepListedGroups } = renderHook(() => useTableGroups()).result.current;
 
 function group(
   id: string,
@@ -393,51 +385,6 @@ describe(useTable, () => {
     });
   });
 
-  describe(listFirstPath, () => {
-    it("is the first group at each level, down the first branch", () => {
-      const path = listFirstPath([
-        group("a", {
-          children: [
-            group("a1", { children: [group("a1x", {}), group("a1y", {})] }),
-            group("a2", {}),
-          ],
-        }),
-        group("b", { children: [group("b1", {})] }),
-      ]);
-
-      expect(path).toStrictEqual(["a", "a1", "a1x"]);
-    });
-
-    it("is empty when there are no groups", () => {
-      expect(listFirstPath([])).toStrictEqual([]);
-    });
-  });
-
-  describe(listGroupIds, () => {
-    it("names every group at every level, so a group inside a closed one counts", () => {
-      const ids = listGroupIds([
-        group("b", {}),
-        group("a", { children: [group("a1", {}), group("a2", {})] }),
-      ]);
-
-      expect(ids).toStrictEqual(["a", "a1", "a2", "b"]);
-    });
-
-    it("is empty when there are no groups", () => {
-      expect(listGroupIds([])).toStrictEqual([]);
-    });
-  });
-
-  describe(listGroupLevels, () => {
-    it("gives each group's level in the order of the sorted ids", () => {
-      const inner = { ...group("a1", {}), level: 1 };
-
-      expect(
-        listGroupLevels([group("b", {}), group("a", { children: [inner] })]),
-      ).toStrictEqual([0, 1, 0]);
-    });
-  });
-
   describe(keepListedGroups, () => {
     const groups = [group("a", {}), group("b", {}), group("c", {})];
 
@@ -467,113 +414,6 @@ describe(useTable, () => {
           (node) => node.id,
         ),
       ).toStrictEqual(["a", "c"]);
-    });
-  });
-
-  describe(toResetKey, () => {
-    const data = {
-      anchor: new Date("2026-03-01T12:00:00.000Z"),
-      first: "2026-03-01",
-      grouping: [{ field: "tag:type" }],
-      idsKey: "a",
-      last: "2026-03-31",
-      listed: [record("a", "2026-03-04T10:00:00.000Z")],
-      sort: undefined,
-      timeZone: "UTC",
-    };
-
-    it("is the same for the same data made anew", () => {
-      expect(
-        toResetKey({
-          ...data,
-          anchor: new Date(data.anchor),
-          grouping: [{ field: "tag:type" }],
-          listed: [record("a", "2026-03-04T10:00:00.000Z")],
-        }),
-      ).toBe(toResetKey(data));
-    });
-
-    it("differs when the days, grouping, sort, zone, groups or events differ", () => {
-      const key = toResetKey(data);
-
-      expect(toResetKey({ ...data, first: "2026-03-02" })).not.toBe(key);
-      expect(toResetKey({ ...data, last: "2026-03-30" })).not.toBe(key);
-      expect(toResetKey({ ...data, grouping: [] })).not.toBe(key);
-      expect(
-        toResetKey({
-          ...data,
-          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
-        }),
-      ).not.toBe(key);
-      expect(toResetKey({ ...data, timeZone: "America/New_York" })).not.toBe(
-        key,
-      );
-      expect(toResetKey({ ...data, idsKey: "a|b" })).not.toBe(key);
-      expect(toResetKey({ ...data, listed: [] })).not.toBe(key);
-    });
-  });
-
-  describe(countGroupValues, () => {
-    const node = group("g", {
-      events: [
-        record("a", "2026-03-04T10:00:00.000Z"),
-        record("b", "2026-03-04T10:00:00.000Z"),
-        record("c", "2026-03-05T10:00:00.000Z"),
-      ],
-    });
-
-    it("is the group's own count for the name column, and none for the group column", () => {
-      expect(
-        countGroupValues(
-          { ...node, count: 3 },
-          { id: "name", kind: "name", label: "Name" },
-          "UTC",
-        ),
-      ).toBe(3);
-      expect(
-        countGroupValues(
-          node,
-          { id: "group", kind: "group", label: "Group" },
-          "UTC",
-        ),
-      ).toBe(0);
-    });
-
-    it("counts the distinct times of the events in the zone", () => {
-      expect(
-        countGroupValues(
-          node,
-          { id: "start", kind: "start", label: "Start" },
-          "UTC",
-        ),
-      ).toBe(2);
-    });
-
-    it("counts the distinct tags beneath a tag column's path, none for a path with no tag", () => {
-      expect(countGroupValues(node, TAG_COLUMN, "UTC")).toBe(2);
-      expect(
-        countGroupValues(node, { ...TAG_COLUMN, prefix: "Body" }, "UTC"),
-      ).toBe(0);
-    });
-  });
-
-  describe(getGroupCounts, () => {
-    it("says a count for each column, in order", () => {
-      const node = group("g", {
-        events: [record("a", "2026-03-04T10:00:00.000Z")],
-      });
-
-      expect(
-        getGroupCounts(
-          { ...node, count: 1 },
-          [
-            { id: "group", kind: "group", label: "Group" },
-            { id: "name", kind: "name", label: "Name" },
-            { id: "start", kind: "start", label: "Start" },
-          ],
-          "UTC",
-        ),
-      ).toStrictEqual([0, 1, 1]);
     });
   });
 

@@ -37,10 +37,16 @@ export function pruneOpenChildren(
   childIds: readonly string[],
 ): string[] {
   const children = new Set(childIds);
+  const kept: string[] = [];
 
-  return ids.filter(
-    (id) => parentOfGroupId(id) !== parentId || children.has(id),
-  );
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const id of ids) {
+    if (parentOfGroupId(id) !== parentId || children.has(id)) {
+      kept.push(id);
+    }
+  }
+
+  return kept;
 }
 
 // 🔏 Private Functions

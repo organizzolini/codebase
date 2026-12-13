@@ -27,6 +27,10 @@ export interface UseCalendarColoringsProperties {
  * The colored events, their scheme, and the colors of its groups.
  */
 export interface UseCalendarColoringsResult {
+  /**
+   * Colors an event by the scheme; none when colors are off.
+   */
+  colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
   events: CalendarEventRecord[];
   /**
    * The legend's color by tag key; none when colors are off.

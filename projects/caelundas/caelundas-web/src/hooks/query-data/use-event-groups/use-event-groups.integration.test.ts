@@ -54,7 +54,7 @@ describe("event grouping", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.eventPages
+        api.requests.groupPages
           .at(-1)
           ?.grouping?.levels?.map((level) => level.depth),
       ).toStrictEqual([undefined, 1, 2, 3]);
@@ -68,7 +68,7 @@ describe("event grouping", () => {
     ).resolves.toBeDefined();
   });
 
-  it("reads the events again with the grouping picked", async () => {
+  it("reads the table's groups again with the grouping picked", async () => {
     await renderCalendarRoute(
       groupedLink("2026-03-04", [{ field: "tag:tag-aspect" }]),
     );
@@ -84,16 +84,16 @@ describe("event grouping", () => {
       await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
     );
 
-    // The tags picked also own a filter rule, which reads the events once more.
+    // The tags picked also own a filter rule, which reads the groups once more.
     await waitFor(() => {
       expect(
-        api.requests.eventPages.some(
+        api.requests.groupPages.some(
           (request) => request.grouping?.levels?.length === 2,
         ),
       ).toBe(true);
     });
 
-    const grouped = api.requests.eventPages.find(
+    const grouped = api.requests.groupPages.find(
       (request) => request.grouping?.levels?.length === 2,
     );
 

@@ -1,4 +1,3 @@
-import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,7 +5,6 @@ import {
   serveCalendarApi,
 } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
-import { useEventColors } from "../../../../../../../hooks/query-data/use-event-colors/use-event-colors";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { findEventPage } from "../data-api/events-api.utilities";
 import {
@@ -18,8 +16,6 @@ import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
 import { loadCalendar } from "./calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../../../testing/calendar/calendar-fixture";
-
-const { getEventColor } = renderHook(() => useEventColors()).result.current;
 
 // The view the API resolved against the fixture's tags, as it answers:
 // the events that stand still.
@@ -250,22 +246,21 @@ describe(loadCalendar, () => {
       ]);
     });
 
-    it("sends the link's sort with the table's page, which answers the order of its groups itself", async () => {
+    it("sends the link's sort with the table's page, which lists the events itself, with no group order", async () => {
       const api = serveCalendarApi({
         eventGroups: [{ children: [], id: "/0:tag-venus" }],
+        tags: [],
       });
       const data = await loadCalendar({ ...SORTED, layout: "table" });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
       expect(api.requests.events).toHaveLength(0);
       expect(api.requests.eventGroups).toHaveLength(0);
-      expect(data.groupOrder).toStrictEqual([
-        { children: [], count: 2, id: "/0:tag-venus" },
-      ]);
+      expect(data.groupOrder).toStrictEqual([]);
     });
 
     it("reads the table's page over the whole month of its date", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
 
       await loadCalendar({ ...SORTED, layout: "table" });
 
@@ -315,7 +310,7 @@ describe(loadCalendar, () => {
     });
 
     it("asks for no order when the link holds no sort", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
       await loadCalendar({
         ...SORTED,
         layout: "table",
@@ -327,7 +322,7 @@ describe(loadCalendar, () => {
     });
 
     it("asks for no order when the sort is by a metric alone, which the API does not order", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
 
       await loadCalendar({
         ...SORTED,
@@ -353,6 +348,7 @@ describe(loadCalendar, () => {
     it("asks the table for the columns and tags it shows, and no group order is asked for", async () => {
       const api = serveCalendarApi({
         eventGroups: [{ children: [], id: "/0:tag-venus" }],
+        tags: [],
       });
 
       await loadCalendar({
@@ -373,7 +369,7 @@ describe(loadCalendar, () => {
     });
 
     it("selects the default columns and no tag on a table whose link names none", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
 
       await loadCalendar({ ...MARCH, layout: "table", "layout.colors": false });
 
@@ -383,20 +379,20 @@ describe(loadCalendar, () => {
       });
     });
 
-    it("keeps every tag on a default table with colors on, so names still tint and colors by tag still work", async () => {
+    it("reads no events for a table that is grouped, as its groups are read one level at a time by the table", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({ ...MARCH, layout: "table" });
-      const colors = data.events.map((event) => getEventColor(event));
 
-      expect(api.requests.eventPages[0]?.select).toStrictEqual({
-        columns: ["name", "start", "end"],
-      });
-      expect(data.events.some((event) => event.tags.length > 0)).toBe(true);
-      expect(colors.some((color) => color !== null)).toBe(true);
+      expect(api.requests.eventPages).toHaveLength(0);
+      expect(data.events).toStrictEqual([]);
+      expect(data.page).toBeNull();
+      // The table explains an empty top level itself, from this context.
+      expect(data.emptiness).toBeNull();
+      expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
 
     it("drops the tags no column shows once colors are off", async () => {
-      serveCalendarApi();
+      serveCalendarApi({ tags: [] });
 
       const data = await loadCalendar({
         ...MARCH,
@@ -450,7 +446,7 @@ describe(loadCalendar, () => {
 
   describe("the page", () => {
     it("reads the table's first page of a hundred rows when the link names none", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({ ...MARCH, layout: "table" });
 
       expect(api.requests.eventPages[0]?.page).toStrictEqual({
@@ -458,11 +454,11 @@ describe(loadCalendar, () => {
         page: 1,
       });
       expect(data.page).toMatchObject({ count: 1, limit: 100, page: 1 });
-      expect(data.page?.total).toBe(data.groupOrder?.length);
+      expect(data.page?.total).toBe(data.events.length);
     });
 
     it("reads the page and limit the link names, and answers where the page sits", async () => {
-      const api = serveCalendarApi();
+      const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({
         ...MARCH,
         layout: "table",
@@ -474,7 +470,7 @@ describe(loadCalendar, () => {
         limit: 1,
         page: 2,
       });
-      expect(data.groupOrder).toHaveLength(1);
+      expect(data.events).toHaveLength(1);
       expect(data.page).toMatchObject({ limit: 1, page: 2 });
     });
 
@@ -495,6 +491,7 @@ describe(loadCalendar, () => {
           event("evening-before", "2026-03-04T03:00:00.000Z"),
           event("evening", "2026-03-05T03:00:00.000Z"),
         ],
+        tags: [],
       });
       const data = await loadCalendar({
         layout: "table",
@@ -506,7 +503,7 @@ describe(loadCalendar, () => {
         readRequestedDays(api.requests.eventPages[0]?.filter),
       ).toStrictEqual(["2026-03-04", "2026-03-04"]);
       expect(data.events.map((one) => one.id)).toStrictEqual(["evening"]);
-      expect(data.page?.total).toBe(data.groupOrder?.length);
+      expect(data.page?.total).toBe(data.events.length);
     });
 
     it("reads every other layout's events a flat page at a time, with no page for the strip", async () => {
@@ -719,7 +716,7 @@ describe(loadCalendar, () => {
   });
 
   it("reads the days the view shows around the day, a day wider either side", async () => {
-    const api = serveCalendarApi();
+    const api = serveCalendarApi({ tags: [] });
     await loadCalendar({
       layout: "table",
       "layout.date": "2026-03-15",

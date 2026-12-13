@@ -6,18 +6,18 @@ import {
   toParents,
 } from "../../use-group-levels.utilities";
 
-import type { UseGroupLevelReadersResult } from "../use-group-level-readers/use-group-level-readers.types";
+import type { GroupLevelReaders } from "../../use-group-levels.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
 import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types";
 
 // 🧩 Hook
 
 /**
- * Gives a layout its reads on demand: every level beneath a parent at once, and the next page of a level.
+ * Gives a layout its reads on demand: every level beneath a parent at once, the next page of a level, and the next page of a group's events.
  */
 export function useGroupLevelActions(
   held: Pick<UseGroupLevelStoreResult, "key" | "latest">,
-  readLevels: UseGroupLevelReadersResult["readLevels"],
+  readers: GroupLevelReaders,
 ): UseGroupLevelActionsResult {
   // 🪝 Hooks
   const [failure, setFailure] = useState<null | {
@@ -28,6 +28,7 @@ export function useGroupLevelActions(
 
   // 🏗 Setup
   const { key, latest } = held;
+  const { readEvents, readLevels } = readers;
 
   // 💪 Handlers
   const fail = useCallback(
@@ -84,6 +85,33 @@ export function useGroupLevelActions(
     [fail, latest, readLevels],
   );
 
+  const loadMoreEvents = useCallback(
+    async (parent: string): Promise<void> => {
+      const kept = latest.current.store.events.get(parent);
+      const asked = `${latest.current.key}\nevents\n${parent}`;
+
+      // One read of a group's events at a time, so a second ask does not read the same page twice.
+      if (
+        kept === undefined ||
+        kept.page.page >= kept.page.count ||
+        reading.current.has(asked)
+      ) {
+        return;
+      }
+
+      reading.current.add(asked);
+
+      try {
+        await readEvents(parent, kept.page.page + 1);
+      } catch (error_) {
+        fail(error_);
+      } finally {
+        reading.current.delete(asked);
+      }
+    },
+    [fail, latest, readEvents],
+  );
+
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -92,5 +120,6 @@ export function useGroupLevelActions(
     expandAll,
     fail,
     loadMore,
+    loadMoreEvents,
   };
 }
