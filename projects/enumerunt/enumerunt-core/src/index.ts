@@ -18,6 +18,10 @@ export {
   divisorSum,
   factorize,
 } from "./modules/divisors/divisors.utilities";
+export { FriendlinessModule } from "./modules/friendliness/friendliness.module";
+export { FriendlinessService } from "./modules/friendliness/friendliness.service";
+export type { Friendliness } from "./modules/friendliness/friendliness.types";
+export { friendliness } from "./modules/friendliness/friendliness.utilities";
 export { DEFAULT_SEQUENCE_CAPS } from "./modules/sequences/sequences.constants";
 export { SequencesModule } from "./modules/sequences/sequences.module";
 export { SequencesService } from "./modules/sequences/sequences.service";

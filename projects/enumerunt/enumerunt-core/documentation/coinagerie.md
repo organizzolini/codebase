@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exponent**:
 - **factorize**:
 - **fate**:
+- **friendliness**:
 - **gcd**:
 - **hemi**:
 - **highly**:
