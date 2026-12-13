@@ -1,4 +1,4 @@
-import { buildPitchSeed, listMidiNoteNumbers } from "../../music.utilities";
+import { buildPitchSeed, listMidiNoteNumbers } from "./pitch.utilities";
 
 import type { PitchSeed } from "../../music.types";
 

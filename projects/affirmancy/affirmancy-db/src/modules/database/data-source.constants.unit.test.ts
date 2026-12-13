@@ -10,7 +10,7 @@ import type { DataSourceOptions } from "typeorm";
  * collected, outside any test's timeout. Each test still re-evaluates the
  * module after `vi.resetModules()`.
  */
-import "../../data-source.constants";
+import "./data-source.constants";
 
 type PostgresDataSourceOptions = Extract<
   DataSourceOptions,
@@ -21,7 +21,7 @@ type PostgresDataSourceOptions = Extract<
 async function loadDataSourceOptions(): Promise<PostgresDataSourceOptions> {
   vi.resetModules();
 
-  const { databaseDataSource } = await import("../../data-source.constants");
+  const { databaseDataSource } = await import("./data-source.constants");
   const { options } = databaseDataSource;
 
   if (options.type !== "postgres") {

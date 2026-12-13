@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1796320189463 } from "../../../../../migrations/1796320189463-migration";
-import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../../../testing/affirmancy-database.fixture";
-import { DATABASE_ENTITIES } from "../../data-source.constants";
+import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
+import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
+
+import { DATABASE_ENTITIES } from "./data-source.constants";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { QueryRunner } from "typeorm";

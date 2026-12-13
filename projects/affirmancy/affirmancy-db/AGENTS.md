@@ -18,9 +18,11 @@ service, constants, types and service unit test, because the conformetry
 `nestjs-database-project` template fixes `database` and its data source file.
 A domain nests the domains and entities that belong to it under its own
 `modules` folder, one level at a time, and a plain grouping folder may sit
-between them. Keep every folder under the codometer Directory Breadth limit of
-12 entries, counting `.gitkeep`, by grouping rather than by widening. The
-domains are:
+between them. Keep every folder to the eight entries the codometer Directory
+Breadth limit allows, counting `.gitkeep`, by nesting a unit under what uses
+it. Seven folders stay wider because each of their units is required by a
+template or shared by its siblings: `src/modules`, `database`, `database/modules/grammar`,
+`card`, `kabbalah`, `element` and `subject`. The domains are:
 
 - `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
   polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
@@ -30,11 +32,12 @@ domains are:
   not under astrology, because it links to astrology, Kabbalah and the chakras
   and is none of their parts.
 - `christianity`: sins, virtues and the angelic choirs.
-- `database`: the data source, the number transformers and the full seeding
-  test; its data source tests sit under `database/modules/data-source`.
+- `database`: the data source and its tests, the number transformers, the full
+  seeding test, and the nested `grammar` domain, because only the database
+  module imports it.
 - `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
   the number subject.
-- `grammar`: the nine grammatical axes and the grammars (the axes are grouped
+- `database/modules/grammar`: the nine grammatical axes and the grammars (the axes are grouped
   as `verbal-axes` and `clausal-axes`), with the nested `generation` domain,
   the affirmations, because an affirmation is generated in one grammar.
 - `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
@@ -44,8 +47,8 @@ domains are:
 - `rune`: the runes, with the nested `rune` and `rune-aett` domains.
 - `subject`: the `Subject` base, the subject type list and the lookup base.
 
-`src/modules` holds these eleven folders and its `.gitkeep`, which is the limit of
-12, so a twelfth domain nests under one of them.
+`src/modules` holds ten of these folders and its `.gitkeep`, which the template
+requires. `grammar` is the eleventh domain, nested under `database`.
 
 ## Entity relationship diagram
 
@@ -56,7 +59,7 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/grammar` holds the nine grammatical axis tables, each with an
+`src/modules/database/modules/grammar` holds the nine grammatical axis tables, each with an
 `<axis>_example` child table, and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
@@ -66,7 +69,7 @@ in the caller's transaction and writes only what differs, so a second run change
 nothing, and it never deletes.
 
 A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
-seed time by `describeGrammarName` in `grammar.utilities.ts` (a column cannot
+seed time by `describeGrammarName` in `modules/grammar/grammar.utilities.ts` (a column cannot
 read other tables, so it is not a generated column). It joins the chosen values
 in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
 aspect, voice, mood, form), says "First Person" for the person, and drops
@@ -499,7 +502,7 @@ any missing emoji are written for this project.
 
 ## Affirmations and runs
 
-`src/modules/grammar/modules/generation` holds the only table the pipeline writes:
+`src/modules/database/modules/grammar/modules/generation` holds the only table the pipeline writes:
 `affirmations`, the sentences that passed validation. Nothing else about a run is
 stored in a table. A run is one LangGraph thread, and its sources, documents, model
 messages, failed attempts, verdicts and token usage live in the LangGraph

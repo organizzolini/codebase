@@ -41,27 +41,6 @@ import { Color } from "../element/modules/material/modules/color/color.entities"
 import { Gemstone } from "../element/modules/material/modules/gemstone/gemstone.entities";
 import { Metal } from "../element/modules/material/modules/metal/metal.entities";
 import { NumberSubject } from "../element/modules/number-subject/number-subject.entities";
-import { GrammaticalDeixisExample } from "../grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis-example.entities";
-import { GrammaticalDeixis } from "../grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.entities";
-import { GrammaticalNumberExample } from "../grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number-example.entities";
-import { GrammaticalNumber } from "../grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number.entities";
-import { GrammaticalPersonExample } from "../grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person-example.entities";
-import { GrammaticalPerson } from "../grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person.entities";
-import { GrammaticalPolarityExample } from "../grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity-example.entities";
-import { GrammaticalPolarity } from "../grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity.entities";
-import { Affirmation } from "../grammar/modules/generation/modules/affirmation/affirmation.entities";
-import { GrammarExample } from "../grammar/modules/grammar/grammar-example.entities";
-import { Grammar } from "../grammar/modules/grammar/grammar.entities";
-import { GrammaticalAspectExample } from "../grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect-example.entities";
-import { GrammaticalAspect } from "../grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect.entities";
-import { GrammaticalFormExample } from "../grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form-example.entities";
-import { GrammaticalForm } from "../grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form.entities";
-import { GrammaticalMoodExample } from "../grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood-example.entities";
-import { GrammaticalMood } from "../grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entities";
-import { GrammaticalTenseExample } from "../grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense-example.entities";
-import { GrammaticalTense } from "../grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense.entities";
-import { GrammaticalVoiceExample } from "../grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice-example.entities";
-import { GrammaticalVoice } from "../grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice.entities";
 import { HebrewLetterClass } from "../kabbalah/modules/hebrew-letter-class/hebrew-letter-class.entities";
 import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entities";
 import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entities";
@@ -75,6 +54,27 @@ import { RuneAett } from "../rune/modules/rune-aett/rune-aett.entities";
 import { Rune } from "../rune/modules/rune/rune.entities";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import { GrammaticalDeixisExample } from "./modules/grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis-example.entities";
+import { GrammaticalDeixis } from "./modules/grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.entities";
+import { GrammaticalNumberExample } from "./modules/grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number-example.entities";
+import { GrammaticalNumber } from "./modules/grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number.entities";
+import { GrammaticalPersonExample } from "./modules/grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person-example.entities";
+import { GrammaticalPerson } from "./modules/grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person.entities";
+import { GrammaticalPolarityExample } from "./modules/grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity-example.entities";
+import { GrammaticalPolarity } from "./modules/grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity.entities";
+import { Affirmation } from "./modules/grammar/modules/generation/modules/affirmation/affirmation.entities";
+import { GrammarExample } from "./modules/grammar/modules/grammar/grammar-example.entities";
+import { Grammar } from "./modules/grammar/modules/grammar/grammar.entities";
+import { GrammaticalAspectExample } from "./modules/grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect-example.entities";
+import { GrammaticalAspect } from "./modules/grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect.entities";
+import { GrammaticalFormExample } from "./modules/grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form-example.entities";
+import { GrammaticalForm } from "./modules/grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form.entities";
+import { GrammaticalMoodExample } from "./modules/grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood-example.entities";
+import { GrammaticalMood } from "./modules/grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entities";
+import { GrammaticalTenseExample } from "./modules/grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense-example.entities";
+import { GrammaticalTense } from "./modules/grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense.entities";
+import { GrammaticalVoiceExample } from "./modules/grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice-example.entities";
+import { GrammaticalVoice } from "./modules/grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice.entities";
 
 // 🔐 Private Constants
 

@@ -1,16 +1,22 @@
 import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
-import { slugify } from "../database/database.utilities";
-import { assertDistinct, differsFrom } from "../subject/subject.utilities";
+import {
+  assertDistinct,
+  differsFrom,
+} from "../../../subject/subject.utilities";
+import { slugify } from "../../database.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
-import { describeGrammarName, describeGrammarSlug } from "./grammar.utilities";
 import { GrammarExample } from "./modules/grammar/grammar-example.entities";
 import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
 import { Grammar } from "./modules/grammar/grammar.entities";
+import {
+  describeGrammarName,
+  describeGrammarSlug,
+} from "./modules/grammar/grammar.utilities";
 
-import type { SeedingService } from "../database/database.types";
+import type { SeedingService } from "../../database.types";
 import type {
   GrammarSeed,
   GrammaticalAxisChoice,

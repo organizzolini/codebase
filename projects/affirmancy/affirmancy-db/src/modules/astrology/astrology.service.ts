@@ -51,17 +51,22 @@ export class AstrologyService implements SeedingService {
 
   // 🔏 Private Methods
 
-  /** Seeds the aspect subjects with their angle, fraction and class. */
+  /** Seeds the aspect classes, then the aspect subjects with their angle, fraction and class. */
   private async seedAspects(
     entityManager: EntityManager,
-    links: { readonly aspectClasses: ReadonlyMap<string, AspectClass> },
   ): Promise<ReadonlyMap<string, AstrologyAspect>> {
+    const aspectClasses = await this.subjectService.seedLookups(
+      entityManager,
+      AspectClass,
+      ASPECT_CLASS_SEEDS,
+    );
+
     return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
           angle: seed.angle,
-          aspectClass: requireRow(links.aspectClasses, seed.aspectClass),
+          aspectClass: requireRow(aspectClasses, seed.aspectClass),
           fractionDenominator: seed.fractionDenominator,
           fractionNumerator: seed.fractionNumerator,
         }),
@@ -177,11 +182,6 @@ export class AstrologyService implements SeedingService {
    * metals. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
-    const aspectClasses = await this.subjectService.seedLookups(
-      entityManager,
-      AspectClass,
-      ASPECT_CLASS_SEEDS,
-    );
     const elements = await this.subjectService.loadSubjects(
       entityManager,
       Element,
@@ -218,7 +218,7 @@ export class AstrologyService implements SeedingService {
       { entity: AstrologyHouse },
       ASTROLOGY_HOUSE_SEEDS,
     );
-    await this.seedAspects(entityManager, { aspectClasses });
+    await this.seedAspects(entityManager);
     await this.seedWeekdays(entityManager, { planets });
   }
 }

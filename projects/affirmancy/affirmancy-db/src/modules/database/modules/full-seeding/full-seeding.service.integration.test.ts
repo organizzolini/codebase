@@ -11,7 +11,6 @@ import { HandService } from "../../../body/modules/hand/hand.service";
 import { CardService } from "../../../card/card.service";
 import { ChristianityService } from "../../../christianity/christianity.service";
 import { ElementService } from "../../../element/element.service";
-import { GrammarService } from "../../../grammar/grammar.service";
 import { KabbalahService } from "../../../kabbalah/kabbalah.service";
 import { KabbalahWorldService } from "../../../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 import { SolfeggioService } from "../../../music/modules/solfeggio/solfeggio.service";
@@ -19,6 +18,7 @@ import { MusicService } from "../../../music/music.service";
 import { RuneService } from "../../../rune/rune.service";
 import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 import { slugify, toTitleCase } from "../../database.utilities";
+import { GrammarService } from "../grammar/grammar.service";
 
 import type { SubjectType } from "../../../subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

@@ -5,17 +5,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
-} from "../../../../../testing/affirmancy-database.fixture";
-import { Color } from "../../../element/modules/material/modules/color/color.entities";
-import { SUBJECT_TYPES } from "../../../subject/subject.constants";
-import { SubjectService } from "../../../subject/subject.service";
+} from "../../../../../../../testing/affirmancy-database.fixture";
+import { Color } from "../../../../../element/modules/material/modules/color/color.entities";
+import { SUBJECT_TYPES } from "../../../../../subject/subject.constants";
+import { SubjectService } from "../../../../../subject/subject.service";
 import { GrammarService } from "../../grammar.service";
 import { Grammar } from "../grammar/grammar.entities";
 
 import { GenerationService } from "./generation.service";
 import { Affirmation } from "./modules/affirmation/affirmation.entities";
 
-import type { SubjectReference } from "../../../subject/modules/subject/subject-type.types";
+import type { SubjectReference } from "../../../../../subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 

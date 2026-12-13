@@ -3,21 +3,17 @@ import {
   CONCERT_PITCH_MIDI_NOTE_NUMBER,
   FLAT_NAMES,
   FREQUENCY_DECIMAL_PLACES,
-  GAMUT_FIRST_MIDI_NOTE_NUMBER,
-  GAMUT_LAST_HEXACHORD_START_MIDI_NOTE_NUMBER,
-  HEXACHORD_SYLLABLE_SEMITONES,
   HIGHEST_MIDI_NOTE_NUMBER,
   INFRASONIC_LIMIT_HERTZ,
-  LETTER_PITCH_CLASSES,
   LOWEST_MIDI_NOTE_NUMBER,
   NEGATIVE_OCTAVE_EMOJI,
   OCTAVE_BELOW_ZERO,
   PITCH_CLASS_CLOCK_EMOJI,
   SEMITONES_PER_OCTAVE,
   SHARP_NAMES,
-} from "./music.constants";
+} from "../../music.constants";
 
-import type { HexachordSyllable, PitchSeed } from "./music.types";
+import type { PitchSeed } from "../../music.types";
 
 // 🌎 Public Functions
 
@@ -72,44 +68,6 @@ export function computeFrequencyHertz(midiNoteNumber: number): number {
         SEMITONES_PER_OCTAVE);
 
   return Number(exactFrequency.toFixed(FREQUENCY_DECIMAL_PLACES));
-}
-
-/**
- * Derives the hexachords a pitch sits in across the gamut, and its syllable in each.
- */
-export function deriveHexachordSyllables(
-  midiNoteNumber: number,
-  hexachords: readonly {
-    readonly name: string;
-    readonly startingLetter: string;
-  }[],
-): HexachordSyllable[] {
-  return hexachords.flatMap(({ name, startingLetter }) => {
-    const startingPitchClass = LETTER_PITCH_CLASSES[startingLetter];
-
-    return Array.from(
-      {
-        length:
-          GAMUT_LAST_HEXACHORD_START_MIDI_NOTE_NUMBER -
-          GAMUT_FIRST_MIDI_NOTE_NUMBER +
-          1,
-      },
-      (_unused, offset) => GAMUT_FIRST_MIDI_NOTE_NUMBER + offset,
-    )
-      .filter(
-        (startMidiNoteNumber) =>
-          startMidiNoteNumber % SEMITONES_PER_OCTAVE === startingPitchClass,
-      )
-      .flatMap((startMidiNoteNumber) => {
-        const solfeggioName = HEXACHORD_SYLLABLE_SEMITONES.get(
-          midiNoteNumber - startMidiNoteNumber,
-        );
-
-        return solfeggioName === undefined
-          ? []
-          : [{ hexachordName: name, solfeggioName }];
-      });
-  });
 }
 
 /** The MIDI note numbers of every pitch, C-1 to G9. */
