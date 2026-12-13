@@ -76,8 +76,8 @@ export type GroupKind = "field-range" | "field-value" | "number-range" | "tag";
 /** Every group slug. */
 export type GroupSlug =
   | "abundance"
-  | "abundancy-by-0.1"
-  | "abundancy-by-0.5"
+  | "abundancy-by-0-1"
+  | "abundancy-by-0-5"
   | "abundancy-by-1"
   | "abundancy-records"
   | "aliquot-fate"

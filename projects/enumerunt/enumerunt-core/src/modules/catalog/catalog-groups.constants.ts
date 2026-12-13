@@ -163,7 +163,7 @@ export const GROUPS: readonly GroupDefinition[] = [
     slug: "quasi-aliquot-length-value",
   },
   {
-    coarser: "abundancy-by-0.5",
+    coarser: "abundancy-by-0-5",
     field: "abundancy",
     isFilterable: true,
     isGroupable: true,
@@ -173,7 +173,7 @@ export const GROUPS: readonly GroupDefinition[] = [
     name: "Abundancy by 0.1",
     note: "Relative abundance in steps of 0.1; the Relative Abundance Club is a set of numbers sharing one value.",
     rank: 14,
-    slug: "abundancy-by-0.1",
+    slug: "abundancy-by-0-1",
     width: 0.1,
   },
   {
@@ -187,7 +187,7 @@ export const GROUPS: readonly GroupDefinition[] = [
     name: "Abundancy by 0.5",
     note: "Relative abundance in steps of 0.5, coarser than 0.1.",
     rank: 15,
-    slug: "abundancy-by-0.5",
+    slug: "abundancy-by-0-5",
     width: 0.5,
   },
   {

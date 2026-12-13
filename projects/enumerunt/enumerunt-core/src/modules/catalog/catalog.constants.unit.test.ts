@@ -128,6 +128,19 @@ describe("catalog", () => {
       expect(duplicated).toStrictEqual([]);
     });
 
+    it("are kebab case, so a query can name them without escaping", () => {
+      const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+      const slugs = [
+        ...TAGS.map((tag) => tag.slug),
+        ...GROUPS.map((group) => group.slug),
+        ...FIELDS.map((field) => field.slug),
+        ...MEASURES.map((measure) => measure.slug),
+        ...METRICS.map((metric) => metric.slug),
+      ];
+
+      expect(slugs.filter((slug) => !kebab.test(slug))).toStrictEqual([]);
+    });
+
     it("key each tag and field record by its slug", () => {
       const mismatched = [
         ...Object.entries(TAG_DEFINITIONS),
@@ -216,14 +229,14 @@ describe("catalog", () => {
           coarser: "abundance",
           field: "abundancy",
           kind: "field-range",
-          slug: "abundancy-by-0.1",
+          slug: "abundancy-by-0-1",
           width: 0.1,
         },
         {
           coarser: "abundancy-by-1",
           field: "abundancy",
           kind: "field-range",
-          slug: "abundancy-by-0.5",
+          slug: "abundancy-by-0-5",
           width: 0.3,
         },
         {
@@ -235,9 +248,9 @@ describe("catalog", () => {
       ];
 
       expect(rangeChainProblems(broken)).toStrictEqual([
-        "abundancy-by-0.1: no coarser group",
-        "abundancy-by-0.5: different field or kind",
-        "abundancy-by-0.5: width is not a multiple",
+        "abundancy-by-0-1: no coarser group",
+        "abundancy-by-0-5: different field or kind",
+        "abundancy-by-0-5: width is not a multiple",
       ]);
     });
   });
