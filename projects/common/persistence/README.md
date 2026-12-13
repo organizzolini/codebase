@@ -148,6 +148,31 @@ fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
 
+### Querying roaring bitmaps
+
+`BitmapQueryService` (with `BitmapQueryModule`) answers a filter tree, grouped level
+counts, and paged members from `roaringbitmap` columns. The adopter names its tables
+and columns in `BitmapTables`; each must be a lowercase identifier, and every slug,
+bound, and page number reaches Postgres as a bind parameter.
+
+```ts
+const tables: BitmapTables = {
+  filters: { bitmap: "numbers", count: "count", group: "group_id", slug: "slug", table: "filters" },
+  groups: { id: "id", slug: "slug", table: "groups" },
+  members: { key: "value", table: "numbers" },
+};
+await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
+await service.members(tables, query, { page, path, sort: { column: "size" } });
+```
+
+- **The member key is `integer` or `bigint`, with values below 2^31.** Roaring bitmaps hold
+  32-bit integers, so the compiler casts the key `::integer` wherever it reaches a
+  `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
+- `query.sort` orders headings (a filters column, or the count when omitted); `position.sort`
+  orders members (a members column, or the key when omitted). Each method ignores the other.
+- `limit` and `offset` must be non-negative integers and a range bound finite, or a
+  `RangeError` is thrown before any SQL runs; an unknown slug throws `UnknownSlugError`.
+
 ### Walking a graph
 
 A `@Graph({ edge, nodes })` node entity gets a repository that walks its generated edge

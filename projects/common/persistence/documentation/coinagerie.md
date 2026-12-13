@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **acyclic**: The mark of a directed acyclic graph, an edge entity marked `@DirectedAcyclicGraph()`, whose edges run from source to target and form no cycle.
 - **also**:
+- **bitmap**: A roaring bitmap column holding the integer member keys one stored filter selects, combined only through `rb_*` SQL by `BitmapQueryService`.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **clover**:
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
@@ -25,6 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**:
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
 - **initdb**:
+- **injection**: SQL text smuggled in through a slug, such as `'; drop table x; --`; the compiler binds every slug as a parameter, and its unit tests send one.
 - **keyless**:
 - **kid**:
 - **letter**:
@@ -65,6 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
 - **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
+- **unrestricted**: A query or level with no filter and an empty path, answered from stored counts or a plain scan.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.

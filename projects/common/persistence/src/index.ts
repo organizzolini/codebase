@@ -1,3 +1,21 @@
+export {
+  BitmapIdentifierError,
+  UnknownSlugError,
+} from "./modules/bitmap-query/bitmap-query.constants";
+export { BitmapQueryModule } from "./modules/bitmap-query/bitmap-query.module";
+export { BitmapQueryService } from "./modules/bitmap-query/bitmap-query.service";
+export type {
+  BitmapHeading,
+  BitmapLevel,
+  BitmapMembers,
+  BitmapQuery,
+  BitmapSort,
+  BitmapTables,
+  FilterNode,
+  FilterReference,
+  GroupReference,
+  Page,
+} from "./modules/bitmap-query/bitmap-query.types";
 export { GraphRepositoryError } from "./modules/graph-repository/graph-repository.constants";
 export { GraphRepositoryModule } from "./modules/graph-repository/graph-repository.module";
 export type {

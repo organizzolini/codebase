@@ -54,6 +54,7 @@ src/
         modules/postgresql-merge-sql/      # Builds the statements, reads nothing
       modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
+    bitmap-query/                   # BitmapQueryService, BitmapQueryModule: a filter tree compiled to one roaring-bitmap SQL expression, grouped level counts, paged members; the adopter names the tables, and the member key may be integer or bigint, below 2^31
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
