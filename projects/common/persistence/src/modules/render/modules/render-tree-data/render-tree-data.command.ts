@@ -14,8 +14,8 @@ import {
   RENDER_RANK_FIELD_OPTION,
 } from "../render-options/render-options.constants";
 import { RenderOptionsService } from "../render-options/render-options.service";
-import { RenderTreesService } from "../render-trees/render-trees.service";
 
+import { RenderTreesService } from "./modules/render-trees/render-trees.service";
 import {
   RENDER_TREE_DATA_DESCRIPTION,
   RENDER_TREE_DATA_DIRECTION,

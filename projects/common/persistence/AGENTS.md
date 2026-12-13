@@ -42,7 +42,7 @@ src/
       postgresql.types.ts
       postgresql.utilities.ts         # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/base-entities/        # identifiable → creatable → updatable → deletable
-      modules/shared-columns/       # Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins and their check constants
+      modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
       postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
     postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
     postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
@@ -63,8 +63,8 @@ src/
       modules/render-edges/         # Reads an edge table, finds roots and cycles, then pages and caps the edges
       modules/render-nodes/         # Reads the labels of only the drawn nodes and owners, and relabels them through the edge's relations
       modules/render-mermaid/       # Pure renderer: a graph model to Mermaid text, with its limit warnings
-      modules/render-trees/         # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
       modules/render-tree-data/     # The render-tree-data command: draws a @Tree entity
+        modules/render-trees/       # Reads a @Tree table in its storage, then filters, sorts, pages, and caps it
       modules/render-directed-acyclic-graph-data/      # The render-directed-acyclic-graph-data command: refuses a @Graph entity
       modules/render-graph-data/    # The render-graph-data command: refuses a @DirectedAcyclicGraph entity
     typeorm-migration-sql/          # The typeorm-migration-sql command: check or write each migration's SQL
@@ -73,7 +73,10 @@ testing/
   persistence-testing.*.ts          # startDatabaseTestingModule, the entry's Nest helper
   command-line-runner.ts            # runCliCommandLine: argv through the real nest-commander runner
   fixture-persistence.ts            # A migrated container for the command line's integration tests
-  fixtures/                         # Entities, modules, and the widgets and parts migrations
+  fixtures/                         # Entities and the widgets and parts migrations several suites share
+  fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
+  database-testing/fixtures/        # The sample modules and service only startDatabaseTestingModule's test boots
+  natural-key/fixtures/             # The expectNaturalKeys test's entities (invalid/ holds the ones it rejects)
   fixtures/graphs/, fixtures/trees/ # @DirectedAcyclicGraph and @Graph edge entities (graphs/generated/ for the generated form), and @Tree entities, for the drawing commands
   setup.ts, mocks.ts                # Vitest setup and mocks
 ```

@@ -4,17 +4,17 @@ import { expectNaturalKeys } from "../index";
 
 import { NaturalKeyConformingIndex } from "./fixtures/conforming-index.entities";
 import { NaturalKeyConforming } from "./fixtures/conforming.entities";
-import { NaturalKeyEmptyColumns } from "./fixtures/empty-columns.entities";
 import { NaturalKeyFunctionColumns } from "./fixtures/function-columns.entities";
-import { NaturalKeyIndexUnknownColumn } from "./fixtures/index-unknown-column.entities";
 import { NaturalKeySingleTableChild } from "./fixtures/inheritance/single-table-child.entities";
 import { NaturalKeyKeylessParent } from "./fixtures/inheritance/single-table-keyless-parent.entities";
 import { NaturalKeySingleTableParent } from "./fixtures/inheritance/single-table-parent.entities";
 import { NaturalKeySubclass } from "./fixtures/inheritance/subclass.entities";
-import { NaturalKeyMisnamed } from "./fixtures/misnamed-constraint.entities";
-import { NaturalKeyMissing } from "./fixtures/missing-constraint.entities";
+import { NaturalKeyEmptyColumns } from "./fixtures/invalid/empty-columns.entities";
+import { NaturalKeyIndexUnknownColumn } from "./fixtures/invalid/index-unknown-column.entities";
+import { NaturalKeyMisnamed } from "./fixtures/invalid/misnamed-constraint.entities";
+import { NaturalKeyMissing } from "./fixtures/invalid/missing-constraint.entities";
+import { NaturalKeyUnknownColumn } from "./fixtures/invalid/unknown-column.entities";
 import { NaturalKeyPrimary } from "./fixtures/natural-primary-key.entities";
-import { NaturalKeyUnknownColumn } from "./fixtures/unknown-column.entities";
 import { NaturalKeyRow } from "./fixtures/unnamed.entities";
 
 describe(expectNaturalKeys, () => {
