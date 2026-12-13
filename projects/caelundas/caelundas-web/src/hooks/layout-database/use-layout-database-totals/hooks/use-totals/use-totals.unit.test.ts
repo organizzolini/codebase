@@ -35,6 +35,18 @@ function createNode(
 }
 
 describe(useTotals, () => {
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTotals());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.findGroupColor).toBe(first.findGroupColor);
+    expect(result.current.findGroupValue).toBe(first.findGroupValue);
+    expect(result.current.getSharePercent).toBe(first.getSharePercent);
+    expect(result.current.toTotalsCards).toBe(first.toTotalsCards);
+  });
+
   describe(findGroupColor, () => {
     const colors = new Map([["planet", "#ff0000"]]);
 

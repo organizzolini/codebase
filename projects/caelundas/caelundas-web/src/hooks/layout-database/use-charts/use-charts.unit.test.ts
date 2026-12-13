@@ -96,6 +96,21 @@ function toNode(
 }
 
 describe(useCharts, () => {
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useCharts());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.buildChartBars).toBe(first.buildChartBars);
+    expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
+    expect(result.current.findChartsNotice).toBe(first.findChartsNotice);
+    expect(result.current.findMetricSortDirection).toBe(
+      first.findMetricSortDirection,
+    );
+    expect(result.current.listChartSeries).toBe(first.listChartSeries);
+  });
+
   describe(cycleMetricSort, () => {
     const ascending: QuerySortLevel = {
       metric: "events",

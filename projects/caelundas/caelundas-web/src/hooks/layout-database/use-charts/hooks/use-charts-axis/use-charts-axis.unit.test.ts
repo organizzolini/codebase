@@ -23,6 +23,17 @@ const MINUTES = {
 };
 
 describe(useChartsAxis, () => {
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useChartsAxis());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.buildChartAxis).toBe(first.buildChartAxis);
+    expect(result.current.findChartMaximum).toBe(first.findChartMaximum);
+    expect(result.current.formatChartTick).toBe(first.formatChartTick);
+  });
+
   describe(buildChartAxis, () => {
     it("runs from none to a hundred for a share", () => {
       expect(buildChartAxis(getMetric("covered-percent"), 40)).toStrictEqual({
