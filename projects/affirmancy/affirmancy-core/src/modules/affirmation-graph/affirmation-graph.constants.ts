@@ -27,6 +27,19 @@ export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
 /** The longest wait between attempts, in milliseconds. */
 export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 
+/** The axes of a grammar the prompts read. */
+export const GRAMMAR_AXIS_RELATIONS = {
+  aspect: true,
+  deixis: true,
+  form: true,
+  mood: true,
+  number: true,
+  person: true,
+  polarity: true,
+  tense: true,
+  voice: true,
+} as const;
+
 /** The nodes added after research, named as in the Python pipeline. */
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",

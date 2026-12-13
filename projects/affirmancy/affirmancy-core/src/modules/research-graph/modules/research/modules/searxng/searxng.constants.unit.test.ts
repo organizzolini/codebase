@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DATABASE_ENVIRONMENT_SHAPE } from "@codebase/affirmancy-db";
-import { inferenceEnvironmentSchema } from "@codebase/inference";
-
 import {
-  affirmancyEnvironmentSchema,
   SEARXNG_DEFAULT_HOST,
   searxngEnvironmentSchema,
-} from "./research.constants";
+} from "./searxng.constants";
 
-describe("the research environment", () => {
+describe("the SearxNG environment", () => {
   describe("searxngEnvironmentSchema", () => {
     it("defaults to the host the compose stack publishes", () => {
       expect(SEARXNG_DEFAULT_HOST).toBe("http://localhost:8889");
@@ -32,26 +28,6 @@ describe("the research environment", () => {
       expect(
         searxngEnvironmentSchema.safeParse({ SEARXNG_HOST: "" }).success,
       ).toBe(false);
-    });
-  });
-
-  describe("affirmancyEnvironmentSchema", () => {
-    it("reads the database, OpenRouter and SearxNG variables together", () => {
-      expect(
-        Object.keys(affirmancyEnvironmentSchema.shape).toSorted(),
-      ).toStrictEqual(
-        [
-          ...Object.keys(DATABASE_ENVIRONMENT_SHAPE),
-          ...Object.keys(inferenceEnvironmentSchema.shape),
-          "SEARXNG_HOST",
-        ].toSorted(),
-      );
-    });
-
-    it("requires the OpenRouter variables", () => {
-      const result = affirmancyEnvironmentSchema.safeParse({});
-
-      expect(result.success).toBe(false);
     });
   });
 });

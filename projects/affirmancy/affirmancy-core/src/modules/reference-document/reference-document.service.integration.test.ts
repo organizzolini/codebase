@@ -16,14 +16,14 @@ import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
+import { NoSourcesError } from "../research-graph/modules/research/research.constants";
+import { ResearchService } from "../research-graph/modules/research/research.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { NoSourcesError } from "../research/research.constants";
-import { ResearchService } from "../research/research.service";
 import { ThreadsService } from "../threads/threads.service";
 
 import { ReferenceDocumentService } from "./reference-document.service";
 
-import type { ResearchSource } from "../research/research.types";
+import type { ResearchSource } from "../research-graph/modules/research/research.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";

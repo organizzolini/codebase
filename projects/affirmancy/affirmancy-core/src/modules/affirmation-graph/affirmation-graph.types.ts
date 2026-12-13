@@ -60,6 +60,16 @@ export interface IdentifiedGrammar extends PromptGrammar {
   readonly id: string;
 }
 
+/** A written affirmation with both verdicts on it. */
+export interface JudgedCandidate {
+  /** The generation attempt that wrote it. */
+  readonly attempt: number;
+  readonly grammar: IdentifiedGrammar;
+  readonly grammarVerdict: Verdict;
+  readonly subjectVerdict: Verdict;
+  readonly text: string;
+}
+
 /** Waits the given time; injected so tests do not sleep. */
 export type RetryDelay = (milliseconds: number) => Promise<void>;
 

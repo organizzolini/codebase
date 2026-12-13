@@ -8,6 +8,6 @@ export default {
   ...codometerConfiguration,
   limits: [
     ...commentBudgetLimits,
-    ...directoryLimitsFor({ broadDirectories: 5 }),
+    ...directoryLimitsFor({ broadDirectories: 3 }),
   ],
 };

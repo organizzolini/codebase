@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { loadSourceFixture } from "../../../../../testing/source-fixtures";
+import { loadSourceFixture } from "../../../../../../../testing/source-fixtures";
 
 import { SourceExtractionService } from "./source-extraction.service";
 

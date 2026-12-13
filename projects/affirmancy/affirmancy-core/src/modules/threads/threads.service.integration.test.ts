@@ -20,10 +20,10 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ReferenceDocumentService } from "../reference-document/reference-document.service";
+import { NoSourcesError } from "../research-graph/modules/research/research.constants";
+import { ResearchService } from "../research-graph/modules/research/research.service";
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { NoSourcesError } from "../research/research.constants";
-import { ResearchService } from "../research/research.service";
 
 import { ThreadsService } from "./threads.service";
 

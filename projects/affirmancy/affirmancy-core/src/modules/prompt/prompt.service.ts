@@ -4,7 +4,7 @@ import pluralize from "pluralize";
 import {
   PROMPT_TEMPLATES,
   SEARCH_SOURCES_QUERY_TEMPLATE,
-} from "./prompt-template.constants";
+} from "./prompt.constants";
 import { describeGrammar, renderTemplate } from "./prompt.utilities";
 
 import type {

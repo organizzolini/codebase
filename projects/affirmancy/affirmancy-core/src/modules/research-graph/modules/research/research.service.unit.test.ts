@@ -319,6 +319,18 @@ describe(ResearchService, () => {
       expect(sources.map((source) => source.position)).toStrictEqual([1]);
     });
 
+    it("treats the root path with and without its slash as one address", async () => {
+      const built = await build();
+      stagePages(built, [
+        { text: prose("a"), url: "https://a.test/" },
+        { duplicate: true, text: prose("b"), url: "https://a.test" },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1]);
+    });
+
     it("skips a page whose text matches an earlier page", async () => {
       const built = await build();
       stagePages(built, [

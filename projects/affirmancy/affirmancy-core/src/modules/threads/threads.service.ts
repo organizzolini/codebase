@@ -16,6 +16,7 @@ import {
 } from "./threads.utilities";
 
 import type {
+  LoadedThread,
   ThreadListOptions,
   ThreadRenderOptions,
   ThreadRow,
@@ -95,6 +96,28 @@ export class ThreadsService {
     ];
   }
 
+  /** Reads one thread and parses it; throws `ThreadNotFoundError` when it is unknown or another application's. */
+  private async loadThread(
+    threadId: string,
+    options: ThreadViewOptions,
+  ): Promise<LoadedThread> {
+    const whole =
+      options.includeMessages === true
+        ? await this.threads.getWholeThread(threadId, {
+            messagesChannel: MODEL_CALLS_CHANNEL,
+          })
+        : undefined;
+    const thread = whole ?? (await this.threads.getThread(threadId));
+    const parsed = parseThread(thread);
+    const row = toThreadRow(thread);
+
+    if (parsed === undefined || row === undefined) {
+      throw new ThreadNotFoundError(threadId);
+    }
+
+    return { ...parsed, row, steps: whole?.steps, thread };
+  }
+
   // 🌎 Public Methods
 
   /** The threads matching the filters, newest first. */
@@ -141,28 +164,19 @@ export class ThreadsService {
     threadId: string,
     options: ThreadViewOptions = {},
   ): Promise<ThreadView> {
-    const whole =
-      options.includeMessages === true
-        ? await this.threads.getWholeThread(threadId, {
-            messagesChannel: MODEL_CALLS_CHANNEL,
-          })
-        : undefined;
-    const thread = whole ?? (await this.threads.getThread(threadId));
-    const parsed = parseThread(thread);
-    const row = toThreadRow(thread);
-
-    if (parsed === undefined || row === undefined) {
-      throw new ThreadNotFoundError(threadId);
-    }
+    const { metadata, row, state, steps, thread } = await this.loadThread(
+      threadId,
+      options,
+    );
 
     return {
       ...row,
-      documents: documentsOf(parsed.metadata.kind, parsed.state),
-      grammars: grammarsOf(parsed.state),
-      ...threadViewExtrasOf(thread, parsed.state, whole?.steps),
-      subjectId: parsed.metadata.subjectId,
-      tokenUsage: tokenUsageOf(parsed.state),
-      validationFailures: parsed.state.validationFailures ?? [],
+      documents: documentsOf(metadata.kind, state),
+      grammars: grammarsOf(state),
+      ...threadViewExtrasOf(thread, state, steps),
+      subjectId: metadata.subjectId,
+      tokenUsage: tokenUsageOf(state),
+      validationFailures: state.validationFailures ?? [],
     };
   }
 }

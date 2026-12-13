@@ -4,6 +4,14 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
+/** The host the compose stack publishes SearxNG on (`SEARXNG_BASE_URL` there). */
+export const SEARXNG_DEFAULT_HOST = "http://localhost:8889";
+
+/** The environment the research module reads: where SearxNG answers. */
+export const searxngEnvironmentSchema = z.object({
+  SEARXNG_HOST: z.url().default(SEARXNG_DEFAULT_HOST),
+});
+
 /** The command that starts the SearxNG container. */
 export const SEARXNG_START_COMMAND = "nx run infrastructure:searxng:up";
 

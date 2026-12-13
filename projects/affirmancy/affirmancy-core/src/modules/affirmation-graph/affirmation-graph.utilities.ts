@@ -5,11 +5,19 @@ import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS,
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
+  AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 
 import type { PromptGrammar, PromptGrammarValue } from "../prompt/prompt.types";
-import type { AffirmationGraphState } from "./affirmation-graph-node.types";
-import type { IdentifiedGrammar } from "./affirmation-graph.types";
+import type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "./affirmation-graph-node.types";
+import type {
+  CandidateReview,
+  IdentifiedGrammar,
+  JudgedCandidate,
+} from "./affirmation-graph.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
@@ -85,6 +93,42 @@ export async function sleep(milliseconds: number): Promise<void> {
   });
 }
 
+/** What the grammar's attempt came to: the kept texts, the rejections and the cost. */
+export function summarizeReviews(
+  state: AffirmationGraphState,
+  grammar: IdentifiedGrammar,
+  candidates: readonly CandidateReview[],
+): AffirmationGraphUpdate {
+  const kept = candidates
+    .filter(({ review }) => review.passed)
+    .map(({ review }) => review.text);
+  const keptTexts = [...state.keptTexts, ...kept];
+  const wanted = AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length;
+  const failures = candidates.flatMap((candidate) => candidate.failures);
+
+  return {
+    attemptPassed: keptTexts.length >= AFFIRMATIONS_PER_GRAMMAR,
+    keptTexts,
+    modelCalls: candidates.flatMap((candidate) => candidate.calls),
+    rejectedCount: state.rejectedCount + state.candidates.length - kept.length,
+    reviews: candidates.map((candidate) => candidate.review),
+    tokenUsage: sumTokenUsage(
+      candidates.flatMap((candidate) => candidate.usages),
+    ),
+    validationFailures:
+      state.candidates.length < wanted
+        ? [
+            ...failures,
+            describeMissingAffirmations(
+              grammar,
+              state.candidates.length,
+              wanted,
+            ),
+          ]
+        : failures,
+  };
+}
+
 /** Adds up token counts. */
 export function sumTokenUsage(usages: readonly TokenUsage[]): TokenUsage {
   return usages.reduce<TokenUsage>(
@@ -95,6 +139,41 @@ export function sumTokenUsage(usages: readonly TokenUsage[]): TokenUsage {
     }),
     NO_TOKEN_USAGE,
   );
+}
+
+/** One written affirmation's review, from the verdicts of both validators. */
+export function toCandidateReview({
+  attempt,
+  grammar,
+  grammarVerdict,
+  subjectVerdict,
+  text,
+}: JudgedCandidate): CandidateReview {
+  const verdicts = [grammarVerdict, subjectVerdict];
+
+  return {
+    calls: verdicts.map((verdict) => verdict.call),
+    failures: verdicts
+      .filter((verdict) => !verdict.valid)
+      .map((verdict) =>
+        describeValidationFailure(grammar, text, verdict.reason),
+      ),
+    review: {
+      attempt,
+      grammar: {
+        reason: grammarVerdict.reason ?? null,
+        valid: grammarVerdict.valid,
+      },
+      grammarId: grammar.id,
+      passed: grammarVerdict.valid && subjectVerdict.valid,
+      subject: {
+        reason: subjectVerdict.reason ?? null,
+        valid: subjectVerdict.valid,
+      },
+      text,
+    },
+    usages: verdicts.map((verdict) => verdict.usage),
+  };
 }
 
 /** Picks what the prompts read from a grammar's row and adds its example sentences. */

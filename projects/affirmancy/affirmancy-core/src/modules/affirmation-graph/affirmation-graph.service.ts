@@ -18,7 +18,6 @@ import {
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   AFFIRMATION_GRAPH_NODES,
@@ -26,21 +25,24 @@ import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_RETRY_DELAY,
   AFFIRMATIONS_PER_GRAMMAR,
+  GRAMMAR_AXIS_RELATIONS,
 } from "./affirmation-graph.constants";
 import {
   cleanAffirmationText,
   currentGrammar,
-  describeMissingAffirmations,
-  describeValidationFailure,
   recursionLimitFor,
   retryDelayMilliseconds,
-  sumTokenUsage,
+  summarizeReviews,
+  toCandidateReview,
   toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
 
+import type { ResearchThreadStart } from "../research-graph/research-graph.types";
 import type {
+  AffirmationGraphBuilder,
   AffirmationGraphState,
   AffirmationGraphUpdate,
+  CompiledAffirmationGraph,
   DocumentResult,
   DocumentStep,
   ValidationStep,
@@ -85,6 +87,69 @@ export class AffirmationGraphService {
 
   // 🔏 Private Methods
 
+  /** The graph with every node registered, research first. */
+  private addNodes(): AffirmationGraphBuilder {
+    const nodes = AFFIRMATION_GRAPH_NODES;
+
+    return new StateGraph(AFFIRMATION_GRAPH_STATE)
+      .addNode(SEARCH_SOURCES_NODE, async (state) =>
+        this.researchGraph.searchSources(state),
+      )
+      .addNode(nodes.analyzeSources, async (state) =>
+        this.analyzeSources(state),
+      )
+      .addNode(nodes.generateDocument, async (state) =>
+        this.generateDocument(state),
+      )
+      .addNode(nodes.analyzeDocument, async (state) =>
+        this.analyzeDocument(state),
+      )
+      .addNode(nodes.generateAffirmations, async (state) =>
+        this.generateAffirmations(state),
+      )
+      .addNode(nodes.validateAffirmations, async (state) =>
+        this.validateAffirmations(state),
+      )
+      .addNode(nodes.finishGrammar, async (state) => this.finishGrammar(state));
+  }
+
+  /** Wires the nodes: a grammar loops until it passes, runs out of attempts, or none are left. */
+  private compileGraph(
+    checkpointer: ResearchThreadStart["checkpointer"],
+  ): CompiledAffirmationGraph {
+    const nodes = AFFIRMATION_GRAPH_NODES;
+
+    return this.addNodes()
+      .addEdge(START, SEARCH_SOURCES_NODE)
+      .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
+      .addEdge(nodes.analyzeSources, nodes.generateDocument)
+      .addEdge(nodes.generateDocument, nodes.analyzeDocument)
+      .addConditionalEdges(
+        nodes.analyzeDocument,
+        (state) =>
+          state.grammars.length > 0 ? nodes.generateAffirmations : END,
+        [nodes.generateAffirmations, END],
+      )
+      .addEdge(nodes.generateAffirmations, nodes.validateAffirmations)
+      .addConditionalEdges(
+        nodes.validateAffirmations,
+        (state) =>
+          state.attemptPassed || state.attempt >= AFFIRMATION_MAXIMUM_ATTEMPTS
+            ? nodes.finishGrammar
+            : nodes.generateAffirmations,
+        [nodes.finishGrammar, nodes.generateAffirmations],
+      )
+      .addConditionalEdges(
+        nodes.finishGrammar,
+        (state) =>
+          state.grammarIndex < state.grammars.length
+            ? nodes.generateAffirmations
+            : END,
+        [nodes.generateAffirmations, END],
+      )
+      .compile({ checkpointer });
+  }
+
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
     grammarIds: readonly string[] | undefined,
@@ -95,17 +160,7 @@ export class AffirmationGraphService {
 
     const rows = await this.grammars.find({
       order: { id: "ASC" },
-      relations: {
-        aspect: true,
-        deixis: true,
-        form: true,
-        mood: true,
-        number: true,
-        person: true,
-        polarity: true,
-        tense: true,
-        voice: true,
-      },
+      relations: GRAMMAR_AXIS_RELATIONS,
       where: grammarIds === undefined ? {} : { id: In([...grammarIds]) },
     });
     const found = new Set(rows.map(({ id }) => id));
@@ -153,31 +208,28 @@ export class AffirmationGraphService {
       state,
       text,
     });
-    const verdicts = [grammarVerdict, subjectVerdict];
 
-    return {
-      calls: verdicts.map((verdict) => verdict.call),
-      failures: verdicts
-        .filter((verdict) => !verdict.valid)
-        .map((verdict) =>
-          describeValidationFailure(grammar, text, verdict.reason),
-        ),
-      review: {
-        attempt: state.attempt,
-        grammar: {
-          reason: grammarVerdict.reason ?? null,
-          valid: grammarVerdict.valid,
-        },
-        grammarId: grammar.id,
-        passed: grammarVerdict.valid && subjectVerdict.valid,
-        subject: {
-          reason: subjectVerdict.reason ?? null,
-          valid: subjectVerdict.valid,
-        },
-        text,
-      },
-      usages: verdicts.map((verdict) => verdict.usage),
-    };
+    return toCandidateReview({
+      attempt: state.attempt,
+      grammar,
+      grammarVerdict,
+      subjectVerdict,
+      text,
+    });
+  }
+
+  /** Has both validators judge each written affirmation, one after another. */
+  private async reviewCandidates(
+    state: AffirmationGraphState,
+    grammar: IdentifiedGrammar,
+  ): Promise<CandidateReview[]> {
+    const candidates: CandidateReview[] = [];
+
+    for (const text of state.candidates) {
+      candidates.push(await this.reviewCandidate(state, grammar, text));
+    }
+
+    return candidates;
   }
 
   /** Asks the validator tier whether one affirmation meets one criterion. */
@@ -395,58 +447,8 @@ export class AffirmationGraphService {
       threadId,
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
-    // A grammar loops until it passes, runs out of attempts, or none are left.
-    const nodes = AFFIRMATION_GRAPH_NODES;
-
-    const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
-      .addNode(SEARCH_SOURCES_NODE, async (state) =>
-        this.researchGraph.searchSources(state),
-      )
-      .addNode(nodes.analyzeSources, async (state) =>
-        this.analyzeSources(state),
-      )
-      .addNode(nodes.generateDocument, async (state) =>
-        this.generateDocument(state),
-      )
-      .addNode(nodes.analyzeDocument, async (state) =>
-        this.analyzeDocument(state),
-      )
-      .addNode(nodes.generateAffirmations, async (state) =>
-        this.generateAffirmations(state),
-      )
-      .addNode(nodes.validateAffirmations, async (state) =>
-        this.validateAffirmations(state),
-      )
-      .addNode(nodes.finishGrammar, async (state) => this.finishGrammar(state))
-      .addEdge(START, SEARCH_SOURCES_NODE)
-      .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
-      .addEdge(nodes.analyzeSources, nodes.generateDocument)
-      .addEdge(nodes.generateDocument, nodes.analyzeDocument)
-      .addConditionalEdges(
-        nodes.analyzeDocument,
-        (state) =>
-          state.grammars.length > 0 ? nodes.generateAffirmations : END,
-        [nodes.generateAffirmations, END],
-      )
-      .addEdge(nodes.generateAffirmations, nodes.validateAffirmations)
-      .addConditionalEdges(
-        nodes.validateAffirmations,
-        (state) =>
-          state.attemptPassed || state.attempt >= AFFIRMATION_MAXIMUM_ATTEMPTS
-            ? nodes.finishGrammar
-            : nodes.generateAffirmations,
-        [nodes.finishGrammar, nodes.generateAffirmations],
-      )
-      .addConditionalEdges(
-        nodes.finishGrammar,
-        (state) =>
-          state.grammarIndex < state.grammars.length
-            ? nodes.generateAffirmations
-            : END,
-        [nodes.generateAffirmations, END],
-      )
-      .compile({ checkpointer });
-    const state = await invokeThread(threadId, async () =>
+    const graph = this.compileGraph(checkpointer);
+    const state = await this.researchGraph.invokeThread(threadId, async () =>
       graph.invoke(
         { grammars, subject, subjectId, subjectType, threadId },
         {
@@ -472,40 +474,11 @@ export class AffirmationGraphService {
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const grammar = currentGrammar(state);
-    const candidates: CandidateReview[] = [];
 
-    for (const text of state.candidates) {
-      candidates.push(await this.reviewCandidate(state, grammar, text));
-    }
-
-    const kept = candidates
-      .filter(({ review }) => review.passed)
-      .map(({ review }) => review.text);
-    const keptTexts = [...state.keptTexts, ...kept];
-    const wanted = AFFIRMATIONS_PER_GRAMMAR - state.keptTexts.length;
-    const failures = candidates.flatMap((candidate) => candidate.failures);
-
-    return {
-      attemptPassed: keptTexts.length >= AFFIRMATIONS_PER_GRAMMAR,
-      keptTexts,
-      modelCalls: candidates.flatMap((candidate) => candidate.calls),
-      rejectedCount:
-        state.rejectedCount + state.candidates.length - kept.length,
-      reviews: candidates.map((candidate) => candidate.review),
-      tokenUsage: sumTokenUsage(
-        candidates.flatMap((candidate) => candidate.usages),
-      ),
-      validationFailures:
-        state.candidates.length < wanted
-          ? [
-              ...failures,
-              describeMissingAffirmations(
-                grammar,
-                state.candidates.length,
-                wanted,
-              ),
-            ]
-          : failures,
-    };
+    return summarizeReviews(
+      state,
+      grammar,
+      await this.reviewCandidates(state, grammar),
+    );
   }
 }
