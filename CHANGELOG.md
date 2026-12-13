@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.1](https://github.com/organizzolini/codebase/compare/v6.38.0...v6.38.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override minimatch to its patched 11.0.10 ([#3141](https://github.com/organizzolini/codebase/issues/3141)) ([7ea5977](https://github.com/organizzolini/codebase/commit/7ea597780a086dd132733ec2d90bf8d849eb8423)), closes [#3140](https://github.com/organizzolini/codebase/issues/3140)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the numbered-page migration lessons ([#3120](https://github.com/organizzolini/codebase/issues/3120)) ([085781a](https://github.com/organizzolini/codebase/commit/085781a8cb4f1804a7b4d1bbb64ba4aaaf9d1fee)), closes [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3119](https://github.com/organizzolini/codebase/issues/3119) [#2998](https://github.com/organizzolini/codebase/issues/2998) [#3051](https://github.com/organizzolini/codebase/issues/3051)
+
 ## [6.38.0](https://github.com/organizzolini/codebase/compare/v6.37.1...v6.38.0) (2026-12-12)
 
 ### ✨ Features
