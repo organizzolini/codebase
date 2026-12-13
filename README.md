@@ -26,12 +26,12 @@
 `│├` **[meanderaw-web](projects/meanderaw/meanderaw-web)** - Explores Greek meander patterns\
 `│├` **[meanderaw-api](projects/meanderaw/meanderaw-api)** - Serves meanders, drawings, and their characteristics\
 `│├` **[meanderaw-cli](projects/meanderaw/meanderaw-cli)** - Enumerates, measures, and classifies Greek meanders\
-`│├` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
-`│└` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
+`│├` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
+`│└` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
 `├` 💬 **sempientor** — Ingests attested English words, senses and pronunciations\
 `│├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
-`│├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
-`│└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
+`│├` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
+`│└` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
 `├` 🔮 **[affirmancy](projects/affirmancy)** - NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres\
 `│├` **[affirmancy-cli](projects/affirmancy/affirmancy-cli)** - Command-line app that seeds the database and generates affirmations\
 `│├` **[affirmancy-core](projects/affirmancy/affirmancy-core)** - LangGraph.js pipeline: prompts, answer schemas, research, and the graphs\
