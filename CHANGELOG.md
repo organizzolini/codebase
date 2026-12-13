@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.3](https://github.com/organizzolini/codebase/compare/v6.38.2...v6.38.3) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override katex to its patched 0.18.2 ([#3173](https://github.com/organizzolini/codebase/issues/3173)) ([4e89f88](https://github.com/organizzolini/codebase/commit/4e89f88c7e5de31886fc4e076308bc4a04ffea16)), closes [#3172](https://github.com/organizzolini/codebase/issues/3172)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record msw link, eslint cache, and commit-order lessons ([#3176](https://github.com/organizzolini/codebase/issues/3176)) ([066cbf1](https://github.com/organizzolini/codebase/commit/066cbf1abbc0a8623197315a27c53faaaa752583)), closes [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138) [#3048](https://github.com/organizzolini/codebase/issues/3048) [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138)
+
 ## [6.38.2](https://github.com/organizzolini/codebase/compare/v6.38.1...v6.38.2) (2026-12-13)
 
 ### 📝 Documentation
