@@ -1,0 +1,32 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/config": "catalog:",
+    "@codebase/enumerunt-core": "workspace:*",
+    "@codebase/enumerunt-db": "workspace:*",
+    "@codebase/persistence": "workspace:*",
+    "@nestjs/core": "catalog:ic-suite",
+    "@nestjs/typeorm": "catalog:",
+    "nest-commander": "catalog:",
+    "reflect-metadata": "catalog:",
+    "typeorm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@codebase/observability": "workspace:*",
+    "@codebase/testing": "workspace:*",
+    "@golevelup/ts-vitest": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@nx/eslint-plugin": "catalog:",
+    "@swc/helpers": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "typeCoverage": {
+    "atLeast": 100,
+    "strict": true
+  }
+}

@@ -412,6 +412,16 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // enumerunt-cli: Command line that fills enumerunt-db. The main and the REPL are
+    // entries its own targets run, so nothing imports them.
+    "projects/enumerunt/enumerunt-cli": {
+      entry: [
+        "src/enumerunt-cli.main.ts",
+        "src/enumerunt-cli.repl.ts",
+      ],
+      project: "src/**/*.ts",
+    },
+
     // enumerunt-core: Pure divisor arithmetic. Its testing/ folder holds the Vitest
     // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
     "projects/enumerunt/enumerunt-core": {
