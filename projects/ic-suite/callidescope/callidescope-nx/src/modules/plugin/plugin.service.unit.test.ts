@@ -14,9 +14,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { RunConfigurationService } from "../run-configuration/run-configuration.service";
-import { VerdictService } from "../verdict/verdict.service";
 
+import { RunConfigurationService } from "./modules/run-configuration/run-configuration.service";
+import { VerdictService } from "./modules/verdict/verdict.service";
 import { EMPTY_TRACE_REPORT } from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 

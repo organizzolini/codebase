@@ -9,9 +9,9 @@ import { buildEmptyCallGraphResult } from "../../../testing/mocks";
 import { OutputJsonService } from "../output-json/output-json.service";
 import { OutputMarkdownService } from "../output-markdown/output-markdown.service";
 import { MarkdownReportService } from "../report/markdown-report.service";
-import { MermaidReportService } from "../report/mermaid-report.service";
+import { MermaidReportService } from "../report/modules/mermaid-report/mermaid-report.service";
+import { WorkspaceReportService } from "../report/modules/workspace-report/workspace-report.service";
 import { ReportService } from "../report/report.service";
-import { WorkspaceReportService } from "../report/workspace-report.service";
 
 import { WriteDestinationsService } from "./write-destinations.service";
 

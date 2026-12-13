@@ -14,7 +14,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LimitsCommand } from "./limits.command";
 import { LimitsService } from "./limits.service";
-import { RenderLimitsService } from "./render-limits.service";
+import { RenderLimitsService } from "./modules/render-limits/render-limits.service";
 
 import type { CapturedOutput } from "@codebase/testing";
 import type {

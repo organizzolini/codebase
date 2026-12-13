@@ -58,20 +58,20 @@ export type {
   WriteMarkdownArguments,
   WriteMarkdownOutput,
 } from "./modules/configuration/configuration.types";
-export { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
-export type {
-  CallidescopeRunFlags,
-  ResolvedRunFlags,
-} from "./modules/flag-resolution/flag-resolution.types";
-export { ProjectTsconfigPathRequiredError } from "./modules/input/input.constants";
+export { ProjectTsconfigPathRequiredError } from "./modules/configuration/modules/input/input.constants";
 export {
   ConfigurationPathRequiredError,
   InputError,
   missingInputError,
   ProjectConfigurationPathRequiredError,
   promptCancelledError,
-} from "./modules/input/input.constants";
-export type { CallidescopeFormatOptions } from "./modules/input/input.types";
+} from "./modules/configuration/modules/input/input.constants";
+export type { CallidescopeFormatOptions } from "./modules/configuration/modules/input/input.types";
+export { flagResolutionError } from "./modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.constants";
+export type {
+  CallidescopeRunFlags,
+  ResolvedRunFlags,
+} from "./modules/configuration/modules/run-plan/modules/flag-resolution/flag-resolution.types";
 export {
   CHECK_BREADTH,
   CHECK_DEPTH,
@@ -79,7 +79,7 @@ export {
   CHECK_REPORTS,
   CHECK_SEPARATOR,
   DESTINATION_FLAG_NAMES,
-} from "./modules/run-plan/run-plan.constants";
+} from "./modules/configuration/modules/run-plan/run-plan.constants";
 export type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
@@ -87,4 +87,4 @@ export type {
   PreparedRun,
   RunMode,
   RunPreparation,
-} from "./modules/run-plan/run-plan.types";
+} from "./modules/configuration/modules/run-plan/run-plan.types";

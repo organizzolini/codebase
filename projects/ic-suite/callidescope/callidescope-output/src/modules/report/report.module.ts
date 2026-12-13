@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
 import { MarkdownReportService } from "./markdown-report.service";
-import { MermaidReportService } from "./mermaid-report.service";
+import { MermaidReportModule } from "./modules/mermaid-report/mermaid-report.module";
+import { WorkspaceReportModule } from "./modules/workspace-report/workspace-report.module";
 import { ReportService } from "./report.service";
-import { WorkspaceReportService } from "./workspace-report.service";
 
 /**
  * Provides the terminal rendering of one run's findings.
@@ -12,16 +12,11 @@ import { WorkspaceReportService } from "./workspace-report.service";
   controllers: [],
   exports: [
     MarkdownReportService,
-    MermaidReportService,
+    MermaidReportModule,
     ReportService,
-    WorkspaceReportService,
+    WorkspaceReportModule,
   ],
-  imports: [],
-  providers: [
-    MarkdownReportService,
-    MermaidReportService,
-    ReportService,
-    WorkspaceReportService,
-  ],
+  imports: [MermaidReportModule, WorkspaceReportModule],
+  providers: [MarkdownReportService, ReportService],
 })
 export class ReportModule {}

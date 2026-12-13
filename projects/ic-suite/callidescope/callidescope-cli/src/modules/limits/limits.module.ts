@@ -6,7 +6,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { LimitsCommand } from "./limits.command";
 import { LimitsService } from "./limits.service";
-import { RenderLimitsService } from "./render-limits.service";
+import { RenderLimitsModule } from "./modules/render-limits/render-limits.module";
 
 /**
  * NestJS module that wires the `limits` command.
@@ -18,7 +18,12 @@ import { RenderLimitsService } from "./render-limits.service";
 @Module({
   controllers: [],
   exports: [LimitsCommand, LimitsService],
-  imports: [ConfigurationModule, LoggerModule, WorkspaceModule],
-  providers: [LimitsCommand, LimitsService, RenderLimitsService],
+  imports: [
+    ConfigurationModule,
+    LoggerModule,
+    RenderLimitsModule,
+    WorkspaceModule,
+  ],
+  providers: [LimitsCommand, LimitsService],
 })
 export class LimitsModule {}

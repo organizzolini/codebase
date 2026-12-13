@@ -31,7 +31,11 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
 } from "@callidescope/configuration";
-import type { CallableId, CallGraphSummary } from "@callidescope/core";
+import type {
+  CallableId,
+  CallGraphSummary,
+  ReactResult,
+} from "@callidescope/core";
 import type {
   CallableCollection,
   DepthMeasurement,
@@ -136,11 +140,7 @@ export class CallidescopeService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    this.externalService.configure({
-      ownedFilePaths: new Set(programSet.ownerByFilePath.keys()),
-      workspaceRoot: args.workspaceRoot,
-    });
-    this.classHierarchyService.build({ programs: programSet.programs });
+    this.indexClasses({ programSet, workspaceRoot: args.workspaceRoot });
 
     const collection = this.callablesService.collect({
       fileFilter: this.fileFilterService.buildProjectFileFilter({
@@ -233,6 +233,18 @@ export class CallidescopeService {
     };
   }
 
+  /** Teaches the external and class-hierarchy services what the programs own. */
+  private indexClasses(args: {
+    programSet: ProgramSet;
+    workspaceRoot: string;
+  }): void {
+    this.externalService.configure({
+      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
+      workspaceRoot: args.workspaceRoot,
+    });
+    this.classHierarchyService.build({ programs: args.programSet.programs });
+  }
+
   /**
    * Reads each traced project's entry-point rules, exclusions, limits, and destinations
    * in one load, so a run never mixes two reads.
@@ -291,6 +303,22 @@ export class CallidescopeService {
     };
   }
 
+  /** Measures React rendering from the resolved address roots, when any project limits it. */
+  private measureReact(args: {
+    addressCallableIds: readonly CallableId[];
+    collection: CallableCollection;
+    projectLimits: ProjectLimitsLookup;
+  }): ReactResult[] {
+    const rootGroups = this.buildReactRootGroups(args);
+
+    return rootGroups.length === 0
+      ? []
+      : this.graphService.measureReactCollection({
+          collection: args.collection,
+          rootGroups,
+        });
+  }
+
   /**
    * The deepest depth any component reached, closure included. Not what a scoped run is judged on.
    */
@@ -332,18 +360,11 @@ export class CallidescopeService {
       graph,
       workspaceRoot: args.workspaceRoot,
     });
-    const reactRootGroups = this.buildReactRootGroups({
+    const reactResults = this.measureReact({
       addressCallableIds: entryPoints.addressCallableIds,
       collection: args.collection,
       projectLimits: args.projectLimits,
     });
-    const reactResults =
-      reactRootGroups.length === 0
-        ? []
-        : this.graphService.measureReactCollection({
-            collection: args.collection,
-            rootGroups: reactRootGroups,
-          });
     const projects = this.projectReportsService.build({
       breadthMeasurement,
       callablesById: args.callablesById,

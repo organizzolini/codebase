@@ -27,11 +27,13 @@ import {
 } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 
+import type { TraceOutcome } from "./callidescope.types";
 import type {
   CallidescopeCommandOptions,
   CallidescopeOutputFormat,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
+  RunMode,
 } from "@callidescope/configuration";
 import type { CallGraphResult } from "@callidescope/core";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
@@ -71,6 +73,19 @@ export class CallidescopeCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Refuses the run when a declared entry-point address resolved to nothing usable. */
+  private assertAddressesResolved(
+    unresolvedAddresses: readonly UnresolvedEntryPointAddress[],
+  ): void {
+    if (unresolvedAddresses.length > 0) {
+      throw new UnresolvedEntryPointAddressError(
+        unresolvedAddresses.map((unresolvedAddress) =>
+          this.describeUnresolvedAddress(unresolvedAddress),
+        ),
+      );
+    }
+  }
 
   /**
    * Explains why a declared address failed to resolve, naming its project and field.
@@ -147,6 +162,26 @@ export class CallidescopeCommand extends CommandRunner {
     );
   }
 
+  /** Writes or checks the report files when the mode touches them, returning the stale paths. */
+  private syncReports(args: {
+    configuration: ResolvedCallidescopeConfiguration;
+    mode: RunMode;
+    outcome: TraceOutcome;
+  }): string[] {
+    const { configuration, mode, outcome } = args;
+
+    return this.configurationService.touchesFiles(mode)
+      ? this.writeDestinationsService.syncDestinations({
+          check: mode.checksReports,
+          configuration,
+          projectLimits: outcome.projectLimits,
+          result: outcome.result,
+          startingProjectRoots: outcome.startingProjectRoots,
+          writeByProject: outcome.writeByProject,
+        })
+      : [];
+  }
+
   /** Traces the workspace, reports, and sets the exit code. */
   private async traceWorkspace(
     options: CallidescopeCommandOptions,
@@ -197,13 +232,7 @@ export class CallidescopeCommand extends CommandRunner {
     });
 
     // Checked before anything is printed or written, like every other refusal.
-    if (outcome.unresolvedAddresses.length > 0) {
-      throw new UnresolvedEntryPointAddressError(
-        outcome.unresolvedAddresses.map((unresolvedAddress) =>
-          this.describeUnresolvedAddress(unresolvedAddress),
-        ),
-      );
-    }
+    this.assertAddressesResolved(outcome.unresolvedAddresses);
 
     this.report({
       configuration,
@@ -214,16 +243,7 @@ export class CallidescopeCommand extends CommandRunner {
 
     // Reports are produced before either finding is weighed, so a run that
     // writes and gates leaves its reports behind even when the gate trips.
-    const stalePaths = this.configurationService.touchesFiles(mode)
-      ? this.writeDestinationsService.syncDestinations({
-          check: mode.checksReports,
-          configuration,
-          projectLimits: outcome.projectLimits,
-          result: outcome.result,
-          startingProjectRoots: outcome.startingProjectRoots,
-          writeByProject: outcome.writeByProject,
-        })
-      : [];
+    const stalePaths = this.syncReports({ configuration, mode, outcome });
 
     this.logger.info("🔬 Finished a call-stack trace", undefined, {
       deepStackCount: outcome.result.deepStacks.length,

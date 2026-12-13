@@ -4,10 +4,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 484 |
-| Files | 276 |
-| Calls traced | 406 |
-| Call stacks | 175 |
+| Callables | 492 |
+| Files | 256 |
+| Calls traced | 411 |
+| Call stacks | 178 |
 | Deepest stack | 9 |
 | Stacks through recursion | 1 |
 | Unfollowable calls | 36 |
@@ -27,7 +27,7 @@
 | `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 |
-| `projects/common/processes` | 3 | 17 | 14 | 12 |
+| `projects/common/processes` | 3 | 17 | 14 | 7 |
 | `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom

@@ -1,21 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { InputService } from "../input/input.service";
-import { RunPlanService } from "../run-plan/run-plan.service";
-
-import { ConfigurationFileService } from "./configuration-file.service";
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "./configuration.constants";
-import { ProjectConfigurationService } from "./project-configuration.service";
+import { ConfigurationFileService } from "./modules/configuration-file/configuration-file.service";
+import { InputService } from "./modules/input/input.service";
+import { ProjectConfigurationService } from "./modules/project-configuration/project-configuration.service";
+import { RunPlanService } from "./modules/run-plan/run-plan.service";
 
-import type { CallidescopeFormatOptions } from "../input/input.types";
-import type {
-  AddressCommandOptions,
-  CallidescopeCommandOptions,
-  PreparedLookup,
-  RunMode,
-  RunPreparation,
-} from "../run-plan/run-plan.types";
-import type { ConfigurationFileReader } from "./configuration-file.types";
 import type {
   CallidescopeConfiguration,
   LoadConfigurationArguments,
@@ -26,6 +16,15 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
+import type { ConfigurationFileReader } from "./modules/configuration-file/configuration-file.types";
+import type { CallidescopeFormatOptions } from "./modules/input/input.types";
+import type {
+  AddressCommandOptions,
+  CallidescopeCommandOptions,
+  PreparedLookup,
+  RunMode,
+  RunPreparation,
+} from "./modules/run-plan/run-plan.types";
 
 /**
  * The one answer to "what is this run actually configured to do".

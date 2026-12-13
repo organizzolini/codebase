@@ -12,15 +12,14 @@ import {
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { InputService } from "../input/input.service";
-import { RunPlanService } from "../run-plan/run-plan.service";
-
-import { ConfigurationFileService } from "./configuration-file.service";
 import { ConfigurationService } from "./configuration.service";
-import { ProjectConfigurationService } from "./project-configuration.service";
+import { ConfigurationFileService } from "./modules/configuration-file/configuration-file.service";
+import { InputService } from "./modules/input/input.service";
+import { ProjectConfigurationService } from "./modules/project-configuration/project-configuration.service";
+import { RunPlanService } from "./modules/run-plan/run-plan.service";
 
-import type { CallidescopeFormatOptions } from "../input/input.types";
 import type { ResolvedCallidescopeConfiguration } from "./configuration.types";
+import type { CallidescopeFormatOptions } from "./modules/input/input.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 // The shared setup mocks `prompts`, so no test ever reaches for a terminal.

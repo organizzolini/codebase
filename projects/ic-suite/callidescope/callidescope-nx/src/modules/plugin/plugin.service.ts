@@ -18,9 +18,9 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { RunConfigurationService } from "../run-configuration/run-configuration.service";
-import { VerdictService } from "../verdict/verdict.service";
 
+import { RunConfigurationService } from "./modules/run-configuration/run-configuration.service";
+import { VerdictService } from "./modules/verdict/verdict.service";
 import {
   ProjectConfigurationPathMismatchError,
   ProjectTsconfigPathMismatchError,

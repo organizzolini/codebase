@@ -8,16 +8,16 @@ import {
 
 import { ConfigurationModule } from "./configuration.module";
 import { ConfigurationService } from "./configuration.service";
-import { ProjectConfigurationService } from "./project-configuration.service";
+import { ProjectConfigurationModule } from "./modules/project-configuration/project-configuration.module";
 
 describe(ConfigurationModule, () => {
-  it("exports the facade alone, and provides what it is built from", () => {
+  it("exports the facade alone, and imports what it is built from", () => {
     expectModuleExports(ConfigurationModule, ConfigurationService);
-    expectModuleProvides(
-      ConfigurationModule,
-      ConfigurationService,
-      ProjectConfigurationService,
-    );
+    expectModuleProvides(ConfigurationModule, ConfigurationService);
+
+    expect(
+      Reflect.getMetadata(MODULE_METADATA.IMPORTS, ConfigurationModule),
+    ).toContain(ProjectConfigurationModule);
 
     // The helper checks containment; the facade being the only export is the
     // contract, so the exact set is pinned here.
