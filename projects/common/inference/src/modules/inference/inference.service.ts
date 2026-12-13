@@ -8,19 +8,23 @@ import { LoggerService } from "@codebase/observability";
 import {
   EMPTY_USAGE,
   INFERENCE_MAXIMUM_ATTEMPTS,
-  INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
-  INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   INFERENCE_TIER_TEMPERATURES,
   INFERENCE_TIMEOUT_MILLISECONDS,
   InferenceMissError,
   usageMetadataSchema,
 } from "./inference.constants";
-import { addUsage, isTransientFailure } from "./inference.utilities";
+import {
+  addUsage,
+  isTransientFailure,
+  pause,
+  retryDelay,
+} from "./inference.utilities";
 
 import type {
   InferenceConfiguration,
   InferenceResult,
   InferenceTier,
+  StructuredRequest,
   TokenUsage,
 } from "./inference.types";
 import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
@@ -73,6 +77,13 @@ export class InferenceService {
     return created;
   }
 
+  /** The per-call timeout, joined with the caller's abort signal when given. */
+  private signalFor(signal: AbortSignal | undefined): AbortSignal {
+    const timeout = AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS);
+
+    return signal ? AbortSignal.any([timeout, signal]) : timeout;
+  }
+
   /** Reads the call's token counts, or zeros when the provider sent none. */
   private usageOf(message: BaseMessage): TokenUsage {
     // LangChain's default message typing hides `usage_metadata`, so read it
@@ -97,6 +108,7 @@ export class InferenceService {
    */
   private async withRetries<Output>(
     attempt: () => Promise<InferenceResult<Output>>,
+    signal?: AbortSignal,
   ): Promise<InferenceResult<Output>> {
     let usage = EMPTY_USAGE;
 
@@ -110,6 +122,8 @@ export class InferenceService {
           usage = addUsage(usage, error.usage);
         }
 
+        signal?.throwIfAborted();
+
         if (
           attemptNumber >= INFERENCE_MAXIMUM_ATTEMPTS ||
           !isTransientFailure(error)
@@ -117,18 +131,14 @@ export class InferenceService {
           throw error instanceof Error ? error : new Error(String(error));
         }
 
-        const delay = Math.min(
-          INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
-          INFERENCE_MINIMUM_DELAY_MILLISECONDS * 2 ** (attemptNumber - 1),
-        );
+        const delay = retryDelay(attemptNumber);
         this.logger.warn("⚠️ Retrying a failed inference call", undefined, {
           attempt: attemptNumber,
           delay,
           reason: error instanceof Error ? error.message : String(error),
         });
-        await new Promise((resolve) => {
-          setTimeout(resolve, delay);
-        });
+        await pause(delay, signal);
+        signal?.throwIfAborted();
       }
     }
   }
@@ -139,10 +149,11 @@ export class InferenceService {
   async generate(
     tier: InferenceTier,
     input: BaseLanguageModelInput,
+    signal?: AbortSignal,
   ): Promise<InferenceResult<string>> {
     return this.withRetries(async () => {
       const message = await this.model(tier).invoke(input, {
-        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
+        signal: this.signalFor(signal),
       });
       const usage = this.usageOf(message);
 
@@ -151,14 +162,14 @@ export class InferenceService {
       }
 
       return { output: message.text, usage };
-    });
+    }, signal);
   }
 
   /** Generates output that must satisfy the Zod schema; a miss is retried. */
   async generateStructured<Output extends Record<string, unknown>>(
     tier: InferenceTier,
     schema: z.ZodType<Output>,
-    input: BaseLanguageModelInput,
+    { input, signal }: StructuredRequest,
   ): Promise<InferenceResult<Output>> {
     // LangChain types `parsed` as always present, but its parser reports a
     // miss as `null`, so the runnable is typed for what it really returns.
@@ -171,7 +182,7 @@ export class InferenceService {
 
     return this.withRetries(async () => {
       const { parsed, raw } = await runnable.invoke(input, {
-        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
+        signal: this.signalFor(signal),
       });
 
       if (parsed === null) {
@@ -182,6 +193,6 @@ export class InferenceService {
       }
 
       return { output: parsed, usage: this.usageOf(raw) };
-    });
+    }, signal);
   }
 }

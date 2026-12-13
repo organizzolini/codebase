@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **interrupt**: To stop a graph before a named node with `interruptBefore`; the thread tests use it to leave an `incomplete` thread.
 - **invoke**:
 - **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadService` reads the channels and pending writes it records.
+- **pause**: To wait out the delay before a retry; it ends early when the caller's abort signal fires.
 - **runnable**:
 - **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.
 - **temperature**: How freely the model samples, fixed per tier in `INFERENCE_TIER_TEMPERATURES` in `inference.constants.ts`: 0.06 validator, 0.12 analytical, 0.24 generative, 0.48 creative.

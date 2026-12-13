@@ -73,7 +73,7 @@ export class GrammarBranchService {
     const result = await this.inference.generateStructured(
       "creative",
       generatedAffirmationsSchema,
-      messages,
+      { input: messages },
     );
 
     // The facet is fixed by position before a text that cleans to nothing is dropped, so the drop leaves a shortfall.

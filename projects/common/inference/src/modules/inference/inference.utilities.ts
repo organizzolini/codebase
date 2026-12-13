@@ -2,6 +2,8 @@ import {
   HTTP_SERVER_ERROR_CEILING,
   HTTP_SERVER_ERROR_FLOOR,
   HTTP_TOO_MANY_REQUESTS,
+  INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+  INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   InferenceMissError,
   NETWORK_MESSAGE_PATTERN,
   TRANSIENT_ERROR_NAMES,
@@ -42,6 +44,32 @@ export function isTransientFailure(error: unknown): boolean {
   }
 
   return isNetworkFailure(failure) || isTransientCause(failure, error);
+}
+
+/** Waits out a retry delay, ending early when the caller's signal aborts. */
+export async function pause(
+  delay: number,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, delay);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/** The exponential backoff before the attempt after `attemptNumber`. */
+export function retryDelay(attemptNumber: number): number {
+  return Math.min(
+    INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+    INFERENCE_MINIMUM_DELAY_MILLISECONDS * 2 ** (attemptNumber - 1),
+  );
 }
 
 // 🔏 Private Functions

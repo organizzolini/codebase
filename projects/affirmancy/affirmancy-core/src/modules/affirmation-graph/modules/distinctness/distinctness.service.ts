@@ -65,7 +65,7 @@ export class DistinctnessService {
     const result = await this.inference.generateStructured(
       "creative",
       rewrittenAffirmationSchema,
-      messages,
+      { input: messages },
     );
     const call: ModelCall = {
       answer: JSON.stringify(result.output),

@@ -109,7 +109,7 @@ export class AffirmationGraphService {
     const result = await this.inference.generateStructured(
       "analytical",
       distinctnessVerdictSchema,
-      messages,
+      { input: messages },
     );
 
     return {
@@ -305,7 +305,7 @@ export class AffirmationGraphService {
     const result = await this.inference.generateStructured(
       "analytical",
       facetPlanSchema,
-      messages,
+      { input: messages },
     );
 
     return {

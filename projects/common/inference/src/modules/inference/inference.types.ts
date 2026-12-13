@@ -2,6 +2,7 @@ import type {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,
 } from "./inference.constants";
+import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
 import type { z } from "zod";
 
 // 🏷️ Types
@@ -29,6 +30,12 @@ export interface InferenceResult<Output> {
 
 /** A sampling tier: how much freedom the model gets. */
 export type InferenceTier = keyof typeof INFERENCE_TIER_TEMPERATURES;
+
+/** The messages for a structured call and the caller's abort signal. */
+export interface StructuredRequest {
+  readonly input: BaseLanguageModelInput;
+  readonly signal?: AbortSignal;
+}
 
 /** Token counts for one call, ready to persist. */
 export interface TokenUsage {
