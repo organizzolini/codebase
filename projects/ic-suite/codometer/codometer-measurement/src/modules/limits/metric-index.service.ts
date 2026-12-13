@@ -14,7 +14,7 @@ import type {
   MetricIndexResult,
   TargetMetricIndex,
 } from "./limits.types";
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 
 /**
  * Makes every measured number addressable by a dotted path.

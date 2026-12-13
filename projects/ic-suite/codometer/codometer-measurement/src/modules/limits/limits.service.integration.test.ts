@@ -5,7 +5,7 @@ import {
   ConfigurationModule,
   ConfigurationService,
 } from "@codometer/configuration";
-import { buildCodeStatistics } from "@codometer/core/testing";
+import { buildCodeStatistics } from "@codometer/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { useTemporaryDirectory } from "@codebase/testing";

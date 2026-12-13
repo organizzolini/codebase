@@ -9,7 +9,7 @@ import type {
   SourceLocation,
   StackFrame,
   UnresolvedCall,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Arguments for assembling a callable graph from resolved edges. */
 export interface AssembleCallableEdgesArguments {

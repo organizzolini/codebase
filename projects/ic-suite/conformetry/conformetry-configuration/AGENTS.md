@@ -1,6 +1,6 @@
 # conformetry-configuration
 
-Configuration reader, schema validation, and template discovery for Conformetry. It depends on `@conformetry/core`.
+Configuration reader, schema validation, and template discovery for Conformetry. It depends on `@conformetry/interface`.
 
 ## Modules
 

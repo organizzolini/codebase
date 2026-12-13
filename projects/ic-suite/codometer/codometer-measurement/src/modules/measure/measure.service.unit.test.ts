@@ -1,4 +1,4 @@
-import { throwUnknown } from "@codometer/core/testing";
+import { throwUnknown } from "@codometer/interface/testing";
 import { LanguagesService } from "@codometer/languages";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";

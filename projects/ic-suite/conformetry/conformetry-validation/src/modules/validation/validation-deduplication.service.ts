@@ -4,7 +4,7 @@ import { FINDING_KEY_SEPARATOR } from "./validation.constants";
 
 import type { InstanceFileResults } from "./validation.types";
 import type { MatchedInstance } from "@conformetry/configuration";
-import type { ValidationFileResult } from "@conformetry/core";
+import type { ValidationFileResult } from "@conformetry/interface";
 
 /**
  * Collapses findings of overlapping instances into one report.

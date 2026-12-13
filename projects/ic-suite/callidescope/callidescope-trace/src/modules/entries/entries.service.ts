@@ -27,7 +27,7 @@ import type {
   CallableId,
   EntryPoint,
   EntryPointKind,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Decides which callables are the roots of a call stack.

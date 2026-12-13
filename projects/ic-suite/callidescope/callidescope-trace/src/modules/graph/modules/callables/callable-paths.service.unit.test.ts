@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
@@ -16,7 +16,7 @@ import { CallableGraphService } from "./callable-graph.service";
 import { CallablePathsService } from "./callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { CallableId, CallEdge } from "@callidescope/core";
+import type { CallableId, CallEdge } from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Builds the callable lookup a path reconstruction reads names from. */

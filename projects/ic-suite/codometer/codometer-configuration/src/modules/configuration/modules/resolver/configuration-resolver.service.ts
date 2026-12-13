@@ -1,7 +1,7 @@
 import {
   InvalidConfigurationError,
   InvalidLimitValueError,
-} from "@codometer/core";
+} from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 import { z } from "zod";
 
@@ -44,7 +44,7 @@ import type {
   ResolvedCodometerOutput,
   ResolvedCodometerTreeSelector,
 } from "./resolved.types";
-import type { CodometerStatisticGroup } from "@codometer/core";
+import type { CodometerStatisticGroup } from "@codometer/interface";
 
 /**
  * Fills a validated configuration in, field by field, with what it left out. Not exported; `ConfigurationService` states what the layer answers, and this class holds how each default is arrived at.

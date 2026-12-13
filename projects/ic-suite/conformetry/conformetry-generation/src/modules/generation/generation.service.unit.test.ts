@@ -15,7 +15,7 @@ import type {
   FileSystemAdapter,
   GeneratorDefinition,
   GeneratorHookContext,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 class MockFileSystemAdapter implements FileSystemAdapter {
   private readonly directoryEntries = new Map<string, DirectoryEntry[]>();

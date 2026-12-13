@@ -11,7 +11,7 @@ import type {
   CallAddressStack,
   CallAddressTreeResult,
 } from "./callable-graph.types";
-import type { CallableId, StackFrame } from "@callidescope/core";
+import type { CallableId, StackFrame } from "@callidescope/interface";
 
 /**
  * Enumerates every simple path above or below one callable.

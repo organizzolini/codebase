@@ -1,6 +1,6 @@
 # coinagerie-output
 
-Renders and parses the markdown and JSON glossaries and compares them with the vocabulary of a codebase. It depends on `@coinagerie/configuration`, `@coinagerie/core`.
+Renders and parses the markdown and JSON glossaries and compares them with the vocabulary of a codebase. It depends on `@coinagerie/configuration`, `@coinagerie/interface`.
 
 ## Modules
 

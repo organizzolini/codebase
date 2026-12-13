@@ -8,7 +8,11 @@ import {
 } from "./report.constants";
 
 import type { FramedStack, MermaidDiagram } from "./report.types";
-import type { ReactFrame, ReactResult, StackFrame } from "@callidescope/core";
+import type {
+  ReactFrame,
+  ReactResult,
+  StackFrame,
+} from "@callidescope/interface";
 
 /**
  * Draws a set of call stacks as one mermaid flowchart.

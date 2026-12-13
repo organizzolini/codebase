@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -9,7 +9,7 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { MermaidReportService } from "./mermaid-report.service";
 import { MAXIMUM_DIAGRAM_NODES } from "./report.constants";
 
-import type { CallStack, StackFrame } from "@callidescope/core";
+import type { CallStack, StackFrame } from "@callidescope/interface";
 
 /** A frame whose identity is its name, so stacks can share callables. */
 function frame(name: string, overrides: Partial<StackFrame> = {}): StackFrame {

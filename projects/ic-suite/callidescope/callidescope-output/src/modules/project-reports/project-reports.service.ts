@@ -20,7 +20,7 @@ import type {
   ProjectReport,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 import type { ProjectProgram } from "@callidescope/trace";
 
 /**

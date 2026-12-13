@@ -16,7 +16,7 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { CallidescopeService } from "./callidescope.service";
 
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult } from "@callidescope/interface";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
 /** A workspace file beside no traced project, so none is skipped. */

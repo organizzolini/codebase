@@ -4,7 +4,7 @@ import ts from "typescript";
 import { DEPRECATED_TAG } from "./documentation.constants";
 
 import type { ReadDocumentationArguments } from "./documentation.types";
-import type { CallableDocumentation } from "@callidescope/core";
+import type { CallableDocumentation } from "@callidescope/interface";
 
 /**
  * Reads what a callable's documentation comment says about it.

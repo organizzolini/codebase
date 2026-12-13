@@ -14,7 +14,7 @@ import type {
   DirectoryEntry,
   FileSystemAdapter,
   GeneratorHookContext,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

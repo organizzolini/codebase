@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { FileSystemAdapter, GeneratorDefinition } from "@conformetry/core";
+import type {
+  FileSystemAdapter,
+  GeneratorDefinition,
+} from "@conformetry/interface";
 
 /** Post-generation formatting; the no-op default leaves it to the host. */
 export interface FormatterAdapter {

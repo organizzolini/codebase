@@ -6,7 +6,7 @@ import type {
   CodeStatisticsResult,
   CodometerSeverity,
   CustomStatisticResultInstance,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /** Arguments accepted when recording one metric within one target's index. */
 export interface AddMetricArguments {

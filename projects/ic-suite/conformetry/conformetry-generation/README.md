@@ -46,7 +46,7 @@ awaited. Hooks are plain functions, so a configuration cannot declare them in
 JSON, which cannot carry a function; any JavaScript or TypeScript configuration
 can. Import the types from
 `@conformetry/configuration`, which re-exports `GeneratorHook`,
-`GeneratorHookContext`, and `GeneratorHooks` from `@conformetry/core`; a
+`GeneratorHookContext`, and `GeneratorHooks` from `@conformetry/interface`; a
 configuration needs no other dependency to type its hooks.
 
 ```ts

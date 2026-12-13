@@ -21,7 +21,7 @@ describe("the coinagerie plugin installed from a registry", () => {
     packages: [
       "@coinagerie/cli",
       "@coinagerie/configuration",
-      "@coinagerie/core",
+      "@coinagerie/interface",
       "@coinagerie/languages",
       "@coinagerie/nx",
       "@coinagerie/output",

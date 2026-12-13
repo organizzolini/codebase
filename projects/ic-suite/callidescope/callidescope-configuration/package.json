@@ -4,7 +4,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@callidescope/core": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "jiti": "catalog:",
     "jsonc-parser": "catalog:",

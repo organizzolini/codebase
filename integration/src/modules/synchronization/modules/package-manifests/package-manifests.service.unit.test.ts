@@ -74,7 +74,7 @@ describe(PackageManifestsService, () => {
 
   describe("deriveMetadata", () => {
     it("derives expected metadata for a project", () => {
-      const projectPath = "projects/ic-suite/conformetry/conformetry-core";
+      const projectPath = "projects/ic-suite/conformetry/conformetry-interface";
       const derived = service.deriveMetadata({
         projectPath,
         rootManifest: mockRootManifest,

@@ -18,7 +18,7 @@ import type {
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerMarkdownOutput,
 } from "@codometer/configuration";
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** Builds a resolved custom statistic naming only the fields a test needs. */

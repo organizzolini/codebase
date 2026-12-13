@@ -17,7 +17,7 @@ import { JupyterService } from "./jupyter.service";
 import type {
   ConformetryDifference,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 interface CellSpec {
   kind: "code" | "markdown";

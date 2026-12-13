@@ -11,7 +11,7 @@ import type {
   AssembledCallableGraph,
   CallGraph,
 } from "./callable-graph.types";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 
 /**
  * Indexes resolved call edges and derives callable cycle, depth, and breadth measurements.

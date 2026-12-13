@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { usePackedSandbox } from "@codebase/testing/end-to-end";
 
-import type { CodometerReport } from "@codometer/core";
+import type { CodometerReport } from "@codometer/interface";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -16,7 +16,7 @@ describe("the packed codometer command", () => {
     packages: [
       "@codometer/cli",
       "@codometer/configuration",
-      "@codometer/core",
+      "@codometer/interface",
       "@codometer/languages",
       "@codometer/measurement",
       "@codometer/output",

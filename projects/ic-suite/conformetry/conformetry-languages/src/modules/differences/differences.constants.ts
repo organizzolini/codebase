@@ -1,7 +1,7 @@
 import type {
   ConformetryDifferenceLanguage,
   ConformetryDifferenceType,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 // 🔐 Private Constants
 

@@ -31,7 +31,7 @@ import type {
   DiscoveredCallable,
 } from "../callables/callables.types";
 import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
-import type { ReactNode, ReactTemplate } from "@callidescope/core";
+import type { ReactNode, ReactTemplate } from "@callidescope/interface";
 
 /** Assembles the callable graph for a set of in-memory files. */
 function assemble(files: Record<string, string>): AssembledCallableGraph {

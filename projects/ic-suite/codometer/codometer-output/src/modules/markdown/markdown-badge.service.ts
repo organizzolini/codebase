@@ -7,7 +7,7 @@ import type {
   CodeStatisticsResult,
   CodometerStatisticGroup,
   CustomStatisticResultInstance,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /**
  * Builds the shields.io badges and badge groups a codometer README block holds.

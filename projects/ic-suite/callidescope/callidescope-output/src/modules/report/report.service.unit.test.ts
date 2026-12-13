@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -8,7 +8,7 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { ReportService } from "./report.service";
 
-import type { CallStack, StackFrame } from "@callidescope/core";
+import type { CallStack, StackFrame } from "@callidescope/interface";
 
 /** Builds a stack frame for a printed tree. */
 function frame(

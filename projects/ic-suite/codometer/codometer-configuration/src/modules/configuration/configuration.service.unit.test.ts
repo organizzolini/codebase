@@ -6,7 +6,7 @@ import {
   InvalidConfigurationError,
   InvalidLimitValueError,
   UnknownConfigurationFileTypeError,
-} from "@codometer/core";
+} from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";

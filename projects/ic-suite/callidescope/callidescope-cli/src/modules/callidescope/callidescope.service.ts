@@ -31,7 +31,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
 } from "@callidescope/configuration";
-import type { CallableId, CallGraphSummary } from "@callidescope/core";
+import type { CallableId, CallGraphSummary } from "@callidescope/interface";
 import type {
   CallableCollection,
   DepthMeasurement,

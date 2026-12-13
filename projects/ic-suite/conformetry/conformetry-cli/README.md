@@ -448,7 +448,7 @@ instances: [{ patterns: ["src/modules/*"], tags: ["framework:nestjs"] }];
 ## Packages
 
 Conformetry is deliberately split so that embedding it does not mean depending
-on a CLI. `@conformetry/core` is the leaf — it depends on nothing else in the
+on a CLI. `@conformetry/interface` is the leaf — it depends on nothing else in the
 graph — and every other package declares exactly which siblings it may import.
 
 ### Hosts
@@ -462,7 +462,7 @@ graph — and every other package declares exactly which siblings it may import.
 
 | Package                                                                | Role                                                                                                                                                                  |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@conformetry/core`](../conformetry-core/README.md)                   | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
+| [`@conformetry/interface`](../conformetry-interface/README.md)         | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
 | [`@conformetry/configuration`](../conformetry-configuration/README.md) | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                        |
 | [`@conformetry/generation`](../conformetry-generation/README.md)       | The generator lifecycle, rendering each template through the configuration layer                                                                                      |
 | [`@conformetry/validation`](../conformetry-validation/README.md)       | Validation orchestration, language routing, finding deduplication                                                                                                     |

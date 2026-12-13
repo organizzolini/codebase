@@ -1,7 +1,7 @@
 import {
   buildCodeStatistics,
   buildCodometerReport,
-} from "@codometer/core/testing";
+} from "@codometer/interface/testing";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";

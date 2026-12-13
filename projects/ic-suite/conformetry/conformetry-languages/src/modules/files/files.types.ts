@@ -4,7 +4,7 @@ import type { MatchedInstance } from "@conformetry/configuration";
 import type {
   ConformetryDifference,
   ValidationFileResult,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /** Arguments for checking matched instances against the templates they matched. */
 export interface CheckInstanceFilesArguments {

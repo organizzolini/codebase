@@ -10,7 +10,7 @@ import { CallableGraphService } from "./modules/callables/callable-graph.service
 import { StronglyConnectedComponentsService } from "./strongly-connected-components.service";
 
 import type { CondensedGraph } from "./graph.types";
-import type { CallEdge } from "@callidescope/core";
+import type { CallEdge } from "@callidescope/interface";
 
 /** Condenses a graph described as `from -> to` pairs. */
 function condense(args: {

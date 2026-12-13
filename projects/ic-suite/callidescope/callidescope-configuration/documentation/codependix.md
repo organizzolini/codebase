@@ -9,7 +9,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
-  callidescope_core["callidescope-core"]
+  callidescope_interface["callidescope-interface"]
   callidescope_examples["callidescope-examples"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
@@ -17,7 +17,7 @@ graph LR
   configuration["configuration"]
   testing["testing"]
   callidescope_cli --> callidescope_configuration
-  callidescope_configuration --> callidescope_core
+  callidescope_configuration --> callidescope_interface
   callidescope_configuration --> configuration
   callidescope_configuration --> testing
   callidescope_examples --> callidescope_configuration

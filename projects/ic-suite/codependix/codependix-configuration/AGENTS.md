@@ -1,6 +1,6 @@
 # codependix-configuration
 
-Configuration reader, glob resolution, and boundary constraint definitions for Codependix. It depends on `@codependix/core`.
+Configuration reader, glob resolution, and boundary constraint definitions for Codependix. It depends on `@codependix/interface`.
 
 ## Modules
 

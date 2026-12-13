@@ -2,7 +2,7 @@
 
 TypeScript AST graph builder and depth and breadth measurement engine for
 callables and React component trees in Callidescope. It depends on
-`@callidescope/configuration`, `@callidescope/core`.
+`@callidescope/configuration`, `@callidescope/interface`.
 
 ## Modules
 

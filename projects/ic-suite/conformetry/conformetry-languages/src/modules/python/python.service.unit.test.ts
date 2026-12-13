@@ -11,7 +11,7 @@ import { PythonService } from "./python.service";
 import type {
   ConformetryDifference,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 const TEMPLATE = [
   "import os",

@@ -9,7 +9,7 @@ import type {
   CallGraph,
   MeasureBreadthArguments,
 } from "./callable-graph.types";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 
 /**
  * Measures how many distinct callables each callable calls directly.

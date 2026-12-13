@@ -2,7 +2,7 @@
 
 import type { ConformetryInstanceGroup } from "../instance-group/instance-group.types";
 import type { conformetryConfigurationSchema } from "./configuration.constants";
-import type { GeneratorHooks } from "@conformetry/core";
+import type { GeneratorHooks } from "@conformetry/interface";
 import type { z } from "zod";
 
 /** The loaded config: one entry per generator, as an array. */

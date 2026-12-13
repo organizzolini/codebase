@@ -1,4 +1,4 @@
-import type { LanguageValidatorDescriptor } from "@conformetry/core";
+import type { LanguageValidatorDescriptor } from "@conformetry/interface";
 
 // 🔐 Private Constants
 

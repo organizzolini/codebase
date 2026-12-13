@@ -25,7 +25,7 @@ import type {
   ConformetryDifference,
   InstanceScore,
   ValidationFileResult,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Renders conformance differences as human-readable text.

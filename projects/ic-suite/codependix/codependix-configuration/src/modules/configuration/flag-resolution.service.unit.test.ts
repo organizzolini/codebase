@@ -9,7 +9,7 @@ import { InputService } from "../input/input.service";
 import { RUN_MODE_CHOICES, RUN_MODE_SUBJECT } from "./configuration.constants";
 import { FlagResolutionService } from "./flag-resolution.service";
 
-import type { RunMode } from "@codependix/core";
+import type { RunMode } from "@codependix/interface";
 
 describe(FlagResolutionService, () => {
   let inputService: InputService;

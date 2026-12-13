@@ -12,7 +12,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AddressService } from "./address.service";
 
 import type { LocatedWorkspace } from "@callidescope/cli";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 import type { DiscoveredCallable } from "@callidescope/trace";
 
 /** The workspace configuration every run must name. */

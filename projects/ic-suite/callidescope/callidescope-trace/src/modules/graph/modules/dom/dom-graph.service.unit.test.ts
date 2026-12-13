@@ -13,7 +13,7 @@ import type {
   ReactNode,
   ReactNodeKind,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 function buildNode(args: {
   readonly children?: readonly ReactNode[];

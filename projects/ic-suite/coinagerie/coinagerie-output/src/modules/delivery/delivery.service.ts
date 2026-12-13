@@ -14,7 +14,7 @@ import type {
   ReadDestination,
 } from "./delivery.types";
 import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
-import type { GlossaryDifference } from "@coinagerie/core";
+import type { GlossaryDifference } from "@coinagerie/interface";
 
 /**
  * Checks and writes every configured glossary destination.

@@ -14,7 +14,7 @@ import type {
   DescribeCallableArguments,
   DiscoveredCallable,
 } from "./callables.types";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 
 /**
  * Walks every owned file and collects the callables a call stack can hold.

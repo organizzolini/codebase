@@ -34,7 +34,7 @@ import type {
   ProjectReport,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { ProjectGraph } from "@nx/devkit";
 

@@ -17,7 +17,7 @@ import {
 import { SignaturesService } from "./signatures.service";
 
 import type { ReadSignatureArguments } from "./signatures.types";
-import type { CallableSignature } from "@callidescope/core";
+import type { CallableSignature } from "@callidescope/interface";
 
 /** Builds the arguments for one named callable in an in-memory file. */
 function readArguments(args: {

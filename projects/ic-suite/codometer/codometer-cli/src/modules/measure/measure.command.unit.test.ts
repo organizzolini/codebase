@@ -4,7 +4,10 @@ import {
   ConfigurationModule,
   ConfigurationService,
 } from "@codometer/configuration";
-import { buildCodeStatistics, throwUnknown } from "@codometer/core/testing";
+import {
+  buildCodeStatistics,
+  throwUnknown,
+} from "@codometer/interface/testing";
 import { MeasureService } from "@codometer/measurement";
 import {
   DeliveryService,

@@ -8,14 +8,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_configuration["codometer-configuration"]
-  codometer_core["codometer-core"]
+  codometer_interface["codometer-interface"]
   codometer_languages["codometer-languages"]
   codometer_measurement["codometer-measurement"]
   configuration["configuration"]
   observability["observability"]
   testing["testing"]
   codometer_languages --> codometer_configuration
-  codometer_languages --> codometer_core
+  codometer_languages --> codometer_interface
   codometer_languages --> configuration
   codometer_languages --> observability
   codometer_languages --> testing

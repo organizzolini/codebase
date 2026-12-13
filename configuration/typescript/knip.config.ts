@@ -545,7 +545,7 @@ const config: KnipConfig = {
       entry: ["src/conformetry-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/conformetry/conformetry-core": {
+    "projects/ic-suite/conformetry/conformetry-interface": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",

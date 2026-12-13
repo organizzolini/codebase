@@ -8,7 +8,7 @@ import { TextService } from "../text/text.service";
 import { TypescriptService } from "../typescript/typescript.service";
 
 import type { ResolveValidatorsArguments } from "./languages.types";
-import type { ConformetryLanguageValidator } from "@conformetry/core";
+import type { ConformetryLanguageValidator } from "@conformetry/interface";
 
 /**
  * Answers which Languages a run needs, and applies the Fallback.

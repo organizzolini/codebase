@@ -31,7 +31,7 @@ describe("the conformetry plugin installed from a registry", () => {
     localScopes: ["@conformetry"],
     packages: [
       "@conformetry/configuration",
-      "@conformetry/core",
+      "@conformetry/interface",
       "@conformetry/generation",
       "@conformetry/languages",
       "@conformetry/nx",

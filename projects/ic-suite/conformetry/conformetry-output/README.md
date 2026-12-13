@@ -19,7 +19,7 @@ npm install --save-dev @conformetry/output
 | `inventory` | Renders the template and instance inventory: the indent ladder, the headings, and the match percentage |
 
 Both are rendering, and both used to live in
-[`@conformetry/core`](../conformetry-core/README.md) — which is why that package
+[`@conformetry/interface`](../conformetry-interface/README.md) — which is why that package
 could not be a contracts leaf. They are here so that "the host composes, the
 output renders" is true of conformetry the way it is of its three siblings, and
 so that adding a render format has exactly one home.

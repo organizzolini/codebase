@@ -19,7 +19,10 @@ import type {
   CodependixExportTarget,
   MapCommandOptions,
 } from "@codependix/configuration";
-import type { CodependixRunMode, ProjectRunResult } from "@codependix/core";
+import type {
+  CodependixRunMode,
+  ProjectRunResult,
+} from "@codependix/interface";
 
 // 🏷️ Types
 

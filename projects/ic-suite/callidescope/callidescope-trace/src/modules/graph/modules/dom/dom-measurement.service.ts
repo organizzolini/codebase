@@ -9,7 +9,11 @@ import type {
   DomNodeSummary,
   MeasureDomRootArguments,
 } from "./dom-graph.types";
-import type { CallableId, ReactLimits, ReactResult } from "@callidescope/core";
+import type {
+  CallableId,
+  ReactLimits,
+  ReactResult,
+} from "@callidescope/interface";
 
 /** Evaluates DOM depth, breadth, and opaque vendor paths for React roots. */
 @Injectable()

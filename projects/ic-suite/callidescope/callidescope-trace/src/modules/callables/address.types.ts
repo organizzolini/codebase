@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { DiscoveredCallable } from "./callables.types";
-import type { CallableId, SourceLocation } from "@callidescope/core";
+import type { CallableId, SourceLocation } from "@callidescope/interface";
 
 /** One declaration an ambiguous address could have meant. */
 export interface CallableAddressCandidate {

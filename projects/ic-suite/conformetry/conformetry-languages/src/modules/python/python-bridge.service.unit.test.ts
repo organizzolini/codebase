@@ -10,7 +10,7 @@ import { ScoringModule } from "../scoring/scoring.module";
 import { PythonBridgeService } from "./python-bridge.service";
 
 import type * as Testing from "@codebase/testing";
-import type { ConformetryDifference } from "@conformetry/core";
+import type { ConformetryDifference } from "@conformetry/interface";
 import type childProcess from "node:child_process";
 
 // Calls through by default so most tests exercise the real bridge; the

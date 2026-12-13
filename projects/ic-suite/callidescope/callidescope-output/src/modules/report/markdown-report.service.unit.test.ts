@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -28,7 +28,7 @@ import type {
   CallableBreadthReport,
   CallStack,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** A callable with the given breadth and no callees, named uniquely. */
 function callableBreadth(args: {

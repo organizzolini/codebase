@@ -10,7 +10,7 @@ import type {
   ReactLimits,
   ReactNode,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Arguments for reading one component's JSX template. */

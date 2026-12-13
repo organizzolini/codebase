@@ -26,7 +26,7 @@ import type {
   MarkdownAnchorHelpers,
   ResolvedCodometerMarkdownOutput,
 } from "@codometer/configuration";
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 
 /**
  * Writes generated code statistics badges into a markdown file.

@@ -9,7 +9,7 @@ import { ComponentTemplatesService } from "../components/component-templates.ser
 import { DomMeasurementService } from "./dom-measurement.service";
 import { DomTreeService } from "./dom-tree.service";
 
-import type { ReactNode, ReactNodeKind } from "@callidescope/core";
+import type { ReactNode, ReactNodeKind } from "@callidescope/interface";
 
 function node(kind: ReactNodeKind, tagName: string, line: number): ReactNode {
   return {

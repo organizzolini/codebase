@@ -7,7 +7,7 @@ import type {
 import type {
   CodometerSymbolKind,
   CodometerSymbolModifier,
-} from "@codometer/core";
+} from "@codometer/interface";
 import type { SourceFile } from "typescript";
 
 /** Arguments for analyzing a single source file. */

@@ -6,7 +6,10 @@ import type {
   TemplateDefinition,
   UnmatchedInstance,
 } from "@conformetry/configuration";
-import type { InstanceScore, ValidationFileResult } from "@conformetry/core";
+import type {
+  InstanceScore,
+  ValidationFileResult,
+} from "@conformetry/interface";
 
 /** Every finding one matched instance produced, kept with the instance. */
 export interface InstanceFileResults {

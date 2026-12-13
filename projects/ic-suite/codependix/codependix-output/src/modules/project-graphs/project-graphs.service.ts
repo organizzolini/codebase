@@ -30,14 +30,14 @@ import type {
   CodependixGraphType,
   ResolvedCodependixGraphOutput,
 } from "@codependix/configuration";
+import type { TypescriptProject } from "@codependix/file-imports";
 import type {
   CodependixRunMode,
   GraphRunOutcome,
   MarkdownSectionArguments,
   ProjectRunFailure,
   ProjectRunResult,
-} from "@codependix/core";
-import type { TypescriptProject } from "@codependix/file-imports";
+} from "@codependix/interface";
 import type { NestjsProject } from "@codependix/nestjs-modules";
 import type { Neighborhood, NxProject } from "@codependix/nx-projects";
 

@@ -24,7 +24,7 @@ import type {
   InventoriedInstance,
   InventoriedPairing,
   InventoriedTemplate,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Finds the generated code a workspace holds, and what explains it.

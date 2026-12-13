@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ConformetryDifference } from "@conformetry/core";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /** Arguments for comparing two JSON values. */
 export interface CompareJsonArguments {

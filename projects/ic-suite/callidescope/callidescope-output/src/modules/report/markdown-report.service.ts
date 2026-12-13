@@ -30,7 +30,7 @@ import type {
   CallStack,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Renders a run, or one project's slice of it, as markdown.

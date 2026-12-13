@@ -6,4 +6,4 @@ export type {
   DirectoryEntry,
   FileSystemAdapter,
   GeneratorDefinition,
-} from "@conformetry/core";
+} from "@conformetry/interface";

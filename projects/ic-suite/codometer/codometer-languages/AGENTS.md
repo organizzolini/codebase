@@ -1,6 +1,6 @@
 # codometer-languages
 
-Language parsers and comment analyzers across TypeScript, JSON, Markdown, Python, and SQL for Codometer. It depends on `@codometer/configuration`, `@codometer/core`.
+Language parsers and comment analyzers across TypeScript, JSON, Markdown, Python, and SQL for Codometer. It depends on `@codometer/configuration`, `@codometer/interface`.
 
 ## Modules
 

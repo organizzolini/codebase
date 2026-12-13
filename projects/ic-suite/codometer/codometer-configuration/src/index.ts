@@ -76,4 +76,4 @@ export type {
   WriteMarkdownOutputArguments,
 } from "./modules/configuration/output.types";
 // 📤 Exports
-export { CODOMETER_SYMBOL_KINDS } from "@codometer/core";
+export { CODOMETER_SYMBOL_KINDS } from "@codometer/interface";

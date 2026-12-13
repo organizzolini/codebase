@@ -7,7 +7,7 @@ import type {
   CodometerStatisticGroup,
   CodometerSymbolKind,
   CodometerSymbolModifier,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /** Measures an input: `language` counts declarations, `size` compressed bytes. */
 export type CodometerAnalysis = "language" | "size";

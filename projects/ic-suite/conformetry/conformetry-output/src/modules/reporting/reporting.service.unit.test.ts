@@ -5,7 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReportingService } from "./reporting.service";
 
-import type { InstanceScore, ValidationFileResult } from "@conformetry/core";
+import type {
+  InstanceScore,
+  ValidationFileResult,
+} from "@conformetry/interface";
 
 const WORKING_DIRECTORY = "/workspace";
 

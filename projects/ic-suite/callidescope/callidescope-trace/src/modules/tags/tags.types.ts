@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ReactNodeKind } from "@callidescope/core";
+import type { ReactNodeKind } from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Arguments for classifying one JSX element using its owning program's checker. */

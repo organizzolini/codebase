@@ -14,7 +14,7 @@ import type {
   ReactFrame,
   ReactNode,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Expands component templates and measures component depth and breadth. */
 @Injectable()

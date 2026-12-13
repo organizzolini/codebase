@@ -1,4 +1,4 @@
-import { buildCodeStatistics } from "@codometer/core/testing";
+import { buildCodeStatistics } from "@codometer/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

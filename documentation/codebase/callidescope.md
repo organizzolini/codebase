@@ -43,11 +43,11 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/meanderaw/meanderaw-cli` | 16 | 16 | 0 | 12 | 0 |
 | `projects/meanderaw/meanderaw-web` | 6 | 6 | 0 | 8 | 13 |
 | `projects/ic-suite/callidescope/callidescope-trace` | 10 | 11 | 1 | 8 | 0 |
-| `projects/ic-suite/codependix/codependix-core` | 0 | 1 | 1 | 0 | 0 |
-| `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 | 0 |
+| `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 | 0 |
+| `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-configuration` | 2 | 3 | 1 | 3 | 0 |
-| `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 | 0 |
-| `projects/ic-suite/conformetry/conformetry-core` | 0 | 1 | 1 | 0 | 0 |
+| `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 | 0 |
+| `projects/ic-suite/conformetry/conformetry-interface` | 0 | 1 | 1 | 0 | 0 |
 | `projects/affirmancy/affirmancy-cli` | 15 | 17 | 2 | 5 | 0 |
 | `projects/caelundas/caelundas-db` | 0 | 2 | 2 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 | 0 |
@@ -81,7 +81,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/conformetry/conformetry-validation` | 0 | 13 | 13 | 10 | 0 |
 | `projects/ic-suite/codometer/codometer-measurement` | 0 | 14 | 14 | 9 | 0 |
 | `projects/common/processes` | 0 | 17 | 17 | 12 | 0 |
-| `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 | 0 |
+| `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 | 0 |
 | `projects/lexico/lexico-db` | 0 | 17 | 17 | 0 | 0 |
 | `projects/meanderaw/meanderaw-db` | 0 | 17 | 17 | 8 | 0 |
 

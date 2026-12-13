@@ -17,7 +17,7 @@ import type {
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /** A resolved configuration and the absolute `path` it came from. */
 export interface LoadedConfiguration {

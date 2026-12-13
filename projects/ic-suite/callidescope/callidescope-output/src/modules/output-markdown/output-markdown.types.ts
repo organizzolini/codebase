@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { ResolvedCallidescopeMarkdownOutputConfiguration } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult } from "@callidescope/interface";
 
 /** Arguments for splicing a block between its anchors. */
 export interface SyncAnchoredBlockArguments {

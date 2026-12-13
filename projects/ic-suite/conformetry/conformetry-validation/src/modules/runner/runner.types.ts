@@ -3,7 +3,7 @@
 import type {
   ConformetryLanguageValidator,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /** Arguments for running one language validator over a prepared document set. */
 export interface RunLanguageValidatorArguments {

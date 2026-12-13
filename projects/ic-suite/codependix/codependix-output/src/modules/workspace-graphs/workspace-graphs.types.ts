@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { CombinedGraphEntry } from "../graph-run/graph-run.types";
-import type { ProjectRunResult } from "@codependix/core";
+import type { ProjectRunResult } from "@codependix/interface";
 
 /** One whole-workspace graph pass's outcome. */
 export interface WorkspaceGraphRunOutcome {

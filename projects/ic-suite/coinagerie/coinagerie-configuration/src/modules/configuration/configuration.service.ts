@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   ConfigurationFileNotFoundError,
   InvalidConfigurationError,
-} from "@coinagerie/core";
+} from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { z } from "zod";

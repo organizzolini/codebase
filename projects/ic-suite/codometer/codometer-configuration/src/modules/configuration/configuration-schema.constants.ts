@@ -5,7 +5,7 @@ import {
   CODOMETER_STATISTIC_GROUPS,
   CODOMETER_SYMBOL_KINDS,
   CODOMETER_SYMBOL_MODIFIERS,
-} from "@codometer/core";
+} from "@codometer/interface";
 import { z } from "zod";
 
 import {

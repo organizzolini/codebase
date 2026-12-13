@@ -21,7 +21,7 @@ import type {
   CallGraphResult,
   DeepStackFinding,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 // 🔬 Fixture expectations
 
@@ -519,15 +519,15 @@ describe("callidescope examples (integration)", () => {
         "projects/common/observability",
         "projects/common/processes",
         "projects/ic-suite/callidescope/callidescope-configuration",
-        "projects/ic-suite/callidescope/callidescope-core",
+        "projects/ic-suite/callidescope/callidescope-interface",
         EXAMPLES_DIRECTORY,
         GATED_LEAF_DIRECTORY,
         "projects/ic-suite/codependix/codependix-configuration",
-        "projects/ic-suite/codependix/codependix-core",
+        "projects/ic-suite/codependix/codependix-interface",
         "projects/ic-suite/codometer/codometer-configuration",
-        "projects/ic-suite/codometer/codometer-core",
+        "projects/ic-suite/codometer/codometer-interface",
         "projects/ic-suite/coinagerie/coinagerie-configuration",
-        "projects/ic-suite/coinagerie/coinagerie-core",
+        "projects/ic-suite/coinagerie/coinagerie-interface",
         "projects/ic-suite/coinagerie/coinagerie-languages",
       ]);
     });

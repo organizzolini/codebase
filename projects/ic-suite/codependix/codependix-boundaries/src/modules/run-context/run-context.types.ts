@@ -5,7 +5,7 @@ import type {
   CodependixProjectConfiguration,
   ResolvedCodependixConfiguration,
 } from "@codependix/configuration";
-import type { CodependixRunMode } from "@codependix/core";
+import type { CodependixRunMode } from "@codependix/interface";
 import type { NxProject, NxProjectGraph } from "@codependix/nx-projects";
 
 /** Everything every graph-type pass reads, resolved once per run. */

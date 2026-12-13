@@ -12,7 +12,7 @@ import type {
   WeighedConformetryDifference,
 } from "./files.types";
 import type { InstanceFile } from "@conformetry/configuration";
-import type { ValidationFileResult } from "@conformetry/core";
+import type { ValidationFileResult } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

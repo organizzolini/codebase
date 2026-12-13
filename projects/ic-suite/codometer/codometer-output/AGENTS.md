@@ -1,6 +1,6 @@
 # codometer-output
 
-Markdown badge rendering and JSON report formatting for Codometer measurements. It depends on `@codometer/configuration`, `@codometer/core`, `@codometer/measurement`.
+Markdown badge rendering and JSON report formatting for Codometer measurements. It depends on `@codometer/configuration`, `@codometer/interface`, `@codometer/measurement`.
 
 ## Modules
 

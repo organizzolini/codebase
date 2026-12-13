@@ -12,7 +12,7 @@ import {
 import { DocumentationService } from "./documentation.service";
 
 import type { ReadDocumentationArguments } from "./documentation.types";
-import type { CallableDocumentation } from "@callidescope/core";
+import type { CallableDocumentation } from "@callidescope/interface";
 
 /** Builds the arguments for one named callable in an in-memory file. */
 function readArguments(args: {

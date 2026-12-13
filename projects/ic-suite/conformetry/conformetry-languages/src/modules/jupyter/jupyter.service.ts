@@ -18,7 +18,7 @@ import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Checks that a Jupyter notebook conforms to its template.

@@ -5,8 +5,8 @@
   },
   "dependencies": {
     "@codependix/configuration": "workspace:*",
-    "@codependix/core": "workspace:*",
     "@codependix/file-imports": "workspace:*",
+    "@codependix/interface": "workspace:*",
     "@codependix/nestjs-modules": "workspace:*",
     "@codependix/nx-projects": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

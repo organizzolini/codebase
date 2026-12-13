@@ -8,7 +8,7 @@ import type {
   UnmatchedInstance,
   UnmatchedReason,
 } from "@conformetry/configuration";
-import type { ValidationFileResult } from "@conformetry/core";
+import type { ValidationFileResult } from "@conformetry/interface";
 
 /**
  * Turns instances matching no template into ordinary findings.

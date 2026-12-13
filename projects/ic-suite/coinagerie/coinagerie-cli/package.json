@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@coinagerie/configuration": "workspace:*",
-    "@coinagerie/core": "workspace:*",
+    "@coinagerie/interface": "workspace:*",
     "@coinagerie/output": "workspace:*",
     "@coinagerie/vocabulary": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

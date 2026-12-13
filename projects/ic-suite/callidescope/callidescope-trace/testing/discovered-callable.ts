@@ -1,8 +1,8 @@
-import { buildCallableNode } from "@callidescope/core/testing";
+import { buildCallableNode } from "@callidescope/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
 
 import type { DiscoveredCallable } from "../src/modules/callables/callables.types";
-import type { CallableNode } from "@callidescope/core";
+import type { CallableNode } from "@callidescope/interface";
 
 /**
  * Builds a discovered callable for tests that only read its described node.

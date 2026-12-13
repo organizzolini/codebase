@@ -5,7 +5,11 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 
 import type { CondensedGraph, DirectedGraph } from "../../graph.types";
 import type { ComponentGraphContext } from "./component-graph.types";
-import type { CallableId, ReactNode, ReactTemplate } from "@callidescope/core";
+import type {
+  CallableId,
+  ReactNode,
+  ReactTemplate,
+} from "@callidescope/interface";
 
 /** Builds the condensed React component graph and cycle depths. */
 @Injectable()

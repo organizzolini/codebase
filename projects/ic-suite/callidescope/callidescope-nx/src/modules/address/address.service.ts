@@ -9,7 +9,7 @@ import { Injectable } from "@nestjs/common";
 
 import type { LookupArguments, LookupResult } from "./address.types";
 import type { LocatedWorkspace } from "@callidescope/cli";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 import type { BreadthReport } from "@callidescope/output";
 
 /**

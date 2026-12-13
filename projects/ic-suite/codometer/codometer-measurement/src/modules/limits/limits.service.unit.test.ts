@@ -1,4 +1,4 @@
-import { buildCodeStatistics } from "@codometer/core/testing";
+import { buildCodeStatistics } from "@codometer/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -16,7 +16,7 @@ import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerLimit,
 } from "@codometer/configuration";
-import type { CodometerSeverity } from "@codometer/core";
+import type { CodometerSeverity } from "@codometer/interface";
 
 const zeroes = buildCodeStatistics();
 

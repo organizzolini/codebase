@@ -33,7 +33,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult } from "@callidescope/interface";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";
 

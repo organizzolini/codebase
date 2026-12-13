@@ -13,7 +13,7 @@ import type {
   BoundaryVerdict,
   UnmatchedSelection,
 } from "@codependix/boundaries";
-import type { GraphRunOutcome } from "@codependix/core";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 /**
  * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.

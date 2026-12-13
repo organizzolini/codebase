@@ -14,7 +14,7 @@ import type {
   ConformetryDifference,
   ConformetryDifferenceLanguage,
   ConformetryDifferenceType,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Builds and narrows structured conformance differences.

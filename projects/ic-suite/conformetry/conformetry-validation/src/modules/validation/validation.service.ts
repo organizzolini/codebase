@@ -17,7 +17,7 @@ import type {
   RunValidationResult,
 } from "./validation.types";
 import type { MatchedInstance } from "@conformetry/configuration";
-import type { ConformetryLanguageValidator } from "@conformetry/core";
+import type { ConformetryLanguageValidator } from "@conformetry/interface";
 
 /**
  * Runs a conformetry validation: matches instances, checks files, then compares contents.

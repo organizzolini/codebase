@@ -31,12 +31,12 @@ import type {
 import type { WorkspaceGraphRunOutcome } from "./workspace-graphs.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type { TypescriptImportGraph } from "@codependix/file-imports";
 import type {
   CodependixRunMode,
   MarkdownSectionArguments,
   ProjectRunResult,
-} from "@codependix/core";
-import type { TypescriptImportGraph } from "@codependix/file-imports";
+} from "@codependix/interface";
 import type { NestjsModuleGraph } from "@codependix/nestjs-modules";
 import type { WorkspaceGraph } from "@codependix/nx-projects";
 

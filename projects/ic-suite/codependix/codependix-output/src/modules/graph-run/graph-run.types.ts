@@ -1,12 +1,12 @@
 // 🏷️ Types
 
 import type { CodependixGraphType } from "@codependix/configuration";
-import type { GraphRunOutcome } from "@codependix/core";
 import type {
   FileImportsWorkspaceGraph,
   PythonImportGraph,
   TypescriptImportGraph,
 } from "@codependix/file-imports";
+import type { GraphRunOutcome } from "@codependix/interface";
 import type {
   NestjsModuleGraph,
   NestjsModulesWorkspaceGraph,

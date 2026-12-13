@@ -23,12 +23,12 @@
 | `projects/ic-suite/codometer/codometer-configuration` | 9 | 9 | 0 | 4 |
 | `projects/ic-suite/coinagerie/coinagerie-configuration` | 3 | 3 | 0 | 3 |
 | `projects/ic-suite/callidescope/callidescope-configuration` | 7 | 8 | 1 | 7 |
-| `projects/ic-suite/codependix/codependix-core` | 0 | 1 | 1 | 0 |
-| `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 |
-| `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 |
+| `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 |
 | `projects/common/processes` | 3 | 17 | 14 | 12 |
-| `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 |
+| `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom
 

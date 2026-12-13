@@ -1,6 +1,6 @@
 # callidescope-configuration
 
-Configuration loader, entry point resolution, and depth limit definitions for Callidescope. It depends on `@callidescope/core`.
+Configuration loader, entry point resolution, and depth limit definitions for Callidescope. It depends on `@callidescope/interface`.
 
 ## Modules
 

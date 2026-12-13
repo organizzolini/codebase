@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 
 /** Anchor helpers a `write` function would otherwise reimplement. */
 export interface MarkdownAnchorHelpers {

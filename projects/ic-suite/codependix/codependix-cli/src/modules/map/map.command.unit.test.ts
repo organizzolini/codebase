@@ -30,7 +30,7 @@ import { MapCommand } from "./map.command";
 
 import type { LoggerService } from "@codebase/observability";
 import type { MapCommandOptions } from "@codependix/configuration";
-import type { GraphRunOutcome, RunMode } from "@codependix/core";
+import type { GraphRunOutcome, RunMode } from "@codependix/interface";
 import type { CombinedGraphExports } from "@codependix/output";
 
 /**

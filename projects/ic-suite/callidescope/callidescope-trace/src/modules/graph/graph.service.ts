@@ -19,7 +19,7 @@ import type {
   CallableId,
   ReactResult,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Orchestrates graph assembly and measurement across callables, components, and DOM.

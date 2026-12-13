@@ -8,7 +8,7 @@ import type {
   LanguageValidatorResult,
   PreparedValidationDocument,
   ValidationFileResult,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Runs a language validator over a prepared document set.

@@ -10,7 +10,7 @@ import { CallableBreadthService } from "./callable-breadth.service";
 import { CallableGraphService } from "./callable-graph.service";
 
 import type { AssembledCallableGraph } from "./callable-graph.types";
-import type { CallEdge } from "@callidescope/core";
+import type { CallEdge } from "@callidescope/interface";
 
 /** Assembles a callable graph from ids and edges. */
 function assemblePairs(args: {

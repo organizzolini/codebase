@@ -1,5 +1,5 @@
 import type { GraphTypePassOutcome } from "./graph-run.types";
-import type { GraphRunOutcome } from "@codependix/core";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 // 🔐 Private Constants
 

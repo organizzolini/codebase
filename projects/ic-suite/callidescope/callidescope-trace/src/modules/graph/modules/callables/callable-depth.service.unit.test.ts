@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -17,7 +17,11 @@ import { CallablePathsService } from "./callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { CallGraph } from "./callable-graph.types";
-import type { CallableId, CallEdge, UnresolvedCall } from "@callidescope/core";
+import type {
+  CallableId,
+  CallEdge,
+  UnresolvedCall,
+} from "@callidescope/interface";
 
 /** Builds the callable lookup a traversal reads names from. */
 function buildCallables(ids: string[]): Map<CallableId, DiscoveredCallable> {

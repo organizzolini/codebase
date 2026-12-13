@@ -12,7 +12,7 @@ import {
 } from "./configuration.constants";
 
 import type { MapCommandOptions } from "./configuration.types";
-import type { RunMode, RunModeSelection } from "@codependix/core";
+import type { RunMode, RunModeSelection } from "@codependix/interface";
 
 /**
  * Reads the command line into what the run will do. Internal to this module, since

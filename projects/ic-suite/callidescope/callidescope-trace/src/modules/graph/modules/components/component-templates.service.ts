@@ -16,7 +16,11 @@ import type {
   CollectComponentTemplateArguments,
   ComponentWalkFrame,
 } from "./component-graph.types";
-import type { CallableId, ReactNode, ReactTemplate } from "@callidescope/core";
+import type {
+  CallableId,
+  ReactNode,
+  ReactTemplate,
+} from "@callidescope/interface";
 
 /** Reads the statically described JSX tree from a component callable. */
 @Injectable()

@@ -6,7 +6,7 @@ import type {
   ReactLimits,
   ReactNode,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Component members already expanded on the current recursive DOM path. */
 export interface DomExpansionState {

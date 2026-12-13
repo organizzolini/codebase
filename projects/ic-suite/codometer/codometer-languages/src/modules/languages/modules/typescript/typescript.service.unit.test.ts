@@ -21,7 +21,7 @@ import type {
 } from "../../../comments/comments.types";
 import type { TypescriptSymbolCounter } from "./typescript.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { CodometerSymbolKind } from "@codometer/core";
+import type { CodometerSymbolKind } from "@codometer/interface";
 
 /** Writes each source into a fresh directory, in step with its file name. */
 function stageSources(fileNames: string[], contents: string[]): string {

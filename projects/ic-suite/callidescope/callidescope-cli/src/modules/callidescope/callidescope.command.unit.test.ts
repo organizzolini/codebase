@@ -41,7 +41,7 @@ import type {
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/configuration";
-import type { CallGraphResult, ProjectReport } from "@callidescope/core";
+import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { CapturedOutput } from "@codebase/testing";
 import type {

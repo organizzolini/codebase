@@ -30,7 +30,7 @@ describe("the packed callidescope command", () => {
     packages: [
       "@callidescope/cli",
       "@callidescope/configuration",
-      "@callidescope/core",
+      "@callidescope/interface",
       "@callidescope/trace",
       "@callidescope/output",
     ],

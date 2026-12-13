@@ -52,7 +52,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   // Conformetry (8)
   "projects/ic-suite/conformetry/conformetry-cli",
   "projects/ic-suite/conformetry/conformetry-configuration",
-  "projects/ic-suite/conformetry/conformetry-core",
+  "projects/ic-suite/conformetry/conformetry-interface",
   "projects/ic-suite/conformetry/conformetry-generation",
   "projects/ic-suite/conformetry/conformetry-languages",
   "projects/ic-suite/conformetry/conformetry-nx",
@@ -62,7 +62,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   // Codometer (7)
   "projects/ic-suite/codometer/codometer-cli",
   "projects/ic-suite/codometer/codometer-configuration",
-  "projects/ic-suite/codometer/codometer-core",
+  "projects/ic-suite/codometer/codometer-interface",
   "projects/ic-suite/codometer/codometer-languages",
   "projects/ic-suite/codometer/codometer-measurement",
   "projects/ic-suite/codometer/codometer-nx",
@@ -71,7 +71,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   // Callidescope (6)
   "projects/ic-suite/callidescope/callidescope-cli",
   "projects/ic-suite/callidescope/callidescope-configuration",
-  "projects/ic-suite/callidescope/callidescope-core",
+  "projects/ic-suite/callidescope/callidescope-interface",
   "projects/ic-suite/callidescope/callidescope-trace",
   "projects/ic-suite/callidescope/callidescope-nx",
   "projects/ic-suite/callidescope/callidescope-output",
@@ -80,7 +80,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/codependix/codependix-boundaries",
   "projects/ic-suite/codependix/codependix-cli",
   "projects/ic-suite/codependix/codependix-configuration",
-  "projects/ic-suite/codependix/codependix-core",
+  "projects/ic-suite/codependix/codependix-interface",
   "projects/ic-suite/codependix/codependix-file-imports",
   "projects/ic-suite/codependix/codependix-nestjs-modules",
   "projects/ic-suite/codependix/codependix-nx",
@@ -90,7 +90,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   // Coinagerie (7)
   "projects/ic-suite/coinagerie/coinagerie-cli",
   "projects/ic-suite/coinagerie/coinagerie-configuration",
-  "projects/ic-suite/coinagerie/coinagerie-core",
+  "projects/ic-suite/coinagerie/coinagerie-interface",
   "projects/ic-suite/coinagerie/coinagerie-languages",
   "projects/ic-suite/coinagerie/coinagerie-nx",
   "projects/ic-suite/coinagerie/coinagerie-output",

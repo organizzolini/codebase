@@ -14,14 +14,14 @@ import {
 import type { PythonImportGraphExport } from "../graph-run/graph-run.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type { PythonProject } from "@codependix/file-imports";
 import type {
   CodependixRunMode,
   GraphRunOutcome,
   MarkdownSectionArguments,
   ProjectRunFailure,
   ProjectRunResult,
-} from "@codependix/core";
-import type { PythonProject } from "@codependix/file-imports";
+} from "@codependix/interface";
 
 /**
  * Builds and delivers every configured Python file-level import graph export.

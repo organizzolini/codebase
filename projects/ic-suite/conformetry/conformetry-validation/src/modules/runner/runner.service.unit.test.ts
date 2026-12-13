@@ -7,7 +7,7 @@ import { RunnerService } from "./runner.service";
 import type {
   ConformetryLanguageValidator,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 function createDocument(filename: string): PreparedValidationDocument {
   return {

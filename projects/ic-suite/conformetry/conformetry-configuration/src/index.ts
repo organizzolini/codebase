@@ -44,4 +44,4 @@ export type {
   GeneratorHook,
   GeneratorHookContext,
   GeneratorHooks,
-} from "@conformetry/core";
+} from "@conformetry/interface";

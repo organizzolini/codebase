@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@codometer/configuration": "workspace:*",
-    "@codometer/core": "workspace:*",
+    "@codometer/interface": "workspace:*",
     "@codometer/languages": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "ignore": "catalog:",

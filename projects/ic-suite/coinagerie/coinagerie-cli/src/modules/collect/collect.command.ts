@@ -5,7 +5,7 @@ import {
 import {
   InvalidConfigurationError,
   MalformedGlossaryError,
-} from "@coinagerie/core";
+} from "@coinagerie/interface";
 import {
   ComparisonService,
   DeliveryService,

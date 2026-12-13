@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -14,7 +14,7 @@ import type {
   ProjectLimits,
   ProjectLimitsLookup,
 } from "@callidescope/configuration";
-import type { CallableId, ProjectReport } from "@callidescope/core";
+import type { CallableId, ProjectReport } from "@callidescope/interface";
 import type { DiscoveredCallable } from "@callidescope/trace";
 
 /**

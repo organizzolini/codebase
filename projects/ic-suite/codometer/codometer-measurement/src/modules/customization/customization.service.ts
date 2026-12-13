@@ -6,7 +6,7 @@ import { TreeService } from "../tree/tree.service";
 
 import type { CustomizationInput } from "./customization.types";
 import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
-import type { CustomStatisticResult } from "@codometer/core";
+import type { CustomStatisticResult } from "@codometer/interface";
 import type {
   CommentCounter,
   CommentMeasurement,

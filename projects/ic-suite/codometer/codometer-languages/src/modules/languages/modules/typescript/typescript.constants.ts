@@ -4,7 +4,7 @@ import type { TypescriptResult } from "./typescript.types";
 import type {
   CodometerSymbolKind,
   CodometerSymbolModifier,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 // 🔐 Private Constants
 

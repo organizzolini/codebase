@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { CallidescopeOutputFormat } from "@callidescope/configuration";
-import type { CallableId, SourceLocation } from "@callidescope/core";
+import type { CallableId, SourceLocation } from "@callidescope/interface";
 import type {
   CallableDirectCalls,
   CallAddressTreeResult,

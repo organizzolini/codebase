@@ -9,13 +9,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   codometer_cli["codometer-cli"]
   codometer_configuration["codometer-configuration"]
-  codometer_core["codometer-core"]
+  codometer_interface["codometer-interface"]
   codometer_examples["codometer-examples"]
   configuration["configuration"]
   testing["testing"]
   codometer_examples -.-> codometer_cli
   codometer_examples --> codometer_configuration
-  codometer_examples --> codometer_core
+  codometer_examples --> codometer_interface
   codometer_examples --> configuration
   codometer_examples --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px

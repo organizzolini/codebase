@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   ConfigurationFileNotFoundError,
   InvalidConfigurationError,
-} from "@coinagerie/core";
+} from "@coinagerie/interface";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";

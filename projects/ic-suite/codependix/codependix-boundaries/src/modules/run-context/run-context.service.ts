@@ -16,7 +16,7 @@ import type {
   MapCommandOptions,
   ResolvedCodependixConfiguration,
 } from "@codependix/configuration";
-import type { CodependixRunMode } from "@codependix/core";
+import type { CodependixRunMode } from "@codependix/interface";
 import type { NxProject, NxProjectGraph } from "@codependix/nx-projects";
 
 /**

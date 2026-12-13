@@ -16,7 +16,7 @@ import { ReportingService } from "./reporting.service";
 
 import type { MapRunResult } from "../graph-run/graph-run.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { GraphRunOutcome } from "@codependix/core";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
   cycle: undefined,

@@ -4,7 +4,11 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 
 import type { DirectedGraph } from "../../graph.types";
 import type { DomGraphContext } from "./dom-graph.types";
-import type { CallableId, ReactNode, ReactTemplate } from "@callidescope/core";
+import type {
+  CallableId,
+  ReactNode,
+  ReactTemplate,
+} from "@callidescope/interface";
 
 /** Condenses component cycles so DOM tree walks terminate deterministically. */
 @Injectable()

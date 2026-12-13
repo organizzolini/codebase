@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { InstanceScore, ValidationFileResult } from "@conformetry/core";
+import type {
+  InstanceScore,
+  ValidationFileResult,
+} from "@conformetry/interface";
 
 /** Arguments for rendering one instance/template location line. */
 export interface FormatLocationArguments {

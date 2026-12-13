@@ -12,7 +12,7 @@ import { MarkdownService } from "./markdown.service";
 import type {
   ConformetryDifference,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 function createDocument(args: {
   instance: string;

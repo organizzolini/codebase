@@ -27,7 +27,7 @@ describe("the packed conformetry command", () => {
     packages: [
       "@conformetry/cli",
       "@conformetry/configuration",
-      "@conformetry/core",
+      "@conformetry/interface",
       "@conformetry/generation",
       "@conformetry/languages",
       "@conformetry/output",

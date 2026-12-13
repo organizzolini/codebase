@@ -6,7 +6,7 @@ import type {
   CodometerFormat,
   CodometerInput,
 } from "./configuration.types";
-import type { CodometerSeverity } from "@codometer/core";
+import type { CodometerSeverity } from "@codometer/interface";
 
 // 🔐 Private Constants
 

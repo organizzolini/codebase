@@ -39,7 +39,7 @@ import type {
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
 } from "./configuration.types";
-import type { RunMode, RunModeSelection } from "@codependix/core";
+import type { RunMode, RunModeSelection } from "@codependix/interface";
 
 /**
  * Loads, validates, and resolves codependix configuration. Per-project resolution is kept apart

@@ -12,7 +12,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { InstancesCommand } from "./instances.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { InventoriedInstance } from "@conformetry/core";
+import type { InventoriedInstance } from "@conformetry/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";

@@ -25,7 +25,7 @@ import type {
   GraphRunContext,
 } from "@codependix/boundaries";
 import type { MapCommandOptions } from "@codependix/configuration";
-import type { CodependixRunMode, RunMode } from "@codependix/core";
+import type { CodependixRunMode, RunMode } from "@codependix/interface";
 import type {
   CombinedGraphExports,
   CombinedOutputFormat,

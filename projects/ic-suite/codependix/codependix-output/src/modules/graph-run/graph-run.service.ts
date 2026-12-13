@@ -23,7 +23,7 @@ import type {
   MapRunResult,
 } from "./graph-run.types";
 import type { GraphRunContext } from "@codependix/boundaries";
-import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/core";
+import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
 
 /**
  * Orchestrates every configured graph export, one pass per graph type. Each pass isolates a

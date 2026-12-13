@@ -1,6 +1,6 @@
 # conformetry-validation
 
-Template matching, existence verification, and conformance validation orchestrator for Conformetry. It depends on `@conformetry/configuration`, `@conformetry/core`, `@conformetry/languages`.
+Template matching, existence verification, and conformance validation orchestrator for Conformetry. It depends on `@conformetry/configuration`, `@conformetry/interface`, `@conformetry/languages`.
 
 ## Modules
 

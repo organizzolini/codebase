@@ -24,7 +24,7 @@ import type {
   CallEdge,
   SourceLocation,
   UnresolvedCall,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Turns every callable's body into call-graph edges.

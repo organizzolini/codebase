@@ -45,7 +45,7 @@
 `││├` **[conformetry-validation](projects/ic-suite/conformetry/conformetry-validation)** - Coordinates conformance checks [![npm](https://img.shields.io/npm/v/@conformetry/validation?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/validation)\
 `││├` **[conformetry-generation](projects/ic-suite/conformetry/conformetry-generation)** - Generates project files from templates [![npm](https://img.shields.io/npm/v/@conformetry/generation?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/generation)\
 `││├` **[conformetry-languages](projects/ic-suite/conformetry/conformetry-languages)** - Compares instances across languages [![npm](https://img.shields.io/npm/v/@conformetry/languages?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/languages)\
-`││├` **[conformetry-core](projects/ic-suite/conformetry/conformetry-core)** - Shared generation and conformance contracts [![npm](https://img.shields.io/npm/v/@conformetry/core?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/core)\
+`││├` **[conformetry-interface](projects/ic-suite/conformetry/conformetry-interface)** - Shared generation and conformance contracts [![npm](https://img.shields.io/npm/v/@conformetry/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/interface)\
 `││├` **[conformetry-agents](projects/ic-suite/conformetry/conformetry-agents)** - Guidance for using generation and conformance tools\
 `││└` **[conformetry-examples](projects/ic-suite/conformetry/conformetry-examples)** - Examples of generation and conformance features\
 `│├` 🔬 **callidescope** — Traces call stacks and measures their depth and breadth\
@@ -54,7 +54,7 @@
 `││├` **[callidescope-configuration](projects/ic-suite/callidescope/callidescope-configuration)** - Resolves tracing limits and output [![npm](https://img.shields.io/npm/v/@callidescope/configuration?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/configuration)\
 `││├` **[callidescope-output](projects/ic-suite/callidescope/callidescope-output)** - Renders call stack tracing results [![npm](https://img.shields.io/npm/v/@callidescope/output?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/output)\
 `││├` **[callidescope-trace](projects/ic-suite/callidescope/callidescope-trace)** - Builds call graphs and measures them [![npm](https://img.shields.io/npm/v/@callidescope/trace?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/trace)\
-`││├` **[callidescope-core](projects/ic-suite/callidescope/callidescope-core)** - Shared call graph and finding definitions [![npm](https://img.shields.io/npm/v/@callidescope/core?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/core)\
+`││├` **[callidescope-interface](projects/ic-suite/callidescope/callidescope-interface)** - Shared call graph and finding definitions [![npm](https://img.shields.io/npm/v/@callidescope/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/interface)\
 `││├` **[callidescope-agents](projects/ic-suite/callidescope/callidescope-agents)** - Guidance for using call stack tracing tools\
 `││└` **[callidescope-examples](projects/ic-suite/callidescope/callidescope-examples)** - Examples of call stack tracing features\
 `│├` ⏲️ **codometer** — Measures codebases and checks configured limits\
@@ -64,7 +64,7 @@
 `││├` **[codometer-output](projects/ic-suite/codometer/codometer-output)** - Renders and writes measurement reports [![npm](https://img.shields.io/npm/v/@codometer/output?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/output)\
 `││├` **[codometer-measurement](projects/ic-suite/codometer/codometer-measurement)** - Measures files against limits [![npm](https://img.shields.io/npm/v/@codometer/measurement?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/measurement)\
 `││├` **[codometer-languages](projects/ic-suite/codometer/codometer-languages)** - Analyzes languages for measurement [![npm](https://img.shields.io/npm/v/@codometer/languages?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/languages)\
-`││├` **[codometer-core](projects/ic-suite/codometer/codometer-core)** - Shared measurement contracts and errors [![npm](https://img.shields.io/npm/v/@codometer/core?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/core)\
+`││├` **[codometer-interface](projects/ic-suite/codometer/codometer-interface)** - Shared measurement contracts and errors [![npm](https://img.shields.io/npm/v/@codometer/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/interface)\
 `││├` **[codometer-agents](projects/ic-suite/codometer/codometer-agents)** - Guidance for using code measurement tools\
 `││└` **[codometer-examples](projects/ic-suite/codometer/codometer-examples)** - Examples of code measurement features\
 `│├` 🕸️ **codependix** — Maps dependencies and checks architectural boundaries\
@@ -76,7 +76,7 @@
 `││├` **[codependix-file-imports](projects/ic-suite/codependix/codependix-file-imports)** - Builds graphs from file imports [![npm](https://img.shields.io/npm/v/@codependix/file-imports?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/file-imports)\
 `││├` **[codependix-nestjs-modules](projects/ic-suite/codependix/codependix-nestjs-modules)** - Builds graphs from app modules [![npm](https://img.shields.io/npm/v/@codependix/nestjs-modules?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/nestjs-modules)\
 `││├` **[codependix-nx-projects](projects/ic-suite/codependix/codependix-nx-projects)** - Builds graphs between workspace projects [![npm](https://img.shields.io/npm/v/@codependix/nx-projects?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/nx-projects)\
-`││├` **[codependix-core](projects/ic-suite/codependix/codependix-core)** - Shared dependency graph contracts and results [![npm](https://img.shields.io/npm/v/@codependix/core?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/core)\
+`││├` **[codependix-interface](projects/ic-suite/codependix/codependix-interface)** - Shared dependency graph contracts and results [![npm](https://img.shields.io/npm/v/@codependix/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/interface)\
 `││├` **[codependix-agents](projects/ic-suite/codependix/codependix-agents)** - Guidance for using dependency graph tools\
 `││└` **[codependix-examples](projects/ic-suite/codependix/codependix-examples)** - Examples of dependency graph features\
 `│└` 🪙 **coinagerie** — Collects codebase vocabulary and maintains glossaries\
@@ -86,7 +86,7 @@
 `│ ├` **[coinagerie-output](projects/ic-suite/coinagerie/coinagerie-output)** - Renders glossaries and checks vocabulary [![npm](https://img.shields.io/npm/v/@coinagerie/output?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/output)\
 `│ ├` **[coinagerie-vocabulary](projects/ic-suite/coinagerie/coinagerie-vocabulary)** - Collects vocabulary from source files [![npm](https://img.shields.io/npm/v/@coinagerie/vocabulary?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/vocabulary)\
 `│ ├` **[coinagerie-languages](projects/ic-suite/coinagerie/coinagerie-languages)** - Extracts identifiers from languages [![npm](https://img.shields.io/npm/v/@coinagerie/languages?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/languages)\
-`│ ├` **[coinagerie-core](projects/ic-suite/coinagerie/coinagerie-core)** - Shared vocabulary and glossary contracts [![npm](https://img.shields.io/npm/v/@coinagerie/core?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/core)\
+`│ ├` **[coinagerie-interface](projects/ic-suite/coinagerie/coinagerie-interface)** - Shared vocabulary and glossary contracts [![npm](https://img.shields.io/npm/v/@coinagerie/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/interface)\
 `│ ├` **[coinagerie-agents](projects/ic-suite/coinagerie/coinagerie-agents)** - Guidance for using vocabulary tools\
 `│ └` **[coinagerie-examples](projects/ic-suite/coinagerie/coinagerie-examples)** - Examples of vocabulary collection features\
 `│`\

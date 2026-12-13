@@ -8,7 +8,7 @@ import type {
   CallStack,
   ProjectReport,
   StackFrame,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Anything holding a frame list, such as a `CallStack`. */
 export interface FramedStack {

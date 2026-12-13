@@ -12,7 +12,11 @@ import type {
   ComponentNodeSummary,
   MeasureComponentRootArguments,
 } from "./component-graph.types";
-import type { CallableId, ReactLimits, ReactResult } from "@callidescope/core";
+import type {
+  CallableId,
+  ReactLimits,
+  ReactResult,
+} from "@callidescope/interface";
 
 /** Evaluates component depth and breadth limits for configured React roots. */
 @Injectable()

@@ -39,7 +39,7 @@ import type {
   ConformetryGeneratorDefinition,
   ParsedGeneratorEntry,
 } from "./configuration.types";
-import type { GeneratorHooks } from "@conformetry/core";
+import type { GeneratorHooks } from "@conformetry/interface";
 
 /**
  * The single entry point for configuration questions: load a config file, find templates and instances, and prompt for inputs.

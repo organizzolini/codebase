@@ -1,0 +1,36 @@
+export { CallidescopeInterfaceModule } from "./modules/callidescope-interface/callidescope-interface.module";
+
+export { CallidescopeInterfaceService } from "./modules/callidescope-interface/callidescope-interface.service";
+// 📤 Exports
+export type {
+  CallableBreadthReport,
+  CallableDocumentation,
+  CallableId,
+  CallableKind,
+  CallableNode,
+  CallableParameter,
+  CallableSignature,
+  CallEdge,
+  CallGraphResult,
+  CallGraphSummary,
+  CallStack,
+  DeepStackFinding,
+  EdgeResolution,
+  EntryPoint,
+  EntryPointKind,
+  MeasurementResult,
+  ProjectReport,
+  ReactFrame,
+  ReactLimits,
+  ReactMetric,
+  ReactNode,
+  ReactNodeKind,
+  ReactResult,
+  ReactTemplate,
+  SourceLocation,
+  StackFrame,
+  UnresolvedCall,
+  UnresolvedReason,
+  WideCallableCallee,
+  WideCallableFinding,
+} from "./modules/callidescope-interface/callidescope-interface.types";

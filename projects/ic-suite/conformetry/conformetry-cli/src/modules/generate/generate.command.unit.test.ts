@@ -10,7 +10,7 @@ import { GenerateCommand } from "./generate.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ConformetryConfiguration } from "@conformetry/configuration";
-import type { GeneratorHook } from "@conformetry/core";
+import type { GeneratorHook } from "@conformetry/interface";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";
 

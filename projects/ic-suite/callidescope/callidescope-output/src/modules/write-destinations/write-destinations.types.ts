@@ -5,7 +5,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/configuration";
-import type { CallGraphResult, ProjectReport } from "@callidescope/core";
+import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 
 /** Arguments for writing every configured destination. */
 export interface SyncDestinationsArguments {

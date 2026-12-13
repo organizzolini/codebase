@@ -4,7 +4,7 @@ import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
 import type {
   CodependixRunMode,
   MarkdownSectionArguments,
-} from "@codependix/core";
+} from "@codependix/interface";
 
 /** Arguments shared by every method that delivers one file destination. */
 export interface DeliverFileArguments {

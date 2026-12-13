@@ -1,6 +1,6 @@
 # coinagerie-configuration
 
-Configuration schema, loader, and command-line flag resolution for the coinagerie vocabulary toolchain. It depends on `@coinagerie/core`.
+Configuration schema, loader, and command-line flag resolution for the coinagerie vocabulary toolchain. It depends on `@coinagerie/interface`.
 
 ## Modules
 

@@ -15,7 +15,7 @@ import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 /**
  * Checks that a TypeScript file declares everything its template requires.

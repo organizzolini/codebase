@@ -21,7 +21,7 @@ describe("the codometer plugin installed from a registry", () => {
     packages: [
       "@codometer/cli",
       "@codometer/configuration",
-      "@codometer/core",
+      "@codometer/interface",
       "@codometer/languages",
       "@codometer/measurement",
       "@codometer/nx",

@@ -252,11 +252,11 @@ const MODULE_BOUNDARIES = {
     // them. Dependencies only point one way.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
-      sourceTag: "name:callidescope-core",
+      sourceTag: "name:callidescope-interface",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-core",
+        "name:callidescope-interface",
         "name:observability",
         "name:testing",
       ],
@@ -265,7 +265,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-configuration",
-        "name:callidescope-core",
+        "name:callidescope-interface",
         "name:observability",
         "name:testing",
       ],
@@ -274,7 +274,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-configuration",
-        "name:callidescope-core",
+        "name:callidescope-interface",
         "name:callidescope-trace",
         "name:observability",
         "name:testing",
@@ -284,7 +284,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-configuration",
-        "name:callidescope-core",
+        "name:callidescope-interface",
         "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
@@ -300,7 +300,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:callidescope-cli",
         "name:callidescope-configuration",
-        "name:callidescope-core",
+        "name:callidescope-interface",
         "name:callidescope-trace",
         "name:callidescope-output",
         "name:observability",
@@ -315,16 +315,16 @@ const MODULE_BOUNDARIES = {
     // command-line host wires them together.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
-      sourceTag: "name:codometer-core",
+      sourceTag: "name:codometer-interface",
     },
     {
-      onlyDependOnLibsWithTags: ["name:codometer-core", "name:testing"],
+      onlyDependOnLibsWithTags: ["name:codometer-interface", "name:testing"],
       sourceTag: "name:codometer-configuration",
     },
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-configuration",
-        "name:codometer-core",
+        "name:codometer-interface",
         "name:observability",
         "name:testing",
       ],
@@ -333,7 +333,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-configuration",
-        "name:codometer-core",
+        "name:codometer-interface",
         "name:codometer-languages",
         "name:observability",
         "name:testing",
@@ -343,7 +343,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-configuration",
-        "name:codometer-core",
+        "name:codometer-interface",
         "name:codometer-measurement",
         "name:observability",
         "name:testing",
@@ -353,7 +353,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-configuration",
-        "name:codometer-core",
+        "name:codometer-interface",
         "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
@@ -368,7 +368,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:codometer-cli",
         "name:codometer-configuration",
-        "name:codometer-core",
+        "name:codometer-interface",
         "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
@@ -381,16 +381,16 @@ const MODULE_BOUNDARIES = {
     // No coinagerie package depends on another toolchain.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
-      sourceTag: "name:coinagerie-core",
+      sourceTag: "name:coinagerie-interface",
     },
     {
-      onlyDependOnLibsWithTags: ["name:coinagerie-core", "name:testing"],
+      onlyDependOnLibsWithTags: ["name:coinagerie-interface", "name:testing"],
       sourceTag: "name:coinagerie-configuration",
     },
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-configuration",
-        "name:coinagerie-core",
+        "name:coinagerie-interface",
         "name:observability",
         "name:testing",
       ],
@@ -399,7 +399,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-configuration",
-        "name:coinagerie-core",
+        "name:coinagerie-interface",
         "name:coinagerie-languages",
         "name:observability",
         "name:testing",
@@ -409,7 +409,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-configuration",
-        "name:coinagerie-core",
+        "name:coinagerie-interface",
         "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
@@ -419,7 +419,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-configuration",
-        "name:coinagerie-core",
+        "name:coinagerie-interface",
         "name:coinagerie-output",
         "name:coinagerie-vocabulary",
         "name:observability",
@@ -434,7 +434,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-cli",
         "name:coinagerie-configuration",
-        "name:coinagerie-core",
+        "name:coinagerie-interface",
         "name:coinagerie-output",
         "name:coinagerie-vocabulary",
         "name:observability",
@@ -443,21 +443,21 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:coinagerie-nx",
     },
     // Conformetry package graph, on the five-layer spine: core, configuration,
-    // analysis, output, cli. `conformetry-core` is the contracts leaf, so
+    // analysis, output, cli. `conformetry-interface` is the contracts leaf, so
     // nothing above it has to be imported to reach a type. Placeholder rendering
     // lives in configuration, because resolving a path substitutes into it.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
-      sourceTag: "name:conformetry-core",
+      sourceTag: "name:conformetry-interface",
     },
     {
-      onlyDependOnLibsWithTags: ["name:conformetry-core", "name:testing"],
+      onlyDependOnLibsWithTags: ["name:conformetry-interface", "name:testing"],
       sourceTag: "name:conformetry-configuration",
     },
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:testing",
       ],
       sourceTag: "name:conformetry-generation",
@@ -469,7 +469,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:testing",
       ],
       sourceTag: "name:conformetry-languages",
@@ -477,7 +477,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:conformetry-languages",
         "name:testing",
       ],
@@ -485,7 +485,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:conformetry-languages",
         "name:conformetry-validation",
         "name:testing",
@@ -495,7 +495,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-output",
         "name:conformetry-validation",
@@ -507,7 +507,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-output",
         "name:conformetry-validation",
@@ -523,7 +523,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-configuration",
-        "name:conformetry-core",
+        "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-nx",
         "name:conformetry-output",

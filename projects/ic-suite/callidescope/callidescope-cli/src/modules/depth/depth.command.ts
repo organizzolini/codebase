@@ -12,7 +12,7 @@ import { readRefusalHeadline } from "../callidescope/callidescope.constants";
 
 import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
 import type { AddressCommandOptions } from "@callidescope/configuration";
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 import type { LogData } from "@codebase/observability";
 
 /**

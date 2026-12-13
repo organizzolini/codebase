@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@callidescope/configuration": "workspace:*",
-    "@callidescope/core": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "pino": "catalog:",
     "pino-pretty": "catalog:",

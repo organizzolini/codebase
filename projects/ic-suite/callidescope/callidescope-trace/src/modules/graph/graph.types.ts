@@ -8,7 +8,7 @@ import type {
   CallableId,
   ReactLimits,
   ReactTemplate,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Arguments for assembling the callable graph and everything derived from it. */
 export interface AssembleCallableGraphArguments {

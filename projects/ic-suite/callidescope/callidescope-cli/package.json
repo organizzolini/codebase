@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@callidescope/configuration": "workspace:*",
-    "@callidescope/core": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
     "@callidescope/trace": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

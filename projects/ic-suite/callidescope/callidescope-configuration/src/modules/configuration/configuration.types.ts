@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult } from "@callidescope/interface";
 
 /** The shape of a `callidescope.config.ts` default export. */
 export interface CallidescopeConfiguration {

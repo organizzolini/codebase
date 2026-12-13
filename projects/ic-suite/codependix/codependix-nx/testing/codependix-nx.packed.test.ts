@@ -22,7 +22,7 @@ describe("the codependix plugin installed from a registry", () => {
       "@codependix/boundaries",
       "@codependix/cli",
       "@codependix/configuration",
-      "@codependix/core",
+      "@codependix/interface",
       "@codependix/file-imports",
       "@codependix/nestjs-modules",
       "@codependix/nx",

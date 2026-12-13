@@ -10,7 +10,7 @@ import type {
   JsonPathSegment,
   JsonValue,
 } from "./json.types";
-import type { ConformetryDifference } from "@conformetry/core";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

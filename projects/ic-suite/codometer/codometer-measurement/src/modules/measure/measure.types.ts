@@ -8,7 +8,7 @@ import type {
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerInput,
 } from "@codometer/configuration";
-import type { CodeStatisticsResult, ReportFailure } from "@codometer/core";
+import type { CodeStatisticsResult, ReportFailure } from "@codometer/interface";
 import type {
   CommentCounter,
   TypescriptSymbolCounter,

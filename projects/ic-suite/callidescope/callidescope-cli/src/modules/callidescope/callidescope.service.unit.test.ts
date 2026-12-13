@@ -46,7 +46,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

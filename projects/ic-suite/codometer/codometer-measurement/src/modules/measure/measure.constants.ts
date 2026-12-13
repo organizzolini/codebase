@@ -1,4 +1,4 @@
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 
 // 🔐 Private Constants
 

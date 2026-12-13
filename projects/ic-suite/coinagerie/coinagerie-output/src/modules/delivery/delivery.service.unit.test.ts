@@ -3,7 +3,7 @@ import "reflect-metadata";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { MalformedGlossaryError } from "@coinagerie/core";
+import { MalformedGlossaryError } from "@coinagerie/interface";
 import {
   afterEach,
   beforeAll,

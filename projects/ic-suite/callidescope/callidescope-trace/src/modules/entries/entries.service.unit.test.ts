@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
@@ -24,7 +24,7 @@ import type { DiscoveredCallable } from "../callables/callables.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
 import type { EntryPointCollection } from "./entries.types";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/configuration";
-import type { EntryPointKind } from "@callidescope/core";
+import type { EntryPointKind } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

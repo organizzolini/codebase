@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
-import type { Glossary, GlossaryDifference } from "@coinagerie/core";
+import type { Glossary, GlossaryDifference } from "@coinagerie/interface";
 
 /** What `check` and `write` are asked to do. */
 export interface DeliverArguments {

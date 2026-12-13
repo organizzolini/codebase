@@ -4,7 +4,10 @@ import type {
   CodometerCommentLanguage,
   CodometerCommentMeasurement,
 } from "@codometer/configuration";
-import type { CodometerSeverity, CodometerSymbolKind } from "@codometer/core";
+import type {
+  CodometerSeverity,
+  CodometerSymbolKind,
+} from "@codometer/interface";
 import type { CommentRange } from "typescript";
 import type { LineCounter } from "yaml";
 

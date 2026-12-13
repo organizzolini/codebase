@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { assertNoCollisions } from "./configuration.utilities";
 
-import type { GeneratorHook } from "@conformetry/core";
+import type { GeneratorHook } from "@conformetry/interface";
 
 // 🔐 Private Constants
 

@@ -14,7 +14,7 @@ import { TypescriptService } from "./typescript.service";
 import type {
   ConformetryDifference,
   PreparedValidationDocument,
-} from "@conformetry/core";
+} from "@conformetry/interface";
 
 function createDocument(args: {
   filename?: string;

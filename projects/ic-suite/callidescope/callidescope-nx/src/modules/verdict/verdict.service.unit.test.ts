@@ -17,7 +17,7 @@ import type {
   ProjectReport,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Stubbed run's resolved limits, so forwarded lookups can be pinned. */
 const LIMITS = createMock<ProjectLimitsLookup>();

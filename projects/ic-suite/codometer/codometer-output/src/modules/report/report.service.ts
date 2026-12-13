@@ -9,7 +9,7 @@ import type {
   ReportLimit,
   ReportMetric,
   ReportTarget,
-} from "@codometer/core";
+} from "@codometer/interface";
 import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/measurement";
 
 /**

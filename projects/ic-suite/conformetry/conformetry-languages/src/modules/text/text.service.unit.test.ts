@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TextService } from "./text.service";
 
-import type { PreparedValidationDocument } from "@conformetry/core";
+import type { PreparedValidationDocument } from "@conformetry/interface";
 
 function createDocument(args: {
   instance: string;

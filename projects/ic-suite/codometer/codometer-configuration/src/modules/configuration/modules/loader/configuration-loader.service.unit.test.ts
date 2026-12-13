@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   ConfigurationFileNotFoundError,
   UnknownConfigurationFileTypeError,
-} from "@codometer/core";
+} from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {

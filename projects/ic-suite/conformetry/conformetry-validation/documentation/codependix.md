@@ -10,7 +10,7 @@ graph LR
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
   conformetry_configuration["conformetry-configuration"]
-  conformetry_core["conformetry-core"]
+  conformetry_interface["conformetry-interface"]
   conformetry_examples["conformetry-examples"]
   conformetry_languages["conformetry-languages"]
   conformetry_nx["conformetry-nx"]
@@ -21,7 +21,7 @@ graph LR
   conformetry_nx --> conformetry_validation
   conformetry_validation --> configuration
   conformetry_validation --> conformetry_configuration
-  conformetry_validation --> conformetry_core
+  conformetry_validation --> conformetry_interface
   conformetry_validation --> conformetry_languages
   conformetry_validation --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px

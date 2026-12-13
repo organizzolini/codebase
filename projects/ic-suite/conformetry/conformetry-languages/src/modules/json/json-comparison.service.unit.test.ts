@@ -8,7 +8,7 @@ import { ScoringService } from "../scoring/scoring.service";
 import { JsonComparisonService } from "./json-comparison.service";
 
 import type { JsonValue } from "./json.types";
-import type { ConformetryDifference } from "@conformetry/core";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 describe(JsonComparisonService, () => {
   let service: JsonComparisonService;

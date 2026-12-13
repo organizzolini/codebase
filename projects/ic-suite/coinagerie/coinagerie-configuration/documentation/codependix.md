@@ -9,14 +9,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
-  coinagerie_core["coinagerie-core"]
+  coinagerie_interface["coinagerie-interface"]
   coinagerie_nx["coinagerie-nx"]
   coinagerie_output["coinagerie-output"]
   coinagerie_vocabulary["coinagerie-vocabulary"]
   configuration["configuration"]
   testing["testing"]
   coinagerie_cli --> coinagerie_configuration
-  coinagerie_configuration --> coinagerie_core
+  coinagerie_configuration --> coinagerie_interface
   coinagerie_configuration --> configuration
   coinagerie_configuration --> testing
   coinagerie_nx --> coinagerie_configuration

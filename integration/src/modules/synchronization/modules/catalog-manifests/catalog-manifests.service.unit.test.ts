@@ -260,8 +260,8 @@ describe(CatalogManifestsService, () => {
       "@callidescope/configuration",
       "@codebase/observability",
       "@codometer/configuration",
-      "@coinagerie/core",
-      "@conformetry/core",
+      "@coinagerie/interface",
+      "@conformetry/interface",
       "@jimmypaolini/anything",
     ])("treats %s as internal", (dependencyName) => {
       expect.hasAssertions();

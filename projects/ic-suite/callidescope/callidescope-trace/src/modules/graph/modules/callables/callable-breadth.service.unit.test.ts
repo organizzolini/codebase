@@ -14,7 +14,7 @@ import type {
   BreadthMeasurement,
   CallableBreadth,
 } from "./callable-graph.types";
-import type { CallableId, CallEdge } from "@callidescope/core";
+import type { CallableId, CallEdge } from "@callidescope/interface";
 
 /** Builds an edge between two identifiers. */
 function edge(from: string, to: string): CallEdge {

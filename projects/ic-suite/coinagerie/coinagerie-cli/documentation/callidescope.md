@@ -50,7 +50,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Reads one bullet, starting a new word.
                       └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
                          ↳ Fails a parse, naming the file and the one-indexed line.
-                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:49]
+                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:49]
 ```
 
 **2. `CollectCommand.run`** — depth ≥ 13 · decorated-method
@@ -78,7 +78,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ Reads one bullet, starting a new word.
                       └─> MarkdownService.fail(state: Pick<BlockParserState, "filePath">, line: number, reason: string): never [projects/ic-suite/coinagerie/coinagerie-output/src/modules/markdown/markdown.service.ts:46]
                          ↳ Fails a parse, naming the file and the one-indexed line.
-                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:49]
+                        └─> MalformedGlossaryError.constructor(location: MalformedGlossaryLocation): MalformedGlossaryError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:49]
 ```
 
 ### Breadth

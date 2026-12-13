@@ -43,7 +43,7 @@ function writeConsumer(root: string): void {
     manifest: {
       dependencies: {
         "@codependix/boundaries": "0.0.6",
-        "@codependix/core": "0.0.6",
+        "@codependix/interface": "0.0.6",
         zod: "^4.0.0",
       },
       main: "./src/index.js",
@@ -75,7 +75,7 @@ function writeWorkspace(root: string): void {
     directory: path.join(packages, "cli"),
     manifest: {
       dependencies: {
-        "@codependix/core": "workspace:*",
+        "@codependix/interface": "workspace:*",
         "@codependix/misnamed": "workspace:*",
         "@codependix/missing": "workspace:*",
         zod: "^4.0.0",
@@ -90,7 +90,7 @@ function writeWorkspace(root: string): void {
     manifest: {
       ...exportsEntry,
       dependencies: { "@codebase/observability": "workspace:*" },
-      name: "@codependix/core",
+      name: "@codependix/interface",
     },
   });
   writePackage({
@@ -106,7 +106,7 @@ function writeWorkspace(root: string): void {
 
   link({ from: root, name: "@codependix/cli", to: path.join(packages, "cli") });
   for (const [from, name, to] of [
-    ["cli", "@codependix/core", "core"],
+    ["cli", "@codependix/interface", "core"],
     ["cli", "@codebase/observability", "logging"],
     ["core", "@codebase/observability", "logging"],
     ["cli", "@codependix/misnamed", "misnamed"],
@@ -213,7 +213,7 @@ describe(resolveToolInputs, () => {
         externalDependencies: [
           "@codependix/boundaries",
           "@codependix/cli",
-          "@codependix/core",
+          "@codependix/interface",
         ],
       },
     ]);

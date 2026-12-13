@@ -252,7 +252,7 @@ asserting that these paths _are_ instances:
 | `ConfigurationPathRequiredError` | Thrown by `ConfigurationService.requireConfigurationPath` for an absent or blank path, naming the flag or option the caller passed as the surface |
 | `ConformetryConfiguration` | The loaded configuration type — author your config as this |
 | `ConformetryInstanceGroup`, `ConformetryGeneratorDefinition` | Field-level types for the above |
-| `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | The hook types, re-exported from `@conformetry/core` so a config file can type its hooks from this package |
+| `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | The hook types, re-exported from `@conformetry/interface` so a config file can type its hooks from this package |
 
 **One service and one module, and no other collaborator** — the same pair
 `@callidescope/configuration`, `@codependix/configuration` and

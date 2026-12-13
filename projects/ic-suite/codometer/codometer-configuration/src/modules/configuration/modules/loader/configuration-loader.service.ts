@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   ConfigurationFileNotFoundError,
   UnknownConfigurationFileTypeError,
-} from "@codometer/core";
+} from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";

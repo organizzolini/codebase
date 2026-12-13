@@ -12,7 +12,7 @@ import type {
   ReactResult,
   ReactTemplate,
   SourceLocation,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 const EMPTY_NODES: readonly ReactNode[] = [];
 

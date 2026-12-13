@@ -10,7 +10,7 @@ graph LR
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
   conformetry_configuration["conformetry-configuration"]
-  conformetry_core["conformetry-core"]
+  conformetry_interface["conformetry-interface"]
   conformetry_examples["conformetry-examples"]
   conformetry_generation["conformetry-generation"]
   conformetry_languages["conformetry-languages"]
@@ -20,7 +20,7 @@ graph LR
   testing["testing"]
   conformetry_cli --> conformetry_configuration
   conformetry_configuration --> configuration
-  conformetry_configuration --> conformetry_core
+  conformetry_configuration --> conformetry_interface
   conformetry_configuration --> testing
   conformetry_examples --> conformetry_configuration
   conformetry_generation --> conformetry_configuration

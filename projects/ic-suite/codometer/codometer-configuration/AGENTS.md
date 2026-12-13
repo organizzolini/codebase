@@ -1,6 +1,6 @@
 # codometer-configuration
 
-Configuration loader, limit definitions, and counter resolution for Codometer. It depends on `@codometer/core`.
+Configuration loader, limit definitions, and counter resolution for Codometer. It depends on `@codometer/interface`.
 
 ## Modules
 
