@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
   SempientorComposeCandidatesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
@@ -20,6 +21,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const MOCKS = [
   SempientorComposeCandidatesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 ];
@@ -51,6 +53,9 @@ const SUMMARY: ComposeCandidatesSummary = {
   sensesUnproductive: 0,
   surveyId: "survey",
 };
+
+/** Every reading of the survey is scored once it is composed. */
+const READINGS_SCORED = 9;
 
 const GAP = { form: "/swʌst/", score: 0.3, unseen: 0 };
 const PHONOTACTIC_SUMMARY: SurveyPhonotacticSummary = {
@@ -101,6 +106,7 @@ const SEMANTIC_SUMMARY: SurveySemanticSummary = {
 interface Built extends BuiltTestingModule<SurveyCommand> {
   compose: DeepMocked<SempientorComposeCandidatesService>;
   phonotactic: DeepMocked<SempientorSurveyPhonotacticService>;
+  score: DeepMocked<SempientorScoreCoinagesService>;
   semantic: DeepMocked<SempientorSurveySemanticService>;
 }
 
@@ -109,15 +115,18 @@ async function build(): Promise<Built> {
   const built = await buildTestingModule(SurveyCommand, { mocks: MOCKS });
   const compose = built.mock(SempientorComposeCandidatesService);
 
+  const score = built.mock(SempientorScoreCoinagesService);
+
   const phonotactic = built.mock(SempientorSurveyPhonotacticService);
 
   const semantic = built.mock(SempientorSurveySemanticService);
 
   compose.composeCandidates.mockResolvedValue(SUMMARY);
+  score.rescore.mockResolvedValue(READINGS_SCORED);
   phonotactic.surveyPhonotactic.mockResolvedValue(PHONOTACTIC_SUMMARY);
   semantic.surveySemantic.mockResolvedValue(SEMANTIC_SUMMARY);
 
-  return { ...built, compose, phonotactic, semantic };
+  return { ...built, compose, phonotactic, score, semantic };
 }
 
 describe(SurveyCommand, () => {
@@ -159,12 +168,13 @@ describe(SurveyCommand, () => {
   it("composes through the service with the options and logs the counts", async () => {
     expect.hasAssertions();
 
-    const { compose, instance, logger } = await build();
+    const { compose, instance, logger, score } = await build();
     const options = { form: "un", language: "en", maximumDepth: 2 };
 
     await instance.run(["morphological"], options);
 
     expect(compose.composeCandidates).toHaveBeenCalledExactlyOnceWith(options);
+    expect(score.rescore).toHaveBeenCalledExactlyOnceWith("survey");
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Surveyed"),
       undefined,
@@ -175,6 +185,7 @@ describe(SurveyCommand, () => {
         candidatesOccupied: 2,
         occupanciesCreated: 2,
         readingsCreated: 6,
+        readingsScored: READINGS_SCORED,
         readingsTotal: 9,
         sensesSkipped: 1,
         sensesTruncated: 1,

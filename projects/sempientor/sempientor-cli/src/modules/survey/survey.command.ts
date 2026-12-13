@@ -6,6 +6,7 @@ import {
   parseSempientorAxis,
   parseSempientorProbeExpression,
   SempientorComposeCandidatesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
@@ -34,6 +35,8 @@ export class SurveyCommand extends CommandRunner {
     private readonly logger: LoggerService,
     @Inject(SempientorComposeCandidatesService)
     private readonly composeService: SempientorComposeCandidatesService,
+    @Inject(SempientorScoreCoinagesService)
+    private readonly scoreService: SempientorScoreCoinagesService,
     @Inject(SempientorSurveyPhonotacticService)
     private readonly phonotacticService: SempientorSurveyPhonotacticService,
     @Inject(SempientorSurveySemanticService)
@@ -266,9 +269,11 @@ export class SurveyCommand extends CommandRunner {
 
     const { senses, ...summary } =
       await this.composeService.composeCandidates(options);
+    const readingsScored = await this.scoreService.rescore(summary.surveyId);
 
     this.logger.log("🗺️ Surveyed the morphological gaps", undefined, {
       ...summary,
+      readingsScored,
       sensesTruncated: senses.filter(({ truncated }) => truncated).length,
     });
   }

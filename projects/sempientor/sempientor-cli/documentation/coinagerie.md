@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **rationale**: One sentence from the model on why a candidate's parts were joined for the description, printed under each candidate by `syntax`.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
+- **rescore**: To recompute the scores of a survey's coinage readings once it is composed, as `survey morphological` does after composing them.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **revise**: To replace a recorded coinage's definition with a newer one from a re-imported file, as counted in the import log.
 - **semant**: The command that says what a word means, from its dictionary definitions or inferred from its morphemes, printed as Markdown or JSON.
