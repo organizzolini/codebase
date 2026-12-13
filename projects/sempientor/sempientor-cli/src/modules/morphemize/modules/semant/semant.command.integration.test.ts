@@ -160,39 +160,43 @@ async function seed(): Promise<void> {
   }
 
   await one(
-    "insert into morphemes (form, kind, language) values ('happy', 'root', 'en') returning id",
+    "insert into morpheme_forms (form, kind, language) values ('happy', 'root', 'en') returning id",
     [],
   );
 
   for (const [form, kind, definitions] of AFFIXES) {
+    // A morpheme_senses row keeps its legacy affix until Task 16 drops the column.
     const affix = await one(
       "insert into affixes (form, kind, language) values ($1, $2, 'en') returning id",
+      [form, kind],
+    );
+    const morpheme = await one(
+      "insert into morpheme_forms (form, kind, language) values ($1, $2, 'en') returning id",
       [form, kind],
     );
 
     for (const [position, definition] of definitions.entries()) {
       await one(
-        "insert into morpheme_senses (affix_id, position, definition) values ($1, $2, $3) returning id",
-        [affix, position, definition],
+        "insert into morpheme_senses (affix_id, morpheme_id, position, definition) values ($1, $2, $3, $4) returning id",
+        [affix, morpheme, position, definition],
       );
     }
   }
 
-  const reading = await one(
-    `insert into morphemizations (word_id, alternative, status)
-     select id, 0, 'decomposed' from words where lemma = 'unhappy' returning id`,
+  // `unhappy` is split as `un+happy` in its etymology: one split, listed by Wiktionary.
+  await one(
+    `insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
+     select w.id, 0, 0, m.id, true from words w, morpheme_forms m
+      where w.lemma = 'unhappy' and m.form = 'un' and m.kind = 'prefix'
+     returning word_id as id`,
     [],
   );
-
   await one(
-    `insert into morphemization_parts (morphemization_id, position, affix_id)
-     select $1, 0, id from affixes where form = 'un' returning id`,
-    [reading],
-  );
-  await one(
-    `insert into morphemization_parts (morphemization_id, position, root_id)
-     select $1, 1, id from morphemes where form = 'happy' returning id`,
-    [reading],
+    `insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
+     select w.id, 0, 1, m.id, true from words w, morpheme_forms m
+      where w.lemma = 'unhappy' and m.form = 'happy' and m.kind = 'root'
+     returning word_id as id`,
+    [],
   );
 }
 
