@@ -58,6 +58,12 @@ export interface ComposeCandidatesSummary {
   /** Occupant links the run added to the survey. */
   readonly occupanciesCreated: number;
 
+  /** Readings the run added to the survey. */
+  readonly readingsCreated: number;
+
+  /** Readings the survey holds after the run. */
+  readonly readingsTotal: number;
+
   /** The senses applied, heaviest first. */
   readonly senses: SenseComposition[];
 
@@ -89,6 +95,33 @@ export interface DerivationPart {
   /** The root morpheme, null for an affix. */
   readonly rootId: null | string;
   readonly senseId: null | string;
+}
+
+/** One reading of a form: the base and the sense applied to it. */
+export interface Reading {
+  readonly base: ReadingBase;
+  readonly breaksSpelling: boolean;
+  readonly form: string;
+  readonly matches: boolean;
+  readonly partsKey: string;
+  readonly sense: ReadingSense;
+}
+
+/** A root that is a whole word, with the parts of speech of that word. */
+export interface ReadingBase {
+  readonly form: string;
+  readonly morphemeId: string;
+  readonly partsOfSpeech: string[];
+}
+
+/** A sense of a prefix or suffix morpheme, as readings apply it. */
+export interface ReadingSense {
+  readonly form: string;
+  readonly kind: string;
+  readonly morphemeId: string;
+  readonly position: number;
+  readonly selects: string[];
+  readonly senseId: string;
 }
 
 /** A sense's profile with what it added to the survey. */

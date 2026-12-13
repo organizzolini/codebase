@@ -3,9 +3,32 @@ import { describe, expect, it } from "vitest";
 import {
   adjoin,
   compareForms,
+  composeReadings,
   deriveCandidates,
+  readingParts,
   stackCandidates,
 } from "./compose-candidates.utilities";
+
+import type { ReadingBase, ReadingSense } from "./compose-candidates.types";
+
+const SENSE: ReadingSense = {
+  form: "er",
+  kind: "suffix",
+  morphemeId: "er-id",
+  position: 0,
+  selects: ["verb"],
+  senseId: "er-sense",
+};
+const SING: ReadingBase = {
+  form: "sing",
+  morphemeId: "sing-id",
+  partsOfSpeech: ["noun", "verb"],
+};
+const KIND: ReadingBase = {
+  form: "kind",
+  morphemeId: "kind-id",
+  partsOfSpeech: ["adj"],
+};
 
 describe("compose candidates utilities", () => {
   describe(compareForms, () => {
@@ -174,6 +197,49 @@ describe("compose candidates utilities", () => {
       expect(
         stackCandidates(suffix, [unkind, { ...unkind, produces: ["verb"] }]),
       ).toHaveLength(1);
+    });
+  });
+
+  describe(composeReadings, () => {
+    it("flags a base whose any part of speech the sense selects, and keeps the rest", () => {
+      const { readings } = composeReadings(SENSE, [KIND, SING], 10);
+
+      expect(
+        readings.map(({ form, matches }) => [form, matches]),
+      ).toStrictEqual([
+        ["singer", true],
+        ["kinder", false],
+      ]);
+    });
+
+    it("keeps the bases that fit when the limit cuts the rest", () => {
+      const { readings, truncated } = composeReadings(SENSE, [KIND, SING], 1);
+
+      expect(readings.map(({ form }) => form)).toStrictEqual(["singer"]);
+      expect(truncated).toBe(true);
+    });
+
+    it("flags a letter three times in a row and joins the parts key", () => {
+      const [reading] = composeReadings(
+        { ...SENSE, form: "less", selects: [] },
+        [{ form: "mill", morphemeId: "mill-id", partsOfSpeech: ["noun"] }],
+        1,
+      ).readings;
+
+      expect(reading?.form).toBe("millless");
+      expect(reading?.breaksSpelling).toBe(true);
+      expect(reading?.partsKey).toBe("mill-id:|er-id:er-sense");
+    });
+  });
+
+  describe(readingParts, () => {
+    it("puts a prefix before the root, the root with no sense", () => {
+      expect(
+        readingParts({ base: KIND, sense: { ...SENSE, kind: "prefix" } }),
+      ).toStrictEqual([
+        { morphemeId: "er-id", senseId: "er-sense" },
+        { morphemeId: "kind-id", senseId: null },
+      ]);
     });
   });
 });

@@ -12,12 +12,20 @@ import {
   OCCUPANCIES_SQL,
   OCCUPANCY_COUNTS_SQL,
   PARTS_SQL,
+  READING_BASES_SQL,
+  READING_COUNT_SQL,
+  READING_PARTS_SQL,
+  READING_SENSES_SQL,
+  READINGS_SQL,
+  REPEATED_PAIRS_SQL,
   SENSES_SQL,
   SURVEY_SQL,
 } from "./compose-candidates.constants";
 import {
   compareForms,
+  composeReadings,
   deriveCandidates,
+  readingParts,
   stackCandidates,
 } from "./compose-candidates.utilities";
 
@@ -27,6 +35,9 @@ import type {
   ComposeCandidatesInput,
   ComposeCandidatesSummary,
   Derivation,
+  Reading,
+  ReadingBase,
+  ReadingSense,
   SenseComposition,
 } from "./compose-candidates.types";
 import type { EntityManager } from "typeorm";
@@ -95,6 +106,47 @@ export class ComposeCandidatesService {
     return senses;
   }
 
+  /** Applies every sense of every affix to the bases, keeping the readings that repeat no morpheme. */
+  private async composeReadingsOf(
+    manager: EntityManager,
+    request: {
+      form: string | undefined;
+      language: string;
+      limit: number;
+      minimumProductivity: number;
+    },
+  ): Promise<Reading[]> {
+    const senses = await manager.query<ReadingSense[]>(READING_SENSES_SQL, [
+      request.language,
+      request.form ?? null,
+      ["prefix", "suffix"],
+      request.minimumProductivity,
+    ]);
+    const bases = await manager.query<ReadingBase[]>(READING_BASES_SQL, [
+      request.language,
+    ]);
+    const readings: Reading[] = [];
+
+    for (const sense of senses) {
+      const composed = composeReadings(sense, bases, request.limit);
+      const repeated = await manager.query<
+        { affixId: string; rootId: string }[]
+      >(REPEATED_PAIRS_SQL, [
+        composed.readings.map(({ base }) => base.morphemeId),
+        composed.readings.map(() => sense.morphemeId),
+      ]);
+      const skipped = new Set(repeated.map(({ rootId }) => rootId));
+
+      readings.push(
+        ...composed.readings.filter(
+          ({ base }) => !skipped.has(base.morphemeId),
+        ),
+      );
+    }
+
+    return readings;
+  }
+
   /** Composes and writes one sense at one depth. */
   private async composeSense(
     manager: EntityManager,
@@ -121,6 +173,18 @@ export class ComposeCandidatesService {
       candidates,
       sense: { ...profile, ...written, depth, truncated },
     };
+  }
+
+  /** Counts the survey's readings. */
+  private async countReadings(
+    manager: EntityManager,
+    surveyId: string,
+  ): Promise<number> {
+    const [row] = await manager.query<{ count: number }[]>(READING_COUNT_SQL, [
+      surveyId,
+    ]);
+
+    return row?.count ?? 0;
   }
 
   /** The sense applied to roots at depth one, or to the forms the last depth reached, up to the cap. */
@@ -214,6 +278,47 @@ export class ComposeCandidatesService {
     return { created, existing: derivations.length - created };
   }
 
+  /** Writes readings in batches, with their parts; a reading the survey holds keeps its row. */
+  private async insertReadings(
+    manager: EntityManager,
+    request: {
+      language: string;
+      readings: readonly Reading[];
+      surveyId: string;
+    },
+  ): Promise<void> {
+    const { language, readings, surveyId } = request;
+
+    for (let start = 0; start < readings.length; start += BATCH_SIZE) {
+      const batch = readings.slice(start, start + BATCH_SIZE);
+      const parts = batch.flatMap((reading) =>
+        readingParts(reading).map((part, position) => ({
+          ...part,
+          form: reading.form,
+          partsKey: reading.partsKey,
+          position,
+        })),
+      );
+
+      await manager.query(READINGS_SQL, [
+        surveyId,
+        language,
+        batch.map(({ form }) => form),
+        batch.map(({ partsKey }) => partsKey),
+        batch.map(({ breaksSpelling }) => breaksSpelling),
+        batch.map(({ matches }) => matches),
+      ]);
+      await manager.query(READING_PARTS_SQL, [
+        surveyId,
+        parts.map(({ form }) => form),
+        parts.map(({ partsKey }) => partsKey),
+        parts.map(({ position }) => position),
+        parts.map(({ morphemeId }) => morphemeId),
+        parts.map(({ senseId }) => senseId),
+      ]);
+    }
+  }
+
   /** Links every candidate of the survey to the attested words spelled as it, and counts occupied and gap forms. */
   private async linkOccupants(
     manager: EntityManager,
@@ -257,6 +362,20 @@ export class ComposeCandidatesService {
 
     return this.dataSource.transaction(async (manager) => {
       const surveyId = await this.findSurvey(manager, parameters);
+      const readingsBefore = await this.countReadings(manager, surveyId);
+
+      await this.insertReadings(manager, {
+        language,
+        readings: await this.composeReadingsOf(manager, {
+          form,
+          language,
+          limit: limits.maximumCandidatesPerSense,
+          minimumProductivity: limits.minimumProductivity,
+        }),
+        surveyId,
+      });
+
+      const readingsTotal = await this.countReadings(manager, surveyId);
       const profiles = await manager.query<AffixSenseProfile[]>(SENSES_SQL, [
         language,
         form ?? null,
@@ -286,6 +405,8 @@ export class ComposeCandidatesService {
           (sum, { existing }) => sum + existing,
           0,
         ),
+        readingsCreated: readingsTotal - readingsBefore,
+        readingsTotal,
         senses,
         sensesSkipped: profiles.length - selecting.length,
         sensesUnproductive: selecting.length - productive.length,
