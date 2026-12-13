@@ -63,7 +63,6 @@ Every derivation at once: `pnpm exec nx run-many --targets=conventional-config,d
 | ----------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------- |
 | `Unexpected token`, `Expected whitespace` | Format check failed          | `nx affected --target=oxfmt,prettier --configuration=write`                           |
 | `error ... @typescript-eslint/...`        | ESLint rule violation        | `nx affected --target=eslint,oxlint --configuration=write`, then fix the rest by hand |
-| ESLint error the file no longer has       | Stale `.eslintcache/` entry  | Check with `eslint` directly; if it passes, `rm .eslintcache/.cache_*` and re-run     |
 | `Type 'X' is not assignable to 'Y'`       | Type error                   | Fix the code; never loosen `tsconfig.json`                                            |
 | `Unknown word`                            | cspell                       | See `spell-check` above                                                               |
 | `lockfile needs update`                   | `pnpm-lock.yaml` out of sync | `pnpm install`                                                                        |

@@ -34,4 +34,4 @@ describe(UserCard, () => {
 
 A web application points `createServerFn` at `createServerFunctionStandIn` from its setup file, so a route's server function runs as plain code in the test. `matchMediaStandIn` stands in for `window.matchMedia`, which jsdom lacks. Both come from `@codebase/testing/react`.
 
-The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Its setup file passes `runInGraphqlMockServerBoundary` to `aroundEach`: msw settles a request a few ticks after `fetch`, so without the boundary a request a test leaves in flight answers with the next test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
+The GraphQL mock server for a client test is in `@codebase/interface/testing`.

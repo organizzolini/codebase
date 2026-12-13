@@ -79,11 +79,6 @@ spec issue                  the approved design         (Issue Type: Feature or 
   [Work Scope](../../AGENTS.md#work-scope) puts on a unit of work.
   Link it with GitHub's native sub-issue relationship rather than a task list,
   the same mechanism the wayfinder map uses below.
-- **Order the commits so each one passes the pre-commit hook**, which
-  typechecks every project the commit affects. A dependency bump that breaks
-  its consumers cannot land first: move each consumer to an API the old and
-  new versions share, one commit each, and bump last with only what needs the
-  new version.
 - **Keep every sub-issue at or below the parent's release significance.** A
   squash merge shows semantic-release only the pull request title, and the
   [release-significance check](../../compliance/src/modules/pull-request/pull-request-release-significance.service.ts)
