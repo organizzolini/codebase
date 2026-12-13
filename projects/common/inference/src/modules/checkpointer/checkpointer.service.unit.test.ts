@@ -8,7 +8,6 @@ import { CHECKPOINTER_OPTIONS } from "./checkpointer.constants";
 import { CheckpointerService } from "./checkpointer.service";
 
 import type { PoolEmitter } from "./checkpointer.types";
-import type { MockInstance } from "vitest";
 
 const moduleOptions = {
   providers: [
@@ -47,13 +46,17 @@ const appOptions = {
 function stubSaver(
   put: PostgresSaver["put"],
   pool?: PoolEmitter,
-): MockInstance<typeof PostgresSaver.fromConnString> {
-  return vi.spyOn(PostgresSaver, "fromConnString").mockReturnValue({
+): PostgresSaver {
+  const saver = {
     end: vi.fn<PostgresSaver["end"]>(),
     pool,
     put,
     setup: vi.fn<PostgresSaver["setup"]>(),
-  } as unknown as PostgresSaver);
+  } as unknown as PostgresSaver;
+
+  vi.spyOn(PostgresSaver, "fromConnString").mockReturnValue(saver);
+
+  return saver;
 }
 
 describe(CheckpointerService, () => {
@@ -125,7 +128,7 @@ describe(CheckpointerService, () => {
   it("opens the saver at the connection written as an address with the login escaped", async () => {
     expect.hasAssertions();
 
-    const fromConnString = stubSaver(vi.fn<PostgresSaver["put"]>());
+    stubSaver(vi.fn<PostgresSaver["put"]>());
     const { instance } = await buildTestingModule(
       CheckpointerService,
       appOptions,
@@ -133,7 +136,7 @@ describe(CheckpointerService, () => {
 
     await instance.saver();
 
-    expect(fromConnString).toHaveBeenCalledWith(
+    expect(PostgresSaver.fromConnString).toHaveBeenCalledWith(
       "postgresql://app%20user:p%40ss%2Fword@database.test:5433/app_database",
       { schema: "app" },
     );
@@ -150,7 +153,7 @@ describe(CheckpointerService, () => {
       },
     };
 
-    stubSaver(vi.fn<PostgresSaver["put"]>(), pool);
+    const stub = stubSaver(vi.fn<PostgresSaver["put"]>(), pool);
 
     const { instance: firstService } = await buildTestingModule(
       CheckpointerService,
@@ -158,6 +161,7 @@ describe(CheckpointerService, () => {
     );
     const first = await firstService.saver();
 
+    expect(first).toBe(stub);
     expect(listeners).toHaveLength(1);
     expect(() => {
       listeners[0]?.();
@@ -169,21 +173,21 @@ describe(CheckpointerService, () => {
     );
     const second = await secondService.saver();
 
-    expect(first).toBe(second);
+    expect(second).toBe(stub);
     expect(listeners).toHaveLength(1);
   });
 
   it("opens a saver without a pool emitter unchanged", async () => {
     expect.hasAssertions();
 
-    stubSaver(vi.fn<PostgresSaver["put"]>());
+    const stub = stubSaver(vi.fn<PostgresSaver["put"]>());
 
     const { instance } = await buildTestingModule(
       CheckpointerService,
       appOptions,
     );
 
-    await expect(instance.saver()).resolves.toBeDefined();
+    await expect(instance.saver()).resolves.toBe(stub);
   });
 
   it("keeps the config's metadata on a checkpoint, without LangGraph's own keys", async () => {
