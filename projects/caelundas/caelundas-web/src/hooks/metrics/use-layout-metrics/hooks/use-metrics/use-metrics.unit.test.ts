@@ -21,6 +21,23 @@ const INPUT: MetricsInput = {
 };
 
 describe(useMetrics, () => {
+  it("returns the same refetch across a rerender", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const { rerender, result } = renderHook(() => useMetrics(INPUT));
+    const { refetch } = result.current;
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    rerender();
+
+    expect(result.current.refetch).toBe(refetch);
+  });
+
   it("returns its result", async () => {
     expect.hasAssertions();
 

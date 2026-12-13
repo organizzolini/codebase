@@ -38,6 +38,22 @@ const DATA: MetricsData = {
 };
 
 describe(useMetricExpansion, () => {
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() =>
+      useMetricExpansion(DATA, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: true,
+      }),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.open).toBe(first.open);
+    expect(result.current.toggle).toBe(first.toggle);
+  });
+
   it("shows nothing open until a group is opened or closed, when asked", () => {
     const { result } = renderHook(() =>
       useMetricExpansion(DATA, {

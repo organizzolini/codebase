@@ -42,12 +42,13 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
     [],
   );
 
-  // 💪 Handlers
-  const refetch = (): void => {
-    // Forgets the answer kept, so the next read asks the API again.
+  // Forgets the answer kept, so the next read asks the API again.
+  const refetch = useCallback((): void => {
     METRICS_CACHE.delete(key);
     setAttempt((count) => count + 1);
-  };
+  }, [key]);
+
+  // 💪 Handlers
 
   // ♻️ Lifecycle
   useEffect(() => {

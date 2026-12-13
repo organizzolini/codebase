@@ -45,7 +45,6 @@ describe(useOverflowRows, () => {
 
     rerender();
 
-    expect(result.current.getDayRange).toBe(first.getDayRange);
     expect(result.current.listDayEvents).toBe(first.listDayEvents);
     expect(result.current.getRowHeight).toBe(first.getRowHeight);
     expect(result.current.getRowKey).toBe(first.getRowKey);
@@ -55,7 +54,6 @@ describe(useOverflowRows, () => {
     const { result } = renderHook(() => useOverflowRows());
 
     expect(result.current).toStrictEqual({
-      getDayRange: expect.any(Function),
       getRowHeight: expect.any(Function),
       getRowKey: expect.any(Function),
       listDayEvents: expect.any(Function),
@@ -94,25 +92,21 @@ describe(useOverflowRows, () => {
     expect(rows).toMatchObject([{ ongoing: true, record: { id: "long" } }]);
   });
 
-  it("ranges one day when no last day is given", () => {
-    const { result } = renderHook(() => useOverflowRows());
+  it("ranges the one day, through the day after it", () => {
+    const rows = listDayEvents(
+      [
+        event("before", "Before", "2026-03-03T23:59:00.000Z"),
+        event("first", "First", "2026-03-04T00:00:00.000Z"),
+        event("last", "Last", "2026-03-04T23:59:00.000Z"),
+        event("after", "After", "2026-03-05T00:00:00.000Z"),
+      ],
+      "2026-03-04",
+      "UTC",
+    );
 
-    expect(result.current.getDayRange("2026-03-01", "UTC")).toStrictEqual({
-      from: "2026-03-01",
-      through: "2026-03-02",
-      timeZone: "UTC",
-    });
-  });
-
-  it("ranges through the day after a last day", () => {
-    const { result } = renderHook(() => useOverflowRows());
-
-    expect(
-      result.current.getDayRange("2026-02-27", "UTC", "2026-02-28"),
-    ).toStrictEqual({
-      from: "2026-02-27",
-      through: "2026-03-01",
-      timeZone: "UTC",
-    });
+    expect(rows.map(({ record }) => record.id)).toStrictEqual([
+      "first",
+      "last",
+    ]);
   });
 });

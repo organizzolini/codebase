@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { NONE_OPEN } from "../../use-layout-metric-groups.constants";
 
@@ -28,24 +28,30 @@ export function useMetricExpansion(
   // 🏗 Setup
   // Until someone opens or closes a group, the state holds the table's lazy first path, which a chart would draw as dozens of bars.
   const base = rootsUntilTouched && !state.touched ? NONE_OPEN : undefined;
-  const tree = data?.groups ?? [];
+  const tree = useMemo(() => data?.groups ?? [], [data]);
+  const open = useCallback(
+    (parent: string, id: string, color?: string): void => {
+      const picked = findPickedGroup(tree, id, color);
+
+      if (picked !== undefined) {
+        dispatch({ base, ids: [parent, id], picked, type: "open" });
+      }
+    },
+    [base, dispatch, findPickedGroup, tree],
+  );
+  const toggle = useCallback(
+    (id: string, color?: string): void => {
+      dispatch({
+        base,
+        id,
+        picked: findPickedGroup(tree, id, color),
+        type: "toggle",
+      });
+    },
+    [base, dispatch, findPickedGroup, tree],
+  );
 
   // 💪 Handlers
-  const open = (parent: string, id: string, color?: string): void => {
-    const picked = findPickedGroup(tree, id, color);
-
-    if (picked !== undefined) {
-      dispatch({ base, ids: [parent, id], picked, type: "open" });
-    }
-  };
-  const toggle = (id: string, color?: string): void => {
-    dispatch({
-      base,
-      id,
-      picked: findPickedGroup(tree, id, color),
-      type: "toggle",
-    });
-  };
 
   // ♻️ Lifecycle
   useEffect(() => {

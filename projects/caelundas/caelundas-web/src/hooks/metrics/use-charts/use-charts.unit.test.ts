@@ -103,6 +103,7 @@ describe(useCharts, () => {
     rerender();
 
     expect(result.current.buildChartBars).toBe(first.buildChartBars);
+    expect(result.current.colorMetricGroups).toBe(first.colorMetricGroups);
     expect(result.current.cycleMetricSort).toBe(first.cycleMetricSort);
     expect(result.current.findChartsNotice).toBe(first.findChartsNotice);
     expect(result.current.findMetricSortDirection).toBe(

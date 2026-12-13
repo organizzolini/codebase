@@ -22,11 +22,11 @@ export function useOverflowRows(): UseOverflowRowsResult {
   const { getEventRowHeight } = useEventRowHeight();
 
   // 🏗 Setup
-  // The range of days from one day through another, one day when no last day is given.
+  // The range of the one day, through the day after it.
   const getDayRange = useCallback(
-    (from: string, timeZone: string, lastDay: string = from): DayRange => ({
-      from,
-      through: addCalendarDays(lastDay, 1),
+    (day: string, timeZone: string): DayRange => ({
+      from: day,
+      through: addCalendarDays(day, 1),
       timeZone,
     }),
     [],
@@ -67,5 +67,5 @@ export function useOverflowRows(): UseOverflowRowsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getDayRange, getRowHeight, getRowKey, listDayEvents };
+  return { getRowHeight, getRowKey, listDayEvents };
 }

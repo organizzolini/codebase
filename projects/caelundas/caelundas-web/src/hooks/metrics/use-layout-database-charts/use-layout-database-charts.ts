@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
 
@@ -48,8 +48,11 @@ export function useLayoutDatabaseCharts(
   const notice = findChartsNotice({ data, rows, status: read.status });
   const timeZone = data?.timezone ?? options.timeZone;
   const charts: LayoutChart[] = [];
-  const format = (metric: MetricFieldsFragment, value: null | number): string =>
-    formatMetricValueCompact(metric, value, timeZone);
+  const format = useCallback(
+    (metric: MetricFieldsFragment, value: null | number): string =>
+      formatMetricValueCompact(metric, value, timeZone),
+    [formatMetricValueCompact, timeZone],
+  );
 
   // A loop rather than a map keeps the call stack shallow.
   for (const slug of metrics) {

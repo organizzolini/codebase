@@ -13,6 +13,17 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 describe(useMetricCompact, () => {
+  it("returns the same function across a rerender", () => {
+    const { rerender, result } = renderHook(() => useMetricCompact());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.formatMetricValueCompact).toBe(
+      first.formatMetricValueCompact,
+    );
+  });
+
   describe(formatMetricValueCompact, () => {
     it("abbreviates a long duration to its three leading units", () => {
       const minutes = 365 * DAY + 30 * DAY + 3 * DAY + 12 * HOUR + 14 * MINUTE;
