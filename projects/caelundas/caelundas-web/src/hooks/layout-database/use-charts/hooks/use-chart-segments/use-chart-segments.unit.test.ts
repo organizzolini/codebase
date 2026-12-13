@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { getMetric } from "../../../../../../testing/metrics/metric-catalog";
 import { useMetricValues } from "../../../use-metric-values/use-metric-values";
@@ -41,17 +41,38 @@ describe(useChartSegments, () => {
     });
   });
 
-  it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() =>
-      useChartSegments({ findMetricValue }),
+  it("keeps its functions across a rerender, and builds anew for a new findMetricValue", () => {
+    const replacement = vi.fn(() => ({
+      metric: "events",
+      previous: null,
+      value: 9,
+    }));
+    const { rerender, result } = renderHook(
+      (props) => useChartSegments(props),
+      { initialProps: { findMetricValue } },
     );
-    const first = result.current;
+    const before = result.current;
 
-    rerender();
+    rerender({ findMetricValue });
 
-    expect(result.current.formatShare).toBe(first.formatShare);
-    expect(result.current.listParts).toBe(first.listParts);
-    expect(result.current.toSegments).toBe(first.toSegments);
+    expect(result.current.formatShare).toBe(before.formatShare);
+    expect(result.current.listParts).toBe(before.listParts);
+    expect(result.current.toSegments).toBe(before.toSegments);
+
+    rerender({ findMetricValue: replacement });
+
+    expect(result.current.formatShare).toBe(before.formatShare);
+    expect(result.current.listParts).toBe(before.listParts);
+    expect(result.current.toSegments).not.toBe(before.toSegments);
+
+    const options = { colors: undefined, compare: false, format: () => "9" };
+    const [segment] = result.current.toSegments(createNode(), EVENTS, {
+      options,
+      whole: 9,
+    });
+
+    expect(replacement).toHaveBeenCalledWith(expect.anything(), "events");
+    expect(segment?.value).toBe(9);
   });
 
   describe(formatShare, () => {
