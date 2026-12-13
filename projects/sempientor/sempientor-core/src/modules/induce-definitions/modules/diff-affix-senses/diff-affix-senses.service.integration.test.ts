@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../testing/line-files";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
@@ -149,10 +150,11 @@ describe(DiffAffixSensesService, () => {
     await database.dataSource.query(
       "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...affixLines]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(stream([...wordLines, ...affixLines]), "jsonl"),
+      );
     await database.module.get(DiscoverAffixesService).discoverAffixes();
 
     const senses = await database.dataSource.query<

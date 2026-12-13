@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
 import { OCCUPANCIES_SQL } from "../../compose-candidates.constants";
@@ -85,10 +86,14 @@ describe(RecordCoinagesService, () => {
     await database.dataSource.query(
       "truncate table coinages, surveys, ingestion_checkpoints, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(wordLines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(wordLines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
 
     const [survey] = await database.dataSource.query<{ id: string }[]>(
       `insert into surveys (kind, parameters) values ('morphological', '{}')

@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../testing/line-files";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
@@ -237,7 +238,7 @@ describe(ClusterAffixSensesService, () => {
     const ingestService = database.module.get(IngestionService);
     const discoverService = database.module.get(DiscoverAffixesService);
 
-    await ingestService.ingest({ identity: "lexicon", stream: stream() });
+    await ingestService.ingestFile(await writeStreamFile(stream(), "jsonl"));
     await discoverService.discoverAffixes();
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

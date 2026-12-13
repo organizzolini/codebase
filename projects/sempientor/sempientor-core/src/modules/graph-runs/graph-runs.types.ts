@@ -74,3 +74,42 @@ export interface GraphRunOutcome<State extends BatchState> {
 
   readonly threadId: string;
 }
+
+/** A batch of a file's lines and where the next one starts. */
+export interface LineBatch {
+  readonly lines: string[];
+  readonly nextByteOffset: number;
+}
+
+/** One line of a file and where the next one starts. */
+export interface LineRead {
+  readonly line: string;
+  readonly nextByteOffset: number;
+}
+
+/** What `runFile` is given: the file, and what each batch of its lines does. */
+export interface RunFileInput<Result> {
+  /** Names the run beyond the file's name and size, such as a language. */
+  readonly arguments?: Record<string, unknown>;
+
+  /** Lines per batch; defaults to the line batch size constant. */
+  readonly batchSize?: number | undefined;
+
+  /** The command that owns the run. */
+  readonly command: string;
+
+  /** What each batch of lines does, in its own transaction where it writes. */
+  readonly commit: (lines: string[]) => Promise<Result>;
+
+  /** The file to read, resumed by byte offset. */
+  readonly file: string;
+}
+
+/** What one `runFile` invocation did. */
+export interface RunFileOutcome<Result> {
+  /** What each batch this invocation ran returned, in order. */
+  readonly results: Result[];
+
+  /** Lines an earlier invocation of the same thread had already read. */
+  readonly resumedFrom: number;
+}

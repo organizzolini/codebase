@@ -21,6 +21,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { hashVector } from "../../../../../../../deterministic-model/deterministic-model.utilities";
@@ -309,13 +310,14 @@ describe(BlockMeaningService, () => {
     await database.dataSource.query(
       "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...baseLines]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(stream([...wordLines, ...baseLines]), "jsonl"),
+      );
     await database.module
       .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+      .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.

@@ -74,9 +74,6 @@ export const frequencyRowSchema = z.strictObject({
 /** The language of a corpus, a code such as en. */
 export const languageSchema = z.string().min(1).default("en");
 
-/** Names a corpus stream's checkpoint, apart from the lexicon's. */
-export const CHECKPOINT_PREFIX = "corpus-frequencies:";
-
 // $1 is the language, $2 the words, $3 the counts; a reload overwrites a changed count.
 /** Upserts one batch of corpus rows by language and word. */
 export const UPSERT_FREQUENCIES_SQL = `

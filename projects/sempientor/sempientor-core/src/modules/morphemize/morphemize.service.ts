@@ -3,19 +3,16 @@ import { IsNull, MoreThanOrEqual, Not } from "typeorm";
 
 import {
   Affix,
+  DataSource,
   Morpheme,
   Morphemization,
   MorphemizationPart,
   Word,
 } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../resumable-lines/resumable-lines.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
-import {
-  EMPTY_MORPHEMIZE_SUMMARY,
-  MORPHEMIZE_CHECKPOINT_PREFIX,
-} from "./morphemize.constants";
+import { EMPTY_MORPHEMIZE_SUMMARY } from "./morphemize.constants";
 import {
   addMorphemizeSummaries,
   parseMorphemizeLine,
@@ -24,7 +21,7 @@ import {
 
 import type {
   Decomposition,
-  MorphemizeInput,
+  MorphemizeOptions,
   MorphemizeSummary,
   MorphemizeWord,
   PartReference,
@@ -35,7 +32,7 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Links each ingested word to the roots and attested affixes its etymology
- * templates state, from a lexicon stream, so it can resume. A word the
+ * templates state, from a lexicon file, a batch per graph checkpoint so it resumes by byte offset. A word the
  * templates do not decompose is recorded as unmorphemized; a rerun replaces
  * readings, drops stale parts and morphemes nothing uses.
  */
@@ -43,7 +40,10 @@ import type { EntityManager } from "typeorm";
 export class MorphemizeService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly resumableLines: ResumableLinesService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -76,7 +76,7 @@ export class MorphemizeService {
     return affix.id;
   }
 
-  /** Writes one batch in the transaction that moves the checkpoint, then returns what it did. */
+  /** Writes one batch, then returns what it did. */
   private async commitBatch(
     lines: string[],
     manager: EntityManager,
@@ -280,32 +280,29 @@ export class MorphemizeService {
 
   // 🌎 Public Methods
 
-  /** Reads `stream` after the committed lines, skipping blank, malformed and non-English ones. */
-  async morphemize({
-    batchSize,
-    identity,
-    stream,
-  }: MorphemizeInput): Promise<MorphemizeSummary> {
-    const { batches, resumedFrom } = await this.resumableLines.read({
+  /**
+   * Morphemizes a local snapshot after the lines already saved,
+   * skipping blank, malformed and non-English ones. The thread is named by the
+   * file's name and size, so another download under the same name starts
+   * afresh.
+   */
+  async morphemizeFile(
+    file: string,
+    { batchSize }: MorphemizeOptions = {},
+  ): Promise<MorphemizeSummary> {
+    const { results, resumedFrom } = await this.graphRuns.runFile({
       batchSize,
-      checkpoint: `${MORPHEMIZE_CHECKPOINT_PREFIX}${identity}`,
-      commit: async (lines, manager) => this.commitBatch(lines, manager),
-      stream,
+      command: "morphemize",
+      commit: async (lines) =>
+        this.dataSource.transaction(async (manager) =>
+          this.commitBatch(lines, manager),
+        ),
+      file,
     });
 
-    return batches.reduce(
+    return results.reduce(
       (total, batch) => addMorphemizeSummaries(total, batch),
       { ...EMPTY_MORPHEMIZE_SUMMARY, resumedFrom },
     );
-  }
-
-  /**
-   * Morphemizes a local snapshot, named by its file name and size so another
-   * download under the same name starts afresh.
-   */
-  async morphemizeFile(file: string): Promise<MorphemizeSummary> {
-    const { identity, stream } = await openLinesFile(file);
-
-    return this.morphemize({ identity, stream });
   }
 }

@@ -1,3 +1,6 @@
+import { stat } from "node:fs/promises";
+import path from "node:path";
+
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { Injectable } from "@nestjs/common";
 
@@ -11,10 +14,12 @@ import {
   BATCH_NODE,
   BudgetSpentError,
   GRAPH_RUN_THREAD_LIMIT,
+  LINE_BATCH_SIZE,
 } from "./graph-runs.constants";
 import {
   batchRecursionLimit,
   isBatchSnapshot,
+  readLineBatch,
   stableHash,
 } from "./graph-runs.utilities";
 
@@ -27,6 +32,8 @@ import type {
   GraphRunKey,
   GraphRunOptions,
   GraphRunOutcome,
+  RunFileInput,
+  RunFileOutcome,
 } from "./graph-runs.types";
 
 /**
@@ -183,5 +190,51 @@ export class GraphRunsService {
       ...(stoppedBy === undefined ? {} : { stoppedBy }),
       threadId,
     };
+  }
+
+  /**
+   * Runs a command over a file's lines, a batch per checkpoint, resuming at
+   * the byte offset the last batch reached. The thread is named by the file's
+   * name and size, so a changed file starts a new one.
+   */
+  async runFile<Result>({
+    arguments: extra = {},
+    batchSize = LINE_BATCH_SIZE,
+    command,
+    commit,
+    file,
+  }: RunFileInput<Result>): Promise<RunFileOutcome<Result>> {
+    const { size } = await stat(file);
+    const results: Result[] = [];
+    let resumedFrom: number | undefined;
+    const graph = await this.batchLoop<BatchState>({
+      nextBatch: async ({ cursor, processed }) => {
+        resumedFrom ??= processed;
+
+        const batch = await readLineBatch(file, Number(cursor ?? 0), batchSize);
+
+        if (batch.lines.length === 0) {
+          return "done";
+        }
+
+        results.push(await commit(batch.lines));
+
+        return {
+          cursor: String(batch.nextByteOffset),
+          processed: processed + batch.lines.length,
+        };
+      },
+    });
+
+    await this.run(
+      graph,
+      {
+        arguments: { ...extra, file: path.basename(file), size },
+        command,
+      },
+      { budget: null, initial: { cursor: null, processed: 0 } },
+    );
+
+    return { results, resumedFrom: resumedFrom ?? 0 };
   }
 }

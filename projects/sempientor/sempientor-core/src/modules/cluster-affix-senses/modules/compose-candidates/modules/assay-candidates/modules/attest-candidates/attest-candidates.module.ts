@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../../../../../../../resumable-lines/resumable-lines.module";
+import { GraphRunsModule } from "../../../../../../../graph-runs/graph-runs.module";
 import { AssayCandidatesModule } from "../../assay-candidates.module";
 
 import { AttestCandidatesService } from "./attest-candidates.service";
@@ -13,7 +13,7 @@ import { AttestCandidatesService } from "./attest-candidates.service";
 @Module({
   controllers: [],
   exports: [AttestCandidatesService],
-  imports: [AssayCandidatesModule, ResumableLinesModule],
+  imports: [AssayCandidatesModule, GraphRunsModule],
   providers: [AttestCandidatesService],
 })
 export class AttestCandidatesModule {}

@@ -11,6 +11,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { MorphemizeModule } from "../../morphemize.module";
@@ -19,7 +20,6 @@ import { MorphemizeService } from "../../morphemize.service";
 import { DiscoverAffixesModule } from "./discover-affixes.module";
 import { DiscoverAffixesService } from "./discover-affixes.service";
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { MigrationInterface } from "typeorm";
 
@@ -77,7 +77,7 @@ describe(DiscoverAffixesService, () => {
   }
 
   /** A stream of `lines`. */
-  function streamOf(lines: string[]): LineChunks {
+  function streamOf(lines: string[]): Readable {
     return Readable.from(lines.map((line) => `${line}\n`));
   }
 
@@ -185,7 +185,7 @@ describe(DiscoverAffixesService, () => {
     await database.dataSource.query(
       "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
-    await lexicon.ingest({ identity: "lexicon", stream: streamOf(lines) });
+    await lexicon.ingestFile(await writeStreamFile(streamOf(lines), "jsonl"));
     await addWords(ADDED_WORDS);
   });
 
@@ -307,10 +307,12 @@ describe(DiscoverAffixesService, () => {
     await database.dataSource.query(
       "delete from words where part_of_speech in ('prefix', 'suffix')",
     );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(
+        streamOf(await readLines("morphemization-lexicon.jsonl")),
+        "jsonl",
+      ),
+    );
     await database.dataSource.query("update affixes set attested = false");
     await discover.discoverAffixes();
 
@@ -452,10 +454,12 @@ describe(DiscoverAffixesService, () => {
   it("takes the place of an affix a morphemize run left, keeping its id", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(
+        streamOf(await readLines("morphemization-lexicon.jsonl")),
+        "jsonl",
+      ),
+    );
 
     const declared = await affixOf("un", "prefix");
 
@@ -529,10 +533,12 @@ describe(DiscoverAffixesService, () => {
     await database.dataSource.query(
       "delete from words where part_of_speech in ('prefix', 'suffix')",
     );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(
+        streamOf(await readLines("morphemization-lexicon.jsonl")),
+        "jsonl",
+      ),
+    );
 
     const runner = database.dataSource.createQueryRunner();
 
@@ -577,10 +583,9 @@ describe(DiscoverAffixesService, () => {
     await database.dataSource.query(
       "delete from words where part_of_speech in ('prefix', 'suffix')",
     );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(streamOf(lines), "jsonl"),
+    );
 
     const runner = database.dataSource.createQueryRunner();
 
@@ -599,10 +604,9 @@ describe(DiscoverAffixesService, () => {
     });
 
     // The regeneration order the migration names: morphemize, then discover-affixes.
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(streamOf(lines), "jsonl"),
+    );
     await discover.discoverAffixes();
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
@@ -615,10 +619,9 @@ describe(DiscoverAffixesService, () => {
 
     const lines = await readLines("morphemization-lexicon.jsonl");
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
+    await morphemize.morphemizeFile(
+      await writeStreamFile(streamOf(lines), "jsonl"),
+    );
 
     const declared = await affixOf("un", "prefix");
 
@@ -630,7 +633,9 @@ describe(DiscoverAffixesService, () => {
     });
     await expect(stemsOf("un", "prefix")).resolves.toStrictEqual([]);
     await expect(
-      morphemize.morphemize({ identity: "again", stream: streamOf(lines) }),
+      morphemize.morphemizeFile(
+        await writeStreamFile(streamOf(lines), "jsonl"),
+      ),
     ).resolves.toMatchObject({ decomposed: expect.any(Number) as number });
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       id: declared?.id,

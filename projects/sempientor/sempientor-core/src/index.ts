@@ -211,7 +211,7 @@ export type {
 export { IngestionModule as SempientorIngestionModule } from "./modules/ingestion/ingestion.module";
 export { IngestionService as SempientorIngestionService } from "./modules/ingestion/ingestion.service";
 export type {
-  IngestionInput,
+  IngestionOptions,
   IngestionSummary,
 } from "./modules/ingestion/ingestion.types";
 export {
@@ -233,7 +233,7 @@ export type {
 export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/morphemize/morphemize.module";
 export { MorphemizeService as SempientorMorphemizeService } from "./modules/morphemize/morphemize.service";
 export type {
-  MorphemizeInput,
+  MorphemizeOptions,
   MorphemizeSummary,
 } from "./modules/morphemize/morphemize.types";
 export { LearnPhonotacticsModule as SempientorLearnPhonotacticsModule } from "./modules/pronunciation-backfill/modules/learn-phonotactics/learn-phonotactics.module";
@@ -267,7 +267,7 @@ export {
 export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
 export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
 export type {
-  PronunciationBackfillInput,
+  PronunciationBackfillOptions,
   PronunciationBackfillSummary,
 } from "./modules/pronunciation-backfill/pronunciation-backfill.types";
 export { RetrievalQualityModule as SempientorRetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";

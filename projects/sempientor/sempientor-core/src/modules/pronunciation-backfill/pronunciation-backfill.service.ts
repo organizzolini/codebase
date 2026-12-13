@@ -2,16 +2,15 @@ import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
 
 import {
+  DataSource,
   Pronunciation,
   pronunciationSource,
   Word,
 } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../resumable-lines/resumable-lines.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
 import {
-  BACKFILL_CHECKPOINT_PREFIX,
   BACKFILL_LANGUAGE,
   EMPTY_BACKFILL_SUMMARY,
 } from "./pronunciation-backfill.constants";
@@ -23,14 +22,14 @@ import {
 
 import type {
   DictionaryEntry,
-  PronunciationBackfillInput,
+  PronunciationBackfillOptions,
   PronunciationBackfillSummary,
 } from "./pronunciation-backfill.types";
 import type { EntityManager } from "typeorm";
 
 /**
  * Fills in the pronunciations the lexicon lacks from a pronunciation
- * dictionary stream, so it can resume. An entry matches every English word row of
+ * dictionary file, a batch per graph checkpoint so it resumes by byte offset. An entry matches every English word row of
  * that lemma, ignoring case; rows with a lexicon pronunciation are left alone,
  * the others gain one `pronunciation-dictionary` row per entry.
  */
@@ -38,7 +37,10 @@ import type { EntityManager } from "typeorm";
 export class PronunciationBackfillService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly resumableLines: ResumableLinesService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -46,7 +48,7 @@ export class PronunciationBackfillService {
 
   // 🔏 Private Methods
 
-  /** Writes one batch in the transaction that moves the checkpoint, then returns what it did. */
+  /** Writes one batch, then returns what it did. */
   private async commitBatch(
     lines: string[],
     manager: EntityManager,
@@ -134,35 +136,29 @@ export class PronunciationBackfillService {
 
   // 🌎 Public Methods
 
-  /** Reads `stream` after the committed lines, skipping comments and counting malformed lines. */
-  async backfill({
-    batchSize,
-    identity,
-    stream,
-  }: PronunciationBackfillInput): Promise<PronunciationBackfillSummary> {
-    const { batches, resumedFrom } = await this.resumableLines.read({
+  /**
+   * Backfills from a local dictionary file after the lines an earlier
+   * run saved, skipping comments and counting malformed lines. The thread
+   * is named by the file's name and size, so another download under the same
+   * name starts afresh.
+   */
+  async backfillFile(
+    file: string,
+    { batchSize }: PronunciationBackfillOptions = {},
+  ): Promise<PronunciationBackfillSummary> {
+    const { results, resumedFrom } = await this.graphRuns.runFile({
       batchSize,
-      checkpoint: `${BACKFILL_CHECKPOINT_PREFIX}${identity}`,
-      commit: async (lines, manager) => this.commitBatch(lines, manager),
-      stream,
+      command: "backfill-pronunciations",
+      commit: async (lines) =>
+        this.dataSource.transaction(async (manager) =>
+          this.commitBatch(lines, manager),
+        ),
+      file,
     });
 
-    return batches.reduce(
+    return results.reduce(
       (total, batch) => addBackfillSummaries(total, batch),
-      {
-        ...EMPTY_BACKFILL_SUMMARY,
-        resumedFrom,
-      },
+      { ...EMPTY_BACKFILL_SUMMARY, resumedFrom },
     );
-  }
-
-  /**
-   * Backfills from a local dictionary file, named by its file name and size
-   * so another download under the same name starts afresh.
-   */
-  async backfillFile(file: string): Promise<PronunciationBackfillSummary> {
-    const { identity, stream } = await openLinesFile(file);
-
-    return this.backfill({ identity, stream });
   }
 }

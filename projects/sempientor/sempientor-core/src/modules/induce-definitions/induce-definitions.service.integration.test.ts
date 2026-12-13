@@ -13,6 +13,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../testing/line-files";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
@@ -311,7 +312,7 @@ describe(InduceDefinitionsService, () => {
     );
     await database.module
       .get(IngestionService)
-      .ingest({ identity: "lexicon", stream: stream() });
+      .ingestFile(await writeStreamFile(stream(), "jsonl"));
     await database.module.get(DiscoverAffixesService).discoverAffixes();
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

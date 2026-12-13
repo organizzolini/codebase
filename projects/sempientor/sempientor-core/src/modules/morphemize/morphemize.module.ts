@@ -1,17 +1,19 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
+import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+
+import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 
 import { MorphemizeService } from "./morphemize.service";
 
 /**
  * Registers the morphemize service, which reads the lexicon through the
- * resumable lines module.
+ * graph runs module.
  */
 @Module({
   controllers: [],
   exports: [MorphemizeService],
-  imports: [ResumableLinesModule],
+  imports: [GraphRunsModule, SempientorDatabaseModule],
   providers: [MorphemizeService],
 })
 export class MorphemizeModule {}

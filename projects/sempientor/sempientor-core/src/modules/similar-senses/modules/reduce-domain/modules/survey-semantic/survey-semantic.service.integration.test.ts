@@ -13,6 +13,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
 import { AWAITING_SQL } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.constants";
 import { ExportCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";
@@ -188,10 +189,14 @@ describe(SurveySemanticService, () => {
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(lines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(lines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
     const rows = await database.dataSource.query<{ id: string }[]>(
       "select id from senses order by id",
     );

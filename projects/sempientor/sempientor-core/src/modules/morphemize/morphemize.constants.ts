@@ -7,9 +7,6 @@ import { z } from "zod";
 /** The only language morphemized; its entries' other templates are ignored. */
 export const MORPHEMIZE_LANGUAGE = "en";
 
-/** Prefixes each morphemize checkpoint name, apart from ingestion's own. */
-export const MORPHEMIZE_CHECKPOINT_PREFIX = "morphemization:";
-
 /** The fewest morphemes a template needs to count as a decomposition. */
 export const MIN_MORPHEMES = 2;
 

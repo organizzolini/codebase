@@ -112,6 +112,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **norm**: The length of an embedding vector, which the clustering test reads to check that each stored sense centroid is normalized to one.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
+- **nul**:
 - **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
 - **onset**: The consonants that open a syllable before its vowel; a conversion gives each syllable the longest legal one.
@@ -143,7 +144,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **recount**: To count again the words that bear an affix discovery kept despite its falling below the minimums, in `RECOUNT_KEPT_AFFIXES`, so its word_count stays true while its links go.
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
-- **resumable**: Describes reading a line stream in batches that each commit together with the stream's checkpoint, so a rerun continues after the last committed batch.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.

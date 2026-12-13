@@ -1,6 +1,5 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../../../../../../../resumable-lines/resumable-lines.types";
 import type { attestCandidatesInputSchema } from "./attest-candidates.constants";
 import type { z } from "zod";
 
@@ -34,6 +33,9 @@ export interface AttestCandidatesSummary {
 
 /** A local corpus file and its language. */
 export interface LoadFrequenciesFileInput {
+  /** Lines per transaction; defaults to the graph runs line batch size. */
+  readonly batchSize?: number | undefined;
+
   /** The language code of the corpus; defaults to en. */
   readonly language?: string | undefined;
 
@@ -41,30 +43,15 @@ export interface LoadFrequenciesFileInput {
   readonly path: string;
 }
 
-/** One corpus stream with its language and checkpoint name. */
-export interface LoadFrequenciesInput {
-  /** Lines per transaction; defaults to the resumable lines batch size. */
-  readonly batchSize?: number | undefined;
-
-  /** Names the stream so a rerun finds its checkpoint. */
-  readonly identity: string;
-
-  /** The language code of the corpus; defaults to en. */
-  readonly language?: string | undefined;
-
-  /** The stream's text: one tab-separated word and count per line. */
-  readonly stream: LineChunks;
-}
-
 /** What one load did; counts cover committed batches only. */
 export interface LoadFrequenciesSummary {
-  /** Lines of the stream the run read after the resume point. */
+  /** Lines of the file the run read after the resume point. */
   readonly linesRead: number;
 
   /** Lines that were not a word, a tab and a count, skipped. */
   readonly malformed: number;
 
-  /** Lines the committed batches of an earlier run already covered, skipped. */
+  /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
 
   /** Rows upserted, after repeated words in a batch collapsed to the last. */

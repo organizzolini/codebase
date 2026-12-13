@@ -1,24 +1,22 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  IngestionCheckpoint,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { healFile, writeLinesFile } from "../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
 import { MorphemizeModule } from "./morphemize.module";
 import { MorphemizeService } from "./morphemize.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -46,24 +44,6 @@ describe(MorphemizeService, () => {
     const text = await readFile(path.join(FIXTURES, file), "utf8");
 
     return text.split("\n").filter(Boolean);
-  }
-
-  /** A stream of `lines`, optionally failing once `failAfter` lines were delivered. */
-  function streamOf(
-    lines: string[],
-    failAfter = Number.POSITIVE_INFINITY,
-  ): LineChunks {
-    function* generate(): Generator<string> {
-      for (const [index, line] of lines.entries()) {
-        if (index >= failAfter) {
-          throw new Error("The connection was lost.");
-        }
-
-        yield `${line}\n`;
-      }
-    }
-
-    return Readable.from(generate());
   }
 
   /** The fixture line of an entry, its templates replaced by `templates`. */
@@ -164,12 +144,9 @@ describe(MorphemizeService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table affixes, morphemes, senses, pronunciations, words cascade",
     );
-    await lexicon.ingest({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
   });
 
   afterAll(async () => {
@@ -179,11 +156,10 @@ describe(MorphemizeService, () => {
   it("morphemizes the fixture words into their ordered morphemes and says what it did", async () => {
     expect.hasAssertions();
 
-    const summary = await morphemize.morphemize({
-      batchSize: 7,
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    const summary = await morphemize.morphemizeFile(
+      await writeLinesFile(lexiconLines),
+      { batchSize: 7 },
+    );
 
     expect(summary).toStrictEqual({
       decomposed: FIXTURE_DECOMPOSED,
@@ -256,10 +232,7 @@ describe(MorphemizeService, () => {
   it("records each prefix and suffix as an attested affix and writes no affix morpheme", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await morphemize.morphemizeFile(await writeLinesFile(lexiconLines));
 
     const rows = await database.dataSource.query<
       { attested: boolean; form: string; kind: string; wordCount: number }[]
@@ -300,12 +273,11 @@ describe(MorphemizeService, () => {
     await database.dataSource.query(
       "insert into affixes (form, kind, attested, word_count) values ('un', 'prefix', false, 5)",
     );
-    await morphemize.morphemize({
-      identity: "marked",
-      stream: streamOf([
+    await morphemize.morphemizeFile(
+      await writeLinesFile([
         withTemplates("unhappy", "noun", [affix("un-", "happy")]),
       ]),
-    });
+    );
 
     await expect(
       database.dataSource.query(
@@ -326,10 +298,7 @@ describe(MorphemizeService, () => {
   it("keeps a compound analyzed inside a word's own decomposition out of its readings", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await morphemize.morphemizeFile(await writeLinesFile(lexiconLines));
 
     // The entry also analyses sesquipedalian into sesqui- and pedalian.
     await expect(
@@ -348,10 +317,7 @@ describe(MorphemizeService, () => {
   it("records words the source does not decompose as unmorphemized, with no parts", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await morphemize.morphemizeFile(await writeLinesFile(lexiconLines));
 
     await expect(readingsOf("cat", "verb", 2)).resolves.toStrictEqual([
       { parts: [], status: "unmorphemized" },
@@ -368,38 +334,29 @@ describe(MorphemizeService, () => {
     ).resolves.toStrictEqual([]);
   });
 
-  it("leaves the graph unchanged when run again, even under a new name", async () => {
+  it("leaves the graph unchanged when run again", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    const file = await writeLinesFile(lexiconLines);
+
+    await morphemize.morphemizeFile(file);
 
     const before = await Promise.all([
       countOf("morphemes"),
       countOf("morphemizations"),
       countOf("morphemization_parts"),
     ]);
-    const again = await morphemize.morphemize({
-      identity: "lexicon-again",
-      stream: streamOf(lexiconLines),
-    });
+    const again = await morphemize.morphemizeFile(file);
     const after = await Promise.all([
       countOf("morphemes"),
       countOf("morphemizations"),
       countOf("morphemization_parts"),
     ]);
-    const resumed = await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
 
     expect(after).toStrictEqual(before);
-    expect(again.partsWritten).toBe(FIXTURE_PARTS);
-    expect(resumed).toMatchObject({
-      linesRead: 0,
-      resumedFrom: LEXICON_ENTRIES,
+    expect(again).toMatchObject({
+      partsWritten: FIXTURE_PARTS,
+      resumedFrom: 0,
     });
   });
 
@@ -411,7 +368,7 @@ describe(MorphemizeService, () => {
     ]);
     const short = withTemplates("undoable", "adj", [affix("un-", "doable")]);
 
-    await morphemize.morphemize({ identity: "long", stream: streamOf([long]) });
+    await morphemize.morphemizeFile(await writeLinesFile([long]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toMatchObject([
       {
@@ -423,10 +380,7 @@ describe(MorphemizeService, () => {
       },
     ]);
 
-    await morphemize.morphemize({
-      identity: "short",
-      stream: streamOf([short]),
-    });
+    await morphemize.morphemizeFile(await writeLinesFile([short]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([
       {
@@ -449,11 +403,11 @@ describe(MorphemizeService, () => {
     ]);
     const one = withTemplates("undoable", "adj", [affix("un-", "doable")]);
 
-    await morphemize.morphemize({ identity: "two", stream: streamOf([two]) });
+    await morphemize.morphemizeFile(await writeLinesFile([two]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toHaveLength(2);
 
-    await morphemize.morphemize({ identity: "one", stream: streamOf([one]) });
+    await morphemize.morphemizeFile(await writeLinesFile([one]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toHaveLength(1);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
@@ -467,14 +421,8 @@ describe(MorphemizeService, () => {
     ]);
     const plain = withTemplates("undoable", "adj", [affix("un", "do", "able")]);
 
-    await morphemize.morphemize({
-      identity: "marked",
-      stream: streamOf([marked]),
-    });
-    await morphemize.morphemize({
-      identity: "plain",
-      stream: streamOf([plain]),
-    });
+    await morphemize.morphemizeFile(await writeLinesFile([marked]));
+    await morphemize.morphemizeFile(await writeLinesFile([plain]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([
       {
@@ -497,11 +445,8 @@ describe(MorphemizeService, () => {
     const unhappy = withTemplates("unhappy", "noun", [affix("un-", "happy")]);
     const bare = withTemplates("undoable", "adj", []);
 
-    await morphemize.morphemize({
-      identity: "both",
-      stream: streamOf([undoable, unhappy]),
-    });
-    await morphemize.morphemize({ identity: "bare", stream: streamOf([bare]) });
+    await morphemize.morphemizeFile(await writeLinesFile([undoable, unhappy]));
+    await morphemize.morphemizeFile(await writeLinesFile([bare]));
 
     await expect(countOf("morphemes")).resolves.toBe(1);
     await expect(countOf("affixes")).resolves.toBe(1);
@@ -517,11 +462,8 @@ describe(MorphemizeService, () => {
     ]);
     const bare = withTemplates("undoable", "adj", []);
 
-    await morphemize.morphemize({
-      identity: "decomposed",
-      stream: streamOf([decomposed]),
-    });
-    await morphemize.morphemize({ identity: "bare", stream: streamOf([bare]) });
+    await morphemize.morphemizeFile(await writeLinesFile([decomposed]));
+    await morphemize.morphemizeFile(await writeLinesFile([bare]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([
       { parts: [], status: "unmorphemized" },
@@ -547,9 +489,8 @@ describe(MorphemizeService, () => {
   it("skips entries no ingested word matches", async () => {
     expect.hasAssertions();
 
-    const summary = await morphemize.morphemize({
-      identity: "unknown",
-      stream: streamOf([
+    const summary = await morphemize.morphemizeFile(
+      await writeLinesFile([
         JSON.stringify({
           etymology_templates: [affix("un-", "known")],
           lang_code: "en",
@@ -560,7 +501,7 @@ describe(MorphemizeService, () => {
         JSON.stringify({ lang_code: "fr", pos: "noun", word: "chat" }),
         "",
       ]),
-    });
+    );
 
     expect(summary).toMatchObject({
       entriesRead: 1,
@@ -571,30 +512,44 @@ describe(MorphemizeService, () => {
     await expect(countOf("morphemizations")).resolves.toBe(0);
   });
 
-  it("resumes an interrupted run to the state a clean run leaves", async () => {
+  it("resumes at the committed byte offset and ends as a clean run does", async () => {
     expect.hasAssertions();
 
-    await expect(
-      morphemize.morphemize({
-        batchSize: 8,
-        identity: "lexicon",
-        stream: streamOf(lexiconLines, 20),
-      }),
-    ).rejects.toThrow("The connection was lost.");
-    await expect(
-      database.repository(IngestionCheckpoint).findOneBy({
-        source: "morphemization:lexicon",
-      }),
-    ).resolves.toMatchObject({ committedLines: 16 });
+    const file = await writeLinesFile(
+      lexiconLines.map((line, index) =>
+        index === 20
+          ? JSON.stringify({ ...JSON.parse(line), word: "x\u0000y" })
+          : line,
+      ),
+    );
 
-    const resumed = await morphemize.morphemize({
-      batchSize: 8,
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
+    await expect(
+      morphemize.morphemizeFile(file, { batchSize: 8 }),
+    ).rejects.toThrow(/0x00/u);
+
+    await healFile(file);
+
+    const resumed = await morphemize.morphemizeFile(file, { batchSize: 8 });
+
+    expect(resumed).toMatchObject({
+      linesRead: LEXICON_ENTRIES - 16,
+      resumedFrom: 16,
     });
-
-    expect(resumed).toMatchObject({ resumedFrom: 16 });
-    await expect(countOf("morphemizations")).resolves.toBe(LEXICON_ENTRIES - 1);
+    await expect(countOf("morphemizations")).resolves.toBe(LEXICON_ENTRIES - 2);
     await expect(countOf("morphemization_parts")).resolves.toBe(FIXTURE_PARTS);
+    await expect(countOf("ingestion_checkpoints")).resolves.toBe(0);
+  });
+
+  it("a changed file size starts a new thread", async () => {
+    expect.hasAssertions();
+
+    const file = await writeLinesFile(lexiconLines.slice(0, 4));
+
+    await morphemize.morphemizeFile(file);
+    await appendFile(file, `${lexiconLines[4] ?? ""}\n`);
+
+    const grown = await morphemize.morphemizeFile(file);
+
+    expect(grown).toMatchObject({ entriesRead: 5, resumedFrom: 0 });
   });
 });

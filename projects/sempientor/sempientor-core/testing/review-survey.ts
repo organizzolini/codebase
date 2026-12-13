@@ -11,6 +11,8 @@ import { IngestionService } from "../src/modules/ingestion/ingestion.service";
 import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
+import { writeStreamFile } from "./line-files";
+
 import type { DataSource } from "@codebase/sempientor-db";
 import type { Type } from "@nestjs/common";
 
@@ -117,10 +119,10 @@ export async function seedReviewSurvey(
 
   await database.module
     .get(IngestionService)
-    .ingest({ identity: "lexicon", stream: everything });
+    .ingestFile(await writeStreamFile(everything, "jsonl"));
   await database.module
     .get(MorphemizeService)
-    .morphemize({ identity: "lexicon", stream: words });
+    .morphemizeFile(await writeStreamFile(words, "jsonl"));
   await addSingWord(database.dataSource);
   await database.module.get(DiscoverAffixesService).discoverAffixes();
 

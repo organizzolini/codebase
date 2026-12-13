@@ -21,6 +21,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../../../../../../../embed-senses/embed-senses.service";
@@ -267,13 +268,14 @@ describe(AssaySurveyService, () => {
     await database.dataSource.query(
       "truncate table surveys, corpus_frequencies, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...baseLines]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(stream([...wordLines, ...baseLines]), "jsonl"),
+      );
     await database.module
       .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+      .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Disclosed test input: equal word counts leave every candidate tied among its peers, so form order decides.
@@ -315,9 +317,8 @@ describe(AssaySurveyService, () => {
       new DeterministicModelService(),
     ).embedSenses();
     // Disclosed test input: a counted corpus naming two candidate forms, written for this test.
-    await database.module.get(AttestCandidatesService).loadFrequencies({
-      identity: "corpus",
-      stream: stream(["kinder\t4", "fairer\t1"]),
+    await database.module.get(AttestCandidatesService).loadFrequenciesFile({
+      path: await writeStreamFile(stream(["kinder\t4", "fairer\t1"]), "tsv"),
     });
 
     const composed = await database.module

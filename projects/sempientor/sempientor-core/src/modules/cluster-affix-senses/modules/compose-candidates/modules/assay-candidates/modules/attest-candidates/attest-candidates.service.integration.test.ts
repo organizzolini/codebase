@@ -1,6 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
@@ -12,6 +11,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import {
+  healFile,
+  writeLinesFile,
+} from "../../../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { AssayCandidatesModule } from "../../assay-candidates.module";
@@ -50,11 +53,6 @@ const FORMS = [
   "unsinge",
   "wraper",
 ];
-
-/** Lines of a stream; the counts below are synthetic, written for this test. */
-function linesOf(...lines: string[]): Readable {
-  return Readable.from(lines.map((line) => `${line}\n`));
-}
 
 describe(AttestCandidatesService, () => {
   let database: DatabaseTestingModule;
@@ -127,12 +125,11 @@ describe(AttestCandidatesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, senses, pronunciations, words cascade",
+      "truncate table surveys, corpus_frequencies, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(wordLines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(await writeLinesFile(wordLines));
     await service.loadFrequenciesFile({ path: CORPUS_FILE });
 
     const [survey] = await database.dataSource.query<{ id: string }[]>(
@@ -197,9 +194,8 @@ describe(AttestCandidatesService, () => {
     expect.hasAssertions();
 
     await service.attestCandidates({ surveyId });
-    await service.loadFrequencies({
-      identity: "late",
-      stream: Readable.from(["wraper\t7\n"]),
+    await service.loadFrequenciesFile({
+      path: await writeLinesFile(["wraper\t7"], "tsv"),
     });
     await addCandidates(surveyId, ["unfair", "unfairly"]);
 
@@ -264,10 +260,9 @@ describe(AttestCandidatesService, () => {
     await database.dataSource.query(
       `insert into words (language, lemma, part_of_speech) values ('de', 'Bank', 'noun')`,
     );
-    await service.loadFrequencies({
-      identity: "german",
+    await service.loadFrequenciesFile({
       language: "de",
-      stream: linesOf("hand\t2"),
+      path: await writeLinesFile(["hand\t2"], "tsv"),
     });
 
     const [german] = await database.dataSource.query<{ id: string }[]>(
@@ -312,10 +307,13 @@ describe(AttestCandidatesService, () => {
   });
 
   describe("loading a corpus", () => {
+    /** A corpus file of `lines`; the counts below are synthetic, written for this test. */
+    async function corpusOf(...lines: string[]): Promise<string> {
+      return writeLinesFile(lines, "tsv");
+    }
+
     beforeEach(async () => {
-      await database.dataSource.query(
-        "truncate table corpus_frequencies, ingestion_checkpoints",
-      );
+      await database.dataSource.query("truncate table corpus_frequencies");
     });
 
     it("loads the fixture corpus file with its counts", async () => {
@@ -334,7 +332,7 @@ describe(AttestCandidatesService, () => {
       await expect(occurrencesOf("unseemly")).resolves.toBeUndefined();
     });
 
-    it("does not read a finished file twice", async () => {
+    it("writes the same counts when a finished file loads again", async () => {
       expect.hasAssertions();
 
       await service.loadFrequenciesFile({ path: CORPUS_FILE });
@@ -342,20 +340,86 @@ describe(AttestCandidatesService, () => {
       await expect(
         service.loadFrequenciesFile({ path: CORPUS_FILE }),
       ).resolves.toStrictEqual({
-        linesRead: 0,
+        linesRead: FIXTURE_WORDS,
         malformed: 0,
-        resumedFrom: FIXTURE_WORDS,
-        rowsWritten: 0,
+        resumedFrom: 0,
+        rowsWritten: FIXTURE_WORDS,
       });
+      await expect(occurrencesOf("undo")).resolves.toBe(3);
+    });
+
+    it("resumes at the committed byte offset and ends as a clean run does", async () => {
+      expect.hasAssertions();
+
+      const lines = Array.from(
+        { length: 12 },
+        (_, index) => `word${index}\t${index + 1}`,
+      );
+      const file = await corpusOf(
+        ...lines.map((line, index) => (index === 7 ? "x\u0000\t1" : line)),
+      );
+
+      await expect(
+        service.loadFrequenciesFile({ batchSize: 3, path: file }),
+      ).rejects.toThrow(/0x00/u);
+      await expect(occurrencesOf("word2")).resolves.toBe(3);
+      await expect(occurrencesOf("word9")).resolves.toBeUndefined();
+
+      await healFile(file);
+
+      await expect(
+        service.loadFrequenciesFile({ batchSize: 3, path: file }),
+      ).resolves.toMatchObject({
+        linesRead: 6,
+        resumedFrom: 6,
+        rowsWritten: 6,
+      });
+      await expect(occurrencesOf("word11")).resolves.toBe(12);
+      await expect(occurrencesOf("x0")).resolves.toBe(1);
+      await expect(
+        database.dataSource.query(
+          "select count(*) c from ingestion_checkpoints",
+        ),
+      ).resolves.toStrictEqual([{ c: "0" }]);
+    });
+
+    it("a changed file size starts a new thread", async () => {
+      expect.hasAssertions();
+
+      const file = await corpusOf("alpha\t5", "beta\t2");
+
+      await service.loadFrequenciesFile({ path: file });
+      await appendFile(file, "gamma\t1\n");
+
+      await expect(
+        service.loadFrequenciesFile({ path: file }),
+      ).resolves.toMatchObject({ linesRead: 3, resumedFrom: 0 });
+    });
+
+    it("a changed language starts a new thread", async () => {
+      expect.hasAssertions();
+
+      const file = await corpusOf("alpha\t5", "beta\t2", "gamma\t1");
+
+      await service.loadFrequenciesFile({ batchSize: 1, path: file });
+
+      await expect(
+        service.loadFrequenciesFile({ language: "de", path: file }),
+      ).resolves.toMatchObject({ resumedFrom: 0 });
     });
 
     it("skips blank and malformed lines and lets the last of a repeated word win", async () => {
       expect.hasAssertions();
 
       await expect(
-        service.loadFrequencies({
-          identity: "synthetic",
-          stream: linesOf("alpha\t5", "", "beta", "alpha\t9", "gamma\tmany"),
+        service.loadFrequenciesFile({
+          path: await corpusOf(
+            "alpha\t5",
+            "",
+            "beta",
+            "alpha\t9",
+            "gamma\tmany",
+          ),
         }),
       ).resolves.toStrictEqual({
         linesRead: 5,
@@ -370,10 +434,7 @@ describe(AttestCandidatesService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.loadFrequencies({
-          identity: "synthetic-empty",
-          stream: linesOf("", "alpha"),
-        }),
+        service.loadFrequenciesFile({ path: await corpusOf("", "alpha") }),
       ).resolves.toStrictEqual({
         linesRead: 2,
         malformed: 1,
@@ -386,18 +447,15 @@ describe(AttestCandidatesService, () => {
     it("overwrites a changed count when a new snapshot reloads, and keeps languages apart", async () => {
       expect.hasAssertions();
 
-      await service.loadFrequencies({
-        identity: "first",
-        stream: linesOf("alpha\t5", "beta\t2"),
+      await service.loadFrequenciesFile({
+        path: await corpusOf("alpha\t5", "beta\t2"),
       });
-      await service.loadFrequencies({
-        identity: "second",
-        stream: linesOf("alpha\t7", "beta\t2"),
+      await service.loadFrequenciesFile({
+        path: await corpusOf("alpha\t7", "beta\t2"),
       });
-      await service.loadFrequencies({
-        identity: "second",
+      await service.loadFrequenciesFile({
         language: "de",
-        stream: linesOf("alpha\t1"),
+        path: await corpusOf("alpha\t1"),
       });
 
       await expect(occurrencesOf("alpha")).resolves.toBe(7);
@@ -409,10 +467,9 @@ describe(AttestCandidatesService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.loadFrequencies({
+        service.loadFrequenciesFile({
           batchSize: 2,
-          identity: "synthetic-batches",
-          stream: linesOf("alpha\t5000000000", "beta\t1", "gamma\t2"),
+          path: await corpusOf("alpha\t5000000000", "beta\t1", "gamma\t2"),
         }),
       ).resolves.toMatchObject({ linesRead: 3, rowsWritten: 3 });
       await expect(occurrencesOf("alpha")).resolves.toBe(5_000_000_000);
@@ -422,10 +479,9 @@ describe(AttestCandidatesService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.loadFrequencies({
-          identity: "synthetic",
+        service.loadFrequenciesFile({
           language: "",
-          stream: linesOf("alpha\t5"),
+          path: await corpusOf("alpha\t5"),
         }),
       ).rejects.toThrow(ZodError);
     });

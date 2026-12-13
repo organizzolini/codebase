@@ -13,6 +13,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
@@ -31,7 +32,6 @@ import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 import type { AssayCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/assay-candidates.service";
 import type { AttestCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
 import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
-import type { LineChunks } from "../../../../../resumable-lines/resumable-lines.types";
 import type {
   SurveyPhonotacticInput,
   SurveyPhonotacticSummary,
@@ -64,7 +64,7 @@ describe(SurveyPhonotacticService, () => {
   let survey: SurveyPhonotacticService;
 
   /** A stream of a fixture file's lines. */
-  async function streamOf(file: string): Promise<LineChunks> {
+  async function streamOf(file: string): Promise<Readable> {
     const text = await readFile(path.join(FIXTURES, file), "utf8");
 
     return Readable.from(
@@ -109,14 +109,19 @@ describe(SurveyPhonotacticService, () => {
 
   /** Ingests the fixtures and learns their phonotactics. */
   async function learnFixtures(): Promise<void> {
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: await streamOf("english-lexicon.jsonl"),
-    });
-    await database.module.get(PronunciationBackfillService).backfill({
-      identity: "cmu",
-      stream: await streamOf("pronunciation-dictionary.dict"),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(await streamOf("english-lexicon.jsonl"), "jsonl"),
+      );
+    await database.module
+      .get(PronunciationBackfillService)
+      .backfillFile(
+        await writeStreamFile(
+          await streamOf("pronunciation-dictionary.dict"),
+          "dict",
+        ),
+      );
     await database.module.get(LearnPhonotacticsService).learnPhonotactics();
   }
 

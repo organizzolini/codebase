@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../testing/line-files";
 import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
@@ -117,10 +118,14 @@ describe(ProbePointsService, () => {
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(lines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(lines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
     const rows = await database.dataSource.query<{ id: string }[]>(
       "select id from senses order by id",
     );

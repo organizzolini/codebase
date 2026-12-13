@@ -1,9 +1,9 @@
 ## Ingestion
 
-`SempientorIngestionService` reads a lexicon stream, one kaikki.org JSON entry per line, into the `words`, `senses` and `pronunciations` tables. Only English entries are kept; a line that is not an entry is counted and skipped.
+`SempientorIngestionService` reads a lexicon file, one kaikki.org JSON entry per line, into the `words`, `senses` and `pronunciations` tables. Only English entries are kept; a line that is not an entry is counted and skipped.
 
-- `ingest({ identity, stream })` takes any stream of bytes or text, so a run never needs the network. `ingestFile(path)` names a local snapshot by its file name and size.
-- Lines are read by `ResumableLinesService`, shared with the backfill: batches each commit in one transaction that also moves the stream's checkpoint in `ingestion_checkpoints`. After an interruption a rerun skips the committed lines, and a finished stream is not written twice.
+- `ingestFile(path)` reads a local snapshot, so a run never needs the network, and names its thread by the file's name and size.
+- The command is a graph run, shared with the backfill, morphemize and corpus loader through `GraphRunsService.runFile`: each batch of lines commits in one transaction, then the thread checkpoints the byte offset after it. After an interruption a rerun resumes at that offset. A finished file starts a new thread and rewrites every row, which the upserts leave unchanged, and a file whose size changed is a new snapshot with a new thread.
 - A word is keyed by language, lemma, part of speech and etymology number (0 when unnumbered); when two entries share a key the later one wins. A rerun prunes the senses and `lexicon` pronunciations the entry no longer has, and leaves pronunciations from other sources alone.
 
 The integration test runs it against the genuine slice of the extract in [testing/fixtures](testing/fixtures/README.md).
@@ -12,12 +12,12 @@ The integration test runs it against the genuine slice of the extract in [testin
 
 `SempientorPronunciationBackfillService` reads a pronunciation dictionary stream (the CMU Pronouncing Dictionary: `word PH1 PH2 …`, ARPAbet with stress digits, `;;;` comments, `word(2)` alternates) and adds a `pronunciation-dictionary` row to the English words that have no `lexicon` pronunciation.
 
-- `backfill({ identity, stream })` and `backfillFile(path)` mirror ingestion and go through the same `ResumableLinesService`, keeping their checkpoints in `ingestion_checkpoints` under a `pronunciation-dictionary:` name, so a run resumes after its last committed batch and a finished stream is not written twice.
+- `backfillFile(path)` mirrors ingestion and goes through the same `GraphRunsService.runFile`, under the `backfill-pronunciations` command, so a run resumes at the byte offset its last committed batch reached.
 - An entry matches every English word row whose lemma equals its spelling, ignoring case: the dictionary has no part of speech or etymology. A matched row that already has a lexicon pronunciation is skipped; every other one gets each alternate as its own row.
 - ARPAbet is converted to General American IPA between slashes, so the rows compare with the lexicon's: stress becomes `ˈ` or `ˌ` before the syllable, syllables break with `.` after the longest legal onset, an unstressed `AH` is `ə` and an unstressed `ER` is `ɚ`. Accent is empty.
 - Backfilled rows survive a lexicon re-ingest, which prunes only `lexicon` rows, and are not removed when the lexicon later gains its own pronunciation for the word.
-- The backfill is keyed by the dictionary stream: rerunning a finished file after a newer lexicon ingest backfills nothing until the file changes name or size.
-- `pronunciationsWritten` counts upserts issued, so a rerun under a new stream name reports rows that already exist.
+- The backfill is keyed by the dictionary file's name and size: a rerun of an unfinished file resumes, and a rerun of a finished one starts a new thread and rewrites what it matches.
+- `pronunciationsWritten` counts upserts issued, so a rerun reports rows that already exist.
 
 The integration test runs it over the ingestion fixture lexicon and the genuine slice of that dictionary in [testing/fixtures](testing/fixtures/README.md).
 
@@ -58,9 +58,9 @@ The integration test counts a four-word subset of the CMU dictionary by hand, le
 
 ## Morphemization
 
-`SempientorMorphemizeService` reads the same lexicon stream again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
+`SempientorMorphemizeService` reads the same lexicon file again, because the `words` rows keep only the etymology text, and links each ingested word to the morphemes its structured etymology templates state. It matches an entry to its word by language, lemma, part of speech and etymology number.
 
-- `morphemize({ identity, stream })` and `morphemizeFile(path)` go through `ResumableLinesService` under a `morphemization:` checkpoint name.
+- `morphemizeFile(path)` goes through `GraphRunsService.runFile` under the `morphemize` command, resuming at the byte offset of its last committed batch.
 - Read: `affix`, `prefix`, `suffix`, `compound`, `confix`, `infix` and `circumfix`, written out or by their short names, directly or through the `ety` shorthand, and only in the entry's own language. Each distinct decomposition is one alternative reading of the word.
 - Not read: `blend` and `clipping`, whose pieces are fragments and not morphemes, and every other template. A word with no decomposition is recorded as unmorphemized, with no parts.
 - Kinds are only what the template gives (hyphens on an `affix` or `compound` piece, the position in a `prefix`, `suffix` or `confix`, the template name for `infix` and `circumfix`); every other piece is a `root`.
@@ -135,7 +135,7 @@ The contract also names what generates, `generationModel` and `generationVersion
 `SempientorEmbedSensesService` embeds each sense from `word (part of speech): gloss` into `senses.embedding`, a `halfvec(4096)`, through the model contract, and records the model, dimensions and implementation beside it. Import `SempientorEmbedSensesModule`, which binds the contract to OpenRouter through `SempientorModelModule`. The implementation label is recorded for audit only: skipping and resuming look at the model and dimensions, so changing the label re-embeds nothing.
 
 - `embedSenses({ batchSize, dimensions })` takes the senses lacking an embedding, or whose stored `embedding_model` or `embedding_dimensions` differs from the configured ones, and sends at most 500 per request (the default), writing each batch in one statement before sending the next. `limit` and `offset` page it: senses are numbered by the most words any affix of their word has (words with none last), then by sense id, whether embedded or not; `offset` skips that many places, `limit` takes that many after them, and only the senses in that window still needing an embedding are sent, so a window may embed fewer than `limit`. See [daily paging](#daily-paging). A replaced model re-embeds only the rows it produced.
-- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. `ingestion_checkpoints` keys a line stream; this run has none.
+- It resumes without a checkpoint row: a written sense stops matching the selection, so an interrupted run, a failed batch or a spent quota is followed by a rerun that takes what is left. Only the file commands resume by byte offset; this run has none.
 - `DailyQuotaExhaustedError` ends the run with `quotaExhausted: true` and no error; any other failure propagates after the batches already written.
 - The column is 4096 wide, so `dimensions` other than 4096, or a model returning another width, throws `SempientorEmbeddingWidthError` before anything is stored.
 
@@ -203,7 +203,7 @@ The integration test runs it over the genuine `un-` and `-er` words and their ro
 
 `SempientorAttestCandidatesService` (nested under it) assays whether a candidate is already a word, and loads the corpus it assays against; the `assay` and `load-frequencies` commands call it. It calls neither a model nor the network.
 
-- **The corpus is an input.** There is no corpus in the repository and none is downloaded. `loadFrequenciesFile({ path, language })` reads a user-supplied file of `word<TAB>count` lines into `corpus_frequencies`, through `ResumableLinesService` under a `corpus-frequencies:` checkpoint (a finished file is not read twice; a new file name or size reloads). A word is keyed by language and spelling as the corpus writes it, so a reload overwrites a changed count and a repeated word in one batch keeps the last count. A line that is not a word, one tab and a whole count is counted as malformed and skipped. The corpus is derived data and stays out of version control.
+- **The corpus is an input.** There is no corpus in the repository and none is downloaded. `loadFrequenciesFile({ path, language })` reads a user-supplied file of `word<TAB>count` lines into `corpus_frequencies`, through `GraphRunsService.runFile` under the `load-frequencies` command, a thread named by the file's name, size and language (an unfinished load resumes at its byte offset; a finished or changed file reloads). A word is keyed by language and spelling as the corpus writes it, so a reload overwrites a changed count and a repeated word in one batch keeps the last count. A line that is not a word, one tab and a whole count is counted as malformed and skipped. The corpus is derived data and stays out of version control.
 - `attestCandidates({ surveyId, minimumOccurrences, batchSize })` takes the survey's pending candidates (null `attestation_verdict`) in id order, `batchSize` (10,000) at a time, and looks each form up set-based in SQL in two sources. The lexicon: a word of the survey's language (its `language` parameter, `en` if absent) whose lemma equals the form ignoring case. The corpus: a row of that language whose word equals the form ignoring case and whose count is at least `minimumOccurrences` (default 1, so every corpus row counts). The floor applies per spelling: rows that differ only in case are not summed. A form either source attests is recorded `failed` with its source, and any other `passed`, through `recordVerdicts`. It returns counts of the candidates it assayed: `passed`, `lexiconOnly`, `corpusOnly` and `both`.
 - It is resumable and idempotent: only pending candidates are assayed, so a rerun after an interruption continues, and a finished survey assays nothing. A verdict is never revised: a corpus loaded later does not change a candidate already assayed. Clear its `attestation_verdict` to assay it again.
 - It is cheap before expensive: occupancy is exact and case-sensitive, attestation also matches case-insensitively, and neither calls a model.

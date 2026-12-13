@@ -2,13 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../../../../../../../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../../../../../../../resumable-lines/resumable-lines.utilities";
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { AssayCandidatesService } from "../../assay-candidates.service";
 
 import {
   attestCandidatesInputSchema,
-  CHECKPOINT_PREFIX,
   EMPTY_LOAD_SUMMARY,
   EMPTY_SUMMARY,
   FINDINGS_SQL,
@@ -28,7 +26,6 @@ import type {
   AttestCandidatesInput,
   AttestCandidatesSummary,
   LoadFrequenciesFileInput,
-  LoadFrequenciesInput,
   LoadFrequenciesSummary,
 } from "./attest-candidates.types";
 import type { EntityManager } from "typeorm";
@@ -46,7 +43,7 @@ export class AttestCandidatesService {
   constructor(
     private readonly assayCandidates: AssayCandidatesService,
     private readonly dataSource: DataSource,
-    private readonly resumableLines: ResumableLinesService,
+    private readonly graphRuns: GraphRunsService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,7 +52,7 @@ export class AttestCandidatesService {
 
   // 🔏 Private Methods
 
-  /** Upserts one corpus batch in the transaction that moves the checkpoint, then reports it. */
+  /** Upserts one corpus batch, then reports it. */
   private async commitFrequencies(
     language: string,
     lines: string[],
@@ -129,35 +126,31 @@ export class AttestCandidatesService {
     return summary;
   }
 
-  /** Reads corpus `stream` after the committed lines, skipping blank and malformed ones. */
-  async loadFrequencies({
-    batchSize,
-    identity,
-    language,
-    stream,
-  }: LoadFrequenciesInput): Promise<LoadFrequenciesSummary> {
-    const corpusLanguage = languageSchema.parse(language);
-    const { batches, resumedFrom } = await this.resumableLines.read({
-      batchSize,
-      checkpoint: `${CHECKPOINT_PREFIX}${corpusLanguage}:${identity}`,
-      commit: async (lines, manager) =>
-        this.commitFrequencies(corpusLanguage, lines, manager),
-      stream,
-    });
-
-    return batches.reduce((total, batch) => addLoadSummaries(total, batch), {
-      ...EMPTY_LOAD_SUMMARY,
-      resumedFrom,
-    });
-  }
-
-  /** Loads a local corpus file, named by its file name and size so another file starts afresh. */
+  /**
+   * Loads a local corpus file after the lines already saved, skipping
+   * blank and malformed ones. The thread is named by the file's name, size and
+   * language, so another file starts afresh.
+   */
   async loadFrequenciesFile({
+    batchSize,
     language,
     path,
   }: LoadFrequenciesFileInput): Promise<LoadFrequenciesSummary> {
-    const { identity, stream } = await openLinesFile(path);
+    const corpusLanguage = languageSchema.parse(language);
+    const { results, resumedFrom } = await this.graphRuns.runFile({
+      arguments: { language: corpusLanguage },
+      batchSize,
+      command: "load-frequencies",
+      commit: async (lines) =>
+        this.dataSource.transaction(async (manager) =>
+          this.commitFrequencies(corpusLanguage, lines, manager),
+        ),
+      file: path,
+    });
 
-    return this.loadFrequencies({ identity, language, stream });
+    return results.reduce((total, batch) => addLoadSummaries(total, batch), {
+      ...EMPTY_LOAD_SUMMARY,
+      resumedFrom,
+    });
   }
 }

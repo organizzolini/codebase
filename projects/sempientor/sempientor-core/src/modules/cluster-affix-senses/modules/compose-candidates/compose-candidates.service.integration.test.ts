@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../testing/line-files";
 import { addSingWord } from "../../../../../testing/review-survey";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
@@ -223,13 +224,14 @@ describe(ComposeCandidatesService, () => {
     await database.dataSource.query(
       "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...baseLines]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(stream([...wordLines, ...baseLines]), "jsonl"),
+      );
     await database.module
       .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+      .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
 
@@ -909,10 +911,14 @@ describe(ComposeCandidatesService, () => {
 
     expect(first).toMatchObject({ candidatesGap: 6, candidatesOccupied: 4 });
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon-again",
-      stream: stream(wordLines.filter((line) => line.includes('"unkind"'))),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          stream(wordLines.filter((line) => line.includes('"unkind"'))),
+          "jsonl",
+        ),
+      );
 
     const second = await service.composeCandidates();
     const [after] = await database.dataSource.query<{ id: string }[]>(

@@ -13,6 +13,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { writeStreamFile } from "../../../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
@@ -351,18 +352,22 @@ describe(SyntaxService, () => {
     const words = await lines("affix-sense-lexicon.jsonl");
 
     [described = [], aside = []] = output.vectors;
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([
-        ...words,
-        ...(await lines("affix-entry-lexicon.jsonl")),
-        ...(await lines("composition-lexicon.jsonl")),
-        SYNTHETIC_ER_ENTRY,
-      ]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          stream([
+            ...words,
+            ...(await lines("affix-entry-lexicon.jsonl")),
+            ...(await lines("composition-lexicon.jsonl")),
+            SYNTHETIC_ER_ENTRY,
+          ]),
+          "jsonl",
+        ),
+      );
     await database.module
       .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(words) });
+      .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
     // Clustering reads embeddings: one direction per affix gives each one induced sense.

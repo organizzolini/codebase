@@ -1,6 +1,5 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { morphemizeEntrySchema } from "./morphemize.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
@@ -11,16 +10,10 @@ export type Decomposition = Piece[];
 /** An entry as the stream writes it, after validation. */
 export type MorphemizeEntry = z.infer<typeof morphemizeEntrySchema>;
 
-/** One lexicon stream and the name its checkpoint is kept under. */
-export interface MorphemizeInput {
-  /** Lines per transaction; defaults to the batch size constant. */
+/** What `morphemizeFile` can be told besides the file. */
+export interface MorphemizeOptions {
+  /** Lines per transaction; defaults to the graph runs line batch size. */
   readonly batchSize?: number;
-
-  /** Names the stream's checkpoint; a new snapshot needs a new name. */
-  readonly identity: string;
-
-  /** The stream's bytes or text, split into lines by the service. */
-  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */
@@ -31,7 +24,7 @@ export interface MorphemizeSummary {
   /** Valid English entries read. */
   readonly entriesRead: number;
 
-  /** Lines of the stream the run read after the resume point. */
+  /** Lines of the file the run read after the resume point. */
   readonly linesRead: number;
 
   /** Lines that were not valid entries, skipped. */
@@ -46,7 +39,7 @@ export interface MorphemizeSummary {
   /** Part rows upserted. */
   readonly partsWritten: number;
 
-  /** Lines the committed batches of an earlier run already covered, skipped. */
+  /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
 
   /** Entries no ingested word row matches, skipped. */
