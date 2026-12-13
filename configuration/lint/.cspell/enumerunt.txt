@@ -1,6 +1,10 @@
 abundancy
 Alaoglu
+coprime
 Erdos
 hemi
 infinitary
+Mascheroni
+Mersenne
 OEIS
+primality

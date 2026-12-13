@@ -4,6 +4,8 @@ import {
   divisorSum,
 } from "../divisors/divisors.utilities";
 
+import { EULER_GAMMA } from "./classify.constants";
+
 import type { RangeContext, SieveSegment, TagSlug } from "./classify.types";
 
 // 🌎 Public Functions
@@ -22,6 +24,7 @@ export function classify(
     ...abundanceTags(n, context, semiPerfect),
     ...perfectionTags(n, context, semiPerfect),
     ...identityTags(n, context),
+    ...quasiTags(n, context),
     ...recordTags(value, context),
     ...untouchabilityTags(value, context),
   ]);
@@ -178,6 +181,8 @@ function identityTags(n: bigint, context: RangeContext): TagSlug[] {
   if ((value * counts) % sigma === 0) tags.push("harmonic");
   if (isPerfectNumber(counts) && isPerfectNumber(sigma)) tags.push("sublime");
   if (divisorSum(n, "unitary") === 2n * n) tags.push("unitary-perfect");
+  if (divisorSum(n, "bi-unitary") === 2n * n) tags.push("bi-unitary-perfect");
+  if (divisorSum(n, "infinitary") === 2n * n) tags.push("infinitary-perfect");
 
   return tags;
 }
@@ -267,15 +272,28 @@ function primesUpTo(limit: number): number[] {
   return primes;
 }
 
-/** Prime tags: unit for 1, prime for exactly two divisors, composite otherwise. */
+/** Prime tags: unit for 1, composite otherwise, and prime with Mersenne when value + 1 is a power of two. */
 function primeTags(value: number, context: RangeContext): TagSlug[] {
   if (value === 1) return ["unit"];
-  return valueAt(context.divisorCount, value) === 2 ? ["prime"] : ["composite"];
+  if (valueAt(context.divisorCount, value) !== 2) return ["composite"];
+
+  const big = BigInt(value);
+  return (big & (big + 1n)) === 0n ? ["prime", "mersenne-prime"] : ["prime"];
 }
 
 /** The proper divisors of n, ascending. divisors() lists n last, so it is dropped. */
 function properDivisors(n: bigint): number[] {
   return divisors(n).slice(0, -1).map(Number);
+}
+
+/** Quasi tags: q(n) = sigma(n) - n - 1 sits above n when sigma(n) > 2n + 1, below it when under. */
+function quasiTags(n: bigint, context: RangeContext): TagSlug[] {
+  const value = Number(n);
+  const sigma = valueAt(context.sigma, value);
+  const threshold = 2 * value + 1;
+  if (sigma > threshold) return ["quasi-abundant"];
+
+  return sigma < threshold ? ["quasi-deficient"] : [];
 }
 
 /** The values some s(m) takes for m below the untouchable bound, up to max + 1. */
@@ -310,8 +328,16 @@ function recordTags(value: number, context: RangeContext): TagSlug[] {
   if (context.colossallyAbundant.has(value)) {
     tags.push("colossally-abundant");
   }
+  if (value >= 3 && valueAt(context.sigma, value) >= robinBound(value)) {
+    tags.push("robin-violator");
+  }
 
   return tags;
+}
+
+/** The right side of Robin's inequality, e^gamma * n * ln ln n. */
+function robinBound(value: number): number {
+  return Math.exp(EULER_GAMMA) * value * Math.log(Math.log(value));
 }
 
 /** Fills the segment's rest and sigma: each m divided by its prime powers, sigma multiplied. */

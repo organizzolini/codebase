@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
-import { aliquotSum, divisorCount } from "../divisors/divisors.utilities";
+import {
+  aliquotSum,
+  divisorCount,
+  divisorSum,
+} from "../divisors/divisors.utilities";
 
 import {
   classify,
@@ -51,6 +55,45 @@ describe(classify, () => {
 
     it("tags no quasi-perfect number", () => {
       expect(taggedBy("quasi-perfect")).toStrictEqual([]);
+    });
+
+    it("tags the Mersenne primes 3, 7, 31 and 127 below 1000", () => {
+      expect(taggedBy("mersenne-prime")).toStrictEqual([3, 7, 31, 127]);
+    });
+
+    it("tags 12 as the first quasi-abundant number", () => {
+      expect(taggedBy("quasi-abundant")[0]).toBe(12);
+    });
+
+    it("tags every n whose sigma(n) exceeds 2n + 1 as quasi-abundant", () => {
+      const expected = Array.from(
+        { length: MAX },
+        (_, index) => index + 1,
+      ).filter((n) => divisorSum(BigInt(n)) > BigInt(2 * n + 1));
+
+      expect(taggedBy("quasi-abundant")).toStrictEqual(expected);
+    });
+
+    it("tags every n whose sigma(n) is below 2n + 1 as quasi-deficient", () => {
+      const expected = Array.from(
+        { length: MAX },
+        (_, index) => index + 1,
+      ).filter((n) => divisorSum(BigInt(n)) < BigInt(2 * n + 1));
+
+      expect(taggedBy("quasi-deficient")).toStrictEqual(expected);
+    });
+
+    it("tags the bi-unitary perfect numbers 6, 60 and 90 below 1000", () => {
+      expect(taggedBy("bi-unitary-perfect")).toStrictEqual([6, 60, 90]);
+    });
+
+    it("tags the infinitary perfect numbers 6, 60 and 90 below 1000", () => {
+      expect(taggedBy("infinitary-perfect")).toStrictEqual([6, 60, 90]);
+    });
+
+    it("tags 3 and 12 as Robin violators", () => {
+      expect(taggedBy("robin-violator").slice(0, 2)).toStrictEqual([3, 4]);
+      expect(taggedBy("robin-violator")).toContain(12);
     });
   });
 
