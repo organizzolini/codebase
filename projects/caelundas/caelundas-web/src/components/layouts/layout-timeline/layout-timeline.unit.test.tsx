@@ -147,7 +147,7 @@ describe(LayoutTimeline, () => {
     );
   });
 
-  it("opens a group for the provider's other consumers when its caret is clicked", () => {
+  it("opens and closes a group for the provider's other consumers when its caret is clicked", () => {
     render(
       <LayoutGroupsProvider>
         <LayoutTimeline
@@ -165,7 +165,9 @@ describe(LayoutTimeline, () => {
         <OpenGroups />
       </LayoutGroupsProvider>,
     );
-    const before = screen.getByTestId("open-groups").textContent;
+    const openCount = (): null | string =>
+      screen.getByTestId("open-groups").textContent;
+    const baseline = Number(openCount());
 
     const [caret] = screen.getAllByRole("button", { name: "Ingress" });
 
@@ -175,6 +177,11 @@ describe(LayoutTimeline, () => {
     fireEvent.click(caret);
 
     expect(caret.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByTestId("open-groups").textContent).not.toBe(before);
+    expect(openCount()).toBe(String(baseline + 1));
+
+    fireEvent.click(caret);
+
+    expect(caret.getAttribute("aria-expanded")).toBe("false");
+    expect(openCount()).toBe(String(baseline));
   });
 });
