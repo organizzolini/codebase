@@ -69,17 +69,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
     }
 
     if (action.type === "open") {
-      const expanded = new Set([
-        ...(action.base ?? state.expanded),
-        ...action.ids,
-      ]);
-
-      return {
-        ...state,
-        expanded,
-        picked: keepPickedGroups(state, expanded, action.picked),
-        touched: true,
-      };
+      return openLayoutGroups(state, action);
     }
 
     // A layout that arrives keeps which groups are open: it opens only the first path of groups no layout has shown yet.
@@ -170,24 +160,34 @@ function keepPickedGroups(
 }
 
 /**
- * The state once a layout shows its groups: seen ones keep their state, and the first path of unseen ones opens.
+ * The state after some groups open, which the user has touched.
+ */
+function openLayoutGroups(
+  state: LayoutGroupsState,
+  action: Extract<LayoutGroupsAction, { type: "open" }>,
+): LayoutGroupsState {
+  const expanded = new Set([...(action.base ?? state.expanded), ...action.ids]);
+
+  return {
+    ...state,
+    expanded,
+    picked: keepPickedGroups(state, expanded, action.picked),
+    touched: true,
+  };
+}
+
+/**
+ * The state once a layout shows its groups: which are open keeps as it was, and the groups seen are remembered.
  */
 function registerLayoutGroups(
   state: LayoutGroupsState,
   data: Readonly<{
-    firstPath: readonly string[];
     groupIds: readonly string[];
     groupLevels: readonly number[];
   }>,
 ): LayoutGroupsState {
-  const expanded = new Set(state.expanded);
+  const expanded = state.expanded;
   const seen = new Set(state.seen);
-
-  for (const id of data.firstPath) {
-    if (!seen.has(id)) {
-      expanded.add(id);
-    }
-  }
 
   for (const id of data.groupIds) {
     seen.add(id);
@@ -212,12 +212,11 @@ function registerLayoutGroups(
 }
 
 /**
- * The state after the table's data changed: every list starts over at the first page, and only the first path of groups is open.
+ * The state after the table's data changed: every list starts over at the first page, and the open groups stay open, the link's too, as only pruning drops them.
  */
 function resetLayoutGroups(
   state: LayoutGroupsState,
   data: Readonly<{
-    firstPath: readonly string[];
     groupIds: readonly string[];
     groupLevels: readonly number[];
   }>,
@@ -225,7 +224,6 @@ function resetLayoutGroups(
   if (
     areSameIds(state.groupIds, data.groupIds) &&
     areSameIds(state.groupLevels.map(String), data.groupLevels.map(String)) &&
-    hasSameMembers(state.expanded, data.firstPath) &&
     hasSameMembers(state.seen, data.groupIds) &&
     !state.touched &&
     state.picked.length + state.limits.size === 0
@@ -235,7 +233,6 @@ function resetLayoutGroups(
 
   return {
     ...state,
-    expanded: new Set(data.firstPath),
     groupIds: data.groupIds,
     groupLevels: data.groupLevels,
     limits: new Map(),

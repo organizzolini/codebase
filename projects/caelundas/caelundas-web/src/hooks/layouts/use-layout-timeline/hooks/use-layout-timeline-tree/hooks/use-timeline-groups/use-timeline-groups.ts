@@ -17,7 +17,7 @@ import type { UseTimelineGroupsResult } from "./use-timeline-groups.types";
 // 🧩 Hook
 
 /**
- * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; the first path starts open.
+ * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; nothing starts open, as the link decides.
  */
 export function useTimelineGroups(
   rows: TimelineRows,
@@ -48,7 +48,7 @@ export function useTimelineGroups(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    dispatch({ firstPath, groupIds, groupLevels, type: "reset" });
+    dispatch({ firstPath, groupIds, groupLevels, type: "register" });
   }, [dispatch, firstPath, groupIds, groupLevels]);
 
   // 🎁 Result

@@ -147,11 +147,11 @@ describe(LayoutDatabaseTable, () => {
     ).toStrictEqual(["#", "End", "Name"]);
   });
 
-  it("opens only the first group, and shows just the header of the rest", () => {
+  it("opens no group at first, and shows just the headers", () => {
     renderTable({ grouping: [{ field: "tag:type" }] });
 
     expect(screen.getAllByTestId("event-group-database")).toHaveLength(2);
-    expect(screen.getAllByTestId("event-database")).toHaveLength(2);
+    expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["Group", "Name", "Start", "End"]);
@@ -159,7 +159,7 @@ describe(LayoutDatabaseTable, () => {
       screen
         .getByRole("button", { name: /Aspect/u })
         .getAttribute("aria-expanded"),
-    ).toBe("true");
+    ).toBe("false");
     expect(
       screen
         .getByRole("button", { name: /Ingress/u })
@@ -169,6 +169,10 @@ describe(LayoutDatabaseTable, () => {
 
   it("opens and closes a group when its header is pressed", () => {
     renderTable({ grouping: [{ field: "tag:type" }] });
+
+    fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
+
+    expect(screen.getAllByTestId("event-database")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: /Ingress/u }));
 
@@ -246,6 +250,7 @@ describe(LayoutDatabaseTable, () => {
 
     it("shows a page of a group's events and loads a page more when pressed", () => {
       render(tree(many, { grouping: [{ field: "tag:type" }] }));
+      fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
       expect(screen.getAllByTestId("event-database")).toHaveLength(100);
 
@@ -262,6 +267,7 @@ describe(LayoutDatabaseTable, () => {
       const grouping = [{ field: "tag:type" }];
       const { rerender } = render(tree(many, { grouping }));
 
+      fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
       fireEvent.click(
         screen
           .getByTestId("table-more-row")
@@ -282,6 +288,7 @@ describe(LayoutDatabaseTable, () => {
       const grouping = [{ field: "tag:type" }];
       const { rerender } = render(tree(many, { grouping }));
 
+      fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
       fireEvent.click(
         screen
           .getByTestId("table-more-row")

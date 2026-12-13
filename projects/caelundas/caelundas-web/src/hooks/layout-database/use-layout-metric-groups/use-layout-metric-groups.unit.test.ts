@@ -29,6 +29,18 @@ function createOptions(change: Partial<Options> = {}): Options {
   };
 }
 
+/**
+ * Opens the first path, the groups alpha and alpha's one, by their toggles.
+ */
+function openFirstPath(result: {
+  current: { toggle: (id: string) => void };
+}): void {
+  act(() => {
+    result.current.toggle("/0:alpha");
+    result.current.toggle("/0:alpha/1:one");
+  });
+}
+
 /** The groups of the metrics a layout reads, as a layout composes them. */
 function useLayout(
   options: Readonly<Options>,
@@ -104,7 +116,7 @@ describe(useLayoutMetricGroups, () => {
     ]);
   });
 
-  it("shows the first path of groups open, as the table does", async () => {
+  it("shows no group open at first, and the first path once it is opened", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
@@ -115,6 +127,14 @@ describe(useLayoutMetricGroups, () => {
     await waitFor(() => {
       expect(result.current.status).toBe("ready");
     });
+
+    expect([...result.current.expanded]).toStrictEqual([]);
+    expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
+      "/0:alpha",
+      "/0:beta",
+    ]);
+
+    openFirstPath(result);
 
     expect([...result.current.expanded]).toStrictEqual([
       "/0:alpha",
@@ -136,6 +156,12 @@ describe(useLayoutMetricGroups, () => {
 
     const options = createOptions();
     const { result } = renderHook(() => useLayout(options), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    openFirstPath(result);
 
     await waitFor(() => {
       expect(result.current.rows).toHaveLength(4);
@@ -268,6 +294,7 @@ describe(useLayoutMetricGroups, () => {
       expect(result.current.status).toBe("ready");
     });
 
+    openFirstPath(result);
     act(() => {
       result.current.toggle("/0:beta");
     });
@@ -302,6 +329,11 @@ describe(useLayoutMetricGroups, () => {
       "/0:beta",
       "/0:alpha",
     ]);
+
+    act(() => {
+      result.current.toggle("/0:beta");
+    });
+
     expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
       "/0:beta/1:two",
       "/0:beta/1:one",
@@ -344,6 +376,8 @@ describe(useLayoutMetricGroups, () => {
     await waitFor(() => {
       expect(result.current.status).toBe("ready");
     });
+
+    openFirstPath(result);
 
     expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
       "/0:alpha/1:one/2:deep",

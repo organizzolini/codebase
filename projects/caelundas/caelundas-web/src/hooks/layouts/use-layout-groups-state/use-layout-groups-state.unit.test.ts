@@ -292,7 +292,7 @@ describe(useLayoutGroupsState, () => {
       expect([...more.limits]).toStrictEqual([["a", 200]]);
     });
 
-    it("opens only the first path again when the data is reset", () => {
+    it("keeps the open groups when the data is reset, and opens none new", () => {
       const reset = reduceLayoutGroups(
         reduceLayoutGroups(
           reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
@@ -310,7 +310,7 @@ describe(useLayoutGroupsState, () => {
         },
       );
 
-      expect([...reset.expanded]).toStrictEqual(["a"]);
+      expect([...reset.expanded].toSorted()).toStrictEqual(["a", "b"]);
       expect(reset.limits.size).toBe(0);
     });
 
@@ -333,7 +333,7 @@ describe(useLayoutGroupsState, () => {
       ).toBe(opened);
     });
 
-    it("opens only the first path of groups it does not know, keeping the rest", () => {
+    it("registers groups it does not know without opening any, keeping the open ones", () => {
       const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
@@ -351,14 +351,10 @@ describe(useLayoutGroupsState, () => {
       );
 
       expect(registered.groupIds).toStrictEqual(["x", "y"]);
-      expect([...registered.expanded].toSorted()).toStrictEqual([
-        "a",
-        "b",
-        "x",
-      ]);
+      expect([...registered.expanded]).toStrictEqual(["b"]);
     });
 
-    it("keeps a closed group closed when another layout registers and the first comes back", () => {
+    it("keeps the open groups as they are when another layout registers and the groups come back", () => {
       const first = reduceLayoutGroups(state, {
         firstPath: ["a"],
         groupIds: ["a", "b"],
@@ -380,8 +376,7 @@ describe(useLayoutGroupsState, () => {
       });
 
       expect(back.groupIds).toStrictEqual(["a", "b"]);
-      expect(back.expanded.has("a")).toBe(false);
-      expect(back.expanded.has("x")).toBe(true);
+      expect([...back.expanded]).toStrictEqual(["a"]);
     });
 
     it("takes the groups of the new data on a reset", () => {
@@ -393,7 +388,7 @@ describe(useLayoutGroupsState, () => {
       });
 
       expect(reset.groupIds).toStrictEqual(["x", "y"]);
-      expect([...reset.expanded]).toStrictEqual(["x"]);
+      expect([...reset.expanded]).toStrictEqual([]);
     });
 
     it("is the same state when a reset or the sizes change nothing", () => {

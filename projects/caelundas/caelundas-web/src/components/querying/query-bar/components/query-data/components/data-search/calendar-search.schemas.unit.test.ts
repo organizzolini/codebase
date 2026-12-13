@@ -147,6 +147,15 @@ describe("calendar search schemas", () => {
       ).toMatchObject([{ direction: "asc", key: "metric" }]);
     });
 
+    it("reads the open groups as a list of ids, or as one, and none when there are none", () => {
+      expect(read({ open: ["/0:Body", "/0:Body/1:Sign"] })).toMatchObject({
+        open: ["/0:Body", "/0:Body/1:Sign"],
+      });
+      expect(read({ open: "/0:Body" })).toMatchObject({ open: ["/0:Body"] });
+      expect(read({ open: [] })["open"]).toBeUndefined();
+      expect(read({ open: [1] })["open"]).toBeUndefined();
+    });
+
     it("reads the table's columns as a list or as one, and none when there are none", () => {
       expect(read({ "select.columns": ["name", "start"] })).toMatchObject({
         "select.columns": ["name", "start"],

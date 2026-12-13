@@ -240,6 +240,8 @@ const queryShape = {
     return levels === undefined || levels.length === 0 ? undefined : levels;
   }),
   limit: positiveInteger,
+  // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
+  open: listOf(z.string().min(1)),
   page: positiveInteger,
   // A base column spelled in capitals is read as its id; a tag's id is kept as written.
   "select.columns": listOf(

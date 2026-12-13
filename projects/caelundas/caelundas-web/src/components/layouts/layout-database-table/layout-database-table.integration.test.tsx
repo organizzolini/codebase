@@ -11,6 +11,14 @@ vi.setConfig({ testTimeout: 30_000 });
  * The names of the events the table lists, in order.
  */
 async function readEventNames(): Promise<string[]> {
+  // The table opens no group at first, so the one year group is opened here.
+  const table = await screen.findByTestId("layout-database-table");
+  const header = await within(table).findByRole("button", { name: /2026/u });
+
+  if (header.getAttribute("aria-expanded") === "false") {
+    fireEvent.click(header);
+  }
+
   await screen.findAllByTestId("event-database");
 
   return screen.getAllByTestId("event-database").map((row) => row.textContent);

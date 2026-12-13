@@ -164,6 +164,7 @@ export function getCalendarReloadKey(
     fold: undefined,
     "layout.ad": undefined,
     "layout.compare": undefined,
+    open: undefined,
     "select.metrics": undefined,
   });
 }

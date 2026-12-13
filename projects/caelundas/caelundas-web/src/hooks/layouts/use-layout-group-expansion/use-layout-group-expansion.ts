@@ -12,15 +12,18 @@ import type { UseLayoutGroupExpansionResult } from "./use-layout-group-expansion
 // 🧩 Hook
 
 /**
- * Gives the page's shared open and loaded groups with what changes them; a layout's own state when no provider holds them.
+ * Gives the page's shared open and loaded groups with what changes them, seeded with the groups the link holds open; a layout's own state when no provider holds them.
  */
-export function useLayoutGroupExpansion(): UseLayoutGroupExpansionResult {
+export function useLayoutGroupExpansion(
+  initialOpen: readonly string[] = [],
+): UseLayoutGroupExpansionResult {
   // 🪝 Hooks
   const { getCollapseActions, reduceLayoutGroups } = useLayoutGroupsState();
   const shared = use(LayoutGroupsContext);
   const [state, dispatch] = useReducer(
     reduceLayoutGroups,
-    INITIAL_LAYOUT_GROUPS,
+    initialOpen,
+    (open) => ({ ...INITIAL_LAYOUT_GROUPS, expanded: new Set(open) }),
   );
 
   // 🏗 Setup

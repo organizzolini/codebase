@@ -37,14 +37,8 @@ describe(useTimelineGroups, () => {
     });
   });
 
-  it("opens only the first group, and follows the Gantt's toggles", () => {
+  it("opens no group at first, and follows the Gantt's toggles", () => {
     const { result } = renderHook(() => useTimelineGroups(ROWS, []));
-
-    expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
-
-    act(() => {
-      result.current.onCollapsedGroupsChange(["/0:b", "/0:a"]);
-    });
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
 
@@ -55,7 +49,7 @@ describe(useTimelineGroups, () => {
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a"]);
   });
 
-  it("opens the first path down nested groups, closing the rest", () => {
+  it("opens no nested group at first", () => {
     const nested: TimelineRows = {
       counts: new Map(),
       events: [],
@@ -81,7 +75,11 @@ describe(useTimelineGroups, () => {
     };
     const { result } = renderHook(() => useTimelineGroups(nested, []));
 
-    expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
+    expect(result.current.collapsedGroups).toStrictEqual([
+      "/0:a",
+      "/0:a/1:x",
+      "/0:b",
+    ]);
   });
 
   it("lists nothing to close for a timeline with no groups", () => {

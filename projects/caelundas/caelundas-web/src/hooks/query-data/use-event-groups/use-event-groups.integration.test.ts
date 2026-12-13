@@ -60,10 +60,9 @@ describe("event grouping", () => {
       ).toStrictEqual([undefined, 1, 2, 3]);
     });
 
-    // The roots head the rows, and the first is open to the tags beneath it.
-    await expect(
-      screen.findByRole("button", { name: "Sign" }),
-    ).resolves.toBeDefined();
+    // The roots head the rows, and open Aspect to show the tags beneath it.
+    fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
+
     await expect(
       screen.findByRole("button", { name: "Simple" }),
     ).resolves.toBeDefined();
@@ -185,8 +184,15 @@ describe("event grouping", () => {
     async (layout) => {
       await renderCalendarRoute("/?layout=table&layout.date=2026-03-04");
 
+      // Nothing is open at first: Aspect opens to show Simple, which is then opened and closed.
+      fireEvent.click(await screen.findByRole("button", { name: "Aspect" }));
+
       const simple = await screen.findByRole("button", { name: "Simple" });
 
+      fireEvent.click(simple);
+      await waitFor(() => {
+        expect(simple.getAttribute("aria-expanded")).toBe("true");
+      });
       fireEvent.click(simple);
       await waitFor(() => {
         expect(simple.getAttribute("aria-expanded")).toBe("false");

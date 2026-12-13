@@ -17,6 +17,12 @@ describe(useLayoutGroupExpansion, () => {
     });
   });
 
+  it("starts with the groups it is given open", () => {
+    const { result } = renderHook(() => useLayoutGroupExpansion(["a"]));
+
+    expect([...result.current.groups.state.expanded]).toStrictEqual(["a"]);
+  });
+
   it("starts with nothing to open or close", () => {
     const { result } = renderHook(() => useLayoutGroupExpansion());
 
@@ -38,7 +44,7 @@ describe(useLayoutGroupExpansion, () => {
       });
     });
 
-    expect(result.current.groups.canCollapse([0, 1])).toBe(true);
+    expect(result.current.groups.canCollapse([0, 1])).toBe(false);
     expect(result.current.groups.canExpand([0, 1])).toBe(true);
 
     act(() => {

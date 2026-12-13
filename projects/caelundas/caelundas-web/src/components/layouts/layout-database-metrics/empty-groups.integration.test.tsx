@@ -79,7 +79,11 @@ describe("empty groups", () => {
       { api: { emptyGroups: true } },
     );
 
-    const events = await screen.findByRole("article", { name: "Events" });
+    const events = await screen.findByRole(
+      "article",
+      { name: "Events" },
+      BUILDER_WAIT,
+    );
 
     await waitFor(() => {
       expect(hasText("Zero", events)).toBe(true);

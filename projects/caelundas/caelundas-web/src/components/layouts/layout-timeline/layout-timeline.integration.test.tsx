@@ -44,6 +44,11 @@ const BODY_GROUPING = encodeURIComponent(
 // Grouped by year, which holds every event once, as the markers these tests count are.
 const YEAR_GROUPING = encodeURIComponent(JSON.stringify([{ field: "year" }]));
 
+// The groups a link holds open: none starts open, so a test names the ones it draws.
+function openGroups(...ids: string[]): string {
+  return ids.map((id) => `&open=${encodeURIComponent(id)}`).join("");
+}
+
 /**
  * The fixture's events with a run of busy ones from an instant.
  */
@@ -73,7 +78,7 @@ describe("calendar timeline", () => {
   // Each leaf group holds its events in a row of its own with no title, so it can collapse; only the first path of groups starts open.
   it("draws a row per body, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:tag-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -87,7 +92,7 @@ describe("calendar timeline", () => {
 
   it("nests a row per body under each aspect, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:tag-simple", "/0:tag-simple/1:tag-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -101,7 +106,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands a group", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}${openGroups("/0:tag-simple", "/0:tag-simple/1:tag-mars")}`,
     );
 
     // The tree pane draws a group's caret toggle and, in its label, a second one: the first is the tree's own.
@@ -224,7 +229,7 @@ describe("calendar timeline", () => {
 
   it("rolls a whole year's events into its rows", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:tag-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -239,7 +244,7 @@ describe("calendar timeline", () => {
 
   it("draws an instant as a circle and a span as a bar", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
     );
 
     const instants = await screen.findAllByRole("button", {
@@ -257,7 +262,7 @@ describe("calendar timeline", () => {
 
   it("clusters crowded markers into a count", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -278,7 +283,7 @@ describe("calendar timeline", () => {
 
   it("lists the events behind a count when it is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -308,7 +313,7 @@ describe("calendar timeline", () => {
 
   it("opens one event by its name when its marker is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
     );
 
     fireEvent.click(
@@ -322,7 +327,7 @@ describe("calendar timeline", () => {
 
   it("draws every event in one row when grouped by a year alone", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
     );
 
     // The events that overlap in time are drawn in a second lane beneath,
@@ -340,7 +345,7 @@ describe("calendar timeline", () => {
     );
 
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${grouping}`,
+      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${grouping}${openGroups("/0:tag-simple", "/0:tag-simple/1:tag-major", "/0:tag-simple/1:tag-major/2:tag-conjunct")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([

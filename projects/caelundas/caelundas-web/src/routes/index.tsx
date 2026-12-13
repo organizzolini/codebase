@@ -41,6 +41,7 @@ import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-
 import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
 import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
+import { useOpenQuery } from "../hooks/query/use-open-query/use-open-query";
 import { useSelectQuery } from "../hooks/query/use-select-query/use-select-query";
 import { useSortQuery } from "../hooks/query/use-sort-query/use-sort-query";
 
@@ -109,6 +110,7 @@ function IndexCalendar(
   });
   const selecting = useSelectQuery(layout, loaded.facets);
   const sorting = useSortQuery();
+  const opening = useOpenQuery();
   const search = layoutHandlers.params;
   const day = search["layout.date"];
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
@@ -150,7 +152,11 @@ function IndexCalendar(
             className="contents"
             facets={loaded.facets}
           >
-            <LayoutGroupsProvider className="contents">
+            <LayoutGroupsProvider
+              className="contents"
+              onOpenChange={opening.onChange}
+              open={opening.value}
+            >
               <EventQueryContext value={eventQuery}>
                 <Layouts
                   allDayMode={parseAllDayMode(search["layout.ad"])}

@@ -30,7 +30,7 @@ describe(useLayoutTimelineTree, () => {
 
     expect(result.current).toStrictEqual({
       groups: {
-        collapsedGroups: [],
+        collapsedGroups: ["/0:a"],
         onCollapsedGroupsChange: expect.any(Function) as () => void,
         renderResourceLabel: expect.any(Function) as () => void,
       },
