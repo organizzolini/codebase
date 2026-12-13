@@ -1,6 +1,6 @@
 # Codometer custom counters
 
-See [configuration.md](configuration.md) for the file shape.
+See [configuration.md](../configuration.md) for the file shape.
 
 ## Custom statistics
 

@@ -9,6 +9,7 @@
     "generator:nestjs-command-project",
     "language:typescript",
     "layer:cli",
+    "layout:nested",
     "name:codometer-cli",
     "type:package"
   ],

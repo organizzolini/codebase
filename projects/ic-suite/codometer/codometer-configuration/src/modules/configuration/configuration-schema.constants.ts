@@ -17,7 +17,7 @@ import {
   NEGATION_PREFIX,
 } from "./configuration.constants";
 
-import type { WriteMarkdownOutput } from "./output.types";
+import type { WriteMarkdownOutput } from "./configuration.types";
 
 // 🧱 The schema, kept apart from the vocabulary it validates against.
 //

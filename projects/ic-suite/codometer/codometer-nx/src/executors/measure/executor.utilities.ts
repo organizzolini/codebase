@@ -1,8 +1,6 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 
-import { SILENT_LOG_LEVEL } from "./executor.constants";
-
 import type {
   BatchedTask,
   MeasureBatchExecutorArguments,
@@ -123,7 +121,7 @@ export async function runGroup(
       options: args.options,
     }),
     cwd: args.workspaceRoot,
-    environment: { LOG_LEVEL: SILENT_LOG_LEVEL },
+    environment: { LOG_LEVEL: "silent" },
     workspaceRoot: args.workspaceRoot,
   });
   const verdicts = parseVerdicts(batch) ?? [];
@@ -201,7 +199,7 @@ async function runAlone(
   const alone = await runProcess({
     command: buildCommand({ directories: [], options: args.options }),
     cwd: path.join(args.workspaceRoot, args.task.root),
-    environment: { LOG_LEVEL: SILENT_LOG_LEVEL },
+    environment: { LOG_LEVEL: "silent" },
     workspaceRoot: args.workspaceRoot,
   });
 

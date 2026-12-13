@@ -59,21 +59,6 @@ export class MeasureCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /**
-   * Says which files were left out because codometer writes them, so a missing file does not read as a measurement bug.
-   */
-  private announceOutputPaths(outputPaths: string[]): void {
-    if (outputPaths.length === 0) {
-      return;
-    }
-
-    this.logger.info(
-      `📊 Excluded the files codometer writes from what it measures`,
-      undefined,
-      { paths: outputPaths },
-    );
-  }
-
   /** Replaces every configured input with the `--inputs` globs, measured as the `language` analysis with no other input active. */
   private applyInputsOverride(
     configuration: ResolvedCodometerConfiguration,
@@ -107,9 +92,7 @@ export class MeasureCommand extends CommandRunner {
     const failures = args.measurement.failures.map(
       (failure) => `Failed to measure ${failure.subject}: ${failure.reason}`,
     );
-    const stale = args.stalePaths.map(
-      (stalePath) => `Stale report ${stalePath}`,
-    );
+    const stale = args.stalePaths.map((file) => `Stale report ${file}`);
 
     return [...limits, ...failures, ...stale].join("\n");
   }
@@ -145,6 +128,27 @@ export class MeasureCommand extends CommandRunner {
     return !isQualified && configuration.defaultInput === input;
   }
 
+  /** Lists the files codometer writes and says they were left out of what it measures, so a missing file does not read as a measurement bug. */
+  private listOutputFiles(
+    destinations: RunPlan["destinations"],
+    workingDirectory: string,
+  ): string[] {
+    const outputPaths = this.destinationsService.listOutputPaths({
+      destinations,
+      workingDirectory,
+    });
+
+    if (outputPaths.length > 0) {
+      this.logger.info(
+        `📊 Excluded the files codometer writes from what it measures`,
+        undefined,
+        { paths: outputPaths },
+      );
+    }
+
+    return outputPaths;
+  }
+
   /**
    * Measure one directory and say whether the run failed, and why. Sets no
    * exit code, so many directories can be measured in one process.
@@ -160,12 +164,7 @@ export class MeasureCommand extends CommandRunner {
     }
 
     const { configuration, consoleMarkdown, destinations, format, mode } = plan;
-    const outputPaths = this.destinationsService.listOutputPaths({
-      destinations,
-      workingDirectory,
-    });
-
-    this.announceOutputPaths(outputPaths);
+    const outputPaths = this.listOutputFiles(destinations, workingDirectory);
 
     const measurement: MeasurementResult = this.measureService.measure({
       configuration,

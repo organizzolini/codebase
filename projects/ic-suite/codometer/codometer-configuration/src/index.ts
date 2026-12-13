@@ -41,10 +41,13 @@ export type {
   CodometerSymbolMatcher,
   CodometerTreeSelector,
   LoadConfigurationArguments,
+  MarkdownAnchorHelpers,
   MeasureCommandOptions,
   MeasureFormat,
   ModeSelection,
   RunMode,
+  WriteMarkdownOutput,
+  WriteMarkdownOutputArguments,
 } from "./modules/configuration/configuration.types";
 export {
   CHECK_LIMITS,
@@ -70,10 +73,5 @@ export type {
   ResolvedCodometerPythonConfiguration,
   ResolvedCodometerTreeSelector,
 } from "./modules/configuration/modules/resolver/resolved.types";
-export type {
-  MarkdownAnchorHelpers,
-  WriteMarkdownOutput,
-  WriteMarkdownOutputArguments,
-} from "./modules/configuration/output.types";
 // 📤 Exports
 export { CODOMETER_SYMBOL_KINDS } from "@codometer/core";

@@ -69,6 +69,6 @@ with the input's name standing in for the target. The split is deliberate:
 write `inputs`, read `targets` in a report, a `configuration --limits`
 listing, or a badge group heading.
 
-Other topics: [limits](limits.md), [counters](counters.md),
-[comment budgets](comment-budgets.md), [tree ceilings](tree-ceilings.md), and
+Other topics: [limits](limits.md), [counters](counters/counters.md),
+[comment budgets](counters/comment-budgets.md), [tree ceilings](counters/tree-ceilings.md), and
 [outputs](outputs.md).
