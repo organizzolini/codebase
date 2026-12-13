@@ -25,7 +25,7 @@ export interface ApplicationBundleExpectations {
   readonly workspaceRoot: string;
 }
 
-/** Where a build is, what its store holds, and how its invalid run ended. */
+/** Where a build is, its store, and its invalid run. */
 export interface BuiltBundle {
   directory: string;
   invalidRun: () => InvalidRun;
