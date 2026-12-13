@@ -1,4 +1,3 @@
-import { FLOOR_PROBABILITY } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
 import {
   clip,
   oneLine,
@@ -13,14 +12,11 @@ import {
   commentaryEntrySchema,
   MAX_COMMENTARY_LENGTH,
   MAX_RATIONALE_LENGTH,
-  PRODUCTIVITY_SATURATION,
-  UNRATED_SOUND,
 } from "./rank-candidates.constants";
 
 import type {
   CandidatePart,
   ComposedCandidate,
-  Phonotactics,
 } from "../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type {
   commentaryReplySchema,
@@ -28,7 +24,6 @@ import type {
 } from "./rank-candidates.constants";
 import type {
   CheckedCommentary,
-  RankComponents,
   RankedCandidate,
 } from "./rank-candidates.types";
 import type { z } from "zod";
@@ -75,29 +70,15 @@ export function interpretCommentary(
   return placeEntries(output.commentaries, size, numberOf);
 }
 
-/** Scores and orders candidates by the weighted mean of the components, best first, ties by spelling then fewer parts; none is dropped. */
+/** Orders candidates by how well their parts fit the description, best first, ties by spelling then fewer parts; none is dropped. */
 export function rankComposed(
   candidates: readonly ComposedCandidate[],
   options: z.output<typeof rankOptionsSchema>,
 ): RankedCandidate[] {
-  const { weights } = options;
-  const total = weights.semantic + weights.productivity;
   const scored = candidates.map((candidate) => {
-    const components: RankComponents = {
-      phonotactic: phonotacticFit(candidate.phonotactics),
-      phonotacticScored: candidate.phonotactics.score !== null,
-      productivity: productivityFit(candidate.productivity),
-      semantic: semanticFit(candidate.parts, options.affixShare),
-    };
+    const semantic = semanticFit(candidate.parts, options.affixShare);
 
-    return {
-      candidate,
-      components,
-      score:
-        (weights.semantic * components.semantic +
-          weights.productivity * components.productivity) /
-        total,
-    };
+    return { candidate, components: { semantic }, score: semantic };
   });
 
   return scored
@@ -108,16 +89,6 @@ export function rankComposed(
         a.candidate.parts.length - b.candidate.parts.length,
     )
     .map((item, index) => ({ ...item, rank: index + 1 }));
-}
-
-/** The ranked candidates to show: attested ones only when asked, every flag kept, ranks unchanged. */
-export function selectCandidates(
-  ranked: readonly RankedCandidate[],
-  { includeAttested }: { readonly includeAttested: boolean },
-): RankedCandidate[] {
-  return ranked.filter(
-    ({ candidate }) => includeAttested || !candidate.flags.attested,
-  );
 }
 
 /** A candidate's entry as commentary, or the reason it has none: no usable reply, no entry, or one that fails its checks. */
@@ -167,13 +138,6 @@ function numberOf(entry: unknown): number {
   return parsed.success ? parsed.data.candidate : 0;
 }
 
-/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the unrated value when unrated. */
-function phonotacticFit(phonotactics: Phonotactics): number {
-  return phonotactics.score === null
-    ? UNRATED_SOUND
-    : unit(1 - Math.log(phonotactics.score) / Math.log(FLOOR_PROBABILITY));
-}
-
 /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */
 function problem(rationale: string, commentary: string): string | undefined {
   if (/[<>]/u.test(rationale) || /[<>]/u.test(commentary))
@@ -186,11 +150,6 @@ function problem(rationale: string, commentary: string): string | undefined {
     commentary.length > MAX_COMMENTARY_LENGTH
     ? COMMENT_FAILURE_REASONS.tooLong
     : undefined;
-}
-
-/** The fewest members as reach: log of one plus the members over the same at saturation, between 0 and 1. */
-function productivityFit(members: number): number {
-  return unit(Math.log1p(members) / Math.log1p(PRODUCTIVITY_SATURATION));
 }
 
 /** The parts' similarities as one: roots and affixes averaged apart, the affixes weighed by their share, whichever is present alone otherwise. */

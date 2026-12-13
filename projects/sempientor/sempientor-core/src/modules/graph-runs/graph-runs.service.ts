@@ -32,6 +32,7 @@ import type {
   GraphRunKey,
   GraphRunOptions,
   GraphRunOutcome,
+  OnceState,
   RunFileInput,
   RunFileOutcome,
 } from "./graph-runs.types";
@@ -236,5 +237,46 @@ export class GraphRunsService {
     );
 
     return { results, resumedFrom: resumedFrom ?? 0 };
+  }
+
+  /**
+   * Computes one answer in a new thread of its own, which records it, and
+   * never resumes an earlier thread of the same key: for a command, such as a
+   * query, that has no unfinished work to pick up. An error propagates.
+   */
+  async runOnce<Result extends object>(
+    { arguments: input, command }: GraphRunKey,
+    compute: () => Promise<Result>,
+  ): Promise<Result> {
+    const { configuration } = this.checkpointer.startThread({
+      argumentsKey: stableHash(input),
+      command,
+    });
+    const graph = await this.batchLoop<OnceState<Result>>({
+      nextBatch: async ({ answer }) =>
+        answer === null
+          ? { answer: await compute(), cursor: null, processed: 1 }
+          : "done",
+    });
+    const bounded = {
+      ...configuration,
+      recursionLimit: batchRecursionLimit(null),
+    };
+
+    await graph.invoke(
+      {
+        batch: { answer: null, budget: null, cursor: null, processed: 0 },
+        finished: false,
+      },
+      bounded,
+    );
+
+    const { batch } = await this.readState(graph, bounded);
+
+    if (batch.answer === null) {
+      throw new TypeError("The thread ended without an answer");
+    }
+
+    return batch.answer;
   }
 }

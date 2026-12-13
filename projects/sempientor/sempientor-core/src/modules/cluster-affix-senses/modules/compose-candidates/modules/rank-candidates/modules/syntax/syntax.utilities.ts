@@ -1,9 +1,10 @@
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
+import { BREAKS_SPELLING } from "../../../../compose-candidates.constants";
 import { escapeMarkdown } from "../../../render-dictionary/render-dictionary.utilities";
-import { selectCandidates } from "../../rank-candidates.utilities";
 
 import {
+  DIVERSITY_CAP,
   SYNTAX_APPROXIMATIONS,
   SYNTAX_CANDIDATE_KEYS,
   SYNTAX_FLAG_KEYS,
@@ -13,10 +14,14 @@ import {
   SYNTAX_REASON_MESSAGES,
   SYNTAX_RESULT_KEYS,
   SYNTAX_SCORE_KEYS,
+  UNREAD_SCORE,
 } from "./syntax.constants";
 
 import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
-import type { ComposedCandidate } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
+import type {
+  CandidatePart,
+  ComposedCandidate,
+} from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type {
   CommentedCandidates,
   RankedCandidate,
@@ -24,13 +29,42 @@ import type {
 import type {
   SyntaxCandidate,
   SyntaxFormat,
+  SyntaxMorphemeForm,
   SyntaxPart,
+  SyntaxRanked,
+  SyntaxReading,
   SyntaxReason,
   SyntaxRequest,
   SyntaxResult,
+  SyntaxStoredReading,
 } from "./syntax.types";
 
 // 🌎 Public Functions
+
+/** Up to `limit` items, best first, skipping one whose key already appears `DIVERSITY_CAP` times, then filling from the skipped in order. */
+export function diversify<Item>(
+  items: readonly Item[],
+  limit: number,
+  keysOf: (item: Item) => readonly string[],
+): Item[] {
+  const counts = new Map<string, number>();
+  const taken: Item[] = [];
+  const skipped: Item[] = [];
+
+  for (const item of items) {
+    const keys = keysOf(item);
+
+    if (keys.some((key) => (counts.get(key) ?? 0) >= DIVERSITY_CAP)) {
+      skipped.push(item);
+    } else if (taken.length < limit) {
+      taken.push(item);
+
+      for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+
+  return [...taken, ...skipped].slice(0, limit);
+}
 
 /** An answer with nothing to show and the reason why; the details default to none. */
 export function emptyResult(
@@ -111,6 +145,70 @@ export function matchNotes(
   ];
 }
 
+/** The ordered `morpheme_id:sense_id` list of a candidate's parts joined by `|`, or undefined when a part's morpheme is not stored. */
+export function partsKeyOf(
+  parts: readonly CandidatePart[],
+  forms: readonly SyntaxMorphemeForm[],
+): string | undefined {
+  const ids = new Map(forms.map((stored) => [morphemeKey(stored), stored.id]));
+  const keys = parts
+    .toSorted((a, b) => a.position - b.position)
+    .map(({ appliedSenseId, form, kind }) => {
+      const id = ids.get(morphemeKey({ form, kind }));
+
+      return id === undefined ? undefined : `${id}:${appliedSenseId ?? ""}`;
+    });
+
+  return keys.every((key) => key !== undefined) ? keys.join("|") : undefined;
+}
+
+/** The candidates ranked by fit times the score of their reading, best first, ties by spelling then fewer parts. */
+export function rankByReading(
+  ranked: readonly RankedCandidate[],
+  readings: readonly SyntaxReading[],
+): SyntaxRanked[] {
+  return ranked
+    .map((item, index) => {
+      const reading = readings[index] ?? unreadReading(item.candidate);
+
+      return {
+        ...item,
+        reading,
+        score: item.components.semantic * reading.score,
+      };
+    })
+    .toSorted(
+      (a, b) =>
+        b.score - a.score ||
+        compareText(a.candidate.form, b.candidate.form) ||
+        a.candidate.parts.length - b.candidate.parts.length,
+    )
+    .map((item, index) => ({ ...item, rank: index + 1 }));
+}
+
+/** The reading each candidate matches, in the order given: the best scoring stored one, else the unread defaults. */
+export function readingsOf(
+  candidates: readonly ComposedCandidate[],
+  partsKeys: readonly (string | undefined)[],
+  stored: readonly SyntaxStoredReading[],
+): SyntaxReading[] {
+  return candidates.map((candidate, index) => {
+    const best = stored
+      .filter(
+        ({ form, partsKey }) =>
+          form === candidate.form && partsKey === partsKeys[index],
+      )
+      .toSorted((a, b) => b.score - a.score)[0];
+
+    if (best === undefined) return unreadReading(candidate);
+
+    const { breaksSpelling, newSense, partOfSpeechMatches, score, wordId } =
+      best;
+
+    return { breaksSpelling, newSense, partOfSpeechMatches, score, wordId };
+  });
+}
+
 /** The result as pretty JSON in one key order, or as Markdown with every dynamic text escaped. */
 export function renderSyntax(
   result: SyntaxResult,
@@ -121,20 +219,19 @@ export function renderSyntax(
     : renderMarkdown(result);
 }
 
-/** Splits ranked candidates: blocked forms, those eligible (existing words only if asked), and the first `limit` of those. */
+/** Splits ranked candidates: blocked forms, those eligible (not breaking spelling, an existing word only if asked or with a new sense), and the varied first `limit` of those. */
 export function selectShown(
-  ranked: readonly RankedCandidate[],
+  ranked: readonly SyntaxRanked[],
   request: Pick<SyntaxRequest, "includeDictionary" | "limit">,
 ): {
   blocked: string[];
-  eligible: RankedCandidate[];
-  shown: RankedCandidate[];
+  eligible: SyntaxRanked[];
+  shown: SyntaxRanked[];
 } {
-  const isBlocked = ({ candidate }: RankedCandidate): boolean =>
+  const isBlocked = ({ candidate }: SyntaxRanked): boolean =>
     candidate.flags.blockedByMeaning === true;
-  const eligible = selectCandidates(
-    ranked.filter((entry) => !isBlocked(entry)),
-    { includeAttested: request.includeDictionary },
+  const eligible = ranked.filter(
+    (entry) => !isBlocked(entry) && !isHidden(entry, request.includeDictionary),
   );
 
   return {
@@ -142,16 +239,18 @@ export function selectShown(
       .filter((entry) => isBlocked(entry))
       .map(({ candidate }) => candidate.form),
     eligible,
-    shown: eligible.slice(0, request.limit),
+    shown: diversify(eligible, request.limit, ({ candidate }) =>
+      candidate.parts.map((part) => diversityKey(part)),
+    ),
   };
 }
 
 /** The ranked candidates as shown, renumbered from 1, each with the commentary written for its index, or the reason it has none. */
 export function toCandidates(
-  shown: readonly RankedCandidate[],
+  shown: readonly SyntaxRanked[],
   commentary: CommentedCandidates | undefined,
 ): SyntaxCandidate[] {
-  return shown.map(({ candidate, components, score }, index) => {
+  return shown.map(({ candidate, components, reading, score }, index) => {
     const written = commentary?.commented.find(
       (entry) => entry.candidate === index,
     );
@@ -165,9 +264,10 @@ export function toCandidates(
       commentaryFailure: failed?.reason ?? null,
       corpusOccurrences: candidate.corpusOccurrences,
       flags: {
-        belowFloor: candidate.flags.belowFloor,
         blockedByMeaning: candidate.flags.blockedByMeaning,
-        soundScored: components.phonotacticScored,
+        breaksSpelling: reading.breaksSpelling,
+        newSense: reading.newSense,
+        partOfSpeechMatches: reading.partOfSpeechMatches,
       },
       form: candidate.form,
       occupants: candidate.occupants,
@@ -186,9 +286,9 @@ export function toCandidates(
       scores: {
         combined: score,
         fit: components.semantic,
-        reach: components.productivity,
-        sound: components.phonotactic,
+        score: reading.score,
       },
+      wordId: reading.wordId,
     };
   });
 }
@@ -219,7 +319,7 @@ function candidateLines(candidate: SyntaxCandidate): string[] {
     `## ${String(candidate.rank)}. ${escapeMarkdown(candidate.form)} (${candidate.attested ? "existing word" : "new coinage"})`,
     "",
     `- Parts: ${candidate.parts.map((part) => partPhrase(part)).join(" + ")}`,
-    `- Score: ${number(scores.combined)} (fit ${number(scores.fit)}, sound ${number(scores.sound)}, reach ${number(scores.reach)})`,
+    `- Score: ${number(scores.combined)} (fit ${number(scores.fit)}, reading ${number(scores.score)})`,
     ...(flags.length === 0 ? [] : [`- Flags: ${flags.join("; ")}`]),
     ...(candidate.rationale === null
       ? []
@@ -233,6 +333,24 @@ function candidateLines(candidate: SyntaxCandidate): string[] {
   ];
 }
 
+/** Byte order of two spellings, which for the lowercase letters of a form is code unit order. */
+function compareText(a: string, b: string): number {
+  if (a === b) return 0;
+
+  return a < b ? -1 : 1;
+}
+
+/** What a part is counted by when varying results: a root by itself, an affix by the sense applied. */
+function diversityKey({
+  appliedSenseId,
+  kind,
+  morphemeId,
+}: CandidatePart): string {
+  return kind === "root"
+    ? `base:${morphemeId}`
+    : `sense:${appliedSenseId ?? morphemeId}`;
+}
+
 /** What is worth flagging about a candidate, in words. */
 function flagPhrases(candidate: SyntaxCandidate): string[] {
   const { corpusOccurrences, flags, occupants } = candidate;
@@ -244,12 +362,13 @@ function flagPhrases(candidate: SyntaxCandidate): string[] {
     ...(corpusOccurrences === null
       ? []
       : [`${String(corpusOccurrences)} corpus occurrences`]),
-    ...(flags.belowFloor === true
-      ? ["at or below the wordlikeness floor"]
+    ...(flags.newSense ? ["an existing word with a new sense"] : []),
+    ...(flags.partOfSpeechMatches === true
+      ? ["the base's part of speech is one the affix selects"]
       : []),
-    ...(flags.soundScored
-      ? []
-      : ["sound not scored, so its score is a neutral stand-in"]),
+    ...(flags.partOfSpeechMatches === null
+      ? ["no stored reading, so its score is the unjudged one"]
+      : []),
     ...(!candidate.attested && flags.blockedByMeaning === null
       ? ["meaning not checked against existing words"]
       : []),
@@ -264,6 +383,19 @@ function inOrder<Item extends object>(
   return Object.fromEntries(keys.map((key) => [key, item[key]]));
 }
 
+/** Whether a result stays out: its reading breaks spelling, or it is an existing word with no new sense and the dictionary is not asked for. */
+function isHidden(
+  { candidate, reading }: SyntaxRanked,
+  includeDictionary: boolean,
+): boolean {
+  return (
+    reading.breaksSpelling ||
+    (!includeDictionary &&
+      !reading.newSense &&
+      (candidate.flags.attested || reading.wordId !== null))
+  );
+}
+
 /** The message of an error, or of its cause when it only wraps one. */
 function messageOf(error: unknown): string {
   if (error instanceof Error && error.cause instanceof Error) {
@@ -271,6 +403,14 @@ function messageOf(error: unknown): string {
   }
 
   return error instanceof Error ? error.message : String(error);
+}
+
+/** The key of the stored morpheme a part is spelled as, if it is stored. */
+function morphemeKey({
+  form,
+  kind,
+}: Pick<SyntaxMorphemeForm, "form" | "kind">): string {
+  return `${kind}:${form}`;
 }
 
 /** A score to two decimals. */
@@ -321,7 +461,7 @@ function renderMarkdown(result: SyntaxResult): string {
           `- Shown: ${String(shown)} of ${String(result.eligible)}${result.truncated ? ", the limit left some out" : ""}`,
         ]
       : []),
-    `- Existing words: ${result.includeDictionary ? "kept and marked" : "excluded"}`,
+    `- Existing words: ${result.includeDictionary ? "kept and marked" : "hidden unless they hold a new sense"}`,
     `- Meaning check: ${result.meaningJudged ? "a model gave a verdict for the best fitting candidates only" : "no verdict for any candidate"}`,
     ...(result.model === null
       ? []
@@ -344,4 +484,15 @@ function renderMarkdown(result: SyntaxResult): string {
   ];
 
   return lines.join("\n");
+}
+
+/** The reading of a candidate no stored reading matches: the unjudged score, the spelling checked, an existing word by its occupant. */
+function unreadReading(candidate: ComposedCandidate): SyntaxReading {
+  return {
+    breaksSpelling: BREAKS_SPELLING.test(candidate.form),
+    newSense: false,
+    partOfSpeechMatches: null,
+    score: UNREAD_SCORE,
+    wordId: candidate.occupants[0]?.wordId ?? null,
+  };
 }

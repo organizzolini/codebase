@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 
 import { DailyQuotaExhaustedError } from "@codebase/inference";
+import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { MatchMorphemesService } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { ComposeCandidatesFromMatchesService } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.service";
 import {
@@ -14,6 +16,8 @@ import {
 import { RankCandidatesService } from "../../rank-candidates.service";
 
 import {
+  MORPHEME_FORMS_SQL,
+  READINGS_SQL,
   SYNTAX_NOTES,
   SyntaxConfigurationError,
   SyntaxInputError,
@@ -32,6 +36,8 @@ import type { MockInstance } from "vitest";
 
 const MOCKS = [
   ComposeCandidatesFromMatchesService,
+  DataSource,
+  GraphRunsService,
   MatchMorphemesService,
   RankCandidatesService,
 ];
@@ -92,14 +98,20 @@ const NOTHING: ComposedCandidates = {
 function build(): {
   comment: MockInstance<RankCandidatesService["comment"]>;
   composer: DeepMocked<ComposeCandidatesFromMatchesService>;
+  dataSource: DeepMocked<DataSource>;
+  graphRuns: DeepMocked<GraphRunsService>;
   matcher: DeepMocked<MatchMorphemesService>;
   ranker: RankCandidatesService;
   service: SyntaxService;
 } {
   const composer = createMock<ComposeCandidatesFromMatchesService>();
+  const dataSource = createMock<DataSource>();
+  const graphRuns = createMock<GraphRunsService>();
   const matcher = createMock<MatchMorphemesService>();
   const ranker = new RankCandidatesService(createMock<Model>());
 
+  dataSource.query.mockResolvedValue([]);
+  graphRuns.runOnce.mockImplementation(async (_key, compute) => compute());
   matcher.matchMorphemes.mockResolvedValue(MATCHES);
   const comment = vi
     .spyOn(ranker, "comment")
@@ -108,9 +120,17 @@ function build(): {
   return {
     comment,
     composer,
+    dataSource,
+    graphRuns,
     matcher,
     ranker,
-    service: new SyntaxService(composer, matcher, ranker),
+    service: new SyntaxService(
+      composer,
+      dataSource,
+      graphRuns,
+      matcher,
+      ranker,
+    ),
   };
 }
 
@@ -215,6 +235,22 @@ describe(SyntaxService, () => {
       expect(matcher.matchMorphemes).not.toHaveBeenCalled();
     });
 
+    it("answers in a thread of its own keyed by the request as parsed", async () => {
+      expect.hasAssertions();
+
+      const { graphRuns, service } = build();
+
+      await service.syntax({ description: "  gentle  " });
+
+      expect(graphRuns.runOnce).toHaveBeenCalledExactlyOnceWith(
+        {
+          arguments: { description: "gentle", language: "en", limit: 5 },
+          command: "syntax",
+        },
+        expect.any(Function),
+      );
+    });
+
     it("trims the description and defaults the rest", async () => {
       expect.hasAssertions();
 
@@ -232,7 +268,7 @@ describe(SyntaxService, () => {
       });
       expect(result).toMatchObject({
         description: "gentle",
-        includeDictionary: true,
+        includeDictionary: false,
         language: "en",
       });
     });
@@ -604,14 +640,17 @@ describe(SyntaxService, () => {
       candidate("fairer", 0.6, { blocked: false }),
     );
 
-    it("keeps existing words, marked, in the ranking by default and drops the meaning-blocked, naming them", async () => {
+    it("keeps existing words, marked, in the ranking when asked and drops the meaning-blocked, naming them", async () => {
       expect.hasAssertions();
 
       const { comment, composer, service } = build();
 
       composer.compose.mockResolvedValue(COMPOSED);
 
-      const result = await service.syntax({ description: "gentle" });
+      const result = await service.syntax({
+        description: "gentle",
+        includeDictionary: true,
+      });
 
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
         "unkind",
@@ -640,23 +679,113 @@ describe(SyntaxService, () => {
       ).toStrictEqual(["unkind", "kinder", "fairer"]);
     });
 
-    it("shows only gaps when the dictionary is excluded", async () => {
+    it("shows only gaps by default", async () => {
       expect.hasAssertions();
 
       const { composer, service } = build();
 
       composer.compose.mockResolvedValue(COMPOSED);
 
-      const result = await service.syntax({
-        description: "gentle",
-        includeDictionary: false,
-      });
+      const result = await service.syntax({ description: "gentle" });
 
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
         "kinder",
         "fairer",
       ]);
       expect(result).toMatchObject({ eligible: 2, includeDictionary: false });
+    });
+
+    describe("with stored readings", () => {
+      /** The stored morphemes and readings the database answers with. */
+      function store(
+        dataSource: DeepMocked<DataSource>,
+        readings: Record<string, unknown>[],
+      ): void {
+        dataSource.query.mockImplementation(async (sql: string) => {
+          await Promise.resolve();
+
+          if (sql === MORPHEME_FORMS_SQL) {
+            return ["kinder", "fairer", "unkind"].map((form) => ({
+              form,
+              id: `f-${form}`,
+              kind: "root",
+            }));
+          }
+
+          return sql === READINGS_SQL ? readings : [];
+        });
+      }
+
+      const reading = (
+        form: string,
+        over: Record<string, unknown>,
+      ): Record<string, unknown> => ({
+        breaksSpelling: false,
+        form,
+        newSense: false,
+        partOfSpeechMatches: true,
+        partsKey: `f-${form}:`,
+        score: 0.5,
+        wordId: null,
+        ...over,
+      });
+
+      it("ranks by fit times the reading's score and shows its flags", async () => {
+        expect.hasAssertions();
+
+        const { composer, dataSource, service } = build();
+
+        store(dataSource, [reading("kinder", { score: 0.2 })]);
+        composer.compose.mockResolvedValue(
+          composedOf(candidate("kinder", 0.8), candidate("fairer", 0.6)),
+        );
+
+        const { candidates } = await service.syntax({ description: "gentle" });
+
+        expect(candidates.map(({ form }) => form)).toStrictEqual([
+          "fairer",
+          "kinder",
+        ]);
+        expect(candidates[1]?.scores).toStrictEqual({
+          combined: 0.8 * 0.2,
+          fit: 0.8,
+          score: 0.2,
+        });
+        expect(candidates[1]?.flags.partOfSpeechMatches).toBe(true);
+        expect(candidates[0]?.flags.partOfSpeechMatches).toBeNull();
+      });
+
+      it("hides a reading that breaks spelling and keeps an existing word with a new sense", async () => {
+        expect.hasAssertions();
+
+        const { composer, dataSource, service } = build();
+
+        store(dataSource, [
+          reading("kinder", { breaksSpelling: true }),
+          reading("unkind", { newSense: true, wordId: "w1" }),
+        ]);
+        composer.compose.mockResolvedValue(
+          composedOf(
+            candidate("unkind", 0.9, { attested: true }),
+            candidate("kinder", 0.8),
+            candidate("fairer", 0.6),
+          ),
+        );
+
+        const { candidates, eligible } = await service.syntax({
+          description: "gentle",
+        });
+
+        expect(candidates.map(({ form }) => form)).toStrictEqual([
+          "unkind",
+          "fairer",
+        ]);
+        expect(candidates[0]).toMatchObject({
+          flags: { newSense: true },
+          wordId: "w1",
+        });
+        expect(eligible).toBe(2);
+      });
     });
 
     it("cuts to the limit, says so, renumbers from 1 and comments on exactly those shown", async () => {

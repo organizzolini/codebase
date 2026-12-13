@@ -46,6 +46,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
 - **dimension**: The length of an embedding vector, 4096 by default, which the deterministic model builds from a text hash and a caller may override.
 - **diverge**: To disagree with the dictionary: an affix diverges when its induced senses do not pair off with the dictionary's own glosses, and the `induce` diff reports it.
+- **diversify**: To keep `syntax` results varied: take them best first, skip one whose base word or affix sense is already shown twice, then fill from the skipped ones if the limit is not met.
+- **diversity**: The cap on how many shown `syntax` results may share one base word or one affix sense.
 - **eh**: ARPAbet symbol for the vowel of bed, written ɛ in IPA.
 - **eligible**: Describes a candidate that passed form blocking and attestation, so meaning blocking may judge it; a summary counts the meaning assay over these.
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.

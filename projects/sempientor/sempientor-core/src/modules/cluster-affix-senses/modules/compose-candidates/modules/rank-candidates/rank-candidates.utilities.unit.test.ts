@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { FLOOR_PROBABILITY } from "../../../../../pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.constants";
-
 import {
   COMMENT_FAILURE_REASONS,
   DEFAULT_AFFIX_SHARE,
-  DEFAULT_WEIGHTS,
-  PRODUCTIVITY_SATURATION,
-  UNRATED_SOUND,
 } from "./rank-candidates.constants";
 import {
   checkCommentary,
   commentaryPrompt,
   interpretCommentary,
   rankComposed,
-  selectCandidates,
   settleCommentary,
 } from "./rank-candidates.utilities";
 
@@ -24,16 +18,7 @@ import type {
 } from "../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type { RankedCandidate } from "./rank-candidates.types";
 
-const OPTIONS = {
-  affixShare: DEFAULT_AFFIX_SHARE,
-  weights: DEFAULT_WEIGHTS,
-};
-
-/** Only meaning counts. */
-const MEANING_ONLY = {
-  ...OPTIONS,
-  weights: { productivity: 0, semantic: 1 },
-};
+const OPTIONS = { affixShare: DEFAULT_AFFIX_SHARE };
 
 /** A synthetic composed candidate with fields to override. */
 function candidate(
@@ -96,12 +81,7 @@ function ranked(
 ): RankedCandidate {
   return {
     candidate: candidate(form, over),
-    components: {
-      phonotactic: 0.5,
-      phonotacticScored: true,
-      productivity: 0.5,
-      semantic: 0.5,
-    },
+    components: { semantic: 0.5 },
     rank,
     score: 0.5,
   };
@@ -119,7 +99,7 @@ describe("rank candidates utilities", () => {
           // The mean fit puts this one first; the reweighing does not.
           fit: 0.675,
         });
-        const order = rankComposed([strongAffix, strongRoot], MEANING_ONLY);
+        const order = rankComposed([strongAffix, strongRoot], OPTIONS);
 
         expect(order.map(({ candidate: { form } }) => form)).toStrictEqual([
           "a",
@@ -167,81 +147,21 @@ describe("rank candidates utilities", () => {
       });
     });
 
-    describe("sound", () => {
-      it.each([
-        [1, 1],
-        [Math.sqrt(FLOOR_PROBABILITY), 0.5],
-        [FLOOR_PROBABILITY, 0],
-        [FLOOR_PROBABILITY / 10, 0],
-        [0, 0],
-      ])("maps a score of %s to %s by log", (score, expected) => {
-        expect(
-          componentsOf({
-            phonotactics: { score, transcription: "/x/", unseen: 0 },
-          }).phonotactic,
-        ).toBeCloseTo(expected);
-      });
-
-      it("gives an unrated candidate the neutral value, flagged, not zero", () => {
-        const unrated = componentsOf({
-          phonotactics: { score: null, transcription: null, unseen: null },
-        });
-
-        expect(unrated.phonotactic).toBe(UNRATED_SOUND);
-        expect(unrated.phonotacticScored).toBe(false);
-        expect(componentsOf({}).phonotacticScored).toBe(true);
-      });
-    });
-
-    describe("reach", () => {
-      it.each([
-        [0, 0],
-        [1, Math.log(2) / Math.log(PRODUCTIVITY_SATURATION + 1)],
-        [PRODUCTIVITY_SATURATION, 1],
-        [PRODUCTIVITY_SATURATION * 100, 1],
-      ])("maps %s members to %s by log", (members, expected) => {
-        expect(
-          componentsOf({ productivity: members }).productivity,
-        ).toBeCloseTo(expected);
-      });
-    });
-
     describe("the score", () => {
-      it("is the weighted mean of the meaning and reach components, never the sound", () => {
+      it("is the fit alone, whatever the sound or the members", () => {
         const [only] = rankComposed(
           [
             candidate("x", {
               parts: [part("root", 0.8)],
               phonotactics: { score: 1e-9, transcription: "/x/", unseen: 0 },
-              productivity: PRODUCTIVITY_SATURATION,
+              productivity: 1000,
             }),
           ],
-          {
-            ...OPTIONS,
-            weights: { productivity: 1, semantic: 2 },
-          },
+          OPTIONS,
         );
 
-        expect(only?.score).toBeCloseTo((2 * 0.8 + 1) / 3);
-      });
-
-      it("lets weights alone reverse an order", () => {
-        const meaning = candidate("meaning", {
-          parts: [part("root", 0.9)],
-          productivity: 0,
-        });
-        const reach = candidate("reach", {
-          parts: [part("root", 0.4)],
-          productivity: PRODUCTIVITY_SATURATION,
-        });
-        const byMeaning = rankComposed([reach, meaning], MEANING_ONLY);
-        const byReach = rankComposed([meaning, reach], {
-          ...OPTIONS,
-          weights: { productivity: 1, semantic: 0 },
-        });
-
-        expect(byMeaning[0]?.candidate.form).toBe("meaning");
-        expect(byReach[0]?.candidate.form).toBe("reach");
+        expect(only?.score).toBeCloseTo(0.8);
+        expect(only?.components).toStrictEqual({ semantic: only?.score });
       });
 
       it("breaks ties by spelling, then fewer parts, whatever the input order", () => {
@@ -304,28 +224,6 @@ describe("rank candidates utilities", () => {
 
         expect(input.map(({ form }) => form)).toStrictEqual(["b", "a"]);
       });
-    });
-  });
-
-  describe(selectCandidates, () => {
-    const list = [
-      ranked("free", {}, 1),
-      ranked(
-        "taken",
-        { flags: { attested: true, belowFloor: null, blockedByMeaning: null } },
-        2,
-      ),
-    ];
-
-    it("drops attested candidates unless asked, leaving the ranks", () => {
-      expect(
-        selectCandidates(list, { includeAttested: false }).map(
-          ({ rank }) => rank,
-        ),
-      ).toStrictEqual([1]);
-      expect(selectCandidates(list, { includeAttested: true })).toStrictEqual(
-        list,
-      );
     });
   });
 

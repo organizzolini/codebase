@@ -110,12 +110,7 @@ function ranked(
       reasons: [],
       ...over,
     },
-    components: {
-      phonotactic: 0.7,
-      phonotacticScored: true,
-      productivity: 0.4,
-      semantic: 0.6,
-    },
+    components: { semantic: 0.6 },
     rank,
     score: 0.6,
   };
@@ -169,26 +164,10 @@ describe(RankCandidatesService, () => {
       expect(service.rank([ranked("a").candidate])).toHaveLength(1);
       expect(() => service.rank([], { affixShare: 2 })).toThrow(ZodError);
       expect(() =>
-        service.rank([], {
-          weights: { productivity: 0, semantic: 0 },
-        }),
-      ).toThrow(ZodError);
-      expect(() => service.rank([], { weights: { semantic: -1 } })).toThrow(
-        ZodError,
-      );
-      expect(() =>
         service.rank([], { unknown: 1 } as unknown as Parameters<
           typeof service.rank
         >[1]),
       ).toThrow(ZodError);
-    });
-
-    it("lets a partial weights object keep the other defaults", () => {
-      const [only] = service.rank([ranked("a").candidate], {
-        weights: { productivity: 0 },
-      });
-
-      expect(only?.score).toBeGreaterThan(0);
     });
   });
 

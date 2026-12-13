@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
 import {
+  DIVERSITY_CAP,
   SYNTAX_APPROXIMATIONS,
   SYNTAX_CANDIDATE_KEYS,
   SYNTAX_FLAG_KEYS,
@@ -12,22 +13,38 @@ import {
   SYNTAX_SCORE_KEYS,
 } from "./syntax.constants";
 import {
+  diversify,
   emptyResult,
   failureNote,
   hasQuotaCause,
+  partsKeyOf,
+  rankByReading,
+  readingsOf,
   renderSyntax,
+  selectShown,
   toCandidates,
 } from "./syntax.utilities";
 
-import type { RankedCandidate } from "../../rank-candidates.types";
 import type {
   SyntaxCandidate,
   SyntaxFlags,
   SyntaxPart,
+  SyntaxRanked,
+  SyntaxReading,
   SyntaxReason,
   SyntaxResult,
   SyntaxScores,
+  SyntaxStoredReading,
 } from "./syntax.types";
+
+/** A reading no survey stored: the defaults a result without one has. */
+const UNREAD: SyntaxReading = {
+  breaksSpelling: false,
+  newSense: false,
+  partOfSpeechMatches: null,
+  score: 0.5,
+  wordId: null,
+};
 
 const REQUEST = {
   description: "gentle *and* kind",
@@ -38,8 +55,9 @@ const REQUEST = {
 
 /** A ranked candidate, `un` plus `kind`, with fields to override. */
 function ranked(
-  over: Partial<RankedCandidate["candidate"]> = {},
-): RankedCandidate {
+  over: Partial<SyntaxRanked["candidate"]> = {},
+  reading: Partial<SyntaxReading> = {},
+): SyntaxRanked {
   return {
     candidate: {
       corpusOccurrences: null,
@@ -79,13 +97,9 @@ function ranked(
       reasons: [],
       ...over,
     },
-    components: {
-      phonotactic: 0.75,
-      phonotacticScored: true,
-      productivity: 0.28,
-      semantic: 0.65,
-    },
+    components: { semantic: 0.65 },
     rank: 4,
+    reading: { ...UNREAD, partOfSpeechMatches: true, ...reading },
     score: 0.61,
   };
 }
@@ -142,7 +156,7 @@ describe("syntax utilities", () => {
       >().toEqualTypeOf<SyntaxReason>();
 
       expect(SYNTAX_RESULT_KEYS).toHaveLength(14);
-      expect(SYNTAX_CANDIDATE_KEYS).toHaveLength(11);
+      expect(SYNTAX_CANDIDATE_KEYS).toHaveLength(12);
     });
   });
 
@@ -160,6 +174,227 @@ describe("syntax utilities", () => {
       expect(hasQuotaCause(new Error("a"))).toBe(false);
       expect(hasQuotaCause(new Error("a", { cause: "text" }))).toBe(false);
       expect(hasQuotaCause("text")).toBe(false);
+    });
+  });
+
+  describe(diversify, () => {
+    /** A reading named by its base and the affix sense applied to it. */
+    interface Reading {
+      readonly affixSense: string;
+      readonly base: string;
+    }
+
+    const keysOf = ({ affixSense, base }: Reading): string[] => [
+      `base:${base}`,
+      `sense:${affixSense}`,
+    ];
+
+    it("keeps at most the cap of one base among the top five of ten readings of it", () => {
+      const readings = [
+        ...Array.from({ length: 10 }, (_, index) => ({
+          affixSense: `s${String(index)}`,
+          base: "kind",
+        })),
+        { affixSense: "t0", base: "fair" },
+        { affixSense: "t1", base: "wrap" },
+        { affixSense: "t2", base: "new" },
+      ];
+      const top = diversify(readings, 5, keysOf);
+
+      expect(top).toHaveLength(5);
+      expect(top.filter(({ base }) => base === "kind")).toHaveLength(
+        DIVERSITY_CAP,
+      );
+      expect(top.map(({ affixSense }) => affixSense)).toStrictEqual([
+        "s0",
+        "s1",
+        "t0",
+        "t1",
+        "t2",
+      ]);
+    });
+
+    it("keeps at most the cap of one affix sense", () => {
+      const readings = ["a", "b", "c", "d"].map((base) => ({
+        affixSense: "un",
+        base,
+      }));
+
+      expect(
+        diversify(readings, 3, keysOf).map(({ base }) => base),
+      ).toStrictEqual(["a", "b", "c"]);
+      expect(
+        diversify(
+          [...readings, { affixSense: "er", base: "e" }],
+          3,
+          keysOf,
+        ).map(({ base }) => base),
+      ).toStrictEqual(["a", "b", "e"]);
+    });
+
+    it("fills from the skipped readings in rank order when it is short", () => {
+      const readings = ["a", "b", "c", "d"].map((affixSense) => ({
+        affixSense,
+        base: "kind",
+      }));
+
+      expect(
+        diversify(readings, 4, keysOf).map(({ affixSense }) => affixSense),
+      ).toStrictEqual(["a", "b", "c", "d"]);
+    });
+
+    it("returns nothing for no readings", () => {
+      expect(diversify([], 5, keysOf)).toStrictEqual([]);
+    });
+  });
+
+  describe(partsKeyOf, () => {
+    const forms = [
+      { form: "un", id: "f1", kind: "prefix" },
+      { form: "kind", id: "f2", kind: "root" },
+    ];
+
+    it("joins morpheme and applied sense ids in word order, the root without a sense", () => {
+      const parts = ranked().candidate.parts.toReversed();
+
+      expect(partsKeyOf(parts, forms)).toBe("f1:a1|f2:");
+    });
+
+    it("is undefined when a part's morpheme is not stored", () => {
+      expect(
+        partsKeyOf(ranked().candidate.parts, forms.slice(0, 1)),
+      ).toBeUndefined();
+    });
+  });
+
+  describe(readingsOf, () => {
+    const stored = (
+      score: number,
+      over: Partial<SyntaxReading> & { form?: string } = {},
+    ): SyntaxStoredReading => ({
+      ...UNREAD,
+      form: "unkind",
+      partsKey: "f1:a1|f2:",
+      score,
+      ...over,
+    });
+
+    it("takes the best scoring stored reading of the form and parts, else the unread defaults", () => {
+      const { candidate } = ranked();
+      const other = ranked({ form: "unfair" }).candidate;
+
+      expect(
+        readingsOf(
+          [candidate, other],
+          ["f1:a1|f2:", undefined],
+          [
+            stored(0.3),
+            stored(0.8, { newSense: true }),
+            stored(0.9, { form: "x" }),
+          ],
+        ),
+      ).toStrictEqual([{ ...UNREAD, newSense: true, score: 0.8 }, UNREAD]);
+    });
+
+    it("reads spelling and an occupant's word off a form with no stored reading", () => {
+      const spelled = ranked({
+        form: "aaa",
+        occupants: [{ partOfSpeech: "adj", wordId: "w9" }],
+      }).candidate;
+
+      expect(readingsOf([spelled], [undefined], [])).toStrictEqual([
+        { ...UNREAD, breaksSpelling: true, wordId: "w9" },
+      ]);
+    });
+  });
+
+  describe(rankByReading, () => {
+    it("ranks by fit times the reading's score, ties by spelling, and renumbers from 1", () => {
+      const first = ranked({ form: "kinder" });
+      const second = ranked({ form: "fairer" });
+      const third = ranked({ form: "wraper" });
+      const order = rankByReading(
+        [first, second, third],
+        [{ ...UNREAD, score: 0.2 }, UNREAD, UNREAD],
+      );
+
+      expect(order.map(({ candidate }) => candidate.form)).toStrictEqual([
+        "fairer",
+        "wraper",
+        "kinder",
+      ]);
+      expect(order.map(({ rank }) => rank)).toStrictEqual([1, 2, 3]);
+      expect(order.map(({ score }) => score)).toStrictEqual([
+        0.65 * 0.5,
+        0.65 * 0.5,
+        0.65 * 0.2,
+      ]);
+    });
+  });
+
+  describe(selectShown, () => {
+    const request = { includeDictionary: false, limit: 5 };
+
+    it("hides a reading that breaks spelling and an existing word, which a new sense or the dictionary keeps", () => {
+      const entries = [
+        ranked({ form: "a" }, { breaksSpelling: true }),
+        ranked({
+          flags: { attested: true, belowFloor: false, blockedByMeaning: false },
+          form: "b",
+        }),
+        ranked({ form: "c" }, { wordId: "w1" }),
+        ranked({ form: "d" }, { newSense: true, wordId: "w2" }),
+        ranked({ form: "e" }),
+      ];
+      const forms = (shown: SyntaxRanked[]): string[] =>
+        shown.map(({ candidate }) => candidate.form);
+
+      expect(forms(selectShown(entries, request).shown)).toStrictEqual([
+        "d",
+        "e",
+      ]);
+      expect(
+        forms(
+          selectShown(entries, { ...request, includeDictionary: true }).shown,
+        ),
+      ).toStrictEqual(["b", "c", "d", "e"]);
+    });
+
+    it("names the blocked, counts the eligible before the limit and varies by base and affix sense", () => {
+      const entry = (
+        form: string,
+        base: string,
+        sense: string,
+        blocked = false,
+      ): SyntaxRanked => {
+        const { candidate } = ranked();
+
+        return ranked({
+          flags: { ...candidate.flags, blockedByMeaning: blocked },
+          form,
+          parts: candidate.parts.map((part) =>
+            part.kind === "root"
+              ? { ...part, morphemeId: base }
+              : { ...part, appliedSenseId: sense },
+          ),
+        });
+      };
+      const result = selectShown(
+        [
+          entry("unkind", "kind", "s1"),
+          entry("unkinder", "kind", "s2"),
+          entry("unkindest", "kind", "s3"),
+          entry("unfair", "fair", "s1"),
+          entry("unnew", "new", "s4", true),
+        ],
+        { includeDictionary: false, limit: 3 },
+      );
+
+      expect(result.blocked).toStrictEqual(["unnew"]);
+      expect(result.eligible).toHaveLength(4);
+      expect(result.shown.map(({ candidate }) => candidate.form)).toStrictEqual(
+        ["unkind", "unkinder", "unfair"],
+      );
     });
   });
 
@@ -236,14 +471,16 @@ describe("syntax utilities", () => {
         commentary: null,
         commentaryFailure: "nothing came back",
         flags: {
-          belowFloor: false,
           blockedByMeaning: false,
-          soundScored: true,
+          breaksSpelling: false,
+          newSense: false,
+          partOfSpeechMatches: true,
         },
         form: "unkind",
         rank: 1,
         rationale: null,
-        scores: { combined: 0.61, fit: 0.65, reach: 0.28, sound: 0.75 },
+        scores: { combined: 0.61, fit: 0.65, score: 0.5 },
+        wordId: null,
       });
       expect(first?.parts[0]).toStrictEqual({
         definition: "not",
@@ -324,9 +561,7 @@ describe("syntax utilities", () => {
         expect(text).toContain(
           String.raw`- Parts: **un** (prefix, 7 uses, similarity 0.50): not + **kind** (root, similarity 0.70): Gentle \<and\> caring.`,
         );
-        expect(text).toContain(
-          "- Score: 0.61 (fit 0.65, sound 0.75, reach 0.28)",
-        );
+        expect(text).toContain("- Score: 0.61 (fit 0.65, reading 0.50)");
         expect(text).toContain("- Rationale: Joins un and kind.");
         expect(text).toContain(String.raw`- Commentary: Un negates \*kind\*.`);
       });
@@ -356,11 +591,11 @@ describe("syntax utilities", () => {
         expect(text).not.toContain("not checked");
       });
 
-      it("marks an existing word and flags its occupants, corpus count, floor and a sound that was not scored", () => {
+      it("marks an existing word and flags its occupants, corpus count, new sense and a reading not stored", () => {
         const shown = toCandidates(
           [
-            {
-              ...ranked({
+            ranked(
+              {
                 corpusOccurrences: 12,
                 flags: {
                   attested: true,
@@ -371,14 +606,9 @@ describe("syntax utilities", () => {
                   { partOfSpeech: "adj", wordId: "w1" },
                   { partOfSpeech: "noun", wordId: "w2" },
                 ],
-              }),
-              components: {
-                phonotactic: 0.5,
-                phonotacticScored: false,
-                productivity: 0.1,
-                semantic: 0.5,
               },
-            },
+              { newSense: true, partOfSpeechMatches: null },
+            ),
           ],
           {
             commented: [],
@@ -396,13 +626,13 @@ describe("syntax utilities", () => {
 
         expect(flagged).toContain("## 1. unkind (existing word)");
         expect(flagged).toContain(
-          "- Flags: 2 dictionary entries spell it; 12 corpus occurrences; at or below the wordlikeness floor; sound not scored, so its score is a neutral stand-in",
+          "- Flags: 2 dictionary entries spell it; 12 corpus occurrences; an existing word with a new sense; no stored reading, so its score is the unjudged one",
         );
         expect(flagged).toContain("- No commentary: The reply gave nothing");
         expect(flagged).toContain("- Commentary by: model\n");
       });
 
-      it("says when the limit left candidates out, when existing words are excluded and when meaning was not checked", () => {
+      it("says when the limit left candidates out, when existing words are hidden and when meaning was not checked", () => {
         const cut = renderSyntax(
           resultWith({
             eligible: 4,
@@ -414,7 +644,9 @@ describe("syntax utilities", () => {
         );
 
         expect(cut).toContain("- Shown: 1 of 4, the limit left some out");
-        expect(cut).toContain("- Existing words: excluded");
+        expect(cut).toContain(
+          "- Existing words: hidden unless they hold a new sense",
+        );
         expect(cut).toContain("- Meaning check: no verdict for any candidate");
       });
 

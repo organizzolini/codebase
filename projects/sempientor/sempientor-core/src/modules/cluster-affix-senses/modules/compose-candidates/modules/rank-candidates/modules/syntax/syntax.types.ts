@@ -6,6 +6,7 @@ import type {
   ComposeReason,
   Occupant,
 } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
+import type { RankedCandidate } from "../../rank-candidates.types";
 import type { SYNTAX_FORMATS, syntaxInputSchema } from "./syntax.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
@@ -36,6 +37,9 @@ export interface SyntaxCandidate {
   /** One sentence on why the parts were joined; null when none was written. */
   readonly rationale: null | string;
   readonly scores: SyntaxScores;
+
+  /** The word already spelled this way; null if none is. */
+  readonly wordId: null | string;
 }
 
 /** The composed candidates and what the steps that made them noted. */
@@ -45,16 +49,19 @@ export interface SyntaxComposition {
   readonly quotaExhausted: boolean;
 }
 
-/** What each screening stage found; null means it did not check. */
+/** What the screening and the stored reading found; null means it did not check. */
 export interface SyntaxFlags {
-  /** The sound score is at or below the wordlikeness floor. */
-  readonly belowFloor: boolean | null;
-
   /** A model found a different word carries its meaning; never true in a result, which drops those. */
   readonly blockedByMeaning: boolean | null;
 
-  /** Whether a pronunciation was scored, else the sound score is a neutral stand-in. */
-  readonly soundScored: boolean;
+  /** The form breaks English spelling; a result that does is hidden. */
+  readonly breaksSpelling: boolean;
+
+  /** The form is a word, but no sense of it is near the meaning. */
+  readonly newSense: boolean;
+
+  /** The base word's part of speech is one the affix sense selects; null when no reading is stored. */
+  readonly partOfSpeechMatches: boolean | null;
 }
 
 /** An output format. */
@@ -62,6 +69,13 @@ export type SyntaxFormat = (typeof SYNTAX_FORMATS)[number];
 
 /** What a request may be told. */
 export type SyntaxInput = z.input<typeof syntaxInputSchema>;
+
+/** A stored morpheme a part is spelled as. */
+export interface SyntaxMorphemeForm {
+  readonly form: string;
+  readonly id: string;
+  readonly kind: string;
+}
 
 /** One morpheme of a candidate, in word order. */
 export interface SyntaxPart {
@@ -78,6 +92,22 @@ export interface SyntaxPart {
 
   /** Cosine similarity of the matched sense to the description. */
   readonly similarity: number;
+}
+
+/** A ranked candidate with its reading, ranked by fit times the reading's score. */
+export interface SyntaxRanked extends RankedCandidate {
+  readonly reading: SyntaxReading;
+}
+
+/** What a result takes from the stored reading it matches, or the unread defaults. */
+export interface SyntaxReading {
+  readonly breaksSpelling: boolean;
+  readonly newSense: boolean;
+  readonly partOfSpeechMatches: boolean | null;
+
+  /** The reading's score; `UNREAD_SCORE` when none is stored. */
+  readonly score: number;
+  readonly wordId: null | string;
 }
 
 /** Why there is nothing to show. */
@@ -127,15 +157,18 @@ export interface SyntaxResult {
 
 /** How a candidate scored, each between 0 and 1. */
 export interface SyntaxScores {
-  /** The weighted mean of the other three, which ranks. */
+  /** Fit times score, which ranks. */
   readonly combined: number;
 
   /** How closely the parts' senses fit the description. */
   readonly fit: number;
 
-  /** How widely the affixes are used. */
-  readonly reach: number;
+  /** The stored reading's score; 0.5 when none is stored. */
+  readonly score: number;
+}
 
-  /** Plausibility of the sound, approximate; neutral when not scored. */
-  readonly sound: number;
+/** One stored reading of a form, and its parts key. */
+export interface SyntaxStoredReading extends SyntaxReading {
+  readonly form: string;
+  readonly partsKey: string;
 }

@@ -62,15 +62,6 @@ export type CommentInput = z.input<typeof commentInputSchema> & {
 
 /** How a candidate scored on each component, each between 0 and 1. */
 export interface RankComponents {
-  /** Plausibility of the sound; the neutral value when unrated. */
-  readonly phonotactic: number;
-
-  /** Whether a pronunciation was scored, else the neutral value stands in. */
-  readonly phonotacticScored: boolean;
-
-  /** How widely the affixes it applies are used. */
-  readonly productivity: number;
-
   /** Part similarities, the affix's weighed down. */
   readonly semantic: number;
 }
@@ -83,7 +74,7 @@ export interface RankedCandidate {
   /** The place from 1, best first; unchanged when a list is filtered. */
   readonly rank: number;
 
-  /** The weighted mean of the components, between 0 and 1. */
+  /** The fit to the description, between 0 and 1. */
   readonly score: number;
 }
 

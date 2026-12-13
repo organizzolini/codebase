@@ -87,6 +87,11 @@ export interface LineRead {
   readonly nextByteOffset: number;
 }
 
+/** What the thread of a one-off run keeps: its answer once it is made. */
+export interface OnceState<Result extends object> extends BatchState {
+  readonly answer: null | Result;
+}
+
 /** What `runFile` is given: the file, and what each batch of its lines does. */
 export interface RunFileInput<Result> {
   /** Names the run beyond the file's name and size, such as a language. */

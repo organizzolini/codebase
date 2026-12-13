@@ -6,8 +6,6 @@ import { MAXIMUM_DESCRIPTION_LENGTH } from "../../../../../similar-senses/module
 
 const unit = z.number().min(0).max(1);
 
-const weight = z.number().min(0).max(1000);
-
 /** Candidates one commentary request carries at most. */
 const COMMENT_CEILING = 10;
 
@@ -28,21 +26,8 @@ export const MAX_RATIONALE_LENGTH = 300;
 /** The longest commentary kept, in characters. */
 export const MAX_COMMENTARY_LENGTH = 600;
 
-/** Members at which an affix counts as fully productive. */
-export const PRODUCTIVITY_SATURATION = 1000;
-
-/** The default weights: meaning first, then reach. */
-export const DEFAULT_WEIGHTS = {
-  productivity: 0.15,
-  semantic: 0.6,
-} as const;
-
 /** The share of the meaning component an affix's similarity carries. */
 export const DEFAULT_AFFIX_SHARE = 0.25;
-
-/** The sound of a candidate with no pronunciation to score; it does not rank. */
-// shortcut: Task 12 removes the sound column from syntax; until then an unrated sound reads as neutral, one half.
-export const UNRATED_SOUND = 0.5;
 
 /** Why a candidate was left without commentary. */
 export const COMMENT_FAILURE_REASONS = {
@@ -56,23 +41,8 @@ export const COMMENT_FAILURE_REASONS = {
 
 /** How candidates are scored; each field defaults. */
 export const rankOptionsSchema = z
-  .strictObject({
-    affixShare: unit.default(DEFAULT_AFFIX_SHARE),
-    weights: z
-      .strictObject({
-        productivity: weight.default(DEFAULT_WEIGHTS.productivity),
-        semantic: weight.default(DEFAULT_WEIGHTS.semantic),
-      })
-      .default(DEFAULT_WEIGHTS)
-      .refine(
-        ({ productivity, semantic }) => productivity + semantic > 0,
-        "At least one weight must be positive.",
-      ),
-  })
-  .default({
-    affixShare: DEFAULT_AFFIX_SHARE,
-    weights: DEFAULT_WEIGHTS,
-  });
+  .strictObject({ affixShare: unit.default(DEFAULT_AFFIX_SHARE) })
+  .default({ affixShare: DEFAULT_AFFIX_SHARE });
 
 /** What a commentary request is told besides the candidates, which are typed. */
 export const commentInputSchema = z.object({

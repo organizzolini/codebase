@@ -5,7 +5,10 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  CheckpointerService,
+  DailyQuotaExhaustedError,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -21,6 +24,8 @@ import { addSingWord } from "../../../../../../../../../testing/review-survey";
 import { splitsFromWordAffixes } from "../../../../../../../../../testing/splits";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
+import { GraphRunsModule } from "../../../../../../../graph-runs/graph-runs.module";
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../../../../../model/model.constants";
@@ -239,6 +244,8 @@ describe(SyntaxService, () => {
         new ScoreWordlikenessService(database.dataSource),
         similar,
       ),
+      database.dataSource,
+      database.module.get(GraphRunsService),
       new MatchMorphemesService(database.dataSource, over, similar),
       new RankCandidatesService(over),
     );
@@ -258,6 +265,69 @@ describe(SyntaxService, () => {
     );
 
     return row?.id ?? "";
+  }
+
+  /** The id of the word spelled `lemma`. */
+  async function wordIdOf(lemma: string): Promise<string> {
+    const [row] = await database.dataSource.query<{ id: string }[]>(
+      "select id from words where language = 'en' and lemma = $1 limit 1",
+      [lemma],
+    );
+
+    return row?.id ?? "";
+  }
+
+  /** Stores the reading of `form` from the morphemes spelled `forms`, in word order, in a survey of its own. */
+  async function storeReading(
+    form: string,
+    forms: string[],
+    over: {
+      breaksSpelling?: boolean;
+      newSense?: boolean;
+      partOfSpeechMatches?: boolean;
+      score?: number;
+      wordId?: string;
+    },
+  ): Promise<void> {
+    const keys: string[] = [];
+
+    for (const part of forms) {
+      const [row] = await database.dataSource.query<
+        { id: string; kind: string; sense: null | string }[]
+      >(
+        `select f.id, f.kind::text as kind,
+                (select s.id from morpheme_senses s where s.morpheme_id = f.id
+                  order by s.position limit 1) as sense
+           from morpheme_forms f where f.language = 'en' and f.form = $1`,
+        [part],
+      );
+
+      keys.push(
+        `${row?.id ?? ""}:${row?.kind === "root" ? "" : (row?.sense ?? "")}`,
+      );
+    }
+
+    const [survey] = await database.dataSource.query<{ id: string }[]>(
+      `insert into surveys (kind, parameters) values ('morphological', '{}')
+       on conflict on constraint surveys_kind_parameters do update set kind = excluded.kind
+       returning id`,
+    );
+
+    await database.dataSource.query(
+      `insert into coinage_readings (survey_id, form, parts_key, score,
+              breaks_spelling, new_sense, part_of_speech_matches, word_id)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        survey?.id,
+        form,
+        keys.join("|"),
+        over.score ?? 0.5,
+        over.breaksSpelling ?? false,
+        over.newSense ?? false,
+        over.partOfSpeechMatches ?? false,
+        over.wordId ?? null,
+      ],
+    );
   }
 
   /** Gives a sense the unit vector `angle` radians from the query's. */
@@ -345,6 +415,7 @@ describe(SyntaxService, () => {
         MorphemizeModule,
         DiscoverAffixesModule,
         ClusterAffixSensesModule,
+        GraphRunsModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
@@ -405,6 +476,7 @@ describe(SyntaxService, () => {
   beforeEach(async () => {
     model = new ScriptedModel();
     service = serviceOver(model);
+    await database.dataSource.query("delete from surveys");
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
@@ -421,10 +493,13 @@ describe(SyntaxService, () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   describe("the known query", () => {
-    it("composes the matched morphemes, marks existing words and ranks by fit and reach, with commentary for each", async () => {
+    it("composes the matched morphemes, ranks by fit and keeps each affix sense to two of the first five", async () => {
       expect.hasAssertions();
 
-      const result = await service.syntax({ description: DESCRIPTION });
+      const result = await service.syntax({
+        description: DESCRIPTION,
+        includeDictionary: true,
+      });
 
       expect(result).toMatchObject({
         blocked: [],
@@ -436,22 +511,23 @@ describe(SyntaxService, () => {
         reason: null,
         truncated: true,
       });
+      // By fit alone `unwrap` is third; `un` is full after `unkind` and `unfair`, so it fills the last place.
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
         "unkind",
         "unfair",
-        "unwrap",
-        "unnew",
         "kinder",
+        "fairer",
+        "unwrap",
       ]);
       expect(result.candidates.map(({ attested }) => attested)).toStrictEqual([
         true,
         true,
+        false,
+        false,
         true,
-        false,
-        false,
       ]);
-      expect(result.candidates[3]?.parts.map(({ form }) => form)).toStrictEqual(
-        ["un", "new"],
+      expect(result.candidates[2]?.parts.map(({ form }) => form)).toStrictEqual(
+        ["kind", "er"],
       );
       expect(
         result.candidates.every(
@@ -463,24 +539,27 @@ describe(SyntaxService, () => {
       expect(result.model).toBe("deterministic/replay");
     });
 
-    it("shows only the coinages that fill a gap, the best fit first, when the dictionary is excluded", async () => {
+    it("shows only the coinages that fill a gap by default, one of each affix sense before a second", async () => {
       expect.hasAssertions();
 
       const result = await service.syntax({
         description: DESCRIPTION,
-        includeDictionary: false,
         limit: 3,
       });
 
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
-        "unnew",
         "kinder",
         "fairer",
+        "unnew",
       ]);
       expect(result.candidates.some(({ form }) => EXISTING.has(form))).toBe(
         false,
       );
-      expect(result).toMatchObject({ eligible: 5, truncated: true });
+      expect(result).toMatchObject({
+        eligible: 5,
+        includeDictionary: false,
+        truncated: true,
+      });
       expect(result.candidates[0]).toMatchObject({
         attested: false,
         occupants: [],
@@ -488,11 +567,68 @@ describe(SyntaxService, () => {
       });
     });
 
+    it("scores each result by fit, with no sound, and flags it as the reading, or as unread when none is stored", async () => {
+      expect.hasAssertions();
+
+      const { candidates } = await service.syntax({ description: DESCRIPTION });
+      const [first] = candidates;
+
+      expect(Object.keys(first?.scores ?? {})).toStrictEqual([
+        "combined",
+        "fit",
+        "score",
+      ]);
+      expect(first?.scores.score).toBe(0.5);
+      expect(first?.scores.combined).toBeCloseTo(
+        (first?.scores.fit ?? 0) * 0.5,
+        10,
+      );
+      expect(first).toMatchObject({
+        flags: {
+          blockedByMeaning: false,
+          breaksSpelling: false,
+          newSense: false,
+          partOfSpeechMatches: null,
+        },
+        wordId: null,
+      });
+    });
+
+    it("ranks by fit times the stored score, hides a reading that breaks spelling and shows an existing word with a new sense", async () => {
+      expect.hasAssertions();
+
+      await storeReading("kinder", ["kind", "er"], { score: 0.2 });
+      await storeReading("fairer", ["fair", "er"], { breaksSpelling: true });
+      await storeReading("unkind", ["un", "kind"], {
+        newSense: true,
+        partOfSpeechMatches: true,
+        score: 0.9,
+        wordId: await wordIdOf("unkind"),
+      });
+
+      const { candidates } = await service.syntax({ description: DESCRIPTION });
+
+      // `unkind` 0.99 x 0.9 leads; the unread gaps count 0.5; `kinder` 0.95 x 0.2 is last, but `un` is full.
+      expect(candidates.map(({ form }) => form)).toStrictEqual([
+        "unkind",
+        "unnew",
+        "wraper",
+        "kinder",
+        "unsinge",
+      ]);
+      expect(candidates[0]).toMatchObject({
+        flags: { newSense: true, partOfSpeechMatches: true },
+        wordId: await wordIdOf("unkind"),
+      });
+      expect(candidates[3]?.scores.score).toBe(0.2);
+    });
+
     it("prints the same JSON keys in the same order", async () => {
       expect.hasAssertions();
 
       const result = await service.syntax({
         description: DESCRIPTION,
+        includeDictionary: true,
         limit: 2,
       });
       const parsed = JSON.parse(renderSyntax(result, "json")) as Record<
@@ -505,6 +641,28 @@ describe(SyntaxService, () => {
         "## 1. unkind (existing word)",
       );
     });
+
+    it("answers in a new graph thread every time, never resuming one", async () => {
+      expect.hasAssertions();
+
+      const { schema } = database.module.get(CheckpointerService).connection();
+      const threads = async (): Promise<number> => {
+        const [row] = await database.dataSource.query<{ count: string }[]>(
+          `select count(distinct thread_id) as count from "${schema}".checkpoints`,
+        );
+
+        return Number(row?.count);
+      };
+
+      await service.syntax({ description: DESCRIPTION });
+
+      const first = await threads();
+
+      await service.syntax({ description: DESCRIPTION });
+
+      expect(first).toBeGreaterThan(0);
+      await expect(threads()).resolves.toBe(first + 1);
+    });
   });
 
   describe("meaning blocking", () => {
@@ -515,7 +673,6 @@ describe(SyntaxService, () => {
 
       const result = await service.syntax({
         description: DESCRIPTION,
-        includeDictionary: false,
       });
 
       expect(result.blocked).toStrictEqual(["unnew"]);
@@ -525,18 +682,15 @@ describe(SyntaxService, () => {
       expect(model.tiers.at(-1)).toBe("generative");
     });
 
-    it("answers none-left when the judge blocks every gap and the dictionary is excluded", async () => {
+    it("answers none-left when the judge blocks every gap and existing words are hidden", async () => {
       expect.hasAssertions();
 
       model.blocked = ["unnew", "unsinge", "kinder", "fairer", "wraper"];
 
-      const result = await service.syntax({
-        description: DESCRIPTION,
-        includeDictionary: false,
-      });
+      const result = await service.syntax({ description: DESCRIPTION });
 
       expect(result).toMatchObject({
-        blocked: ["unnew", "kinder", "fairer", "wraper", "unsinge"],
+        blocked: ["kinder", "fairer", "unnew", "wraper", "unsinge"],
         candidates: [],
         composed: 10,
         eligible: 0,

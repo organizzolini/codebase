@@ -6,6 +6,28 @@ import { MAXIMUM_DESCRIPTION_LENGTH } from "../../../../../../../similar-senses/
 
 // 🔑 Public Constants
 
+/** The most results of one base word or one affix sense, among the ones shown while others remain. */
+export const DIVERSITY_CAP = 2;
+
+/** The score of a result that matches no stored reading, the unjudged rating a reading starts with. */
+export const UNREAD_SCORE = 0.5;
+
+// $1 is the language and $2 the forms of the parts; a part's id and kind name it in a reading.
+/** The stored morphemes spelled as the parts of the results. */
+export const MORPHEME_FORMS_SQL = `
+  select id, form, kind::text as kind
+    from morpheme_forms
+   where language = $1 and form = any($2::text[])`;
+
+// $1 and $2 are the forms and parts keys, pair by pair; several surveys may hold one reading.
+/** The stored readings of the results' forms and parts. */
+export const READINGS_SQL = `
+  select r.form, r.parts_key as "partsKey", r.score,
+         r.breaks_spelling as "breaksSpelling", r.new_sense as "newSense",
+         r.part_of_speech_matches as "partOfSpeechMatches", r.word_id as "wordId"
+    from unnest($1::text[], $2::text[]) as k(form, parts_key)
+    join coinage_readings r on r.form = k.form and r.parts_key = k.parts_key`;
+
 /** The output formats, Markdown first as the default. */
 export const SYNTAX_FORMATS = ["markdown", "json"] as const;
 
@@ -27,7 +49,7 @@ export const SYNTAX_REASON_MESSAGES = {
   "no-roots":
     "No root morpheme matched the description, so no word can be composed.",
   "none-left":
-    "Candidates were composed, but each was dropped: its meaning is already carried by another word, or it is an existing word and the dictionary was excluded.",
+    "Candidates were composed, but each was dropped: its meaning is already carried by another word, or it breaks English spelling, or it is an existing word and the dictionary was excluded.",
   "quota-exhausted":
     "The daily model quota is spent, so the description could not be embedded.",
 } as const;
@@ -51,10 +73,10 @@ export const SYNTAX_NOTES = {
 
 /** The approximations of the scores, said under every Markdown answer. */
 export const SYNTAX_APPROXIMATIONS = [
-  "Sound is scored from the first clean pronunciation of each part's word joined end to end, so changes where the parts meet are ignored: it is approximate.",
+  "A result is ranked by how well its parts fit the description times the score of its stored reading, which is 0.5 when no reading is stored; at most two results share a base word or an affix sense unless too few remain.",
   "Meaning is checked against existing words by a model for only the best fitting candidates, so an unchecked candidate is not known to be free of a rival word.",
   "An affix is applied through its heaviest induced sense, shown beside it, while its similarity is that of the nearest dictionary entry to the description.",
-  "Reach is how widely the affixes are used, a weak signal; a coinage is a suggestion, not a verdict, and its commentary is advisory, not history.",
+  "A coinage is a suggestion, not a verdict, and its commentary is advisory, not history.",
 ] as const;
 
 /** A result's JSON keys in order: request, how answered, answer. */
@@ -82,6 +104,7 @@ export const SYNTAX_CANDIDATE_KEYS = [
   "attested",
   "occupants",
   "corpusOccurrences",
+  "wordId",
   "parts",
   "scores",
   "flags",
@@ -101,19 +124,20 @@ export const SYNTAX_PART_KEYS = [
 ] as const;
 
 /** The JSON keys of the scores in order. */
-export const SYNTAX_SCORE_KEYS = ["combined", "fit", "sound", "reach"] as const;
+export const SYNTAX_SCORE_KEYS = ["combined", "fit", "score"] as const;
 
 /** The JSON keys of the flags in order. */
 export const SYNTAX_FLAG_KEYS = [
-  "belowFloor",
   "blockedByMeaning",
-  "soundScored",
+  "breaksSpelling",
+  "newSense",
+  "partOfSpeechMatches",
 ] as const;
 
 /** A request: description, language, dictionary toggle, limit. */
 export const syntaxInputSchema = z.strictObject({
   description: z.string().trim().min(1).max(MAXIMUM_DESCRIPTION_LENGTH),
-  includeDictionary: z.boolean().default(true),
+  includeDictionary: z.boolean().default(false),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).max(SYNTAX_MAXIMUM_LIMIT).default(SYNTAX_DEFAULT_LIMIT),
 });

@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
+import { DataSource } from "@codebase/sempientor-db";
+
+import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { MatchMorphemesService } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { ComposeCandidatesFromMatchesService } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.service";
 import { isConfigurationFailure } from "../../../semant/semant.utilities";
@@ -12,6 +15,8 @@ import {
 import { RankCandidatesService } from "../../rank-candidates.service";
 
 import {
+  MORPHEME_FORMS_SQL,
+  READINGS_SQL,
   SYNTAX_MATCHES_ASKED,
   SYNTAX_NOTES,
   SyntaxConfigurationError,
@@ -23,6 +28,9 @@ import {
   failureNote,
   hasQuotaCause,
   matchNotes,
+  partsKeyOf,
+  rankByReading,
+  readingsOf,
   selectShown,
   toCandidates,
   verdictNotes,
@@ -30,20 +38,27 @@ import {
 
 import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
 import type {
-  CommentedCandidates,
-  RankedCandidate,
-} from "../../rank-candidates.types";
+  ComposedCandidate,
+  ComposedCandidates,
+} from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
+import type { CommentedCandidates } from "../../rank-candidates.types";
 import type {
   SyntaxComposition,
   SyntaxInput,
+  SyntaxMorphemeForm,
+  SyntaxRanked,
+  SyntaxReading,
   SyntaxRequest,
   SyntaxResult,
+  SyntaxStoredReading,
 } from "./syntax.types";
 
 /**
  * Answers what to call a meaning: matches morphemes to a description, composes
- * and screens candidate words, ranks them and has a model comment on the best.
- * A model failing mid-way costs that step, never the answer. It records nothing.
+ * and screens candidate words, ranks them by fit times the score of the stored
+ * reading each matches, keeps them varied and has a model comment on the best.
+ * A model failing mid-way costs that step, never the answer. Each query is
+ * answered in a graph thread of its own, never resumed, and writes nothing else.
  */
 @Injectable()
 export class SyntaxService {
@@ -51,6 +66,8 @@ export class SyntaxService {
 
   constructor(
     private readonly composer: ComposeCandidatesFromMatchesService,
+    private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
     private readonly matcher: MatchMorphemesService,
     private readonly ranker: RankCandidatesService,
   ) {}
@@ -61,13 +78,18 @@ export class SyntaxService {
 
   // 🔏 Private Methods
 
-  /** Ranks the composed candidates, drops the blocked and, if asked, the existing, shows the best with commentary. */
+  /** Ranks the composed candidates by fit times the stored reading's score, drops the blocked and the hidden, shows the best varied ones with commentary. */
   private async answer(
     request: SyntaxRequest,
     { composed, notes, quotaExhausted }: SyntaxComposition,
   ): Promise<SyntaxResult> {
+    const fitted = this.ranker.rank(composed.candidates);
+    const readings = await this.readings(
+      fitted.map(({ candidate }) => candidate),
+      request.language,
+    );
     const { blocked, eligible, shown } = selectShown(
-      this.ranker.rank(composed.candidates),
+      rankByReading(fitted, readings),
       request,
     );
     const details = {
@@ -102,7 +124,7 @@ export class SyntaxService {
 
   /** Commentary for the candidates shown; none, with a note, when the model fails, and an unset model is typed. */
   private async comment(
-    shown: readonly RankedCandidate[],
+    shown: readonly SyntaxRanked[],
     description: string,
   ): Promise<{
     commentary: CommentedCandidates | undefined;
@@ -140,54 +162,6 @@ export class SyntaxService {
     }
   }
 
-  /** Composes with the model judge over the best fitting candidates; if a model step fails, once more with no meaning check, saying so. */
-  private async compose(
-    matches: MorphemeMatches,
-    language: string,
-  ): Promise<SyntaxComposition> {
-    const input = {
-      affixes: matches.affixes,
-      language,
-      roots: matches.roots,
-    };
-
-    try {
-      return {
-        composed: await this.composer.compose(
-          { ...input, maximumMeaningChecks: JUDGE_CEILING },
-          this.ranker.meaningJudge(),
-        ),
-        notes: [],
-        quotaExhausted: false,
-      };
-    } catch (error) {
-      if (error instanceof RankingConfigurationError) {
-        throw new SyntaxConfigurationError(error.cause);
-      }
-
-      if (!(error instanceof RankingModelError || hasQuotaCause(error))) {
-        throw error;
-      }
-
-      return {
-        composed: await this.composer.compose({
-          ...input,
-          maximumMeaningChecks: 0,
-        }),
-        notes: [
-          failureNote(
-            {
-              failed: SYNTAX_NOTES.meaningFailed,
-              quota: SYNTAX_NOTES.meaningQuota,
-            },
-            error,
-          ),
-        ],
-        quotaExhausted: hasQuotaCause(error),
-      };
-    }
-  }
-
   /** The morphemes near the description; undefined when a spent quota stopped the embedding. An unset model is typed. */
   private async match(
     description: string,
@@ -212,38 +186,132 @@ export class SyntaxService {
     }
   }
 
+  /** The note, and whether the quota is spent, for a model step that failed while composing; a failure that is not the model's is thrown, an unset model typed. */
+  private meaningLost(error: unknown): Omit<SyntaxComposition, "composed"> {
+    if (error instanceof RankingConfigurationError) {
+      throw new SyntaxConfigurationError(error.cause);
+    }
+
+    if (!(error instanceof RankingModelError || hasQuotaCause(error))) {
+      throw error;
+    }
+
+    return {
+      notes: [
+        failureNote(
+          {
+            failed: SYNTAX_NOTES.meaningFailed,
+            quota: SYNTAX_NOTES.meaningQuota,
+          },
+          error,
+        ),
+      ],
+      quotaExhausted: hasQuotaCause(error),
+    };
+  }
+
+  /** The stored reading each candidate matches, by its form and parts, the best scoring of any survey; unread defaults for one that matches none. */
+  private async readings(
+    candidates: readonly ComposedCandidate[],
+    language: string,
+  ): Promise<SyntaxReading[]> {
+    const forms = await this.dataSource.query<SyntaxMorphemeForm[]>(
+      MORPHEME_FORMS_SQL,
+      [
+        language,
+        [
+          ...new Set(
+            candidates.flatMap(({ parts }) => parts.map(({ form }) => form)),
+          ),
+        ],
+      ],
+    );
+    const keys = candidates.map(({ parts }) => partsKeyOf(parts, forms));
+    const wanted = candidates
+      .map(({ form }, index) => ({ form, key: keys[index] }))
+      .filter(({ key }) => key !== undefined);
+    const stored = await this.dataSource.query<SyntaxStoredReading[]>(
+      READINGS_SQL,
+      [wanted.map(({ form }) => form), wanted.map(({ key }) => key)],
+    );
+
+    return readingsOf(candidates, keys, stored);
+  }
+
   // 🌎 Public Methods
 
-  /** Answers with ranked, commented candidate coinages, or why there are none; a model failing costs that step, not the answer. */
+  /** Answers with ranked, varied, commented candidate coinages, or why there are none; a model failing costs that step, not the answer. The query runs in a new thread. */
   async syntax(input: SyntaxInput): Promise<SyntaxResult> {
     const parsed = syntaxInputSchema.safeParse(input);
 
     if (!parsed.success) throw new SyntaxInputError(parsed.error);
 
     const request: SyntaxRequest = parsed.data;
-    const matches = await this.match(request.description, request.language);
 
-    if (matches === undefined) {
-      return emptyResult(request, "quota-exhausted", { quotaExhausted: true });
-    }
+    return this.graphRuns.runOnce(
+      {
+        arguments: {
+          description: request.description,
+          language: request.language,
+          limit: request.limit,
+        },
+        command: "syntax",
+      },
+      async () => {
+        const matches = await this.match(request.description, request.language);
 
-    if (matches.reason !== null) return emptyResult(request, matches.reason);
+        if (matches === undefined) {
+          return emptyResult(request, "quota-exhausted", {
+            quotaExhausted: true,
+          });
+        }
 
-    const composed = await this.compose(matches, request.language);
-    const composition = {
-      ...composed,
-      notes: [
-        ...matchNotes(matches, composed.composed.affixesSkipped),
-        ...composed.notes,
-      ],
-    };
-    const { reason } = composition.composed;
+        if (matches.reason !== null) {
+          return emptyResult(request, matches.reason);
+        }
 
-    return reason === null
-      ? this.answer(request, composition)
-      : emptyResult(request, reason, {
-          notes: composition.notes,
-          quotaExhausted: composition.quotaExhausted,
-        });
+        // Composing with the model judge, then once more with no meaning check if a model step fails, is inline: a method here would deepen the call stack.
+        const matched = {
+          affixes: matches.affixes,
+          language: request.language,
+          roots: matches.roots,
+        };
+        let composed: ComposedCandidates;
+        let lost: Omit<SyntaxComposition, "composed"> = {
+          notes: [],
+          quotaExhausted: false,
+        };
+
+        try {
+          composed = await this.composer.compose(
+            { ...matched, maximumMeaningChecks: JUDGE_CEILING },
+            this.ranker.meaningJudge(),
+          );
+        } catch (error) {
+          lost = this.meaningLost(error);
+          composed = await this.composer.compose({
+            ...matched,
+            maximumMeaningChecks: 0,
+          });
+        }
+
+        const composition: SyntaxComposition = {
+          composed,
+          notes: [
+            ...matchNotes(matches, composed.affixesSkipped),
+            ...lost.notes,
+          ],
+          quotaExhausted: lost.quotaExhausted,
+        };
+        const { reason } = composed;
+
+        return reason === null
+          ? this.answer(request, composition)
+          : emptyResult(request, reason, {
+              notes: composition.notes,
+              quotaExhausted: composition.quotaExhausted,
+            });
+      },
+    );
   }
 }

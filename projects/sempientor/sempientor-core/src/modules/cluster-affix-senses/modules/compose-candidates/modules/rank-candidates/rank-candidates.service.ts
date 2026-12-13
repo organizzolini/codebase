@@ -187,7 +187,7 @@ export class RankCandidatesService {
     return async (candidates) => this.judge(candidates);
   }
 
-  /** The candidates ordered best first with each score and its components; none is dropped. */
+  /** The candidates ordered best fitting first; none is dropped. */
   rank(
     candidates: readonly ComposedCandidate[],
     options: RankOptions = {},
