@@ -9,6 +9,7 @@
     "framework:nestjs",
     "generator:nestjs-command-project",
     "language:typescript",
+    "layout:nested",
     "type:application"
   ],
   "targets": {
