@@ -26,8 +26,10 @@ import type {
   MorphemizeOptions,
   MorphemizeSummary,
   MorphemizeWord,
-  PartReference,
+  Piece,
   Reading,
+  WordSplit,
+  WrittenPiece,
 } from "./morphemize.types";
 import type { AffixKind } from "@codebase/sempientor-db";
 import type { EntityManager } from "typeorm";
@@ -139,12 +141,13 @@ export class MorphemizeService {
     language: string,
     lemma: string,
   ): Promise<null | string> {
-    const word = await manager.findOne(Word, {
-      order: { etymologyNumber: "ASC", partOfSpeech: "ASC" },
-      where: { language, lemma },
-    });
+    const rows = await manager.query<{ id: string }[]>(
+      `select id from words where language = $1 and lemma = $2
+       order by part_of_speech, etymology_number limit 1`,
+      [language, lemma],
+    );
 
-    return word?.id ?? null;
+    return rows[0]?.id ?? null;
   }
 
   /** The ids of the morphemes the word's readings use now, before a rewrite. */
@@ -174,47 +177,37 @@ export class MorphemizeService {
     }
   }
 
-  /** Upserts the reading's morphemes as forms, and returns their ids in word order. */
-  private async writeMorphemeForms(
+  /** Upserts a piece's morpheme form, linked to its word when it is a root, and returns its id. */
+  private async upsertForm(
     manager: EntityManager,
     language: string,
-    decomposition: Decomposition,
-  ): Promise<string[]> {
-    const ids: string[] = [];
+    { form, kind }: Piece,
+  ): Promise<string> {
+    const wordId =
+      kind === "prefix" || kind === "suffix"
+        ? null
+        : await this.lemmaWordId(manager, language, form);
+    const { identifiers } = await manager.upsert(
+      MorphemeForm,
+      { form, inWiktionary: true, kind, language, wordId },
+      ["language", "kind", "form"],
+    );
 
-    for (const { form, kind } of decomposition) {
-      const wordId =
-        kind === "prefix" || kind === "suffix"
-          ? null
-          : await this.lemmaWordId(manager, language, form);
-
-      await manager.upsert(
-        MorphemeForm,
-        { form, inWiktionary: true, kind, language, wordId },
-        ["language", "kind", "form"],
-      );
-
-      const morpheme = await manager.findOneByOrFail(MorphemeForm, {
-        form,
-        kind,
-        language,
-      });
-
-      ids.push(morpheme.id);
-    }
-
-    return ids;
+    return identifiers[0]?.["id"] as string;
   }
 
-  /** Upserts the decomposition's pieces and returns the part each fills, in word order. */
+  /** Upserts the decomposition's pieces and returns the part and form each fills, in word order. */
   private async writePieces(
     manager: EntityManager,
     language: string,
     decomposition: Decomposition,
-  ): Promise<PartReference[]> {
-    const pieces: PartReference[] = [];
+  ): Promise<WrittenPiece[]> {
+    const pieces: WrittenPiece[] = [];
 
-    for (const { form, kind } of decomposition) {
+    for (const piece of decomposition) {
+      const { form, kind } = piece;
+      const morphemeId = await this.upsertForm(manager, language, piece);
+
       if (kind === "prefix" || kind === "suffix") {
         pieces.push({
           affixId: await this.attestedAffixId(manager, {
@@ -222,6 +215,7 @@ export class MorphemizeService {
             kind,
             language,
           }),
+          morphemeId,
           rootId: null,
         });
       } else {
@@ -237,7 +231,7 @@ export class MorphemizeService {
           language,
         });
 
-        pieces.push({ affixId: null, rootId: morpheme.id });
+        pieces.push({ affixId: null, morphemeId, rootId: morpheme.id });
       }
     }
 
@@ -271,6 +265,11 @@ export class MorphemizeService {
       morphemizationId,
       position: MoreThanOrEqual(decomposition.length),
     });
+    await this.writeSplit(manager, {
+      morphemeIds: pieces.map(({ morphemeId }) => morphemeId),
+      split: alternative + 1,
+      wordId,
+    });
 
     return decomposition.length;
   }
@@ -278,15 +277,8 @@ export class MorphemizeService {
   /** Upserts the reading as its split of the word, and deletes the positions past its length. */
   private async writeSplit(
     manager: EntityManager,
-    { alternative, decomposition, language, wordId }: Reading,
+    { morphemeIds, split, wordId }: WordSplit,
   ): Promise<void> {
-    const split = alternative + 1;
-    const morphemeIds = await this.writeMorphemeForms(
-      manager,
-      language,
-      decomposition,
-    );
-
     await manager.upsert(
       WordMorpheme,
       morphemeIds.map((morphemeId, position) => ({
@@ -299,7 +291,7 @@ export class MorphemizeService {
       ["wordId", "split", "position"],
     );
     await manager.delete(WordMorpheme, {
-      position: MoreThanOrEqual(decomposition.length),
+      position: MoreThanOrEqual(morphemeIds.length),
       split,
       wordId,
     });
@@ -344,12 +336,6 @@ export class MorphemizeService {
           wordId,
         }),
       );
-      await this.writeSplit(manager, {
-        alternative,
-        decomposition,
-        language,
-        wordId,
-      });
     }
 
     // Parts go with their reading, by cascade.

@@ -98,3 +98,15 @@ export interface Slot {
   readonly index: number;
   readonly last: number;
 }
+
+/** One split of a word: its morphemes' form ids in word order. */
+export interface WordSplit {
+  readonly morphemeIds: string[];
+  readonly split: number;
+  readonly wordId: string;
+}
+
+/** A piece as written: its part, and the morpheme form it is also a form of. */
+export interface WrittenPiece extends PartReference {
+  readonly morphemeId: string;
+}

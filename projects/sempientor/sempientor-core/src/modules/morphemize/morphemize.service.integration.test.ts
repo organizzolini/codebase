@@ -37,6 +37,16 @@ const FIXTURE_PARTS = 14;
 /** The reading of a word as `[position, form, kind]` triples. */
 type Reading = [number, string, string][];
 
+/** A split's morpheme, as `splitsOf` selects it. */
+interface SplitRow {
+  readonly form: string;
+  readonly inWiktionary: boolean;
+  readonly kind: string;
+  readonly position: number;
+  readonly split: number;
+  readonly wordLemma: null | string;
+}
+
 describe(MorphemizeService, () => {
   let database: DatabaseTestingModule;
   let lexicon: IngestionService;
@@ -149,8 +159,10 @@ describe(MorphemizeService, () => {
     word: string,
     partOfSpeech: string,
     templates: unknown[],
+    etymologyNumber = 0,
   ): string {
     return JSON.stringify({
+      etymology_number: etymologyNumber,
       etymology_templates: templates,
       lang_code: "en",
       pos: partOfSpeech,
@@ -159,12 +171,12 @@ describe(MorphemizeService, () => {
     });
   }
 
-  /** The splits of a word as `[split, position, form, kind, listed, lemma of its word]`. */
+  /** The splits of a word, one row per morpheme in word order. */
   async function splitsOf(
     lemma: string,
     partOfSpeech: string,
-  ): Promise<unknown[]> {
-    return database.dataSource.query(
+  ): Promise<SplitRow[]> {
+    return database.dataSource.query<SplitRow[]>(
       `select wm.split, wm.position, m.form, m.kind::text as kind,
               wm.in_wiktionary as "inWiktionary", hw.lemma as "wordLemma"
          from word_morphemes wm
@@ -458,6 +470,10 @@ describe(MorphemizeService, () => {
       },
     ]);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
+    await expect(splitsOf("undoable", "adj")).resolves.toStrictEqual([
+      expect.objectContaining({ form: "un", position: 0, split: 1 }),
+      expect.objectContaining({ form: "doable", position: 1, split: 1 }),
+    ]);
     await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
@@ -478,6 +494,10 @@ describe(MorphemizeService, () => {
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toHaveLength(1);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
+    await expect(splitsOf("undoable", "adj")).resolves.toStrictEqual([
+      expect.objectContaining({ form: "un", position: 0, split: 1 }),
+      expect.objectContaining({ form: "doable", position: 1, split: 1 }),
+    ]);
     await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
@@ -615,6 +635,37 @@ describe(MorphemizeService, () => {
       [2, 0, "unlock"],
       [2, 1, "able"],
     ]);
+  });
+
+  it("links a root to the lemma the old stem rule picks: part of speech first, then etymology", async () => {
+    expect.hasAssertions();
+
+    // As a verb bank is etymology 1, as a noun etymology 2: by part of speech the noun wins, by etymology the verb.
+    await lexicon.ingestFile(
+      await writeLinesFile([
+        entryLine("bank", "verb", [], 1),
+        entryLine("bank", "noun", [], 2),
+        entryLine("riverbank", "noun", []),
+      ]),
+    );
+
+    await morphemize.morphemizeFile(
+      await writeLinesFile([
+        entryLine("riverbank", "noun", [affix("river", "bank")]),
+      ]),
+    );
+
+    await expect(
+      database.dataSource.query<
+        { etymologyNumber: number; partOfSpeech: string }[]
+      >(
+        `select w.part_of_speech as "partOfSpeech",
+                w.etymology_number::int as "etymologyNumber"
+           from morpheme_forms m
+           join words w on w.id = m.word_id
+          where m.form = 'bank' and m.kind = 'root'`,
+      ),
+    ).resolves.toStrictEqual([{ etymologyNumber: 2, partOfSpeech: "noun" }]);
   });
 
   it("morphemizes a local snapshot by its file name", async () => {
