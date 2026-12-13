@@ -3,7 +3,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What callidescope-cli is held to, measured rather than assumed.
  *
- * Sixteen frames is a command-line host's real shape: an argument list, a
+ * Fifteen frames is a command-line host's real shape: an argument list, a
  * configuration, a trace, and the report it renders. Eight is the widest
  * callable in it.
  *
@@ -19,6 +19,6 @@ export default {
   ...projectDefaults,
   limits: {
     maximumCallableBreadth: 8,
-    maximumCallableDepth: 16,
+    maximumCallableDepth: 15,
   },
 };

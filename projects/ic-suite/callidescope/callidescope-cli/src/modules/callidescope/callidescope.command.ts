@@ -27,15 +27,15 @@ import {
 } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 
-import type { TraceOutcome } from "./callidescope.types";
 import type {
   CallidescopeCommandOptions,
   CallidescopeOutputFormat,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-  RunMode,
+  RunPreparation,
 } from "@callidescope/configuration";
 import type { CallGraphResult } from "@callidescope/core";
+import type { ReportFindingsArguments } from "@callidescope/output";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";
 
@@ -111,6 +111,32 @@ export class CallidescopeCommand extends CommandRunner {
     )}`;
   }
 
+  /** Logs that the run finished, then weighs the findings and sets the exit code. */
+  private finish(args: ReportFindingsArguments): void {
+    this.logger.info("🔬 Finished a call-stack trace", undefined, {
+      deepStackCount: args.result.deepStacks.length,
+      staleReportCount: args.stalePaths.length,
+      wideCallableCount: args.result.wideCallables.length,
+    });
+
+    this.reportFindingsService.reportFindings(args);
+  }
+
+  /** Resolves the format option, then plans the run from the options. */
+  private async prepare(options: CallidescopeCommandOptions): Promise<
+    RunPreparation & {
+      requestedFormat: CallidescopeCommandOptions["format"];
+    }
+  > {
+    const resolvedOptions =
+      await this.configurationService.resolveFormatOption(options);
+    const preparation =
+      await this.configurationService.prepareRun(resolvedOptions);
+
+    // As typed, not as resolved: the start-of-run log says what was asked for.
+    return { ...preparation, requestedFormat: resolvedOptions.format };
+  }
+
   /**
    * Logs one refusal under its headline and fails the run.
    * Shows a message, not a stack trace, since the cause is user input.
@@ -162,34 +188,11 @@ export class CallidescopeCommand extends CommandRunner {
     );
   }
 
-  /** Writes or checks the report files when the mode touches them, returning the stale paths. */
-  private syncReports(args: {
-    configuration: ResolvedCallidescopeConfiguration;
-    mode: RunMode;
-    outcome: TraceOutcome;
-  }): string[] {
-    const { configuration, mode, outcome } = args;
-
-    return this.configurationService.touchesFiles(mode)
-      ? this.writeDestinationsService.syncDestinations({
-          check: mode.checksReports,
-          configuration,
-          projectLimits: outcome.projectLimits,
-          result: outcome.result,
-          startingProjectRoots: outcome.startingProjectRoots,
-          writeByProject: outcome.writeByProject,
-        })
-      : [];
-  }
-
   /** Traces the workspace, reports, and sets the exit code. */
   private async traceWorkspace(
     options: CallidescopeCommandOptions,
   ): Promise<void> {
-    const resolvedOptions =
-      await this.configurationService.resolveFormatOption(options);
-    const { errors, run } =
-      await this.configurationService.prepareRun(resolvedOptions);
+    const { errors, requestedFormat, run } = await this.prepare(options);
 
     if (run === undefined) {
       // The one headline every refused command line is reported under,
@@ -198,10 +201,8 @@ export class CallidescopeCommand extends CommandRunner {
       return;
     }
 
-    // The format as it was typed rather than as it resolved: this line says
-    // what the run was asked for, and an absent flag is part of that.
     this.logger.debug("🔬 Starting a call-stack trace", undefined, {
-      format: resolvedOptions.format,
+      format: requestedFormat,
       workspaceRoot: run.workspaceRoot,
     });
 
@@ -243,19 +244,18 @@ export class CallidescopeCommand extends CommandRunner {
 
     // Reports are produced before either finding is weighed, so a run that
     // writes and gates leaves its reports behind even when the gate trips.
-    const stalePaths = this.syncReports({ configuration, mode, outcome });
+    const stalePaths = this.configurationService.touchesFiles(mode)
+      ? this.writeDestinationsService.syncDestinations({
+          check: mode.checksReports,
+          configuration,
+          projectLimits: outcome.projectLimits,
+          result: outcome.result,
+          startingProjectRoots: outcome.startingProjectRoots,
+          writeByProject: outcome.writeByProject,
+        })
+      : [];
 
-    this.logger.info("🔬 Finished a call-stack trace", undefined, {
-      deepStackCount: outcome.result.deepStacks.length,
-      staleReportCount: stalePaths.length,
-      wideCallableCount: outcome.result.wideCallables.length,
-    });
-
-    this.reportFindingsService.reportFindings({
-      mode,
-      result: outcome.result,
-      stalePaths,
-    });
+    this.finish({ mode, result: outcome.result, stalePaths });
   }
 
   // 🌎 Public Methods

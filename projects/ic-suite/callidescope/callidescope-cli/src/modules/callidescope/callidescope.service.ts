@@ -33,8 +33,9 @@ import type {
 } from "@callidescope/configuration";
 import type {
   CallableId,
+  CallGraphResult,
   CallGraphSummary,
-  ReactResult,
+  ProjectReport,
 } from "@callidescope/core";
 import type {
   CallableCollection,
@@ -233,6 +234,17 @@ export class CallidescopeService {
     };
   }
 
+  /** Finds the stacks over a depth limit and the callables over a breadth limit. */
+  private findFindings(args: {
+    limits: ProjectLimitsLookup;
+    reports: readonly ProjectReport[];
+  }): Pick<CallGraphResult, "deepStacks" | "wideCallables"> {
+    return {
+      deepStacks: this.projectReportsService.findDeepStacks(args),
+      wideCallables: this.projectReportsService.findWideCallables(args),
+    };
+  }
+
   /** Teaches the external and class-hierarchy services what the programs own. */
   private indexClasses(args: {
     programSet: ProgramSet;
@@ -303,22 +315,6 @@ export class CallidescopeService {
     };
   }
 
-  /** Measures React rendering from the resolved address roots, when any project limits it. */
-  private measureReact(args: {
-    addressCallableIds: readonly CallableId[];
-    collection: CallableCollection;
-    projectLimits: ProjectLimitsLookup;
-  }): ReactResult[] {
-    const rootGroups = this.buildReactRootGroups(args);
-
-    return rootGroups.length === 0
-      ? []
-      : this.graphService.measureReactCollection({
-          collection: args.collection,
-          rootGroups,
-        });
-  }
-
   /**
    * The deepest depth any component reached, closure included. Not what a scoped run is judged on.
    */
@@ -360,11 +356,18 @@ export class CallidescopeService {
       graph,
       workspaceRoot: args.workspaceRoot,
     });
-    const reactResults = this.measureReact({
+    const reactRootGroups = this.buildReactRootGroups({
       addressCallableIds: entryPoints.addressCallableIds,
       collection: args.collection,
       projectLimits: args.projectLimits,
     });
+    const reactResults =
+      reactRootGroups.length === 0
+        ? []
+        : this.graphService.measureReactCollection({
+            collection: args.collection,
+            rootGroups: reactRootGroups,
+          });
     const projects = this.projectReportsService.build({
       breadthMeasurement,
       callablesById: args.callablesById,
@@ -403,17 +406,10 @@ export class CallidescopeService {
     return {
       projectLimits: args.projectLimits,
       result: {
-        deepStacks: this.projectReportsService.findDeepStacks({
-          limits: args.projectLimits,
-          reports: projects,
-        }),
+        ...this.findFindings({ limits: args.projectLimits, reports: projects }),
         projects,
         reactResults,
         summary,
-        wideCallables: this.projectReportsService.findWideCallables({
-          limits: args.projectLimits,
-          reports: projects,
-        }),
       },
       unresolvedAddresses: entryPoints.unresolvedAddresses,
     };
