@@ -12,13 +12,13 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
-import { ClusterAffixSensesModule } from "../../cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../../cluster-affix-senses.service";
+import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
+import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
+import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
+import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
 import { ComposeCandidatesModule } from "./compose-candidates.module";
 import { ComposeCandidatesService } from "./compose-candidates.service";
@@ -31,13 +31,13 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine entries of nine words that bear `un-` or `-er`. */
 const WORDS_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
+  "../../../testing/fixtures/affix-sense-lexicon.jsonl",
 );
 
 /** The genuine entries of five bases: fair, kind, new, wrap and singe. */
 const BASES_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/composition-lexicon.jsonl",
+  "../../../testing/fixtures/composition-lexicon.jsonl",
 );
 
 /** The forms one affix on a root gives, from the fixture. */

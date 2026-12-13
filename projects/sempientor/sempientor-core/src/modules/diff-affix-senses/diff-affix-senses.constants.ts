@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { AFFIX_KINDS } from "../../../cluster-affix-senses/cluster-affix-senses.constants";
+import { AFFIX_KINDS } from "../cluster-affix-senses/cluster-affix-senses.constants";
 
 // 🔐 Private Constants
 

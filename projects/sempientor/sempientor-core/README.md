@@ -84,7 +84,7 @@ The integration test induces definitions for the two `un-` clusters of the clust
 
 ## Affix sense diff
 
-`SempientorDiffAffixSensesService` (in `induce-definitions/modules/diff-affix-senses`, since the module folder is at its breadth limit) compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
+`SempientorDiffAffixSensesService` compares each induced affix's senses with the glosses of the dictionary's own entries for it, so agreement validates the method and disagreement is visible. It reads only; it never calls the model, so import `SempientorDiffAffixSensesModule` without any OpenRouter variable.
 
 - `diffAffixSenses({ form, kind, language })` reports every affix that has induced senses. The dictionary side is the glosses of the words whose lemma, with hyphens stripped, is the affix's form and whose part of speech is its kind, in etymology then sense order.
 - Agreement is the share of content words two texts have in common (lowercase words of three letters or more, minus a short stop list); a pair agrees at 0.2 or more. Pairs are taken strongest first, each induced sense and each gloss once, ties to the earlier one. The threshold and word lists are untuned.

@@ -7,14 +7,14 @@ export type {
   ClusterAffixSensesInput,
   ClusterAffixSensesSummary,
 } from "./modules/cluster-affix-senses/cluster-affix-senses.types";
-export { ComposeCandidatesModule as SempientorComposeCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.module";
-export { ComposeCandidatesService as SempientorComposeCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.service";
+export { ComposeCandidatesModule as SempientorComposeCandidatesModule } from "./modules/compose-candidates/compose-candidates.module";
+export { ComposeCandidatesService as SempientorComposeCandidatesService } from "./modules/compose-candidates/compose-candidates.service";
 export type {
   AffixSenseProfile,
   ComposeCandidatesInput,
   ComposeCandidatesSummary,
   SenseComposition,
-} from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.types";
+} from "./modules/compose-candidates/compose-candidates.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
 export { IngestionModule as SempientorIngestionModule } from "./modules/core/modules/ingestion/ingestion.module";
@@ -38,6 +38,15 @@ export type {
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
 export { DeterministicModelService as SempientorDeterministicModelService } from "./modules/deterministic-model/deterministic-model.service";
 export type { DeterministicModelOptions } from "./modules/deterministic-model/deterministic-model.types";
+export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/diff-affix-senses/diff-affix-senses.module";
+export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/diff-affix-senses/diff-affix-senses.service";
+export type {
+  AffixDiff,
+  DiffAffixSensesInput,
+  DiffAffixSensesSummary,
+  InducedSense,
+  SenseMatch,
+} from "./modules/diff-affix-senses/diff-affix-senses.types";
 export { EmbeddingWidthError as SempientorEmbeddingWidthError } from "./modules/embed-senses/embed-senses.constants";
 export { EmbedSensesModule as SempientorEmbedSensesModule } from "./modules/embed-senses/embed-senses.module";
 export { EmbedSensesService as SempientorEmbedSensesService } from "./modules/embed-senses/embed-senses.service";
@@ -52,15 +61,6 @@ export type {
   InduceDefinitionsSummary,
   InductionFailure,
 } from "./modules/induce-definitions/induce-definitions.types";
-export { DiffAffixSensesModule as SempientorDiffAffixSensesModule } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.module";
-export { DiffAffixSensesService as SempientorDiffAffixSensesService } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.service";
-export type {
-  AffixDiff,
-  DiffAffixSensesInput,
-  DiffAffixSensesSummary,
-  InducedSense,
-  SenseMatch,
-} from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.types";
 export {
   MODEL as SEMPIENTOR_MODEL,
   sempientorModelEnvironmentSchema,

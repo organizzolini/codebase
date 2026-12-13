@@ -12,13 +12,13 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
-import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
-import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
-import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
+import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
+import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
+import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
+import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
 import { DiffAffixSensesModule } from "./diff-affix-senses.module";
 import { DiffAffixSensesService } from "./diff-affix-senses.service";
@@ -31,13 +31,13 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The genuine entries of nine words that bear `un-` or `-er`. */
 const WORDS_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/affix-sense-lexicon.jsonl",
+  "../../../testing/fixtures/affix-sense-lexicon.jsonl",
 );
 
 /** The genuine dictionary entries for `un-` itself. */
 const AFFIX_FIXTURE = path.join(
   import.meta.dirname,
-  "../../../../../testing/fixtures/affix-entry-lexicon.jsonl",
+  "../../../testing/fixtures/affix-entry-lexicon.jsonl",
 );
 
 /** The model the controlled vectors claim to come from. */

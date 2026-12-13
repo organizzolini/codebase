@@ -22,10 +22,7 @@ import { MorphemizeService } from "../core/modules/morphemize/morphemize.service
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
-import {
-  MAX_DEFINITION_LENGTH,
-  MAX_GLOSS_LENGTH,
-} from "./induce-definitions.constants";
+import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
 
 import type { Model, ModelResult } from "../model/model.types";
@@ -84,6 +81,7 @@ interface Stored {
 class RecordingModel implements Model {
   constructor(
     private readonly base: Model,
+    private readonly answers: () => Record<string, unknown>,
     private readonly quotaAfterCalls = Number.POSITIVE_INFINITY,
   ) {}
 
@@ -130,29 +128,19 @@ class RecordingModel implements Model {
 
     this.prompts.push(prompt);
 
-    return this.base.generateStructured(tier, schema, prompt);
+    return modelAnswering(this.answers(), prompt).generateStructured(
+      tier,
+      schema,
+      prompt,
+    );
   }
 }
 
-/** The prompt the service sends for evidence, written out as the specification gives it. */
-function definitionPrompt(evidence: AffixEvidence): string {
-  const label =
-    { prefix: `${evidence.form}-`, suffix: `-${evidence.form}` }[
-      evidence.kind
-    ] ?? evidence.form;
-
-  return [
-    `You are a lexicographer. Define one sense of the English ${evidence.kind} "${label}".`,
-    'Say what the affix adds to a word, in the way a dictionary does, such as "one who does X" or "not X".',
-    "Use at most twenty words. Do not repeat the affix, list examples or quote the words below.",
-    "",
-    `Words that bear this sense (${evidence.words.length} of ${evidence.totalWords}), with their dictionary glosses:`,
-    ...evidence.words.map(
-      ({ glosses, lemma, partOfSpeech }) =>
-        `- ${lemma} (${partOfSpeech}): ${glosses.length > 0 ? glosses.join("; ") : "no gloss"}`,
-    ),
-  ].join("\n");
-}
+/** The first word each `un-` sense's prompt lists. */
+const SENSE_MARKERS = {
+  negative: "- unfair (",
+  reversive: "- unclear (",
+} as const;
 
 /** The direction a fixture sense is placed in, by word and sense position. */
 function directionOf(lemma: string, position: number): Direction {
@@ -182,13 +170,21 @@ function directionOf(lemma: string, position: number): Direction {
   }
 }
 
-/** A gloss on one line, cut to the length the prompt shows. */
-function shortenGloss(gloss: string): string {
-  const line = gloss.replaceAll(/\s+/gu, " ").trim();
+/** A deterministic model answering by the sense a prompt asks about. */
+function modelAnswering(
+  answers: Record<string, unknown>,
+  prompt: string,
+): DeterministicModelService {
+  const [sense = ""] =
+    Object.entries(SENSE_MARKERS).find(([, marker]) =>
+      prompt.includes(marker),
+    ) ?? [];
 
-  return line.length > MAX_GLOSS_LENGTH
-    ? `${line.slice(0, MAX_GLOSS_LENGTH - 1)}…`
-    : line;
+  return new DeterministicModelService({
+    responses: Object.hasOwn(answers, sense)
+      ? { [prompt]: answers[sense] }
+      : {},
+  });
 }
 
 /** A vector pointing along a direction, varied a little by `variation`. */
@@ -239,7 +235,7 @@ describe(InduceDefinitionsService, () => {
         const own = rows.filter((row) => row.lemma === lemma);
 
         return {
-          glosses: own.map(({ gloss }) => shortenGloss(gloss)),
+          glosses: own.map(({ gloss }) => gloss),
           lemma,
           partOfSpeech: own[0]?.partOfSpeech ?? "",
         };
@@ -255,7 +251,8 @@ describe(InduceDefinitionsService, () => {
   /** A deterministic model that replays `responses` as they stand at each call. */
   function recording(quotaAfterCalls?: number): RecordingModel {
     return new RecordingModel(
-      new DeterministicModelService({ responses }),
+      new DeterministicModelService({ responses: {} }),
+      () => responses,
       quotaAfterCalls,
     );
   }
@@ -275,10 +272,10 @@ describe(InduceDefinitionsService, () => {
     return typeof answer === "string" ? { definition: answer } : answer;
   }
 
-  /** Captures a response for each `un-` sense's exact prompt. */
+  /** Captures a response for each `un-` sense. */
   function capture(reversive: unknown, negative: unknown): void {
-    responses[definitionPrompt(evidence.reversive)] = reply(reversive);
-    responses[definitionPrompt(evidence.negative)] = reply(negative);
+    responses["reversive"] = reply(reversive);
+    responses["negative"] = reply(negative);
   }
 
   beforeAll(async () => {
@@ -426,8 +423,8 @@ describe(InduceDefinitionsService, () => {
     const used = unfold.find(({ chosen }) => chosen);
     const unused = unfold.find(({ chosen }) => !chosen);
 
-    expect(reversive).toContain(shortenGloss(used?.gloss ?? ""));
-    expect(reversive).not.toContain(shortenGloss(unused?.gloss ?? ""));
+    expect(reversive).toContain(used?.gloss ?? "");
+    expect(reversive).not.toContain(unused?.gloss ?? "");
   });
 
   it("falls back to the word's own first glosses for a member whose sense was never recorded", async () => {
@@ -451,7 +448,7 @@ describe(InduceDefinitionsService, () => {
     );
 
     expect(reversive).not.toContain("no gloss");
-    expect(reversive).toContain(shortenGloss(first[0]?.gloss ?? ""));
+    expect(reversive).toContain(first[0]?.gloss ?? "");
   });
 
   it("skips senses that have a definition, and reports how many", async () => {
@@ -577,16 +574,7 @@ describe(InduceDefinitionsService, () => {
   it("shows no more words than asked and says how many there are", async () => {
     expect.hasAssertions();
 
-    const shown = await evidenceFor(REVERSIVE_WORDS, 2);
-
-    responses[definitionPrompt({ ...shown, totalWords: 4 })] =
-      reply("reverses");
-    responses[
-      definitionPrompt({
-        ...(await evidenceFor(NEGATIVE_WORDS, 2)),
-        totalWords: 3,
-      })
-    ] = reply("not");
+    capture("reverses", "not");
 
     const model = recording();
     const summary = await serviceWith(model).induceDefinitions({
@@ -596,6 +584,7 @@ describe(InduceDefinitionsService, () => {
 
     expect(summary.induced).toBe(2);
     expect(model.prompts[0]).toContain("(2 of 4)");
+    expect(model.prompts[1]).toContain("(2 of 3)");
     expect(model.prompts[0]).not.toContain("- unfold (");
   });
 
