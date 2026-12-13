@@ -60,6 +60,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
 - **fair**: A fixture adjective that is a root of the word unfair, matched in the morpheme matching test by the sense placed nearest the description.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
+- **familiarity**: How well known a reading's base word is: its corpus occurrences once a corpus is loaded, else its sense count, saturating from zero to one.
 - **few**: Fixture shorthand for the notes an answer carries when the fixtures hold fewer roots and affixes than the ten asked for.
 - **forget**: Test helper that drops every saved graph run, so no test resumes an unfinished thread an earlier test left behind.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
@@ -146,9 +147,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
 - **recount**: To count again the words that bear an affix discovery kept despite its falling below the minimums, in `RECOUNT_KEPT_AFFIXES`, so its word_count stays true while its links go.
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
+- **rescore**: To recompute the components and score of a survey's coinage readings in one statement, after a corpus loads or a verdict lands.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
 - **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
+- **saturate**: To cap a count at one as it reaches its saturation, rising by log before it, so no single count outweighs the others.
 - **saver**: The `PostgresSaver` a checkpointer hands out, which writes one checkpoint of a graph's state per step into the project's database.
 - **semant**: The word-to-meaning answer: dictionary definitions for an attested word, or definitions inferred from the senses of its morphemes, with the readings explored.
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the prefix of the sempientor-core logic library.
@@ -184,6 +187,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **twin**: A test candidate spelled as another but with one more part, which ranks after it on the tie.
+- **typicality**: How typical a reading's chosen sense is: its share of the affix's sense members.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
 - **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.

@@ -31,9 +31,8 @@ export const MAX_COMMENTARY_LENGTH = 600;
 /** Members at which an affix counts as fully productive. */
 export const PRODUCTIVITY_SATURATION = 1000;
 
-/** The default weights: meaning first, then sound, then reach. */
+/** The default weights: meaning first, then reach. */
 export const DEFAULT_WEIGHTS = {
-  phonotactic: 0.25,
   productivity: 0.15,
   semantic: 0.6,
 } as const;
@@ -41,8 +40,8 @@ export const DEFAULT_WEIGHTS = {
 /** The share of the meaning component an affix's similarity carries. */
 export const DEFAULT_AFFIX_SHARE = 0.25;
 
-/** The sound component of a candidate with no pronunciation to score. */
-export const DEFAULT_NEUTRAL_PHONOTACTICS = 0.5;
+/** The sound of a candidate with no pronunciation to score; it does not rank. */
+export const UNRATED_SOUND = 0.5;
 
 /** Why a candidate was left without commentary. */
 export const COMMENT_FAILURE_REASONS = {
@@ -58,23 +57,19 @@ export const COMMENT_FAILURE_REASONS = {
 export const rankOptionsSchema = z
   .strictObject({
     affixShare: unit.default(DEFAULT_AFFIX_SHARE),
-    neutralPhonotactics: unit.default(DEFAULT_NEUTRAL_PHONOTACTICS),
     weights: z
       .strictObject({
-        phonotactic: weight.default(DEFAULT_WEIGHTS.phonotactic),
         productivity: weight.default(DEFAULT_WEIGHTS.productivity),
         semantic: weight.default(DEFAULT_WEIGHTS.semantic),
       })
       .default(DEFAULT_WEIGHTS)
       .refine(
-        ({ phonotactic, productivity, semantic }) =>
-          phonotactic + productivity + semantic > 0,
+        ({ productivity, semantic }) => productivity + semantic > 0,
         "At least one weight must be positive.",
       ),
   })
   .default({
     affixShare: DEFAULT_AFFIX_SHARE,
-    neutralPhonotactics: DEFAULT_NEUTRAL_PHONOTACTICS,
     weights: DEFAULT_WEIGHTS,
   });
 

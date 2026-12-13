@@ -421,7 +421,7 @@ describe(SyntaxService, () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   describe("the known query", () => {
-    it("composes the matched morphemes, marks existing words and ranks gaps ahead of existing words and sound-neutral parts, with commentary for each", async () => {
+    it("composes the matched morphemes, marks existing words and ranks by fit and reach, with commentary for each", async () => {
       expect.hasAssertions();
 
       const result = await service.syntax({ description: DESCRIPTION });
@@ -437,20 +437,20 @@ describe(SyntaxService, () => {
         truncated: true,
       });
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
-        "unnew",
-        "unsinge",
         "unkind",
         "unfair",
         "unwrap",
+        "unnew",
+        "kinder",
       ]);
       expect(result.candidates.map(({ attested }) => attested)).toStrictEqual([
+        true,
+        true,
+        true,
         false,
         false,
-        true,
-        true,
-        true,
       ]);
-      expect(result.candidates[0]?.parts.map(({ form }) => form)).toStrictEqual(
+      expect(result.candidates[3]?.parts.map(({ form }) => form)).toStrictEqual(
         ["un", "new"],
       );
       expect(
@@ -474,8 +474,8 @@ describe(SyntaxService, () => {
 
       expect(result.candidates.map(({ form }) => form)).toStrictEqual([
         "unnew",
-        "unsinge",
         "kinder",
+        "fairer",
       ]);
       expect(result.candidates.some(({ form }) => EXISTING.has(form))).toBe(
         false,
@@ -502,7 +502,7 @@ describe(SyntaxService, () => {
 
       expect(Object.keys(parsed)).toStrictEqual([...SYNTAX_RESULT_KEYS]);
       expect(renderSyntax(result, "markdown")).toContain(
-        "## 1. unnew (new coinage)",
+        "## 1. unkind (existing word)",
       );
     });
   });
@@ -520,7 +520,7 @@ describe(SyntaxService, () => {
 
       expect(result.blocked).toStrictEqual(["unnew"]);
       expect(result.candidates.map(({ form }) => form)).not.toContain("unnew");
-      expect(result.candidates[0]?.form).toBe("unsinge");
+      expect(result.candidates[0]?.form).toBe("kinder");
       expect(model.prompts.at(-1)).not.toContain('form="unnew"');
       expect(model.tiers.at(-1)).toBe("generative");
     });
@@ -536,7 +536,7 @@ describe(SyntaxService, () => {
       });
 
       expect(result).toMatchObject({
-        blocked: ["unnew", "unsinge", "kinder", "fairer", "wraper"],
+        blocked: ["unnew", "kinder", "fairer", "wraper", "unsinge"],
         candidates: [],
         composed: 10,
         eligible: 0,
@@ -585,10 +585,10 @@ describe(SyntaxService, () => {
     it("lists a candidate the commentary left out with the reason, and the others with theirs", async () => {
       expect.hasAssertions();
 
-      model.omitted = "unsinge";
+      model.omitted = "unnew";
 
       const { candidates } = await service.syntax({ description: DESCRIPTION });
-      const omitted = candidates.find(({ form }) => form === "unsinge");
+      const omitted = candidates.find(({ form }) => form === "unnew");
 
       expect(omitted).toMatchObject({ commentary: null, rationale: null });
       expect(omitted?.commentaryFailure).toBe(

@@ -14,6 +14,7 @@ import {
   MAX_COMMENTARY_LENGTH,
   MAX_RATIONALE_LENGTH,
   PRODUCTIVITY_SATURATION,
+  UNRATED_SOUND,
 } from "./rank-candidates.constants";
 
 import type {
@@ -80,13 +81,10 @@ export function rankComposed(
   options: z.output<typeof rankOptionsSchema>,
 ): RankedCandidate[] {
   const { weights } = options;
-  const total = weights.semantic + weights.phonotactic + weights.productivity;
+  const total = weights.semantic + weights.productivity;
   const scored = candidates.map((candidate) => {
     const components: RankComponents = {
-      phonotactic: phonotacticFit(
-        candidate.phonotactics,
-        options.neutralPhonotactics,
-      ),
+      phonotactic: phonotacticFit(candidate.phonotactics),
       phonotacticScored: candidate.phonotactics.score !== null,
       productivity: productivityFit(candidate.productivity),
       semantic: semanticFit(candidate.parts, options.affixShare),
@@ -97,7 +95,6 @@ export function rankComposed(
       components,
       score:
         (weights.semantic * components.semantic +
-          weights.phonotactic * components.phonotactic +
           weights.productivity * components.productivity) /
         total,
     };
@@ -170,10 +167,10 @@ function numberOf(entry: unknown): number {
   return parsed.success ? parsed.data.candidate : 0;
 }
 
-/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the neutral value when unrated. */
-function phonotacticFit(phonotactics: Phonotactics, neutral: number): number {
+/** The score as plausibility: 1 for probability 1 down to 0 at the scorer's default floor (1e-6), by log; the unrated value when unscored. */
+function phonotacticFit(phonotactics: Phonotactics): number {
   return phonotactics.score === null
-    ? neutral
+    ? UNRATED_SOUND
     : unit(1 - Math.log(phonotactics.score) / Math.log(FLOOR_PROBABILITY));
 }
 

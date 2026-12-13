@@ -138,6 +138,8 @@ export type {
   RenderedSummaries,
   SummaryFile,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.types";
+export { ScoreCoinagesModule as SempientorScoreCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/score-coinages/score-coinages.module";
+export { ScoreCoinagesService as SempientorScoreCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/score-coinages/score-coinages.service";
 export {
   SEMANT_FORMATS as SEMPIENTOR_SEMANT_FORMATS,
   SEMANT_MAXIMUM_READINGS as SEMPIENTOR_SEMANT_MAXIMUM_READINGS,

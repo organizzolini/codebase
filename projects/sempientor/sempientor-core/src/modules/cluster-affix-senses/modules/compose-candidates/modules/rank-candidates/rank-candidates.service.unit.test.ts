@@ -170,7 +170,7 @@ describe(RankCandidatesService, () => {
       expect(() => service.rank([], { affixShare: 2 })).toThrow(ZodError);
       expect(() =>
         service.rank([], {
-          weights: { phonotactic: 0, productivity: 0, semantic: 0 },
+          weights: { productivity: 0, semantic: 0 },
         }),
       ).toThrow(ZodError);
       expect(() => service.rank([], { weights: { semantic: -1 } })).toThrow(

@@ -5,7 +5,6 @@ import { FLOOR_PROBABILITY } from "../../../../../pronunciation-backfill/modules
 import {
   COMMENT_FAILURE_REASONS,
   DEFAULT_AFFIX_SHARE,
-  DEFAULT_NEUTRAL_PHONOTACTICS,
   DEFAULT_WEIGHTS,
   PRODUCTIVITY_SATURATION,
 } from "./rank-candidates.constants";
@@ -26,14 +25,13 @@ import type { RankedCandidate } from "./rank-candidates.types";
 
 const OPTIONS = {
   affixShare: DEFAULT_AFFIX_SHARE,
-  neutralPhonotactics: DEFAULT_NEUTRAL_PHONOTACTICS,
   weights: DEFAULT_WEIGHTS,
 };
 
 /** Only meaning counts. */
 const MEANING_ONLY = {
   ...OPTIONS,
-  weights: { phonotactic: 0, productivity: 0, semantic: 1 },
+  weights: { productivity: 0, semantic: 1 },
 };
 
 /** A synthetic composed candidate with fields to override. */
@@ -188,16 +186,8 @@ describe("rank candidates utilities", () => {
           phonotactics: { score: null, transcription: null, unseen: null },
         });
 
-        expect(unrated.phonotactic).toBe(DEFAULT_NEUTRAL_PHONOTACTICS);
+        expect(unrated.phonotactic).toBe(0.5);
         expect(unrated.phonotacticScored).toBe(false);
-        expect(
-          componentsOf(
-            {
-              phonotactics: { score: null, transcription: null, unseen: null },
-            },
-            { ...OPTIONS, neutralPhonotactics: 0.2 },
-          ).phonotactic,
-        ).toBe(0.2);
         expect(componentsOf({}).phonotacticScored).toBe(true);
       });
     });
@@ -216,41 +206,41 @@ describe("rank candidates utilities", () => {
     });
 
     describe("the score", () => {
-      it("is the weighted mean of the components", () => {
+      it("is the weighted mean of the meaning and reach components, never the sound", () => {
         const [only] = rankComposed(
           [
             candidate("x", {
               parts: [part("root", 0.8)],
-              phonotactics: { score: 1, transcription: "/x/", unseen: 0 },
+              phonotactics: { score: 1e-9, transcription: "/x/", unseen: 0 },
               productivity: PRODUCTIVITY_SATURATION,
             }),
           ],
           {
             ...OPTIONS,
-            weights: { phonotactic: 1, productivity: 1, semantic: 2 },
+            weights: { productivity: 1, semantic: 2 },
           },
         );
 
-        expect(only?.score).toBeCloseTo((2 * 0.8 + 1 + 1) / 4);
+        expect(only?.score).toBeCloseTo((2 * 0.8 + 1) / 3);
       });
 
       it("lets weights alone reverse an order", () => {
         const meaning = candidate("meaning", {
           parts: [part("root", 0.9)],
-          phonotactics: { score: 1e-5, transcription: "/x/", unseen: 0 },
+          productivity: 0,
         });
-        const sound = candidate("sound", {
+        const reach = candidate("reach", {
           parts: [part("root", 0.4)],
-          phonotactics: { score: 0.9, transcription: "/x/", unseen: 0 },
+          productivity: PRODUCTIVITY_SATURATION,
         });
-        const byMeaning = rankComposed([sound, meaning], MEANING_ONLY);
-        const bySound = rankComposed([meaning, sound], {
+        const byMeaning = rankComposed([reach, meaning], MEANING_ONLY);
+        const byReach = rankComposed([meaning, reach], {
           ...OPTIONS,
-          weights: { phonotactic: 1, productivity: 0, semantic: 0 },
+          weights: { productivity: 1, semantic: 0 },
         });
 
         expect(byMeaning[0]?.candidate.form).toBe("meaning");
-        expect(bySound[0]?.candidate.form).toBe("sound");
+        expect(byReach[0]?.candidate.form).toBe("reach");
       });
 
       it("breaks ties by spelling, then fewer parts, whatever the input order", () => {
