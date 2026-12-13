@@ -267,7 +267,8 @@ export const RECORD_REAL_SPLITS = `insert into real_splits (word_id, kind, form,
     from unnest($1::uuid[], $3::text[], $4::text[]) as r(word_id, form, stem_lemma)
   on conflict do nothing`;
 
-/** Forgets the splits of an affix with fewer than `$1` words, unless it is declared. */
+// The threshold counts distinct lemmas; `word_count` counts word rows, one per real split.
+/** Forgets an undeclared affix's splits when fewer than `$1` lemmas share it. */
 export const DELETE_THIN_SPLITS = `delete from real_splits r
   where (r.kind, r.form) in (
     select s.kind, s.form from real_splits s join words w on w.id = s.word_id
@@ -326,12 +327,13 @@ export const WRITE_SPLITS = `with pending as (
 
 /** Sets each affix's word count to its number of real splits. */
 export const COUNT_SPLIT_WORDS = `update morpheme_forms f
-     set word_count = coalesce(c.count, 0), updated_at = now()
-    from morpheme_forms g
-    left join (select kind, form, count(*) as count from real_splits group by kind, form) c
-      on c.kind = g.kind::text and c.form = g.form
-   where f.id = g.id and f.language = $1 and f.kind in ('prefix', 'suffix')
-     and f.word_count is distinct from coalesce(c.count, 0)`;
+     set word_count = c.count, updated_at = now()
+    from (select g.id, count(r.word_id) as count
+            from morpheme_forms g
+            left join real_splits r on r.kind = g.kind::text and r.form = g.form
+           where g.language = $1 and g.kind in ('prefix', 'suffix')
+           group by g.id) c
+   where f.id = c.id and f.word_count is distinct from c.count`;
 
 /** Writes, per affix and part of speech, the number of real splits of such words. */
 export const UPSERT_SPEECH_PARTS = `insert into morpheme_speech_parts (morpheme_id, part_of_speech, word_count)

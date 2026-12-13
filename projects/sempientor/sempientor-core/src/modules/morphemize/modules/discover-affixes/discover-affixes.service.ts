@@ -89,6 +89,7 @@ export class DiscoverAffixesService {
     ]);
     const lemmas = new Set(found.map(({ lemma }) => lemma));
 
+    // A restored stem equal to the word itself (`bake` for `bake`) is no split, so the next one is tried.
     return candidates.flatMap((candidate) => {
       const stem = restored
         .get(candidate.stem)
@@ -118,6 +119,7 @@ export class DiscoverAffixesService {
     { kind, letter, options }: SplitFind,
   ): Promise<void> {
     const prefix = kind === "prefix";
+    // The nil uuid sorts below every uuidv7, so the first page starts at the first word.
     let cursor: [string, string] = ["", "00000000-0000-0000-0000-000000000000"];
 
     for (;;) {
