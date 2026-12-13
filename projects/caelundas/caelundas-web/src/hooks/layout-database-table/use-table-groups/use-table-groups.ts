@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+
 import { useTableCells } from "../use-table-cells/use-table-cells";
 
 import { useGroupKeeping } from "./hooks/use-group-keeping/use-group-keeping";
@@ -21,80 +23,85 @@ export function useTableGroups(): UseTableGroupsResult {
   const { getLevelIcons, keepListedGroups, toResetKey } = useGroupKeeping();
 
   // 🏗 Setup
-
-  // 💪 Handlers
   /**
-   * How many distinct values a column has among a group's events: its own count for the name column, none for the group column.
+   * Adds what one event shows in a column to a set.
    */
-  function countGroupValues(
-    node: EventGroupNode,
-    column: TableColumn,
-    timeZone: string,
-  ): number {
-    if (isPositionColumn(column)) {
-      return 0;
-    }
+  const addCellValues = useCallback(
+    (
+      values: Set<string>,
+      record: CalendarEventRecord,
+      cell: Readonly<{ column: TableColumn; timeZone: string }>,
+    ): void => {
+      const { column, timeZone } = cell;
 
-    if (column.kind === "name") {
-      return node.count;
-    }
+      if (column.kind === "tag") {
+        for (const entry of getTagCellEntries(record, column.prefix ?? "")) {
+          values.add(entry.label);
+        }
 
-    const values = new Set<string>();
-
-    // Loops rather than mapping callbacks keep the call stacks shallow.
-    for (const record of node.events) {
-      addCellValues(values, record, { column, timeZone });
-    }
-
-    values.delete("");
-
-    return values.size;
-  }
-
-  /**
-   * How many distinct values a group's row says for each column, in the columns' order.
-   */
-  function getGroupCounts(
-    node: EventGroupNode,
-    columns: readonly TableColumn[],
-    timeZone: string,
-  ): number[] {
-    const counts: number[] = [];
-
-    for (const column of columns) {
-      counts.push(countGroupValues(node, column, timeZone));
-    }
-
-    return counts;
-  }
-
-  /**
-   * Adds what one event shows in a column to a set: its start or end time, or the tags beneath a tag column's path.
-   */
-  function addCellValues(
-    values: Set<string>,
-    record: CalendarEventRecord,
-    cell: Readonly<{ column: TableColumn; timeZone: string }>,
-  ): void {
-    const { column, timeZone } = cell;
-
-    if (column.kind === "tag") {
-      for (const entry of getTagCellEntries(record, column.prefix ?? "")) {
-        values.add(entry.label);
+        return;
       }
 
-      return;
-    }
+      values.add(
+        column.kind === "duration"
+          ? String(record.durationMinutes)
+          : formatCellTime(
+              column.kind === "start" ? record.start : record.end,
+              timeZone,
+            ),
+      );
+    },
+    [formatCellTime, getTagCellEntries],
+  );
 
-    values.add(
-      column.kind === "duration"
-        ? String(record.durationMinutes)
-        : formatCellTime(
-            column.kind === "start" ? record.start : record.end,
-            timeZone,
-          ),
-    );
-  }
+  /**
+   * Counts a column's distinct values among a group's events.
+   */
+  const countGroupValues = useCallback(
+    (node: EventGroupNode, column: TableColumn, timeZone: string): number => {
+      if (isPositionColumn(column)) {
+        return 0;
+      }
+
+      if (column.kind === "name") {
+        return node.count;
+      }
+
+      const values = new Set<string>();
+
+      // Loops rather than mapping callbacks keep the call stacks shallow.
+      for (const record of node.events) {
+        addCellValues(values, record, { column, timeZone });
+      }
+
+      values.delete("");
+
+      return values.size;
+    },
+    [addCellValues, isPositionColumn],
+  );
+
+  /**
+   * Counts distinct values per column, in column order.
+   */
+  const getGroupCounts = useCallback(
+    (
+      node: EventGroupNode,
+      columns: readonly TableColumn[],
+      timeZone: string,
+    ): number[] => {
+      const counts: number[] = [];
+
+      for (const column of columns) {
+        counts.push(countGroupValues(node, column, timeZone));
+      }
+
+      return counts;
+    },
+    [countGroupValues],
+  );
+
+  // 💪 Handlers
 
   // ♻️ Lifecycle
 
