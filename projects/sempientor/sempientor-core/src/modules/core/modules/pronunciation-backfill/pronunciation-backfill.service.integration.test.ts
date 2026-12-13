@@ -26,7 +26,10 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The ingestion lexicon fixture and a CMU dictionary slice. */
-const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
+const FIXTURES = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures",
+);
 const DICTIONARY = path.join(FIXTURES, "pronunciation-dictionary.dict");
 const DICTIONARY_ENTRIES = 43;
 

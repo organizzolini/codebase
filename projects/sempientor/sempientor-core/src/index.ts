@@ -17,6 +17,24 @@ export type {
 } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.types";
 export { CoreModule as SempientorCoreModule } from "./modules/core/core.module";
 export { CoreService as SempientorCoreService } from "./modules/core/core.service";
+export { IngestionModule as SempientorIngestionModule } from "./modules/core/modules/ingestion/ingestion.module";
+export { IngestionService as SempientorIngestionService } from "./modules/core/modules/ingestion/ingestion.service";
+export type {
+  IngestionInput,
+  IngestionSummary,
+} from "./modules/core/modules/ingestion/ingestion.types";
+export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/core/modules/morphemize/morphemize.module";
+export { MorphemizeService as SempientorMorphemizeService } from "./modules/core/modules/morphemize/morphemize.service";
+export type {
+  MorphemizeInput,
+  MorphemizeSummary,
+} from "./modules/core/modules/morphemize/morphemize.types";
+export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/core/modules/pronunciation-backfill/pronunciation-backfill.module";
+export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/core/modules/pronunciation-backfill/pronunciation-backfill.service";
+export type {
+  PronunciationBackfillInput,
+  PronunciationBackfillSummary,
+} from "./modules/core/modules/pronunciation-backfill/pronunciation-backfill.types";
 export { DeterministicModelModule as SempientorDeterministicModelModule } from "./modules/deterministic-model/deterministic-model.module";
 export { DeterministicModelService as SempientorDeterministicModelService } from "./modules/deterministic-model/deterministic-model.service";
 export type { DeterministicModelOptions } from "./modules/deterministic-model/deterministic-model.types";
@@ -43,12 +61,6 @@ export type {
   InducedSense,
   SenseMatch,
 } from "./modules/induce-definitions/modules/diff-affix-senses/diff-affix-senses.types";
-export { IngestionModule as SempientorIngestionModule } from "./modules/ingestion/ingestion.module";
-export { IngestionService as SempientorIngestionService } from "./modules/ingestion/ingestion.service";
-export type {
-  IngestionInput,
-  IngestionSummary,
-} from "./modules/ingestion/ingestion.types";
 export {
   MODEL as SEMPIENTOR_MODEL,
   sempientorModelEnvironmentSchema,
@@ -59,18 +71,6 @@ export type {
   Model as SempientorModel,
   ModelResult as SempientorModelResult,
 } from "./modules/model/model.types";
-export { MorphemizeModule as SempientorMorphemizeModule } from "./modules/morphemize/morphemize.module";
-export { MorphemizeService as SempientorMorphemizeService } from "./modules/morphemize/morphemize.service";
-export type {
-  MorphemizeInput,
-  MorphemizeSummary,
-} from "./modules/morphemize/morphemize.types";
-export { PronunciationBackfillModule as SempientorPronunciationBackfillModule } from "./modules/pronunciation-backfill/pronunciation-backfill.module";
-export { PronunciationBackfillService as SempientorPronunciationBackfillService } from "./modules/pronunciation-backfill/pronunciation-backfill.service";
-export type {
-  PronunciationBackfillInput,
-  PronunciationBackfillSummary,
-} from "./modules/pronunciation-backfill/pronunciation-backfill.types";
 export { RetrievalQualityModule as SempientorRetrievalQualityModule } from "./modules/retrieval-quality/retrieval-quality.module";
 export { RetrievalQualityService as SempientorRetrievalQualityService } from "./modules/retrieval-quality/retrieval-quality.service";
 export type {

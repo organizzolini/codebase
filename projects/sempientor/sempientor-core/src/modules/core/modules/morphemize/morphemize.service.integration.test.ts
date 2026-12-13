@@ -25,7 +25,10 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The ingestion fixture and the genuine entries added for morphemization. */
-const FIXTURES = path.join(import.meta.dirname, "../../../testing/fixtures");
+const FIXTURES = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures",
+);
 const LEXICON_ENTRIES = 41;
 
 /** What `morphemize` makes of the fixture: seven decomposed words, the rest unmorphemized. */

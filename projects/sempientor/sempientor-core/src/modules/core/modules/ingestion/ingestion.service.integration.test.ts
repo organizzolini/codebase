@@ -29,7 +29,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** A genuine slice of the kaikki.org English extract. */
 const FIXTURE = path.join(
   import.meta.dirname,
-  "../../../testing/fixtures/english-lexicon.jsonl",
+  "../../../../../testing/fixtures/english-lexicon.jsonl",
 );
 const FIXTURE_ENTRIES = 36;
 const FIXTURE_WORDS = 35;

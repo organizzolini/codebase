@@ -12,11 +12,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
+import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
+import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../../../ingestion/ingestion.module";
-import { IngestionService } from "../../../ingestion/ingestion.service";
-import { MorphemizeModule } from "../../../morphemize/morphemize.module";
-import { MorphemizeService } from "../../../morphemize/morphemize.service";
 import { ClusterAffixSensesModule } from "../../cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../cluster-affix-senses.service";
 

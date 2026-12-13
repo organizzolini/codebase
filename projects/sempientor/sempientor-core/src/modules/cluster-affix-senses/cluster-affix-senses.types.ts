@@ -147,6 +147,21 @@ export interface LabelledVector {
   readonly unit: readonly number[];
 }
 
+/** What a rewrite keeps, moves and writes, decided before any statement runs. */
+export interface RewritePlan {
+  /** The occurrences of the kept senses, each with the word sense that placed it. */
+  readonly assignments: Assignment[];
+
+  /** Clusters that match no stored sense, at their new positions. */
+  readonly fresh: { cluster: InducedCluster; position: number }[];
+
+  /** Ids of the stored senses the clusters keep. */
+  readonly keptIds: string[];
+
+  /** Kept senses whose position changes. */
+  readonly moving: { id: string; position: number }[];
+}
+
 /** A sense a morpheme already has, and the occurrences it holds. */
 export interface StoredSense {
   readonly id: string;

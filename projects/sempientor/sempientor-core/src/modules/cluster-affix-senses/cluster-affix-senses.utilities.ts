@@ -6,6 +6,7 @@ import type {
   Choice,
   ClusterOptions,
   EmbeddedSense,
+  InducedCluster,
   InducedClusters,
   LabelledVector,
 } from "./cluster-affix-senses.types";
@@ -53,48 +54,23 @@ export function induceClusters(
   parts: readonly AttestedPart[],
   { minimumWords, threshold }: ClusterOptions,
 ): InducedClusters {
-  const candidates = clusterVectors(
-    senses.map(({ vector }) => vector),
-    threshold,
-  )
-    .map((indexes) =>
-      indexes.flatMap((index) => senses.slice(index, index + 1)),
-    )
-    .toSorted(compareClusters);
+  const candidates = candidateClusters(senses, threshold);
   const wordy = candidates.filter(
     (members) => wordCount(members) >= minimumWords,
   );
   const stable = assignStable({ minimumWords, parts, senses }, wordy);
   const { live } = stable;
   const chosen = nearestClusters(senses, live, stable.chosen);
-  const kept = live.map((members, index) => {
-    const assignments = chosen
-      .flatMap(({ index: at, partId, senseId }) =>
-        at === index && senseId !== undefined
-          ? [{ partId, wordSenseId: senseId }]
-          : [],
-      )
-      .toSorted(
-        (left, right) =>
-          Number(left.partId > right.partId) -
-          Number(left.partId < right.partId),
-      );
+  const kept = assembleClusters(live, chosen);
 
-    return {
-      assignments,
-      partIds: assignments.map(({ partId }) => partId),
-      senses: members,
-    };
-  });
+  const placed = placedCounts(kept);
 
   return {
     clusters: kept,
     droppedForAssignment: wordy.length - live.length,
     droppedForWords: candidates.length - wordy.length,
-    outlierSenses:
-      senses.length - totalOf(kept.map(({ senses: held }) => held.length)),
-    unassignedParts:
-      parts.length - totalOf(kept.map(({ partIds }) => partIds.length)),
+    outlierSenses: senses.length - placed.senses,
+    unassignedParts: parts.length - placed.parts,
   };
 }
 
@@ -113,6 +89,32 @@ function add(left: readonly number[], right: readonly number[]): number[] {
     { length: Math.max(left.length, right.length) },
     (_, index) => (left[index] ?? 0) + (right[index] ?? 0),
   );
+}
+
+/** Each live cluster with the occurrences chosen for it, in part order. */
+function assembleClusters(
+  live: readonly (readonly EmbeddedSense[])[],
+  chosen: readonly Choice[],
+): InducedCluster[] {
+  return live.map((members, index) => {
+    const assignments = chosen
+      .flatMap(({ index: at, partId, senseId }) =>
+        at === index && senseId !== undefined
+          ? [{ partId, wordSenseId: senseId }]
+          : [],
+      )
+      .toSorted(
+        (left, right) =>
+          Number(left.partId > right.partId) -
+          Number(left.partId < right.partId),
+      );
+
+    return {
+      assignments,
+      partIds: assignments.map(({ partId }) => partId),
+      senses: members,
+    };
+  });
 }
 
 /** Assigns occurrences, dropping the thinnest cluster until all have enough words. */
@@ -171,6 +173,21 @@ function bestCluster(
     ([, left], [, right]) =>
       right.count - left.count || left.first - right.first,
   )[0]?.[0];
+}
+
+/** The groups of senses whose vectors cluster at `threshold`, the widest first. */
+function candidateClusters(
+  senses: readonly EmbeddedSense[],
+  threshold: number,
+): EmbeddedSense[][] {
+  return clusterVectors(
+    senses.map(({ vector }) => vector),
+    threshold,
+  )
+    .map((indexes) =>
+      indexes.flatMap((index) => senses.slice(index, index + 1)),
+    )
+    .toSorted(compareClusters);
 }
 
 /** A centroid of a label and its sum. */
@@ -367,6 +384,17 @@ function nearestClusters(
       ? choice
       : { ...choice, index: best.centroid.label, senseId: best.sense.senseId };
   });
+}
+
+/** How many senses and occurrences the clusters hold in all. */
+function placedCounts(clusters: readonly InducedCluster[]): {
+  parts: number;
+  senses: number;
+} {
+  return {
+    parts: totalOf(clusters.map(({ partIds }) => partIds.length)),
+    senses: totalOf(clusters.map(({ senses: held }) => held.length)),
+  };
 }
 
 /** Reassigns each vector to its nearest centroid until none moves or the passes run out. */

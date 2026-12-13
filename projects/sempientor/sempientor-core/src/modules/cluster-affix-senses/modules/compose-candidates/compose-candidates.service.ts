@@ -15,11 +15,6 @@ import {
   SENSES_SQL,
   SURVEY_SQL,
 } from "./compose-candidates.constants";
-import {
-  compareForms,
-  deriveCandidates,
-  stackCandidates,
-} from "./compose-candidates.utilities";
 
 import type {
   AffixSenseProfile,
@@ -27,6 +22,7 @@ import type {
   ComposeCandidatesInput,
   ComposeCandidatesSummary,
   Derivation,
+  DerivationPart,
   SenseComposition,
 } from "./compose-candidates.types";
 import type { EntityManager } from "typeorm";
@@ -47,6 +43,45 @@ export class ComposeCandidatesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Joins an affix to a base, dropping a silent e or turning y to i. */
+  private adjoin(
+    base: string,
+    affix: string,
+    kind: "prefix" | "suffix",
+  ): string {
+    if (kind === "prefix") {
+      return affix + base;
+    }
+
+    if (/^[aeiou]/.test(affix) && /.[^aeiou]e$/.test(base)) {
+      return base.slice(0, -1) + affix;
+    }
+
+    if (/[^aeiou]y$/.test(base) && !affix.startsWith("i")) {
+      return `${base.slice(0, -1)}i${affix}`;
+    }
+
+    return base + affix;
+  }
+
+  /** Orders two forms by code point, as the database orders lowercase letters. */
+  private compareForms(a: string, b: string): number {
+    if (a === b) {
+      return 0;
+    }
+
+    return a < b ? -1 : 1;
+  }
+
+  /** The affix kind, which must attach by concatenation. */
+  private composableKind(kind: string): "prefix" | "suffix" {
+    if (kind === "prefix" || kind === "suffix") {
+      return kind;
+    }
+
+    throw new Error(`Unsupported affix kind: ${kind}`);
+  }
 
   /** Composes every depth, each from the forms the one before reached. */
   private async composeDepths(
@@ -143,10 +178,10 @@ export class ComposeCandidatesService {
             profile.selects.includes(partOfSpeech),
           ),
         )
-        .toSorted((a, b) => compareForms(a.form, b.form));
+        .toSorted((a, b) => this.compareForms(a.form, b.form));
 
       return {
-        candidates: stackCandidates(profile, bases.slice(0, limit)),
+        candidates: this.stackCandidates(profile, bases.slice(0, limit)),
         truncated: bases.length > limit,
       };
     }
@@ -159,9 +194,25 @@ export class ComposeCandidatesService {
     ]);
 
     return {
-      candidates: deriveCandidates(profile, bases.slice(0, limit)),
+      candidates: this.deriveCandidates(profile, bases.slice(0, limit)),
       truncated: bases.length > limit,
     };
+  }
+
+  /** Applies a sense to each base, as one derivation per distinct form. */
+  private deriveCandidates(
+    profile: AffixSenseProfile,
+    bases: readonly Base[],
+  ): Derivation[] {
+    return this.stackCandidates(
+      profile,
+      bases.map(({ form, morphemeId }) => ({
+        form,
+        parts: [{ morphemeId, position: 0, senseId: null }],
+        // Placeholder: only the derived form's parts of speech are read for stacking.
+        produces: [],
+      })),
+    );
   }
 
   /** The survey for the parameters, created once. */
@@ -237,6 +288,45 @@ export class ComposeCandidatesService {
       candidatesOccupied: counts?.occupied ?? 0,
       occupanciesCreated: added.length,
     };
+  }
+
+  /** Applies a sense to forms already composed, whose last affix gave their part of speech. */
+  private stackCandidates(
+    profile: AffixSenseProfile,
+    frontier: readonly Derivation[],
+  ): Derivation[] {
+    const kind = this.composableKind(profile.kind);
+    const derivations = new Map<string, Derivation>();
+
+    for (const base of frontier) {
+      const form = this.adjoin(base.form, profile.form, kind);
+
+      if (!derivations.has(form)) {
+        derivations.set(form, {
+          form,
+          parts: this.stackParts(profile, base.parts, kind),
+          produces: profile.produces,
+        });
+      }
+    }
+
+    return [...derivations.values()];
+  }
+
+  /** The parts of a form with the affix part added at its edge. */
+  private stackParts(
+    profile: AffixSenseProfile,
+    parts: readonly DerivationPart[],
+    kind: "prefix" | "suffix",
+  ): DerivationPart[] {
+    const affix = { morphemeId: profile.morphemeId, senseId: profile.senseId };
+
+    return kind === "prefix"
+      ? [
+          { ...affix, position: 0 },
+          ...parts.map((part) => ({ ...part, position: part.position + 1 })),
+        ]
+      : [...parts, { ...affix, position: parts.length }];
   }
 
   // 🌎 Public Methods

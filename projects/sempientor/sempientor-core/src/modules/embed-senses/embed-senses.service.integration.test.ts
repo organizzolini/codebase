@@ -20,10 +20,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { hashVector } from "../deterministic-model/deterministic-model.utilities";
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
 import { cosineSimilarity } from "../retrieval-quality/retrieval-quality.utilities";
 
 import { EmbeddingWidthError } from "./embed-senses.constants";

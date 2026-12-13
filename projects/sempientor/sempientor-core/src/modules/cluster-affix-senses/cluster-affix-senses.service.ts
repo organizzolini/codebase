@@ -25,6 +25,7 @@ import type {
   ClusterAffixSensesSummary,
   EmbeddedSense,
   InducedCluster,
+  RewritePlan,
   StoredSense,
 } from "./cluster-affix-senses.types";
 import type { EntityManager } from "typeorm";
@@ -134,6 +135,37 @@ export class ClusterAffixSensesService {
     );
   }
 
+  /** Matches each cluster to the stored sense holding its occurrences, if one does. */
+  private planRewrite(
+    stored: readonly StoredSense[],
+    clusters: readonly InducedCluster[],
+  ): RewritePlan {
+    const bySignature = new Map(
+      stored
+        .filter(({ partIds }) => partIds.length > 0)
+        .map((sense) => [sense.partIds.join(","), sense]),
+    );
+    const planned = clusters.map((cluster, position) => ({
+      cluster,
+      kept: bySignature.get(cluster.partIds.join(",")),
+      position,
+    }));
+    const kept = planned.flatMap(({ kept: sense, position }) =>
+      sense === undefined
+        ? []
+        : [{ id: sense.id, moved: sense.position !== position, position }],
+    );
+
+    return {
+      assignments: planned.flatMap(({ cluster, kept: sense }) =>
+        sense === undefined ? [] : cluster.assignments,
+      ),
+      fresh: planned.filter(({ kept: sense }) => sense === undefined),
+      keptIds: kept.map(({ id }) => id),
+      moving: kept.filter(({ moved }) => moved),
+    };
+  }
+
   /** The embedded senses of the affix's words, by sense id. */
   private async readSenses(
     manager: EntityManager,
@@ -180,43 +212,17 @@ export class ClusterAffixSensesService {
     clusters: readonly InducedCluster[],
   ): Promise<number> {
     const stored = await this.storedSenses(manager, morphemeId);
-    const bySignature = new Map(
-      stored
-        .filter(({ partIds }) => partIds.length > 0)
-        .map((sense) => [sense.partIds.join(","), sense]),
-    );
-    const planned = clusters.map((cluster, position) => ({
-      cluster,
-      kept: bySignature.get(cluster.partIds.join(",")),
-      position,
-    }));
-    const kept = planned.flatMap(({ kept: sense, position }) =>
-      sense === undefined
-        ? []
-        : [{ id: sense.id, moved: sense.position !== position, position }],
-    );
+    const plan = this.planRewrite(stored, clusters);
 
     await manager.query(
       `delete from morpheme_senses where morpheme_id = $1 and id <> all($2::uuid[])`,
-      [morphemeId, kept.map(({ id }) => id)],
+      [morphemeId, plan.keptIds],
     );
-    await this.movePositions(
-      manager,
-      kept.filter(({ moved }) => moved),
-    );
-    await this.refreshWordSenses(
-      manager,
-      planned.flatMap(({ cluster, kept: sense }) =>
-        sense === undefined ? [] : cluster.assignments,
-      ),
-    );
-    await this.writeNew(
-      manager,
-      morphemeId,
-      planned.filter(({ kept: sense }) => sense === undefined),
-    );
+    await this.movePositions(manager, plan.moving);
+    await this.refreshWordSenses(manager, plan.assignments);
+    await this.writeNew(manager, morphemeId, plan.fresh);
 
-    return kept.length;
+    return plan.keptIds.length;
   }
 
   /** The one model embedding the affix's senses; none, or a mixed state, is a reason to skip. */

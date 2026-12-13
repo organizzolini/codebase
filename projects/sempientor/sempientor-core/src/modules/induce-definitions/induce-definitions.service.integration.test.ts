@@ -15,16 +15,18 @@ import {
 
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
+import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
+import { IngestionService } from "../core/modules/ingestion/ingestion.service";
+import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
+import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
-import { IngestionModule } from "../ingestion/ingestion.module";
-import { IngestionService } from "../ingestion/ingestion.service";
-import { MorphemizeModule } from "../morphemize/morphemize.module";
-import { MorphemizeService } from "../morphemize/morphemize.service";
 
-import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
+import {
+  MAX_DEFINITION_LENGTH,
+  MAX_GLOSS_LENGTH,
+} from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
-import { definitionPrompt, shortenGloss } from "./induce-definitions.utilities";
 
 import type { Model, ModelResult } from "../model/model.types";
 import type { AffixEvidence } from "./induce-definitions.types";
@@ -132,6 +134,26 @@ class RecordingModel implements Model {
   }
 }
 
+/** The prompt the service sends for evidence, written out as the specification gives it. */
+function definitionPrompt(evidence: AffixEvidence): string {
+  const label =
+    { prefix: `${evidence.form}-`, suffix: `-${evidence.form}` }[
+      evidence.kind
+    ] ?? evidence.form;
+
+  return [
+    `You are a lexicographer. Define one sense of the English ${evidence.kind} "${label}".`,
+    'Say what the affix adds to a word, in the way a dictionary does, such as "one who does X" or "not X".',
+    "Use at most twenty words. Do not repeat the affix, list examples or quote the words below.",
+    "",
+    `Words that bear this sense (${evidence.words.length} of ${evidence.totalWords}), with their dictionary glosses:`,
+    ...evidence.words.map(
+      ({ glosses, lemma, partOfSpeech }) =>
+        `- ${lemma} (${partOfSpeech}): ${glosses.length > 0 ? glosses.join("; ") : "no gloss"}`,
+    ),
+  ].join("\n");
+}
+
 /** The direction a fixture sense is placed in, by word and sense position. */
 function directionOf(lemma: string, position: number): Direction {
   switch (lemma) {
@@ -158,6 +180,15 @@ function directionOf(lemma: string, position: number): Direction {
       return "negative";
     }
   }
+}
+
+/** A gloss on one line, cut to the length the prompt shows. */
+function shortenGloss(gloss: string): string {
+  const line = gloss.replaceAll(/\s+/gu, " ").trim();
+
+  return line.length > MAX_GLOSS_LENGTH
+    ? `${line.slice(0, MAX_GLOSS_LENGTH - 1)}…`
+    : line;
 }
 
 /** A vector pointing along a direction, varied a little by `variation`. */
