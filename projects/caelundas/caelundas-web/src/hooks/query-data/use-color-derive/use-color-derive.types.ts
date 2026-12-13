@@ -3,7 +3,7 @@ import type { OklchColor } from "../../../components/querying/query-bar/componen
 // 🏷️ Types
 
 /**
- * What calendar color derive gives.
+ * What color derive gives.
  */
 export interface UseColorDeriveResult {
   /**

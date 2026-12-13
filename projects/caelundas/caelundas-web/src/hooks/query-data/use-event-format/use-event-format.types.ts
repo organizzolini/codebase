@@ -3,7 +3,7 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 // 🏷️ Types
 
 /**
- * What calendar format gives.
+ * What event format gives.
  */
 export interface UseEventFormatResult {
   /**

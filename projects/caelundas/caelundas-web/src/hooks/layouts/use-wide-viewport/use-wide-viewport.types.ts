@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * What calendar viewport gives.
+ * What wide viewport gives.
  */
 export interface UseWideViewportResult {
   /**

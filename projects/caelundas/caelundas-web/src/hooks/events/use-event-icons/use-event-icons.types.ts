@@ -8,7 +8,7 @@ export type GlyphPart =
   | { id: string; kind: "text"; text: string };
 
 /**
- * What calendar icons gives.
+ * What event icons gives.
  */
 export interface UseEventIconsResult {
   /**
