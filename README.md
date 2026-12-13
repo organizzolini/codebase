@@ -36,6 +36,7 @@
 `││├` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
 `││└` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
 `│├` 🧮 **enumerunt** — Explores the positive integers and their attributes\
+`││├` **[enumerunt-core](projects/enumerunt/enumerunt-core)** - Computes the divisor arithmetic of the numbers\
 `││└` **[enumerunt-db](projects/enumerunt/enumerunt-db)** - Stores the numbers and their attributes\
 `│├` 👁️ **ic-suite**\
 `││├` 👔 **conformetry** — Generates code and checks template conformance\

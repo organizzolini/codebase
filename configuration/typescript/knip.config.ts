@@ -412,6 +412,12 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // enumerunt-core: Pure divisor arithmetic. Its testing/ folder holds the Vitest
+    // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
+    "projects/enumerunt/enumerunt-core": {
+      project: "src/**/*.ts",
+    },
+
     // sempientor-core: Word sense library. Its testing/ folder holds the Vitest
     // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
     "projects/sempientor/sempientor-core": {
