@@ -111,7 +111,7 @@ function build(): {
   const ranker = new RankCandidatesService(createMock<Model>());
 
   dataSource.query.mockResolvedValue([]);
-  graphRuns.runOnce.mockImplementation(async (_key, compute) => compute());
+  graphRuns.recordOnce.mockResolvedValue(undefined);
   matcher.matchMorphemes.mockResolvedValue(MATCHES);
   const comment = vi
     .spyOn(ranker, "comment")
@@ -235,19 +235,19 @@ describe(SyntaxService, () => {
       expect(matcher.matchMorphemes).not.toHaveBeenCalled();
     });
 
-    it("answers in a thread of its own keyed by the request as parsed", async () => {
+    it("records the answer in a thread of its own keyed by the request as parsed", async () => {
       expect.hasAssertions();
 
       const { graphRuns, service } = build();
 
       await service.syntax({ description: "  gentle  " });
 
-      expect(graphRuns.runOnce).toHaveBeenCalledExactlyOnceWith(
+      expect(graphRuns.recordOnce).toHaveBeenCalledExactlyOnceWith(
         {
           arguments: { description: "gentle", language: "en", limit: 5 },
           command: "syntax",
         },
-        expect.any(Function),
+        expect.objectContaining({ description: "gentle" }),
       );
     });
 

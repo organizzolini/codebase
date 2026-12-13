@@ -30,20 +30,6 @@ const QUOTA_AFTER = 2;
 let database: DatabaseTestingModule;
 let graphRuns: GraphRunsService;
 
-/** A computation's answer, once it is made. */
-async function answering<Value extends object>(value: Value): Promise<Value> {
-  await Promise.resolve();
-
-  return value;
-}
-
-/** A computation that fails. */
-async function failing(): Promise<never> {
-  await Promise.resolve();
-
-  throw new Error("boom");
-}
-
 /** One invocation of the fake command: `starts` gets the items done before each batch it runs. */
 async function runCommand(
   key: GraphRunKey,
@@ -175,7 +161,7 @@ describe(GraphRunsService, () => {
     expect(second.threadId).not.toBe(first.threadId);
   });
 
-  describe("runOnce", () => {
+  describe("recordOnce", () => {
     /** The threads the checkpoints hold. */
     async function threads(): Promise<number> {
       const { schema } = database.module.get(CheckpointerService).connection();
@@ -186,36 +172,16 @@ describe(GraphRunsService, () => {
       return Number(row?.count);
     }
 
-    it("returns the answer from a new thread each time, resuming none", async () => {
+    it("records each answer in a new thread, resuming none", async () => {
       expect.hasAssertions();
 
       const key = { arguments: { description: "tired" }, command: "syntax" };
       const before = await threads();
-      const first = await graphRuns.runOnce(key, async () =>
-        answering({ value: 1 }),
-      );
-      const second = await graphRuns.runOnce(key, async () =>
-        answering({ value: 2 }),
-      );
 
-      expect([first, second]).toStrictEqual([{ value: 1 }, { value: 2 }]);
+      await graphRuns.recordOnce(key, { value: 1 });
+      await graphRuns.recordOnce(key, { value: 2 });
+
       await expect(threads()).resolves.toBe(before + 2);
-    });
-
-    it("lets a failure through and leaves no thread to resume", async () => {
-      expect.hasAssertions();
-
-      const key = { arguments: { description: "failing" }, command: "syntax" };
-
-      await expect(
-        graphRuns.runOnce(key, async () => failing()),
-      ).rejects.toThrow("boom");
-
-      const resumed = await graphRuns.runOnce(key, async () =>
-        answering({ value: 3 }),
-      );
-
-      expect(resumed).toStrictEqual({ value: 3 });
     });
   });
 });

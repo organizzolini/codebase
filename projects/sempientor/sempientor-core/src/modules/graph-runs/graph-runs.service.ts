@@ -117,6 +117,39 @@ export class GraphRunsService {
       .compile({ checkpointer: await this.checkpointer.saver() });
   }
 
+  /**
+   * Records one answer in a new thread of its own, and never resumes an
+   * earlier thread of the same key: for a command, such as a query, that has
+   * no unfinished work to pick up. The answer is computed before the thread
+   * starts, so a failure leaves no thread.
+   */
+  async recordOnce(
+    { arguments: input, command }: GraphRunKey,
+    answer: object,
+  ): Promise<void> {
+    const { configuration } = this.checkpointer.startThread({
+      argumentsKey: stableHash(input),
+      command,
+    });
+    const graph = await this.batchLoop<OnceState<object>>({
+      nextBatch: async ({ answer: recorded }) => {
+        await Promise.resolve();
+
+        return recorded === null
+          ? { answer, cursor: null, processed: 1 }
+          : "done";
+      },
+    });
+
+    await graph.invoke(
+      {
+        batch: { answer: null, budget: null, cursor: null, processed: 0 },
+        finished: false,
+      },
+      { ...configuration, recursionLimit: batchRecursionLimit(null) },
+    );
+  }
+
   /** The newest unfinished thread of this command and arguments, else a new thread. */
   async resumeOrStart({
     arguments: input,
@@ -237,46 +270,5 @@ export class GraphRunsService {
     );
 
     return { results, resumedFrom: resumedFrom ?? 0 };
-  }
-
-  /**
-   * Computes one answer in a new thread of its own, which records it, and
-   * never resumes an earlier thread of the same key: for a command, such as a
-   * query, that has no unfinished work to pick up. An error propagates.
-   */
-  async runOnce<Result extends object>(
-    { arguments: input, command }: GraphRunKey,
-    compute: () => Promise<Result>,
-  ): Promise<Result> {
-    const { configuration } = this.checkpointer.startThread({
-      argumentsKey: stableHash(input),
-      command,
-    });
-    const graph = await this.batchLoop<OnceState<Result>>({
-      nextBatch: async ({ answer }) =>
-        answer === null
-          ? { answer: await compute(), cursor: null, processed: 1 }
-          : "done",
-    });
-    const bounded = {
-      ...configuration,
-      recursionLimit: batchRecursionLimit(null),
-    };
-
-    await graph.invoke(
-      {
-        batch: { answer: null, budget: null, cursor: null, processed: 0 },
-        finished: false,
-      },
-      bounded,
-    );
-
-    const { batch } = await this.readState(graph, bounded);
-
-    if (batch.answer === null) {
-      throw new TypeError("The thread ended without an answer");
-    }
-
-    return batch.answer;
   }
 }

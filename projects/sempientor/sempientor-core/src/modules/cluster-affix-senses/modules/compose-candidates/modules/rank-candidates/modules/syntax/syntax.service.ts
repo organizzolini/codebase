@@ -37,10 +37,7 @@ import {
 } from "./syntax.utilities";
 
 import type { MorphemeMatches } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
-import type {
-  ComposedCandidate,
-  ComposedCandidates,
-} from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
+import type { ComposedCandidate } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type { CommentedCandidates } from "../../rank-candidates.types";
 import type {
   SyntaxComposition,
@@ -162,6 +159,43 @@ export class SyntaxService {
     }
   }
 
+  /** Composes with the model judge over the best fitting candidates; if a model step fails, once more with no meaning check, saying so. */
+  private async compose(
+    matches: MorphemeMatches,
+    language: string,
+  ): Promise<SyntaxComposition> {
+    const matched = {
+      affixes: matches.affixes,
+      language,
+      roots: matches.roots,
+    };
+
+    try {
+      const composed = await this.composer.compose(
+        { ...matched, maximumMeaningChecks: JUDGE_CEILING },
+        this.ranker.meaningJudge(),
+      );
+
+      return {
+        composed,
+        notes: matchNotes(matches, composed.affixesSkipped),
+        quotaExhausted: false,
+      };
+    } catch (error) {
+      const lost = this.meaningLost(error);
+      const composed = await this.composer.compose({
+        ...matched,
+        maximumMeaningChecks: 0,
+      });
+
+      return {
+        composed,
+        notes: [...matchNotes(matches, composed.affixesSkipped), ...lost.notes],
+        quotaExhausted: lost.quotaExhausted,
+      };
+    }
+  }
+
   /** The morphemes near the description; undefined when a spent quota stopped the embedding. An unset model is typed. */
   private async match(
     description: string,
@@ -215,6 +249,8 @@ export class SyntaxService {
     candidates: readonly ComposedCandidate[],
     language: string,
   ): Promise<SyntaxReading[]> {
+    if (candidates.length === 0) return [];
+
     const forms = await this.dataSource.query<SyntaxMorphemeForm[]>(
       MORPHEME_FORMS_SQL,
       [
@@ -248,7 +284,29 @@ export class SyntaxService {
 
     const request: SyntaxRequest = parsed.data;
 
-    return this.graphRuns.runOnce(
+    const matches = await this.match(request.description, request.language);
+    let result: SyntaxResult;
+
+    if (matches === undefined) {
+      result = emptyResult(request, "quota-exhausted", {
+        quotaExhausted: true,
+      });
+    } else if (matches.reason === null) {
+      const composition = await this.compose(matches, request.language);
+      const { reason } = composition.composed;
+
+      result =
+        reason === null
+          ? await this.answer(request, composition)
+          : emptyResult(request, reason, {
+              notes: composition.notes,
+              quotaExhausted: composition.quotaExhausted,
+            });
+    } else {
+      result = emptyResult(request, matches.reason);
+    }
+
+    await this.graphRuns.recordOnce(
       {
         arguments: {
           description: request.description,
@@ -257,61 +315,9 @@ export class SyntaxService {
         },
         command: "syntax",
       },
-      async () => {
-        const matches = await this.match(request.description, request.language);
-
-        if (matches === undefined) {
-          return emptyResult(request, "quota-exhausted", {
-            quotaExhausted: true,
-          });
-        }
-
-        if (matches.reason !== null) {
-          return emptyResult(request, matches.reason);
-        }
-
-        // Composing with the model judge, then once more with no meaning check if a model step fails, is inline: a method here would deepen the call stack.
-        const matched = {
-          affixes: matches.affixes,
-          language: request.language,
-          roots: matches.roots,
-        };
-        let composed: ComposedCandidates;
-        let lost: Omit<SyntaxComposition, "composed"> = {
-          notes: [],
-          quotaExhausted: false,
-        };
-
-        try {
-          composed = await this.composer.compose(
-            { ...matched, maximumMeaningChecks: JUDGE_CEILING },
-            this.ranker.meaningJudge(),
-          );
-        } catch (error) {
-          lost = this.meaningLost(error);
-          composed = await this.composer.compose({
-            ...matched,
-            maximumMeaningChecks: 0,
-          });
-        }
-
-        const composition: SyntaxComposition = {
-          composed,
-          notes: [
-            ...matchNotes(matches, composed.affixesSkipped),
-            ...lost.notes,
-          ],
-          quotaExhausted: lost.quotaExhausted,
-        };
-        const { reason } = composed;
-
-        return reason === null
-          ? this.answer(request, composition)
-          : emptyResult(request, reason, {
-              notes: composition.notes,
-              quotaExhausted: composition.quotaExhausted,
-            });
-      },
+      result,
     );
+
+    return result;
   }
 }
