@@ -20,6 +20,15 @@ describe(useCalendarIcons, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useCalendarIcons());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.toGlyphParts).toBe(first.toGlyphParts);
+  });
+
   describe(toGlyphParts, () => {
     it("draws each symbol as one icon, in order, spaces kept", () => {
       expect(files("➡️ ♀️ □ ♂️")).toStrictEqual([

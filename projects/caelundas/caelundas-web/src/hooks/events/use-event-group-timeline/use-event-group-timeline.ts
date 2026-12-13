@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { createElement } from "react";
+import { createElement, useCallback } from "react";
 
 import { useNameTint } from "../use-name-tint/use-name-tint";
 import { GROUP_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
@@ -17,35 +17,30 @@ export function useEventGroupTimeline(): UseEventGroupTimelineResult {
   const { getNameTint } = useNameTint();
 
   // 🏗 Setup
+  const createRowCaret = useCallback(
+    (collapsed: boolean): ReactNode =>
+      createElement(collapsed ? ChevronRight : ChevronDown, {
+        "aria-hidden": true,
+        className: "mr-1 inline size-3.5 shrink-0 align-middle",
+      }),
+    [],
+  );
 
-  // 💪 Handlers
-  /**
-   * The class and tint of a row's name pill; muted for the events with no value.
-   */
-  function getRowPill(
-    fallback: boolean,
-    color?: string,
-  ): { className: string; style: CSSProperties | undefined } {
-    return {
+  const getRowPill = useCallback(
+    (
+      fallback: boolean,
+      color?: string,
+    ): { className: string; style: CSSProperties | undefined } => ({
       className: fallback ? "text-muted-foreground truncate" : "truncate",
       style: getNameTint(color ?? null, GROUP_TINT_PERCENT),
-    };
-  }
+    }),
+    [getNameTint],
+  );
+
+  // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return { createRowCaret, getRowPill };
-}
-
-// 🔏 Private Functions
-
-/**
- * The caret a group row leads with: right when closed, down when open.
- */
-function createRowCaret(collapsed: boolean): ReactNode {
-  return createElement(collapsed ? ChevronRight : ChevronDown, {
-    "aria-hidden": true,
-    className: "mr-1 inline size-3.5 shrink-0 align-middle",
-  });
 }
