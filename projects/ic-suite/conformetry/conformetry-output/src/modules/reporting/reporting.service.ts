@@ -16,12 +16,12 @@ import {
 import type {
   FormatLocationArguments,
   FormatReportArguments,
-  ReportFileResult,
-  ReportTotal,
 } from "./reporting.types";
 import type {
   ConformetryDifference,
   InstanceScore,
+  RunTotal,
+  ScoredFileResult,
 } from "@conformetry/interface";
 
 /**
@@ -91,7 +91,7 @@ export class ReportingService {
    * paths relative to the working directory, then each of its differences.
    */
   private formatFileResult(args: {
-    fileResult: ReportFileResult;
+    fileResult: ScoredFileResult;
     index: number;
     workingDirectory: string;
   }): string[] {
@@ -183,7 +183,7 @@ export class ReportingService {
    */
   private formatScores(args: {
     scores: InstanceScore[];
-    total: ReportTotal | undefined;
+    total: RunTotal;
     workingDirectory: string;
   }): string[] {
     const imperfect = args.scores.filter((score) => {
@@ -202,9 +202,7 @@ export class ReportingService {
           workingDirectory: args.workingDirectory,
         });
       }),
-      ...(args.total === undefined
-        ? []
-        : [this.formatTotal(args.total, args.scores)]),
+      this.formatTotal(args.total, args.scores),
       "",
     ];
   }
@@ -214,7 +212,7 @@ export class ReportingService {
    *
    * The host sums the figures; this only counts the instances below threshold.
    */
-  private formatTotal(total: ReportTotal, scores: InstanceScore[]): string {
+  private formatTotal(total: RunTotal, scores: InstanceScore[]): string {
     const belowCount = scores.filter((score) => !score.ok).length;
 
     return `${REPORT_FILE_INDENT}Total${this.formatFraction(total)} across ${String(scores.length)} instance(s), ${String(belowCount)} below threshold`;

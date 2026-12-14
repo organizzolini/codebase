@@ -290,6 +290,24 @@ export interface PreparedValidationPayload {
 }
 // 🏷️ Types
 
+/** Run-level figures summed across every scored instance. */
+export interface RunTotal {
+  /** Combined weight of every failed requirement across the run. */
+  readonly failedWeight: number;
+  /** Share of the run's requirements honoured, from 0 to 1. */
+  readonly score: number;
+  /** Combined weight of every requirement checked across the run. */
+  readonly totalWeight: number;
+}
+
+/** A file result with the figures the report prints beside it. */
+export interface ScoredFileResult extends ValidationFileResult {
+  /** Combined weight of the findings this file reports. */
+  readonly failedWeight: number;
+  /** Share of the file's requirements it honoured, from 0 to 1. */
+  readonly score: number;
+}
+
 /** Errors found in one instance file, for a per-file report heading. */
 export interface ValidationFileResult {
   readonly differences: ConformetryDifference[];

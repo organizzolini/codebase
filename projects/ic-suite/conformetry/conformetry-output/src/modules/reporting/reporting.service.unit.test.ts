@@ -4,13 +4,17 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReportingService } from "./reporting.service";
 
-import type { ReportFileResult } from "./reporting.types";
 import type {
   InstanceScore,
+  RunTotal,
+  ScoredFileResult,
   ValidationFileResult,
 } from "@conformetry/interface";
 
 const WORKING_DIRECTORY = "/workspace";
+
+/** Totals of a run with nothing to report, for calls that do not print one. */
+const EMPTY_TOTAL: RunTotal = { failedWeight: 0, score: 1, totalWeight: 0 };
 
 /**
  * Builds a failing file with the figures the host computes for it: the weight
@@ -19,7 +23,7 @@ const WORKING_DIRECTORY = "/workspace";
 function createFileResult(
   differences: ValidationFileResult["differences"],
   totalWeight = 1,
-): ReportFileResult {
+): ScoredFileResult {
   const failedWeight = differences.reduce((total, difference) => {
     return total + (difference.weight ?? 1);
   }, 0);
@@ -53,6 +57,7 @@ describe(ReportingService, () => {
   it("returns a success message when nothing failed", () => {
     const report = service.formatReport({
       fileResults: [],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -66,6 +71,7 @@ describe(ReportingService, () => {
           { differenceType: "code", fix: "Add it.", message: "Missing thing" },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -90,6 +96,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -114,6 +121,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -134,6 +142,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -153,6 +162,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -175,6 +185,7 @@ describe(ReportingService, () => {
           109,
         ),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -196,6 +207,7 @@ describe(ReportingService, () => {
           },
         ]),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -217,6 +229,7 @@ describe(ReportingService, () => {
           2,
         ),
       ],
+      total: EMPTY_TOTAL,
       workingDirectory: WORKING_DIRECTORY,
     });
 
@@ -243,6 +256,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({})],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -257,6 +271,7 @@ describe(ReportingService, () => {
         scores: [
           createScore({ failedWeight: 1, score: 0.993, totalWeight: 151 }),
         ],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -269,6 +284,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({})],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -282,6 +298,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({ ok: true, threshold: 0.75 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -309,6 +326,7 @@ describe(ReportingService, () => {
       const report = service.formatReport({
         fileResults: [],
         scores: [createScore({ failedWeight: 0, ok: true, score: 1 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -329,6 +347,7 @@ describe(ReportingService, () => {
           ]),
         ],
         scores: [createScore({ ok: true, threshold: 0.75 })],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 
@@ -341,6 +360,7 @@ describe(ReportingService, () => {
     it("renders a report with no scores at all", () => {
       const report = service.formatReport({
         fileResults: [],
+        total: EMPTY_TOTAL,
         workingDirectory: WORKING_DIRECTORY,
       });
 

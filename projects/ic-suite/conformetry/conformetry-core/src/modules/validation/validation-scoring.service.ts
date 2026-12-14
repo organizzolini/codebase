@@ -8,8 +8,6 @@ import { DEFAULT_THRESHOLD, SCORE_KEY_SEPARATOR } from "./validation.constants";
 
 import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type {
-  RunTotal,
-  ScoredFileResult,
   ScoredRun,
   ScoreInstanceArguments,
   ScoreInstancesArguments,
@@ -17,6 +15,8 @@ import type {
 } from "./validation.types";
 import type {
   InstanceScore,
+  RunTotal,
+  ScoredFileResult,
   ValidationFileResult,
 } from "@conformetry/interface";
 

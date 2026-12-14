@@ -30,5 +30,7 @@ export type {
   LanguageValidatorResult,
   PreparedValidationDocument,
   PreparedValidationPayload,
+  RunTotal,
+  ScoredFileResult,
   ValidationFileResult,
 } from "./modules/conformetry-interface/conformetry-interface.types";

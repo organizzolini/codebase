@@ -468,8 +468,9 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-core",
+        "name:configuration",
         "name:conformetry-interface",
+        "name:observability",
         "name:testing",
       ],
       sourceTag: "name:conformetry-output",

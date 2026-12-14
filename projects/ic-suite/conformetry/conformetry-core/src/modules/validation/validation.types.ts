@@ -8,6 +8,8 @@ import type {
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type {
   InstanceScore,
+  RunTotal,
+  ScoredFileResult,
   ValidationFileResult,
 } from "@conformetry/interface";
 
@@ -24,16 +26,6 @@ export interface PlaceholderInference {
   readonly instance: MatchedInstance;
   /** The stand-in of every placeholder nothing revealed, keyed by name. */
   readonly missing: Record<string, string>;
-}
-
-/** Run-level figures summed across every scored instance. */
-export interface RunTotal {
-  /** Combined weight of every failed requirement across the run. */
-  readonly failedWeight: number;
-  /** Share of the run's requirements honoured, from 0 to 1. */
-  readonly score: number;
-  /** Combined weight of every requirement checked across the run. */
-  readonly totalWeight: number;
 }
 
 /** Arguments for one validation run. */
@@ -75,14 +67,6 @@ export interface RunValidationResult {
    * the instance drifted or the glob is wrong.
    */
   readonly unmatched: UnmatchedInstance[];
-}
-
-/** A file result with the figures the report prints beside it. */
-export interface ScoredFileResult extends ValidationFileResult {
-  /** Combined weight of the findings this file reports. */
-  readonly failedWeight: number;
-  /** Share of the file's requirements it honoured, from 0 to 1. */
-  readonly score: number;
 }
 
 /** A run's file results and total, with the figures the report prints. */
