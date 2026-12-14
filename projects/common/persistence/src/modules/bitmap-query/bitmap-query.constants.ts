@@ -4,8 +4,14 @@
 
 /** A table, column or sort name that is not a plain lowercase identifier. */
 export class BitmapIdentifierError extends Error {
-  constructor(public readonly identifier: string) {
-    super(`${identifier} is not a lowercase identifier ([a-z_][a-z0-9_]*).`);
+  constructor(
+    public readonly identifier: string,
+    reason?: string,
+  ) {
+    super(
+      reason ??
+        `${identifier} is not a lowercase identifier ([a-z_][a-z0-9_]*).`,
+    );
   }
 
   override name = "BitmapIdentifierError";
@@ -19,6 +25,14 @@ export class UnknownSlugError extends Error {
 
   override name = "UnknownSlugError";
 }
+
+/** The aggregates a measure may name. */
+export const BITMAP_AGGREGATES: ReadonlySet<string> = new Set([
+  "count",
+  "max",
+  "min",
+  "sum",
+]);
 
 /** What a name must match to be quoted into SQL. */
 export const BITMAP_IDENTIFIER_PATTERN = /^[a-z_][a-z0-9_]*$/;

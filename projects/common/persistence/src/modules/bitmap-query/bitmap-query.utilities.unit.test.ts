@@ -102,6 +102,8 @@ describe("the bitmap query compiler", () => {
 
       expect(text).toContain('max(m."size")');
       expect(text).toContain("count(*)");
+      expect(text).toContain("rb_iterate(final.bitmap) as member");
+      expect(text).not.toContain("rb_contains");
       expect(parameters).toStrictEqual(
         expect.arrayContaining(["total", "max_size"]),
       );

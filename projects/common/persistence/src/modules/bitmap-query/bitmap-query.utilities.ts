@@ -1,4 +1,5 @@
 import {
+  BITMAP_AGGREGATES,
   BITMAP_ALL,
   BITMAP_EMPTY,
   BITMAP_IDENTIFIER_PATTERN,
@@ -166,6 +167,45 @@ export function referencesOf(
 
 // 🔏 Private Functions
 
+/** The SQL aggregate of one measure over the member rows `m`, as `alias`. */
+function aggregateOf(
+  { aggregate, column, name }: BitmapMeasure,
+  alias: string,
+): string {
+  if (!BITMAP_AGGREGATES.has(aggregate)) {
+    throw new BitmapIdentifierError(
+      aggregate,
+      `${aggregate} is not an aggregate: count, max, min or sum.`,
+    );
+  }
+  if (aggregate === "count") {
+    return `count(*) as ${alias}`;
+  }
+  if (column === undefined) {
+    throw new BitmapIdentifierError(
+      name,
+      `The ${aggregate} measure ${name} needs a column.`,
+    );
+  }
+
+  return `${aggregate}(m.${quote(column)}) as ${alias}`;
+}
+
+/** Fails on a measure name used twice, which would collapse into one key. */
+function assertDistinct(measures: readonly BitmapMeasure[]): void {
+  const seen = new Set<string>();
+
+  for (const { name } of measures) {
+    if (seen.has(name)) {
+      throw new BitmapIdentifierError(
+        name,
+        `The measure name ${name} is used twice.`,
+      );
+    }
+    seen.add(name);
+  }
+}
+
 /** Throws a `RangeError` unless `limit` and `offset` are non-negative integers. */
 function assertPage({ limit, offset }: BitmapPosition["page"]): void {
   for (const value of [limit, offset]) {
@@ -173,6 +213,15 @@ function assertPage({ limit, offset }: BitmapPosition["page"]): void {
       throw new RangeError(bitmapRangeMessage("A page number", value));
     }
   }
+}
+
+/** The name itself, after checking that it is a plain lowercase identifier. */
+function checked(name: string): string {
+  if (!BITMAP_IDENTIFIER_PATTERN.test(name)) {
+    throw new BitmapIdentifierError(name);
+  }
+
+  return name;
 }
 
 /** `rb_and` or `rb_or` of two bitmap expressions. */
@@ -258,25 +307,20 @@ function measuresOf(
     return undefined;
   }
 
-  const aggregates = measures.map(({ aggregate, column }, index) => {
-    if (aggregate === "count") {
-      return `count(*) as measure_${String(index)}`;
-    }
-    if (column === undefined) {
-      throw new BitmapIdentifierError("");
-    }
+  assertDistinct(measures);
 
-    return `${aggregate}(m.${quote(column)}) as measure_${String(index)}`;
-  });
+  const aggregates = measures.map((measure, index) =>
+    aggregateOf(measure, `measure_${String(index)}`),
+  );
   const pairs = measures.map(
     ({ name }, index) =>
-      `${names.bind(quoteName(name))}::text, measured.measure_${String(index)}`,
+      `${names.bind(checked(name))}::text, measured.measure_${String(index)}`,
   );
 
   return {
     join: (restricted) =>
       `left join lateral (select ${restricted ? "rb_and((select bitmap from c), paged.heading_bitmap)" : "paged.heading_bitmap"} as bitmap) as final on true
-left join lateral (select ${aggregates.join(", ")} from ${names.members.table} m where rb_contains(final.bitmap, m.${names.members.key}::integer)) as measured on true`,
+left join lateral (select ${aggregates.join(", ")} from rb_iterate(final.bitmap) as member join ${names.members.table} m on m.${names.members.key} = member) as measured on true`,
     select: `jsonb_build_object(${pairs.join(", ")}) as measures`,
   };
 }
@@ -334,18 +378,7 @@ function nameTables({ filters, groups, members }: BitmapTables): {
 
 /** Quotes a name that is a plain lowercase identifier. */
 function quote(name: string): string {
-  if (!BITMAP_IDENTIFIER_PATTERN.test(name)) {
-    throw new BitmapIdentifierError(name);
-  }
-
-  return `"${name}"`;
-}
-
-/** A result key, unquoted but checked as an identifier. */
-function quoteName(name: string): string {
-  quote(name);
-
-  return name;
+  return `"${checked(name)}"`;
 }
 
 /** The bitmap of the members whose column falls in `[start, end)`. */

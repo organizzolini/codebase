@@ -592,7 +592,6 @@ describe(BitmapQueryService, () => {
     it.each([
       ["a column", { aggregate: "sum", column: "size; drop", name: "x" }],
       ["a name", { aggregate: "count", name: "Bad Name" }],
-      ["a missing column", { aggregate: "max", name: "x" }],
     ] as const)(
       "rejects %s that is not an identifier",
       async (_what, measure) => {
@@ -601,6 +600,48 @@ describe(BitmapQueryService, () => {
         );
       },
     );
+  });
+
+  describe("measure validation", () => {
+    const isMeasures = (value: unknown[]): value is BitmapMeasure[] =>
+      value.length >= 0;
+    const rejecting = async (measures: unknown[]): Promise<unknown> => {
+      if (!isMeasures(measures)) {
+        return undefined;
+      }
+
+      return service.level(TABLES, query({ measures }), {
+        page: PAGE,
+        path: [],
+      });
+    };
+
+    it.each([
+      [
+        "an aggregate that is not count, max, min or sum",
+        [{ aggregate: "avg", name: "x" }],
+        /avg/,
+      ],
+      [
+        "the measure that lacks its column",
+        [
+          { aggregate: "max", column: "size", name: "fine" },
+          { aggregate: "max", name: "unfinished" },
+        ],
+        /unfinished/,
+      ],
+      [
+        "a measure name used twice",
+        [
+          { aggregate: "count", name: "twice" },
+          { aggregate: "sum", column: "size", name: "twice" },
+        ],
+        /twice/,
+      ],
+    ])("rejects %s, naming it", async (_what, measures, message) => {
+      await expect(rejecting(measures)).rejects.toThrow(BitmapIdentifierError);
+      await expect(rejecting(measures)).rejects.toThrow(message);
+    });
   });
 
   describe("unknown slugs", () => {
