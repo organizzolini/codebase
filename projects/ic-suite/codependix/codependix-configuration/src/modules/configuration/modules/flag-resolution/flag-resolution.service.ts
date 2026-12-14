@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { InputService } from "../input/input.service";
-
+import { InputService } from "../../../input/input.service";
 import {
   CHECK_BOUNDARIES,
   CHECK_NAMES,
@@ -9,9 +8,9 @@ import {
   CHECK_SEPARATOR,
   RUN_MODE_CHOICES,
   RUN_MODE_SUBJECT,
-} from "./configuration.constants";
+} from "../../configuration.constants";
 
-import type { MapCommandOptions } from "./configuration.types";
+import type { MapCommandOptions } from "../../configuration.types";
 import type { RunMode, RunModeSelection } from "@codependix/core";
 
 /**

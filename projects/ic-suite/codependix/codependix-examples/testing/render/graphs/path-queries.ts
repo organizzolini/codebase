@@ -1,12 +1,9 @@
-import { pathQueryService } from "./builders";
-import { fence } from "./document";
-import {
-  ATLAS_CHAIN,
-  buildProjectGraph,
-  readProjects,
-} from "./graphs/nx-graphs";
+import { pathQueryService } from "../builders";
+import { fence } from "../document";
 
-import type { ExampleDocument, ExampleSection } from "./render.types";
+import { ATLAS_CHAIN, buildProjectGraph, readProjects } from "./nx-graphs";
+
+import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 
 /** Builds the path-queries example document. */

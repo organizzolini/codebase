@@ -11,9 +11,9 @@ import {
   ConfigurationFileNotFoundError,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
   UnknownConfigurationFileTypeError,
-} from "./configuration.constants";
+} from "../../configuration.constants";
 
-import type { CodependixConfiguration } from "./configuration.types";
+import type { CodependixConfiguration } from "../../configuration.types";
 
 /**
  * Reads and parses codependix configuration files from disk.

@@ -1,5 +1,5 @@
 import { deliveryService } from "../builders";
-import { resolveExample } from "../paths";
+import { resolveExample } from "../reading-order";
 
 import * as nestjsGraphs from "./nestjs-graphs";
 import {

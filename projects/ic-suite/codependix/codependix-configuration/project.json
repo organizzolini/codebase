@@ -8,6 +8,7 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:configuration",
+    "layout:nested",
     "name:codependix-configuration",
     "type:package"
   ],

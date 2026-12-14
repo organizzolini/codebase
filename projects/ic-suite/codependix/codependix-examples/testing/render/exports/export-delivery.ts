@@ -12,7 +12,7 @@ import {
 } from "../builders";
 import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
-import { buildExampleAnchor } from "../paths";
+import { buildExampleAnchor } from "../reading-order";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {

@@ -14,7 +14,7 @@ import {
 } from "./render/graphs/nx-graphs";
 import * as pythonImports from "./render/graphs/python-imports";
 import * as typescriptImports from "./render/graphs/typescript-imports";
-import { resolveExample } from "./render/paths";
+import { resolveExample } from "./render/reading-order";
 
 describe("codependix example graphs", () => {
   describe("nx graphs", () => {

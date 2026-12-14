@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { typescriptService } from "../builders";
 import { fence, table } from "../document";
-import { resolveExample } from "../paths";
+import { resolveExample } from "../reading-order";
 
 import type { ExampleDocument } from "../render.types";
 import type {

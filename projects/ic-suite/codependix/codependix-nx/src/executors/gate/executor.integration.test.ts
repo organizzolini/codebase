@@ -12,7 +12,7 @@ import {
 import gateBatchExecutor from "./batch-executor";
 import gateExecutor from "./executor";
 
-import type { GateExecutorOptions } from "./executor.types";
+import type { GateExecutorOptions } from "./executor";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 

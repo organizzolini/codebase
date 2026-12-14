@@ -9,6 +9,7 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:cli",
+    "layout:nested",
     "name:codependix-nx",
     "type:package"
   ],

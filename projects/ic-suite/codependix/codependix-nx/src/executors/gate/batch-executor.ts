@@ -11,10 +11,16 @@ import type {
   RunGateBatchTask,
 } from "../../modules/batch/batch.types";
 import type { GateService } from "../../modules/gate/gate.service";
-import type {
-  GateBatchExecutorArguments,
-  GateExecutorOptions,
-} from "./executor.types";
+import type { GateExecutorOptions } from "./executor";
+import type { ExecutorContext, TaskGraph } from "@nx/devkit";
+
+/** The four arguments Nx passes a batch executor, in order. */
+type GateBatchExecutorArguments = [
+  taskGraph: TaskGraph,
+  options: Record<string, GateExecutorOptions>,
+  overrides: GateExecutorOptions,
+  context: ExecutorContext,
+];
 
 /** What resolving one task's configuration came to: a task, or its failure. */
 type ResolvedTask =

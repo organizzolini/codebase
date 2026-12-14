@@ -2,8 +2,11 @@
 
 import { resolveGateService } from "../../modules/plugin/plugin-context.utilities";
 
-import type { GateExecutorOptions } from "./executor.types";
+import type { GateOptions } from "../../modules/gate/gate.types";
 import type { ExecutorContext } from "@nx/devkit";
+
+/** Options the gate executor accepts — see `schema.json` beside this. */
+export type GateExecutorOptions = GateOptions;
 
 /**
  * Fails a project's task when a boundary finding is charged to that project. A broken
