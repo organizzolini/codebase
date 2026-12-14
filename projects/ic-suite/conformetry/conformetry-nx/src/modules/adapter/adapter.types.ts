@@ -1,9 +1,6 @@
 // 🏷️ Types
 
-import type {
-  FileSystemAdapter,
-  FormatterAdapter,
-} from "@conformetry/generation";
+import type { FileSystemAdapter, FormatterAdapter } from "@conformetry/core";
 import type { Tree } from "@nx/devkit";
 
 /** Arguments for building the adapters that back one generator run. */

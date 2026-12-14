@@ -4,7 +4,7 @@ import {
   DEFAULT_ERROR_WEIGHT,
   PERFECT_SCORE,
   ScoringService,
-} from "@conformetry/languages";
+} from "@conformetry/core";
 import { Injectable } from "@nestjs/common";
 
 import {

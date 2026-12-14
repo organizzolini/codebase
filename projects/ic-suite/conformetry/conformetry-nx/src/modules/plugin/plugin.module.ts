@@ -1,7 +1,6 @@
-import { GenerationModule } from "@conformetry/generation";
+import { GenerationModule, ValidationModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { ReportingModule } from "@conformetry/output";
-import { ValidationModule } from "@conformetry/validation";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

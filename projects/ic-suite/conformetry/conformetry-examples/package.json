@@ -1,10 +1,9 @@
 {
   "dependencies": {
-    "@conformetry/generation": "workspace:*",
+    "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
     "@conformetry/nx": "workspace:*",
     "@conformetry/output": "workspace:*",
-    "@conformetry/validation": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "reflect-metadata": "catalog:"

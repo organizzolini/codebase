@@ -1,4 +1,4 @@
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService } from "@conformetry/core";
 import { ConfigurationService, InputError } from "@conformetry/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -32,11 +32,11 @@ describe("the conformetry plugin installed from a registry", () => {
     packages: [
       "@conformetry/input",
       "@conformetry/interface",
-      "@conformetry/generation",
-      "@conformetry/languages",
+      "@conformetry/core",
+      "@conformetry/core",
       "@conformetry/nx",
       "@conformetry/output",
-      "@conformetry/validation",
+      "@conformetry/core",
     ],
     workspaceRoot: WORKSPACE_ROOT,
   });

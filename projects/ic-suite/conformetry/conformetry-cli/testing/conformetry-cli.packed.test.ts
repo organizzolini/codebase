@@ -28,10 +28,10 @@ describe("the packed conformetry command", () => {
       "@conformetry/cli",
       "@conformetry/input",
       "@conformetry/interface",
-      "@conformetry/generation",
-      "@conformetry/languages",
+      "@conformetry/core",
+      "@conformetry/core",
       "@conformetry/output",
-      "@conformetry/validation",
+      "@conformetry/core",
     ],
     workspaceRoot: WORKSPACE_ROOT,
   });

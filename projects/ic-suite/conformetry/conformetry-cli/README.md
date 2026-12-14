@@ -42,11 +42,11 @@ section comment does.
 
 ## Install
 
-| Package                                               | Install when                                   |
-| ----------------------------------------------------- | ---------------------------------------------- |
-| `@conformetry/cli`                                    | You want the `conformetry` command             |
-| `@conformetry/nx`                                     | Your workspace is an Nx monorepo               |
-| `@conformetry/generation` + `@conformetry/validation` | You are embedding conformetry in your own tool |
+| Package             | Install when                                   |
+| ------------------- | ---------------------------------------------- |
+| `@conformetry/cli`  | You want the `conformetry` command             |
+| `@conformetry/nx`   | Your workspace is an Nx monorepo               |
+| `@conformetry/core` | You are embedding conformetry in your own tool |
 
 ```bash
 npm install --save-dev @conformetry/cli
@@ -460,18 +460,16 @@ graph — and every other package declares exactly which siblings it may import.
 
 ### Runtime
 
-| Package                                                          | Role                                                                                                                                                                  |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@conformetry/interface`](../conformetry-interface/README.md)   | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
-| [`@conformetry/input`](../conformetry-input/README.md)           | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                        |
-| [`@conformetry/generation`](../conformetry-generation/README.md) | The generator lifecycle, rendering each template through the configuration layer                                                                                      |
-| [`@conformetry/validation`](../conformetry-validation/README.md) | Validation orchestration, language routing, finding deduplication                                                                                                     |
-| [`@conformetry/languages`](../conformetry-languages/README.md)   | Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
-| [`@conformetry/output`](../conformetry-output/README.md)         | Every render target: the validation report and the template and instance inventory                                                                                    |
+| Package                                                        | Role                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@conformetry/interface`](../conformetry-interface/README.md) | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                                                                                                |
+| [`@conformetry/input`](../conformetry-input/README.md)         | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                                                                                                |
+| [`@conformetry/core`](../conformetry-core/README.md)           | Template generation, language comparison, and validation orchestration. Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
+| [`@conformetry/output`](../conformetry-output/README.md)       | Every render target: the validation report and the template and instance inventory                                                                                                                                                            |
 
 ### Languages
 
-`@conformetry/languages` holds one module per Language, all reached through its
+`@conformetry/core` holds one module per Language, all reached through its
 single `LanguagesModule` facade rather than as separate packages.
 
 | Module       | Extensions                       |
@@ -493,7 +491,7 @@ Both runtimes are NestJS providers, so a host wires them the way it wires
 anything else:
 
 ```ts
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService } from "@conformetry/core";
 
 const result = await generationService.runGenerator({
   configurationDirectoryPath: "/workspace/configuration",

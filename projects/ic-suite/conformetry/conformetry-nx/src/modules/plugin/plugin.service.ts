@@ -1,10 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService, ValidationService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
-import { ValidationService } from "@conformetry/validation";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -40,7 +39,7 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./plugin.types";
-import type { GeneratorDefinition } from "@conformetry/generation";
+import type { GeneratorDefinition } from "@conformetry/core";
 import type { Instance, TemplateDefinition } from "@conformetry/input";
 
 /**

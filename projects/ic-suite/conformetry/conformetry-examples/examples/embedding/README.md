@@ -49,10 +49,10 @@ Six services do the work:
 | Service | Package | What it is asked for |
 | ------- | ------- | -------------------- |
 | `ConfigurationService` | `@conformetry/input` | `loadConformetryConfiguration(path)` |
-| `GenerationService` | `@conformetry/generation` | `runGenerator({ configurationDirectoryPath, definition, inputs, instancePath })` |
+| `GenerationService` | `@conformetry/core` | `runGenerator({ configurationDirectoryPath, definition, inputs, instancePath })` |
 | `InstanceDiscoveryService` | `@conformetry/input` | `findInstances({ patterns, workingDirectory })` |
 | `TemplateDiscoveryService` | `@conformetry/input` | `collectTemplates({ configuration, workingDirectory })` |
-| `ValidationService` | `@conformetry/validation` | `validate({ instances, templates })` |
+| `ValidationService` | `@conformetry/core` | `validate({ instances, templates })` |
 | `ReportingService` | `@conformetry/output` | `formatReport({ fileResults, scores, workingDirectory })` |
 
 Note what the host itself is responsible for: **expanding globs into
@@ -64,7 +64,7 @@ so the validation package never needs to know what a workspace is.
 
 Filesystem and formatter access go through **adapters** —
 `FileSystemAdapter` and `FormatterAdapter`, both exported from
-`@conformetry/generation` — which is how `@conformetry/nx` reuses this runtime
+`@conformetry/core` — which is how `@conformetry/nx` reuses this runtime
 unchanged against a virtual `Tree`. This script supplies neither, so generation
 falls back to the real filesystem and no formatter, which is what the
 command-line host does too.

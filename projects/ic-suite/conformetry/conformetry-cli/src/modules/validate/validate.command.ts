@@ -1,9 +1,9 @@
+import { ValidationService } from "@conformetry/core";
 import {
   ALL_TEMPLATES_SELECTION,
   ConfigurationService,
 } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
-import { ValidationService } from "@conformetry/validation";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -15,13 +15,13 @@ import {
 } from "../../conformetry-cli.constants.js";
 
 import type { ValidateCommandOptions } from "./validate.types.js";
+import type { RunValidationResult } from "@conformetry/core";
 import type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
   Instance,
 } from "@conformetry/input";
-import type { RunValidationResult } from "@conformetry/validation";
 
 /**
  * Validates instances against their conformetry templates.

@@ -1,4 +1,4 @@
-import { ScoringService } from "@conformetry/languages";
+import { ScoringService } from "@conformetry/core";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

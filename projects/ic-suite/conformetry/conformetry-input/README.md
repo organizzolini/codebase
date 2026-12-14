@@ -60,7 +60,7 @@ export default conformetryConfiguration;
 | `inputs` | | The values it substitutes, as JSON Schema fragments |
 | `instances` | | Where this generator's output already lives |
 | `description` | | Shown when a host lists or prompts for generators |
-| `hooks` | | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/generation`](../conformetry-generation/README.md) |
+| `hooks` | | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/core`](../conformetry-core/README.md) |
 
 Both `inputs` and `instances` may be omitted. A generator with neither renders
 a fixed template nobody validates, which is legal.
@@ -123,7 +123,7 @@ apart.
 > instance path, and a value supplied here always wins. Generation has no
 > instance to read, so there a placeholder nobody supplied still raises
 > `MissingSubstitutionError` — see
-> [`@conformetry/generation`](../conformetry-generation/README.md) for why, and
+> [`@conformetry/core`](../conformetry-core/README.md) for why, and
 > for the section syntax a template uses to make a placeholder optional.
 
 `exclude` drops any instance whose own path — the directory a pattern found, or

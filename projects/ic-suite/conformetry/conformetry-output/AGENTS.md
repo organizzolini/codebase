@@ -1,6 +1,6 @@
 # conformetry-output
 
-Console rendering, JSON reporting, and formatting for Conformetry conformance results. It depends on `@conformetry/interface`, `@conformetry/languages`.
+Console rendering, JSON reporting, and formatting for Conformetry conformance results. It depends on `@conformetry/interface`, `@conformetry/core`.
 
 ## Modules
 

@@ -1,6 +1,6 @@
+import { ValidationService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
-import { ValidationService } from "@conformetry/validation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";

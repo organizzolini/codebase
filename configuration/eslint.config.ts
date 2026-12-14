@@ -454,51 +454,32 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["name:conformetry-interface", "name:testing"],
       sourceTag: "name:conformetry-input",
     },
+    // One rule for the analysis package, `conformetry-core`, which holds every
+    // Language, the existence pass, the scoring primitives, and validation.
+    // Jupyter's delegation to JSON, markdown, and Python is an intra-package
+    // import that no rule polices; accepted.
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-input",
         "name:conformetry-interface",
         "name:testing",
       ],
-      sourceTag: "name:conformetry-generation",
-    },
-    // One rule for every Language, because they share one package,
-    // `conformetry-languages`, with the existence pass and the shared
-    // scoring primitives. Jupyter's delegation to JSON, markdown, and Python
-    // is an intra-package import that no rule polices; accepted.
-    {
-      onlyDependOnLibsWithTags: [
-        "name:conformetry-input",
-        "name:conformetry-interface",
-        "name:testing",
-      ],
-      sourceTag: "name:conformetry-languages",
+      sourceTag: "name:conformetry-core",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-input",
+        "name:conformetry-core",
         "name:conformetry-interface",
-        "name:conformetry-languages",
-        "name:testing",
-      ],
-      sourceTag: "name:conformetry-validation",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:conformetry-interface",
-        "name:conformetry-languages",
-        "name:conformetry-validation",
         "name:testing",
       ],
       sourceTag: "name:conformetry-output",
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:conformetry-core",
         "name:conformetry-input",
         "name:conformetry-interface",
-        "name:conformetry-generation",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:observability",
         "name:testing",
       ],
@@ -506,11 +487,10 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:conformetry-core",
         "name:conformetry-input",
         "name:conformetry-interface",
-        "name:conformetry-generation",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:observability",
         "name:testing",
       ],
@@ -522,12 +502,11 @@ const MODULE_BOUNDARIES = {
     // own, so nothing ever needs to import it.
     {
       onlyDependOnLibsWithTags: [
+        "name:conformetry-core",
         "name:conformetry-input",
         "name:conformetry-interface",
-        "name:conformetry-generation",
         "name:conformetry-nx",
         "name:conformetry-output",
-        "name:conformetry-validation",
         "name:testing",
       ],
       sourceTag: "name:conformetry-examples",

@@ -3,10 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { GenerationModule, GenerationService } from "@conformetry/generation";
+import {
+  GenerationModule,
+  GenerationService,
+  ValidationModule,
+  ValidationService,
+} from "@conformetry/core";
 import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { ReportingModule, ReportingService } from "@conformetry/output";
-import { ValidationModule, ValidationService } from "@conformetry/validation";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 

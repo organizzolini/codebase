@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService } from "@conformetry/core";
 import {
   ConfigurationService,
   InputError,
