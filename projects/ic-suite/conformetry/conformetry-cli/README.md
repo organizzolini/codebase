@@ -487,20 +487,19 @@ logic of its own.
 
 ## Embedding
 
-Both runtimes are NestJS providers, so a host wires them the way it wires
-anything else:
+The run is a NestJS provider in `@conformetry/core`, so a host imports
+`RunModule` and calls `RunService`, which resolves the configuration and
+renders through `@conformetry/output`:
 
 ```ts
-import { GenerationService } from "@conformetry/core";
+import { RunModule, RunService } from "@conformetry/core";
 
-const result = await generationService.runGenerator({
-  configurationDirectoryPath: "/workspace/configuration",
-  definition: {
-    name: "nestjs-service-module",
-    templateDirectoryPath: "templates/nestjs-service-module",
-  },
-  inputs: { name: "billing" },
-  instancePath: "packages/billing/src/modules",
+const result = await runService.generate({
+  configurationPath: "configuration/conformetry.config.ts",
+  directory: "packages/billing/src/modules",
+  rawArguments: ["--name=billing"],
+  template: "nestjs-service-module",
+  workingDirectory: process.cwd(),
 });
 ```
 

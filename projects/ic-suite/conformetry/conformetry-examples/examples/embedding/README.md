@@ -20,45 +20,38 @@ The script is [`embed.ts`](embed.ts), and it is about a hundred lines.
 
 ## What it wires
 
-Both runtimes are NestJS providers, so a host wires them the way it wires
-anything else:
+Everything is a NestJS provider, so a host wires conformetry the way it wires
+anything else. `@conformetry/core` owns the run, so the simplest host imports
+`RunModule` and calls `RunService`:
 
 ```ts
-@Module({
-  imports: [
-    ConfigurationModule,
-    GenerationModule,
-    TemplateDiscoveryModule,
-    ValidationModule,
-  ],
-})
+@Module({ imports: [RunModule] })
 class EmbeddedConformetryModule {}
 
 const context = await NestFactory.createApplicationContext(
   EmbeddedConformetryModule,
   { abortOnError: false, logger: false },
 );
+const runService = context.get(RunService);
 ```
 
-`ValidationModule` re-exports the discovery, reporting, and scoring modules it
-already depends on, so a host that validates gets instance matching and report
-rendering without naming them.
+`RunService` resolves the configuration, narrows templates and instances,
+renders the report through `@conformetry/output`, and returns results or typed
+errors. It never logs or sets an exit code: the host does.
 
-Six services do the work:
+| Method              | What it is asked for                                                         |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `generate`          | `{ configurationPath, directory, rawArguments, template, workingDirectory }` |
+| `generateInstance`  | `{ configurationPath, definition, inputs, instancePath, workingDirectory }`  |
+| `validate`          | `{ configurationPath, instanceGlobs, templateNames, workingDirectory }`      |
+| `validateInstances` | `{ configuration, instances, workingDirectory }`                             |
 
-| Service | Package | What it is asked for |
-| ------- | ------- | -------------------- |
-| `ConfigurationService` | `@conformetry/input` | `loadConformetryConfiguration(path)` |
-| `GenerationService` | `@conformetry/core` | `runGenerator({ configurationDirectoryPath, definition, inputs, instancePath })` |
-| `InstanceDiscoveryService` | `@conformetry/core` | `findInstances({ patterns, workingDirectory })` |
-| `TemplateDiscoveryService` | `@conformetry/core` | `collectTemplates({ configuration, workingDirectory })` |
-| `ValidationService` | `@conformetry/core` | `validate({ instances, templates })` |
-| `ReportingService` | `@conformetry/output` | `formatReport({ fileResults, scores, workingDirectory })` |
-
-Note what the host itself is responsible for: **expanding globs into
-instances**. `ValidationService.validate` takes instances, not patterns, because
-an Nx plugin filters by project tags and a command-line host reads a config —
-so the validation package never needs to know what a workspace is.
+[`embed.ts`](embed.ts) shows the layer beneath: it wires `ConfigurationModule`,
+`GenerationModule`, `InstanceDiscoveryModule`, `TemplateDiscoveryModule`,
+`ValidationModule` and `ReportingModule` itself, for a host that needs to
+expand instances its own way. Either way, nothing here knows what a workspace
+is: an Nx plugin filters by project tags and a command-line host reads a
+config, so each supplies its own instances.
 
 ## Where the seams are
 
@@ -79,7 +72,12 @@ The script needs `reflect-metadata` imported first, and it needs to be compiled
 by something that preserves decorator metadata:
 
 ```json
-{ "compilerOptions": { "emitDecoratorMetadata": true, "experimentalDecorators": true } }
+{
+  "compilerOptions": {
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true
+  }
+}
 ```
 
 The target that runs it uses `@swc-node/register` for that reason. A loader that

@@ -1,6 +1,6 @@
 # conformetry-nx
 
-Nx plugin providing dynamic generator scaffolding and conformance verification targets for Conformetry. It depends on `@conformetry/input`, `@conformetry/core`, `@conformetry/output`.
+Nx plugin providing dynamic generator scaffolding and conformance verification targets for Conformetry. It depends on `@conformetry/input`, `@conformetry/core`, `@conformetry/interface`.
 
 ## Modules
 
