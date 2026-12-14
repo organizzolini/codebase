@@ -6,6 +6,7 @@ import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
 import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
+import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
@@ -16,6 +17,7 @@ import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
 import { GroupPagesMetricsService } from "./group-pages-metrics.service";
+import { MAXIMUM_GROUP_PARENTS } from "./group-pages.constants";
 import { GroupPagesService } from "./group-pages.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
@@ -154,6 +156,31 @@ describe(GroupPagesService, () => {
     await expect(service.read({ depth: 1.5 })).rejects.toThrow(/depth/u);
   });
 
+  it("rejects a depth beyond the most levels a grouping nests", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      service.read({ depth: MAXIMUM_GROUP_LEVELS + 1 }),
+    ).rejects.toThrow(/depth/u);
+    await expect(
+      service.read({ depth: MAXIMUM_GROUP_LEVELS }),
+    ).resolves.toBeDefined();
+  });
+
+  it("rejects more parents than a query may name", async () => {
+    expect.hasAssertions();
+
+    const parents = Array.from(
+      { length: MAXIMUM_GROUP_PARENTS + 1 },
+      (_, position) => `parent-${String(position)}`,
+    );
+
+    await expect(service.read({ parents })).rejects.toThrow(/parents/u);
+    await expect(
+      service.read({ parents: parents.slice(1) }),
+    ).resolves.toBeDefined();
+  });
+
   it("answers the top level closed at the default depth", async () => {
     expect.hasAssertions();
 
@@ -179,6 +206,20 @@ describe(GroupPagesService, () => {
       totalCount: 3,
     });
     expect(child?.nodes[0]?.eventPage?.nodes).toHaveLength(2);
+  });
+
+  it("reads a leaf's first page of events whatever page of groups was asked for", async () => {
+    expect.hasAssertions();
+
+    const [page] = await service.read({
+      depth: 3,
+      page: { limit: 1, page: 2 },
+    });
+    const leaf = page?.nodes[0]?.childPage?.nodes[0];
+
+    expect(leaf?.id).toBe("one");
+    expect(leaf?.eventPage?.pageInfo.page).toBe(1);
+    expect(leaf?.eventPage?.nodes.map((node) => node.id)).toStrictEqual(["a"]);
   });
 
   it("counts columns and days only when asked", async () => {

@@ -318,6 +318,9 @@ type EventGroupPage {
   totalCount: Int!
 }
 
+"""
+One group of a page. Its children are always empty: ask again with the group as a parent for its pages of children.
+"""
 type EventGroupPageNode {
   """
   The first page of the group's own groups, the next level; set while the query's depth reaches the group and it has children.

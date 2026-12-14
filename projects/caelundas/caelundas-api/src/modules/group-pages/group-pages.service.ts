@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
 import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
+import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
@@ -12,7 +13,10 @@ import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
 import { GroupPagesMetricsService } from "./group-pages-metrics.service";
-import { DEFAULT_GROUP_DEPTH } from "./group-pages.constants";
+import {
+  DEFAULT_GROUP_DEPTH,
+  MAXIMUM_GROUP_PARENTS,
+} from "./group-pages.constants";
 
 import type { GroupNode } from "../grouping/grouping.types";
 import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
@@ -73,7 +77,10 @@ export class GroupPagesService {
       };
     }
 
-    const cut = this.pagingService.cut(node.events, context.page);
+    const cut = this.pagingService.cut(node.events, {
+      limit: context.page.limit,
+      page: 1,
+    });
 
     return {
       eventPage: {
@@ -86,14 +93,14 @@ export class GroupPagesService {
   }
 
   /**
-   * The depth a query asks for: at least 1.
+   * The depth a query asks for: from 1 to the most levels a grouping nests.
    */
   private depth(requested: null | number | undefined): number {
     const depth = requested ?? DEFAULT_GROUP_DEPTH;
 
-    if (!Number.isInteger(depth) || depth < 1) {
+    if (!Number.isInteger(depth) || depth < 1 || depth > MAXIMUM_GROUP_LEVELS) {
       throw new BadRequestException(
-        "The depth starts at 1: it counts the levels to open beneath each parent.",
+        `The depth counts the levels to open beneath each parent, from 1 to ${String(MAXIMUM_GROUP_LEVELS)}.`,
       );
     }
 
@@ -203,6 +210,21 @@ export class GroupPagesService {
   }
 
   /**
+   * The parents a query names: at most the most one query may.
+   */
+  private parents(requested: null | readonly string[] | undefined): string[] {
+    const parents = [...(requested ?? [])];
+
+    if (parents.length > MAXIMUM_GROUP_PARENTS) {
+      throw new BadRequestException(
+        `A query names at most ${String(MAXIMUM_GROUP_PARENTS)} parents.`,
+      );
+    }
+
+    return parents;
+  }
+
+  /**
    * The zone the column counts write times in: the dataset's, when counts are asked for.
    */
   private async timeZone(columns: readonly string[]): Promise<string> {
@@ -225,6 +247,7 @@ export class GroupPagesService {
     query: GraphQLData<EventGroupPagesArguments>,
   ): Promise<GraphQLData<EventGroupPageNumberedEntity>[]> {
     const depth = this.depth(query.depth);
+    const parents = this.parents(query.parents);
     const index = await this.tagsService.index();
     const sort = this.sortingService.sanitize(query.sort, index);
     const selection = this.selectingService.sanitize(query.select, index);
@@ -237,14 +260,16 @@ export class GroupPagesService {
       query.grouping?.colorBy,
     );
     const page: Page = this.pagingService.sanitize(query.page);
-    const ordered = await this.eventsService.readOrdered({ dates }, filter, {
-      grouping: cleanGrouping,
-      index,
-      sort,
-      withGroups: true,
-    });
+    const [ordered, metricTree] = await Promise.all([
+      this.eventsService.readOrdered({ dates }, filter, {
+        grouping: cleanGrouping,
+        index,
+        sort,
+        withGroups: true,
+      }),
+      this.metricTree(query),
+    ]);
     const columns = query.extras?.columns ?? [];
-    const metricTree = await this.metricTree(query);
     const groups = this.groupPagesMetricsService.merge(
       ordered.groups,
       metricTree,
@@ -262,14 +287,12 @@ export class GroupPagesService {
       timeZone: await this.timeZone(columns),
     };
 
-    return this.groupingService
-      .level(groups, { depth, parents: query.parents ?? [] })
-      .map((level) =>
-        this.page(level.nodes, context, {
-          depth: 1,
-          parent: level.parent,
-          place: page.page,
-        }),
-      );
+    return this.groupingService.level(groups, { depth, parents }).map((level) =>
+      this.page(level.nodes, context, {
+        depth: 1,
+        parent: level.parent,
+        place: page.page,
+      }),
+    );
   }
 }

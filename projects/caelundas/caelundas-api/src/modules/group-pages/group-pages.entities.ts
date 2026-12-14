@@ -12,7 +12,10 @@ import { EventPageEntity } from "../paging/event-page.entities";
 /**
  * One group of a page, closed or carrying its contents.
  */
-@ObjectType("EventGroupPageNode")
+@ObjectType("EventGroupPageNode", {
+  description:
+    "One group of a page. Its children are always empty: ask again with the group as a parent for its pages of children.",
+})
 export class EventGroupPageNodeEntity extends EventGroupNodeEntity {
   @Field(() => EventGroupPageNumberedEntity, {
     description:
