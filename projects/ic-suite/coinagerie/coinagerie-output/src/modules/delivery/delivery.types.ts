@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieOutput } from "@coinagerie/input";
 import type { Glossary, GlossaryDifference } from "@coinagerie/interface";
 
 /** What `check` and `write` are asked to do. */

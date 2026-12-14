@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@coinagerie/configuration";
+import { ConfigurationService } from "@coinagerie/input";
 import { DeliveryService } from "@coinagerie/output";
 import { VocabularyService } from "@coinagerie/vocabulary";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,7 +11,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type {
   ResolvedCoinagerieConfiguration,
   ResolvedCoinagerieOutput,
-} from "@coinagerie/configuration";
+} from "@coinagerie/input";
 
 const loadConfiguration = vi.fn<ConfigurationService["loadConfiguration"]>();
 const collect = vi.fn<VocabularyService["collect"]>();

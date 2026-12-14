@@ -1,10 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@conformetry/configuration";
+import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -18,7 +15,7 @@ import { ScopeModule } from "../scope/scope.module";
 import { InstancesService } from "./instances.service";
 
 import type { ProjectScope } from "./instances.types";
-import type { Instance } from "@conformetry/configuration";
+import type { Instance } from "@conformetry/input";
 
 const PROJECT: ProjectScope = {
   name: "widgets",

@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ValidationScoringService } from "./validation-scoring.service";
 
-import type { MatchedInstance } from "@conformetry/configuration";
+import type { MatchedInstance } from "@conformetry/input";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 const INSTANCE_PATH = "/w/packages/widgets/src/modules";

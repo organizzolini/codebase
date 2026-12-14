@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

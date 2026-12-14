@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@codependix/configuration";
+import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { PluginModule } from "../plugin/plugin.module";

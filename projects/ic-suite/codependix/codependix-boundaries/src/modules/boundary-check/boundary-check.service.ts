@@ -32,7 +32,7 @@ import type {
   CodependixBoundaryRule,
   CodependixGraphType,
   ResolvedCodependixBoundariesConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 
 /**
  * Judges every level's graph against its declared rules. A level with no rules is never built,

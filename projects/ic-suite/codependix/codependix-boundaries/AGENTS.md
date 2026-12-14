@@ -1,6 +1,6 @@
 # codependix-boundaries
 
-Boundary rule validation, forbid/allow rule enforcement, and cycle detection for Codependix graphs. It depends on `@codependix/configuration`, `@codependix/interface`, `@codependix/file-imports`, `@codependix/nestjs-modules`, `@codependix/nx-projects`.
+Boundary rule validation, forbid/allow rule enforcement, and cycle detection for Codependix graphs. It depends on `@codependix/input`, `@codependix/interface`, `@codependix/file-imports`, `@codependix/nestjs-modules`, `@codependix/nx-projects`.
 
 ## Modules
 

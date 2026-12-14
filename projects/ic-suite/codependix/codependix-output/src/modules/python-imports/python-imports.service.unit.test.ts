@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/configuration";
 import { PythonService } from "@codependix/file-imports";
+import { ConfigurationService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

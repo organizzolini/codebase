@@ -1,7 +1,7 @@
 {
   "dependencies": {
-    "@conformetry/configuration": "workspace:*",
     "@conformetry/generation": "workspace:*",
+    "@conformetry/input": "workspace:*",
     "@conformetry/nx": "workspace:*",
     "@conformetry/output": "workspace:*",
     "@conformetry/validation": "workspace:*",

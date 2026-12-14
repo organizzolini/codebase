@@ -1,12 +1,12 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "implicitDependencies": [
-    "!callidescope-configuration",
-    "!codependix-configuration",
-    "!codometer-configuration",
-    "!coinagerie-configuration",
+    "!callidescope-input",
+    "!codependix-input",
+    "!codometer-input",
+    "!coinagerie-input",
     "!coinagerie-languages",
-    "!conformetry-configuration",
+    "!conformetry-input",
     "!conformetry-nx",
     "!observability",
     "!persistence",

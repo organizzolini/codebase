@@ -198,7 +198,7 @@ such as `check` or `write`.
 | [`@codependix/nx`](.) | Nx plugin: a per-project boundary gate, built over the Nx dependency closure |
 | [`@codependix/cli`](../codependix-cli/README.md) | Orchestrates the four graph builders, delivers their exports, and runs `--check boundaries` |
 | [`@codependix/boundaries`](../codependix-boundaries/README.md) | Builds each level's graph, judges it against the declared rules, and charges each finding to a project |
-| [`@codependix/configuration`](../codependix-configuration/README.md) | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules |
+| [`@codependix/input`](../codependix-input/README.md) | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules |
 
 ## Test
 

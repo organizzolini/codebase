@@ -1,9 +1,6 @@
 import path from "node:path";
 
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@codometer/configuration";
+import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import {
   buildCodeStatistics,
   throwUnknown,
@@ -32,7 +29,7 @@ import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerInput,
   ResolvedCodometerLimit,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { EvaluatedLimit, MeasureArguments } from "@codometer/measurement";
 import type {
   JsonService,

@@ -4,7 +4,7 @@ import {
   DEFAULT_JSON_INDENTATION,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import {
   MarkdownReportService,
   OutputJsonService,
@@ -32,7 +32,7 @@ import type {
   CallidescopeOutputFormat,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";

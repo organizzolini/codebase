@@ -1,5 +1,5 @@
-import { ConfigurationService, InputError } from "@conformetry/configuration";
 import { GenerationService } from "@conformetry/generation";
+import { ConfigurationService, InputError } from "@conformetry/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GenerateCommand } from "./generate.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { ConformetryConfiguration } from "@conformetry/configuration";
+import type { ConformetryConfiguration } from "@conformetry/input";
 import type { GeneratorHook } from "@conformetry/interface";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";

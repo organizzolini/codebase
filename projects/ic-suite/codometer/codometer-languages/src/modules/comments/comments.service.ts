@@ -10,7 +10,7 @@ import type {
   MeasureCommentsArguments,
   MeasureCommentTextArguments,
 } from "./comments.types";
-import type { CodometerDocumentationUnit } from "@codometer/configuration";
+import type { CodometerDocumentationUnit } from "@codometer/input";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

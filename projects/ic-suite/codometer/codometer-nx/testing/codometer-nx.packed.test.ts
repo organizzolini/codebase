@@ -20,7 +20,7 @@ describe("the codometer plugin installed from a registry", () => {
     localScopes: ["@codometer"],
     packages: [
       "@codometer/cli",
-      "@codometer/configuration",
+      "@codometer/input",
       "@codometer/interface",
       "@codometer/languages",
       "@codometer/measurement",

@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { DEFAULT_INCLUDE } from "@coinagerie/configuration";
+import { DEFAULT_INCLUDE } from "@coinagerie/input";
 import { LanguagesModule, typescriptKeywords } from "@coinagerie/languages";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -14,7 +14,7 @@ import { WordsModule } from "../words/words.module";
 
 import { VocabularyService } from "./vocabulary.service";
 
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 describe(VocabularyService, () => {
   let service: VocabularyService;

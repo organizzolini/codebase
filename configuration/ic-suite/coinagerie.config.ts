@@ -10,7 +10,7 @@ import {
   yamlKeywords,
 } from "@coinagerie/languages";
 
-import type { CoinagerieConfiguration } from "@coinagerie/configuration";
+import type { CoinagerieConfiguration } from "@coinagerie/input";
 
 // ♟️ Conventions
 

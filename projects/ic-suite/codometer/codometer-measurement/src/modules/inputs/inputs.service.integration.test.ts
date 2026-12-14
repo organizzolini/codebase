@@ -1,7 +1,4 @@
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@codometer/configuration";
+import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createFileTree } from "@codebase/testing";
@@ -15,7 +12,7 @@ import {
 import { InputsService } from "./inputs.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { ResolvedCodometerInput } from "@codometer/configuration";
+import type { ResolvedCodometerInput } from "@codometer/input";
 
 /** Builds a resolved input over the fixture tree's build directory. */
 function buildInput(

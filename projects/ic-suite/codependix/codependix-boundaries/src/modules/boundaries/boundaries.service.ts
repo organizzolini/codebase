@@ -18,14 +18,14 @@ import type {
 import type {
   CodependixBoundaryAccessRule,
   CodependixBoundaryAcyclicRule,
-} from "@codependix/configuration";
+} from "@codependix/input";
 
 /**
  * Judges a built graph against the rules declared for its level.
  *
  * Returns the edges and cycles that break a rule. A rule matching nothing reports
  * nothing, so rules for code not yet written are harmless. Depends only on
- * `@codependix/configuration`.
+ * `@codependix/input`.
  */
 @Injectable()
 export class BoundariesService {

@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/configuration";
+import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/input";
 import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
 
 import {
@@ -18,7 +18,7 @@ import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
   MapCommandOptions,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import type {
   CodependixRunMode,
   ProjectRunResult,

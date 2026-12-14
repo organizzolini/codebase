@@ -4,7 +4,7 @@ import {
   type CallidescopeProjectConfiguration,
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_PROJECT_README_HEADING,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 
 /** Starting defaults every project spreads and overrides, never ceilings. */
 export const workspaceLimits = {

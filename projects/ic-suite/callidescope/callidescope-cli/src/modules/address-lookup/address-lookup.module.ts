@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@callidescope/configuration";
+import { ConfigurationModule } from "@callidescope/input";
 import { CallablesModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 

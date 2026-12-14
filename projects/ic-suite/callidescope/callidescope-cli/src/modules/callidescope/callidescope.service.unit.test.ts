@@ -1,7 +1,4 @@
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@callidescope/configuration";
+import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import {
   AddressService,
@@ -45,7 +42,7 @@ import type {
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";

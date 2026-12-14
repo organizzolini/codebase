@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/configuration";
+import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
 import {
   ChangesService,
   DocumentsService,

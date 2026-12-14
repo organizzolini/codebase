@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { ConfigurationModule } from "@conformetry/input";
 import { ReportingModule } from "@conformetry/output";
 import { ValidationModule } from "@conformetry/validation";
 import { Module } from "@nestjs/common";

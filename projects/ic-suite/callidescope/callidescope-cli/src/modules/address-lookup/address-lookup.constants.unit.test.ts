@@ -1,7 +1,7 @@
 import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import { describe, expect, it } from "vitest";
 
 import { isRefusedProjectConfiguration } from "./address-lookup.constants";

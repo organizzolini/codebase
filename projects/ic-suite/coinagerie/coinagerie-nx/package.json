@@ -4,7 +4,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@coinagerie/configuration": "workspace:*",
+    "@coinagerie/input": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",

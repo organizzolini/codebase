@@ -70,7 +70,7 @@ Renders one template folder into a target directory.
 | `--config <path>`    | Configuration file to read. Required: the run is refused without it, and no filename is searched for |
 | `--directory [path]` | Where to write the rendered files. Required: the run is refused without it                           |
 
-A blank `--config` is refused by `@conformetry/configuration` with a
+A blank `--config` is refused by `@conformetry/input` with a
 `ConfigurationPathRequiredError` naming the `--config` flag; commander refuses a
 missing one before that.
 
@@ -333,7 +333,7 @@ A single `conformetry.config.ts` declares every generator: the template folder
 it renders, the inputs it takes, and the paths its output already occupies.
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/configuration";
+import { type ConformetryConfiguration } from "@conformetry/input";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {
@@ -354,7 +354,7 @@ export default conformetryConfiguration;
 output already lives, so validation knows what to check without being told
 twice. The full field reference — instance groups, tag selectors, input
 schemas, discovery, and the supported file formats — is in
-[**@conformetry/configuration**](../conformetry-configuration/README.md).
+[**@conformetry/input**](../conformetry-input/README.md).
 
 ## Templates
 
@@ -460,14 +460,14 @@ graph — and every other package declares exactly which siblings it may import.
 
 ### Runtime
 
-| Package                                                                | Role                                                                                                                                                                  |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@conformetry/interface`](../conformetry-interface/README.md)         | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
-| [`@conformetry/configuration`](../conformetry-configuration/README.md) | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                        |
-| [`@conformetry/generation`](../conformetry-generation/README.md)       | The generator lifecycle, rendering each template through the configuration layer                                                                                      |
-| [`@conformetry/validation`](../conformetry-validation/README.md)       | Validation orchestration, language routing, finding deduplication                                                                                                     |
-| [`@conformetry/languages`](../conformetry-languages/README.md)         | Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
-| [`@conformetry/output`](../conformetry-output/README.md)               | Every render target: the validation report and the template and instance inventory                                                                                    |
+| Package                                                          | Role                                                                                                                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@conformetry/interface`](../conformetry-interface/README.md)   | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
+| [`@conformetry/input`](../conformetry-input/README.md)           | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                        |
+| [`@conformetry/generation`](../conformetry-generation/README.md) | The generator lifecycle, rendering each template through the configuration layer                                                                                      |
+| [`@conformetry/validation`](../conformetry-validation/README.md) | Validation orchestration, language routing, finding deduplication                                                                                                     |
+| [`@conformetry/languages`](../conformetry-languages/README.md)   | Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
+| [`@conformetry/output`](../conformetry-output/README.md)         | Every render target: the validation report and the template and instance inventory                                                                                    |
 
 ### Languages
 

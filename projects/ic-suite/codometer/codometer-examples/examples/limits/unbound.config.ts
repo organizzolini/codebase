@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [limits guide](./README.md).
 /** Two paths that bind to nothing, reported together. */

@@ -2,7 +2,7 @@ import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
 } from "@codependix/boundaries";
-import { InputError } from "@codependix/configuration";
+import { InputError } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";

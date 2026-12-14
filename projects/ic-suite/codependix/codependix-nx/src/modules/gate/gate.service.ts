@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { ConfigurationService } from "@codependix/configuration";
+import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import { PluginService } from "../plugin/plugin.service";

@@ -14,7 +14,7 @@ import {
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { BoundaryRun } from "./boundary-run";
-import type { CodependixBoundaryRule } from "@codependix/configuration";
+import type { CodependixBoundaryRule } from "@codependix/input";
 
 // 🏷️ Types
 

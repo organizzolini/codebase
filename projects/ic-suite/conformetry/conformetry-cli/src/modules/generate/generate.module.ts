@@ -1,5 +1,5 @@
-import { ConfigurationModule } from "@conformetry/configuration";
 import { GenerationModule } from "@conformetry/generation";
+import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

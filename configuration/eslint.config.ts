@@ -260,11 +260,11 @@ const MODULE_BOUNDARIES = {
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:callidescope-configuration",
+      sourceTag: "name:callidescope-input",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
+        "name:callidescope-input",
         "name:callidescope-interface",
         "name:observability",
         "name:testing",
@@ -273,7 +273,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
+        "name:callidescope-input",
         "name:callidescope-interface",
         "name:callidescope-trace",
         "name:observability",
@@ -283,7 +283,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-configuration",
+        "name:callidescope-input",
         "name:callidescope-interface",
         "name:callidescope-trace",
         "name:callidescope-output",
@@ -299,7 +299,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-cli",
-        "name:callidescope-configuration",
+        "name:callidescope-input",
         "name:callidescope-interface",
         "name:callidescope-trace",
         "name:callidescope-output",
@@ -319,11 +319,11 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: ["name:codometer-interface", "name:testing"],
-      sourceTag: "name:codometer-configuration",
+      sourceTag: "name:codometer-input",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
+        "name:codometer-input",
         "name:codometer-interface",
         "name:observability",
         "name:testing",
@@ -332,7 +332,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
+        "name:codometer-input",
         "name:codometer-interface",
         "name:codometer-languages",
         "name:observability",
@@ -342,7 +342,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
+        "name:codometer-input",
         "name:codometer-interface",
         "name:codometer-measurement",
         "name:observability",
@@ -352,7 +352,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-configuration",
+        "name:codometer-input",
         "name:codometer-interface",
         "name:codometer-measurement",
         "name:codometer-output",
@@ -367,7 +367,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-cli",
-        "name:codometer-configuration",
+        "name:codometer-input",
         "name:codometer-interface",
         "name:codometer-measurement",
         "name:codometer-output",
@@ -385,11 +385,11 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: ["name:coinagerie-interface", "name:testing"],
-      sourceTag: "name:coinagerie-configuration",
+      sourceTag: "name:coinagerie-input",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
+        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:observability",
         "name:testing",
@@ -398,7 +398,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
+        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-languages",
         "name:observability",
@@ -408,7 +408,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
+        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-vocabulary",
         "name:observability",
@@ -418,7 +418,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-configuration",
+        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-output",
         "name:coinagerie-vocabulary",
@@ -433,7 +433,7 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-cli",
-        "name:coinagerie-configuration",
+        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-output",
         "name:coinagerie-vocabulary",
@@ -452,11 +452,11 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: ["name:conformetry-interface", "name:testing"],
-      sourceTag: "name:conformetry-configuration",
+      sourceTag: "name:conformetry-input",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:testing",
       ],
@@ -468,7 +468,7 @@ const MODULE_BOUNDARIES = {
     // is an intra-package import that no rule polices; accepted.
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:testing",
       ],
@@ -476,7 +476,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:conformetry-languages",
         "name:testing",
@@ -494,7 +494,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-output",
@@ -506,7 +506,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-output",
@@ -522,7 +522,7 @@ const MODULE_BOUNDARIES = {
     // own, so nothing ever needs to import it.
     {
       onlyDependOnLibsWithTags: [
-        "name:conformetry-configuration",
+        "name:conformetry-input",
         "name:conformetry-interface",
         "name:conformetry-generation",
         "name:conformetry-nx",

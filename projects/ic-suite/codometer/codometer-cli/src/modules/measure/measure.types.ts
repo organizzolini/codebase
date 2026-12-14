@@ -4,7 +4,7 @@ import type {
   MeasureFormat,
   ResolvedCodometerConfiguration,
   RunMode,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { MeasurementResult } from "@codometer/measurement";
 import type {
   ResolvedMarkdownDestination,

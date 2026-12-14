@@ -7,7 +7,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * in the comparison that reports the difference.
  *
  * Twelve of those thirteen are the same measurement as before. The thirteenth
- * is `ConfigurationService`: `@conformetry/configuration` now publishes one
+ * is `ConfigurationService`: `@conformetry/input` now publishes one
  * facade, so validation injects it rather than `InstanceDiscoveryService` and
  * every stack through it gains exactly one delegating frame. The measured
  * depth moved 12 → 13 and nothing got deeper.

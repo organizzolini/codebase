@@ -1,5 +1,5 @@
-import { ConfigurationModule } from "@codependix/configuration";
 import { TypescriptModule } from "@codependix/file-imports";
+import { ConfigurationModule } from "@codependix/input";
 import {
   ModuleGraphModule,
   NestjsProjectModule,

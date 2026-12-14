@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixRunMode,
   MarkdownSectionArguments,

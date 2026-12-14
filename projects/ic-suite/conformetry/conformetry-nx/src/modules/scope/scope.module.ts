@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { ScopeService } from "./scope.service";

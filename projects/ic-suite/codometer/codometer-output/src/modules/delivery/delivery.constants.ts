@@ -1,7 +1,7 @@
 import {
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
-} from "@codometer/configuration";
+} from "@codometer/input";
 
 import type { ResolvedMarkdownDestination } from "../destinations/destinations.types";
 

@@ -1,4 +1,4 @@
-import { InputError } from "@conformetry/configuration";
+import { InputError } from "@conformetry/input";
 
 // 🔐 Private Constants
 

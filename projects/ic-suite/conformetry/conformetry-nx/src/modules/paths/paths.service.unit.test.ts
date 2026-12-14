@@ -13,10 +13,7 @@ import { PathsService } from "./paths.service";
 
 import type { InstancesService } from "../instances/instances.service";
 import type { ScopeService } from "../scope/scope.service";
-import type {
-  ConfigurationService,
-  Instance,
-} from "@conformetry/configuration";
+import type { ConfigurationService, Instance } from "@conformetry/input";
 import type { Tree } from "@nx/devkit";
 
 /**

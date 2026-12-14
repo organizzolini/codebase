@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [output guide](./README.md).
 /** Codometer skips the files it writes, so repeated runs stay stable. */

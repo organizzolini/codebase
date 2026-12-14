@@ -4,7 +4,7 @@ import {
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

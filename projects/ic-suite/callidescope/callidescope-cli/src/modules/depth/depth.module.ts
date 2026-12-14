@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@callidescope/configuration";
+import { ConfigurationModule } from "@callidescope/input";
 import { AddressReportModule } from "@callidescope/output";
 import { GraphModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";

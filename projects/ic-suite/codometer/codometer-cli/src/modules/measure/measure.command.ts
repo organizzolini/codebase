@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService, FORMAT_NAMES } from "@codometer/configuration";
+import { ConfigurationService, FORMAT_NAMES } from "@codometer/input";
 import { MeasureService } from "@codometer/measurement";
 import {
   DeliveryService,
@@ -25,7 +25,7 @@ import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
   RunMode,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { MeasurementResult } from "@codometer/measurement";
 
 /**

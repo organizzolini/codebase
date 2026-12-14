@@ -4,7 +4,7 @@ import {
   BoundaryCheckService,
   RunContextService,
 } from "@codependix/boundaries";
-import { CHECK_NAMES, ConfigurationService } from "@codependix/configuration";
+import { CHECK_NAMES, ConfigurationService } from "@codependix/input";
 import {
   CombinedOutputService,
   FORMAT_MARKDOWN,
@@ -24,7 +24,7 @@ import type {
   BoundaryReportArguments,
   GraphRunContext,
 } from "@codependix/boundaries";
-import type { MapCommandOptions } from "@codependix/configuration";
+import type { MapCommandOptions } from "@codependix/input";
 import type { CodependixRunMode, RunMode } from "@codependix/interface";
 import type {
   CombinedGraphExports,

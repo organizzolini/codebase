@@ -425,7 +425,7 @@ over the sources.
 The full reference — kinds, modifiers, colors, groups, the comment-selector
 fields, and how `patterns` narrows a symbol counter rather than being what it
 counts — is in
-[**@codometer/configuration**](../codometer-configuration/README.md#custom-statistics).
+[**@codometer/input**](../codometer-input/README.md#custom-statistics).
 
 ## Output
 
@@ -502,7 +502,7 @@ it does not exist. A markdown output's `write` function is the whole of that
 customizable behavior — it both decides what the report says and where it
 lands, in place of what used to be two separate `render` and `write`
 callbacks — and leaving it unset keeps the built-in rendering and writing. See
-[writing markdown](../codometer-configuration/README.md#writing-markdown).
+[writing markdown](../codometer-input/README.md#writing-markdown).
 
 ### What codometer writes, it does not measure
 
@@ -628,11 +628,11 @@ the flag table promises.
 
 ## Packages
 
-| Package                                                            | Role                                                                                                                    |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| [`@codometer/cli`](README.md)                                      | Measures the repository and writes the reports. Knows nothing about any particular repository                           |
-| [`@codometer/configuration`](../codometer-configuration/README.md) | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
-| [`@codometer/examples`](../codometer-examples/README.md)           | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
+| Package                                                  | Role                                                                                                                    |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [`@codometer/cli`](README.md)                            | Measures the repository and writes the reports. Knows nothing about any particular repository                           |
+| [`@codometer/input`](../codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
+| [`@codometer/examples`](../codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
 
 Which paths to skip, where the output goes, and how Python is reached are all
 configuration. That split is what lets the CLI be a general tool rather than

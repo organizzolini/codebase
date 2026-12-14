@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [limits guide](./README.md).
 /** A path that could name two metrics, so it is refused. */

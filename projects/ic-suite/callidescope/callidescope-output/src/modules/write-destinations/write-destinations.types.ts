@@ -4,7 +4,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 
 /** Arguments for writing every configured destination. */

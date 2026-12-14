@@ -4,7 +4,7 @@ import {
   ConfigurationService,
   InputError,
   missingDirectoryError,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
@@ -23,7 +23,7 @@ import type {
   AllowedDirectories,
   ResolveGenerationPathArguments,
 } from "./paths.types";
-import type { Instance } from "@conformetry/configuration";
+import type { Instance } from "@conformetry/input";
 import type { Tree } from "@nx/devkit";
 
 /**

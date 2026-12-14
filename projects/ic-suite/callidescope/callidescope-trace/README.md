@@ -6,7 +6,7 @@
 
 This package is the leaf of the
 [`@callidescope/cli`](../callidescope-cli/README.md) package graph: it depends
-only on [`@callidescope/configuration`](../callidescope-configuration/README.md)
+only on [`@callidescope/input`](../callidescope-input/README.md)
 and `@codebase/observability`, and nothing here reaches into
 [`@callidescope/output`](../callidescope-output/README.md).
 

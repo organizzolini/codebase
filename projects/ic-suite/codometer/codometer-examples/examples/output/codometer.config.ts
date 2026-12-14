@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [output guide](./README.md).
 /** Two destinations spliced with default markers, appended when markers are absent. */

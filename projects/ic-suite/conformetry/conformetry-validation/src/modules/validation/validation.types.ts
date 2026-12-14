@@ -5,7 +5,7 @@ import type {
   MatchedInstance,
   TemplateDefinition,
   UnmatchedInstance,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import type {
   InstanceScore,
   ValidationFileResult,

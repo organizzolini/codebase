@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { DifferencesService } from "../differences/differences.service";
@@ -11,7 +11,7 @@ import type {
   FilesCheckResult,
   WeighedConformetryDifference,
 } from "./files.types";
-import type { InstanceFile } from "@conformetry/configuration";
+import type { InstanceFile } from "@conformetry/input";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

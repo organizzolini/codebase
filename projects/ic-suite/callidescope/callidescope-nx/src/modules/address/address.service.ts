@@ -1,5 +1,5 @@
 import { AddressLookupService } from "@callidescope/cli";
-import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/configuration";
+import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
 import {
   CallableBreadthService,

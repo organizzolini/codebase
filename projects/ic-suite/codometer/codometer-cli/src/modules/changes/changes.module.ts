@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@codometer/configuration";
+import { ConfigurationModule } from "@codometer/input";
 import {
   ChangesModule as CodometerChangesModule,
   DocumentsModule,

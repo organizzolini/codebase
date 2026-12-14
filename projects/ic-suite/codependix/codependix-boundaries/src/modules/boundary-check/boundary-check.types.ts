@@ -8,7 +8,7 @@ import type {
   CodependixBoundaryRule,
   CodependixGraphType,
   ResolvedCodependixConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import type { NxProject, NxProjectGraph } from "@codependix/nx-projects";
 
 /** What a boundary check reads; narrower than `GraphRunContext`. */

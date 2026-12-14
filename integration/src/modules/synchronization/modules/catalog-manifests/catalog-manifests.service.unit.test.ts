@@ -257,9 +257,9 @@ describe(CatalogManifestsService, () => {
     });
 
     it.each([
-      "@callidescope/configuration",
+      "@callidescope/input",
       "@codebase/observability",
-      "@codometer/configuration",
+      "@codometer/input",
       "@coinagerie/interface",
       "@conformetry/interface",
       "@jimmypaolini/anything",

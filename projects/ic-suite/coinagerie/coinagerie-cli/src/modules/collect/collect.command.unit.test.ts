@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationModule } from "@coinagerie/configuration";
+import { ConfigurationModule } from "@coinagerie/input";
 import {
   ComparisonModule,
   DeliveryModule,

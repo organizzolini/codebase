@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CodependixBoundaryRule } from "@codependix/configuration";
+import type { CodependixBoundaryRule } from "@codependix/input";
 
 /** One graph cycle; `source` and `target` are its closing edge. */
 export interface BoundaryCycle {

@@ -787,9 +787,9 @@ importers:
         specifier: 'catalog:'
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
     devDependencies:
-      '@callidescope/configuration':
+      '@callidescope/input':
         specifier: workspace:*
-        version: link:projects/ic-suite/callidescope/callidescope-configuration
+        version: link:projects/ic-suite/callidescope/callidescope-input
       '@callidescope/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/callidescope/callidescope-nx
@@ -799,21 +799,21 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:projects/common/observability
-      '@codependix/configuration':
+      '@codependix/input':
         specifier: workspace:*
-        version: link:projects/ic-suite/codependix/codependix-configuration
+        version: link:projects/ic-suite/codependix/codependix-input
       '@codependix/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codependix/codependix-nx
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:projects/ic-suite/codometer/codometer-configuration
+        version: link:projects/ic-suite/codometer/codometer-input
       '@codometer/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codometer/codometer-nx
-      '@coinagerie/configuration':
+      '@coinagerie/input':
         specifier: workspace:*
-        version: link:projects/ic-suite/coinagerie/coinagerie-configuration
+        version: link:projects/ic-suite/coinagerie/coinagerie-input
       '@coinagerie/languages':
         specifier: workspace:*
         version: link:projects/ic-suite/coinagerie/coinagerie-languages
@@ -829,9 +829,9 @@ importers:
       '@conformetry/cli':
         specifier: workspace:*
         version: link:projects/ic-suite/conformetry/conformetry-cli
-      '@conformetry/configuration':
+      '@conformetry/input':
         specifier: workspace:*
-        version: link:projects/ic-suite/conformetry/conformetry-configuration
+        version: link:projects/ic-suite/conformetry/conformetry-input
       '@conformetry/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/conformetry/conformetry-nx
@@ -2443,9 +2443,9 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-cli:
     dependencies:
-      '@callidescope/configuration':
+      '@callidescope/input':
         specifier: workspace:*
-        version: link:../callidescope-configuration
+        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
@@ -2511,7 +2511,47 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/callidescope/callidescope-configuration:
+  projects/ic-suite/callidescope/callidescope-examples:
+    dependencies:
+      '@callidescope/input':
+        specifier: workspace:*
+        version: link:../callidescope-input
+      '@callidescope/interface':
+        specifier: workspace:*
+        version: link:../callidescope-interface
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      tslib:
+        specifier: 'catalog:'
+        version: 2.9.1
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@swc-node/register':
+        specifier: 'catalog:'
+        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/callidescope/callidescope-input:
     dependencies:
       '@callidescope/interface':
         specifier: workspace:*
@@ -2566,46 +2606,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/callidescope/callidescope-examples:
-    dependencies:
-      '@callidescope/configuration':
-        specifier: workspace:*
-        version: link:../callidescope-configuration
-      '@callidescope/interface':
-        specifier: workspace:*
-        version: link:../callidescope-interface
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-      tslib:
-        specifier: 'catalog:'
-        version: 2.9.1
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@swc-node/register':
-        specifier: 'catalog:'
-        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
-      '@swc/helpers':
-        specifier: 'catalog:'
-        version: 0.5.24
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   projects/ic-suite/callidescope/callidescope-interface:
     dependencies:
       '@nestjs/common':
@@ -2645,9 +2645,9 @@ importers:
       '@callidescope/cli':
         specifier: workspace:*
         version: link:../callidescope-cli
-      '@callidescope/configuration':
+      '@callidescope/input':
         specifier: workspace:*
-        version: link:../callidescope-configuration
+        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
@@ -2709,9 +2709,9 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-output:
     dependencies:
-      '@callidescope/configuration':
+      '@callidescope/input':
         specifier: workspace:*
-        version: link:../callidescope-configuration
+        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
@@ -2761,9 +2761,9 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-trace:
     dependencies:
-      '@callidescope/configuration':
+      '@callidescope/input':
         specifier: workspace:*
-        version: link:../callidescope-configuration
+        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
@@ -2837,12 +2837,12 @@ importers:
 
   projects/ic-suite/codependix/codependix-boundaries:
     dependencies:
-      '@codependix/configuration':
-        specifier: workspace:*
-        version: link:../codependix-configuration
       '@codependix/file-imports':
         specifier: workspace:*
         version: link:../codependix-file-imports
+      '@codependix/input':
+        specifier: workspace:*
+        version: link:../codependix-input
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface
@@ -2892,9 +2892,9 @@ importers:
       '@codependix/boundaries':
         specifier: workspace:*
         version: link:../codependix-boundaries
-      '@codependix/configuration':
+      '@codependix/input':
         specifier: workspace:*
-        version: link:../codependix-configuration
+        version: link:../codependix-input
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface
@@ -2957,58 +2957,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/codependix/codependix-configuration:
-    dependencies:
-      '@codependix/interface':
-        specifier: workspace:*
-        version: link:../codependix-interface
-      '@nestjs/common':
-        specifier: catalog:ic-suite
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      jiti:
-        specifier: 'catalog:'
-        version: 2.7.0
-      prompts:
-        specifier: 'catalog:'
-        version: 2.4.2
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@golevelup/ts-vitest':
-        specifier: 'catalog:'
-        version: 4.0.1(vitest@5.1.2)
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@swc/helpers':
-        specifier: 'catalog:'
-        version: 0.5.24
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@types/prompts':
-        specifier: 'catalog:'
-        version: 2.4.9
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   projects/ic-suite/codependix/codependix-examples:
     dependencies:
       '@codebase/observability':
@@ -3017,12 +2965,12 @@ importers:
       '@codependix/boundaries':
         specifier: workspace:*
         version: link:../codependix-boundaries
-      '@codependix/configuration':
-        specifier: workspace:*
-        version: link:../codependix-configuration
       '@codependix/file-imports':
         specifier: workspace:*
         version: link:../codependix-file-imports
+      '@codependix/input':
+        specifier: workspace:*
+        version: link:../codependix-input
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface
@@ -3094,6 +3042,58 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/codependix/codependix-input:
+    dependencies:
+      '@codependix/interface':
+        specifier: workspace:*
+        version: link:../codependix-interface
+      '@nestjs/common':
+        specifier: catalog:ic-suite
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      jiti:
+        specifier: 'catalog:'
+        version: 2.7.0
+      prompts:
+        specifier: 'catalog:'
+        version: 2.4.2
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@golevelup/ts-vitest':
+        specifier: 'catalog:'
+        version: 4.0.1(vitest@5.1.2)
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/prompts':
+        specifier: 'catalog:'
+        version: 2.4.9
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
@@ -3192,9 +3192,9 @@ importers:
       '@codependix/cli':
         specifier: workspace:*
         version: link:../codependix-cli
-      '@codependix/configuration':
+      '@codependix/input':
         specifier: workspace:*
-        version: link:../codependix-configuration
+        version: link:../codependix-input
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -3287,12 +3287,12 @@ importers:
       '@codependix/boundaries':
         specifier: workspace:*
         version: link:../codependix-boundaries
-      '@codependix/configuration':
-        specifier: workspace:*
-        version: link:../codependix-configuration
       '@codependix/file-imports':
         specifier: workspace:*
         version: link:../codependix-file-imports
+      '@codependix/input':
+        specifier: workspace:*
+        version: link:../codependix-input
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface
@@ -3372,9 +3372,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-cli:
     dependencies:
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:../codometer-configuration
+        version: link:../codometer-input
       '@codometer/measurement':
         specifier: workspace:*
         version: link:../codometer-measurement
@@ -3443,7 +3443,38 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/codometer/codometer-configuration:
+  projects/ic-suite/codometer/codometer-examples:
+    dependencies:
+      '@codometer/input':
+        specifier: workspace:*
+        version: link:../codometer-input
+      '@codometer/interface':
+        specifier: workspace:*
+        version: link:../codometer-interface
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@swc-node/register':
+        specifier: 'catalog:'
+        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/codometer/codometer-input:
     dependencies:
       '@codometer/interface':
         specifier: workspace:*
@@ -3479,37 +3510,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  projects/ic-suite/codometer/codometer-examples:
-    dependencies:
-      '@codometer/configuration':
-        specifier: workspace:*
-        version: link:../codometer-configuration
-      '@codometer/interface':
-        specifier: workspace:*
-        version: link:../codometer-interface
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@swc-node/register':
-        specifier: 'catalog:'
-        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -3559,9 +3559,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-languages:
     dependencies:
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:../codometer-configuration
+        version: link:../codometer-input
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface
@@ -3635,9 +3635,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-measurement:
     dependencies:
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:../codometer-configuration
+        version: link:../codometer-input
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface
@@ -3690,9 +3690,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-nx:
     dependencies:
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:../codometer-configuration
+        version: link:../codometer-input
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -3733,9 +3733,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-output:
     dependencies:
-      '@codometer/configuration':
+      '@codometer/input':
         specifier: workspace:*
-        version: link:../codometer-configuration
+        version: link:../codometer-input
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface
@@ -3809,9 +3809,9 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-cli:
     dependencies:
-      '@coinagerie/configuration':
+      '@coinagerie/input':
         specifier: workspace:*
-        version: link:../coinagerie-configuration
+        version: link:../coinagerie-input
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface
@@ -3877,7 +3877,31 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/coinagerie/coinagerie-configuration:
+  projects/ic-suite/coinagerie/coinagerie-examples:
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@swc-node/register':
+        specifier: 'catalog:'
+        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/coinagerie/coinagerie-input:
     dependencies:
       '@coinagerie/interface':
         specifier: workspace:*
@@ -3910,30 +3934,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  projects/ic-suite/coinagerie/coinagerie-examples:
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@swc-node/register':
-        specifier: 'catalog:'
-        version: 1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -4020,9 +4020,9 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-nx:
     dependencies:
-      '@coinagerie/configuration':
+      '@coinagerie/input':
         specifier: workspace:*
-        version: link:../coinagerie-configuration
+        version: link:../coinagerie-input
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -4063,9 +4063,9 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-output:
     dependencies:
-      '@coinagerie/configuration':
+      '@coinagerie/input':
         specifier: workspace:*
-        version: link:../coinagerie-configuration
+        version: link:../coinagerie-input
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface
@@ -4103,9 +4103,9 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-vocabulary:
     dependencies:
-      '@coinagerie/configuration':
+      '@coinagerie/input':
         specifier: workspace:*
-        version: link:../coinagerie-configuration
+        version: link:../coinagerie-input
       '@coinagerie/languages':
         specifier: workspace:*
         version: link:../coinagerie-languages
@@ -4179,12 +4179,12 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-cli:
     dependencies:
-      '@conformetry/configuration':
-        specifier: workspace:*
-        version: link:../conformetry-configuration
       '@conformetry/generation':
         specifier: workspace:*
         version: link:../conformetry-generation
+      '@conformetry/input':
+        specifier: workspace:*
+        version: link:../conformetry-input
       '@conformetry/output':
         specifier: workspace:*
         version: link:../conformetry-output
@@ -4250,7 +4250,96 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/conformetry/conformetry-configuration:
+  projects/ic-suite/conformetry/conformetry-examples:
+    dependencies:
+      '@conformetry/generation':
+        specifier: workspace:*
+        version: link:../conformetry-generation
+      '@conformetry/input':
+        specifier: workspace:*
+        version: link:../conformetry-input
+      '@conformetry/nx':
+        specifier: workspace:*
+        version: link:../conformetry-nx
+      '@conformetry/output':
+        specifier: workspace:*
+        version: link:../conformetry-output
+      '@conformetry/validation':
+        specifier: workspace:*
+        version: link:../conformetry-validation
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/conformetry/conformetry-generation:
+    dependencies:
+      '@conformetry/input':
+        specifier: workspace:*
+        version: link:../conformetry-input
+      '@conformetry/interface':
+        specifier: workspace:*
+        version: link:../conformetry-interface
+      '@nestjs/common':
+        specifier: catalog:ic-suite
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+    devDependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../../../common/testing
+      '@golevelup/ts-vitest':
+        specifier: 'catalog:'
+        version: 4.0.1(vitest@5.1.2)
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
+      '@nx/eslint-plugin':
+        specifier: 'catalog:'
+        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@swc/helpers':
+        specifier: 'catalog:'
+        version: 0.5.24
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  projects/ic-suite/conformetry/conformetry-input:
     dependencies:
       '@conformetry/interface':
         specifier: workspace:*
@@ -4314,95 +4403,6 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
-  projects/ic-suite/conformetry/conformetry-examples:
-    dependencies:
-      '@conformetry/configuration':
-        specifier: workspace:*
-        version: link:../conformetry-configuration
-      '@conformetry/generation':
-        specifier: workspace:*
-        version: link:../conformetry-generation
-      '@conformetry/nx':
-        specifier: workspace:*
-        version: link:../conformetry-nx
-      '@conformetry/output':
-        specifier: workspace:*
-        version: link:../conformetry-output
-      '@conformetry/validation':
-        specifier: workspace:*
-        version: link:../conformetry-validation
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      '@nestjs/core':
-        specifier: 'catalog:'
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  projects/ic-suite/conformetry/conformetry-generation:
-    dependencies:
-      '@conformetry/configuration':
-        specifier: workspace:*
-        version: link:../conformetry-configuration
-      '@conformetry/interface':
-        specifier: workspace:*
-        version: link:../conformetry-interface
-      '@nestjs/common':
-        specifier: catalog:ic-suite
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
-      reflect-metadata:
-        specifier: 'catalog:'
-        version: 0.2.2
-    devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../../../common/testing
-      '@golevelup/ts-vitest':
-        specifier: 'catalog:'
-        version: 4.0.1(vitest@5.1.2)
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
-      '@nx/eslint-plugin':
-        specifier: 'catalog:'
-        version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.9(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.74.0(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
-      '@swc/helpers':
-        specifier: 'catalog:'
-        version: 0.5.24
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      '@vitest/coverage-v8':
-        specifier: 'catalog:'
-        version: 5.1.2(vitest@5.1.2)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
   projects/ic-suite/conformetry/conformetry-interface:
     dependencies:
       '@nestjs/common':
@@ -4439,9 +4439,9 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-languages:
     dependencies:
-      '@conformetry/configuration':
+      '@conformetry/input':
         specifier: workspace:*
-        version: link:../conformetry-configuration
+        version: link:../conformetry-input
       '@conformetry/interface':
         specifier: workspace:*
         version: link:../conformetry-interface
@@ -4494,12 +4494,12 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-nx:
     dependencies:
-      '@conformetry/configuration':
-        specifier: workspace:*
-        version: link:../conformetry-configuration
       '@conformetry/generation':
         specifier: workspace:*
         version: link:../conformetry-generation
+      '@conformetry/input':
+        specifier: workspace:*
+        version: link:../conformetry-input
       '@conformetry/output':
         specifier: workspace:*
         version: link:../conformetry-output
@@ -4598,9 +4598,9 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-validation:
     dependencies:
-      '@conformetry/configuration':
+      '@conformetry/input':
         specifier: workspace:*
-        version: link:../conformetry-configuration
+        version: link:../conformetry-input
       '@conformetry/interface':
         specifier: workspace:*
         version: link:../conformetry-interface

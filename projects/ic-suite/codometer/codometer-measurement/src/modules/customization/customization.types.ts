@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
+import type { ResolvedCodometerCustomStatistic } from "@codometer/input";
 import type { CommentMeasurement } from "@codometer/languages";
 
 /** Input to the custom statistics step. */

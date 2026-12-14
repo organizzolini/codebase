@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { DifferencesModule } from "../differences/differences.module";

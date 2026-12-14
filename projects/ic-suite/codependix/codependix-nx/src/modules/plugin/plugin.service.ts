@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/configuration";
+import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import {

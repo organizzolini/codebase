@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@callidescope/cli": "workspace:*",
-    "@callidescope/configuration": "workspace:*",
+    "@callidescope/input": "workspace:*",
     "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
     "@callidescope/trace": "workspace:*",

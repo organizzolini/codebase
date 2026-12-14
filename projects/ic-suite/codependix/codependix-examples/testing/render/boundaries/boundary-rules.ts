@@ -3,7 +3,7 @@ import { fence } from "../document";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type { BoundaryGraph } from "@codependix/boundaries";
-import type { CodependixBoundaryRule } from "@codependix/configuration";
+import type { CodependixBoundaryRule } from "@codependix/input";
 
 // 🔐 Private Constants
 

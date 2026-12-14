@@ -1,6 +1,6 @@
 # coinagerie-vocabulary
 
-File discovery, word splitting, folding, and exclusion that turn a codebase into a sorted list of headwords. It depends on `@coinagerie/configuration`, `@coinagerie/languages`.
+File discovery, word splitting, folding, and exclusion that turn a codebase into a sorted list of headwords. It depends on `@coinagerie/input`, `@coinagerie/languages`.
 
 ## Modules
 

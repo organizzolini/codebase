@@ -1,6 +1,6 @@
 # codometer-measurement
 
-File discovery, size calculation, and custom metric evaluation engine for Codometer. It depends on `@codometer/configuration`, `@codometer/interface`, `@codometer/languages`.
+File discovery, size calculation, and custom metric evaluation engine for Codometer. It depends on `@codometer/input`, `@codometer/interface`, `@codometer/languages`.
 
 ## Modules
 

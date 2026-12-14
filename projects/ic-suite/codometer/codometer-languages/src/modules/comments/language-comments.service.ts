@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { CODOMETER_COMMENT_LANGUAGES } from "@codometer/configuration";
+import { CODOMETER_COMMENT_LANGUAGES } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -22,7 +22,7 @@ import type {
   LocatedCommentToken,
   MeasureLanguageCommentsArguments,
 } from "./comments.types";
-import type { CodometerCommentLanguage } from "@codometer/configuration";
+import type { CodometerCommentLanguage } from "@codometer/input";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

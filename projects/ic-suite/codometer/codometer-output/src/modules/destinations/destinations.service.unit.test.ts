@@ -15,7 +15,7 @@ import type { ResolveDestinationsResult } from "./destinations.types";
 import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
-} from "@codometer/configuration";
+} from "@codometer/input";
 
 /** Builds a resolved configuration with the given output destinations. */
 function buildConfiguration(

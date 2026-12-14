@@ -7,7 +7,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@coinagerie/configuration": "workspace:*",
+    "@coinagerie/input": "workspace:*",
     "@coinagerie/interface": "workspace:*",
     "@coinagerie/output": "workspace:*",
     "@coinagerie/vocabulary": "workspace:*",

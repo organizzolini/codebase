@@ -15,7 +15,7 @@ import type {
   BoundaryCheckOutcome,
   BoundaryReport,
 } from "@codependix/boundaries";
-import type { CodependixBoundaryRule } from "@codependix/configuration";
+import type { CodependixBoundaryRule } from "@codependix/input";
 import type { NestjsRootModule } from "@codependix/nestjs-modules";
 
 // 🏷️ Types

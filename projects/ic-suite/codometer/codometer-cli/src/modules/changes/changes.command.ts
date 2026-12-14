@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@codometer/configuration";
+import { ConfigurationService } from "@codometer/input";
 import {
   ChangesService,
   CODOMETER_MARKERS,

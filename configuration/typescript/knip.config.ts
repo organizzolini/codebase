@@ -454,7 +454,7 @@ const config: KnipConfig = {
       entry: ["src/callidescope-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/callidescope/callidescope-configuration": {
+    "projects/ic-suite/callidescope/callidescope-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -499,7 +499,7 @@ const config: KnipConfig = {
       entry: ["src/codometer-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/codometer/codometer-configuration": {
+    "projects/ic-suite/codometer/codometer-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -550,7 +550,7 @@ const config: KnipConfig = {
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/conformetry/conformetry-configuration": {
+    "projects/ic-suite/conformetry/conformetry-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",

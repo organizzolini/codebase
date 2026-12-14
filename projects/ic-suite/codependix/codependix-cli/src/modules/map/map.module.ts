@@ -1,5 +1,5 @@
 import { BoundaryCheckModule, RunContextModule } from "@codependix/boundaries";
-import { ConfigurationModule } from "@codependix/configuration";
+import { ConfigurationModule } from "@codependix/input";
 import {
   CombinedOutputModule,
   GraphRunModule,

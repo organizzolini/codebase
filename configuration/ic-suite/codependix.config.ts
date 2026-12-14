@@ -1,7 +1,7 @@
 import {
   type CodependixConfiguration,
   type CodependixProjectConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 
 /** Settings a project's `codependix.config.ts` spreads for its README graph. */
 export const projectDefaults = {
@@ -84,7 +84,7 @@ const codependixConfiguration: CodependixConfiguration = {
    *
    * Five rather than four because the contracts leaf reaches nothing, and the
    * schema compels that one to be a forbid: `boundarySelectorSchema` in
-   * `codependix-configuration` refuses a selector with no `id`, `path`,
+   * `codependix-input` refuses a selector with no `id`, `path`,
    * `project` or `tags`, so an allow reaching nothing cannot be written down.
    * The four `*-core-is-a-leaf` rules below already set the idiom.
    *
@@ -222,7 +222,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "layer:analysis",
-            "layer:configuration",
+            "layer:input",
             "layer:core",
             "layer:interface",
             "layer:output",
@@ -230,16 +230,15 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: { tags: ["layer:configuration"] },
+        from: { tags: ["layer:input"] },
         kind: "allow",
         message:
-          "The configuration layer resolves the config file and the command line into one object, and the only thing beneath it is the contracts leaf whose vocabulary that object is written in.",
-        name: "configuration-layer-reaches-core",
+          "The input layer resolves the config file and the command line into one object, and the only thing beneath it is the interface leaf whose vocabulary that object is written in.",
+        name: "input-layer-reaches-interface",
         to: {
           tags: [
             "name:configuration",
-            "layer:configuration",
-            "layer:core",
+            "layer:input",
             "layer:interface",
             "name:observability",
             "name:testing",
@@ -256,7 +255,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "layer:analysis",
-            "layer:configuration",
+            "layer:input",
             "layer:core",
             "layer:interface",
             "name:observability",
@@ -274,7 +273,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "layer:analysis",
-            "layer:configuration",
+            "layer:input",
             "layer:core",
             "layer:interface",
             "layer:output",
@@ -294,7 +293,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:configuration",
             "layer:analysis",
             "layer:cli",
-            "layer:configuration",
+            "layer:input",
             "layer:core",
             "layer:interface",
             "layer:output",
@@ -313,11 +312,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:callidescope-configuration"] },
+        from: { tags: ["name:callidescope-input"] },
         kind: "allow",
         message:
           "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-configuration-layer",
+        name: "callidescope-input-layer",
         to: {
           tags: [
             "name:configuration",
@@ -336,7 +335,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
             "name:callidescope-interface",
             "name:observability",
             "name:testing",
@@ -352,7 +351,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
             "name:callidescope-interface",
             "name:callidescope-trace",
             "name:observability",
@@ -369,7 +368,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
             "name:callidescope-interface",
             "name:callidescope-trace",
             "name:callidescope-output",
@@ -388,7 +387,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:callidescope-cli",
-            "name:callidescope-configuration",
+            "name:callidescope-input",
             "name:callidescope-interface",
             "name:callidescope-trace",
             "name:callidescope-output",
@@ -407,11 +406,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:codependix-configuration"] },
+        from: { tags: ["name:codependix-input"] },
         kind: "allow",
         message:
           "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
-        name: "codependix-configuration-layer",
+        name: "codependix-input-layer",
         to: {
           tags: [
             "name:configuration",
@@ -435,7 +434,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-configuration",
+            "name:codependix-input",
             "name:codependix-interface",
             "name:observability",
             "name:testing",
@@ -451,7 +450,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-configuration",
+            "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-file-imports",
             "name:codependix-nestjs-modules",
@@ -470,7 +469,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:codependix-boundaries",
-            "name:codependix-configuration",
+            "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-file-imports",
             "name:codependix-nestjs-modules",
@@ -490,7 +489,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:codependix-boundaries",
-            "name:codependix-configuration",
+            "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-output",
             "name:observability",
@@ -508,7 +507,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:codependix-cli",
-            "name:codependix-configuration",
+            "name:codependix-input",
             "name:testing",
           ],
         },
@@ -523,11 +522,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:codometer-configuration"] },
+        from: { tags: ["name:codometer-input"] },
         kind: "allow",
         message:
           "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
-        name: "codometer-configuration-layer",
+        name: "codometer-input-layer",
         to: {
           tags: [
             "name:configuration",
@@ -545,7 +544,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
+            "name:codometer-input",
             "name:codometer-interface",
             "name:observability",
             "name:testing",
@@ -561,7 +560,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
+            "name:codometer-input",
             "name:codometer-interface",
             "name:codometer-languages",
             "name:observability",
@@ -578,7 +577,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
+            "name:codometer-input",
             "name:codometer-interface",
             "name:codometer-measurement",
             "name:observability",
@@ -595,7 +594,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codometer-configuration",
+            "name:codometer-input",
             "name:codometer-interface",
             "name:codometer-measurement",
             "name:codometer-output",
@@ -614,7 +613,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:codometer-cli",
-            "name:codometer-configuration",
+            "name:codometer-input",
             "name:codometer-interface",
             "name:codometer-measurement",
             "name:codometer-output",
@@ -633,11 +632,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:coinagerie-configuration"] },
+        from: { tags: ["name:coinagerie-input"] },
         kind: "allow",
         message:
           "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-configuration-layer",
+        name: "coinagerie-input-layer",
         to: {
           tags: [
             "name:configuration",
@@ -655,7 +654,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
+            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:observability",
             "name:testing",
@@ -671,7 +670,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
+            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-languages",
             "name:observability",
@@ -688,7 +687,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
+            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-vocabulary",
             "name:observability",
@@ -705,7 +704,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-configuration",
+            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:coinagerie-vocabulary",
@@ -724,7 +723,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:coinagerie-cli",
-            "name:coinagerie-configuration",
+            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:coinagerie-vocabulary",
@@ -743,11 +742,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: { id: ["!(configuration|testing)"] },
       },
       {
-        from: { tags: ["name:conformetry-configuration"] },
+        from: { tags: ["name:conformetry-input"] },
         kind: "allow",
         message:
           "The conformetry spine points one way — core, configuration, analysis, output, cli — and the configuration layer resolves the config file, the CLI flags, and the placeholder substitution every template path needs, so it reaches only the contracts leaf.",
-        name: "conformetry-configuration-layer",
+        name: "conformetry-input-layer",
         to: {
           tags: [
             "name:configuration",
@@ -765,7 +764,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:testing",
           ],
@@ -780,7 +779,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:testing",
           ],
@@ -795,7 +794,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:conformetry-languages",
             "name:testing",
@@ -827,7 +826,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:conformetry-generation",
             "name:conformetry-output",
@@ -846,7 +845,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:conformetry-generation",
             "name:conformetry-output",
@@ -866,7 +865,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-configuration",
+            "name:conformetry-input",
             "name:conformetry-interface",
             "name:conformetry-generation",
             "name:conformetry-nx",

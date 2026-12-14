@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@coinagerie/configuration";
+import { ConfigurationService } from "@coinagerie/input";
 import { DeliveryService } from "@coinagerie/output";
 import { VocabularyService } from "@coinagerie/vocabulary";
 import { Injectable } from "@nestjs/common";
@@ -13,7 +13,7 @@ import type {
   RunCheckArguments,
   Written,
 } from "./check.types";
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 /**
  * Judges or rewrites one project's glossaries in this process, as the

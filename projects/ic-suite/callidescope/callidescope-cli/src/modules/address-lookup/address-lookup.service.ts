@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
@@ -10,7 +10,7 @@ import type {
   LocatedWorkspace,
   ResolveAddressArguments,
 } from "./address-lookup.types";
-import type { AddressCommandOptions } from "@callidescope/configuration";
+import type { AddressCommandOptions } from "@callidescope/input";
 import type { CallableAddressResolution } from "@callidescope/trace";
 
 /**

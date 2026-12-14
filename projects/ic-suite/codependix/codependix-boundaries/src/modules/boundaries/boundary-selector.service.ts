@@ -3,7 +3,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import type { BoundaryNode } from "./boundaries.types";
-import type { CodependixBoundarySelector } from "@codependix/configuration";
+import type { CodependixBoundarySelector } from "@codependix/input";
 
 /**
  * Decides which nodes a rule's selector claims. Has no opinion about rules: a selector and a node

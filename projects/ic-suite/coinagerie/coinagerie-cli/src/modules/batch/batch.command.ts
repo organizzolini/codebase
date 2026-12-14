@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationPathRequiredError } from "@coinagerie/configuration";
+import { ConfigurationPathRequiredError } from "@coinagerie/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

@@ -1,6 +1,6 @@
 # callidescope-cli
 
-Traces call stacks through injected dependencies and flags the ones that are too deep, reading the limits it enforces from `callidescope.config.ts` via `@callidescope/configuration`. ### Run Locally
+Traces call stacks through injected dependencies and flags the ones that are too deep, reading the limits it enforces from `callidescope.config.ts` via `@callidescope/input`. ### Run Locally
 
 ## Commands
 

@@ -28,7 +28,7 @@ import { YamlService } from "./modules/yaml/yaml.service";
 import type { CommentCounter } from "../comments/comments.types";
 import type { DiscoveredLanguageFiles } from "./languages.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 const configuration = createMock<ResolvedCodometerConfiguration>({
   python: { command: "uv run python" },

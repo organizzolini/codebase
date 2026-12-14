@@ -1,4 +1,4 @@
-import { RenderingService } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/input";
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 

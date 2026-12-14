@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { ConfigurationModule } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

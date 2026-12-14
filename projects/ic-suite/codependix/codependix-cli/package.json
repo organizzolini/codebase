@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@codependix/boundaries": "workspace:*",
-    "@codependix/configuration": "workspace:*",
+    "@codependix/input": "workspace:*",
     "@codependix/interface": "workspace:*",
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

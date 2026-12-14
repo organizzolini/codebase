@@ -17,7 +17,7 @@ import { MarkdownService } from "./markdown.service";
 import type {
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodeStatisticsResult } from "@codometer/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

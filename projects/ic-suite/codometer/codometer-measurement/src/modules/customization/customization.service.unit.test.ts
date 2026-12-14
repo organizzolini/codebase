@@ -6,7 +6,7 @@ import { TreeService } from "../tree/tree.service";
 
 import { CustomizationService } from "./customization.service";
 
-import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
+import type { ResolvedCodometerCustomStatistic } from "@codometer/input";
 
 const files = [
   "packages/lexico-components/src/button.component.tsx",

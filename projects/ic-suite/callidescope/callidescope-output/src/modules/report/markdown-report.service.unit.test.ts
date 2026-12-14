@@ -20,10 +20,7 @@ import {
   NO_LIMIT_LABEL,
 } from "./report.constants";
 
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
+import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableBreadthReport,
   CallStack,

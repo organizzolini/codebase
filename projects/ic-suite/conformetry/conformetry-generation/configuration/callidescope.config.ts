@@ -6,7 +6,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Eight frames to render a template into an instance.
  *
  * Seven of those eight are the same render as before. The eighth is
- * `ConfigurationService`: `@conformetry/configuration` now publishes one
+ * `ConfigurationService`: `@conformetry/input` now publishes one
  * facade, so generation injects it rather than `RenderingService` and every
  * stack through it gains exactly one delegating frame. The measured depth
  * moved 7 → 8 and nothing got deeper.

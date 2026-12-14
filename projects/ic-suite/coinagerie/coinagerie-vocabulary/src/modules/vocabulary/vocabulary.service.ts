@@ -8,7 +8,7 @@ import { DiscoveryService } from "../discovery/discovery.service";
 import { FoldingService } from "../folding/folding.service";
 import { WordsService } from "../words/words.service";
 
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 /**
  * The coinagerie pipeline: from a configuration to the sorted words the code

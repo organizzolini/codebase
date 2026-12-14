@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@codependix/configuration";
+import { ConfigurationModule } from "@codependix/input";
 import { NeighborhoodModule } from "@codependix/nx-projects";
 import { Module } from "@nestjs/common";
 

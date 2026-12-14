@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ProjectTsconfigPathRequiredError } from "@callidescope/configuration";
+import { ProjectTsconfigPathRequiredError } from "@callidescope/input";
 import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { CallidescopeService } from "./callidescope.service";
 
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 

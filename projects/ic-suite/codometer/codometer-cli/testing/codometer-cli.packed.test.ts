@@ -15,7 +15,7 @@ describe("the packed codometer command", () => {
     binary: "codometer",
     packages: [
       "@codometer/cli",
-      "@codometer/configuration",
+      "@codometer/input",
       "@codometer/interface",
       "@codometer/languages",
       "@codometer/measurement",

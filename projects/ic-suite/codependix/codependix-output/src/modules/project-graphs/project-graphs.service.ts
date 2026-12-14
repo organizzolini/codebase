@@ -1,7 +1,7 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/configuration";
 import { TypescriptService } from "@codependix/file-imports";
+import { ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
   NestjsProjectService,
@@ -26,11 +26,11 @@ import type {
   TypescriptImportGraphExport,
 } from "../graph-run/graph-run.types";
 import type { GraphRunContext } from "@codependix/boundaries";
+import type { TypescriptProject } from "@codependix/file-imports";
 import type {
   CodependixGraphType,
   ResolvedCodependixGraphOutput,
-} from "@codependix/configuration";
-import type { TypescriptProject } from "@codependix/file-imports";
+} from "@codependix/input";
 import type {
   CodependixRunMode,
   GraphRunOutcome,

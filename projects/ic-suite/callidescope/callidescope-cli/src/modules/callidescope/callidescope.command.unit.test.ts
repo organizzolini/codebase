@@ -7,7 +7,7 @@ import {
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -40,7 +40,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
 import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { CapturedOutput } from "@codebase/testing";

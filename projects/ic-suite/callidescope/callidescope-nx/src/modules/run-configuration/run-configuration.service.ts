@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
 import type {

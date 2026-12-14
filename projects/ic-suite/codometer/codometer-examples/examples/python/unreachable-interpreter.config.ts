@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [python guide](./README.md).
 /** A wrong interpreter exits 0 and reports Python as empty. */

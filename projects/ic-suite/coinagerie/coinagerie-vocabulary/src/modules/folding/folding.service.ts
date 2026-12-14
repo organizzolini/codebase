@@ -4,7 +4,7 @@ import lemmatizer from "wink-lemmatizer";
 
 import { TERM_LENGTH_PATTERN } from "../words/words.constants";
 
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 /**
  * Folds a word's surface forms into one headword, so each term is listed once.

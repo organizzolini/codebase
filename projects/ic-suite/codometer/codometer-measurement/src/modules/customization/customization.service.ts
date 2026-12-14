@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 import { TreeService } from "../tree/tree.service";
 
 import type { CustomizationInput } from "./customization.types";
-import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
+import type { ResolvedCodometerCustomStatistic } from "@codometer/input";
 import type { CustomStatisticResult } from "@codometer/interface";
 import type {
   CommentCounter,

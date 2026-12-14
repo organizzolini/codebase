@@ -10,7 +10,7 @@ import gateExecutor from "./executor";
 
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
-import type { ConfigurationService } from "@callidescope/configuration";
+import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 

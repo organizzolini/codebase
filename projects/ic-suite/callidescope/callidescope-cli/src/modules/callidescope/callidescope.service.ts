@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import {
   CallablesService,
@@ -30,7 +30,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallableId, CallGraphSummary } from "@callidescope/interface";
 import type {
   CallableCollection,

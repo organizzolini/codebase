@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
@@ -16,7 +16,7 @@ import type {
 import type {
   ProjectLimits,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 
 /**
  * Says what every project in a workspace is gated by, without tracing it.

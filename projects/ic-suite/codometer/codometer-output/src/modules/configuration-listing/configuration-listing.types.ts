@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 /** One configuration file, and everything it resolved to for its own folder. */
 export interface ConfiguredDirectory {

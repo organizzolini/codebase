@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // Run from the corpus directory with `codometer --config ../compression/none.config.ts`.
 /** The same files uncompressed: bytes on disk, gzip and brotli's denominator. */

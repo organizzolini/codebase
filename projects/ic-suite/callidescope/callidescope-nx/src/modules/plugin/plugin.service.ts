@@ -7,7 +7,7 @@ import {
   DEFAULT_OUTPUT_FORMAT,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import { MarkdownReportService } from "@callidescope/output";
 import { FileFilterService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
@@ -38,7 +38,7 @@ import type {
   RunTraceResult,
 } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { FileFilter } from "@callidescope/trace";
 
 /**

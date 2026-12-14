@@ -1,15 +1,12 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { ScopeService } from "../scope/scope.service";
 
 import type { FindProjectInstancesArguments } from "./instances.types";
-import type {
-  ConformetryInstanceGroup,
-  Instance,
-} from "@conformetry/configuration";
+import type { ConformetryInstanceGroup, Instance } from "@conformetry/input";
 
 /**
  * Turns Nx project knowledge into the instances conformetry validates.

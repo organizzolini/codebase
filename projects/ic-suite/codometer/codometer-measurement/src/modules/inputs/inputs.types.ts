@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCodometerInput } from "@codometer/configuration";
+import type { ResolvedCodometerInput } from "@codometer/input";
 
 /** What a directory entry counts as while an input's tree is walked. */
 export type InputEntryKind = "directory" | "file" | "other";

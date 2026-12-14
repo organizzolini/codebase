@@ -2,8 +2,8 @@
   "dependencies": {
     "@codebase/observability": "workspace:*",
     "@codependix/boundaries": "workspace:*",
-    "@codependix/configuration": "workspace:*",
     "@codependix/file-imports": "workspace:*",
+    "@codependix/input": "workspace:*",
     "@codependix/interface": "workspace:*",
     "@codependix/nestjs-modules": "workspace:*",
     "@codependix/nx-projects": "workspace:*",

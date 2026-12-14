@@ -1,6 +1,6 @@
 # codometer-nx
 
-Nx plugin that infers a codometer-limit and a codometer-weigh target for every project with a codometer configuration. It depends on `@codometer/configuration`.
+Nx plugin that infers a codometer-limit and a codometer-weigh target for every project with a codometer configuration. It depends on `@codometer/input`.
 
 ## Modules
 

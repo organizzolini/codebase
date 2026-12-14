@@ -1,6 +1,6 @@
-import { InputError } from "@codependix/configuration";
+import { InputError } from "@codependix/input";
 
-import type { ResolvedCodependixSelection } from "@codependix/configuration";
+import type { ResolvedCodependixSelection } from "@codependix/input";
 
 // 🔐 Private Constants
 

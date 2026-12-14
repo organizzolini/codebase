@@ -15,7 +15,7 @@ import { DeliveryService } from "./delivery.service";
 import type { ResolvedMarkdownDestination } from "../destinations/destinations.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { RunMode } from "@codometer/configuration";
+import type { RunMode } from "@codometer/input";
 import type { MeasurementResult } from "@codometer/measurement";
 
 const statistics = buildCodeStatistics();

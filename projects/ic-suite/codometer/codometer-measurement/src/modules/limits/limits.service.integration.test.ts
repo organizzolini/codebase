@@ -1,10 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@codometer/configuration";
+import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import { buildCodeStatistics } from "@codometer/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 

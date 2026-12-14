@@ -1,7 +1,7 @@
 import { type Dirent, existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { REPOSITORY_ROOT_MARKERS } from "@codometer/configuration";
+import { REPOSITORY_ROOT_MARKERS } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -17,7 +17,7 @@ import type {
   MatchInputFilesArguments,
   WalkInputArguments,
 } from "./inputs.types";
-import type { ResolvedCodometerInput } from "@codometer/configuration";
+import type { ResolvedCodometerInput } from "@codometer/input";
 
 /**
  * Lists the files an input holds.

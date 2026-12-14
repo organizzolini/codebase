@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@callidescope/configuration";
+import { ConfigurationModule } from "@callidescope/input";
 import {
   OutputJsonModule,
   OutputMarkdownModule,

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { CallidescopeService } from "@callidescope/cli";
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import {
   MarkdownReportService,
   ProjectReportsService,
@@ -26,7 +26,7 @@ import type {
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type {
   CallGraphResult,
   CallGraphSummary,

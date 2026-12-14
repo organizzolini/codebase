@@ -10,10 +10,7 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { ProjectReportsService } from "./project-reports.service";
 
 import type { BuildProjectReportsArguments } from "./project-reports.types";
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
+import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type { CallableId, ProjectReport } from "@callidescope/interface";
 import type { DiscoveredCallable } from "@callidescope/trace";
 

@@ -1,10 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@conformetry/configuration";
+import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -17,10 +14,7 @@ import { DifferencesModule } from "../differences/differences.module";
 
 import { FilesService } from "./files.service";
 
-import type {
-  MatchedInstance,
-  TemplateDefinition,
-} from "@conformetry/configuration";
+import type { MatchedInstance, TemplateDefinition } from "@conformetry/input";
 
 /**
  * Writes a template with one root file and a nested folder holding two files.

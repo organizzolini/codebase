@@ -38,7 +38,7 @@ Register the plugin in `nx.json` and wire the bootstrap into `postinstall`:
 
 The `configurationPath` option is **required**: no default file is assumed and
 no filename is searched for. A plugin entry without it fails with a
-`ConfigurationPathRequiredError` from `@conformetry/configuration` naming the
+`ConfigurationPathRequiredError` from `@conformetry/input` naming the
 option, and so does the bootstrap, which reads it from `nx.json`. The executor
 and the `sync` generator take the same path as a `configuration` option, which
 wins over the registration when both are set. The path is relative to the

@@ -4,7 +4,7 @@ import type {
   CodependixGraphType,
   CodependixProjectConfiguration,
   ResolvedCodependixConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import type { CodependixRunMode } from "@codependix/interface";
 import type { NxProject, NxProjectGraph } from "@codependix/nx-projects";
 

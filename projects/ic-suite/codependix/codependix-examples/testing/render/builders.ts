@@ -10,10 +10,6 @@ import {
   RunContextService,
 } from "@codependix/boundaries";
 import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@codependix/configuration";
-import {
   FileImportsWorkspaceGraphService,
   PythonImportGraphService,
   PythonImportParserService,
@@ -23,6 +19,7 @@ import {
   TypescriptProjectService,
   TypescriptService,
 } from "@codependix/file-imports";
+import { ConfigurationModule, ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,

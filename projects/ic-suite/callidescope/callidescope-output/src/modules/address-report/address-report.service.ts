@@ -1,4 +1,4 @@
-import { DEFAULT_JSON_INDENTATION } from "@callidescope/configuration";
+import { DEFAULT_JSON_INDENTATION } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
 import { MermaidReportService } from "../report/mermaid-report.service";

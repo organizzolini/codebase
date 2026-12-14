@@ -1,4 +1,4 @@
-import { RenderingService } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/input";
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 

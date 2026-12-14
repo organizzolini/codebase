@@ -3,7 +3,7 @@ import {
   CODOMETER_SYMBOL_KINDS,
   type CodometerConfiguration,
   type CodometerCustomStatistic,
-} from "@codometer/configuration";
+} from "@codometer/input";
 
 // ♟️ Conventions
 

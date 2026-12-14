@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import type {
@@ -9,7 +9,7 @@ import type {
   RunGeneratorArguments,
   RunGeneratorResult,
 } from "./generation.types";
-import type { Substitutions } from "@conformetry/configuration";
+import type { Substitutions } from "@conformetry/input";
 import type {
   DirectoryEntry,
   FileSystemAdapter,

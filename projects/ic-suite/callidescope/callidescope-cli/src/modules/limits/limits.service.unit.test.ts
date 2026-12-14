@@ -6,7 +6,7 @@ import {
   DEFAULT_MAXIMUM_DEPTH,
   ProjectConfigurationMissingError,
   ProjectTsconfigPathRequiredError,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { MockInstance } from "vitest";
 

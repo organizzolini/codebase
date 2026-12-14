@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { RunContextService } from "@codependix/boundaries";
-import { ConfigurationService } from "@codependix/configuration";
+import { ConfigurationService } from "@codependix/input";
 import {
   FORMAT_MARKDOWN,
   PATH_FORMAT_NAMES,

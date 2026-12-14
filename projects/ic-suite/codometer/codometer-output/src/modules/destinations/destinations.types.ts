@@ -5,7 +5,7 @@ import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
   WriteMarkdownOutput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 
 /** Arguments accepted when listing the files a run writes. */
 export interface ListOutputPathsArguments {

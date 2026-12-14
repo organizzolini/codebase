@@ -11,7 +11,7 @@ import gateBatchExecutor from "./batch-executor";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
 import type { GateExecutorOptions } from "./executor.types";
-import type { ConfigurationService } from "@callidescope/configuration";
+import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 

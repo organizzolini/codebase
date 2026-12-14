@@ -1,4 +1,4 @@
-import { DEFAULT_INPUT_NAME } from "@codometer/configuration";
+import { DEFAULT_INPUT_NAME } from "@codometer/input";
 import { LanguagesService } from "@codometer/languages";
 import { Injectable } from "@nestjs/common";
 
@@ -22,7 +22,7 @@ import type {
 import type {
   CodometerAnalysis,
   ResolvedCodometerInput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodeStatisticsResult, ReportFailure } from "@codometer/interface";
 import type {
   CommentMeasurement,

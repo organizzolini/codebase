@@ -1,9 +1,9 @@
-import { CODEPENDIX_GRAPH_TYPES } from "@codependix/configuration";
 import {
   FileImportsWorkspaceGraphService,
   PythonService,
   TypescriptService,
 } from "@codependix/file-imports";
+import { CODEPENDIX_GRAPH_TYPES } from "@codependix/input";
 import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,

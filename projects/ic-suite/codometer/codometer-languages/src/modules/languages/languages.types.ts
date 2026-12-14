@@ -18,7 +18,7 @@ import type {
   TypescriptSymbolCounter,
 } from "./modules/typescript/typescript.types";
 import type { YamlResult } from "./modules/yaml/yaml.types";
-import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 /** Arguments accepted when running every language analyzer. */
 export interface AnalyzeLanguagesArguments {

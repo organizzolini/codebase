@@ -18,10 +18,7 @@ import type {
   ProjectIndexRow,
   RenderProjectIndexArguments,
 } from "./report.types";
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
+import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type { ProjectReport } from "@callidescope/interface";
 
 /**

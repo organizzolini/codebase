@@ -9,7 +9,7 @@ import { EMPTY_TRACE_REPORT } from "../plugin/plugin.constants";
 import { VerdictService } from "./verdict.service";
 
 import type { RunVerdict } from "../plugin/plugin.types";
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
+import type { ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallGraphResult,
   CallGraphSummary,

@@ -29,7 +29,7 @@ describe("the packed callidescope command", () => {
     binary: "callidescope",
     packages: [
       "@callidescope/cli",
-      "@callidescope/configuration",
+      "@callidescope/input",
       "@callidescope/interface",
       "@callidescope/trace",
       "@callidescope/output",

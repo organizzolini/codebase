@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
 import { CallableDepthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
@@ -11,7 +11,7 @@ import { AddressLookupService } from "../address-lookup/address-lookup.service";
 import { readRefusalHeadline } from "../callidescope/callidescope.constants";
 
 import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
-import type { AddressCommandOptions } from "@callidescope/configuration";
+import type { AddressCommandOptions } from "@callidescope/input";
 import type { CallableId } from "@callidescope/interface";
 import type { LogData } from "@codebase/observability";
 

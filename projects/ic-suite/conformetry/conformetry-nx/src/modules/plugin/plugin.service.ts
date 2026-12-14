@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
 import { GenerationService } from "@conformetry/generation";
+import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
 import { ValidationService } from "@conformetry/validation";
 import { Injectable } from "@nestjs/common";
@@ -40,8 +40,8 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./plugin.types";
-import type { Instance, TemplateDefinition } from "@conformetry/configuration";
 import type { GeneratorDefinition } from "@conformetry/generation";
+import type { Instance, TemplateDefinition } from "@conformetry/input";
 
 /**
  * The plugin's whole surface: infer targets, generate, validate.

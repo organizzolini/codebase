@@ -45,7 +45,7 @@ Each hook receives one `GeneratorHookContext`, may be sync or async, and is
 awaited. Hooks are plain functions, so a configuration cannot declare them in
 JSON, which cannot carry a function; any JavaScript or TypeScript configuration
 can. Import the types from
-`@conformetry/configuration`, which re-exports `GeneratorHook`,
+`@conformetry/input`, which re-exports `GeneratorHook`,
 `GeneratorHookContext`, and `GeneratorHooks` from `@conformetry/interface`; a
 configuration needs no other dependency to type its hooks.
 
@@ -55,7 +55,7 @@ import path from "node:path";
 import type {
   ConformetryConfiguration,
   GeneratorHookContext,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 
 const configuration: ConformetryConfiguration = [
   {
@@ -201,7 +201,7 @@ the reason above.
 
 `GenerationService`, `GenerationModule`, and the `DirectoryEntry`,
 `FileSystemAdapter`, `FormatterAdapter`, and `GeneratorDefinition` types. The
-hook types are re-exported for configurations from `@conformetry/configuration`.
+hook types are re-exported for configurations from `@conformetry/input`.
 
 ## Test
 

@@ -22,7 +22,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { ProjectReport } from "@callidescope/interface";
 
 /** Builds a resolved configuration with no destinations configured. */

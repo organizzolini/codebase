@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@coinagerie/configuration";
+import { ConfigurationModule } from "@coinagerie/input";
 import { DeliveryModule } from "@coinagerie/output";
 import { VocabularyModule } from "@coinagerie/vocabulary";
 import { Module } from "@nestjs/common";

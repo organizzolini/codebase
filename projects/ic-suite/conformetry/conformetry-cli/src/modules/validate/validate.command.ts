@@ -1,7 +1,7 @@
 import {
   ALL_TEMPLATES_SELECTION,
   ConfigurationService,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
 import { ValidationService } from "@conformetry/validation";
 import { Injectable } from "@nestjs/common";
@@ -20,7 +20,7 @@ import type {
   ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
   Instance,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import type { RunValidationResult } from "@conformetry/validation";
 
 /**

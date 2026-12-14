@@ -7,7 +7,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@codometer/configuration": "workspace:*",
+    "@codometer/input": "workspace:*",
     "@codometer/measurement": "workspace:*",
     "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

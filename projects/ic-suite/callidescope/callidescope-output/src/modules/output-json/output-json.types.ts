@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCallidescopeJsonOutputConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeJsonOutputConfiguration } from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 
 /** Arguments for rendering the JSON report. */

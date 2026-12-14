@@ -1,11 +1,11 @@
 import path from "node:path";
 
+import { GenerationService } from "@conformetry/generation";
 import {
   ConfigurationService,
   InputError,
   missingDirectoryError,
-} from "@conformetry/configuration";
-import { GenerationService } from "@conformetry/generation";
+} from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -23,7 +23,7 @@ import type { GenerateCommandOptions } from "./generate.types";
 import type {
   ConformetryConfiguration,
   JsonSchemaDefinition,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 
 /**
  * Renders a conformetry template into a directory.

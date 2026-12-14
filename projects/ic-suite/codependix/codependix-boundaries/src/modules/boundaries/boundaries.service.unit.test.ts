@@ -7,7 +7,7 @@ import { BoundaryCyclesService } from "./boundary-cycles.service";
 import { BoundarySelectorService } from "./boundary-selector.service";
 
 import type { BoundaryGraph, BoundaryNode } from "./boundaries.types";
-import type { CodependixBoundaryRule } from "@codependix/configuration";
+import type { CodependixBoundaryRule } from "@codependix/input";
 
 /**
  * Builds a project-level graph from `"a>b"` shorthand, each node its own project.

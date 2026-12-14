@@ -7,7 +7,7 @@ import type {
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
+} from "@callidescope/input";
 import type { CallableId, CallGraphResult } from "@callidescope/interface";
 import type {
   CallableCollection,

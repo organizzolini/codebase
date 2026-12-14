@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import { DiscoveryService } from "@codometer/measurement";
 import { Inject, Injectable } from "@nestjs/common";
 

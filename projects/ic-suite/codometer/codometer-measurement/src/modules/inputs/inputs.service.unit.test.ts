@@ -7,7 +7,7 @@ import { InputOutsideRepositoryError } from "./inputs.constants";
 import { InputsService } from "./inputs.service";
 
 import type * as TestingPackage from "@codebase/testing";
-import type { ResolvedCodometerInput } from "@codometer/configuration";
+import type { ResolvedCodometerInput } from "@codometer/input";
 import type { Dirent } from "node:fs";
 
 // The walk is mocked down to the one filesystem call it makes for an ordinary

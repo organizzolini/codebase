@@ -239,7 +239,7 @@ Three destinations, each independent:
 A project's own section is not among them. Each project declares its own
 `write.markdown` in its own `callidescope.config.ts`, so where a section lands
 is that project's to say — see
-[Project Configuration](../callidescope-configuration/README.md#project-configuration).
+[Project Configuration](../callidescope-input/README.md#project-configuration).
 
 ### The diagram
 
@@ -637,14 +637,14 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 
 ## Packages
 
-| Package                                                                  | Role                                                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [`@callidescope/cli`](.)                                                 | Orchestrates a run: traces the workspace, plans what to check, and reports                       |
-| [`@callidescope/configuration`](../callidescope-configuration/README.md) | Reads `callidescope.config.ts` and resolves the limits                                           |
-| [`@callidescope/trace`](../callidescope-trace/README.md)                 | Builds the call graph from traced source and measures depth and breadth                          |
-| [`@callidescope/nx`](../callidescope-nx/README.md)                       | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
-| [`@callidescope/output`](../callidescope-output/README.md)               | Renders findings into markdown, mermaid, and JSON                                                |
-| [`@callidescope/examples`](../callidescope-examples/README.md)           | A traced fixture codebase carrying one worked example of everything above                        |
+| Package                                                        | Role                                                                                             |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [`@callidescope/cli`](.)                                       | Orchestrates a run: traces the workspace, plans what to check, and reports                       |
+| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                                           |
+| [`@callidescope/trace`](../callidescope-trace/README.md)       | Builds the call graph from traced source and measures depth and breadth                          |
+| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
+| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                                                |
+| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above                        |
 
 ## Start
 

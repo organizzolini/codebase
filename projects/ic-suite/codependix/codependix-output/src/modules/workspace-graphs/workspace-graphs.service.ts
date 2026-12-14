@@ -1,9 +1,9 @@
-import { ConfigurationService } from "@codependix/configuration";
 import {
   FileImportsWorkspaceGraphService,
   PythonService,
   TypescriptService,
 } from "@codependix/file-imports";
+import { ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,
@@ -30,8 +30,8 @@ import type {
 } from "../graph-run/graph-run.types";
 import type { WorkspaceGraphRunOutcome } from "./workspace-graphs.types";
 import type { GraphRunContext } from "@codependix/boundaries";
-import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
 import type { TypescriptImportGraph } from "@codependix/file-imports";
+import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixRunMode,
   MarkdownSectionArguments,

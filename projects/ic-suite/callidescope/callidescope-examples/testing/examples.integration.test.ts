@@ -518,15 +518,15 @@ describe("callidescope examples (integration)", () => {
       ).toStrictEqual([
         "projects/common/observability",
         "projects/common/processes",
-        "projects/ic-suite/callidescope/callidescope-configuration",
+        "projects/ic-suite/callidescope/callidescope-input",
         "projects/ic-suite/callidescope/callidescope-interface",
         EXAMPLES_DIRECTORY,
         GATED_LEAF_DIRECTORY,
-        "projects/ic-suite/codependix/codependix-configuration",
+        "projects/ic-suite/codependix/codependix-input",
         "projects/ic-suite/codependix/codependix-interface",
-        "projects/ic-suite/codometer/codometer-configuration",
+        "projects/ic-suite/codometer/codometer-input",
         "projects/ic-suite/codometer/codometer-interface",
-        "projects/ic-suite/coinagerie/coinagerie-configuration",
+        "projects/ic-suite/coinagerie/coinagerie-input",
         "projects/ic-suite/coinagerie/coinagerie-interface",
         "projects/ic-suite/coinagerie/coinagerie-languages",
       ]);
@@ -588,9 +588,7 @@ describe("callidescope examples (integration)", () => {
       const withoutDependency = await traceFixtures(
         createTemporaryDirectory("callidescope-examples"),
         {
-          exclude: [
-            "projects/ic-suite/callidescope/callidescope-configuration/**",
-          ],
+          exclude: ["projects/ic-suite/callidescope/callidescope-input/**"],
         },
       );
 
@@ -605,16 +603,16 @@ describe("callidescope examples (integration)", () => {
         },
         {
           displayName: "ConfigurationService.resolveConfiguration",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
         // Two frames sit inside the dependency: the package's facade forwards to the loader behind it.
         {
           displayName: "ConfigurationFileService.resolveConfiguration",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
         {
           displayName: "ConfigurationFileService.resolveEntryPoints",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
       ]);
 

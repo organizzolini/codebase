@@ -1,7 +1,7 @@
 import {
   ConfigurationPathRequiredError,
   ConfigurationService,
-} from "@coinagerie/configuration";
+} from "@coinagerie/input";
 import {
   InvalidConfigurationError,
   MalformedGlossaryError,
@@ -24,7 +24,7 @@ import type { CollectCommandOptions, CollectMode } from "./collect.types";
 import type {
   ConfigurationOverrides,
   ResolvedCoinagerieConfiguration,
-} from "@coinagerie/configuration";
+} from "@coinagerie/input";
 
 /**
  * The `coinagerie` command: collects the vocabulary, then prints, checks, or writes glossaries.

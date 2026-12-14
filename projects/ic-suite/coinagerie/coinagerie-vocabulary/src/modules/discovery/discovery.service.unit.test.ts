@@ -3,7 +3,7 @@ import "reflect-metadata";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { DEFAULT_INCLUDE } from "@coinagerie/configuration";
+import { DEFAULT_INCLUDE } from "@coinagerie/input";
 import {
   afterEach,
   beforeAll,

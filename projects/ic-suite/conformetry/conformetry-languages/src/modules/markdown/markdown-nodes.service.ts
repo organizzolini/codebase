@@ -1,4 +1,4 @@
-import { RenderingService } from "@conformetry/configuration";
+import { RenderingService } from "@conformetry/input";
 import { Inject, Injectable } from "@nestjs/common";
 import { toString } from "mdast-util-to-string";
 

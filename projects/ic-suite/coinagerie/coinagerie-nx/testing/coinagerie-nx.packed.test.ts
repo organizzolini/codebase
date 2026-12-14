@@ -20,7 +20,7 @@ describe("the coinagerie plugin installed from a registry", () => {
     localScopes: ["@coinagerie"],
     packages: [
       "@coinagerie/cli",
-      "@coinagerie/configuration",
+      "@coinagerie/input",
       "@coinagerie/interface",
       "@coinagerie/languages",
       "@coinagerie/nx",

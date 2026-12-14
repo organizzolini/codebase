@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/configuration";
 import {
   FileImportsWorkspaceGraphService,
   PythonService,
   TypescriptService,
 } from "@codependix/file-imports";
+import { ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,

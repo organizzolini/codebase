@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
+import type { ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableId,
   DeepStackFinding,

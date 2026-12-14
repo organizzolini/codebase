@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { RunMode } from "@callidescope/configuration";
+import type { RunMode } from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 
 /** Arguments accepted when weighing what a run found. */

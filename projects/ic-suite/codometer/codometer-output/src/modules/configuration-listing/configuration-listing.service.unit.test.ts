@@ -1,7 +1,7 @@
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import { DiscoveryService } from "@codometer/measurement";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,7 +15,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type {
   LoadedConfiguration,
   ResolvedCodometerConfiguration,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { DiscoveryResult } from "@codometer/measurement";
 
 /** A resolved configuration with only the fields these tests read filled in. */

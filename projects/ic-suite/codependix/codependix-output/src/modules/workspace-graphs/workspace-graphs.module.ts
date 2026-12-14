@@ -1,9 +1,9 @@
-import { ConfigurationModule } from "@codependix/configuration";
 import {
   FileImportsWorkspaceGraphModule,
   PythonModule,
   TypescriptModule,
 } from "@codependix/file-imports";
+import { ConfigurationModule } from "@codependix/input";
 import {
   ModuleGraphModule,
   NestjsModulesWorkspaceGraphModule,

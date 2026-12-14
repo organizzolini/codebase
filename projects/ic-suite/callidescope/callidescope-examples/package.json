@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@callidescope/configuration": "workspace:*",
+    "@callidescope/input": "workspace:*",
     "@callidescope/interface": "workspace:*",
     "@nestjs/common": "catalog:",
     "reflect-metadata": "catalog:",

@@ -1,5 +1,5 @@
-import { ConfigurationModule } from "@codependix/configuration";
 import { PythonModule } from "@codependix/file-imports";
+import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { DeliveryModule } from "../delivery/delivery.module";

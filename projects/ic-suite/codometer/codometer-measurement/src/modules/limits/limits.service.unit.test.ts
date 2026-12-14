@@ -15,7 +15,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerLimit,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodometerSeverity } from "@codometer/interface";
 
 const zeroes = buildCodeStatistics();

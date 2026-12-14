@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { SizeResult } from "../size/size.types";
-import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 import type {
   CodeStatisticsResult,
   CodometerSeverity,

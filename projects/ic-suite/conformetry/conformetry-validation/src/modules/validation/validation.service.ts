@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { FilesService, LanguagesService } from "@conformetry/languages";
 import { Injectable } from "@nestjs/common";
 
@@ -16,7 +16,7 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/configuration";
+import type { MatchedInstance } from "@conformetry/input";
 import type { ConformetryLanguageValidator } from "@conformetry/interface";
 
 /**

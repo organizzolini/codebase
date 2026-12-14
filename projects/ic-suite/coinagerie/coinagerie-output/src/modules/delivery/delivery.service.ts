@@ -13,7 +13,7 @@ import type {
   GlossaryFormatHandler,
   ReadDestination,
 } from "./delivery.types";
-import type { ResolvedCoinagerieOutput } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieOutput } from "@coinagerie/input";
 import type { GlossaryDifference } from "@coinagerie/interface";
 
 /**

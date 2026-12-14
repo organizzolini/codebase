@@ -31,7 +31,7 @@ describe("the packed codependix command", () => {
     packages: [
       "@codependix/boundaries",
       "@codependix/cli",
-      "@codependix/configuration",
+      "@codependix/input",
       "@codependix/interface",
       "@codependix/file-imports",
       "@codependix/nestjs-modules",

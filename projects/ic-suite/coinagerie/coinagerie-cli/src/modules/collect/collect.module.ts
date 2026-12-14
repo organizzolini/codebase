@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@coinagerie/configuration";
+import { ConfigurationModule } from "@coinagerie/input";
 import {
   ComparisonModule,
   DeliveryModule,

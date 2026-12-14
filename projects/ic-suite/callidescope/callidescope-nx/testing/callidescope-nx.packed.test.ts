@@ -49,7 +49,7 @@ describe("the callidescope plugin installed from a registry", () => {
     localScopes: ["@callidescope"],
     packages: [
       "@callidescope/cli",
-      "@callidescope/configuration",
+      "@callidescope/input",
       "@callidescope/interface",
       "@callidescope/trace",
       "@callidescope/nx",

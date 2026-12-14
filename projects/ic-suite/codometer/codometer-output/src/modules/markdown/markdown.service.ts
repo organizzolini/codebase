@@ -25,7 +25,7 @@ import type {
 import type {
   MarkdownAnchorHelpers,
   ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodeStatisticsResult } from "@codometer/interface";
 
 /**

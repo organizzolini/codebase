@@ -1,4 +1,4 @@
-import { ConfigurationPathRequiredError } from "@codometer/configuration";
+import { ConfigurationPathRequiredError } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import {

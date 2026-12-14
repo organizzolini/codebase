@@ -1,6 +1,6 @@
 # conformetry-languages
 
-Multi-language file comparison and syntax validators for Conformetry. It depends on `@conformetry/configuration`, `@conformetry/interface`.
+Multi-language file comparison and syntax validators for Conformetry. It depends on `@conformetry/input`, `@conformetry/interface`.
 
 ## Modules
 

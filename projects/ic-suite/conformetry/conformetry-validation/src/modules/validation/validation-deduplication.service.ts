@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { FINDING_KEY_SEPARATOR } from "./validation.constants";
 
 import type { InstanceFileResults } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/configuration";
+import type { MatchedInstance } from "@conformetry/input";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /**

@@ -49,7 +49,7 @@ not reserved.
 to refuse). `postGenerate` runs after rendering, before formatting, with the
 sorted `generatedFilePaths`. JSON cannot hold a function, so hooks need a
 JavaScript or TypeScript configuration, typed with `GeneratorHookContext` from
-`@conformetry/configuration`. Three rules keep a hook correct under both hosts:
+`@conformetry/input`. Three rules keep a hook correct under both hosts:
 
 - **Write through `context.filesystem`, never `node:fs`**, so Nx `--dry-run` and
   failed runs stay clean.

@@ -68,7 +68,7 @@
       "path": "./projects/ic-suite/callidescope/callidescope-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/callidescope/callidescope-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/callidescope/callidescope-input/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/callidescope/callidescope-interface/configuration/tsconfig.json"
@@ -95,7 +95,7 @@
       "path": "./projects/ic-suite/codependix/codependix-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codependix/codependix-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codependix/codependix-input/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-interface/configuration/tsconfig.json"
@@ -125,7 +125,7 @@
       "path": "./projects/ic-suite/codometer/codometer-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codometer/codometer-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codometer/codometer-input/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codometer/codometer-interface/configuration/tsconfig.json"
@@ -152,7 +152,7 @@
       "path": "./projects/ic-suite/coinagerie/coinagerie-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/coinagerie/coinagerie-input/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/coinagerie/coinagerie-interface/configuration/tsconfig.json"
@@ -179,7 +179,7 @@
       "path": "./projects/ic-suite/conformetry/conformetry-cli/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/conformetry/conformetry-configuration/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/conformetry/conformetry-input/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-interface/configuration/tsconfig.json"

@@ -8,10 +8,7 @@ import type {
   FindOwnedFindingsArguments,
   OwnedFindings,
 } from "./project-reports.types";
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
+import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableBreadthReport,
   CallGraphSummary,

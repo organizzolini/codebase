@@ -4,7 +4,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@conformetry/configuration": "workspace:*",
+    "@conformetry/input": "workspace:*",
     "@conformetry/interface": "workspace:*",
     "@conformetry/languages": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",

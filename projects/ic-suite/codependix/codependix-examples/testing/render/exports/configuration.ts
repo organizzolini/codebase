@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   codependixConfigurationSchema,
   ConfigurationPathRequiredError,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import { z } from "zod";
 
 import { getConfigurationService } from "../builders";
@@ -16,7 +16,7 @@ import type {
   CodependixProjectConfiguration,
   ConfigurationService,
   ResolvedCodependixConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 
 // 🔐 Private Constants
 

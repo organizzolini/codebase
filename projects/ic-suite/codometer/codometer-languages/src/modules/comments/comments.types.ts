@@ -3,7 +3,7 @@
 import type {
   CodometerCommentLanguage,
   CodometerCommentMeasurement,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type {
   CodometerSeverity,
   CodometerSymbolKind,

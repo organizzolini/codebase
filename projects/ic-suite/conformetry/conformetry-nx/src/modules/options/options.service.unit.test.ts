@@ -1,7 +1,7 @@
 import {
   ConfigurationModule,
   ConfigurationPathRequiredError,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

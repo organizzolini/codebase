@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@codometer/configuration";
+import { ConfigurationModule } from "@codometer/input";
 import { DiscoveryModule as CodometerDiscoveryModule } from "@codometer/measurement";
 import { JsonModule, MarkdownModule } from "@codometer/output";
 import { Module } from "@nestjs/common";

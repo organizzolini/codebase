@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
 import { ValidationService } from "@conformetry/validation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ import type {
   ConformetryConfiguration,
   Instance,
   TemplateDefinition,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";
 

@@ -7,7 +7,7 @@ import {
 } from "../plugin/plugin.constants";
 
 import type { RunVerdict } from "../plugin/plugin.types";
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
+import type { ProjectLimitsLookup } from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
 
 /**

@@ -15,7 +15,7 @@ describe("the packed coinagerie command", () => {
     binary: "coinagerie",
     packages: [
       "@coinagerie/cli",
-      "@coinagerie/configuration",
+      "@coinagerie/input",
       "@coinagerie/interface",
       "@coinagerie/languages",
       "@coinagerie/output",

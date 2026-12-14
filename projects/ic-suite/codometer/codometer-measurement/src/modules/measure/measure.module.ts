@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@codometer/configuration";
+import { ConfigurationModule } from "@codometer/input";
 import { LanguagesModule } from "@codometer/languages";
 import { Module } from "@nestjs/common";
 

@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@callidescope/configuration";
+import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
 import { RunConfigurationService } from "./run-configuration.service";

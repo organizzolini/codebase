@@ -9,7 +9,7 @@ import type {
   ScoreInstanceArguments,
   ScoreInstancesArguments,
 } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/configuration";
+import type { MatchedInstance } from "@conformetry/input";
 import type { InstanceScore } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

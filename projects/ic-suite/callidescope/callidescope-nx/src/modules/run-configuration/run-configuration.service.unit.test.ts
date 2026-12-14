@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RunConfigurationService } from "./run-configuration.service";
 
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 describe(RunConfigurationService, () => {
   let configurationService: ReturnType<typeof createMock<ConfigurationService>>;

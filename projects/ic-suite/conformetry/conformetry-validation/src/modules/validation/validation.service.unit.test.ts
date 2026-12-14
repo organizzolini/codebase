@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Test } from "@nestjs/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -16,7 +16,7 @@ import { ValidationModule } from "./validation.module";
 import { ValidationService } from "./validation.service";
 
 import type { RunValidationResult } from "./validation.types";
-import type { TemplateDefinition } from "@conformetry/configuration";
+import type { TemplateDefinition } from "@conformetry/input";
 
 /** Writes an instance directory, optionally dropping the markdown file. */
 function createInstance(args: {

@@ -8,7 +8,7 @@ import type {
   ConfiguredDirectory,
   ConfiguredLimitRow,
 } from "./configuration-listing.types";
-import type { ResolvedCodometerConfiguration } from "@codometer/configuration";
+import type { ResolvedCodometerConfiguration } from "@codometer/input";
 
 const LIMIT_ROW: ConfiguredLimitRow = {
   directory: "packages/logging",

@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // Gated with a limit of `0`. See the [documentation guide](./README.md).
 /** Counts blocks over a `comment` budget, one counter per declaration kind. */

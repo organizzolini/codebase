@@ -7,7 +7,7 @@ import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerInput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodeStatisticsResult, ReportFailure } from "@codometer/interface";
 import type {
   CommentCounter,

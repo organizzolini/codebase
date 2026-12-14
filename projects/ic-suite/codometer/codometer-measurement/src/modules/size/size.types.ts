@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CodometerCompression } from "@codometer/configuration";
+import type { CodometerCompression } from "@codometer/input";
 
 /** Arguments accepted when measuring the size of a target's files. */
 export interface AnalyzeSizeArguments {

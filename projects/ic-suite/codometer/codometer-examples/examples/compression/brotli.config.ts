@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // Run from the corpus directory: `codometer --config ../compression/brotli.config.ts`
 /** The same files at brotli quality 11, to compare against [gzip](./gzip.config.ts). */

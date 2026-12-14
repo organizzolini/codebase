@@ -89,7 +89,7 @@ never wrote one resolves every graph to `target: "none"` and produces nothing â€
 it is never told to write one.
 
 ```ts
-import { type CodependixConfiguration } from "@codependix/configuration";
+import { type CodependixConfiguration } from "@codependix/input";
 
 const codependixConfiguration: CodependixConfiguration = {
   defaults: {

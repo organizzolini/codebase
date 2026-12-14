@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   CODEPENDIX_GRAPH_TYPES,
   ConfigurationService,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import { NeighborhoodService } from "@codependix/nx-projects";
 import { Injectable } from "@nestjs/common";
 
@@ -15,7 +15,7 @@ import type {
   CodependixProjectConfiguration,
   MapCommandOptions,
   ResolvedCodependixConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 import type { CodependixRunMode } from "@codependix/interface";
 import type { NxProject, NxProjectGraph } from "@codependix/nx-projects";
 

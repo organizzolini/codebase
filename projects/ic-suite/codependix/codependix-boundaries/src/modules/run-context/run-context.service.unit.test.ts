@@ -1,4 +1,4 @@
-import { ConfigurationService, InputError } from "@codependix/configuration";
+import { ConfigurationService, InputError } from "@codependix/input";
 import { NeighborhoodService } from "@codependix/nx-projects";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RunContextService } from "./run-context.service";
 
-import type { ResolvedCodependixConfiguration } from "@codependix/configuration";
+import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type { NxProject } from "@codependix/nx-projects";
 
 /** The configuration path every run is handed. */

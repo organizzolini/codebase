@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [targets guide](./README.md).
 /** An input's globs are the one place `.gitignore` does not reach. */

@@ -3,7 +3,7 @@
 import type {
   CodometerCompression,
   ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { CodeStatisticsResult } from "@codometer/interface";
 
 /** Arguments accepted when building the anchor helpers a writer is handed. */

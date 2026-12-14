@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [targets guide](./README.md).
 /** The same inputs with every `include` written backwards, which changes nothing. */

@@ -19,7 +19,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerInput,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import type { LanguageResults } from "@codometer/languages";
 
 const codebaseInput: ResolvedCodometerInput = {

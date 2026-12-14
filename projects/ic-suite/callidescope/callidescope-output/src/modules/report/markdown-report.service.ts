@@ -22,7 +22,7 @@ import type {
   RenderStacksArguments,
   StackRendering,
 } from "./report.types";
-import type { ProjectLimits } from "@callidescope/configuration";
+import type { ProjectLimits } from "@callidescope/input";
 import type {
   CallableBreadthReport,
   CallGraphResult,

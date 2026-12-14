@@ -27,7 +27,7 @@ import type {
   CodependixBoundaryRule,
   CodependixGraphType,
   ResolvedCodependixBoundariesConfiguration,
-} from "@codependix/configuration";
+} from "@codependix/input";
 
 const RULE: CodependixBoundaryRule = {
   from: { id: ["a"] },

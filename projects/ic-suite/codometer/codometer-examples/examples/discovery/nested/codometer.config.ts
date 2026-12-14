@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/input";
 
 // See the [discovery guide](../README.md).
 /** The named configuration answers alone; nothing is merged from parent files. */

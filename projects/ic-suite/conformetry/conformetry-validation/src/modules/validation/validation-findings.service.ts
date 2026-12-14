@@ -7,7 +7,7 @@ import type {
   TemplateDefinition,
   UnmatchedInstance,
   UnmatchedReason,
-} from "@conformetry/configuration";
+} from "@conformetry/input";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /**

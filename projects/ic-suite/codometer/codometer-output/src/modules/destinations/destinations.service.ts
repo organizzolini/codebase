@@ -6,7 +6,7 @@ import {
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
   REPOSITORY_ROOT_MARKERS,
-} from "@codometer/configuration";
+} from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
 import type { MeasurementScope } from "../markdown/markdown.types";
@@ -18,7 +18,7 @@ import type {
   ResolvedMarkdownDestination,
   RunDestinations,
 } from "./destinations.types";
-import type { ResolvedCodometerOutput } from "@codometer/configuration";
+import type { ResolvedCodometerOutput } from "@codometer/input";
 
 /**
  * Resolves which file each of a run's outputs lands in. Kept apart from the command so it can be tested without a measurement.

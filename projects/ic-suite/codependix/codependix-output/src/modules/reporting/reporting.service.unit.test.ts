@@ -5,7 +5,7 @@ import {
   type BoundaryViolation,
   type JudgedBoundaryFinding,
 } from "@codependix/boundaries";
-import { InputError } from "@codependix/configuration";
+import { InputError } from "@codependix/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";

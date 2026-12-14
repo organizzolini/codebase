@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService as CodometerConfigurationService } from "@codometer/configuration";
+import { ConfigurationService as CodometerConfigurationService } from "@codometer/input";
 import {
   ConfigurationListingService,
   RenderConfigurationService,

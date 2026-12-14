@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
 import { AddressService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { CallidescopeService } from "../callidescope/callidescope.service";
 import { AddressLookupService } from "./address-lookup.service";
 
 import type { LocateOutcome } from "../callidescope/callidescope.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {

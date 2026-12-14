@@ -1,6 +1,6 @@
 # conformetry-generation
 
-Template rendering and file generation runtime for Conformetry. It depends on `@conformetry/configuration`, `@conformetry/interface`.
+Template rendering and file generation runtime for Conformetry. It depends on `@conformetry/input`, `@conformetry/interface`.
 
 ## Modules
 

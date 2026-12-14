@@ -11,7 +11,7 @@ import { AnchorsService } from "../anchors/anchors.service";
 
 import { DeliveryService } from "./delivery.service";
 
-import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 
 describe(DeliveryService, () => {
   let service: DeliveryService;

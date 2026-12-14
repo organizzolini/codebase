@@ -1,10 +1,7 @@
 import { buildSourceLocation } from "@callidescope/interface/testing";
 import { afterEach, beforeEach, vi } from "vitest";
 
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
+import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallGraphResult,
   ReactResult,

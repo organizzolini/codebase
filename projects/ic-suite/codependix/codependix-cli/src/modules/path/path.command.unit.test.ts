@@ -2,7 +2,7 @@ import {
   type GraphRunContext,
   RunContextService,
 } from "@codependix/boundaries";
-import { ConfigurationService } from "@codependix/configuration";
+import { ConfigurationService } from "@codependix/input";
 import { PathQueryService, ReportingService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";

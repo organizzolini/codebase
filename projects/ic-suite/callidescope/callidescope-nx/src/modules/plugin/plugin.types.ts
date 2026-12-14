@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
-import type { CallidescopeOutputFormat } from "@callidescope/configuration";
+import type { CallidescopeOutputFormat } from "@callidescope/input";
 import type { OwnedFindings } from "@callidescope/output";
 import type { INestApplicationContext } from "@nestjs/common";
 

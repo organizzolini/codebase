@@ -1,7 +1,7 @@
 import { ChildProcess, spawn } from "node:child_process";
 import { PassThrough } from "node:stream";
 
-import { ConfigurationModule } from "@codependix/configuration";
+import { ConfigurationModule } from "@codependix/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";

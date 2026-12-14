@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FoldingService } from "./folding.service";
 
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/configuration";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 function configure(
   fold: ResolvedCoinagerieConfiguration["fold"],

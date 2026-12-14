@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { MatchedInstance } from "@conformetry/configuration";
+import type { MatchedInstance } from "@conformetry/input";
 import type {
   ConformetryDifference,
   ValidationFileResult,
