@@ -58,7 +58,19 @@ describe(IngestCommand, () => {
     expect(instance.parseMaximum("100")).toBe(100);
   });
 
-  it.each(["0", "1.5", "abc", "2147483648"])(
+  it.each([
+    "0",
+    "1.5",
+    "abc",
+    "2147483648",
+    "1e3",
+    "0x10",
+    " 12",
+    "12 ",
+    "+12",
+    "-5",
+    "007",
+  ])(
     "rejects --max %s, which is not a whole number in range",
     async (value) => {
       const { instance } = await buildTestingModule(

@@ -41,7 +41,7 @@ export class IngestCommand extends CommandRunner {
   })
   parseMaximum(value: string): number {
     const maximum = Number(value);
-    if (!Number.isSafeInteger(maximum) || maximum < 1 || maximum > MAX_NUMBER) {
+    if (!/^[1-9][0-9]*$/.test(value) || maximum > MAX_NUMBER) {
       throw new RangeError(
         `--max must be a whole number from 1 to ${MAX_NUMBER}, got ${value}`,
       );
