@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.5](https://github.com/organizzolini/codebase/compare/v6.38.4...v6.38.5) (2026-12-14)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ name the hooks the [#3042](https://github.com/organizzolini/codebase/issues/3042) review flagged ([#3185](https://github.com/organizzolini/codebase/issues/3185)) ([258f60e](https://github.com/organizzolini/codebase/commit/258f60e72c9f6e092e7b65cc9296d50f5c662011)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3184](https://github.com/organizzolini/codebase/issues/3184)
+
 ## [6.38.4](https://github.com/organizzolini/codebase/compare/v6.38.3...v6.38.4) (2026-12-14)
 
 ### 📝 Documentation

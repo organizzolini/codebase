@@ -1,3 +1,9 @@
+## 0.0.38 (2026-12-14)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ name the hooks the #3042 review flagged ([#3185](https://github.com/organizzolini/codebase/pull/3185), [#3042](https://github.com/organizzolini/codebase/issues/3042), [#3184](https://github.com/organizzolini/codebase/issues/3184))
+
 ## 0.0.37 (2026-12-14)
 
 ### 💅 Refactors
