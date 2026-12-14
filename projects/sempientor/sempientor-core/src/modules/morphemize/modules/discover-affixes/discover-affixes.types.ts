@@ -68,7 +68,7 @@ export interface LinkChunk {
 /** Hears each committed chunk; a throw stops the run. */
 export type LinkProgress = (chunk: LinkChunk) => void;
 
-/** A word of one affix kind's letter chunk, with the affix it may bear. */
+/** A chunk word, with the affix it may bear. */
 export interface SplitCandidate {
   /** The affix's spelling. */
   readonly form: string;
@@ -83,7 +83,7 @@ export interface SplitCandidate {
   readonly wordId: string;
 }
 
-/** One split search: the affix kind, the letter of its words, the options. */
+/** One split search: affix kind, letter, and options. */
 export interface SplitFind {
   /** Whether the search finds prefixes or suffixes. */
   readonly kind: "prefix" | "suffix";

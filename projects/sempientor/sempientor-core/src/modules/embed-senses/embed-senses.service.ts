@@ -29,10 +29,11 @@ import type {
 } from "./embed-senses.types";
 
 /**
- * Embeds each sense from `word (part of speech): gloss` into its vector column
- * with the model and dimensions it records, as a graph run that checkpoints
- * after every batch. A sense is left alone only when both match the configured
- * ones, so a replaced model re-embeds its own rows.
+ * Embeds each sense, from its word, part of speech and gloss, as a graph run
+ * that checkpoints every batch, recording the model and dimensions.
+ *
+ * A sense is left alone only when both match the configured ones, so a replaced
+ * model re-embeds its rows.
  */
 @Injectable()
 export class EmbedSensesService {
@@ -128,9 +129,8 @@ export class EmbedSensesService {
   // 🌎 Public Methods
 
   /**
-   * Embeds the senses still lacking an embedding, up to `limit` of them in this
-   * invocation. A spent quota or budget leaves the run unfinished, and the next
-   * call with the same model and dimensions resumes from its cursor.
+   * Embeds up to `limit` senses per call; a spent quota or budget leaves the
+   * run unfinished for the next call to resume.
    */
   async embedSenses(input: EmbedSensesInput = {}): Promise<EmbedSensesSummary> {
     const { batchSize, dimensions, limit } =

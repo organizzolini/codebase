@@ -13,7 +13,7 @@ export const SEMANTIC_SURVEY_MARKER = "semantic";
 /** Candidates written per statement. */
 export const BATCH_SIZE = 1000;
 
-/** A letter three times in a row, which English spelling does not write. */
+/** A letter three times in a row, which English never writes. */
 export const BREAKS_SPELLING = /(.)\1\1/u;
 
 // The default review's filter over a reading aliased r: not breaking spelling, and not a
@@ -87,7 +87,7 @@ export const READING_SENSES_SQL = `
    order by f.form, f.kind, s.position`;
 
 // $1 is the language; a base is a root that is a word, with its parts of speech.
-/** The roots that are whole words, and the parts of speech of each. */
+/** Roots that are whole words, with their parts of speech. */
 export const READING_BASES_SQL = `
   select r.id as "morphemeId", r.form,
          array_agg(distinct w.part_of_speech order by w.part_of_speech) as "partsOfSpeech"

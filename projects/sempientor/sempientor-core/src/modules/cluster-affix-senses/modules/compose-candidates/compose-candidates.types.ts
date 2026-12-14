@@ -73,7 +73,7 @@ export interface DerivationPart {
   readonly senseId: null | string;
 }
 
-/** One reading of a form: the base and the sense applied to it. */
+/** One reading: a base and the sense applied to it. */
 export interface Reading {
   readonly base: ReadingBase;
   readonly breaksSpelling: boolean;
@@ -83,7 +83,7 @@ export interface Reading {
   readonly sense: ReadingSense;
 }
 
-/** A root that is a whole word, with the parts of speech of that word. */
+/** A whole-word root, with its parts of speech. */
 export interface ReadingBase {
   readonly form: string;
   readonly morphemeId: string;

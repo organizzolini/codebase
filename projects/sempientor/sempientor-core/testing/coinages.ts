@@ -6,7 +6,7 @@ export interface SeededPart {
   readonly senseId?: null | string;
 }
 
-/** A reading to seed, with the flags, scores and review it starts with. */
+/** A seeded reading with its starting flags, scores and review. */
 export interface SeededReading {
   readonly breaksSpelling?: boolean;
   readonly definition?: null | string;

@@ -61,7 +61,10 @@ export class SurveyPhonotacticService {
 
   // 🔏 Private Methods
 
-  /** Writes the gap rows in batches, relinks any whose word or score changed, prunes the rest of the survey's, and returns how many rows it inserted. */
+  /**
+   * Writes gap rows in batches, relinks those whose word or score changed,
+   * prunes the rest; returns how many it inserted.
+   */
   private async insertGaps(
     manager: EntityManager,
     surveyId: string,

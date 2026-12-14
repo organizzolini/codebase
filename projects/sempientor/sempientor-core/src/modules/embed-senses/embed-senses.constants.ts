@@ -16,14 +16,14 @@ export const embedSensesInputSchema = z.object({
   limit: z.int().min(1).optional(),
 });
 
-/** The place a run checkpoints: the last sense it embedded, by its word's widest morpheme and id. */
+/** A run's checkpoint: last sense embedded, by widest morpheme and id. */
 export const embedCursorSchema = z.object({
   id: z.uuid(),
   width: z.int().min(0),
 });
 
 // $1 model, $2 dimensions, $3 and $4 the cursor's width and id (both null before the first batch), $5 most senses to take. Senses come widest morpheme first, then by id; words with none have width 0.
-/** The next senses after the cursor that still need an embedding, with their words. */
+/** Senses after the cursor still needing an embedding, with words. */
 export const PENDING_SENSES_AFTER_SQL = `
   with widths as (
     select wm.word_id, max(mf.word_count) as width

@@ -10,8 +10,8 @@ const directories: string[] = [];
 const BACKSLASH = String.fromCodePoint(0x5c);
 
 /**
- * Swaps the NUL a bad line carries, raw or as a JSON escape, for a `0`
- * of the same byte length, so the file keeps its size and a rerun resumes.
+ * Swaps a bad line's NUL, raw or JSON-escaped, for a same-length `0`, so the
+ * file keeps its size and resumes.
  */
 export async function healFile(file: string): Promise<void> {
   const text = await readFile(file, "utf8");
@@ -36,8 +36,8 @@ export async function removeLineFiles(): Promise<void> {
 }
 
 /**
- * Writes `lines` to a new file under a name no other test shares, so a run
- * never resumes another test's thread, and returns its path.
+ * Writes `lines` to a file no other test shares, so no run resumes another's
+ * thread; returns its path.
  */
 export async function writeLinesFile(
   lines: string[],

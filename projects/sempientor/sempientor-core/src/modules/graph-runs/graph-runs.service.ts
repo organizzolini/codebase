@@ -38,11 +38,11 @@ import type {
 } from "./graph-runs.types";
 
 /**
- * Turns a long command into a graph run saved after every batch: finds the
- * unfinished thread of the same command and arguments to resume, or starts a
- * new one, and runs the one-node loop that does a batch per checkpoint. An old
- * unfinished thread is resumed even when a newer one with the same key
- * completed, and runs of one key are not locked against each other.
+ * Turns a long command into a graph run saved after every batch, resuming the
+ * newest unfinished thread of the same command and arguments, or starting one.
+ *
+ * An old unfinished thread resumes even when a newer one completed. Runs of one
+ * key are not locked.
  */
 @Injectable()
 export class GraphRunsService {
@@ -118,10 +118,8 @@ export class GraphRunsService {
   }
 
   /**
-   * Records one answer in a new thread of its own, and never resumes an
-   * earlier thread of the same key: for a command, such as a query, that has
-   * no unfinished work to pick up. The answer is computed before the thread
-   * starts, so a failure leaves no thread.
+   * Records one answer in a new thread, never resumed; computed first, so a
+   * failure leaves no thread.
    */
   async recordOnce(
     { arguments: input, command }: GraphRunKey,
@@ -173,9 +171,8 @@ export class GraphRunsService {
   }
 
   /**
-   * One invocation of a command's graph: resumes or starts its thread with a
-   * fresh `budget`, and stops, leaving the thread unfinished, when the budget
-   * or the daily quota is spent. Any other error propagates.
+   * One invocation: resumes or starts the thread with a fresh `budget`,
+   * stopping unfinished when the budget or daily quota is spent.
    */
   async run<State extends BatchState>(
     graph: BatchGraph<State>,
@@ -227,9 +224,8 @@ export class GraphRunsService {
   }
 
   /**
-   * Runs a command over a file's lines, a batch per checkpoint, resuming at
-   * the byte offset the last batch reached. The thread is named by the file's
-   * name and size, so a changed file starts a new one.
+   * Runs a command over a file's lines, a batch per checkpoint, resuming at the
+   * last byte offset. A changed file starts anew.
    */
   async runFile<Result>({
     arguments: extra = {},

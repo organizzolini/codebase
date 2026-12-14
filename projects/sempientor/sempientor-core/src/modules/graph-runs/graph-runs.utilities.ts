@@ -31,8 +31,8 @@ export function isBatchSnapshot<State extends BatchState>(
 }
 
 /**
- * Up to `maximumLines` lines of the file from `byteOffset`, with the byte offset
- * after the last; blank lines count, and the empty tail does not.
+ * Up to `maximumLines` lines from `byteOffset`, with the offset after the last;
+ * blank lines count, the empty tail does not.
  */
 export async function readLineBatch(
   file: string,
@@ -51,9 +51,8 @@ export async function readLineBatch(
 }
 
 /**
- * The file's lines from `byteOffset`, at most `maximumLines`, each with the byte
- * offset after its newline (or the end of the file, for a last line without
- * one). Offsets count bytes, so a multi-byte character never shifts them.
+ * Up to `maximumLines` lines from `byteOffset`, each with its end offset in
+ * bytes, so multi-byte characters never shift them.
  */
 export async function* readLinesFrom(
   file: string,

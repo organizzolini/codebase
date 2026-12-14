@@ -1,9 +1,8 @@
 // 🌎 Public Functions
 
 /**
- * The words a stem may stand for, most literal first: the stem itself, with a
- * silent `e` back, undoubled (`napp` to `nap`), or a final `i` as `y`. A
- * prefix's stem is never restored.
+ * Words a stem may stand for, literal first: the stem, an `e` restored,
+ * undoubled, or `i` as `y`; prefixes never restore.
  */
 export function restoredStems(
   stem: string,

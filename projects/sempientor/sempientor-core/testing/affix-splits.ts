@@ -1,6 +1,6 @@
 import type { DataSource } from "@codebase/sempientor-db";
 
-/** The words that spell `$1` at the `$2` edge, with the stem each leaves. */
+/** Words spelling `$1` at the `$2` edge, with their stems. */
 const FOUND = `
   select w.id as word_id, w.language,
          case when $2 = 'prefix' then substr(w.lemma, length($1) + 1)

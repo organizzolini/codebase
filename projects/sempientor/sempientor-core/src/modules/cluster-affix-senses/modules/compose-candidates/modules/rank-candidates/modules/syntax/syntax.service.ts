@@ -52,10 +52,10 @@ import type {
 
 /**
  * Answers what to call a meaning: matches morphemes to a description, composes
- * and screens candidate words, ranks them by fit times the score of the stored
- * reading each matches, keeps them varied and has a model comment on the best.
- * A model failing mid-way costs that step, never the answer. Each query is
- * answered in a graph thread of its own, never resumed, and writes nothing else.
+ * and ranks candidate words, and has the model comment on the best.
+ *
+ * A failing model costs that step, never the answer. Each query runs in its own
+ * graph thread and writes nothing.
  */
 @Injectable()
 export class SyntaxService {
@@ -220,7 +220,10 @@ export class SyntaxService {
     }
   }
 
-  /** The note, and whether the quota is spent, for a model step that failed while composing; a failure that is not the model's is thrown, an unset model typed. */
+  /**
+   * A failed model step's note and quota flag; other failures throw,
+   * configuration errors typed.
+   */
   private meaningLost(error: unknown): Omit<SyntaxComposition, "composed"> {
     if (error instanceof RankingConfigurationError) {
       throw new SyntaxConfigurationError(error.cause);
@@ -276,7 +279,10 @@ export class SyntaxService {
 
   // 🌎 Public Methods
 
-  /** Answers with ranked, varied, commented candidate coinages, or why there are none; a model failing costs that step, not the answer. The query runs in a new thread. */
+  /**
+   * Answers with ranked, commented candidates, or why there are none; a failing
+   * model costs only its step.
+   */
   async syntax(input: SyntaxInput): Promise<SyntaxResult> {
     const parsed = syntaxInputSchema.safeParse(input);
 

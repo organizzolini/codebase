@@ -160,7 +160,7 @@ export interface MergeState {
   readonly similarities: Float64Array;
 }
 
-/** A word split on the morpheme, with the stem and base word its split leaves. */
+/** A word split on the morpheme, with its stem and base. */
 export interface MorphemeOccurrence extends AffixOccurrence {
   /** The part of speech of the base word, null if the split has none. */
   readonly basePartOfSpeech: null | string;
@@ -224,7 +224,7 @@ export interface StoredSense {
   readonly wordMorphemeIds: string[];
 }
 
-/** What a write is given: the definitions by cluster signature, and whether to replace existing ones. */
+/** Definitions by cluster signature, and whether to replace existing ones. */
 export interface WriteOptions {
   readonly definitions: ReadonlyMap<string, SenseDefinition>;
   readonly force: boolean;

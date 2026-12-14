@@ -69,7 +69,7 @@ export const AWAITING_SQL = `
    limit $3::int`;
 
 // $1 reading, $2 definition. The update applies only while the reading is approved and undefined.
-/** Gives an approved reading its definition, only while it has none. The update sits in a CTE so the driver returns its rows. */
+/** Defines an approved reading only while it has none. */
 export const SET_DEFINITION_SQL = `
   with updated as (
     update coinages

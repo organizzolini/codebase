@@ -42,11 +42,11 @@ import type {
 } from "./induce-definitions.types";
 
 /**
- * Clusters each morpheme's words into senses, merges near-duplicates and
- * writes a definition for each from the attested words and their dictionary
- * glosses, as a graph run of one batch per morpheme. A morpheme is written
- * only once its definitions are in, so a spent quota leaves it for the next
- * run. A sense that has a definition is left alone unless forced.
+ * Clusters each morpheme's words into senses, merges near-duplicates, and
+ * writes a definition for each from its attested words and glosses.
+ *
+ * A morpheme is written only once all its definitions are in. A defined sense
+ * is left alone unless forced.
  */
 @Injectable()
 export class InduceDefinitionsService {
@@ -249,10 +249,8 @@ export class InduceDefinitionsService {
   // 🌎 Public Methods
 
   /**
-   * Clusters and defines the morphemes with most words first, one morpheme at
-   * a time, up to `limit` of them in this invocation. A spent quota or budget
-   * leaves the run unfinished, and the next call with the same scope resumes
-   * from its cursor. Unusable answers are reported, never stored.
+   * Defines morphemes, most words first, up to `limit` per call. A spent quota
+   * leaves the run to resume; unusable answers are never stored.
    */
   async induceDefinitions(
     input: InduceDefinitionsInput = {},

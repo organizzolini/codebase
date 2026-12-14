@@ -162,10 +162,8 @@ export class IngestionService {
   // 🌎 Public Methods
 
   /**
-   * Ingests a local snapshot from where the last run's checkpoint left off,
-   * skipping blank, malformed and non-English lines. The thread is named by
-   * the file's name and size, so another download under the same name starts
-   * afresh.
+   * Ingests a local snapshot after the lines already saved, skipping blank,
+   * malformed and non-English lines. A changed file starts afresh.
    */
   async ingestFile(
     file: string,

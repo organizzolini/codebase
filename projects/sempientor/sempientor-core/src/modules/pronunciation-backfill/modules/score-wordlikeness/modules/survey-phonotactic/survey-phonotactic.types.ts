@@ -17,7 +17,7 @@ export interface OccupantRow {
   wordIds: string[];
 }
 
-/** One gap row: a sequence, its score and the word that carries its sound, if any. */
+/** A gap row: sequence, score, and carrying word if any. */
 export interface PhonotacticGapRow {
   form: string;
   score: number;

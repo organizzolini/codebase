@@ -31,11 +31,10 @@ import type {
 } from "./assay-survey.types";
 
 /**
- * Fills a survey's meaning columns in three phases of one resumable run: embed
- * each reading's composed gloss, place it against the nearest word, then have
- * the model judge it. One graph loop does a batch per checkpoint, the state
- * names the phase, and `limit` is one budget of readings across the phases, so
- * a rerun continues in the phase and at the reading where the last one stopped.
+ * Fills a survey's meaning columns in three resumable phases: embed each
+ * reading's gloss, place it at the nearest word, then have the model judge it.
+ *
+ * One budget of readings spans the phases, so a rerun resumes where it stopped.
  */
 @Injectable()
 export class AssaySurveyService {

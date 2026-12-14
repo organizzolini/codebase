@@ -49,7 +49,7 @@ const ROOTS = [
   "sing",
 ];
 
-/** Each affix, its kind, and its senses as definition and selected parts of speech. */
+/** Each affix, its kind, and its sense definitions. */
 const AFFIXES: [string, string, [string, string[]][]][] = [
   [
     "ish",

@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Lines per batch of a file command, which bounds the rework a crash costs. */
+/** Lines per file batch, which bounds rework after a crash. */
 export const LINE_BATCH_SIZE = 500;
 
 /** The byte that ends a line. */

@@ -6,10 +6,10 @@ import { MAXIMUM_DESCRIPTION_LENGTH } from "../../../../../../../similar-senses/
 
 // 🔑 Public Constants
 
-/** The most results of one base word or one affix sense, among the ones shown while others remain. */
+/** Most results per base word or affix sense while others remain. */
 export const DIVERSITY_CAP = 2;
 
-/** The score of a result that matches no stored reading, the unjudged rating a reading starts with. */
+/** Score of a result with no stored reading: the unjudged start. */
 export const UNREAD_SCORE = 0.5;
 
 // $1 is the language and $2 the forms of the parts; a part's id and kind name it in a reading.

@@ -117,7 +117,7 @@ export interface Split {
   readonly suffixes: Affix[];
 }
 
-/** One morpheme of a split of the word, as the database returns it. */
+/** One morpheme of a split, as the database returns it. */
 export interface SplitPartRow {
   readonly form: string;
 

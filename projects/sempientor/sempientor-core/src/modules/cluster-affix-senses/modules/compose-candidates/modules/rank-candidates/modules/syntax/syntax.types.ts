@@ -49,7 +49,7 @@ export interface SyntaxComposition {
   readonly quotaExhausted: boolean;
 }
 
-/** What the screening and the stored reading found; null means it did not check. */
+/** Screening and stored-reading findings; null means unchecked. */
 export interface SyntaxFlags {
   /** A model found a different word carries its meaning; never true in a result, which drops those. */
   readonly blockedByMeaning: boolean | null;
@@ -94,12 +94,12 @@ export interface SyntaxPart {
   readonly similarity: number;
 }
 
-/** A ranked candidate with its reading, ranked by fit times the reading's score. */
+/** A candidate with its reading, ranked by fit times score. */
 export interface SyntaxRanked extends RankedCandidate {
   readonly reading: SyntaxReading;
 }
 
-/** What a result takes from the stored reading it matches, or the unread defaults. */
+/** A result's fields from its stored reading, or unread defaults. */
 export interface SyntaxReading {
   readonly breaksSpelling: boolean;
   readonly newSense: boolean;

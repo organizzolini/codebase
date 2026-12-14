@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** A survey and the readings to rescore; no readings means every reading of the survey. */
+/** A survey's readings to rescore; none given means all. */
 export const rescoreInputSchema = z.tuple([
   z.uuid(),
   z.array(z.uuid()).optional(),
@@ -18,13 +18,13 @@ export const SCORE_WEIGHTS = {
   typicality: 0.2,
 } as const;
 
-/** Affixed words of the base's part of speech at which productivity saturates. Ranking has its own constant of the same value; scoring keeps this one so retuning ranking never changes the stored scores. */
+/** Affixed words at which productivity saturates, kept apart from ranking's. */
 export const PRODUCTIVITY_SATURATION = 1000;
 
 /** Corpus occurrences at which a base word counts as fully familiar. */
 export const FAMILIARITY_SATURATION = 100_000;
 
-/** Senses of a base word at which it counts as fully familiar without a corpus. */
+/** Senses at which a base counts as familiar without a corpus. */
 export const SENSE_COUNT_SATURATION = 30;
 
 // $1 survey; $2 reading ids or null for all; $3 to $5 the saturations; $6 to $9 the weights

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
-/** How many words split on a morpheme: the sum of its counts per part of speech. */
+/** Words split on a morpheme, summed over parts of speech. */
 const MORPHEME_USAGE_SQL = `(select coalesce(sum(p.word_count), 0) from morpheme_speech_parts p where p.morpheme_id = f.id)::int`;
 
 // 🔑 Public Constants
@@ -45,7 +45,7 @@ export const WORD_SENSES_SQL = `
 // $1 is the language, $2 the word's case variants, $3 the affix parts of speech. Each
 // split of the word is a row per morpheme in word order: stated splits are listed by
 // Wiktionary (in_wiktionary), the rest were discovered. Usage is the words bearing the morpheme.
-/** Every split of the word, stated or discovered, one row per morpheme in word order. */
+/** Every split of the word, one row per morpheme in order. */
 export const SPLIT_PARTS_SQL = `
   select m.word_id::text || ':' || m.split::text as "splitId", m.position,
          m.in_wiktionary as "inWiktionary",

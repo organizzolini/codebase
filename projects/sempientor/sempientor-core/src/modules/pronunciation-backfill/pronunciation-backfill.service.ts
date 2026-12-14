@@ -28,11 +28,11 @@ import type {
 import type { EntityManager } from "typeorm";
 
 /**
- * Fills in the pronunciations the lexicon lacks from a pronunciation
- * dictionary file, a batch per graph checkpoint so it resumes by byte offset. An
- * entry matches every English word row of that lemma, ignoring case; rows with
- * a lexicon pronunciation are left alone, the others gain one
- * `pronunciation-dictionary` row per entry.
+ * Fills in the pronunciations the lexicon lacks from a dictionary file, a batch
+ * per checkpoint, resuming by byte offset.
+ *
+ * An entry matches every English word of its lemma, ignoring case; rows already
+ * pronounced are left alone.
  */
 @Injectable()
 export class PronunciationBackfillService {
@@ -138,10 +138,9 @@ export class PronunciationBackfillService {
   // 🌎 Public Methods
 
   /**
-   * Backfills from a local dictionary file after the lines an earlier
-   * run saved, skipping comments and counting malformed lines. The thread
-   * is named by the file's name and size, so another download under the same
-   * name starts afresh.
+   * Backfills from a local dictionary file after the lines already saved,
+   * skipping comments and counting malformed lines. A changed file starts
+   * afresh.
    */
   async backfillFile(
     file: string,

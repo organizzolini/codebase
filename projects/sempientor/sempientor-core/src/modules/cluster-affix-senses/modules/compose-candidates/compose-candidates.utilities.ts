@@ -42,7 +42,10 @@ export function compareForms(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-/** Applies a sense to the bases that fit it first, then the rest, up to the limit; a base fitting is a flag, not a filter. */
+/**
+ * Applies a sense to the fitting bases first, then the rest, up to the limit.
+ * Fit is a flag, not a filter.
+ */
 export function composeReadings(
   sense: ReadingSense,
   bases: readonly ReadingBase[],

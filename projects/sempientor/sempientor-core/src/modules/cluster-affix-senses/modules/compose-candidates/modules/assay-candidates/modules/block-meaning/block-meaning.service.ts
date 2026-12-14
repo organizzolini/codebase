@@ -41,9 +41,10 @@ import type { z } from "zod";
 
 /**
  * Fills a survey's meaning columns a batch at a time: embeds each reading's
- * composed gloss, places it against the nearest existing word, and has the
- * model judge it, scoring what was judged again. Each batch writes before it
- * returns, so a stopped run repeats none; it never writes words or senses.
+ * gloss, places it against the nearest word, and has the model judge it.
+ *
+ * Each batch writes before it returns, so a stopped run repeats none. Never
+ * writes words or senses.
  */
 @Injectable()
 export class BlockMeaningService {

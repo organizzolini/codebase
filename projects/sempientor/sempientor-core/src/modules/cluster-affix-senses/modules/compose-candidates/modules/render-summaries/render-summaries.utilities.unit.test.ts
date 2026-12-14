@@ -10,7 +10,7 @@ import {
 
 import type { SurveyCounts } from "./render-summaries.types";
 
-/** A survey of ten readings nothing has judged or reviewed, which each test varies. */
+/** A survey of ten unjudged readings, varied per test. */
 const BASE: SurveyCounts = {
   approved: 0,
   awaitingDefinition: 0,

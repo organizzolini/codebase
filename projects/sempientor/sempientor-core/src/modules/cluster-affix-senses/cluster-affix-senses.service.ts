@@ -41,11 +41,11 @@ import type {
 import type { EntityManager } from "typeorm";
 
 /**
- * Clusters the embedded senses of the words split on a morpheme, in the first
- * 1024 dimensions, into the morpheme's distinct senses, merges near-duplicates,
- * assigns each split to one and records the word sense that placed it, then
- * stores each sense's centroid and the base parts of speech it selects. It
- * never calls the model.
+ * Clusters each morpheme's embedded senses, in their first 1024 dimensions,
+ * into distinct senses and merges near-duplicates.
+ *
+ * Assigns each split to one sense, recording the word sense that placed it,
+ * then stores centroids and parts of speech. Never calls the model.
  */
 @Injectable()
 export class ClusterAffixSensesService {
@@ -219,7 +219,10 @@ export class ClusterAffixSensesService {
     }));
   }
 
-  /** Sets the parts of speech of each kept sense, and the definition of those given one that is still null (or any when forced); returns how many definitions it wrote. */
+  /**
+   * Sets kept senses' parts of speech, and their null definitions (any when
+   * forced); returns how many definitions it wrote.
+   */
   private async updateKept(
     manager: EntityManager,
     planned: readonly DefinedCluster[],
@@ -404,9 +407,8 @@ export class ClusterAffixSensesService {
   }
 
   /**
-   * Writes a plan in one transaction under a lock on the morpheme: the senses,
-   * their members, centroids and parts of speech.
-   * A skipped plan writes nothing. Definitions are keyed by cluster signature.
+   * Writes a plan in one locked transaction: senses, members, centroids and
+   * parts of speech. A skipped plan writes nothing.
    */
   async writePlan(
     plan: MorphemePlan,

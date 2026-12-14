@@ -77,9 +77,8 @@ export class LoadFrequenciesService {
   // 🌎 Public Methods
 
   /**
-   * Loads a local corpus file after the lines already saved, skipping
-   * blank and malformed ones. The thread is named by the file's name, size and
-   * language, so another file starts afresh.
+   * Loads a local corpus file after the lines already saved, skipping blank and
+   * malformed ones. A changed file or language starts afresh.
    */
   async loadFrequenciesFile({
     batchSize,

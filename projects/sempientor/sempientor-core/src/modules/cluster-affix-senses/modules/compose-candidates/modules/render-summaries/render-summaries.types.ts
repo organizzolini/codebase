@@ -18,7 +18,7 @@ export interface SummaryFile {
   readonly text: string;
 }
 
-/** A survey and the counts its summary reports, all of them over its readings. */
+/** A survey's summary counts, all over its readings. */
 export interface SurveyCounts {
   /** Readings a person approved. */
   readonly approved: number;

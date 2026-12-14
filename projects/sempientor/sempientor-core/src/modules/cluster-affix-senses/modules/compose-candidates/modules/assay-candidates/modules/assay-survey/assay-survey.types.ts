@@ -17,7 +17,7 @@ export interface AssayContext {
 /** A phase of the assay. */
 export type AssayPhase = (typeof ASSAY_PHASES)[number];
 
-/** What a saved assay run keeps: the phase it is in, and its cursor within the phase. */
+/** A saved run's phase and its cursor within that phase. */
 export interface AssayState extends BatchState {
   /** The phase the next batch belongs to. */
   phase: AssayPhase;

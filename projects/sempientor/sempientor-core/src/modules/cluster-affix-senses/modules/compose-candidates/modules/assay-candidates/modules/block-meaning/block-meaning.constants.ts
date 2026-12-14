@@ -89,7 +89,7 @@ export class MeaningEmbeddingCountError extends Error {
   }
 }
 
-/** Cosine similarity below which no sense of a word carries the composed meaning. */
+/** Cosine below which no sense carries the composed meaning. */
 export const NEW_SENSE_SIMILARITY = 0.75;
 
 /** One judgment, in the shape the provider is told. */
@@ -112,7 +112,7 @@ export const readingJudgmentsSchema = z.object({
 });
 
 // $1 aliases the reading as r. A root is its form and its word's first gloss, an affix its form and induced definition; roots come first.
-/** The composed gloss of a reading `r`: the base, then each affix, joined by plus. */
+/** A reading's composed gloss: base, then each affix, joined by plus. */
 const GLOSS_SQL = `(
   select string_agg(piece, ' + ' order by is_affix, position)
     from (
@@ -156,7 +156,7 @@ export const PENDING_EMBEDS_SQL = pendingReadingsSql(
 );
 
 // $2 is the reading ids already tried, $3 the limit.
-/** Readings no judge has rated, leaving out those a reply already failed to rate. */
+/** Readings no judge has rated, skipping failed replies. */
 export const UNJUDGED_SQL = pendingReadingsSql(
   "r.meaning_verdict is null and r.id <> all($2::uuid[])",
   "$3",
@@ -186,7 +186,7 @@ export const STORE_EMBEDDINGS_SQL = `
    where r.id = v.id`;
 
 // $1 reading ids, $2 nearest word ids, $3 similarities, $4 model, $5 threshold. A reading spelled as a word is a new sense when the best similarity to that word's own embedded senses is under the threshold.
-/** Stores each reading's nearest word and whether it is a new sense of its own word. */
+/** Each reading's nearest word, and whether it is a new sense. */
 export const STORE_PLACEMENTS_SQL = `
   update coinages r
      set nearest_word_id = v.word_id, nearest_word_similarity = v.similarity,

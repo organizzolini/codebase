@@ -95,7 +95,7 @@ export const COUNT_SUFFIXES = `insert into discovered_affixes (form, kind, word_
    group by 1
   having count(*) >= $3`;
 
-/** Fills the declared affixes: a Wiktionary morpheme or an affix entry names each. */
+/** Fills declared affixes named by Wiktionary or affix entries. */
 export const FILL_WIKTIONARY_AFFIXES = `insert into wiktionary_affixes (kind, form)
   select kind::text, form from morphemes
    where language = $1 and in_wiktionary and kind in ('prefix', 'suffix')
@@ -104,32 +104,32 @@ export const FILL_WIKTIONARY_AFFIXES = `insert into wiktionary_affixes (kind, fo
    where w.language = $1 and w.part_of_speech in ('prefix', 'suffix')
      and trim(both '-' from w.lemma) ~ '^[[:alpha:]]+$'`;
 
-/** Fills the affixes a split may use: counted ones of two letters or more, and declared ones of any length. */
+/** Usable affixes: counted of 2+ letters, or declared at any length. */
 export const FILL_SPLIT_AFFIXES = `insert into split_affixes (kind, form)
   select kind, form from discovered_affixes where length(form) > 1
   union
   select kind, form from wiktionary_affixes`;
 
-/** The next page of words beginning `$2`, after the word `$3` and `$4`. */
+/** Next page of words beginning `$2`, after `$3` and `$4`. */
 export const NEXT_PREFIX_WORDS = `select w.id, w.lemma
   from words w join discovery_lemmas l on l.lemma = w.lemma
  where w.language = $1 and left(w.lemma, 1) = $2 and (w.lemma, w.id) > ($3, $4::uuid)
  order by w.lemma, w.id limit ${SPLIT_PAGE_SIZE}`;
 
-/** The next page of words ending `$2`, after the word `$3` and `$4`. */
+/** Next page of words ending `$2`, after `$3` and `$4`. */
 export const NEXT_SUFFIX_WORDS = `select w.id, w.lemma
   from words w join discovery_lemmas l on l.lemma = w.lemma
  where w.language = $1 and right(w.lemma, 1) = $2 and (w.lemma, w.id) > ($3, $4::uuid)
  order by w.lemma, w.id limit ${SPLIT_PAGE_SIZE}`;
 
-/** Every prefix the words `$1` and `$2` may begin with, a stem of `$3` letters or more left. */
+/** Prefixes of words `$1` and `$2`, leaving a `$3`-letter stem. */
 export const PREFIX_CANDIDATES = `select w.id as "wordId", w.lemma, left(w.lemma, s.size) as form,
          substr(w.lemma, s.size + 1) as stem
     from unnest($1::uuid[], $2::text[]) as w(id, lemma)
    cross join lateral generate_series(1, length(w.lemma) - $3::int) as s(size)
     join split_affixes a on a.kind = 'prefix' and a.form = left(w.lemma, s.size)`;
 
-/** Every suffix the words `$1` and `$2` may end with, a stem of `$3` letters or more left. */
+/** Suffixes of words `$1` and `$2`, leaving a `$3`-letter stem. */
 export const SUFFIX_CANDIDATES = `select w.id as "wordId", w.lemma, right(w.lemma, s.size) as form,
          left(w.lemma, length(w.lemma) - s.size) as stem
     from unnest($1::uuid[], $2::text[]) as w(id, lemma)
@@ -143,7 +143,7 @@ export const WORDS_AMONG = `select lemma from discovery_lemmas where lemma = any
 export const SPLIT_LETTERS =
   "select distinct letter from real_splits where kind = $1 order by 1";
 
-/** Records real splits: `$1` words, `$3` forms and `$4` stem words, each of kind `$2` and ending `$5`. */
+/** Records splits of `$1`-words by kind `$2` and ending `$5`. */
 export const RECORD_REAL_SPLITS = `insert into real_splits (word_id, kind, form, letter, stem_lemma)
   select r.word_id, $2, r.form, $5, r.stem_lemma
     from unnest($1::uuid[], $3::text[], $4::text[]) as r(word_id, form, stem_lemma)
@@ -158,7 +158,9 @@ export const DELETE_THIN_SPLITS = `delete from real_splits r
     and not exists (
       select 1 from wiktionary_affixes d where d.kind = r.kind and d.form = r.form)`;
 
-/** Stores the affixes of the chunk (`$2` kind, `$3` letter), marking declared ones. */
+/**
+ * Stores the chunk's affixes (`$2` kind, `$3` letter), marking declared ones.
+ */
 export const UPSERT_SPLIT_AFFIXES = `insert into morphemes (language, form, kind, in_wiktionary)
   select $1, r.form, r.kind::morpheme_kind,
          exists (select 1 from wiktionary_affixes d where d.kind = r.kind and d.form = r.form)
@@ -168,7 +170,7 @@ export const UPSERT_SPLIT_AFFIXES = `insert into morphemes (language, form, kind
     set in_wiktionary = true, updated_at = now()
   where not morphemes.in_wiktionary and excluded.in_wiktionary`;
 
-/** Stores the stem words of the chunk as roots, never changing one that exists. */
+/** Stores the chunk's stem words as roots; never changes existing ones. */
 export const UPSERT_SPLIT_ROOTS = `insert into morphemes (language, form, kind, word_id)
   select $1, r.stem_lemma, 'root'::morpheme_kind,
          (select sw.id from words sw where sw.language = $1 and sw.lemma = r.stem_lemma
@@ -179,7 +181,7 @@ export const UPSERT_SPLIT_ROOTS = `insert into morphemes (language, form, kind, 
     set word_id = excluded.word_id, updated_at = now()
   where morphemes.word_id is null`;
 
-/** Writes a split for each real split of the chunk whose word has no split with that affix at that edge; counts them. */
+/** Writes missing splits of the chunk's words; returns the count. */
 export const WRITE_SPLITS = `with pending as (
     select r.word_id, r.kind, f.id as affix_id, rf.id as root_id,
            row_number() over (partition by r.word_id order by r.form) as ordinal
@@ -220,7 +222,7 @@ export const COUNT_SPLIT_WORDS = `update morphemes f
            group by g.id) c
    where f.id = c.id and f.word_count is distinct from c.count`;
 
-/** Writes, per affix and part of speech, the number of real splits of such words. */
+/** Writes real-split counts per affix and part of speech. */
 export const UPSERT_SPEECH_PARTS = `insert into morpheme_speech_parts (morpheme_id, part_of_speech, word_count)
   select f.id, w.part_of_speech, count(*)
     from real_splits r
@@ -240,7 +242,7 @@ export const DELETE_STALE_SPEECH_PARTS = `delete from morpheme_speech_parts s
       select 1 from real_splits r join words w on w.id = r.word_id
        where r.kind = f.kind::text and r.form = f.form and w.part_of_speech = s.part_of_speech)`;
 
-/** Deletes discovered splits, those Wiktionary does not list, whose affix is no longer a real split of the word. */
+/** Deletes unlisted discovered splits whose affix is no longer real. */
 export const DELETE_STALE_SPLITS = `delete from word_morphemes d
   using words w
   where w.id = d.word_id and w.language = $1 and not d.in_wiktionary

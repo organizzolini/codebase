@@ -11,13 +11,13 @@ export type BatchGraph<State extends BatchState> = CompiledStateGraph<
   "__start__" | typeof BATCH_NODE
 >;
 
-/** What the batch loop keeps: the batch state and whether the last batch said done. */
+/** The batch state, and whether the last batch said done. */
 export interface BatchGraphState<State extends BatchState> {
   batch: State;
   finished: boolean;
 }
 
-/** What one batch changes: the new cursor and count, and any other state. */
+/** One batch's changes: new cursor, count, and other state. */
 export type BatchResult<State extends BatchState> = Partial<State> &
   Pick<State, "cursor" | "processed">;
 
@@ -33,7 +33,7 @@ export interface BatchState {
   processed: number;
 }
 
-/** A run's thread: the config to invoke with, and whether it picks one up. */
+/** A run's thread config, and whether it resumes. */
 export interface GraphRun {
   readonly configuration: ThreadStart["configuration"];
 
@@ -87,12 +87,12 @@ export interface LineRead {
   readonly nextByteOffset: number;
 }
 
-/** What the thread of a one-off run keeps: its answer once it is made. */
+/** A one-off run's thread state: its answer, once made. */
 export interface OnceState<Result extends object> extends BatchState {
   readonly answer: null | Result;
 }
 
-/** What `runFile` is given: the file, and what each batch of its lines does. */
+/** `runFile` input: a file, and its per-batch commit. */
 export interface RunFileInput<Result> {
   /** Names the run beyond the file's name and size, such as a language. */
   readonly arguments?: Record<string, unknown>;

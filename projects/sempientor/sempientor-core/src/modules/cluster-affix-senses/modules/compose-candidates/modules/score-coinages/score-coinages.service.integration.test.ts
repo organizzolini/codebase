@@ -94,7 +94,7 @@ function expectedScore(reading: StoredReading): number {
   });
 }
 
-/** A reading that is absent, so the test fails on its missing values rather than on a crash. */
+/** An absent reading, failing on missing values, not a crash. */
 const emptyReading: StoredReading = {
   familiarity: 0,
   id: "",

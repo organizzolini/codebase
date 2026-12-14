@@ -25,10 +25,10 @@ export const MAX_SETTLE_PASSES = 20;
 /** Affixes a run takes unless it says otherwise. */
 export const DEFAULT_AFFIX_LIMIT = 100;
 
-/** Cosine at which two senses of one morpheme count as one and merge. */
+/** Cosine at which two senses of a morpheme merge. */
 export const MERGE_SIMILARITY = 0.9;
 
-/** Share of a sense's members a base part of speech needs to be selected by it. */
+/** Member share a part of speech needs to select a sense. */
 export const SELECTED_SHARE = 0.25;
 
 /** Most embedded senses of one affix a run clusters. */
@@ -47,14 +47,14 @@ export const clusterAffixSensesInputSchema = z.strictObject({
   threshold: z.number().min(-1).max(1).default(0.7),
 });
 
-/** Where a run left off in the order of most words first, then id. */
+/** A run's cursor: most words first, then id. */
 export const morphemeCursorSchema = z.strictObject({
   id: z.string().min(1),
   wordCount: z.int().min(0),
 });
 
 // $1 is the language, $2 and $3 the optional form and kind, $4 the limit, $5 the morphemes to skip, $6 and $7 the word count and id to go after.
-/** The prefixes and suffixes that real splits use, the one with the most words first. */
+/** Prefixes and suffixes real splits use, most words first. */
 export const MORPHEMES_SQL = `
   select f.id as "id", f.form, f.kind::text as kind, f.word_count::int as "wordCount"
     from morphemes f
@@ -84,7 +84,7 @@ export const SENSES_SQL = `
                    limit $4)
    order by s.id`;
 
-/** Up to two distinct embeddings among the senses of the words split on the morpheme. */
+/** Up to two distinct embeddings among a morpheme's split senses. */
 export const EMBEDDINGS_SQL = `
   select distinct s.embedding_model as model, s.embedding_dimensions as dimensions,
          s.embedding_version as version
@@ -109,7 +109,7 @@ export const CENTROIDS_SQL = `
    where m.id = c.sense_id`;
 
 // A word's first split on the morpheme names its base word: the split's root, if it has one.
-/** Every word split on the morpheme, with the stem and base word its split leaves. */
+/** Every word split on the morpheme, with its stem and base. */
 export const OCCURRENCES_SQL = `
   select distinct on (a.word_id) a.id as "wordMorphemeId", a.word_id as "wordId",
          coalesce(r.form, case f.kind
@@ -163,7 +163,7 @@ export const KEPT_PARTS_SQL = `
          from unnest($1::uuid[], $2::text[]) as v(id, parts)
         where s.id = v.id`;
 
-/** Fills kept senses' definitions that are still null, or all when $5 is true. */
+/** Fills kept senses' null definitions, or all when $5 is true. */
 export const KEPT_DEFINITIONS_SQL = `
   update morpheme_senses s
           set definition = v.definition, induced_model = v.model,

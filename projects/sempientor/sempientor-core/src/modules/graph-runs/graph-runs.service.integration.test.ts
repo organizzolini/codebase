@@ -24,7 +24,7 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** Items the fake command has to process, one a batch. */
 const ITEMS = 5;
 
-/** Items a run has processed when the quota runs out, on the first try. */
+/** Items processed when the quota runs out on the first try. */
 const QUOTA_AFTER = 2;
 
 let database: DatabaseTestingModule;

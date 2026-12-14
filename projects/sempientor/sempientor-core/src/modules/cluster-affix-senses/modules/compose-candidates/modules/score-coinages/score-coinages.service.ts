@@ -33,7 +33,10 @@ export class ScoreCoinagesService {
 
   // 🌎 Public Methods
 
-  /** Recomputes the components and score of the survey's readings, or of the ones given, and returns how many it wrote; a manager makes it part of that transaction. */
+  /**
+   * Recomputes scores for the survey's readings, or those given, and returns
+   * how many it wrote; a manager joins its transaction.
+   */
   async rescore(
     surveyId: string,
     readingIds?: string[],

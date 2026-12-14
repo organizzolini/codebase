@@ -44,7 +44,7 @@ export interface DefineCoinagesSummary {
   readonly written: number;
 }
 
-/** What one batch of the run is told: the request size, the survey, and the tally. */
+/** What one batch is given: request size, survey, and tally. */
 export interface DefineContext {
   readonly batchSize: number;
   readonly surveyId: string | undefined;

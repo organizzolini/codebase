@@ -46,11 +46,11 @@ import type {
 import type { z } from "zod";
 
 /**
- * Writes a definition for each approved reading that lacks one, from how it is
- * composed, as one resumable graph run. Each batch of readings is one model
- * request and its definitions are recorded before the next batch, so a spent
- * quota ends the run and a rerun resumes with the readings still undefined. A
- * definition a person wrote is never touched.
+ * Writes a definition for each approved reading that lacks one, from its
+ * composition, as a resumable graph run.
+ *
+ * Each batch is recorded before the next, so a spent quota loses nothing. A
+ * person's definition is never touched.
  */
 @Injectable()
 export class DefineCoinagesService {

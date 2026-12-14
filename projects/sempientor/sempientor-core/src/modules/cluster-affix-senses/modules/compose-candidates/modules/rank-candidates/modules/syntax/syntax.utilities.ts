@@ -220,7 +220,10 @@ export function renderSyntax(
     : renderMarkdown(result);
 }
 
-/** Splits ranked candidates: blocked forms, those eligible (not breaking spelling, an existing word only if asked or with a new sense), and the varied first `limit` of those. */
+/**
+ * Splits ranked candidates into blocked, eligible, and the varied first `limit`
+ * of the eligible.
+ */
 export function selectShown(
   ranked: readonly SyntaxRanked[],
   request: Pick<SyntaxRequest, "includeDictionary" | "limit">,
@@ -384,7 +387,10 @@ function inOrder<Item extends object>(
   return Object.fromEntries(keys.map((key) => [key, item[key]]));
 }
 
-/** Whether a result stays out: its reading breaks spelling, or it is an existing word with no new sense and the dictionary is not asked for. */
+/**
+ * Whether a result is dropped: it breaks spelling, or it is an existing word,
+ * no new sense, and no dictionary request.
+ */
 function isHidden(
   { reading }: SyntaxRanked,
   includeDictionary: boolean,

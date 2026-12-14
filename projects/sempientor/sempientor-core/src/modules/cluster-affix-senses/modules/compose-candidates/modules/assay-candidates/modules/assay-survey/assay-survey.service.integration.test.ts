@@ -47,7 +47,7 @@ const EMBEDDING_MODEL = "deterministic/text-hash";
 /** The width of the stored vectors. */
 const WIDTH = 4096;
 
-/** Bases of the `un-` readings, best score first, with the gloss of each. */
+/** `un-` readings' bases, best score first, with glosses. */
 const BASES = [
   ["fair", "just"],
   ["kind", "gentle"],
@@ -60,7 +60,7 @@ const BASES = [
 /** The score each reading is seeded with, best first, `kindish` last. */
 const SEEDED_SCORES = [0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3];
 
-/** The forms in the order the judge should meet them: rank within each affix sense, then score. */
+/** Forms in judging order: rank within each affix sense, then score. */
 const JUDGING_ORDER = [
   "unfair",
   "kindish",

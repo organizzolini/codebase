@@ -6,7 +6,7 @@ import { DEFAULT_JUDGE_BATCH_SIZE } from "../block-meaning/block-meaning.constan
 
 // 🔑 Public Constants
 
-/** The phases of an assay in order, each a loop over the readings it still has to do. */
+/** The assay's phases in order, each looping over its readings. */
 export const ASSAY_PHASES = ["embed", "nearest", "judge"] as const;
 
 /** What a survey assay is told; only the survey is required. */

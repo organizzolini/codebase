@@ -255,10 +255,8 @@ export class MorphemizeService {
   // 🌎 Public Methods
 
   /**
-   * Morphemizes a local snapshot after the lines already saved,
-   * skipping blank, malformed and non-English ones. The thread is named by the
-   * file's name and size, so another download under the same name starts
-   * afresh.
+   * Morphemizes a local snapshot after the lines already saved, skipping blank,
+   * malformed and non-English ones. A changed file starts afresh.
    */
   async morphemizeFile(
     file: string,

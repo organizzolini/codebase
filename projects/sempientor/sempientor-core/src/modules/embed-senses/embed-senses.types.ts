@@ -61,7 +61,7 @@ export interface PendingSense {
   readonly width: number;
 }
 
-/** What one run has sent and written so far, which the summary reports. */
+/** What one run has sent and written so far. */
 export interface Tally {
   batches: number;
   embedded: number;

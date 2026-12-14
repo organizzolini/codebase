@@ -67,7 +67,10 @@ export class DiscoverAffixesService {
 
   // 🔏 Private Methods
 
-  /** Finds the real splits among the candidates: those whose first restored stem is another scanned word, and whose affix holds no shorter real one of the word. */
+  /**
+   * Keeps the real splits: a restored stem that is another scanned word, with
+   * no shorter real affix on the word.
+   */
   private async chooseRealSplits(
     runner: QueryRunner,
     kind: "prefix" | "suffix",

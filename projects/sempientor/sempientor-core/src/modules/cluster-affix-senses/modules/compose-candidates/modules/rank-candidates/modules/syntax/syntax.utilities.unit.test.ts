@@ -178,7 +178,7 @@ describe("syntax utilities", () => {
   });
 
   describe(diversify, () => {
-    /** A reading named by its base and the affix sense applied to it. */
+    /** A base with the affix sense applied to it. */
     interface Reading {
       readonly affixSense: string;
       readonly base: string;
