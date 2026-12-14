@@ -39,8 +39,8 @@ export function groupHeadwords(
     ]);
   }
 
-  for (const { candidateId, definition, form } of coinages) {
-    const parts = partsOf.get(candidateId) ?? [];
+  for (const { definition, form, readingId } of coinages) {
+    const parts = partsOf.get(readingId) ?? [];
     const senses = byForm.get(form) ?? new Map<string, DictionarySense>();
 
     senses.set(senseKey(definition, parts), { definition, parts });

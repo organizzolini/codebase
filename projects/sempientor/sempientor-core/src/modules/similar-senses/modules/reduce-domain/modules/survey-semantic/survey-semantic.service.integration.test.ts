@@ -18,13 +18,8 @@ import {
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
-import { AWAITING_SQL } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/define-coinages/define-coinages.constants";
-import { ExportCandidatesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/export-candidates/export-candidates.service";
-import { ImportReviewService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/import-review/import-review.service";
 import { SemanticCellError } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
 import { RecordCoinagesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
-import { RenderDictionaryService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.service";
-import { RenderSummariesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/render-summaries/render-summaries.service";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
@@ -464,93 +459,15 @@ describe(SurveySemanticService, () => {
       expect(meaning.embedGlosses).not.toHaveBeenCalled();
     });
 
-    it("exports its cells only with pending included, best cell first, with the cell as evidence", async () => {
-      expect.hasAssertions();
-
-      const { surveyId } = await survey.surveySemantic(input());
-      const exporter = new ExportCandidatesService(database.dataSource);
-
-      await expect(
-        exporter.exportCandidates({ surveyId }),
-      ).resolves.toMatchObject({ exported: 0, total: 0 });
-
-      const exported = await exporter.exportCandidates({
-        includePending: true,
-        surveyId,
-      });
-
-      expect(exported.candidates.map(({ form }) => form)).toStrictEqual(
-        SQUARE_CELLS,
-      );
-      expect(exported.candidates[0]).not.toHaveProperty("cellRank");
-      expect(exported.text).toContain("## 1. first:2/4 | second:2/4");
-      expect(exported.text).toContain("- Cell:");
-      expect(exported.text).toContain(
-        "  - first: bin 2 of 4, from -0.500 to 0.000",
-      );
-      expect(exported.text).toContain("- Nearest senses:");
-      expect(exported.text).not.toContain("- Parts:");
-    });
-
-    it("summarizes its grid and says assays do not apply", async () => {
-      expect.hasAssertions();
-
-      await survey.surveySemantic(input());
-
-      const { files } = await new RenderSummariesService(
-        database.dataSource,
-      ).renderSummaries();
-      const file = files.find(({ name }) => name.startsWith("semantic-"));
-
-      expect(file?.text).toContain("# Semantic survey");
-      expect(file?.text).toContain(
-        "- Generated: 8 candidates, each an empty cell",
-      );
-      expect(file?.text).toContain(
-        "- Cells in the grid: 16, of which 8 hold a sense and 8 are empty",
-      );
-      expect(file?.text).toContain("Assays do not apply: a semantic survey");
-      expect(file?.text).not.toContain("Occupied by an attested word");
-      expect(files[0]?.text).toContain("semantic survey");
-    });
-
-    /** The candidate id of a cell by its label. */
-    async function cellId(surveyId: string, form: string): Promise<string> {
-      const [row] = await database.dataSource.query<{ id: string }[]>(
-        "select id from candidates where survey_id = $1 and form = $2",
-        [surveyId, form],
-      );
-
-      return row?.id ?? "";
-    }
-
-    it("leaves a cell out of the dictionary even when a coinage row exists for it", async () => {
-      expect.hasAssertions();
-
-      const { surveyId } = await survey.surveySemantic(input());
-
-      await database.dataSource.query(
-        "insert into coinages (candidate_id, definition) values ($1, $2)",
-        [
-          await cellId(surveyId, "first:2/4 | second:2/4"),
-          "A meaning between two poles that no word holds.",
-        ],
-      );
-
-      const { count, headwords, text } = await new RenderDictionaryService(
-        database.dataSource,
-      ).renderDictionary();
-
-      expect([count, headwords]).toStrictEqual([0, 0]);
-      expect(text).not.toContain("first:2/4");
-      expect(text).not.toContain("no word holds");
-    });
-
     it("refuses to record or revise a coinage on a cell, and records none", async () => {
       expect.hasAssertions();
 
       const { surveyId } = await survey.surveySemantic(input());
-      const candidateId = await cellId(surveyId, "first:2/4 | second:2/4");
+      const [row] = await database.dataSource.query<{ id: string }[]>(
+        "select id from candidates where survey_id = $1 and form = $2",
+        [surveyId, "first:2/4 | second:2/4"],
+      );
+      const candidateId = row?.id ?? "";
       const coinages = new RecordCoinagesService(database.dataSource);
       const request = { candidateId, definition: "A meaning with no word." };
 
@@ -560,63 +477,6 @@ describe(SurveySemanticService, () => {
       await expect(coinages.reviseCoinage(request)).rejects.toThrow(
         "is a semantic cell, which has no word yet",
       );
-      await expect(
-        database.dataSource.query("select 1 from coinages"),
-      ).resolves.toHaveLength(0);
-    });
-
-    it("never asks for a definition of an approved cell", async () => {
-      expect.hasAssertions();
-
-      const { surveyId } = await survey.surveySemantic(input());
-
-      await database.dataSource.query(
-        "insert into review_decisions (candidate_id, decision) values ($1, 'approved')",
-        [await cellId(surveyId, "first:2/4 | second:2/4")],
-      );
-
-      await expect(
-        database.dataSource.query(AWAITING_SQL, [null, 10]),
-      ).resolves.toHaveLength(0);
-      await expect(
-        database.dataSource.query(AWAITING_SQL, [surveyId, 10]),
-      ).resolves.toHaveLength(0);
-    });
-
-    it("reports an approved cell as a row error, still rejects one, and writes no coinage", async () => {
-      expect.hasAssertions();
-
-      const { surveyId } = await survey.surveySemantic(input());
-      const { text } = await new ExportCandidatesService(
-        database.dataSource,
-      ).exportCandidates({ includePending: true, surveyId });
-      const [head = "", first = "", second = "", ...rest] =
-        text.split(/\n(?=## \d+\. )/);
-      const marked = [
-        head,
-        first
-          .replace("- Decision: pending", "- Decision: approved")
-          .replace("- Definition:", "- Definition: A meaning with no word."),
-        second.replace("- Decision: pending", "- Decision: rejected"),
-        ...rest,
-      ].join("\n");
-      const summary = await new ImportReviewService(
-        database.dataSource,
-        new RecordCoinagesService(database.dataSource),
-      ).importReview({ text: marked });
-
-      expect(summary.errors).toHaveLength(1);
-      expect(summary.errors[0]?.message).toContain(
-        "first:2/4 | second:2/4 is a semantic cell, which has no word yet",
-      );
-      expect(summary.rejected.imported).toBe(1);
-      expect(summary.approved.imported).toBe(0);
-      expect(summary.coinages).toStrictEqual({ recorded: 0, revised: 0 });
-      await expect(
-        database.dataSource.query<{ decision: string }[]>(
-          "select decision from review_decisions",
-        ),
-      ).resolves.toStrictEqual([{ decision: "rejected" }]);
       await expect(
         database.dataSource.query("select 1 from coinages"),
       ).resolves.toHaveLength(0);

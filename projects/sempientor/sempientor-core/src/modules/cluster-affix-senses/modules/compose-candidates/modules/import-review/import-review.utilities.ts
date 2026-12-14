@@ -29,7 +29,7 @@ import type {
 
 /** An empty count of rows by outcome. */
 export function emptyTally(): DecisionTally {
-  return { imported: 0, unchanged: 0, updated: 0 };
+  return { unchanged: 0, updated: 0 };
 }
 
 /** True if the entry is a row to apply, not an issue. */
@@ -50,11 +50,9 @@ export function issueOf(
   };
 }
 
-/** How a row counts: new, changed in any way, or already as written. */
-export function outcomeOf({ coinage, decision }: Applied): keyof DecisionTally {
-  if (decision === "inserted") return "imported";
-
-  return decision === "updated" || coinage !== null ? "updated" : "unchanged";
+/** How a row counts: changed, or already as written. */
+export function outcomeOf({ decision }: Applied): keyof DecisionTally {
+  return decision;
 }
 
 /** Reads a review file into one entry per section; throws if it is not a `sempientor-review 1` file. */
@@ -92,7 +90,7 @@ export function parseReview(text: string): ParsedReview {
 export function renderSummary(
   summary: Omit<ImportReviewSummary, "text">,
 ): string {
-  const { approved, awaitingDefinition, coinages, errors, rejected } = summary;
+  const { approved, awaitingDefinition, errors, rejected } = summary;
   const survey =
     summary.surveyId === null ? "" : ` of survey ${summary.surveyId}`;
 
@@ -101,7 +99,6 @@ export function renderSummary(
     tallyLine("Approved", approved),
     tallyLine("Rejected", rejected),
     `Pending: ${summary.skipped} skipped`,
-    `Coinages: ${coinages.recorded} recorded, ${coinages.revised} revised`,
     ...awaitingDefinition.map(
       ({ candidateId, form, row }) =>
         `Awaiting a definition: row ${row}, ${form} (${candidateId})`,
@@ -143,14 +140,6 @@ export function summarize(input: {
         row: row.row,
       })),
     changed,
-    coinages: {
-      recorded: applied.filter(
-        ({ applied: { coinage } }) => coinage === "created",
-      ).length,
-      revised: applied.filter(
-        ({ applied: { coinage } }) => coinage === "revised",
-      ).length,
-    },
     errors: outcomes.flatMap((outcome) =>
       outcome.kind === "error" ? [outcome.issue] : [],
     ),
@@ -332,7 +321,7 @@ function splitSections(lines: readonly string[]): Section[] {
 
 /** One line of the summary: a decision's counts. */
 function tallyLine(name: string, counts: DecisionTally): string {
-  return `${name}: ${counts.imported} imported, ${counts.updated} updated, ${counts.unchanged} unchanged`;
+  return `${name}: ${counts.updated} updated, ${counts.unchanged} unchanged`;
 }
 
 /** The text without a leading byte order mark. */

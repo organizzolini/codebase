@@ -340,14 +340,13 @@ describe("import-review utilities", () => {
     it("renders counts, what awaits a definition and each error, and says when nothing changed", () => {
       expect.hasAssertions();
 
-      const tally = { imported: 1, unchanged: 2, updated: 3 };
+      const tally = { unchanged: 2, updated: 3 };
       const text = renderSummary({
         approved: tally,
         awaitingDefinition: [{ candidateId: FIRST, form: "unnew", row: 2 }],
         changed: false,
-        coinages: { recorded: 4, revised: 5 },
         errors: [{ candidateId: null, line: 9, message: "bad", row: 3 }],
-        rejected: { imported: 0, unchanged: 0, updated: 0 },
+        rejected: { unchanged: 0, updated: 0 },
         rows: 6,
         skipped: 7,
         surveyId: null,
@@ -356,10 +355,9 @@ describe("import-review utilities", () => {
       expect(text).toBe(
         [
           "Read 6 rows.",
-          "Approved: 1 imported, 3 updated, 2 unchanged",
-          "Rejected: 0 imported, 0 updated, 0 unchanged",
+          "Approved: 3 updated, 2 unchanged",
+          "Rejected: 0 updated, 0 unchanged",
           "Pending: 7 skipped",
-          "Coinages: 4 recorded, 5 revised",
           `Awaiting a definition: row 2, unnew (${FIRST})`,
           "Error in row 3 (line 9): bad",
           "Errors: 1",
@@ -371,12 +369,11 @@ describe("import-review utilities", () => {
     it("names the survey and says when changes were recorded", () => {
       expect.hasAssertions();
 
-      const empty = { imported: 0, unchanged: 0, updated: 0 };
+      const empty = { unchanged: 0, updated: 0 };
       const text = renderSummary({
         approved: empty,
         awaitingDefinition: [],
         changed: true,
-        coinages: { recorded: 0, revised: 0 },
         errors: [],
         rejected: empty,
         rows: 0,

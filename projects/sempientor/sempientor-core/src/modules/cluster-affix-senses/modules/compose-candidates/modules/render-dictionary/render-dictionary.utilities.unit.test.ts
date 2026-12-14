@@ -54,10 +54,10 @@ describe("render dictionary utilities", () => {
     it("groups a word's coinages, ordering words and senses by bytes", () => {
       const headwords = groupHeadwords(
         [
-          { candidateId: "1", definition: "b def", form: "beta" },
-          { candidateId: "2", definition: "z def", form: "alpha" },
-          { candidateId: "3", definition: "a def", form: "alpha" },
-          { candidateId: "4", definition: "Z def", form: "Alpha" },
+          { definition: "b def", form: "beta", readingId: "1" },
+          { definition: "z def", form: "alpha", readingId: "2" },
+          { definition: "a def", form: "alpha", readingId: "3" },
+          { definition: "Z def", form: "Alpha", readingId: "4" },
         ],
         [],
       );
@@ -77,9 +77,9 @@ describe("render dictionary utilities", () => {
     it("orders words by UTF-8 bytes, astral characters after the basic plane", () => {
       const forms = groupHeadwords(
         ["\u{1F600}", "z", "\u00E9", "\uFF21"].map((form, index) => ({
-          candidateId: String(index),
           definition: "d",
           form,
+          readingId: String(index),
         })),
         [],
       ).map(({ form }) => form);
@@ -90,8 +90,8 @@ describe("render dictionary utilities", () => {
     it("counts definitions that differ only in whitespace once", () => {
       const headwords = groupHeadwords(
         [
-          { candidateId: "1", definition: "Not  new.", form: "word" },
-          { candidateId: "2", definition: " Not\nnew. ", form: "word" },
+          { definition: "Not  new.", form: "word", readingId: "1" },
+          { definition: " Not\nnew. ", form: "word", readingId: "2" },
         ],
         [],
       );
@@ -102,9 +102,9 @@ describe("render dictionary utilities", () => {
     it("counts coinages equal in definition and derivation once, and unequal derivations apart", () => {
       const headwords = groupHeadwords(
         [
-          { candidateId: "1", definition: "same", form: "word" },
-          { candidateId: "2", definition: "same", form: "word" },
-          { candidateId: "3", definition: "same", form: "word" },
+          { definition: "same", form: "word", readingId: "1" },
+          { definition: "same", form: "word", readingId: "2" },
+          { definition: "same", form: "word", readingId: "3" },
         ],
         [part("1", "x"), part("2", "x"), part("3", "y")],
       );

@@ -4,95 +4,58 @@ import { renderCandidate, renderReview } from "./export-candidates.utilities";
 
 import type { CandidateEvidence } from "./export-candidates.types";
 
-const ID = "11111111-1111-4111-8111-111111111111";
-
-/** A fully assayed candidate, overridden per test. */
-const candidate = (
-  overrides: Partial<CandidateEvidence>,
-): CandidateEvidence => ({
-  attestationSource: null,
-  attestationVerdict: "passed",
-  cell: null,
-  currentDecision: null,
-  currentDefinition: null,
-  form: "unnew",
-  formVerdict: "passed",
-  id: ID,
-  meaningAt: new Date("2026-12-01T10:00:00.000Z"),
-  meaningVerdict: "passed",
-  model: "judge",
-  modelVersion: "v1",
-  occupancies: 0,
-  parts: [
-    { definition: "not\n  yet", form: "un", kind: "prefix" },
-    { definition: null, form: "new", kind: "root" },
-  ],
-  support: 3,
-  ...overrides,
-});
+/** A reading with every field set to a plain default, overridable per test. */
+function reading(
+  overrides: Partial<CandidateEvidence> = {},
+): CandidateEvidence {
+  return {
+    breaksSpelling: false,
+    definition: null,
+    familiarity: 0.5,
+    form: "unhappy",
+    id: "reading-1",
+    judgeRating: 0.5,
+    meaningVerdict: null,
+    newSense: false,
+    partOfSpeechMatches: false,
+    parts: [
+      { definition: null, form: "un", kind: "prefix" },
+      { definition: "sad", form: "happy", kind: "root" },
+    ],
+    productivity: 0.25,
+    reviewDecision: null,
+    score: 0.5,
+    typicality: 0.75,
+    wordId: null,
+    ...overrides,
+  };
+}
 
 describe("export candidates utilities", () => {
   describe(renderCandidate, () => {
-    it("renders an empty cell's bounds and nearest senses in place of parts", () => {
+    it("renders a reading's heading, id, score, flags, parts and decision", () => {
       const text = renderCandidate(
-        candidate({
-          cell: {
-            bounds: [
-              { axis: "size", bin: 2, bins: 5, from: -0.2, to: 0.4 },
-              { axis: "heat\nlevel", bin: 5, bins: 5, from: 0.5, to: 1 },
-            ],
-            neighbors: [
-              { distance: 0.25, lemma: "king", partOfSpeech: "noun" },
-              { distance: 1, lemma: "warm", partOfSpeech: "adj" },
-            ],
-          },
-          form: "size:2/5 | heat level:5/5",
-          parts: [],
+        reading({
+          meaningVerdict: "passed",
+          newSense: true,
+          partOfSpeechMatches: true,
+          score: 0.4,
         }),
-        1,
-      );
-
-      expect(text).toContain("## 1. size:2/5 | heat level:5/5");
-      expect(text).toContain(
-        [
-          "- Cell:",
-          "  - size: bin 2 of 5, from -0.200 to 0.400",
-          "  - heat level: bin 5 of 5, from 0.500 to 1.000",
-          "- Nearest senses:",
-          "  - king (noun), 0.250 away",
-          "  - warm (adj), 1.000 away",
-        ].join("\n"),
-      );
-      expect(text).not.toContain("- Parts:");
-    });
-
-    it("keeps a heading on one line when a form carries a line break", () => {
-      const [heading, blank] = renderCandidate(
-        candidate({ form: "heat\nlevel:5/5 |\r\nsize:2/5" }),
         3,
-      ).split("\n");
+      );
 
-      expect([heading, blank]).toStrictEqual([
-        "## 3. heat level:5/5 | size:2/5",
-        "",
-      ]);
-    });
-
-    it("renders every piece of evidence and an undecided decision", () => {
-      expect(renderCandidate(candidate({}), 4)).toBe(
+      expect(text).toBe(
         [
-          "## 4. unnew",
+          "## 3. unhappy",
           "",
-          `- Candidate: ${ID}`,
+          "- Candidate: reading-1",
+          "- Score: 0.400",
+          "- Flags: new sense, part of speech matches",
           "- Parts:",
-          "  - un (prefix): not yet",
-          "  - new (root)",
-          "- Form assay: passed",
-          "- Attestation assay: passed",
-          "- Attestation source: none",
-          "- Occupancies: 0",
-          "- Support: 3",
-          "- Meaning verdict: passed (judge v1, 2026-12-01T10:00:00.000Z)",
+          "  - un (prefix)",
+          "  - happy (root): sad",
+          "- Meaning verdict: passed",
+          "- Judge rating: 0.500",
           "- Decision: pending",
           "- Definition:",
           "",
@@ -100,80 +63,61 @@ describe("export candidates utilities", () => {
       );
     });
 
-    it("prefills the current decision and definition", () => {
+    it("shows an existing word and a decided definition", () => {
       const text = renderCandidate(
-        candidate({
-          currentDecision: "approved",
-          currentDefinition: "Not new.",
+        reading({
+          breaksSpelling: true,
+          definition: "not happy",
+          reviewDecision: "approved",
+          wordId: "word-1",
         }),
         1,
       );
 
-      expect(text).toContain("- Decision: approved\n- Definition: Not new.\n");
+      expect(text).toContain("- Flags: breaks spelling, existing word");
+      expect(text).toContain("- Decision: approved");
+      expect(text).toContain("- Definition: not happy");
     });
 
-    it("marks assays not yet run and an unjudged meaning", () => {
-      const text = renderCandidate(
-        candidate({
-          attestationVerdict: null,
-          formVerdict: null,
-          meaningAt: null,
-          meaningVerdict: null,
-        }),
-        1,
-      );
+    it("says none for flags that do not hold and for an unjudged reading", () => {
+      const text = renderCandidate(reading(), 1);
 
-      expect(text).toContain("- Form assay: pending");
-      expect(text).toContain("- Attestation assay: pending");
+      expect(text).toContain("- Flags: none");
       expect(text).toContain("- Meaning verdict: none");
-    });
-
-    it("names an unknown time when a verdict carries none", () => {
-      expect(renderCandidate(candidate({ meaningAt: null }), 1)).toContain(
-        "(judge v1, unknown time)",
-      );
     });
   });
 
   describe(renderReview, () => {
-    it("numbers ranks from the offset", () => {
+    it("writes the header, then one section per reading from its offset", () => {
       const text = renderReview({
-        candidates: [candidate({})],
-        offset: 9,
-        surveyId: ID,
-        total: 12,
+        candidates: [reading({ id: "a" }), reading({ id: "b" })],
+        offset: 4,
+        surveyId: "survey-1",
+        total: 9,
       });
 
-      expect(text).toContain(
-        "- Exported: 1 of 12 surviving candidates, from rank 10",
-      );
-      expect(text).toContain("## 10. unnew");
+      expect(text.split("\n").slice(0, 6)).toStrictEqual([
+        "# Candidate review (sempientor-review 1)",
+        "",
+        "- Survey: survey-1",
+        "- Exported: 2 of 9 surviving candidates, from rank 5",
+        "",
+        "Set each Decision to approved, rejected or pending, and write a Definition",
+      ]);
+      expect(text).toContain("## 5. unhappy");
+      expect(text).toContain("## 6. unhappy");
     });
 
-    it("renders a header alone for an empty batch", () => {
+    it("says when the offset is past the end", () => {
       const text = renderReview({
         candidates: [],
-        offset: 0,
-        surveyId: ID,
-        total: 0,
+        offset: 10,
+        surveyId: "survey-1",
+        total: 3,
       });
 
       expect(text).toContain(
-        "- Exported: 0 of 0 surviving candidates, from rank 1",
-      );
-      expect(text).not.toContain("## ");
-    });
-
-    it("says the rank is past the end instead of counting zero of zero", () => {
-      const text = renderReview({
-        candidates: [],
-        offset: 100,
-        surveyId: ID,
-        total: 5,
-      });
-
-      expect(text).toContain(
-        "- Exported: none, rank 101 is past the 5 surviving candidates",
+        "- Exported: none, rank 11 is past the 3 surviving candidates",
       );
     });
   });

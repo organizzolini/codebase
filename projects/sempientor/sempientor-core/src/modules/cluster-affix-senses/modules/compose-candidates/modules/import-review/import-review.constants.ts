@@ -38,29 +38,24 @@ export const HEADING_PATTERN = /^## \d+\. (\S.*)$/;
 export const CUT_MESSAGE =
   "its Definition may have been cut short by the next section, which is not a candidate section; a Definition line may not start with two number signs and a space";
 
-// $1 candidate. Its survey, any decision, and any coinage, with their definitions.
-/** A candidate with its survey, decision, coinage and cell flag. */
+// $1 reading. Its survey, decision and definition.
+/** A reading with its survey, decision and definition. */
 export const READ_TARGET_SQL = `
-  select c.id, c.form, c.survey_id as "surveyId",
-         d.decision, d.definition as "decisionDefinition",
-         k.definition as "coinageDefinition",
-         exists (select 1 from semantic_cells s where s.candidate_id = c.id) as "isCell"
-    from candidates c
-    left join review_decisions d on d.candidate_id = c.id
-    left join coinages k on k.candidate_id = c.id
-   where c.id = $1`;
+  select r.id, r.form, r.survey_id as "surveyId",
+         r.review_decision as decision, r.definition
+    from coinage_readings r
+   where r.id = $1`;
 
-// $1 candidate, $2 decision, $3 definition. No row returns when the stored decision already matches.
-/** Records a decision, or updates a different one; says whether it inserted. */
-export const UPSERT_DECISION_SQL = `
-  insert into review_decisions (candidate_id, decision, definition)
-  values ($1, $2, $3)
-  on conflict on constraint review_decisions_candidate
-  do update set decision = excluded.decision, definition = excluded.definition,
-                updated_at = now()
-   where review_decisions.decision is distinct from excluded.decision
-      or review_decisions.definition is distinct from excluded.definition
-  returning (xmax = 0) as inserted`;
+// $1 reading, $2 decision, $3 definition. No row returns when the stored decision and definition already match. The update sits in a CTE so the driver returns its rows.
+/** Records a reading's decision and definition, when either differs. */
+export const UPDATE_DECISION_SQL = `
+  with updated as (
+    update coinage_readings
+       set review_decision = $2, definition = $3, updated_at = now()
+     where id = $1
+       and (review_decision is distinct from $2 or definition is distinct from $3)
+    returning id)
+  select id from updated`;
 
 /** A file that is not a review file this version reads. */
 export class ReviewFormatError extends Error {

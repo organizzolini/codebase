@@ -26,7 +26,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
-- **coin**: The stem coinage and coinages share, so one word covers both; a person coins a word by approving its candidate.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
 - **commentary**: The short note a synthesis carries on how the senses of a word's morphemes compose into its meaning, capped in length.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
@@ -56,7 +55,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **etry**: The suffix -etry, a letter pattern that poetry, geometry and symmetry share in the discovery fixture; discovery finds it though no etymology declares it, so it is not attested.
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
-- **exporter**: A test's handle on `ExportCandidatesService`, used to show that reviewed candidates leave the next export.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
 - **fair**: A fixture adjective that is a root of the word unfair, matched in the morpheme matching test by the sense placed nearest the description.
 - **fairer**: A fixture form: the comparative sense of the suffix er applied to the adjective fair, a gap because no entry spells it.
@@ -68,7 +66,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
 - **garble**: To damage a field of a scripted reply so the schema rejects it.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
-- **golden**: Of a test, pinning the exact text an export renders so a change to the file format fails it.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
 - **happy**: A fixture adjective of the synthetic lexicon, a root with two senses, used to read an attested word and force its synthesis.
 - **hat**: A fixture noun that, with `hate`, makes `hating` read two ways, to test that both legal sequences are returned.
@@ -77,8 +74,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hostile**: Describes a test gloss written to look like prompt markup, used to show a lexicon text cannot open or close a candidate tag.
 - **hyphenation**: The syllable parts of a lemma, taken from the first hyphenation the lexicon lists.
 - **ih**: ARPAbet symbol for the vowel of bit, written ɪ in IPA.
-- **importer**: The test's handle on the review import, which records the decisions a definition run then finds awaiting a definition.
-- **inapplicable**: The state of a phonotactic survey, whose candidates are sounds the spelling-based assays do not judge, so a summary says assays do not apply.
 - **induce**: To discover an affix's senses from the words that bear it; the induce clusters function groups senses and assigns each occurrence of the affix to a cluster.
 - **induction**: Writing a definition for an affix sense from the words that bear it and their dictionary glosses, through the model.
 - **infix**: The template that gives a base word and the infix inserted into it.
@@ -112,7 +107,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
 - **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
-- **nonsense**: A test reply that fits no schema, used to show a group whose reply is unusable is counted and the next group still runs.
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **norm**: The length of an embedding vector, which the clustering test reads to check that each stored sense centroid is normalized to one.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
@@ -192,23 +186,28 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **typicality**: How typical a reading's chosen sense is: its share of the affix's sense members.
 - **uh**: ARPAbet symbol for the vowel of book, written ʊ in IPA.
 - **un**: The prefix of the affix clustering fixture, with a negative sense, as in unfair, and a reversive sense, as in undo.
-- **unattempted**: Approved candidates a definition run took but never sent to the model because the daily quota ended it first.
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
-- **undecided**: Describes a survivor with no review decision and no coinage yet, which the export lists and a summary counts as awaiting review.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
+- **unfirst**:
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
+- **unhere**:
 - **unjudged**: Describes a candidate the judge's reply omitted or garbled, left pending and counted so a rerun judges it.
 - **unkind**: A fixture word and candidate: the negative sense of un applied to kind, occupied by the attested entry of the same spelling.
 - **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
+- **unold**:
+- **unpending**:
 - **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
 - **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
+- **unrejected**:
+- **unsecond**:
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
+- **unthere**:
 - **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.
 - **usable**: A reading left after an attested word's own reading is dropped, which a forced inference may infer from.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.

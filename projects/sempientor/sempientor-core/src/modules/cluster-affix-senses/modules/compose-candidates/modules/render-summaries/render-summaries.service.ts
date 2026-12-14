@@ -8,9 +8,9 @@ import { renderSummaries } from "./render-summaries.utilities";
 import type { RenderedSummaries, SurveyCounts } from "./render-summaries.types";
 
 /**
- * Renders one Markdown summary per survey, with how many candidates it
- * generated and how each assay narrowed them, and an index of the surveys. It
- * only reads the database, and its text holds no time or id, so the same data renders the same text.
+ * Renders one Markdown summary per survey, with how many readings it composed
+ * and how many carry each flag, and an index of the surveys. It only reads the
+ * database, and its text holds no time or id, so the same data renders the same text.
  */
 @Injectable()
 export class RenderSummariesService {

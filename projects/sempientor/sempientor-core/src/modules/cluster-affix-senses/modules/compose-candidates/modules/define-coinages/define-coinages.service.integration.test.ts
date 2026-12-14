@@ -8,28 +8,14 @@ import {
 } from "@codebase/sempientor-db";
 
 import {
-  CANDIDATE_TAG,
-  DraftingModel,
-} from "../../../../../../../testing/drafting-model";
-import { removeLineFiles } from "../../../../../../../testing/line-files";
-import {
-  markReview as mark,
-  seedReviewSurvey,
-  tableCount,
-} from "../../../../../../../testing/review-survey";
-import { IngestionModule } from "../../../../../ingestion/ingestion.module";
-import { NO_USAGE } from "../../../../../model/model.constants";
-import { DiscoverAffixesModule } from "../../../../../morphemize/modules/discover-affixes/discover-affixes.module";
-import { MorphemizeModule } from "../../../../../morphemize/morphemize.module";
-import { ClusterAffixSensesModule } from "../../../../cluster-affix-senses.module";
-import { ComposeCandidatesModule } from "../../compose-candidates.module";
-import { ModelVerdictsModule } from "../assay-candidates/modules/model-verdicts/model-verdicts.module";
-import { ExportCandidatesModule } from "../export-candidates/export-candidates.module";
-import { ExportCandidatesService } from "../export-candidates/export-candidates.service";
-import { ImportReviewModule } from "../import-review/import-review.module";
-import { ImportReviewService } from "../import-review/import-review.service";
-import { RecordCoinagesModule } from "../record-coinages/record-coinages.module";
-import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
+  seedMorpheme,
+  seedReading,
+  seedSurvey,
+} from "../../../../../../../testing/coinage-readings";
+import { DraftingModel } from "../../../../../../../testing/drafting-model";
+import { forgetRuns } from "../../../../../../../testing/forget-runs";
+import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
+import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 
 import { DefineCoinagesModule } from "./define-coinages.module";
 import { DefineCoinagesService } from "./define-coinages.service";
@@ -44,423 +30,192 @@ const HUMAN = "Not new in the way that matters: worn into familiarity.";
 
 describe(DefineCoinagesService, () => {
   let database: DatabaseTestingModule;
-  let exporter: ExportCandidatesService;
-  let importer: ImportReviewService;
   let surveyId: string;
+  let unPrefix: string;
+  let happy: string;
 
   /** A service over a fresh writer. */
-  function serviceFor(): {
+  function serviceFor(model = new DraftingModel()): {
     model: DraftingModel;
     service: DefineCoinagesService;
   } {
-    const model = new DraftingModel();
-
     return {
       model,
       service: new DefineCoinagesService(
         database.dataSource,
-        database.module.get(RecordCoinagesService),
+        database.module.get(GraphRunsService),
         model,
       ),
     };
   }
 
-  /** Marks up the survey's export with `decisions` (form to decision, and definition) and imports it. */
-  async function decide(
-    decisions: Record<string, [string, string?]>,
+  /** Seeds an approved reading of `un` and `happy`, with or without a definition. */
+  async function approved(
+    form: string,
+    definition: null | string = null,
+    survey = surveyId,
   ): Promise<string> {
-    const { text } = await exporter.exportCandidates({ surveyId });
-    let marked = text;
-
-    for (const [form, [decision, definition]] of Object.entries(decisions)) {
-      marked = mark(marked, form, decision, definition);
-    }
-
-    await importer.importReview({ text: marked });
-
-    return marked;
+    return seedReading(database.dataSource, {
+      definition,
+      form,
+      parts: [{ morphemeId: unPrefix }, { morphemeId: happy }],
+      reviewDecision: "approved",
+      surveyId: survey,
+    });
   }
 
-  /** The coinages and the decision definitions, by form: `coinage | decision`. */
+  /** The definitions of the readings by form, or `-` where none is written. */
   async function definitions(): Promise<Record<string, string>> {
     const rows = await database.dataSource.query<
-      { coinage: null | string; decision: null | string; form: string }[]
-    >(
-      `select c.form, k.definition as coinage, d.definition as decision
-         from review_decisions d join candidates c on c.id = d.candidate_id
-         left join coinages k on k.candidate_id = c.id order by c.form`,
-    );
+      { definition: null | string; form: string }[]
+    >(`select form, definition from coinage_readings order by form`);
 
     return Object.fromEntries(
-      rows.map(({ coinage, decision, form }) => [
-        form,
-        `${coinage ?? "-"} | ${decision ?? "-"}`,
-      ]),
+      rows.map(({ definition, form }) => [form, definition ?? "-"]),
     );
   }
-
-  /** The text a drafting model gives `form` unless told otherwise. */
-  const drafted = (form: string): string => `Describes what ${form} would be.`;
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-        ComposeCandidatesModule,
-        ModelVerdictsModule,
-        RecordCoinagesModule,
-        ExportCandidatesModule,
-        ImportReviewModule,
-        DefineCoinagesModule,
-      ],
+      imports: [GraphRunsModule, DefineCoinagesModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
-    exporter = database.module.get(ExportCandidatesService);
-    importer = database.module.get(ImportReviewService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    surveyId = await seedReviewSurvey(database);
+    await database.dataSource.query(
+      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+    );
+    await forgetRuns(database);
+    surveyId = await seedSurvey(database.dataSource, "define");
+    unPrefix = await seedMorpheme(database.dataSource, "un", "prefix");
+    happy = await seedMorpheme(database.dataSource, "happy", "root");
   });
 
   afterAll(async () => {
-    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("writes the coinage and the decision the same definition for each approved candidate that has none, and no other", async () => {
+  it("writes a definition for each approved reading that has none, and never replaces a person's", async () => {
     expect.hasAssertions();
 
-    await decide({
-      fairer: ["approved"],
-      kinder: ["rejected"],
-      unnew: ["approved"],
-      unsinge: ["approved"],
-      wraper: ["approved", HUMAN],
-    });
+    await approved("unnew");
+    await approved("unhappy", HUMAN);
+    await approved("unold");
 
-    const { model, service } = serviceFor();
-    const summary = await service.defineCoinages({ surveyId });
+    const { service } = serviceFor();
+    const summary = await service.defineCoinages({});
 
-    expect(summary).toStrictEqual({
-      failed: [],
-      model: "deterministic/replay",
-      quotaExhausted: false,
-      requests: 1,
-      taken: 3,
-      unattempted: 0,
-      version: "deterministic-v1",
-      written: 3,
-    });
-    expect(model.prompts[0]).toContain("Parts: fair (Beautiful");
+    expect(summary.written).toBe(2);
+    expect(summary.failed).toStrictEqual([]);
+    expect(summary.finished).toBe(true);
+    expect(summary.quotaExhausted).toBe(false);
     await expect(definitions()).resolves.toStrictEqual({
-      fairer: `${drafted("fairer")} | ${drafted("fairer")}`,
-      kinder: "- | -",
-      unnew: `${drafted("unnew")} | ${drafted("unnew")}`,
-      unsinge: `${drafted("unsinge")} | ${drafted("unsinge")}`,
-      wraper: `${HUMAN} | ${HUMAN}`,
+      unhappy: HUMAN,
+      unnew: "Describes what unnew would be.",
+      unold: "Describes what unold would be.",
     });
   });
 
-  it("leaves a pending candidate alone and does nothing the second time", async () => {
+  it("writes nothing for a reading that is not approved or is already defined", async () => {
     expect.hasAssertions();
 
-    await decide({ unnew: ["approved"] });
-
-    const { service } = serviceFor();
-
-    await service.defineCoinages({ surveyId });
-
-    const before = await definitions();
-    const { model, service: again } = serviceFor();
-
-    await expect(again.defineCoinages({ surveyId })).resolves.toMatchObject({
-      requests: 0,
-      taken: 0,
-      written: 0,
+    await seedReading(database.dataSource, {
+      form: "unpending",
+      parts: [{ morphemeId: unPrefix }],
+      surveyId,
     });
-    expect(model.prompts).toStrictEqual([]);
-    await expect(definitions()).resolves.toStrictEqual(before);
-    await expect(tableCount(database, "coinages")).resolves.toBe(1);
-  });
-
-  it("sends the candidates in groups of the batch size", async () => {
-    expect.hasAssertions();
-
-    await decide({
-      fairer: ["approved"],
-      kinder: ["approved"],
-      unnew: ["approved"],
-      unsinge: ["approved"],
-      wraper: ["approved"],
-    });
-
-    const { model, service } = serviceFor();
-    const summary = await service.defineCoinages({ batchSize: 2, surveyId });
-
-    expect(summary).toMatchObject({ requests: 3, taken: 5, written: 5 });
-    expect(
-      model.prompts.map((prompt) => prompt.match(CANDIDATE_TAG)?.length),
-    ).toStrictEqual([2, 2, 1]);
-  });
-
-  it("takes at most the limit and the next run takes the rest", async () => {
-    expect.hasAssertions();
-
-    await decide({
-      fairer: ["approved"],
-      kinder: ["approved"],
-      unnew: ["approved"],
+    await seedReading(database.dataSource, {
+      form: "unrejected",
+      parts: [{ morphemeId: unPrefix }],
+      reviewDecision: "rejected",
+      surveyId,
     });
 
     const { service } = serviceFor();
-
-    await expect(
-      service.defineCoinages({ limit: 2, surveyId }),
-    ).resolves.toMatchObject({ taken: 2, written: 2 });
-    await expect(service.defineCoinages({ surveyId })).resolves.toMatchObject({
-      taken: 1,
-      written: 1,
-    });
-  });
-
-  it("counts a failed entry and leaves only that candidate unwritten", async () => {
-    expect.hasAssertions();
-
-    await decide({
-      fairer: ["approved"],
-      kinder: ["approved"],
-      unnew: ["approved"],
-      unsinge: ["approved"],
-      wraper: ["approved"],
-    });
-
-    const { model, service } = serviceFor();
-
-    model.omitted.add("fairer");
-    model.raw = {
-      kinder: "   ",
-      unnew: "x".repeat(401),
-      unsinge:
-        "Do not repeat the word itself, and do not quote the list of parts.",
-      wraper: "A <candidate> tag.",
-    };
-
-    const summary = await service.defineCoinages({ surveyId });
-
-    expect(summary).toMatchObject({ taken: 5, unattempted: 0, written: 0 });
-    expect(
-      summary.failed.map(({ form, reason }) => `${form}: ${reason}`),
-    ).toStrictEqual([
-      "fairer: The reply gave no definition for the candidate",
-      "kinder: The definition is empty",
-      "unnew: The definition is longer than 400 characters",
-      "unsinge: The definition repeats the instructions",
-      "wraper: The definition contains angle brackets",
-    ]);
-    await expect(tableCount(database, "coinages")).resolves.toBe(0);
-
-    // A rerun with a sound reply writes exactly the ones that failed.
-    const rerun = serviceFor();
-
-    await expect(
-      rerun.service.defineCoinages({ surveyId }),
-    ).resolves.toMatchObject({ written: 5 });
-  });
-
-  it("collapses a multi-line reply to one line and keeps the others when one is bad", async () => {
-    expect.hasAssertions();
-
-    await decide({ kinder: ["approved"], unnew: ["approved"] });
-
-    const { model, service } = serviceFor();
-
-    model.raw = { kinder: "  Gentler,\n\nmore  considerate.  ", unnew: "" };
-    await service.defineCoinages({ surveyId });
-
-    await expect(definitions()).resolves.toStrictEqual({
-      kinder: "Gentler, more considerate. | Gentler, more considerate.",
-      unnew: "- | -",
-    });
-  });
-
-  it("counts every candidate of a group whose reply fits no schema, and writes the next group", async () => {
-    expect.hasAssertions();
-
-    await decide({
-      fairer: ["approved"],
-      kinder: ["approved"],
-      unnew: ["approved"],
-    });
-
-    const { model, service } = serviceFor();
-    let calls = 0;
-    const generate = model.generateStructured.bind(model);
-
-    model.generateStructured = async (tier, schema, prompt) => {
-      calls += 1;
-
-      if (calls === 1)
-        return { output: schema.parse({ nonsense: true }), usage: NO_USAGE };
-
-      return generate(tier, schema, prompt);
-    };
-
-    const summary = await service.defineCoinages({ batchSize: 2, surveyId });
-
-    expect(summary).toMatchObject({ requests: 2, written: 1 });
-    expect(
-      summary.failed.map(({ form, reason }) => `${form}: ${reason}`),
-    ).toStrictEqual([
-      "fairer: The model's reply did not fit the schema",
-      "kinder: The model's reply did not fit the schema",
-    ]);
-  });
-
-  it("stops cleanly when the daily quota is spent, keeps the groups it recorded, and a rerun resumes", async () => {
-    expect.hasAssertions();
-
-    await decide({
-      fairer: ["approved"],
-      kinder: ["approved"],
-      unnew: ["approved"],
-      unsinge: ["approved"],
-      wraper: ["approved"],
-    });
-
-    const { model, service } = serviceFor();
-
-    model.quotaAfter = 1;
-
-    await expect(
-      service.defineCoinages({ batchSize: 2, surveyId }),
-    ).resolves.toMatchObject({
-      quotaExhausted: true,
-      requests: 1,
-      taken: 5,
-      unattempted: 3,
-      written: 2,
-    });
-    await expect(tableCount(database, "coinages")).resolves.toBe(2);
-
-    const resumed = serviceFor();
-
-    await expect(
-      resumed.service.defineCoinages({ batchSize: 2, surveyId }),
-    ).resolves.toMatchObject({ quotaExhausted: false, taken: 3, written: 3 });
-    await expect(tableCount(database, "coinages")).resolves.toBe(5);
-  });
-
-  it("records no coinage when its decision cannot be given the definition", async () => {
-    expect.hasAssertions();
-
-    await decide({ unnew: ["approved"] });
-    await database.dataSource.query(
-      `create function refuse_update() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$;
-       create trigger refuse before update on review_decisions for each row execute function refuse_update();`,
-    );
-
-    const { service } = serviceFor();
-
-    try {
-      await expect(service.defineCoinages({ surveyId })).rejects.toThrow(
-        "refused",
-      );
-      await expect(tableCount(database, "coinages")).resolves.toBe(0);
-    } finally {
-      await database.dataSource.query(
-        "drop trigger refuse on review_decisions; drop function refuse_update()",
-      );
-    }
-
-    await expect(service.defineCoinages({ surveyId })).resolves.toMatchObject({
-      written: 1,
-    });
-  });
-
-  it("never replaces what a person wrote after the run took the candidate", async () => {
-    expect.hasAssertions();
-
-    await decide({ kinder: ["approved"], unnew: ["approved"] });
-
-    const { model, service } = serviceFor();
-    const generate = model.generateStructured.bind(model);
-
-    // While the writer is thinking, a person records kinder's coinage, then gives unnew's decision a definition.
-    model.generateStructured = async (tier, schema, prompt) => {
-      await database.dataSource.query(
-        `insert into coinages (candidate_id, definition) select id, 'Person kind.' from candidates where form = 'kinder'`,
-      );
-      await database.dataSource.query(
-        `update review_decisions set definition = 'Person new.' where candidate_id = (select id from candidates where form = 'unnew')`,
-      );
-
-      return generate(tier, schema, prompt);
-    };
-
-    const summary = await service.defineCoinages({ surveyId });
+    const summary = await service.defineCoinages({});
 
     expect(summary.written).toBe(0);
-    expect(
-      summary.failed.map(({ form, reason }) => `${form}: ${reason}`),
-    ).toStrictEqual([
-      "kinder: The candidate is already a coinage with a different definition",
-      "unnew: The decision no longer awaits a definition, so nothing was recorded",
-    ]);
+    expect(summary.requests).toBe(0);
     await expect(definitions()).resolves.toStrictEqual({
-      kinder: "Person kind. | -",
-      unnew: "- | Person new.",
+      unpending: "-",
+      unrejected: "-",
     });
   });
 
-  it("leaves no foreign coinage: the same marked-up file imports again unchanged and the export omits the candidates", async () => {
+  it("stops on a spent quota, and a rerun resumes at the readings still undefined", async () => {
     expect.hasAssertions();
 
-    const marked = await decide({ unnew: ["approved"], unsinge: ["approved"] });
-    const { service } = serviceFor();
+    await approved("unaaa");
+    await approved("unbbb");
+    await approved("unccc");
 
-    await service.defineCoinages({ surveyId });
+    const stopped = serviceFor(
+      Object.assign(new DraftingModel(), { quotaAfter: 1 }),
+    );
+    const first = await stopped.service.defineCoinages({ batchSize: 1 });
 
-    const again = await importer.importReview({ text: marked });
+    expect(first.quotaExhausted).toBe(true);
+    expect(first.written).toBe(1);
+    expect(first.resumed).toBe(false);
 
-    expect(again).toMatchObject({
-      awaitingDefinition: [],
-      changed: false,
-      coinages: { recorded: 0, revised: 0 },
-      errors: [],
-    });
+    const resumed = serviceFor();
+    const second = await resumed.service.defineCoinages({ batchSize: 1 });
 
-    const { candidates } = await exporter.exportCandidates({ surveyId });
-
-    expect(candidates.map(({ form }) => form)).toStrictEqual([
-      "fairer",
-      "kinder",
-      "wraper",
-    ]);
+    expect(second.resumed).toBe(true);
+    expect(second.written).toBe(2);
+    expect(second.quotaExhausted).toBe(false);
+    expect(Object.values(await definitions())).not.toContain("-");
+    expect(resumed.model.prompts).toHaveLength(2);
   });
 
-  it("limits a run to one survey", async () => {
+  it("keeps a failed reading undefined and retries it on the next run", async () => {
     expect.hasAssertions();
 
-    await decide({ unnew: ["approved"] });
+    await approved("unfirst");
+    await approved("unsecond");
 
-    const { service } = serviceFor();
+    const omitting = new DraftingModel();
 
-    await expect(
-      service.defineCoinages({
-        surveyId: "0192d3a0-0000-7000-8000-000000000000",
+    omitting.omitted.add("unfirst");
+
+    const first = await serviceFor(omitting).service.defineCoinages({});
+
+    expect(first.written).toBe(1);
+    expect(first.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unfirst",
+        reason: "The reply gave no definition for the reading",
       }),
-    ).resolves.toMatchObject({ taken: 0 });
-    await expect(service.defineCoinages({})).resolves.toMatchObject({
-      taken: 1,
-      written: 1,
+    ]);
+
+    const second = await serviceFor().service.defineCoinages({});
+
+    expect(second.written).toBe(1);
+    await expect(definitions()).resolves.toStrictEqual({
+      unfirst: "Describes what unfirst would be.",
+      unsecond: "Describes what unsecond would be.",
+    });
+  });
+
+  it("defines only the readings of the survey it is given", async () => {
+    expect.hasAssertions();
+
+    const other = await seedSurvey(database.dataSource, "other");
+
+    await approved("unhere");
+    await approved("unthere", null, other);
+
+    const summary = await serviceFor().service.defineCoinages({ surveyId });
+
+    expect(summary.written).toBe(1);
+    await expect(definitions()).resolves.toStrictEqual({
+      unhere: "Describes what unhere would be.",
+      unthere: "-",
     });
   });
 });

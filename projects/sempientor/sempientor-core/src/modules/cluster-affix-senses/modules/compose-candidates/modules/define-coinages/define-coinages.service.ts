@@ -1,12 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import {
-  DailyQuotaExhaustedError,
-  InferenceMissError,
-} from "@codebase/inference";
+import { InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
+import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MODEL } from "../../../../../model/model.constants";
 import {
   DESCRIPTION_PARTS_SQL,
@@ -16,17 +14,14 @@ import {
   chunk,
   groupDescriptions,
 } from "../assay-candidates/modules/block-meaning/block-meaning.utilities";
-import { CoinageConflictError } from "../record-coinages/record-coinages.constants";
-import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
 
 import {
   AWAITING_SQL,
-  DecisionChangedError,
   DEFINE_TIER,
   defineCoinagesInputSchema,
   definitionsSchema,
   FAILURE_REASONS,
-  SET_DECISION_DEFINITION_SQL,
+  SET_DEFINITION_SQL,
 } from "./define-coinages.constants";
 import {
   checkDefinition,
@@ -34,21 +29,28 @@ import {
   interpretReply,
 } from "./define-coinages.utilities";
 
+import type {
+  BatchResult,
+  BatchState,
+} from "../../../../../graph-runs/graph-runs.types";
 import type { Model } from "../../../../../model/model.types";
 import type { PartRow } from "../assay-candidates/modules/block-meaning/block-meaning.types";
 import type {
   AwaitingCandidate,
   DefineCoinagesInput,
   DefineCoinagesSummary,
-  DefineRun,
+  DefineContext,
+  DefineTally,
   Described,
 } from "./define-coinages.types";
 import type { z } from "zod";
 
 /**
- * Writes a definition for each approved candidate that lacks one, from how it
- * is composed, and records the coinage and the decision's definition in one
- * transaction. A person's definition is never touched; a spent quota ends the run.
+ * Writes a definition for each approved reading that lacks one, from how it is
+ * composed, as one resumable graph run. Each batch of readings is one model
+ * request and its definitions are recorded before the next batch, so a spent
+ * quota ends the run and a rerun resumes with the readings still undefined. A
+ * definition a person wrote is never touched.
  */
 @Injectable()
 export class DefineCoinagesService {
@@ -56,7 +58,7 @@ export class DefineCoinagesService {
 
   constructor(
     private readonly dataSource: DataSource,
-    private readonly coinages: RecordCoinagesService,
+    private readonly graphRuns: GraphRunsService,
     @Inject(MODEL) private readonly model: Model,
   ) {}
 
@@ -66,46 +68,74 @@ export class DefineCoinagesService {
 
   // 🔏 Private Methods
 
-  /** Sends one group to the writer and records what its reply holds, adding to the run. */
+  /** Writes the next batch of readings' definitions, or ends the run when none is left. */
+  private async defineBatch(
+    state: BatchState,
+    { batchSize, surveyId, tally }: DefineContext,
+  ): Promise<"done" | BatchResult<BatchState>> {
+    const readings = await this.dataSource.query<AwaitingCandidate[]>(
+      AWAITING_SQL,
+      [
+        surveyId ?? null,
+        state.cursor,
+        Math.min(batchSize, state.budget ?? Number.POSITIVE_INFINITY),
+      ],
+    );
+    const last = readings.at(-1);
+
+    if (last === undefined) {
+      return "done";
+    }
+
+    const described = await this.describe(readings);
+
+    for (const group of chunk(described, batchSize)) {
+      await this.defineGroup(group, tally);
+    }
+
+    return { cursor: last.id, processed: state.processed + readings.length };
+  }
+
+  /** Sends one group to the writer and records what its reply holds, adding to the tally. */
   private async defineGroup(
     group: readonly Described[],
-    run: DefineRun,
+    tally: DefineTally,
   ): Promise<void> {
     const reply = await this.reply(group);
 
-    run.requests += 1;
+    tally.requests += 1;
 
     const named =
       reply === undefined ? undefined : interpretReply(reply, group.length);
 
-    for (const [index, candidate] of group.entries()) {
+    for (const [index, reading] of group.entries()) {
       const reason =
         named === undefined
           ? FAILURE_REASONS.badReply
-          : await this.recordOne(candidate, named[index]);
+          : await this.recordOne(reading, named[index]);
 
       if (reason === undefined) {
-        run.written += 1;
+        tally.written += 1;
       } else {
-        run.failed.push({
-          candidateId: candidate.id,
-          form: candidate.form,
+        tally.failed.push({
+          candidateId: reading.id,
+          form: reading.form,
           reason,
         });
       }
     }
   }
 
-  /** Describes each candidate from its parts, in the order given. */
+  /** Describes each reading from its parts, in the order given. */
   private async describe(
-    candidates: readonly AwaitingCandidate[],
+    readings: readonly AwaitingCandidate[],
   ): Promise<Described[]> {
     const rows = await this.dataSource.query<PartRow[]>(DESCRIPTION_PARTS_SQL, [
-      candidates.map(({ id }) => id),
+      readings.map(({ id }) => id),
       ROOT_GLOSS_LIMIT,
     ]);
 
-    return groupDescriptions(candidates, rows).map(
+    return groupDescriptions(readings, rows).map(
       ({ candidateId, description, form }) => ({
         description,
         form,
@@ -114,9 +144,9 @@ export class DefineCoinagesService {
     );
   }
 
-  /** Records one candidate's coinage and decision definition together; the reason it was not, or undefined. */
+  /** Records one reading's definition; the reason it was not, or undefined. */
   private async recordOne(
-    candidate: Described,
+    reading: Described,
     text: string | undefined,
   ): Promise<string | undefined> {
     if (text === undefined) return FAILURE_REASONS.missing;
@@ -125,34 +155,16 @@ export class DefineCoinagesService {
 
     if ("reason" in checked) return checked.reason;
 
-    try {
-      await this.dataSource.transaction(async (manager) => {
-        await this.coinages.recordCoinage(
-          { candidateId: candidate.id, definition: checked.definition },
-          manager,
-        );
+    const written = await this.dataSource.query<{ id: string }[]>(
+      SET_DEFINITION_SQL,
+      [reading.id, checked.definition],
+    );
 
-        const updated = await manager.query<unknown[]>(
-          SET_DECISION_DEFINITION_SQL,
-          [candidate.id, checked.definition],
-        );
-
-        // Rolls the coinage back: a person's definition got there first.
-        if (updated.length === 0) throw new DecisionChangedError(candidate.id);
-      });
-    } catch (error) {
-      if (error instanceof DecisionChangedError) return FAILURE_REASONS.changed;
-
-      if (error instanceof CoinageConflictError)
-        return FAILURE_REASONS.conflict;
-
-      throw error;
-    }
-
-    return undefined;
+    // A person's decision or definition got there first.
+    return written.length === 0 ? FAILURE_REASONS.changed : undefined;
   }
 
-  /** The writer's structured reply to a group, or nothing when it fits no schema; other errors surface. */
+  /** The writer's structured reply to a group, or nothing when it fits no schema; other errors surface, a spent quota included. */
   private async reply(
     group: readonly Described[],
   ): Promise<undefined | z.output<typeof definitionsSchema>> {
@@ -175,44 +187,35 @@ export class DefineCoinagesService {
 
   // 🌎 Public Methods
 
-  /** Writes definitions for approved candidates in fixed-size groups, recording each group before the next request. */
+  /** Writes definitions for approved readings from where the last run of the same arguments stopped; a quota or budget stop is no error. */
   async defineCoinages(
     input: DefineCoinagesInput,
   ): Promise<DefineCoinagesSummary> {
     const { batchSize, limit, surveyId } =
       defineCoinagesInputSchema.parse(input);
-    const awaiting = await this.dataSource.query<AwaitingCandidate[]>(
-      AWAITING_SQL,
-      [surveyId ?? null, limit],
+    const tally: DefineTally = { failed: [], requests: 0, written: 0 };
+    const graph = await this.graphRuns.batchLoop<BatchState>({
+      nextBatch: async (state) =>
+        this.defineBatch(state, { batchSize, surveyId, tally }),
+    });
+    const outcome = await this.graphRuns.run(
+      graph,
+      {
+        arguments: surveyId === undefined ? {} : { surveyId },
+        command: "review-define",
+      },
+      { budget: limit, initial: { cursor: null, processed: 0 } },
     );
-    const described = await this.describe(awaiting);
-    const run: DefineRun = {
-      failed: [],
-      quotaExhausted: false,
-      requests: 0,
-      written: 0,
-    };
-
-    try {
-      for (const group of chunk(described, batchSize)) {
-        await this.defineGroup(group, run);
-      }
-    } catch (error) {
-      // A spent quota ends the run; the groups already recorded stay recorded.
-      if (!(error instanceof DailyQuotaExhaustedError)) throw error;
-
-      run.quotaExhausted = true;
-    }
 
     return {
-      failed: run.failed,
+      failed: tally.failed,
+      finished: outcome.finished,
       model: this.model.generationModel,
-      quotaExhausted: run.quotaExhausted,
-      requests: run.requests,
-      taken: awaiting.length,
-      unattempted: awaiting.length - run.written - run.failed.length,
+      quotaExhausted: outcome.stoppedBy === "quota",
+      requests: tally.requests,
+      resumed: outcome.resumed,
       version: this.model.generationVersion,
-      written: run.written,
+      written: tally.written,
     };
   }
 }

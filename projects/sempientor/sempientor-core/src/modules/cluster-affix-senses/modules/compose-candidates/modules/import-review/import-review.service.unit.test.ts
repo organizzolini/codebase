@@ -4,15 +4,13 @@ import { ZodError } from "zod";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RecordCoinagesService } from "../record-coinages/record-coinages.service";
-
 import { ReviewFormatError } from "./import-review.constants";
 import { ImportReviewService } from "./import-review.service";
 
 /** The services the import depends on. */
-const MOCKS = [DataSource, RecordCoinagesService];
+const MOCKS = [DataSource];
 
-/** A review file marking one candidate rejected. */
+/** A review file marking one reading rejected. */
 const TEXT = [
   "# Candidate review (sempientor-review 1)",
   "",

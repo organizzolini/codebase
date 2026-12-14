@@ -39,7 +39,7 @@ export class RenderDictionaryService {
   async renderDictionary(): Promise<RenderedDictionary> {
     const coinages = await this.dataSource.query<CoinageRow[]>(COINAGES_SQL);
     const rows = await this.dataSource.query<PartRow[]>(DESCRIPTION_PARTS_SQL, [
-      coinages.map(({ candidateId }) => candidateId),
+      coinages.map(({ readingId }) => readingId),
       ROOT_GLOSS_LIMIT,
     ]);
     const headwords = groupHeadwords(coinages, rows);

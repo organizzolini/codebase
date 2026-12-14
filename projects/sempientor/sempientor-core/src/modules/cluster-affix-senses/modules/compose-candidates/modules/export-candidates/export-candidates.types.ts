@@ -3,74 +3,55 @@
 import type { exportCandidatesInputSchema } from "./export-candidates.constants";
 import type { z } from "zod";
 
-/** An empty cell's bounds and nearest senses. */
-export interface CandidateCell {
-  /** The cell's bin and edges on each axis. */
-  readonly bounds: readonly {
-    readonly axis: string;
-    readonly bin: number;
-    readonly bins: number;
-    readonly from: number;
-    readonly to: number;
-  }[];
-
-  /** The domain senses nearest the cell's centre. */
-  readonly neighbors: readonly {
-    readonly distance: number;
-    readonly lemma: string;
-    readonly partOfSpeech: string;
-  }[];
-}
-
-/** A candidate with the evidence a reviewer needs. */
+/** A reading with the evidence a reviewer needs. */
 export interface CandidateEvidence {
-  /** Where attestation found the form used, null if it did not. */
-  readonly attestationSource: null | string;
+  /** Whether the form breaks English spelling. */
+  readonly breaksSpelling: boolean;
 
-  /** The attestation assay verdict, null until assayed. */
-  readonly attestationVerdict: null | string;
+  /** The recorded definition, null until one is written. */
+  readonly definition: null | string;
 
-  /** The empty cell of a semantic survey the candidate stands for, null for any other. */
-  readonly cell: CandidateCell | null;
+  /** The familiarity component, from zero to one. */
+  readonly familiarity: number;
 
-  /** The recorded decision, null if none. */
-  readonly currentDecision: null | string;
-
-  /** The recorded definition, null if none or rejected. */
-  readonly currentDefinition: null | string;
-
-  /** The spelling of the candidate. */
+  /** The reading's form: the spelling of the coinage. */
   readonly form: string;
 
-  /** The form blocking verdict, null until assayed. */
-  readonly formVerdict: null | string;
-
-  /** The candidate's id. */
+  /** The reading's id, which the review file names as the candidate. */
   readonly id: string;
 
-  /** When the latest meaning verdict was given, null if none. */
-  readonly meaningAt: Date | null;
+  /** The judge's rating, 0.5 when unjudged. */
+  readonly judgeRating: number;
 
-  /** The latest meaning verdict, null if no model judged it. */
+  /** The judge's short label of the meaning, null until judged. */
   readonly meaningVerdict: null | string;
 
-  /** The model that gave the latest meaning verdict. */
-  readonly model: null | string;
+  /** Whether the form is a word but none of its senses is near the meaning. */
+  readonly newSense: boolean;
 
-  /** The version of that model. */
-  readonly modelVersion: null | string;
+  /** Whether the base word's part of speech is one the affix selects. */
+  readonly partOfSpeechMatches: boolean;
 
-  /** Attested words occupying the form. */
-  readonly occupancies: number;
-
-  /** The morphemes composing the candidate, in word order. */
+  /** The morphemes composing the reading, in word order. */
   readonly parts: readonly CandidatePartEvidence[];
 
-  /** How many words realize the applied senses. */
-  readonly support: number;
+  /** The productivity component, from zero to one. */
+  readonly productivity: number;
+
+  /** The reading's decision, null while no one has decided it. */
+  readonly reviewDecision: null | string;
+
+  /** The reading's composed score, from zero to one. */
+  readonly score: number;
+
+  /** The typicality component, from zero to one. */
+  readonly typicality: number;
+
+  /** The existing word spelled this way, null if none. */
+  readonly wordId: null | string;
 }
 
-/** One morpheme of a candidate and the sense applied. */
+/** One morpheme of a reading and the sense applied. */
 export interface CandidatePartEvidence {
   /** The induced definition of the applied sense, if any. */
   readonly definition: null | string;
@@ -82,15 +63,15 @@ export interface CandidatePartEvidence {
   readonly kind: string;
 }
 
-/** A survey and the batch of its candidates to export. */
+/** A survey and the batch of its readings to export. */
 export type ExportCandidatesInput = z.input<typeof exportCandidatesInputSchema>;
 
 /** The rendered export and what it holds. */
 export interface ExportedCandidates {
-  /** The candidates exported, in rank order. */
+  /** The readings exported, in rank order. */
   readonly candidates: readonly CandidateEvidence[];
 
-  /** How many candidates are in the batch. */
+  /** How many readings are in the batch. */
   readonly exported: number;
 
   /** The survey exported from. */
@@ -99,6 +80,6 @@ export interface ExportedCandidates {
   /** The review file's text. */
   readonly text: string;
 
-  /** How many candidates survive, before the batch limit. */
+  /** How many readings survive, before the batch limit. */
   readonly total: number;
 }

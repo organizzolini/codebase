@@ -44,28 +44,25 @@ export const MORPHEME_LABELS: Record<MorphemeKind, (form: string) => string> = {
   suffix: (form) => `-${form}`,
 };
 
-// $1 is the candidates, $2 the root glosses to keep. A root is described by the
+// $1 is the reading ids, $2 the root glosses to keep. A root is described by the
 // glosses of the words spelled as it, an affix by its induced definition.
-/** Each part of the candidates, in word order, with what describes it. */
+/** Each part of the readings, in word order, with what describes it. */
 export const DESCRIPTION_PARTS_SQL = `
-  select p.candidate_id as "candidateId",
-         coalesce(m.form, a.form) as form,
-         coalesce(m.kind::text, a.kind::text) as kind,
+  select p.coinage_id as "candidateId",
+         m.form,
+         m.kind::text as kind,
          s.definition,
          array(
            select g.gloss
-             from words w
-             join senses g on g.word_id = w.id
-            where m.kind = 'root' and w.language = m.language
-              and lower(w.lemma) = m.form
-            order by w.part_of_speech, g.position, g.gloss
+             from senses g
+            where m.kind = 'root' and g.word_id = m.word_id
+            order by g.position, g.gloss
             limit $2) as glosses
-    from candidate_parts p
-    left join morphemes m on m.id = p.root_id
-    left join affixes a on a.id = p.affix_id
+    from coinage_reading_parts p
+    join morpheme_forms m on m.id = p.morpheme_id
     left join morpheme_senses s on s.id = p.sense_id
-   where p.candidate_id = any($1::uuid[])
-   order by p.candidate_id, p.position`;
+   where p.coinage_id = any($1::uuid[])
+   order by p.coinage_id, p.position`;
 
 // $1 is the sense ids, which come back in that order.
 /** Each sense's word and gloss, in the order of the ids. */

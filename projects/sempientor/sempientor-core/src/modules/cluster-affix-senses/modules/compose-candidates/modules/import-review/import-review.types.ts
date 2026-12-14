@@ -8,14 +8,11 @@ import type { z } from "zod";
 
 /** What applying one row changed. */
 export interface Applied {
-  /** True if the candidate is approved and still has no definition. */
+  /** True if the reading is approved and still has no definition. */
   readonly awaitingDefinition: boolean;
 
-  /** Whether the coinage was recorded or given a newer definition. */
-  readonly coinage: "created" | "revised" | null;
-
-  /** Whether the decision row was new, changed or already so. */
-  readonly decision: "inserted" | "unchanged" | "updated";
+  /** Whether the reading's decision or definition changed. */
+  readonly decision: "unchanged" | "updated";
 }
 
 /** An approved candidate that has no definition yet. */
@@ -35,13 +32,10 @@ export type Decision = (typeof DECISIONS)[number];
 
 /** What an import did with the rows of one decision. */
 export interface DecisionTally {
-  /** Rows recorded for the first time. */
-  imported: number;
-
-  /** Rows whose decision, definition or coinage already matched. */
+  /** Rows whose decision and definition already matched. */
   unchanged: number;
 
-  /** Rows whose decision, definition or coinage changed. */
+  /** Rows whose decision or definition changed. */
   updated: number;
 }
 
@@ -64,14 +58,11 @@ export interface ImportReviewSummary {
   /** Counts for the rows marked approved. */
   readonly approved: DecisionTally;
 
-  /** Approved candidates with no written definition, from this file or before. */
+  /** Approved readings with no written definition, from this file or before. */
   readonly awaitingDefinition: readonly AwaitingDefinition[];
 
-  /** True if any decision or coinage was written. */
+  /** True if any decision or definition was written. */
   readonly changed: boolean;
-
-  /** Coinages recorded for the first time and coinages given a newer definition. */
-  readonly coinages: { readonly recorded: number; readonly revised: number };
 
   /** Rows that were not imported, in file order. */
   readonly errors: readonly ReviewRowIssue[];
@@ -167,20 +158,14 @@ export interface Section {
   readonly line: number;
 }
 
-/** A candidate as the import finds it. */
+/** A reading as the import finds it. */
 export interface Target {
-  /** The coinage's definition, null if the candidate is not a coinage. */
-  readonly coinageDefinition: null | string;
+  /** The recorded definition, null if none. */
+  readonly definition: null | string;
 
-  /** The recorded decision's definition, null if none. */
-  readonly decisionDefinition: null | string;
-
-  /** The candidate's spelling. */
+  /** The reading's spelling. */
   readonly form: string;
 
-  /** True if the candidate is an empty semantic cell, which has no word to approve. */
-  readonly isCell: boolean;
-
-  /** The survey the candidate belongs to. */
+  /** The survey the reading belongs to. */
   readonly surveyId: string;
 }

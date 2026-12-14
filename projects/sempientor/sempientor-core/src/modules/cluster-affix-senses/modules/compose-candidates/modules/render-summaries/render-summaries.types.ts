@@ -9,18 +9,6 @@ export interface RenderedSummaries {
   readonly files: readonly SummaryFile[];
 }
 
-/** What one assay did to the candidates it could judge. */
-export interface StageCounts {
-  /** Candidates the assay failed. */
-  readonly failed: number;
-
-  /** Candidates the assay passed. */
-  readonly passed: number;
-
-  /** Candidates the assay could judge. */
-  readonly total: number;
-}
-
 /** One file of the rendered summaries. */
 export interface SummaryFile {
   /** The file name, with no folder. */
@@ -30,64 +18,47 @@ export interface SummaryFile {
   readonly text: string;
 }
 
-/** A survey and the counts its summary reports. */
+/** A survey and the counts its summary reports, all of them over its readings. */
 export interface SurveyCounts {
-  /** Candidates an approved decision or a coinage covers. */
+  /** Readings a person approved. */
   readonly approved: number;
 
-  /** Candidates that failed attestation. */
-  readonly attestationFailed: number;
+  /** Approved readings that still have no definition. */
+  readonly awaitingDefinition: number;
 
-  /** Candidates that passed attestation. */
-  readonly attestationPassed: number;
-
-  /** Survivors with no decision and no coinage yet. */
+  /** Readings no one has decided. */
   readonly awaitingReview: number;
 
-  /** Coinages recorded for the survey's candidates. */
+  /** Readings whose spelling breaks English spelling. */
+  readonly breaksSpelling: number;
+
+  /** Approved readings with a definition, which the dictionary lists. */
   readonly coinages: number;
 
-  /** Candidates that passed form blocking and attestation. */
-  readonly eligible: number;
+  /** Readings whose form is already a word. */
+  readonly existingWord: number;
 
-  /** Candidates that failed form blocking. */
-  readonly formFailed: number;
-
-  /** Candidates that passed form blocking. */
-  readonly formPassed: number;
-
-  /** Candidates the survey generated. */
+  /** Readings the survey composed. */
   readonly generated: number;
 
-  /** The cells a semantic survey cut its space into, null for any other survey. */
-  readonly grid?: null | {
-    readonly cells: number;
-    readonly occupied: number;
-  };
+  /** Readings with a meaning judgment. */
+  readonly judged: number;
 
   /** The survey's kind. */
   readonly kind: string;
 
-  /** Eligible candidates whose newest meaning verdict is failed. */
-  readonly meaningFailed: number;
-
-  /** Eligible candidates whose newest meaning verdict is passed. */
-  readonly meaningPassed: number;
-
-  /** Candidates an attested word occupies. */
-  readonly occupied: number;
+  /** Readings whose form is a word but no sense of it is near the meaning. */
+  readonly newSense: number;
 
   /** The parameters the survey ran under. */
   readonly parameters: Readonly<Record<string, unknown>>;
 
-  /** Candidates a person rejected. */
+  /** Readings whose base word's part of speech is one the affix selects. */
+  readonly partOfSpeechMatches: number;
+
+  /** Readings a person rejected. */
   readonly rejected: number;
 }
 
-/** How far a survey's assays have gone. */
-export type SurveyState =
-  | "assayed"
-  | "empty"
-  | "inapplicable"
-  | "partial"
-  | "untried";
+/** How far a survey's meaning judgments have gone. */
+export type SurveyState = "empty" | "judged" | "partial" | "untried";

@@ -2,16 +2,16 @@
 
 import type { PartRow } from "../assay-candidates/modules/block-meaning/block-meaning.types";
 
-/** A recorded coinage and the candidate it records. */
+/** An approved reading with a definition, and the reading it records. */
 export interface CoinageRow {
-  /** The candidate the coinage records. */
-  readonly candidateId: string;
-
   /** The written definition. */
   readonly definition: string;
 
   /** The coinage's word. */
   readonly form: string;
+
+  /** The reading the coinage records. */
+  readonly readingId: string;
 }
 
 /** One word and the distinct senses recorded for it. */
