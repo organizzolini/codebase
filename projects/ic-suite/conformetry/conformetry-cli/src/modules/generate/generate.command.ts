@@ -90,28 +90,12 @@ export class GenerateCommand extends CommandRunner {
       rawArguments,
     });
 
-    const result = await this.generationService.runGenerator({
-      configurationDirectoryPath: path.dirname(configurationPath),
-      definition: {
-        // Forwarded only when declared, so a generator with none reaches the
-        // runtime exactly as it did before hooks existed.
-        ...(definition.hooks === undefined ? {} : { hooks: definition.hooks }),
-        name: definition.name,
-        templateDirectoryPath: definition.templatePath,
-      },
+    await this.writeInstanceFiles({
+      configurationPath,
+      definition,
+      directory,
       inputs,
-      instancePath: directory,
       optionalInputNames,
-    });
-
-    // The file list is what the caller asked for, so it goes to stdout; the
-    // log line carries the same facts as data a telemetry backend can group.
-    process.stdout.write(
-      `${result.generatedFilePaths.map((filePath) => `  ${filePath}`).join("\n")}\n`,
-    );
-    this.logger.info("✨ Generated instance files", undefined, {
-      count: result.generatedFilePaths.length,
-      outputDirectoryPath: result.outputDirectoryPath,
     });
   }
 
@@ -257,6 +241,43 @@ export class GenerateCommand extends CommandRunner {
     }
 
     return chosenName;
+  }
+
+  /**
+   * Writes the instance's files, then lists them on stdout and in the log.
+   */
+  private async writeInstanceFiles(args: {
+    configurationPath: string;
+    definition: ConformetryConfiguration[number];
+    directory: string;
+    inputs: Record<string, string>;
+    optionalInputNames: string[];
+  }): Promise<void> {
+    const result = await this.generationService.runGenerator({
+      configurationDirectoryPath: path.dirname(args.configurationPath),
+      definition: {
+        // Forwarded only when declared, so a generator with none reaches the
+        // runtime exactly as it did before hooks existed.
+        ...(args.definition.hooks === undefined
+          ? {}
+          : { hooks: args.definition.hooks }),
+        name: args.definition.name,
+        templateDirectoryPath: args.definition.templatePath,
+      },
+      inputs: args.inputs,
+      instancePath: args.directory,
+      optionalInputNames: args.optionalInputNames,
+    });
+
+    // The file list is what the caller asked for, so it goes to stdout; the
+    // log line carries the same facts as data a telemetry backend can group.
+    process.stdout.write(
+      `${result.generatedFilePaths.map((filePath) => `  ${filePath}`).join("\n")}\n`,
+    );
+    this.logger.info("✨ Generated instance files", undefined, {
+      count: result.generatedFilePaths.length,
+      outputDirectoryPath: result.outputDirectoryPath,
+    });
   }
 
   // 🌎 Public Methods

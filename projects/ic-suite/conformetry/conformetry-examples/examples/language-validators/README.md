@@ -27,15 +27,16 @@ language-validators/
 ├── conformetry.config.ts
 ├── instances/
 │   └── polyglot/
-│       ├── .gitignore
 │       ├── Polyglot.tsx
+│       ├── fallback/
+│       │   ├── .gitignore
+│       │   └── settings.toml
 │       ├── polyglot.ipynb
 │       ├── polyglot.json
 │       ├── polyglot.md
 │       ├── polyglot.py
 │       ├── polyglot.ts
-│       ├── polyglot.txt
-│       └── settings.toml
+│       └── polyglot.txt
 └── templates/
     └── polyglot/
         └── {{nameKebabCase}}/                  …the same nine, with placeholders
@@ -50,8 +51,8 @@ language-validators/
 | `polyglot.json` | `json` | Key structure and values |
 | `polyglot.ipynb` | `jupyter` | The notebook envelope, delegating cells to `markdown` and `python` |
 | `polyglot.txt` | `text` | Duplicate-aware line conformance |
-| `.gitignore` | `text` | The same — it is the fallback, so no extension goes unchecked |
-| `settings.toml` | `text` | The same |
+| `fallback/.gitignore` | `text` | The same — it is the fallback, so no extension goes unchecked |
+| `fallback/settings.toml` | `text` | The same |
 
 ## Narrowing a run
 
@@ -66,12 +67,12 @@ but TypeScript never pulls in the rest.
 ## Two passes, not one
 
 Before any validator runs, **every file the template declares is checked to
-exist.** Delete `instances/polyglot/.gitignore` and the run says so:
+exist.** Delete `instances/polyglot/fallback/.gitignore` and the run says so:
 
 ```text
   1. file: .gitignore — 0/1 requirements met (0.0%)
 
-     1. Missing file: …/instances/polyglot/.gitignore
+     1. Missing file: …/instances/polyglot/fallback/.gitignore
         Fix     : Create the file using the generator, or manually from the template at ….
 ```
 

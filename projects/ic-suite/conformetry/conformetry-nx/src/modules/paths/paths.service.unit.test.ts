@@ -9,8 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PatternsService } from "../patterns/patterns.service";
-
+import { PatternsService } from "./modules/patterns/patterns.service";
 import { PathsModule } from "./paths.module";
 import { PathsService } from "./paths.service";
 

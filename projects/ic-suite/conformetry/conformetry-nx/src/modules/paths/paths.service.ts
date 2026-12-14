@@ -9,9 +9,9 @@ import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
 import { InstancesService } from "../instances/instances.service";
-import { PatternsService } from "../patterns/patterns.service";
 import { ScopeService } from "../scope/scope.service";
 
+import { PatternsService } from "./modules/patterns/patterns.service";
 import {
   DIRECTORY_INPUT_NAME,
   MODULE_INPUT_NAME,
@@ -20,8 +20,10 @@ import {
   TYPE_INPUT_NAME,
 } from "./paths.constants";
 
-import type { AllowedDirectories } from "../patterns/patterns.types";
-import type { ResolveGenerationPathArguments } from "./paths.types";
+import type {
+  AllowedDirectories,
+  ResolveGenerationPathArguments,
+} from "./paths.types";
 import type { Instance } from "@conformetry/configuration";
 import type { Tree } from "@nx/devkit";
 

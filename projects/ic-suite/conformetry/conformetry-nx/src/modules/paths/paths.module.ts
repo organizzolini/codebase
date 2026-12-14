@@ -3,9 +3,9 @@ import { ParentModule } from "@conformetry/generation";
 import { Module } from "@nestjs/common";
 
 import { InstancesModule } from "../instances/instances.module";
-import { PatternsModule } from "../patterns/patterns.module";
 import { ScopeModule } from "../scope/scope.module";
 
+import { PatternsModule } from "./modules/patterns/patterns.module";
 import { PathsService } from "./paths.service";
 
 /**

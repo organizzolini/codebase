@@ -3,7 +3,7 @@ import path from "node:path";
 import { InputError } from "@conformetry/configuration";
 import { Injectable } from "@nestjs/common";
 
-import type { AllowedDirectories } from "./patterns.types";
+import type { AllowedDirectories } from "../../paths.types";
 
 /**
  * Matches directories against the glob-like patterns a generator's instances use.
