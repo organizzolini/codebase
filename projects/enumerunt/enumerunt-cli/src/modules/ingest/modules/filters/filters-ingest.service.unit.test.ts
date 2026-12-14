@@ -18,7 +18,7 @@ const catalogIds: CatalogIds = {
   tags: new Map(TAGS.map(({ slug }) => [slug, `${slug}-id`])),
 };
 
-/** A manager that records the tag id, the third parameter, of each filter insert. */
+/** A manager recording each filter insert's tag id. */
 const managerRecordingTagIds = (): {
   manager: DeepMocked<EntityManager>;
   tagIds: unknown[];

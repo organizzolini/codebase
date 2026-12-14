@@ -37,10 +37,7 @@ import type {
 
 // 🌎 Public Functions
 
-/**
- * The next term of each sequence kind, unless it is 0 or less: s(1) = 0 and
- * q(p) = 0 end their sequences, and q(1) = -1 has no term to link to.
- */
+/** The next term of each sequence kind, unless it is 0 or less. */
 export function aliquotEdgesOf(n: bigint): EdgeRow[] {
   const aliquot = aliquotSum(n);
   const targets: [string, bigint][] = [
@@ -333,10 +330,7 @@ function isDefaultCaps(caps: SequenceCaps): boolean {
   );
 }
 
-/**
- * The slug of a range: `1000-1099` for an integer width, else its start with
- * as many decimals as the width, dot as dash (`1-5` for [1.5, 2)).
- */
+/** The range slug: `1000-1099` for an integer width, else its start, dots as dashes. */
 function rangeSlug(start: number, end: number, width: number): string {
   if (Number.isInteger(width)) return `${start}-${end - 1}`;
 

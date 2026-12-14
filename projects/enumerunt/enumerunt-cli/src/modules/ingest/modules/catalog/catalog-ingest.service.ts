@@ -93,8 +93,7 @@ export class CatalogIngestService {
   }
 
   /**
-   * Upserts every expression node by its path, parents before operands, then
-   * removes the nodes no metric names any more. Returns each node's id by path.
+   * Upserts every expression node by path, then removes the nodes no metric names.
    */
   private async writeExpressions(
     manager: EntityManager,

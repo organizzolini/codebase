@@ -23,7 +23,7 @@ interface IdRow {
   readonly slug: string;
 }
 
-/** The id rows a catalog table answers with, by the table named in the statement. */
+/** The id rows a catalog table answers with. */
 const idRowsFor = (sql: string): IdRow[] => {
   const byTable: [string, readonly { slug: string }[]][] = [
     ["from tags", TAGS],
@@ -36,7 +36,7 @@ const idRowsFor = (sql: string): IdRow[] => {
   return (match?.[1] ?? []).map(({ slug }) => ({ id: `${slug}-id`, slug }));
 };
 
-/** A catalog manager that answers each id query from the catalog, and an expression tree held in memory. */
+/** A catalog manager, with an in-memory expression tree. */
 const catalogManager = (
   existing: MetricExpression[] = [],
 ): {

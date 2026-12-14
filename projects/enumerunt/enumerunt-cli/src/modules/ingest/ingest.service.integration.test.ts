@@ -31,7 +31,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/** Every catalog row's slug or path, and id, so a rerun can prove the ids stayed. */
+/** Every catalog row's id, to prove a rerun keeps it. */
 const CATALOG_QUERY = `
   select 'tags' as "table", slug, id::text as id from tags
   union all select 'groups', slug, id::text from groups
@@ -41,23 +41,20 @@ const CATALOG_QUERY = `
   union all select 'oeis', id, id from oeis_sequences
   order by 1, 2`;
 
-/** Every filter's group, slug and count, so a rerun can prove the counts stayed. */
+/** Every filter's count, to prove a rerun keeps it. */
 const FILTER_COUNTS_QUERY = `
   select g.slug as "group", f.slug, f.count::text as count
   from filters f join groups g on g.id = f.group_id
   order by 1, 2`;
 
-/** The number of rows in each table a run writes from the numbers. */
+/** Row counts of the number tables. */
 const NUMBERS_QUERY = `
   select
     (select count(*) from numbers)::text as numbers,
     (select count(*) from divisor_edges)::text as "divisorEdges",
     (select count(*) from aliquot_edges)::text as "aliquotEdges"`;
 
-/**
- * Every edge and join row, with the transaction that wrote it. A row a rerun
- * keeps keeps its `written`; one it rewrites gets a new transaction id.
- */
+/** Every edge and join row, with the transaction that wrote it. */
 const JOIN_ROWS_QUERY = `
   select 'tag_edges' as "table", source_node::text || '>' || target_node::text as pair, xmin::text as written from tag_edges
   union all select 'group_edges', source_node::text || '>' || target_node::text, xmin::text from group_edges
@@ -97,7 +94,7 @@ describe(IngestService, () => {
   let database: DatabaseTestingModule;
   let service: IngestService;
 
-  /** The count of one filter in one group, or undefined when it does not exist. */
+  /** A filter's count in its group, or undefined. */
   const countOf = async (
     group: string,
     slug: string,
@@ -114,7 +111,7 @@ describe(IngestService, () => {
     vi.restoreAllMocks();
   });
 
-  /** The state one run writes: every catalog, join, number, edge and filter row. */
+  /** Every row a run writes, for comparing states. */
   const snapshot = async (): Promise<unknown[]> => [
     await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY),
     await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),

@@ -16,7 +16,7 @@ export interface EdgeRow {
   readonly target: string;
 }
 
-/** One node of a metric's expression tree, with the path that names it. */
+/** One node of a metric's expression tree, named by its path. */
 export interface ExpressionNode {
   readonly kind: "measure" | "operator";
   /** The measure slug a measure node reads, or null for an operator. */

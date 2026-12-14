@@ -15,7 +15,7 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { DataSource, EntityManager } from "typeorm";
 
-/** The testing module options: the three services mocked, and a data source whose transaction runs its work. */
+/** The testing module's mocks and providers. */
 const moduleOptions = (
   dataSource: DeepMocked<DataSource>,
 ): Parameters<typeof buildTestingModule>[1] => ({

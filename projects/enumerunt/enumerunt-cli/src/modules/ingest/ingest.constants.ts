@@ -5,7 +5,7 @@ import type { NumberEntity } from "@codebase/enumerunt-db";
 
 // 🔑 Public Constants
 
-/** The `--max` when none is given: the whole range the database is built for. */
+/** The `--max` when none is given. */
 export const DEFAULT_MAX = 10_000;
 
 /** The largest `--max`: a roaringbitmap holds 32-bit integers. */
