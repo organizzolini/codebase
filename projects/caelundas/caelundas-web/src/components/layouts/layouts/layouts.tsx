@@ -71,7 +71,7 @@ export interface LayoutsProperties {
    */
   compare?: boolean;
   /**
-   * The filter the metric layouts measure under; none when absent.
+   * The filter the metric layouts measure under, and the groups of the table, timeline and calendar are read under; none when absent.
    */
   eventFilter?: EventFilterQuery | undefined;
   events: readonly CalendarEventRecord[];
@@ -124,7 +124,7 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
-   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
+   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read; a grouped timeline, month, week and day report theirs for the notice of why nothing is listed.
    */
   onPageChange?: ((page: PageData) => void) | undefined;
   /**
@@ -205,10 +205,13 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   const shared = {
     anchor,
     className: getLayoutClassName(compact),
+    filter: properties.eventFilter,
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
+  // The layouts that list events also color them and report their page.
+  const listed = { ...shared, colorOf, onPageChange: properties.onPageChange };
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
@@ -227,30 +230,24 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         />
         {layout === "table" ? (
           <LayoutDatabaseTable
-            {...shared}
-            colorOf={colorOf}
+            {...listed}
             columns={columns}
             events={events}
-            filter={properties.eventFilter}
             firstPosition={properties.firstPosition}
             {...groups}
             lastDay={properties.lastDay}
             onColumnsChange={onColumnsChange}
-            onPageChange={properties.onPageChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
             pageQuery={properties.pageQuery}
           />
         ) : layout === "timeline" ? (
           <LayoutTimeline
-            {...shared}
-            colorOf={colorOf}
+            {...listed}
             compact={compact}
             events={events}
-            filter={properties.eventFilter}
             groupColors={groupColors}
             grouping={grouping}
-            onPageChange={properties.onPageChange}
             scale={scale}
             sort={sort}
           />
@@ -258,7 +255,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           <LayoutDatabaseMetrics
             {...shared}
             compare={properties.compare}
-            filter={properties.eventFilter}
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}
@@ -268,14 +264,17 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           />
         ) : (
           <LayoutCalendar
-            {...shared}
+            {...listed}
             allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
-            {...groups}
+            facets={facets}
+            groupColors={groupColors}
+            grouping={grouping}
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
+            sort={sort}
           />
         )}
       </div>

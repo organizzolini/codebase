@@ -6,6 +6,7 @@ import { useLayoutCalendar } from "./use-layout-calendar";
 import type { UseLayoutCalendarProperties } from "./use-layout-calendar.types";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
+const NO_FIELDS: UseLayoutCalendarProperties["fields"] = [];
 const EVENTS: UseLayoutCalendarProperties["events"] = [];
 const GROUPING: NonNullable<UseLayoutCalendarProperties["grouping"]> = [];
 
@@ -23,6 +24,7 @@ function setup(
       anchor: ANCHOR,
       compact,
       events: EVENTS,
+      fields: NO_FIELDS,
       grouping: GROUPING,
       layout,
       timeZone: "UTC",
@@ -37,6 +39,7 @@ describe(useLayoutCalendar, () => {
         anchor: ANCHOR,
         compact: false,
         events: EVENTS,
+        fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
         timeZone: "UTC",
@@ -47,11 +50,10 @@ describe(useLayoutCalendar, () => {
       contentClassName: undefined,
       frame: expect.objectContaining({ view: "week", views: ["week"] }),
       grid: expect.objectContaining({ events: [] }),
-      groupSort: expect.anything(),
     });
   });
 
-  it("keeps its frame, grid and group order across a rerender", () => {
+  it("keeps its frame and grid across a rerender", () => {
     const { rerender, result } = setup("week");
     const first = result.current;
 
@@ -59,7 +61,6 @@ describe(useLayoutCalendar, () => {
 
     expect(result.current.frame).toBe(first.frame);
     expect(result.current.grid).toBe(first.grid);
-    expect(result.current.groupSort).toBe(first.groupSort);
     expect(result.current.contentClassName).toBe(first.contentClassName);
   });
 

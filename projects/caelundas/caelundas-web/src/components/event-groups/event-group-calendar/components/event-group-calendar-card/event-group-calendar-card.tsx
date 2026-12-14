@@ -58,7 +58,7 @@ export function EventGroupCalendarCard(
           bare: isOpen,
           className: isOpen ? "h-6" : "",
           color: group.color,
-          count: group.events.length,
+          count: group.count,
           expanded: isOpen,
           onToggle,
         })}

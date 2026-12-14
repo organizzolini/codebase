@@ -1,8 +1,13 @@
+import { createContext } from "react";
+
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { LayoutCalendarGeometry } from "./layout-calendar.types";
+import type {
+  CalendarGroupsValue,
+  LayoutCalendarGeometry,
+} from "./layout-calendar.types";
 
 // 🔐 Private Constants
 
@@ -53,3 +58,17 @@ export const NO_FACETS: readonly FacetFieldsFragment[] = [];
  * No grouping levels, one array for every render.
  */
 export const NO_GROUPING: readonly EventGroupLevelInput[] = [];
+
+/**
+ * What the cells draw the groups from: nothing read and nothing open until the layout provides it.
+ */
+export const CalendarGroupsContext = createContext<CalendarGroupsValue>({
+  colorOf: undefined,
+  expanded: new Set(),
+  fields: [],
+  groupColors: undefined,
+  grouping: [],
+  groups: null,
+  open: () => {},
+  toggle: () => {},
+});

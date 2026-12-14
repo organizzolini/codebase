@@ -1,53 +1,69 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  CalendarGroupsHarness,
+  createLoadedGroup,
+} from "../../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { LoadedGroup } from "../../../../../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 
-const GROUPING = [{ field: "tag:*", tags: ["a"] }];
-const EVENTS = [
-  createRecord("a", "2026-03-10T10:00:00Z"),
-  createRecord("b", "2026-03-10T11:00:00Z"),
-  createRecord("c", "2026-03-10T12:00:00Z", undefined, ["Sign"]),
+const DAY = "2026-03-10";
+const NOON = "2026-03-10T10:00:00Z";
+const GROUPS = [
+  createLoadedGroup("Aspect", {
+    days: { "2026-03-11": 4, [DAY]: 2 },
+    events: [createRecord("a", NOON), createRecord("b", NOON)],
+  }),
+  createLoadedGroup("Sign", { days: { [DAY]: 1 } }),
+  createLoadedGroup("Body", { days: { "2026-03-11": 3 } }),
 ];
+
+const NO_BANDS: ReadonlySet<string> = new Set();
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
-    events?: readonly CalendarEventRecord[];
+    groups?: null | readonly LoadedGroup[];
     onOpenDay?: DayOpener | undefined;
+    open?: readonly string[];
   } = {},
 ): void {
   render(
-    <CalendarMonthCell
-      day="2026-03-10"
-      events={properties.events ?? EVENTS}
-      groupColors={undefined}
-      grouping={GROUPING}
-      isOutside={properties.isOutside ?? false}
-      isToday={properties.isToday ?? false}
-      onOpenDay={properties.onOpenDay}
-      timeZone="UTC"
-    />,
+    <CalendarGroupsHarness
+      groups={properties.groups === undefined ? GROUPS : properties.groups}
+      open={properties.open ?? []}
+    >
+      <CalendarMonthCell
+        banded={NO_BANDS}
+        day={DAY}
+        groupColors={undefined}
+        isOutside={properties.isOutside ?? false}
+        isToday={properties.isToday ?? false}
+        onOpenDay={properties.onOpenDay}
+        timeZone="UTC"
+      />
+    </CalendarGroupsHarness>,
   );
 }
 
 describe(CalendarMonthCell, () => {
   it("applies its class name", () => {
     render(
-      <CalendarMonthCell
-        className="calendar-month-cell"
-        day="2026-03-10"
-        events={[]}
-        groupColors={undefined}
-        grouping={GROUPING}
-        isOutside={false}
-        isToday={false}
-        timeZone="UTC"
-      />,
+      <CalendarGroupsHarness groups={[]}>
+        <CalendarMonthCell
+          banded={NO_BANDS}
+          className="calendar-month-cell"
+          day={DAY}
+          groupColors={undefined}
+          isOutside={false}
+          isToday={false}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
     );
 
     expect(screen.getByTestId("calendar-month-cell").className).toContain(
@@ -55,58 +71,32 @@ describe(CalendarMonthCell, () => {
     );
   });
 
-  it("shows the day's number and its events as groups with their counts", () => {
+  it("shows the day's number and the groups with events that day, with their counts that day", () => {
     renderCell();
 
     expect(screen.getByText("Tue 10")).toBeDefined();
     expect(
       screen.getAllByTestId("pill-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
-  });
-
-  it("draws a pill per tag root the day's events carry, under the default grouping", () => {
-    renderCell({
-      events: [
-        createRecord("a", "2026-03-10T10:00:00Z", undefined, ["Body"]),
-        createRecord("b", "2026-03-10T11:00:00Z", undefined, ["Temporality"]),
-        createRecord("c", "2026-03-10T12:00:00Z", undefined, ["Sign"]),
-      ],
-    });
-
     expect(
       screen.getAllByRole("button").map((button) => button.ariaLabel),
-    ).toStrictEqual([
-      "Body, 1 events",
-      "Sign, 1 events",
-      "Temporality, 1 events",
-    ]);
+    ).toStrictEqual(["Aspect, 2 events", "Sign, 1 events"]);
   });
 
-  it("draws an event that carries two roots in the pill of each", () => {
-    renderCell({
-      events: [
-        createRecord("a", "2026-03-10T10:00:00Z", undefined, [
-          "Aspect",
-          "Sign",
-        ]),
-      ],
-    });
+  it("draws no pills while the groups load", () => {
+    renderCell({ groups: null });
 
-    expect(
-      screen.getAllByRole("button").map((button) => button.ariaLabel),
-    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+    expect(screen.queryAllByTestId("calendar-group-pill")).toHaveLength(0);
   });
 
-  it("opens a group in place, growing the cell", () => {
-    renderCell();
-
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+  it("opens a group in place from the shared open state, listing its events that day", () => {
+    renderCell({ open: ["/0:Aspect"] });
 
     expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
-    expect(screen.queryByTestId("calendar-group-list")).toBeNull();
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
   it("opens the week from the number alone, not from the cell, a group or its events", () => {
@@ -138,17 +128,19 @@ describe(CalendarMonthCell, () => {
 
   it("puts the groups past its cap behind +N more groups", () => {
     const many = Array.from({ length: 12 }, (_, index) =>
-      createRecord(`e${String(index)}`, "2026-03-10T10:00:00Z", undefined, [
-        `Root${String(index).padStart(2, "0")}`,
-      ]),
+      createLoadedGroup(`Root${String(index).padStart(2, "0")}`, {
+        days: { [DAY]: 1 },
+      }),
     );
 
-    renderCell({ events: many });
+    renderCell({ groups: many });
 
     expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(10);
+    expect(screen.queryByText("Root10")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "+2 more groups" }));
 
-    expect(screen.getByTestId("event-overflow-list")).toBeDefined();
+    expect(screen.getByText("Root10")).toBeDefined();
+    expect(screen.getByText("Root11")).toBeDefined();
   });
 });

@@ -16,6 +16,7 @@ import {
   FIXTURE_EVENTS,
 } from "../../../../testing/calendar/calendar-fixture";
 import {
+  BUILDER_WAIT,
   findDayCell,
   findToolbar,
   pickCalendarLayout,
@@ -80,22 +81,22 @@ describe("calendar views", () => {
       api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
     });
 
-    // Each group of the day opens in place, then the groups nested in it; the busy one lists all its rows.
+    // Each group of the day opens in place, reading its children and then its events a level at a time; the busy one lists all its rows.
     const cell = await findDayCell("2026-03-12");
 
-    for (let pass = 0; pass < 8; pass += 1) {
+    await waitFor(() => {
       for (const pill of within(cell).getAllByTestId("calendar-group-pill")) {
         if (pill.getAttribute("aria-expanded") === "false") {
           fireEvent.click(pill);
         }
       }
-    }
 
-    // An open group lists every event, with no "+N more".
-    expect(within(cell).queryByRole("button", { name: /more$/u })).toBeNull();
-    expect(
-      within(cell).getAllByTestId("calendar-event-pill").length,
-    ).toBeGreaterThan(300);
+      // An open group lists every event, with no "+N more".
+      expect(within(cell).queryByRole("button", { name: /more$/u })).toBeNull();
+      expect(
+        within(cell).getAllByTestId("calendar-event-pill").length,
+      ).toBeGreaterThan(300);
+    }, BUILDER_WAIT);
   });
 
   it("opens on the table on a phone and on the month wider", async () => {
@@ -170,12 +171,13 @@ describe("calendar views", () => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
     const api = readServedApi();
 
-    // A grouped table reads its days as group pages, once it has drawn.
+    // A grouped layout reads its days as group pages, once it has drawn; a week and a day read their events flat instead, for the hour grid and the all-day row.
     await waitFor(() => {
       expect(
-        !expected.link.startsWith("table") ||
-          api.requests.groupPages.length > 0,
-      ).toBe(true);
+        api.requests.events.length +
+          api.requests.eventPages.length +
+          api.requests.groupPages.length,
+      ).toBeGreaterThan(0);
     });
 
     const reads = [
@@ -184,9 +186,11 @@ describe("calendar views", () => {
       ...api.requests.groupPages,
     ];
 
-    expect(reads.map(({ filter }) => readRequestedDays(filter))).toStrictEqual([
-      [expected.first, expected.last],
-    ]);
+    expect(
+      new Set(
+        reads.map(({ filter }) => readRequestedDays(filter)?.join(" to ")),
+      ),
+    ).toStrictEqual(new Set([`${expected.first} to ${expected.last}`]));
   });
 
   it("never reads more than a year of the table at once", async () => {
@@ -239,16 +243,19 @@ describe("calendar views", () => {
     ).resolves.toBeDefined();
   });
 
-  it("reads a window already seen only once", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04");
+  it("reads a week already seen only once", async () => {
+    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
     const api = readServedApi();
 
     const toolbar = await findToolbar();
 
+    await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
-    await findDayCell("2026-04-10");
+    await waitFor(() => {
+      expect(api.requests.eventPages).toHaveLength(2);
+    });
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
-    await screen.findByRole("grid", { name: "March 2026" });
+    await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
 
     expect(api.requests.eventPages).toHaveLength(2);
   });

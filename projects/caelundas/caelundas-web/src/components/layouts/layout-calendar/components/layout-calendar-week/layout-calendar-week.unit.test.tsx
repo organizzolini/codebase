@@ -19,6 +19,7 @@ function Harness(
     anchor: ANCHOR,
     compact: false,
     events: [],
+    fields: [],
     grouping: GROUPING,
     layout: properties.scale,
     timeZone: "UTC",

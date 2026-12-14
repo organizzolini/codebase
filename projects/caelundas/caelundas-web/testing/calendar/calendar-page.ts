@@ -103,7 +103,7 @@ export async function findMonthEvent(name: RegExp): Promise<HTMLElement> {
 }
 
 /**
- * Waits for an event pill matching a name in the month's groups, and returns all that match.
+ * Waits for an event pill matching a name in the month's groups, which open a level at a time, and returns all that match.
  */
 export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
   return waitFor(() => {
@@ -114,7 +114,7 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
     }
 
     return found;
-  });
+  }, BUILDER_WAIT);
 }
 
 /**
@@ -173,10 +173,13 @@ export function queryMonthEvent(name: RegExp): HTMLElement | null {
  * Opens every group the month shows, and lists the event pills whose text matches a name.
  */
 export function queryMonthEvents(name: RegExp): HTMLElement[] {
+  // One group's open state is shared by every cell it counts in, so a click on one pill opens its twins; they are checked as they come, since a second click would close the group again.
   for (const pill of document.querySelectorAll<HTMLElement>(
-    "[data-testid=calendar-group-pill][aria-expanded=false]",
+    "[data-testid=calendar-group-pill]",
   )) {
-    fireEvent.click(pill);
+    if (pill.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(pill);
+    }
   }
 
   return [

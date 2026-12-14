@@ -1,9 +1,20 @@
+import { useLayoutCalendarGroups } from "../../../hooks/layout-calendar/use-layout-calendar-groups/use-layout-calendar-groups";
 import { useLayoutCalendar } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar";
-import { CellGroupOrderingContext } from "../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
+import { toCalendarQuery } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
+import { useKeptGroups } from "../../../hooks/layouts/use-layout-timeline/hooks/use-kept-groups/use-kept-groups";
+import { useTimelinePaging } from "../../../hooks/layouts/use-layout-timeline/hooks/use-timeline-paging/use-timeline-paging";
+import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import { useTableOpen } from "../../../hooks/query/use-group-query/hooks/use-table-open/use-table-open";
+import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
+import { TimelineError } from "../layout-timeline/components/timeline-error/timeline-error";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
-import { NO_GROUPING } from "./layout-calendar.constants";
+import {
+  CalendarGroupsContext,
+  NO_FACETS,
+  NO_GROUPING,
+} from "./layout-calendar.constants";
 
 import type {
   EventGroupLevelInput,
@@ -11,10 +22,10 @@ import type {
 } from "../../../graphql/generated/operations";
 import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { PageData } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -31,21 +42,28 @@ export interface LayoutCalendarProperties {
   allDayMode?: AllDayMode | undefined;
   anchor: Date;
   className?: string;
+  /**
+   * Colors an event of an open group as the loaded ones are; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
   compact: boolean;
+  /**
+   * The events the week and day draw in their hour grid, every timed event of the days shown; the month reads none.
+   */
   events: readonly CalendarEventRecord[];
   /**
-   * The tag roots, which rank groups sorted by a tag.
+   * The tag roots and derived fields the grouping may name; none when absent.
    */
   facets?: readonly FacetFieldsFragment[] | undefined;
+  /**
+   * The filter the groups are read under, as the events are; none when absent.
+   */
+  filter?: EventFilterQuery | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels whose first groups the busy cells; the default's when empty.
+   * The levels the groups are read by, whose first colors the hour grid's blocks; none reads no groups.
    */
   grouping?: readonly EventGroupLevelInput[];
-  /**
-   * The API's order of the groups; by their tags' order when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;
@@ -54,33 +72,64 @@ export interface LayoutCalendarProperties {
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */
   onOpenDay?: DayOpener | undefined;
+  /**
+   * Called with where the top level of the groups stands, once it is read.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  /**
+   * How the groups are ordered; as the API gives them when absent.
+   */
+  sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
 }
 
 // 🧩 Component
 
 /**
- * Renders the month, the week or the day in the vendored event calendar, under the toolbar it is handed.
+ * Renders the month, the week or the day in the vendored event calendar, under the toolbar it is handed. Its cells draw the groups, read a level at a time, as pills that open through the link's open groups.
  */
 export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
 ): ReactNode {
   const {
-    allDayMode,
     anchor,
     className,
-    events,
+    colorOf,
+    facets = NO_FACETS,
+    filter,
     groupColors,
     grouping = NO_GROUPING,
     layout,
     onDateChange,
     onNavigationChange,
     onOpenDay,
+    onPageChange,
+    sort,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const calendar = useLayoutCalendar(properties);
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the calendar.
+  const open = useTableOpen();
+  const query = toCalendarQuery({ anchor, filter, grouping, layout, sort });
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  useTableSync({ levels, onPageChange, open, query });
+  useTimelinePaging({ ...levels, open: open.state.expanded });
+  // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
+  const { groups } = useKeptGroups(levels.groups);
+  const shared = useLayoutCalendarGroups({
+    colorOf,
+    dispatch: open.dispatch,
+    expanded: open.state.expanded,
+    facets,
+    groupColors,
+    grouping,
+    groups,
+  });
+  const calendar = useLayoutCalendar({
+    ...properties,
+    fields: shared.value.fields,
+  });
 
   // 🏗 Setup
 
@@ -89,6 +138,10 @@ export function LayoutCalendar(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  // A failed first read shows as the page's error, as a failed load does.
+  if (levels.error !== null && levels.groups === null) {
+    throw levels.error;
+  }
 
   // 🎨 Markup
   return (
@@ -97,15 +150,17 @@ export function LayoutCalendar(
       data-testid="layout-calendar"
       style={{ display: "contents" }}
     >
-      <CellGroupOrderingContext value={calendar.groupSort}>
+      <TimelineError
+        error={levels.error}
+        subject="calendar"
+      />
+      <CalendarGroupsContext value={shared.value}>
         {layout === "month" ? (
           <LayoutCalendarMonth
             anchor={anchor}
             calendar={calendar}
-            events={events}
             groupColors={groupColors}
-            grouping={grouping}
-            mode={allDayMode}
+            mode={properties.allDayMode}
             onDateChange={onDateChange}
             onNavigationChange={onNavigationChange}
             onOpenDay={onOpenDay}
@@ -119,7 +174,7 @@ export function LayoutCalendar(
             scale={layout}
           />
         )}
-      </CellGroupOrderingContext>
+      </CalendarGroupsContext>
     </div>
   );
 }

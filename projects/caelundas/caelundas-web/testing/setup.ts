@@ -11,7 +11,6 @@ import { CATALOG_CACHE } from "../src/components/layouts/layout-database-metrics
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  GROUPS_CACHE,
   PAGES_CACHE,
 } from "../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import { METRICS_CACHE } from "../src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
@@ -65,7 +64,6 @@ afterEach(() => {
   // whole filter and grouping model into every test file's setup.
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  GROUPS_CACHE.clear();
   PAGES_CACHE.clear();
   METRICS_CACHE.clear();
   CATALOG_CACHE.clear();

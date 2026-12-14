@@ -1,6 +1,6 @@
 import type { LayoutCalendarProperties } from "../../../components/layouts/layout-calendar/layout-calendar";
 import type { LayoutCalendarGeometry } from "../../../components/layouts/layout-calendar/layout-calendar.types";
-import type { CellGroupOrdering } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
 import type {
@@ -42,15 +42,18 @@ export type UseLayoutCalendarProperties = Pick<
   | "anchor"
   | "compact"
   | "events"
-  | "facets"
   | "groupColors"
   | "grouping"
-  | "groupOrder"
   | "layout"
   | "onAllDayModeChange"
   | "onOpenDay"
   | "timeZone"
->;
+> & {
+  /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
+};
 
 /**
  * What the calendar layout draws its scale with.
@@ -62,8 +65,4 @@ export interface UseLayoutCalendarResult {
   contentClassName: string | undefined;
   frame: LayoutCalendarFrame;
   grid: LayoutCalendarGrid;
-  /**
-   * How the groups of a cell are ordered.
-   */
-  groupSort: CellGroupOrdering;
 }

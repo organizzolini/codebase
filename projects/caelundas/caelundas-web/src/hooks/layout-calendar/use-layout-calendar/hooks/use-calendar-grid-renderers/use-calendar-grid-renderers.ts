@@ -28,6 +28,7 @@ export function useCalendarGridRenderers(
     allDayMode,
     clustered,
     events,
+    fields,
     groupColors,
     grouping,
     onAllDayModeChange,
@@ -44,7 +45,6 @@ export function useCalendarGridRenderers(
     allDayMode,
     events,
     groupColors,
-    grouping,
     onAllDayModeChange,
     timeZone,
   });
@@ -71,6 +71,7 @@ export function useCalendarGridRenderers(
         : createElement(EventGroupCalendar, {
             drawing: {
               expanded: expanded.has(eventId),
+              fields,
               group,
               groupColors,
               grouping,
@@ -83,6 +84,7 @@ export function useCalendarGridRenderers(
     [
       describeEvent,
       expanded,
+      fields,
       groupColors,
       groups,
       grouping,

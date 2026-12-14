@@ -51,12 +51,12 @@ export interface CalendarData {
    */
   grouping: EventGroupLevelInput[];
   /**
-   * The order the API gives the groups of the table and timeline under the
-   * sort; null when the layout or the link gives none.
+   * The order the API gives the groups of the ungrouped table's page; null on
+   * every other layout, whose groups arrive in their order a level at a time.
    */
   groupOrder: GroupOrder[] | null;
   /**
-   * What explains a grouped table's empty top level, which the table reports; null on every other layout.
+   * What explains an empty top level of a grouped table, timeline or month, which the layout reports; null on every other layout.
    */
   groupsSettle: EmptinessContext | null;
   /**

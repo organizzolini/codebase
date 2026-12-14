@@ -35,8 +35,6 @@ export function useOpenGroups(): UseOpenGroupsResult {
   return {
     getCardClassName,
     getCardStyle,
-    getInitialOpen,
-    toggleOpen,
   };
 }
 
@@ -51,24 +49,4 @@ function getCardClassName(isOpen: boolean, nested: boolean): string {
   }
 
   return `flex min-w-0 flex-col gap-1 rounded-md border p-1 ${nested ? "w-fit max-w-full min-w-[min(14rem,100%)] flex-none" : "w-fit max-w-[min(100%,86rem)]"}`;
-}
-
-/**
- * The ids open to start with: the one asked for, or none.
- */
-function getInitialOpen(id: string | undefined): Set<string> {
-  return new Set<string>(id === undefined ? [] : [id]);
-}
-
-/**
- * The open ids with one more opened, or closed again if it was open.
- */
-function toggleOpen(open: ReadonlySet<string>, id: string): Set<string> {
-  const next = new Set(open);
-
-  if (!next.delete(id)) {
-    next.add(id);
-  }
-
-  return next;
 }

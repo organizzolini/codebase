@@ -2,7 +2,6 @@ import { isMetricLayout } from "../../../../../../../hooks/layouts/use-layout-pa
 import { DEFAULT_PAGE_SIZE } from "../../../page-strip/page-strip.constants";
 import {
   describeDataset,
-  findEventGroups,
   findEventPage,
   findFacets,
   findViews,
@@ -29,7 +28,6 @@ import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   FIRST_PAINT_PAGES,
-  GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
 import type {
@@ -126,7 +124,7 @@ export async function loadCalendar(
       events,
       following,
       layout: search.layout,
-      // A grouped table or timeline reads its groups itself, so it loads no events to explain.
+      // A grouped table, timeline or month reads its groups itself, so it loads no events to explain.
       readsGroups: isGroupedLayout(search, grouping),
     },
     settle,
@@ -192,14 +190,17 @@ function hasShown(
 }
 
 /**
- * Whether the table or timeline lists groups, which it reads one level at a time itself.
+ * Whether the table, timeline or month lists groups, which it reads one level at a time itself; a link with no layout opens on the month, or the table on a narrow screen, so it does too. The week and day read their events whole for the hour grid, and their all-day rows read the groups.
  */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: readonly EventGroupLevelInput[],
 ): boolean {
   return (
-    (search.layout === "table" || search.layout === "timeline") &&
+    (search.layout === undefined ||
+      search.layout === "table" ||
+      search.layout === "timeline" ||
+      search.layout === "month") &&
     grouping.length > 0
   );
 }
@@ -287,11 +288,11 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events: the table's page, or a first flat page the rest follows; a sorted grid or timeline adds its group order.
+ * Reads the period's events: the table's page, or a first flat page the rest follows.
  */
 async function readEvents(
   search: CalendarSearch,
-  queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
+  selected: EventsReadQuery,
   context: Readonly<{
     grouping: readonly EventGroupLevelInput[];
     visible: DateSpan;
@@ -302,8 +303,6 @@ async function readEvents(
   groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
-  const { query, selected } = queries;
-
   if (isGroupedLayout(search, context.grouping)) {
     return { events: [], following: null, groupOrder: null, page: null };
   }
@@ -321,19 +320,11 @@ async function readEvents(
     return { ...(await findEventPage(paged)), following: null };
   }
 
-  const ordered = toGroupQuery(search, query, context.grouping);
   const flat = {
     ...selected,
     page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
   };
-  const [first, groupOrder] = await Promise.all([
-    findEventPage(flat),
-    ordered === null
-      ? null
-      : readCached(GROUPS_CACHE, JSON.stringify(ordered), async () =>
-          findEventGroups(ordered),
-        ),
-  ]);
+  const first = await findEventPage(flat);
   // A metric layout lists no events, so it reads no further.
   const read = isMetricLayout(search.layout)
     ? { events: first.events, next: first.page.count + 1 }
@@ -349,7 +340,7 @@ async function readEvents(
             next: read.next,
             query: flat,
           },
-    groupOrder,
+    groupOrder: null,
     page: null,
   };
 }
@@ -417,24 +408,6 @@ function resolveGrouping(
 }
 
 /**
- * The query for the API's group order, under a sort and the full grouping; none for the table, metrics or no sort.
- */
-function toGroupQuery(
-  search: CalendarSearch,
-  query: EventsReadQuery,
-  grouping: readonly EventGroupLevelInput[],
-): EventsReadQuery | null {
-  const groups = toEventGroupingInput(grouping);
-
-  return search.layout === "table" ||
-    isMetricLayout(search.layout) ||
-    query.sort === undefined ||
-    groups === null
-    ? null
-    : { ...query, grouping: groups };
-}
-
-/**
  * The grouping the API reads: the default's first root alone on the month, week and day, which only color by it.
  */
 function toQueriedGrouping(
@@ -493,7 +466,7 @@ function toQueries(
     grouping: readonly EventGroupLevelInput[];
     read: DateSpan;
   }>,
-): { query: EventsReadQuery; selected: EventsReadQuery } {
+): EventsReadQuery {
   const query = {
     days: toDays(context.read),
     filter: context.filter,
@@ -501,5 +474,5 @@ function toQueries(
     sort: toQueriedSort(search),
   };
 
-  return { query, selected: { ...query, select: toQueriedSelect(search) } };
+  return { ...query, select: toQueriedSelect(search) };
 }

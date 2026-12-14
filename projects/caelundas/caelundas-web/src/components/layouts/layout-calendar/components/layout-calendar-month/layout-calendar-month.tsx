@@ -7,7 +7,6 @@ import { WeekNavigation } from "../week-navigation/week-navigation";
 
 import { CalendarMonthGrid } from "./components/calendar-month-grid/calendar-month-grid";
 
-import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseLayoutCalendarResult } from "../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types";
 import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -18,15 +17,13 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The month's source, its bars' start, and where navigation is reported.
+ * The month's calendar, what colors its groups, its bars' start, and where navigation is reported.
  */
 export interface LayoutCalendarMonthProperties {
   anchor: Date;
   calendar: UseLayoutCalendarResult;
   className?: string;
-  events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   /**
    * The state a bar starts in, until its own button sets it; the groups when absent.
    */
@@ -49,9 +46,7 @@ export function LayoutCalendarMonth(
     anchor,
     calendar,
     className,
-    events,
     groupColors,
-    grouping,
     mode,
     onDateChange,
     onNavigationChange,
@@ -86,9 +81,7 @@ export function LayoutCalendarMonth(
         <EventCalendarContent className={calendar.contentClassName}>
           <CalendarMonthGrid
             anchor={anchor}
-            events={events}
             groupColors={groupColors}
-            grouping={grouping}
             mode={mode}
             onOpenDay={onOpenDay}
             timeZone={timeZone}

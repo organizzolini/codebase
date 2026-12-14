@@ -38,6 +38,7 @@ describe(EventGroupCalendarBlock, () => {
       <EventGroupCalendarBlock
         className="event-group-calendar-block"
         expanded={false}
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -53,6 +54,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         expanded={false}
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -66,6 +68,7 @@ describe(EventGroupCalendarBlock, () => {
   it("draws its events as cards beneath its pill when open", () => {
     render(
       <EventGroupCalendarBlock
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -79,6 +82,7 @@ describe(EventGroupCalendarBlock, () => {
   it("draws the subgroups of its own group as blocks when open, whatever other groups its events fall in", () => {
     render(
       <EventGroupCalendarBlock
+        fields={[]}
         group={{ id: "any", key: "id-Sign", label: "Sign" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}

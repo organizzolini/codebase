@@ -1,12 +1,11 @@
 import { use, useMemo } from "react";
 
-import { useEventGroups } from "../../../../../../../hooks/query-data/use-event-groups/use-event-groups";
-import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { toKeyedGroups } from "../../../../layout-calendar.utilities";
 import { CalendarAllDayControl } from "../../../calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -22,7 +21,6 @@ export interface CalendarMonthBandProperties {
   day: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   /**
    * Whether the bar spans the month or a week.
    */
@@ -56,7 +54,6 @@ export function CalendarMonthBand(
     day,
     events,
     groupColors,
-    grouping,
     kind,
     label,
     mode,
@@ -66,15 +63,11 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
-  const { buildCalendarGroups } = useEventGroups();
-  const ordering = use(CellGroupOrderingContext);
+  const { colorOf, fields, grouping } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>
-      buildCalendarGroups(events, grouping, {
-        colors: groupColors,
-        ...ordering,
-      }),
-    [buildCalendarGroups, events, groupColors, grouping, ordering],
+      toKeyedGroups(events, { colorOf, colors: groupColors, fields, grouping }),
+    [colorOf, events, fields, groupColors, grouping],
   );
 
   // 🏗 Setup
@@ -113,7 +106,6 @@ export function CalendarMonthBand(
           />
         ) : (
           <CalendarOpenGroups
-            key={mode}
             allOpen={mode === "expanded"}
             day={day}
             groups={groups}

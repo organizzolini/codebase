@@ -57,6 +57,7 @@ export function EventGroupCalendar(
       ) : (
         <EventGroupCalendarBlock
           expanded={drawing.expanded}
+          fields={drawing.fields}
           group={drawing.group}
           groupColors={drawing.groupColors}
           grouping={drawing.grouping}

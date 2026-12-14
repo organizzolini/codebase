@@ -1,15 +1,15 @@
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 
 import { useMonthBands } from "../../../../../../../hooks/layout-calendar/use-month-bands/use-month-bands";
 import { useMonth } from "../../../../../../../hooks/layout-calendar/use-month/use-month";
 import { useWeekNumber } from "../../../../../../../hooks/layout-calendar/use-week-number/use-week-number";
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { listLoadedEvents } from "../../../../layout-calendar.utilities";
 import { MONTH_CLASS_NAME } from "../../layout-calendar-month.constants";
 import { CalendarMonthBand } from "../calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "../calendar-month-cell/calendar-month-cell";
 
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The events loaded around the month, and how to group them.
+ * The month to draw, and what colors its groups.
  */
 export interface CalendarMonthGridProperties {
   anchor: Date;
@@ -25,9 +25,7 @@ export interface CalendarMonthGridProperties {
    * The root's classes; the month's own when absent.
    */
   className?: string;
-  events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   /**
    * The state a bar starts in, until its own button sets it; the groups when absent.
    */
@@ -39,7 +37,7 @@ export interface CalendarMonthGridProperties {
 // 🧩 Component
 
 /**
- * Renders the month: an All month bar, a weekday header, then each week's bar over its day cells.
+ * Renders the month: an All month bar, a weekday header, then each week's bar over its day cells. The bars draw the loaded events that run through a whole week or month, and the cells the groups with events on each day.
  */
 export function CalendarMonthGrid(
   properties: Readonly<CalendarMonthGridProperties>,
@@ -47,9 +45,7 @@ export function CalendarMonthGrid(
   const {
     anchor,
     className = MONTH_CLASS_NAME,
-    events,
     groupColors,
-    grouping,
     mode = "grouped",
     onOpenDay,
     timeZone,
@@ -59,10 +55,11 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getMonthGrid, indexMonthEvents } = useMonth();
   const { getWeekNumber } = useWeekNumber();
+  const { groups } = use(CalendarGroupsContext);
   const grid = useMemo(() => getMonthGrid(anchor), [anchor, getMonthGrid]);
   const index = useMemo(
-    () => indexMonthEvents(events, grid, timeZone),
-    [events, grid, timeZone, indexMonthEvents],
+    () => indexMonthEvents(listLoadedEvents(groups ?? []), grid, timeZone),
+    [grid, groups, indexMonthEvents, timeZone],
   );
   const { getBarMode, setAll, setBarMode } = useMonthBands(mode);
 
@@ -75,6 +72,16 @@ export function CalendarMonthGrid(
     ...monthOptions,
     year: "numeric",
   });
+  // The events a bar draws are left out of the cells, which count them still.
+  const banded = useMemo(
+    () =>
+      new Set(
+        [...index.allMonth, ...[...index.byWeek.values()].flat()].map(
+          ({ id }) => id,
+        ),
+      ),
+    [index],
+  );
 
   // 💪 Handlers
 
@@ -95,7 +102,6 @@ export function CalendarMonthGrid(
         day={grid.firstDay}
         events={index.allMonth}
         groupColors={groupColors}
-        grouping={grouping}
         kind="month"
         label={monthName}
         mode={getBarMode("month")}
@@ -116,7 +122,6 @@ export function CalendarMonthGrid(
               day={sunday}
               events={index.byWeek.get(sunday) ?? []}
               groupColors={groupColors}
-              grouping={grouping}
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}
               mode={getBarMode(sunday)}
@@ -132,10 +137,9 @@ export function CalendarMonthGrid(
               {week.map((day) => (
                 <CalendarMonthCell
                   key={day}
+                  banded={banded}
                   day={day}
-                  events={index.byDay.get(day) ?? []}
                   groupColors={groupColors}
-                  grouping={grouping}
                   isOutside={day < grid.firstDay || day > grid.lastDay}
                   isToday={day === today}
                   onOpenDay={onOpenDay}

@@ -1,9 +1,6 @@
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
@@ -29,10 +26,6 @@ export interface UseLayoutCalendarClustersProperties {
    * The grouping whose first level names the groups clusters are of.
    */
   grouping: readonly EventGroupLevelInput[];
-  /**
-   * The API's order of the groups; tag order when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
   layout: LayoutName;
   timeZone: string;
   /**

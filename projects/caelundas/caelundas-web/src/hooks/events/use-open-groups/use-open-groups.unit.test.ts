@@ -10,8 +10,6 @@ describe(useOpenGroups, () => {
     expect(result.current).toStrictEqual({
       getCardClassName: expect.anything(),
       getCardStyle: expect.anything(),
-      getInitialOpen: expect.anything(),
-      toggleOpen: expect.anything(),
     });
   });
 });

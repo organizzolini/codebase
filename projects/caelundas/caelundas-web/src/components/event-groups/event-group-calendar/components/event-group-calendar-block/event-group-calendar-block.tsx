@@ -1,14 +1,14 @@
-import { use } from "react";
-
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
-import { useEventGroups } from "../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { Pill } from "../../../../controls/pill/pill";
-import { CellGroupOrderingContext } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
+import { toKeyedGroups } from "../../../../layouts/layout-calendar/layout-calendar.utilities";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+} from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -24,6 +24,10 @@ export interface EventGroupCalendarBlockProperties {
    * Lists the events, or their subgroups, beneath the pill; the pill alone when closed.
    */
   expanded: boolean;
+  /**
+   * The tag roots and derived fields the grouping names, which name the subgroups.
+   */
+  fields: readonly EventGroupField[];
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping?: readonly EventGroupLevelInput[] | undefined;
@@ -42,6 +46,7 @@ export function EventGroupCalendarBlock(
   const {
     className,
     expanded,
+    fields,
     group,
     groupColors,
     grouping,
@@ -50,14 +55,14 @@ export function EventGroupCalendarBlock(
   } = properties;
 
   // 🪝 Hooks
-  const { buildCalendarGroups } = useEventGroups();
   const { getGroupPillProperties } = usePill();
-  const ordering = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const tree = expanded
-    ? buildCalendarGroups(members, grouping ?? [], {
+    ? toKeyedGroups(members, {
+        colorOf: undefined,
         colors: groupColors,
-        ...ordering,
+        fields,
+        grouping: grouping ?? [],
       })
     : [];
   let nested: readonly EventGroupNode[] = [];

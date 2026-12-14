@@ -4,7 +4,6 @@ import { HttpResponse } from "msw";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  GROUPS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
@@ -185,7 +184,6 @@ interface GroupKey {
 export function forgetCachedReads(): void {
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  GROUPS_CACHE.clear();
   PAGES_CACHE.clear();
 }
 

@@ -8,6 +8,9 @@ import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
+import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
+
+const NO_FIELDS: UseLayoutCalendarClustersProperties["fields"] = [];
 
 function event(
   id: string,
@@ -35,7 +38,6 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
 const GROUPING: [] = [];
-const FIELDS: [] = [];
 
 function pickTuning(
   layout: LayoutName,
@@ -61,7 +63,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      fields: [],
+      fields: NO_FIELDS,
       grouping: [],
       layout,
       timeZone: "UTC",
@@ -86,7 +88,7 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
-        fields: [],
+        fields: NO_FIELDS,
         grouping: [],
         layout: "week",
         timeZone: "UTC",
@@ -109,7 +111,7 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: ANCHOR,
         events: EVENTS,
-        fields: FIELDS,
+        fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
         timeZone: "UTC",
@@ -148,7 +150,7 @@ describe(useLayoutCalendarClusters, () => {
         useLayoutCalendarClusters({
           anchor: ANCHOR,
           events,
-          fields: [],
+          fields: NO_FIELDS,
           grouping: [{ field: "tag:*", tags: ["Aspect", "Sign"] }],
           layout: "week",
           timeZone: "UTC",

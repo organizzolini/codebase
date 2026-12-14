@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **autumnal**: Names the September equinox in the Yearly cycle tags, when the Sun crosses the celestial equator southward.
 - **average**:
 - **away**:
-- **band**: The strip under the month's weekday header that lists, as groups, the events running through every day of the month, so no day cell repeats them.
+- **band**:
 - **beltane**: Cross-quarter festival date, which the calendar marks with a flower glyph and its own icon image.
 - **beneath**:
 - **benefic**:

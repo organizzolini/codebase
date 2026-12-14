@@ -17,6 +17,7 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
     anchor: ANCHOR,
     compact: false,
     events: [],
+    fields: [],
     grouping: GROUPING,
     layout: "month",
     timeZone: "UTC",
@@ -29,9 +30,7 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
       {...(properties.className === undefined
         ? {}
         : { className: properties.className })}
-      events={[]}
       groupColors={undefined}
-      grouping={GROUPING}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: CalendarNavigation) => void>()}
       timeZone="UTC"

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { use } from "react";
 
-import { useOpenGroups } from "../../../../../hooks/events/use-open-groups/use-open-groups";
 import { EventGroupCalendar } from "../../../../event-groups/event-group-calendar/event-group-calendar";
+import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
 import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  */
 export interface CalendarOpenGroupsProperties {
   /**
-   * Opens every group to start with, each still closing from its header.
+   * Whether every group is drawn open, as a band in its expanded state does; only the open ones are when absent.
    */
   allOpen?: boolean;
   className?: string;
@@ -26,14 +26,6 @@ export interface CalendarOpenGroupsProperties {
    * The groups to draw; an open one nests its own children as cards.
    */
   groups: readonly EventGroupNode[];
-  /**
-   * The id of a group that starts open though the rest start closed, each opening one level.
-   */
-  initialOpen?: string | undefined;
-  /**
-   * Told the id of a group whose header is pressed, as it opens or closes.
-   */
-  onGroupToggle?: ((id: string) => void) | undefined;
   /**
    * Whether each listed event shows its start and end; its start alone when absent.
    */
@@ -48,7 +40,7 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as pills; an open one is a tinted card, its header the pill, its events or subgroups nested beneath.
+ * Draws a day's groups as pills; an open one, as the layout's shared state holds it, is a tinted card, its header the pill, its events or subgroups nested beneath.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,
@@ -58,25 +50,20 @@ export function CalendarOpenGroups(
     className,
     day,
     groups,
-    initialOpen,
-    onGroupToggle,
     showRange = false,
     showTime = true,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const { getInitialOpen, toggleOpen } = useOpenGroups();
-  const [toggled, setToggled] = useState<ReadonlySet<string>>(() =>
-    getInitialOpen(initialOpen),
-  );
+  const { expanded, toggle } = use(CalendarGroupsContext);
 
   // 🏗 Setup
   // A loop rather than a mapping callback keeps the call stack shallow.
   const cards: { group: EventGroupNode; isOpen: boolean }[] = [];
 
   for (const group of groups) {
-    cards.push({ group, isOpen: allOpen !== toggled.has(group.id) });
+    cards.push({ group, isOpen: allOpen || expanded.has(group.id) });
   }
 
   // 💪 Handlers
@@ -99,8 +86,7 @@ export function CalendarOpenGroups(
             isOpen,
             nested: group.level > 0,
             onToggle: () => {
-              setToggled((previous) => toggleOpen(previous, group.id));
-              onGroupToggle?.(group.id);
+              toggle(group.id);
             },
             variant: "card",
           }}

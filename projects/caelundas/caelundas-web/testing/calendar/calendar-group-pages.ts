@@ -26,7 +26,7 @@ interface AnsweredNode {
   childPage: AnsweredPage | null;
   columnCounts: null | number[];
   count: number;
-  dayCounts: null;
+  dayCounts: null | { count: number; day: string }[];
   eventPage: AnsweredEvents | null;
   hasChildren: boolean;
   id: string;
@@ -73,6 +73,7 @@ export function answerGroupPages(
 ): AnsweredPage[] {
   const index = indexGroups(tree);
   const columns = [variables.extras?.columns ?? []].flat();
+  const isCountingDays = variables.extras?.days === true;
   const page = variables.page ?? {};
   const depth = variables.depth ?? 1;
   const toPage = (
@@ -94,7 +95,7 @@ export function answerGroupPages(
           columnCounts:
             columns.length === 0 ? null : countColumns(group, events, columns),
           count: group.count,
-          dayCounts: null,
+          dayCounts: isCountingDays ? countDays(group, events) : null,
           eventPage:
             left > 1 && !hasChildren
               ? pageEvents(listEvents(group, events), { limit: page.limit })
@@ -158,6 +159,39 @@ function countColumns(
 
     return values.size;
   });
+}
+
+/**
+ * How many of a group's events fall on each day they cover, days ascending, as the days of the events' own zones.
+ */
+function countDays(
+  group: EventGroupNode,
+  events: readonly AnsweredEvent[],
+): { count: number; day: string }[] {
+  const counts = new Map<string, number>();
+
+  for (const event of listEvents(group, events)) {
+    const last = new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: event.timezone,
+      year: "numeric",
+    }).format(new Date(event.end));
+
+    for (
+      let day = event.startLocalDay;
+      day <= last;
+      day = new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    ) {
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+  }
+
+  return [...counts]
+    .toSorted(([left], [right]) => left.localeCompare(right))
+    .map(([day, count]) => ({ count, day }));
 }
 
 /**

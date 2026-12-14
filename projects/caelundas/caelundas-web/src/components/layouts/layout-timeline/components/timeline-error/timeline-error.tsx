@@ -7,17 +7,21 @@ import type { ReactNode } from "react";
  */
 export interface TimelineErrorProperties {
   error: Error | null;
+  /**
+   * What the layout is called in the notice; the timeline when absent.
+   */
+  subject?: string;
 }
 
 // 🧩 Component
 
 /**
- * Renders a notice over the rows still drawn that a page of groups or events could not be read.
+ * Renders a notice over what is still drawn that a page of groups or events could not be read.
  */
 export function TimelineError(
   properties: Readonly<TimelineErrorProperties>,
 ): ReactNode {
-  const { error } = properties;
+  const { error, subject = "timeline" } = properties;
 
   // 🪝 Hooks
 
@@ -39,7 +43,7 @@ export function TimelineError(
       data-testid="timeline-error"
       role="alert"
     >
-      {`Some of the timeline could not be loaded: ${error.message}`}
+      {`Some of the ${subject} could not be loaded: ${error.message}`}
     </p>
   );
 }

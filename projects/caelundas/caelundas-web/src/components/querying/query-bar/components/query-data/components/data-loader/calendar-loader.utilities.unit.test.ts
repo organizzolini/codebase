@@ -36,7 +36,8 @@ const HIGHLIGHTS = {
   id: "highlights",
   name: "Highlights",
 };
-const MARCH = { layout: "month", "layout.date": "2026-03-15" } as const;
+// A week, whose events are read flat; a grouped month reads none.
+const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
 
 describe(loadCalendar, () => {
   it("opens on the default view when the link names no filter", async () => {
@@ -92,6 +93,7 @@ describe(loadCalendar, () => {
         ],
         type: "group",
       },
+      "layout.date": "2026-03-04",
     });
 
     expect(data.filtered).toBe(true);
@@ -112,7 +114,6 @@ describe(loadCalendar, () => {
     });
     expect(data.events.map((event) => event.id)).toStrictEqual([
       "event-mars-conjunct-venus",
-      "event-venus-ingress-aries",
     ]);
   });
 
@@ -201,12 +202,13 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("resolves the link's grouping on every view, a month's included, which colors its events", async () => {
+  it("resolves the link's grouping on a view that reads events, which colors them", async () => {
     const api = serveCalendarApi();
     const data = await loadCalendar({
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
       group: [{ field: "tag:tag-body" }],
+      "layout.date": "2026-03-04",
     });
     const conjunction = data.events.find(
       (event) => event.id === "event-mars-conjunct-venus",
@@ -281,8 +283,8 @@ describe(loadCalendar, () => {
       ).toStrictEqual(["2026-03-01", "2026-03-31"]);
     });
 
-    it.each(["month", "week", "day"] as const)(
-      "sends the link's sort with the %s's events and asks for the order of its groups, as the timeline's",
+    it.each(["week", "day"] as const)(
+      "sends the link's sort with the %s's events and asks for no order of its groups, which its all-day row reads a level at a time",
       async (layout) => {
         const api = serveCalendarApi({
           eventGroups: [{ children: [], id: "/0:tag-venus" }],
@@ -290,35 +292,49 @@ describe(loadCalendar, () => {
         const data = await loadCalendar({ ...SORTED, layout });
 
         expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
-        expect(api.requests.eventGroups).toHaveLength(1);
-        expect(api.requests.eventGroups[0]?.sort).toStrictEqual(LEVELS);
-        expect(data.groupOrder).toStrictEqual([
-          { children: [], id: "/0:tag-venus" },
-        ]);
+        expect(api.requests.eventGroups).toHaveLength(0);
+        expect(data.groupOrder).toBeNull();
       },
     );
 
-    it("asks for the order of every tag root's groups on a month with the default grouping, though its events are read by the first alone", async () => {
-      const api = serveCalendarApi();
+    it("reads no events and no group order for a month that is grouped, as its groups are read one level at a time by the month", async () => {
+      const api = serveCalendarApi({
+        eventGroups: [{ children: [], id: "/0:tag-venus" }],
+      });
+      const data = await loadCalendar({ ...SORTED, layout: "month" });
 
-      await loadCalendar({ ...MARCH, layout: "month", sort: SORTED.sort });
-
-      expect(api.requests.eventPages[0]?.grouping?.levels).toHaveLength(1);
-      expect(
-        api.requests.eventGroups[0]?.grouping?.levels?.length ?? 0,
-      ).toBeGreaterThan(1);
+      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.eventGroups).toHaveLength(0);
+      expect(data.events).toStrictEqual([]);
+      expect(data.groupOrder).toBeNull();
+      expect(data.following).toBeNull();
+      // The month explains an empty top level itself, from this context.
+      expect(data.emptiness).toBeNull();
+      expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
 
-    it("asks for no order of a month's groups when the link holds no sort", async () => {
-      const api = serveCalendarApi();
+    it("reads no events and no group order when the link names no layout, which opens on the grouped month", async () => {
+      const api = serveCalendarApi({
+        eventGroups: [{ children: [], id: "/0:tag-venus" }],
+      });
       const data = await loadCalendar({
         ...SORTED,
-        layout: "month",
-        sort: undefined,
+        layout: undefined,
       });
 
+      expect(api.requests.eventPages).toHaveLength(0);
       expect(api.requests.eventGroups).toHaveLength(0);
-      expect(data.groupOrder).toBeNull();
+      expect(data.events).toStrictEqual([]);
+      expect(data.groupsSettle).toMatchObject({ filtered: false });
+    });
+
+    it("reads a month without a grouping as before: its events, and no settle", async () => {
+      const api = serveCalendarApi({ tags: [] });
+      const data = await loadCalendar({ ...MARCH, layout: "month" });
+
+      expect(api.requests.eventPages.length).toBeGreaterThan(0);
+      expect(data.events.length).toBeGreaterThan(0);
+      expect(data.groupsSettle).toBeNull();
     });
 
     it("asks for no order when the link holds no sort", async () => {
@@ -440,17 +456,17 @@ describe(loadCalendar, () => {
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
-  it("resolves every tag root on every view, and reads the month's events by the first alone", async () => {
+  it("resolves every tag root on every view, and reads the week's events by the first alone", async () => {
     const api = serveCalendarApi();
     const timeline = await loadCalendar({
       layout: "timeline",
       "layout.date": "2026-03-15",
     });
-    const month = await loadCalendar(MARCH);
+    const week = await loadCalendar(MARCH);
 
-    expect(month.grouping).toStrictEqual(timeline.grouping);
-    expect(month.grouping.length).toBeGreaterThan(1);
-    // The timeline reads its groups itself, so the month's is the one events read.
+    expect(week.grouping).toStrictEqual(timeline.grouping);
+    expect(week.grouping.length).toBeGreaterThan(1);
+    // The timeline reads its groups itself, so the week's is the one events read.
     expect(api.requests.eventPages).toHaveLength(1);
     expect(api.requests.eventPages[0]?.grouping?.levels).toHaveLength(1);
   });
@@ -536,7 +552,7 @@ describe(loadCalendar, () => {
       const BUSY = {
         ...MARCH,
         filter: EMPTY_EVENT_FILTER,
-        "layout.date": "2026-03-01",
+        "layout.date": "2026-03-12",
       } as const;
 
       it("leaves the pages after the first to follow, never past the last", async () => {

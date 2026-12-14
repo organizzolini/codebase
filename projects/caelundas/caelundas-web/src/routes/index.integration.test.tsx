@@ -17,7 +17,6 @@ import {
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
-  findDayCell,
   findDisplayRow,
   findDisplaySymbol,
   findMonthEvent,
@@ -151,7 +150,8 @@ describe("index", () => {
 
     await screen.findByRole("grid", { name: "January 2025" });
 
-    expect(screen.getByText("Outside the data")).toBeDefined();
+    // The month reads its groups, whose empty top level then explains the days.
+    await expect(screen.findByText("Outside the data")).resolves.toBeDefined();
     expect(
       screen.getByText("Events run from Feb 26, 2026 to Jun 21, 2026."),
     ).toBeDefined();
@@ -169,7 +169,9 @@ describe("index", () => {
 
     await screen.findByRole("grid", { name: "January 2030" });
 
-    fireEvent.click(screen.getByRole("button", { name: "Go to Jun 21, 2026" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Go to Jun 21, 2026" }),
+    );
 
     await expect(findMonthEvent(/^Sun Ingress Cancer/u)).resolves.toBeDefined();
   });
@@ -179,7 +181,10 @@ describe("index", () => {
 
     await screen.findByRole("grid", { name: "May 2026" });
 
-    expect(screen.getByText("No events this month")).toBeDefined();
+    // The month reads its groups, whose empty top level then explains the days.
+    await expect(
+      screen.findByText("No events this month"),
+    ).resolves.toBeDefined();
     expect(screen.queryByText("Outside the data")).toBeNull();
   });
 
@@ -392,6 +397,17 @@ describe("index", () => {
         ),
       );
 
+      // The month's groups are read under the new filter before any is opened, since opening one writes the link and would race the filter's own write.
+      await waitFor(() => {
+        expect(
+          screen.queryAllByRole("button", { name: /^Body, / }).length,
+        ).toBeGreaterThan(0);
+        // Mercury has no aspect, which the unfiltered month's groups held.
+        expect(
+          screen.queryAllByRole("button", { name: /^Aspect, / }),
+        ).toHaveLength(0);
+      }, BUILDER_WAIT);
+
       // Both at once, so the skeleton a slow reload shows cannot pass for it.
       await waitFor(() => {
         expect(queryMonthEvents(/^Mercury Retrograde/u)).not.toHaveLength(0);
@@ -430,6 +446,11 @@ describe("index", () => {
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Remove" }, BUILDER_WAIT),
       );
+
+      // The month's groups are read under the looser filter before any is opened, since opening one writes the link and would race the filter's own write.
+      await expect(
+        screen.findAllByRole("button", { name: /^Aspect, / }, BUILDER_WAIT),
+      ).resolves.not.toHaveLength(0);
 
       // Read afresh, since a slow reload may have drawn a new toolbar.
       await waitFor(() => {
@@ -767,9 +788,12 @@ describe("index", () => {
       const router = getRenderedRouter();
 
       await screen.findByRole("grid", { name: "March 2026" });
+      await waitFor(() => {
+        expect(api.requests.groupPages.length).toBeGreaterThan(0);
+      });
 
       forgetCachedReads();
-      const loads = api.requests.eventPages.length;
+      const loads = api.requests.groupPages.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
@@ -777,14 +801,14 @@ describe("index", () => {
       });
 
       await waitFor(() => {
-        expect(api.requests.eventPages.length).toBeGreaterThan(loads);
+        expect(api.requests.groupPages.length).toBeGreaterThan(loads);
       });
     });
   });
 
   describe("loading page by page", () => {
     it("shows the first page, then reads the pages after it until every event is in", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01", {
+      await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
         api: {
           events: [
             ...FIXTURE_EVENTS,
@@ -793,13 +817,12 @@ describe("index", () => {
         },
       });
 
-      const cell = await findDayCell("2026-03-12");
-
-      await waitFor(() => {
-        expect(
-          within(cell).getByTestId("calendar-group-pill").textContent,
-        ).toContain("840");
-      });
+      await waitFor(
+        () => {
+          expect(readServedApi().requests.eventPages).toHaveLength(3);
+        },
+        { timeout: 30_000 },
+      );
 
       const pages = readServedApi().requests.eventPages;
 
@@ -821,7 +844,7 @@ describe("index", () => {
     });
 
     it("marks the page busy while the pages after the first arrive, and not after", async () => {
-      await renderCalendarRoute("/?layout.date=2026-03-01", {
+      await renderCalendarRoute("/?layout=week&layout.date=2026-03-12", {
         api: {
           delay: 100,
           events: [
