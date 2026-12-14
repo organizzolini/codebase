@@ -1,6 +1,5 @@
+import { InputError } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
-
-import { InputError } from "../input/input.constants";
 
 import { buildUndeclaredOverrideMessage } from "./override-resolution.constants";
 

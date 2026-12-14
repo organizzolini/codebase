@@ -1,4 +1,5 @@
-import { ConfigurationService, InputError } from "@codependix/input";
+import { ConfigurationService } from "@codependix/input";
+import { InputError } from "@codependix/interface";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

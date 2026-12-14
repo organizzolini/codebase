@@ -1,6 +1,10 @@
-import { type GraphRunContext, RunContextService } from "@codependix/core";
+import {
+  type GraphRunContext,
+  PathQueryService,
+  RunContextService,
+} from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
-import { PathQueryService, ReportingService } from "@codependix/output";
+import { PathReportService, ReportingService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,6 +23,7 @@ describe(PathCommand, () => {
   let configurationService: ConfigurationService;
   let loggerService: LoggerService;
   let pathQueryService: PathQueryService;
+  let pathReportService: PathReportService;
   let reportingService: ReportingService;
   let runContextService: RunContextService;
 
@@ -26,14 +31,15 @@ describe(PathCommand, () => {
     configurationService = createMock<ConfigurationService>();
     loggerService = createMock<LoggerService>();
     pathQueryService = createMock<PathQueryService>();
+    pathReportService = createMock<PathReportService>();
     reportingService = createMock<ReportingService>();
     runContextService = createMock<RunContextService>();
     vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
       "codependix.config.ts",
     );
 
-    pathQueryService.resolveFormat = vi
-      .fn<typeof pathQueryService.resolveFormat>()
+    pathReportService.resolveFormat = vi
+      .fn<typeof pathReportService.resolveFormat>()
       .mockImplementation((fmt: string | undefined) => {
         if (fmt === "invalid-fmt") {
           return {
@@ -54,14 +60,15 @@ describe(PathCommand, () => {
           format: "markdown",
         };
       });
-    pathQueryService.render = vi
-      .fn<typeof pathQueryService.render>()
+    pathReportService.render = vi
+      .fn<typeof pathReportService.render>()
       .mockReturnValue("### Nx Neighborhood\n\n`app` → `lib`");
 
     command = new PathCommand(
       configurationService,
       loggerService,
       pathQueryService,
+      pathReportService,
       reportingService,
       runContextService,
     );
@@ -74,6 +81,7 @@ describe(PathCommand, () => {
       mocks: [
         ConfigurationService,
         PathQueryService,
+        PathReportService,
         ReportingService,
         RunContextService,
       ],
@@ -87,6 +95,7 @@ describe(PathCommand, () => {
       mocks: [
         ConfigurationService,
         PathQueryService,
+        PathReportService,
         ReportingService,
         RunContextService,
       ],

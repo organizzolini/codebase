@@ -1,11 +1,12 @@
 import path from "node:path";
 
-import { pythonService } from "../builders";
+import { mermaidService, pythonService } from "../builders";
 import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";
-import type { PythonImportGraph, PythonProject } from "@codependix/core";
+import type { PythonProject } from "@codependix/core";
+import type { PythonImportGraph } from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -147,14 +148,14 @@ export function describeProjectAt(
 
 /** Renders one project's import graph, given its root on disk. */
 export function renderGraphAt(absoluteRoot: string): string {
-  return pythonService.renderMermaid(buildGraphAt(absoluteRoot));
+  return mermaidService.renderPythonImportGraph(buildGraphAt(absoluteRoot));
 }
 
 // 📄 Documents
 
 /** Renders one example project's import graph as a mermaid diagram. */
 export function renderProject(name: string): string {
-  return pythonService.renderMermaid(buildProjectGraph(name));
+  return mermaidService.renderPythonImportGraph(buildProjectGraph(name));
 }
 
 /** Renders one of the two scanner tables. */

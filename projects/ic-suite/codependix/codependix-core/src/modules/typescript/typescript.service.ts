@@ -4,10 +4,10 @@ import { TypescriptImportGraphService } from "./typescript-import-graph.service"
 import { TypescriptProjectService } from "./typescript-project.service";
 
 import type {
-  TypescriptImportGraph,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./typescript.types";
+import type { TypescriptImportGraph } from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -55,10 +55,5 @@ export class TypescriptService {
       projects,
       projectTsconfigPath,
     );
-  }
-
-  /** Renders an import graph as a fenced mermaid diagram. */
-  renderMermaid(graph: TypescriptImportGraph): string {
-    return this.typescriptImportGraphService.renderMermaid(graph);
   }
 }

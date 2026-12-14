@@ -12,13 +12,13 @@ import type {
   BoundaryEdge,
   BoundaryGraph,
   BoundaryNode,
-  BoundaryViolation,
   EvaluateBoundariesArguments,
 } from "./boundaries.types";
 import type {
   CodependixBoundaryAccessRule,
   CodependixBoundaryAcyclicRule,
 } from "@codependix/interface";
+import type { BoundaryViolation } from "@codependix/output";
 
 /**
  * Judges a built graph against the rules declared for its level.

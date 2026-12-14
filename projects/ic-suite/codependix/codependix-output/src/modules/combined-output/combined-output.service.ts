@@ -1,13 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { BoundaryOutcomeReportService } from "@codependix/core";
 import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { AnchorsService } from "../anchors/anchors.service";
-import { JSON_INDENTATION } from "../delivery/delivery.constants";
-import { MARKDOWN_SECTION_INTRO_LINE } from "../graph-run/graph-run.constants";
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import {
+  JSON_INDENTATION,
+  MARKDOWN_SECTION_INTRO_LINE,
+} from "../delivery/delivery.constants";
 
 import {
   BOUNDARIES_KEY,

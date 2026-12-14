@@ -1,22 +1,20 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
-} from "@codependix/core";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AnchorsService } from "../anchors/anchors.service";
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import { BoundaryReportService } from "../boundary-report/boundary-report.service";
 
 import { CombinedOutputService } from "./combined-output.service";
 
-import type { CombinedGraphExports } from "../graph-run/graph-run.types";
+import type { BoundaryReportArguments } from "../boundary-report/boundary-report.types";
+import type { CombinedGraphExports } from "./combined-output.types";
 import type { CapturedOutput } from "@codebase/testing";
-import type { BoundaryReportArguments } from "@codependix/core";
 
 describe(CombinedOutputService, () => {
   let service: CombinedOutputService;

@@ -4,8 +4,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FileImportsWorkspaceGraphService } from "./file-imports-workspace-graph.service";
 
-import type { PythonImportGraph } from "../python/python.types";
-import type { TypescriptImportGraph } from "../typescript/typescript.types";
+import type {
+  PythonImportGraph,
+  TypescriptImportGraph,
+} from "@codependix/interface";
 
 describe(FileImportsWorkspaceGraphService, () => {
   let service: FileImportsWorkspaceGraphService;
@@ -122,44 +124,6 @@ describe(FileImportsWorkspaceGraphService, () => {
         { source: "alpha/y.ts", target: "alpha/x.ts" },
         { source: "zebra/b.ts", target: "zebra/a.ts" },
       ]);
-    });
-  });
-
-  describe("renderMermaid", () => {
-    it("renders every qualified file and edge in the workspace", () => {
-      const typescriptGraph: TypescriptImportGraph = {
-        edges: [{ source: "src/index.ts", target: "src/helper.ts" }],
-        fileNames: ["src/helper.ts", "src/index.ts"],
-        isolatedFileNames: [],
-        projectName: "logger",
-      };
-
-      const workspaceGraph = service.buildWorkspaceGraph({
-        pythonGraphs: [],
-        typescriptGraphs: [typescriptGraph],
-      });
-
-      expect(service.renderMermaid(workspaceGraph)).toBe(
-        [
-          "```mermaid",
-          "graph LR",
-          '  file_logger_src_helper_ts["logger/src/helper.ts"]',
-          '  file_logger_src_index_ts["logger/src/index.ts"]',
-          "  file_logger_src_index_ts --> file_logger_src_helper_ts",
-          "```",
-        ].join("\n"),
-      );
-    });
-
-    it("states in words that the workspace has no internal file imports", () => {
-      const workspaceGraph = service.buildWorkspaceGraph({
-        pythonGraphs: [],
-        typescriptGraphs: [],
-      });
-
-      expect(service.renderMermaid(workspaceGraph)).toBe(
-        "_This workspace has no internal file imports, in any project._",
-      );
     });
   });
 });

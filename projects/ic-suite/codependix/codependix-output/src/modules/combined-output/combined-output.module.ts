@@ -1,7 +1,7 @@
-import { BoundaryCheckModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { AnchorsModule } from "../anchors/anchors.module";
+import { BoundaryReportModule } from "../boundary-report/boundary-report.module";
 
 import { CombinedOutputService } from "./combined-output.service";
 
@@ -9,7 +9,7 @@ import { CombinedOutputService } from "./combined-output.service";
 @Module({
   controllers: [],
   exports: [CombinedOutputService],
-  imports: [AnchorsModule, BoundaryCheckModule],
+  imports: [AnchorsModule, BoundaryReportModule],
   providers: [CombinedOutputService],
 })
 export class CombinedOutputModule {}

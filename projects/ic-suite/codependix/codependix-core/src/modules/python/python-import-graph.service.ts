@@ -7,17 +7,15 @@ import { PythonImportParserService } from "./modules/import-parser/python-import
 import { PythonProjectService } from "./python-project.service";
 import {
   PYTHON_FILE_EXTENSION,
-  PYTHON_IMPORT_GRAPH_MERMAID_HEADER,
-  PYTHON_IMPORT_GRAPH_UNCONNECTED,
   PYTHON_PACKAGE_INIT_FILE_NAME,
 } from "./python.constants";
 
 import type { PythonImportSpecifier } from "./modules/import-parser/python-import-parser.types";
+import type { PythonProject } from "./python.types";
 import type {
   PythonImportGraph,
   PythonImportGraphEdge,
-  PythonProject,
-} from "./python.types";
+} from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -108,11 +106,6 @@ export class PythonImportGraphService {
     );
   }
 
-  /** Renders one file as a mermaid node, labelled with its relative path. */
-  private renderNode(fileName: string): string {
-    return `  ${this.toNodeIdentifier(fileName)}["${fileName}"]`;
-  }
-
   /**
    * Resolves an import specifier to an absolute path on disk. `from . import name`
    * resolves to the package's `__init__.py`.
@@ -143,11 +136,6 @@ export class PythonImportGraphService {
     const packageFile = path.join(candidateBase, PYTHON_PACKAGE_INIT_FILE_NAME);
 
     return existsSync(packageFile) ? packageFile : undefined;
-  }
-
-  /** Turns a relative file path into an identifier mermaid accepts. */
-  private toNodeIdentifier(fileName: string): string {
-    return `file_${fileName.replaceAll(/[^\dA-Za-z]/gu, "_")}`;
   }
 
   /** Expresses an absolute file path relative to its project, POSIX-style. */
@@ -188,25 +176,5 @@ export class PythonImportGraphService {
       ),
       projectName: project.name,
     };
-  }
-
-  /** Renders an import graph as a fenced mermaid diagram. */
-  renderMermaid(graph: PythonImportGraph): string {
-    if (graph.edges.length === 0) {
-      return PYTHON_IMPORT_GRAPH_UNCONNECTED;
-    }
-
-    const lines = [
-      "```mermaid",
-      PYTHON_IMPORT_GRAPH_MERMAID_HEADER,
-      ...graph.fileNames.map((fileName) => this.renderNode(fileName)),
-      ...graph.edges.map(
-        (edge) =>
-          `  ${this.toNodeIdentifier(edge.source)} --> ${this.toNodeIdentifier(edge.target)}`,
-      ),
-      "```",
-    ];
-
-    return lines.join("\n");
   }
 }

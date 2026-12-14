@@ -3,7 +3,8 @@ import { Injectable } from "@nestjs/common";
 import { PythonImportGraphService } from "./python-import-graph.service";
 import { PythonProjectService } from "./python-project.service";
 
-import type { PythonImportGraph, PythonProject } from "./python.types";
+import type { PythonProject } from "./python.types";
+import type { PythonImportGraph } from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -42,10 +43,5 @@ export class PythonService {
     projects: { absoluteRoot: string; name: string; tags: string[] }[],
   ): PythonProject[] {
     return this.pythonProjectService.discoverProjects(projects);
-  }
-
-  /** Renders an import graph as a fenced mermaid diagram. */
-  renderMermaid(graph: PythonImportGraph): string {
-    return this.pythonImportGraphService.renderMermaid(graph);
   }
 }

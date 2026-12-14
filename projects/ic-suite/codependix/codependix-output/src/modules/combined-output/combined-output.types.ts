@@ -1,8 +1,19 @@
 // 🏷️ Types
 
-import type { CombinedGraphExports } from "../graph-run/graph-run.types";
+import type { BoundaryReportArguments } from "../boundary-report/boundary-report.types";
 import type { FORMAT_NAMES } from "./combined-output.constants";
-import type { BoundaryReportArguments } from "@codependix/core";
+import type { CodependixGraphType } from "@codependix/interface";
+
+/** One graph type's whole-workspace data, kept even without a workspace destination. */
+export interface CombinedGraphEntry {
+  json: unknown;
+  markdown: string;
+}
+
+/** Each active graph type's workspace data; absent types were not active. */
+export type CombinedGraphExports = Partial<
+  Record<CodependixGraphType, CombinedGraphEntry>
+>;
 
 /** What `--format` prints, derived from `FORMAT_NAMES`. */
 export type CombinedOutputFormat = (typeof FORMAT_NAMES)[number];

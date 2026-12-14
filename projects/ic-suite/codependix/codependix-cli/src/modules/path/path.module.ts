@@ -1,6 +1,6 @@
-import { RunContextModule } from "@codependix/core";
+import { PathQueryModule, RunContextModule } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
-import { PathQueryModule, ReportingModule } from "@codependix/output";
+import { PathReportModule, ReportingModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
 import { PathCommand } from "./path.command";
@@ -12,6 +12,7 @@ import { PathCommand } from "./path.command";
   imports: [
     ConfigurationModule,
     PathQueryModule,
+    PathReportModule,
     ReportingModule,
     RunContextModule,
   ],

@@ -28,7 +28,6 @@ export type {
   ResolveForProjectArguments,
 } from "./modules/configuration/configuration.types";
 export {
-  InputError,
   missingInputError,
   promptCancelledError,
 } from "./modules/input/input.constants";

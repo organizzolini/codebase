@@ -9,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PythonImportParserService } from "./modules/import-parser/python-import-parser.service";
 import { PythonImportGraphService } from "./python-import-graph.service";
 import { PythonProjectService } from "./python-project.service";
-import { PYTHON_IMPORT_GRAPH_UNCONNECTED } from "./python.constants";
 
 import type { PythonProject } from "./python.types";
 
@@ -189,38 +188,5 @@ describe(PythonImportGraphService, () => {
     expect(graph.edges).toStrictEqual([
       { source: "src/index.py", target: "src/helper.py" },
     ]);
-  });
-
-  describe("renderMermaid", () => {
-    it("renders the unconnected message for a graph with no edges", () => {
-      expect(
-        service.renderMermaid({
-          edges: [],
-          fileNames: ["src/index.py"],
-          isolatedFileNames: ["src/index.py"],
-          projectName: "example",
-        }),
-      ).toBe(PYTHON_IMPORT_GRAPH_UNCONNECTED);
-    });
-
-    it("renders a fenced mermaid diagram for a graph with edges", () => {
-      const rendered = service.renderMermaid({
-        edges: [{ source: "src/index.py", target: "src/helper.py" }],
-        fileNames: ["src/helper.py", "src/index.py"],
-        isolatedFileNames: [],
-        projectName: "example",
-      });
-
-      expect(rendered).toBe(
-        [
-          "```mermaid",
-          "graph LR",
-          '  file_src_helper_py["src/helper.py"]',
-          '  file_src_index_py["src/index.py"]',
-          "  file_src_index_py --> file_src_helper_py",
-          "```",
-        ].join("\n"),
-      );
-    });
   });
 });

@@ -5,13 +5,6 @@
 /** Extension a program's root files carry when they are declaration-only. */
 export const DECLARATION_FILE_EXTENSION = ".d.ts";
 
-/** Header declaring the mermaid diagram type and its default layout direction. */
-export const TYPESCRIPT_IMPORT_GRAPH_MERMAID_HEADER = "graph LR";
-
-/** Diagram stand-in for a project with no internal file imports. */
-export const TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED =
-  "_This project has no internal file imports._";
-
 // 🚨 Errors
 
 /**

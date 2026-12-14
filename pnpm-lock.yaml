@@ -2913,6 +2913,9 @@ importers:
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface
+      '@codependix/output':
+        specifier: workspace:*
+        version: link:../codependix-output
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -3158,12 +3161,6 @@ importers:
 
   projects/ic-suite/codependix/codependix-output:
     dependencies:
-      '@codependix/core':
-        specifier: workspace:*
-        version: link:../codependix-core
-      '@codependix/input':
-        specifier: workspace:*
-        version: link:../codependix-input
       '@codependix/interface':
         specifier: workspace:*
         version: link:../codependix-interface

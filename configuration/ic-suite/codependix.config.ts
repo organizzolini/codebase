@@ -427,7 +427,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-core"] },
         kind: "allow",
         message:
-          "codependix-core holds every analysis: the three graph builders and the boundary check that reads them. It reads the contracts and the resolved configuration, is called by a host rather than calling one, and may never reach the renderer or the host above it.",
+          "codependix-core holds every analysis and the run: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the contracts, the resolved configuration, and the output package it delivers through, is called by a host rather than calling one, and may never reach the host above it.",
         name: "codependix-core-layer",
         to: {
           tags: [
@@ -435,6 +435,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-core",
             "name:codependix-input",
             "name:codependix-interface",
+            "name:codependix-output",
             "name:observability",
             "name:testing",
           ],
@@ -444,13 +445,11 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-output"] },
         kind: "allow",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
+          "codependix-output renders and delivers what it is handed, and writes or checks the files. It reads only the contracts leaf: the core package builds each graph and the input package resolves each destination, then pass them in, so nothing here may reach either.",
         name: "codependix-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-core",
-            "name:codependix-input",
             "name:codependix-interface",
             "name:observability",
             "name:testing",

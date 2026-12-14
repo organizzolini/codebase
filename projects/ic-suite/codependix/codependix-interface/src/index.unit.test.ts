@@ -14,6 +14,7 @@ describe("@codependix/interface", () => {
       "CodependixInterfaceService",
       "ConfigurationFileNotFoundError",
       "ConfigurationPathRequiredError",
+      "InputError",
       "ProjectConfigurationPathRequiredError",
       "ProjectTsconfigPathRequiredError",
       "UnknownConfigurationFileTypeError",

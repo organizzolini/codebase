@@ -12,84 +12,45 @@ export type {
   BoundaryEdge,
   BoundaryGraph,
   BoundaryNode,
-  BoundaryViolation,
   EvaluateBoundariesArguments,
   FindCyclesArguments,
 } from "./modules/boundaries/boundaries.types";
 export { BoundaryCyclesService } from "./modules/boundaries/boundary-cycles.service";
-export { BoundaryReportService } from "./modules/boundaries/boundary-report.service";
 export { BoundarySelectorService } from "./modules/boundaries/boundary-selector.service";
 export {
   BOUNDARY_LEVEL_ORDER,
   WORKSPACE_SCOPE,
-} from "./modules/boundary-check/boundary-check.constants";
-export { BoundaryCheckModule } from "./modules/boundary-check/boundary-check.module";
-export { BoundaryCheckService } from "./modules/boundary-check/boundary-check.service";
+} from "./modules/boundaries/modules/boundary-check/boundary-check.constants";
+export { BoundaryCheckModule } from "./modules/boundaries/modules/boundary-check/boundary-check.module";
+export { BoundaryCheckService } from "./modules/boundaries/modules/boundary-check/boundary-check.service";
 export type {
   BoundaryCheckContext,
-  BoundaryCheckFailure,
-  BoundaryCheckOutcome,
   BoundaryLevelOutcome,
-  BoundaryReport,
-  BoundaryReportArguments,
-  BoundaryReportFailure,
-  BoundaryReportViolation,
-  BoundaryVerdict,
   CollectFailureArguments,
-  JudgedBoundaryFinding,
   LevelCheckArguments,
-} from "./modules/boundary-check/boundary-check.types";
-export { BoundaryFailureService } from "./modules/boundary-check/boundary-failure.service";
-export { BoundaryGraphService } from "./modules/boundary-check/boundary-graph.service";
-export { BoundaryOutcomeReportService } from "./modules/boundary-check/boundary-outcome-report.service";
-export {
-  FILE_IMPORTS_WORKSPACE_GRAPH_MERMAID_HEADER,
-  FILE_IMPORTS_WORKSPACE_GRAPH_UNCONNECTED,
-} from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.constants";
+} from "./modules/boundaries/modules/boundary-check/boundary-check.types";
+export { BoundaryFailureService } from "./modules/boundaries/modules/boundary-check/boundary-failure.service";
+export { BoundaryGraphService } from "./modules/boundaries/modules/boundary-check/boundary-graph.service";
 export { FileImportsWorkspaceGraphModule } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.module";
 export { FileImportsWorkspaceGraphService } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
-export type {
-  FileImportsWorkspaceGraph,
-  FileImportsWorkspaceGraphEdge,
-} from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.types";
-export {
-  MODULE_GRAPH_AMBIENT_LEGEND,
-  MODULE_GRAPH_AMBIENT_MINIMUM_MODULES,
-  MODULE_GRAPH_MERMAID_HEADER,
-  MODULE_GRAPH_UNCONNECTED,
-} from "./modules/module-graph/module-graph.constants";
+export { GraphRunModule } from "./modules/graph-run/graph-run.module";
+export { GraphRunService } from "./modules/graph-run/graph-run.service";
+export type { MapRunResult } from "./modules/graph-run/graph-run.types";
+export { PathQueryModule } from "./modules/graph-run/modules/path-query/path-query.module";
+export { PathQueryService } from "./modules/graph-run/modules/path-query/path-query.service";
+export type { PathQueryArguments } from "./modules/graph-run/modules/path-query/path-query.types";
+export { MODULE_GRAPH_AMBIENT_MINIMUM_MODULES } from "./modules/module-graph/module-graph.constants";
 export { ModuleGraphModule } from "./modules/module-graph/module-graph.module";
 export { ModuleGraphService } from "./modules/module-graph/module-graph.service";
-export type {
-  NestjsModuleGraph,
-  NestjsModuleGraphEdge,
-  NestjsModuleGraphNode,
-} from "./modules/module-graph/module-graph.types";
-export {
-  InvalidProjectGraphError,
-  NEIGHBORHOOD_IMPLICIT_LEGEND,
-  NEIGHBORHOOD_MERMAID_HEADER,
-  NEIGHBORHOOD_SUBJECT_STYLE,
-  NEIGHBORHOOD_UNCONNECTED,
-} from "./modules/neighborhood/neighborhood.constants";
+export { InvalidProjectGraphError } from "./modules/neighborhood/neighborhood.constants";
 export { NeighborhoodModule } from "./modules/neighborhood/neighborhood.module";
 export { NeighborhoodService } from "./modules/neighborhood/neighborhood.service";
 export type {
-  Neighborhood,
-  NeighborhoodEdge,
   NxProject,
   NxProjectGraph,
 } from "./modules/neighborhood/neighborhood.types";
-export {
-  NESTJS_MODULES_WORKSPACE_GRAPH_MERMAID_HEADER,
-  NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED,
-} from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.constants";
 export { NestjsModulesWorkspaceGraphModule } from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.module";
 export { NestjsModulesWorkspaceGraphService } from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
-export type {
-  NestjsModulesWorkspaceGraph,
-  NestjsModulesWorkspaceGraphEdge,
-} from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.types";
 export {
   NESTJS_PROJECT_IGNORED_MODULES,
   NESTJS_PROJECT_MODULE_FILE_SUFFIX,
@@ -108,31 +69,17 @@ export { PythonImportGraphService } from "./modules/python/python-import-graph.s
 export { PythonProjectService } from "./modules/python/python-project.service";
 export { PythonModule } from "./modules/python/python.module";
 export { PythonService } from "./modules/python/python.service";
-export type {
-  PythonImportGraph,
-  PythonImportGraphEdge,
-  PythonProject,
-} from "./modules/python/python.types";
+export type { PythonProject } from "./modules/python/python.types";
 export { RunContextModule } from "./modules/run-context/run-context.module";
 export { RunContextService } from "./modules/run-context/run-context.service";
-export type {
-  GraphRunContext,
-  UnmatchedSelection,
-} from "./modules/run-context/run-context.types";
+export type { GraphRunContext } from "./modules/run-context/run-context.types";
 export { TypescriptImportGraphService } from "./modules/typescript/typescript-import-graph.service";
 export { TypescriptProjectService } from "./modules/typescript/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/typescript/typescript.service";
 export type {
-  TypescriptImportGraph,
-  TypescriptImportGraphEdge,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./modules/typescript/typescript.types";
-export {
-  WORKSPACE_GRAPH_MERMAID_HEADER,
-  WORKSPACE_GRAPH_UNCONNECTED,
-} from "./modules/workspace-graph/workspace-graph.constants";
 export { WorkspaceGraphModule } from "./modules/workspace-graph/workspace-graph.module";
 export { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";
-export type { WorkspaceGraph } from "./modules/workspace-graph/workspace-graph.types";

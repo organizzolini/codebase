@@ -1,14 +1,12 @@
 import path from "node:path";
 
-import { typescriptService } from "../builders";
+import { mermaidService, typescriptService } from "../builders";
 import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";
-import type {
-  TypescriptImportGraph,
-  TypescriptProject,
-} from "@codependix/core";
+import type { TypescriptProject } from "@codependix/core";
+import type { TypescriptImportGraph } from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -187,12 +185,12 @@ export function redactPath(message: string): string {
 
 /** Renders one project's import graph, given its root on disk. */
 export function renderGraphAt(absoluteRoot: string): string {
-  return typescriptService.renderMermaid(buildGraphAt(absoluteRoot));
+  return mermaidService.renderTypescriptImportGraph(buildGraphAt(absoluteRoot));
 }
 
 // 📄 Documents
 
 /** Renders one example project's import graph as a mermaid diagram. */
 export function renderProject(name: string): string {
-  return typescriptService.renderMermaid(buildProjectGraph(name));
+  return mermaidService.renderTypescriptImportGraph(buildProjectGraph(name));
 }

@@ -2,19 +2,14 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import {
-  MODULE_GRAPH_AMBIENT_LEGEND,
-  MODULE_GRAPH_AMBIENT_MINIMUM_MODULES,
-  MODULE_GRAPH_MERMAID_HEADER,
-  MODULE_GRAPH_UNCONNECTED,
-} from "./module-graph.constants";
+import { MODULE_GRAPH_AMBIENT_MINIMUM_MODULES } from "./module-graph.constants";
 
 import type { NestjsExploredModule } from "../nestjs-project/nestjs-project.types";
 import type {
   NestjsModuleGraph,
   NestjsModuleGraphEdge,
   NestjsModuleGraphNode,
-} from "./module-graph.types";
+} from "@codependix/interface";
 
 /**
  * Reduces an explored NestJS container into a graph and renders it.
@@ -137,13 +132,6 @@ export class ModuleGraphService {
     return ambientModuleNames;
   }
 
-  /** Renders a module as a plain node, or a rounded one when it is ambient. */
-  private renderNode(moduleName: string, graph: NestjsModuleGraph): string {
-    return graph.ambientModuleNames.includes(moduleName)
-      ? `${moduleName}([${moduleName}])`
-      : moduleName;
-  }
-
   /** Sorts names into a stable order. */
   private sortNames(names: Set<string> | string[]): string[] {
     return [...names].toSorted((first, second) => first.localeCompare(second));
@@ -184,26 +172,5 @@ export class ModuleGraphService {
   /** Derives the project-relative folder a module belongs to from its declaring file. */
   deriveModuleFolder(node: NestjsModuleGraphNode): string {
     return path.posix.dirname(node.declaringFile.replaceAll("\\", "/"));
-  }
-
-  /** Renders a module graph as a fenced mermaid diagram. */
-  renderMermaid(graph: NestjsModuleGraph): string {
-    if (graph.nodes.length === 0) {
-      return MODULE_GRAPH_UNCONNECTED;
-    }
-
-    const lines = [
-      "```mermaid",
-      MODULE_GRAPH_MERMAID_HEADER,
-      ...graph.nodes.map((node) => `  ${this.renderNode(node.name, graph)}`),
-      ...graph.edges.map((edge) => `  ${edge.source} --> ${edge.target}`),
-      "```",
-    ];
-
-    if (graph.ambientModuleNames.length > 0) {
-      lines.push("", MODULE_GRAPH_AMBIENT_LEGEND);
-    }
-
-    return lines.join("\n");
   }
 }

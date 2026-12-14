@@ -1,3 +1,30 @@
+export type {
+  BoundaryReport,
+  BoundaryReportFailure,
+  BoundaryReportViolation,
+  BoundaryVerdict,
+  CodependixBoundaryLevel,
+} from "./modules/codependix-interface/codependix-boundary-report.types";
+export type {
+  CombinedPathResults,
+  FileImportsWorkspaceGraph,
+  FileImportsWorkspaceGraphEdge,
+  Neighborhood,
+  NeighborhoodEdge,
+  NestjsModuleGraph,
+  NestjsModuleGraphEdge,
+  NestjsModuleGraphNode,
+  NestjsModulesWorkspaceGraph,
+  NestjsModulesWorkspaceGraphEdge,
+  NxNeighborhoodExport,
+  PathQueryResult,
+  PythonImportGraph,
+  PythonImportGraphEdge,
+  TypescriptImportGraph,
+  TypescriptImportGraphEdge,
+  WorkspaceGraph,
+} from "./modules/codependix-interface/codependix-graphs.types";
+
 export {
   CHECK_BOUNDARIES,
   CHECK_NAMES,
@@ -6,12 +33,12 @@ export {
   CODEPENDIX_GRAPH_TYPES,
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
+  InputError,
   ProjectConfigurationPathRequiredError,
   ProjectTsconfigPathRequiredError,
   UnknownConfigurationFileTypeError,
 } from "./modules/codependix-interface/codependix-interface.constants";
 export { CodependixInterfaceModule } from "./modules/codependix-interface/codependix-interface.module";
-
 export { CodependixInterfaceService } from "./modules/codependix-interface/codependix-interface.service";
 // 📤 Exports
 export type {

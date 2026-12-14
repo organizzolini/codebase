@@ -11,7 +11,6 @@ describe("codependix-input index", () => {
       "DEFAULT_EXPORT_TARGET",
       "DEFAULT_INCLUDE_GLOBS",
       "DEFAULT_MARKDOWN_PATH",
-      "InputError",
       "RUN_MODE_CHOICES",
       "RUN_MODE_SUBJECT",
       "codependixConfigurationSchema",

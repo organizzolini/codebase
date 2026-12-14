@@ -1,13 +1,16 @@
 import path from "node:path";
 
-import { BoundaryCheckService, RunContextService } from "@codependix/core";
+import {
+  BoundaryCheckService,
+  GraphRunService,
+  RunContextService,
+} from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { CHECK_NAMES } from "@codependix/interface";
 import {
   CombinedOutputService,
   FORMAT_MARKDOWN,
   FORMAT_NAMES,
-  GraphRunService,
   ReportingService,
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
@@ -17,20 +20,17 @@ import { LoggerService } from "@codebase/observability";
 
 import { CONFIG_FLAG_SURFACE } from "./map.constants";
 
-import type {
-  BoundaryCheckOutcome,
-  BoundaryReportArguments,
-  GraphRunContext,
-} from "@codependix/core";
+import type { GraphRunContext, MapRunResult } from "@codependix/core";
 import type {
   CodependixRunMode,
   MapCommandOptions,
   RunMode,
 } from "@codependix/interface";
 import type {
+  BoundaryCheckOutcome,
+  BoundaryReportArguments,
   CombinedGraphExports,
   CombinedOutputFormat,
-  MapRunResult,
 } from "@codependix/output";
 
 /**

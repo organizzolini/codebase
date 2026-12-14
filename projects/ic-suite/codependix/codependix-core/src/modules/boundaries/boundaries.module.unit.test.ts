@@ -8,13 +8,11 @@ import {
 import { BoundariesModule } from "./boundaries.module";
 import { BoundariesService } from "./boundaries.service";
 import { BoundaryCyclesService } from "./boundary-cycles.service";
-import { BoundaryReportService } from "./boundary-report.service";
 import { BoundarySelectorService } from "./boundary-selector.service";
 
 const SERVICES = [
   BoundariesService,
   BoundaryCyclesService,
-  BoundaryReportService,
   BoundarySelectorService,
 ];
 

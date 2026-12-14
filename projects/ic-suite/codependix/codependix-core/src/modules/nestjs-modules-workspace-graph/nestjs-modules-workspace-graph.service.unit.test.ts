@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NestjsModulesWorkspaceGraphService } from "./nestjs-modules-workspace-graph.service";
 
-import type { NestjsModuleGraph } from "../module-graph/module-graph.types";
+import type { NestjsModuleGraph } from "@codependix/interface";
 
 describe(NestjsModulesWorkspaceGraphService, () => {
   let service: NestjsModulesWorkspaceGraphService;
@@ -128,42 +128,6 @@ describe(NestjsModulesWorkspaceGraphService, () => {
           target: "codependix-cli/LoggerModule",
         },
       ]);
-    });
-  });
-
-  describe("renderMermaid", () => {
-    it("renders every qualified module and edge in the workspace", () => {
-      const graph: NestjsModuleGraph = {
-        ambientModuleNames: [],
-        edges: [{ source: "MainModule", target: "LoggerModule" }],
-        isolatedModuleNames: [],
-        nodes: [
-          { declaringFile: "src/logger.module.ts", name: "LoggerModule" },
-          { declaringFile: "src/main.module.ts", name: "MainModule" },
-        ],
-        projectName: "codependix-cli",
-      };
-
-      const workspaceGraph = service.buildWorkspaceGraph([graph]);
-
-      expect(service.renderMermaid(workspaceGraph)).toBe(
-        [
-          "```mermaid",
-          "graph LR",
-          '  module_codependix_cli_LoggerModule["codependix-cli/LoggerModule"]',
-          '  module_codependix_cli_MainModule["codependix-cli/MainModule"]',
-          "  module_codependix_cli_MainModule --> module_codependix_cli_LoggerModule",
-          "```",
-        ].join("\n"),
-      );
-    });
-
-    it("states in words that the workspace has no NestJS modules", () => {
-      const workspaceGraph = service.buildWorkspaceGraph([]);
-
-      expect(service.renderMermaid(workspaceGraph)).toBe(
-        "_This workspace has no NestJS modules, in any project._",
-      );
     });
   });
 });

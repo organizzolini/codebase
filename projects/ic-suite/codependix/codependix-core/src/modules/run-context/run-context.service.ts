@@ -12,7 +12,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../neighborhood/neighborhood.types";
-import type { GraphRunContext, UnmatchedSelection } from "./run-context.types";
+import type { GraphRunContext } from "./run-context.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
@@ -20,6 +20,7 @@ import type {
   CodependixRunMode,
   MapCommandOptions,
 } from "@codependix/interface";
+import type { UnmatchedSelection } from "@codependix/output";
 
 /**
  * Resolves everything one run reads, once, before any pass runs. Every pass shares this one
@@ -82,7 +83,7 @@ export class RunContextService {
   }
 
   /**
-   * Loads each project's own configuration file at the configured path, keyed by name. A project with no file is normal, so it maps to `undefined` rather than failing.
+   * Loads each project's configuration file, keyed by name; a project with no file maps to `undefined`.
    */
   private async loadProjectConfigurations(args: {
     projectConfigurationPath: string;

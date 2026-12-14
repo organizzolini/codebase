@@ -4,17 +4,13 @@ import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
 import { TypescriptProjectService } from "./typescript-project.service";
-import {
-  DECLARATION_FILE_EXTENSION,
-  TYPESCRIPT_IMPORT_GRAPH_MERMAID_HEADER,
-  TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED,
-} from "./typescript.constants";
+import { DECLARATION_FILE_EXTENSION } from "./typescript.constants";
 
+import type { TypescriptProjectProgram } from "./typescript.types";
 import type {
   TypescriptImportGraph,
   TypescriptImportGraphEdge,
-  TypescriptProjectProgram,
-} from "./typescript.types";
+} from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -116,11 +112,6 @@ export class TypescriptImportGraphService {
       .toSorted((first, second) => first.localeCompare(second));
   }
 
-  /** Renders one file as a mermaid node, labelled with its relative path. */
-  private renderNode(fileName: string): string {
-    return `  ${this.toNodeIdentifier(fileName)}["${fileName}"]`;
-  }
-
   /** Resolves an import specifier to a real, absolute file path. */
   private resolveImportTarget(args: {
     containingFileName: string;
@@ -150,11 +141,6 @@ export class TypescriptImportGraphService {
         .getRootFileNames()
         .map((fileName) => this.typescriptProjectService.toRealPath(fileName)),
     );
-  }
-
-  /** Turns a relative file path into an identifier mermaid accepts. */
-  private toNodeIdentifier(fileName: string): string {
-    return `file_${fileName.replaceAll(/[^\dA-Za-z]/gu, "_")}`;
   }
 
   /** Expresses an absolute file path relative to its project, POSIX-style. */
@@ -198,25 +184,5 @@ export class TypescriptImportGraphService {
       ),
       projectName: projectProgram.project.name,
     };
-  }
-
-  /** Renders an import graph as a fenced mermaid diagram. */
-  renderMermaid(graph: TypescriptImportGraph): string {
-    if (graph.edges.length === 0) {
-      return TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED;
-    }
-
-    const lines = [
-      "```mermaid",
-      TYPESCRIPT_IMPORT_GRAPH_MERMAID_HEADER,
-      ...graph.fileNames.map((fileName) => this.renderNode(fileName)),
-      ...graph.edges.map(
-        (edge) =>
-          `  ${this.toNodeIdentifier(edge.source)} --> ${this.toNodeIdentifier(edge.target)}`,
-      ),
-      "```",
-    ];
-
-    return lines.join("\n");
   }
 }

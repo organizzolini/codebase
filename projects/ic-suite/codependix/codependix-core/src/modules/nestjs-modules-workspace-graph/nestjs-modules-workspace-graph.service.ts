@@ -1,16 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  NESTJS_MODULES_WORKSPACE_GRAPH_MERMAID_HEADER,
-  NESTJS_MODULES_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR,
-  NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED,
-} from "./nestjs-modules-workspace-graph.constants";
+import { NESTJS_MODULES_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR } from "./nestjs-modules-workspace-graph.constants";
 
-import type { NestjsModuleGraph } from "../module-graph/module-graph.types";
 import type {
+  NestjsModuleGraph,
   NestjsModulesWorkspaceGraph,
   NestjsModulesWorkspaceGraphEdge,
-} from "./nestjs-modules-workspace-graph.types";
+} from "@codependix/interface";
 
 /**
  * Builds the whole-workspace NestJS module graph, combining every project's module graph
@@ -45,19 +41,9 @@ export class NestjsModulesWorkspaceGraphService {
     return `${projectName}${NESTJS_MODULES_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR}${moduleName}`;
   }
 
-  /** Renders one qualified module name as a mermaid node. */
-  private renderNode(qualifiedModuleName: string): string {
-    return `  ${this.toNodeIdentifier(qualifiedModuleName)}["${qualifiedModuleName}"]`;
-  }
-
   /** Sorts names into a stable order. */
   private sortNames(names: string[]): string[] {
     return [...names].toSorted((first, second) => first.localeCompare(second));
-  }
-
-  /** Turns a qualified module name into an identifier mermaid accepts. */
-  private toNodeIdentifier(qualifiedModuleName: string): string {
-    return `module_${qualifiedModuleName.replaceAll(/[^\dA-Za-z]/gu, "_")}`;
   }
 
   // 🌎 Public Methods
@@ -86,25 +72,5 @@ export class NestjsModulesWorkspaceGraphService {
       .toSorted((first, second) => this.compareEdges(first, second));
 
     return { edges, moduleNames };
-  }
-
-  /** Renders the whole-workspace NestJS module graph as a mermaid diagram. */
-  renderMermaid(workspaceGraph: NestjsModulesWorkspaceGraph): string {
-    if (workspaceGraph.edges.length === 0) {
-      return NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED;
-    }
-
-    return [
-      "```mermaid",
-      NESTJS_MODULES_WORKSPACE_GRAPH_MERMAID_HEADER,
-      ...workspaceGraph.moduleNames.map((moduleName) =>
-        this.renderNode(moduleName),
-      ),
-      ...workspaceGraph.edges.map(
-        (edge) =>
-          `  ${this.toNodeIdentifier(edge.source)} --> ${this.toNodeIdentifier(edge.target)}`,
-      ),
-      "```",
-    ].join("\n");
   }
 }

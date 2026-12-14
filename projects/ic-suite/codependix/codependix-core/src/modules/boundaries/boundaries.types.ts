@@ -1,4 +1,7 @@
-import type { CodependixBoundaryRule } from "@codependix/interface";
+import type {
+  CodependixBoundaryLevel,
+  CodependixBoundaryRule,
+} from "@codependix/interface";
 // 🏷️ Types
 
 /** One graph cycle; `source` and `target` are its closing edge. */
@@ -36,35 +39,6 @@ export interface BoundaryNode {
   readonly project?: string | undefined;
   readonly tags?: readonly string[] | undefined;
 }
-
-/** One edge, or one cycle, breaking one declared rule. */
-export interface BoundaryViolation {
-  /**
-   * The whole cycle, closing node repeated, for an `acyclic` rule.
-   * Absent for an access rule, which has no path.
-   */
-  readonly cycle: readonly string[] | undefined;
-  readonly level: CodependixBoundaryLevel;
-  /** The sentence reported, whether the rule's own or the generated one. */
-  readonly message: string;
-  /**
-   * Projects this violation is charged to, sorted: an access rule's source,
-   * or every project owning a cycle node. Decides whether the run fails.
-   */
-  readonly projects: readonly string[];
-  /** The `name` of the rule that reported it. */
-  readonly rule: string;
-  readonly scope: string;
-  readonly source: string;
-  readonly target: string;
-}
-
-/** Level a graph is built at; finer than `CodependixGraphType`. */
-export type CodependixBoundaryLevel =
-  | "nestjsModules"
-  | "nxProjects"
-  | "python"
-  | "typescript";
 
 /** Bookkeeping of one depth-first cycle walk, passed as one object. */
 export interface CycleWalkState {

@@ -1,4 +1,4 @@
-import { InputError } from "@codependix/input";
+import { InputError } from "@codependix/interface";
 
 import type { ResolvedCodependixSelection } from "@codependix/input";
 

@@ -6,6 +6,7 @@
   "dependencies": {
     "@codependix/input": "workspace:*",
     "@codependix/interface": "workspace:*",
+    "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",

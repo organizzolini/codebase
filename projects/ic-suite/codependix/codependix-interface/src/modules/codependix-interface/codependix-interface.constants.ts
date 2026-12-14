@@ -58,6 +58,17 @@ export class ConfigurationPathRequiredError extends Error {
 }
 
 /**
+ * Thrown when a command line cannot be turned into a run. One class rather than one per cause:
+ * every cause means nothing ran and the flags need retyping. Only the wording varies.
+ */
+export class InputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InputError";
+  }
+}
+
+/**
  * Raised when no per-project configuration path was given.
  *
  * Names the setting that should have carried it, so the message says which

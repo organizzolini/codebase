@@ -1,17 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  FILE_IMPORTS_WORKSPACE_GRAPH_MERMAID_HEADER,
-  FILE_IMPORTS_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR,
-  FILE_IMPORTS_WORKSPACE_GRAPH_UNCONNECTED,
-} from "./file-imports-workspace-graph.constants";
+import { FILE_IMPORTS_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR } from "./file-imports-workspace-graph.constants";
 
-import type { PythonImportGraph } from "../python/python.types";
-import type { TypescriptImportGraph } from "../typescript/typescript.types";
 import type {
   FileImportsWorkspaceGraph,
   FileImportsWorkspaceGraphEdge,
-} from "./file-imports-workspace-graph.types";
+  PythonImportGraph,
+  TypescriptImportGraph,
+} from "@codependix/interface";
 
 /**
  * Builds the whole-workspace file-level import graph, combining every TypeScript and
@@ -46,19 +42,9 @@ export class FileImportsWorkspaceGraphService {
     return `${projectName}${FILE_IMPORTS_WORKSPACE_GRAPH_QUALIFIER_SEPARATOR}${fileName}`;
   }
 
-  /** Renders one qualified file name as a mermaid node. */
-  private renderNode(qualifiedFileName: string): string {
-    return `  ${this.toNodeIdentifier(qualifiedFileName)}["${qualifiedFileName}"]`;
-  }
-
   /** Sorts names into a stable order. */
   private sortNames(names: string[]): string[] {
     return [...names].toSorted((first, second) => first.localeCompare(second));
-  }
-
-  /** Turns a qualified file name into an identifier mermaid accepts. */
-  private toNodeIdentifier(qualifiedFileName: string): string {
-    return `file_${qualifiedFileName.replaceAll(/[^\dA-Za-z]/gu, "_")}`;
   }
 
   // 🌎 Public Methods
@@ -89,23 +75,5 @@ export class FileImportsWorkspaceGraphService {
       .toSorted((first, second) => this.compareEdges(first, second));
 
     return { edges, fileNames };
-  }
-
-  /** Renders the whole-workspace file-level import graph as a mermaid diagram. */
-  renderMermaid(workspaceGraph: FileImportsWorkspaceGraph): string {
-    if (workspaceGraph.edges.length === 0) {
-      return FILE_IMPORTS_WORKSPACE_GRAPH_UNCONNECTED;
-    }
-
-    return [
-      "```mermaid",
-      FILE_IMPORTS_WORKSPACE_GRAPH_MERMAID_HEADER,
-      ...workspaceGraph.fileNames.map((fileName) => this.renderNode(fileName)),
-      ...workspaceGraph.edges.map(
-        (edge) =>
-          `  ${this.toNodeIdentifier(edge.source)} --> ${this.toNodeIdentifier(edge.target)}`,
-      ),
-      "```",
-    ].join("\n");
   }
 }

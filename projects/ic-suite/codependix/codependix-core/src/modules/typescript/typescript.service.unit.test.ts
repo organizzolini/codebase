@@ -8,10 +8,10 @@ import { TypescriptProjectService } from "./typescript-project.service";
 import { TypescriptService } from "./typescript.service";
 
 import type {
-  TypescriptImportGraph,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./typescript.types";
+import type { TypescriptImportGraph } from "@codependix/interface";
 
 describe(TypescriptService, () => {
   let service: TypescriptService;
@@ -91,19 +91,6 @@ describe(TypescriptService, () => {
     expect(typescriptProjectService.discoverProjects).toHaveBeenCalledWith(
       projects,
       "configuration/tsconfig.json",
-    );
-  });
-
-  it("delegates renderMermaid to TypescriptImportGraphService", () => {
-    const graph = createMock<TypescriptImportGraph>();
-
-    vi.mocked(typescriptImportGraphService.renderMermaid).mockReturnValue(
-      "```mermaid\ngraph LR\n```",
-    );
-
-    expect(service.renderMermaid(graph)).toBe("```mermaid\ngraph LR\n```");
-    expect(typescriptImportGraphService.renderMermaid).toHaveBeenCalledWith(
-      graph,
     );
   });
 });

@@ -213,49 +213,4 @@ describe(ModuleGraphService, () => {
       ).toBe(".");
     });
   });
-
-  describe("renderMermaid", () => {
-    it("renders a fenced mermaid diagram of the modules and their edges", () => {
-      const graph = service.buildGraph(
-        [buildNode("MainModule", ["LoggerModule"]), buildNode("LoggerModule")],
-        "caelundas",
-      );
-
-      expect(service.renderMermaid(graph)).toBe(
-        [
-          "```mermaid",
-          "flowchart LR",
-          "  LoggerModule",
-          "  MainModule",
-          "  MainModule --> LoggerModule",
-          "```",
-        ].join("\n"),
-      );
-    });
-
-    it("renders an ambient module as a rounded node with a legend", () => {
-      const graph = service.buildGraph(
-        [
-          buildNode("MainModule", ["GlobalModule"]),
-          buildNode("FirstModule", ["GlobalModule"]),
-          buildNode("SecondModule", ["GlobalModule"]),
-          buildNode("GlobalModule"),
-        ],
-        "caelundas",
-      );
-
-      const diagram = service.renderMermaid(graph);
-
-      expect(diagram).toContain("GlobalModule([GlobalModule])");
-      expect(diagram).toContain("_Rounded modules are global");
-    });
-
-    it("states in words that an empty project has no modules to graph", () => {
-      const graph = service.buildGraph([], "caelundas");
-
-      expect(service.renderMermaid(graph)).toBe(
-        "_This project defines no NestJS modules to graph._",
-      );
-    });
-  });
 });

@@ -10,7 +10,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { InvalidProjectGraphError } from "./neighborhood.constants";
 import { NeighborhoodService } from "./neighborhood.service";
 
-import type { Neighborhood, NxProject } from "./neighborhood.types";
+import type { NxProject } from "./neighborhood.types";
+import type { Neighborhood } from "@codependix/interface";
 import type { ProjectGraph } from "@nx/devkit";
 
 vi.mock("@nx/devkit", () => ({
@@ -430,80 +431,6 @@ describe(NeighborhoodService, () => {
       expect(
         service.resolveDependencyClosure(graph, ["a", "missing"]),
       ).toStrictEqual(["a", "b"]);
-    });
-  });
-
-  describe("renderMermaid", () => {
-    it("renders the neighborhood and marks the project it centres on", () => {
-      const graph = buildGraph({ caelundas: [["logger", "static"]] });
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["caelundas", "logger"]),
-        ),
-        "caelundas",
-      );
-
-      expect(service.renderMermaid(neighborhood)).toBe(
-        [
-          "```mermaid",
-          "graph LR",
-          '  caelundas["caelundas"]',
-          '  logger["logger"]',
-          "  caelundas --> logger",
-          "  classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px",
-          "  class caelundas subject",
-          "```",
-        ].join("\n"),
-      );
-    });
-
-    it("draws an implicit edge dotted and explains it", () => {
-      const graph = buildGraph({ lexico: [["lexico-components", "implicit"]] });
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["lexico", "lexico-components"]),
-        ),
-        "lexico",
-      );
-
-      const diagram = service.renderMermaid(neighborhood);
-
-      expect(diagram).toContain("lexico -.-> lexico_components");
-      expect(diagram).toContain("_Dashed edges are dependencies Nx inferred");
-    });
-
-    it("states in words that an unconnected project has no neighbors", () => {
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          buildGraph({}),
-          buildProjects(["affirmancy"]),
-        ),
-        "affirmancy",
-      );
-
-      expect(service.renderMermaid(neighborhood)).toBe(
-        "_This project has no immediate Nx dependencies or dependents._",
-      );
-    });
-
-    it("gives a hyphenated project name an identifier mermaid accepts", () => {
-      const graph = buildGraph({ "codometer-cli": [["logger", "static"]] });
-      const neighborhood = readNeighborhood(
-        service.buildNeighborhoods(
-          graph,
-          buildProjects(["codometer-cli", "logger"]),
-        ),
-        "codometer-cli",
-      );
-
-      expect(service.renderMermaid(neighborhood)).toContain(
-        '  codometer_cli["codometer-cli"]',
-      );
-      expect(service.renderMermaid(neighborhood)).toContain(
-        "  codometer_cli --> logger",
-      );
     });
   });
 });

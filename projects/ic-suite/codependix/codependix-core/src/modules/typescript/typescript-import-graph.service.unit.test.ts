@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -6,7 +6,6 @@ import { buildFixtureProgram } from "../../../testing/programs";
 
 import { TypescriptImportGraphService } from "./typescript-import-graph.service";
 import { TypescriptProjectService } from "./typescript-project.service";
-import { TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED } from "./typescript.constants";
 
 /** Builds a graph from in-memory files, through a real fixture program. */
 function buildGraph(
@@ -20,15 +19,6 @@ function buildGraph(
 }
 
 describe(TypescriptImportGraphService, () => {
-  let service: TypescriptImportGraphService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(
-      TypescriptImportGraphService,
-      { providers: [TypescriptProjectService] },
-    ));
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       TypescriptImportGraphService,
@@ -133,31 +123,5 @@ describe(TypescriptImportGraphService, () => {
           edge.source === "src/index.ts" && edge.target === "src/helper.ts",
       ),
     ).toHaveLength(1);
-  });
-
-  it("renders the unconnected message when a project has no internal imports", () => {
-    const graph = buildGraph({
-      "package.json": '{"type":"module"}',
-      "src/index.ts": "export const value = 1;\n",
-    });
-
-    expect(service.renderMermaid(graph)).toBe(
-      TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED,
-    );
-  });
-
-  it("renders a fenced mermaid diagram with every file and edge", () => {
-    const graph = buildGraph({
-      "package.json": '{"type":"module"}',
-      "src/helper.ts": "export function helper(): void {}\n",
-      "src/index.ts": 'import { helper } from "./helper.js";\nhelper();\n',
-    });
-    const mermaid = service.renderMermaid(graph);
-
-    expect(mermaid).toContain("```mermaid");
-    expect(mermaid).toContain("graph LR");
-    expect(mermaid).toContain('["src/index.ts"]');
-    expect(mermaid).toContain('["src/helper.ts"]');
-    expect(mermaid).toContain("-->");
   });
 });

@@ -1,22 +1,19 @@
 import {
-  type BoundaryCheckOutcome,
   BoundaryCheckService,
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
-  type BoundaryViolation,
   type GraphRunContext,
-  type JudgedBoundaryFinding,
+  GraphRunService,
   RunContextService,
 } from "@codependix/core";
 import {
   ConfigurationService,
-  InputError,
   missingInputError,
   RUN_MODE_SUBJECT,
 } from "@codependix/input";
+import { InputError } from "@codependix/interface";
 import {
+  BoundaryOutcomeReportService,
+  BoundaryReportService,
   CombinedOutputService,
-  GraphRunService,
   ReportingService,
 } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
@@ -34,7 +31,12 @@ import type {
   MapCommandOptions,
   RunMode,
 } from "@codependix/interface";
-import type { CombinedGraphExports } from "@codependix/output";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryViolation,
+  CombinedGraphExports,
+  JudgedBoundaryFinding,
+} from "@codependix/output";
 
 /**
  * Builds the shape `GraphRunService.run` resolves — a `GraphRunOutcome` and every

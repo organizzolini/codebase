@@ -7,7 +7,8 @@ import { PythonImportGraphService } from "./python-import-graph.service";
 import { PythonProjectService } from "./python-project.service";
 import { PythonService } from "./python.service";
 
-import type { PythonImportGraph, PythonProject } from "./python.types";
+import type { PythonProject } from "./python.types";
+import type { PythonImportGraph } from "@codependix/interface";
 
 describe(PythonService, () => {
   let service: PythonService;
@@ -71,16 +72,5 @@ describe(PythonService, () => {
     expect(pythonProjectService.discoverProjects).toHaveBeenCalledWith(
       projects,
     );
-  });
-
-  it("delegates renderMermaid to PythonImportGraphService", () => {
-    const graph = createMock<PythonImportGraph>();
-
-    vi.mocked(pythonImportGraphService.renderMermaid).mockReturnValue(
-      "```mermaid\ngraph LR\n```",
-    );
-
-    expect(service.renderMermaid(graph)).toBe("```mermaid\ngraph LR\n```");
-    expect(pythonImportGraphService.renderMermaid).toHaveBeenCalledWith(graph);
   });
 });
