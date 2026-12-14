@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { NeighborhoodModule } from "../neighborhood/neighborhood.module";
+import { NeighborhoodModule } from "../../../neighborhood/neighborhood.module";
 
 import { GraphRunService } from "./graph-run.service";
 import { ProjectGraphsModule } from "./modules/project-graphs/project-graphs.module";

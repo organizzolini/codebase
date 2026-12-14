@@ -5,11 +5,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 
 import { RunContextService } from "./run-context.service";
 
-import type { NxProject } from "../neighborhood/neighborhood.types";
+import type { NxProject } from "../../../neighborhood/neighborhood.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 
 /** The configuration path every run is handed. */

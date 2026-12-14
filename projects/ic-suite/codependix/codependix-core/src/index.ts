@@ -33,12 +33,6 @@ export { BoundaryFailureService } from "./modules/boundaries/modules/boundary-ch
 export { BoundaryGraphService } from "./modules/boundaries/modules/boundary-check/boundary-graph.service";
 export { FileImportsWorkspaceGraphModule } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.module";
 export { FileImportsWorkspaceGraphService } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
-export { GraphRunModule } from "./modules/graph-run/graph-run.module";
-export { GraphRunService } from "./modules/graph-run/graph-run.service";
-export type { MapRunResult } from "./modules/graph-run/graph-run.types";
-export { PathQueryModule } from "./modules/graph-run/modules/path-query/path-query.module";
-export { PathQueryService } from "./modules/graph-run/modules/path-query/path-query.service";
-export type { PathQueryArguments } from "./modules/graph-run/modules/path-query/path-query.types";
 export { MODULE_GRAPH_AMBIENT_MINIMUM_MODULES } from "./modules/module-graph/module-graph.constants";
 export { ModuleGraphModule } from "./modules/module-graph/module-graph.module";
 export { ModuleGraphService } from "./modules/module-graph/module-graph.service";
@@ -70,9 +64,22 @@ export { PythonProjectService } from "./modules/python/python-project.service";
 export { PythonModule } from "./modules/python/python.module";
 export { PythonService } from "./modules/python/python.service";
 export type { PythonProject } from "./modules/python/python.types";
-export { RunContextModule } from "./modules/run-context/run-context.module";
-export { RunContextService } from "./modules/run-context/run-context.service";
-export type { GraphRunContext } from "./modules/run-context/run-context.types";
+export { GraphRunModule } from "./modules/run/modules/graph-run/graph-run.module";
+export { GraphRunService } from "./modules/run/modules/graph-run/graph-run.service";
+export type { MapRunResult } from "./modules/run/modules/graph-run/graph-run.types";
+export { PathQueryModule } from "./modules/run/modules/graph-run/modules/path-query/path-query.module";
+export { PathQueryService } from "./modules/run/modules/graph-run/modules/path-query/path-query.service";
+export type { PathQueryArguments } from "./modules/run/modules/graph-run/modules/path-query/path-query.types";
+export { RunContextModule } from "./modules/run/modules/run-context/run-context.module";
+export { RunContextService } from "./modules/run/modules/run-context/run-context.service";
+export type { GraphRunContext } from "./modules/run/modules/run-context/run-context.types";
+export { RunModule } from "./modules/run/run.module";
+export { RunService } from "./modules/run/run.service";
+export type {
+  MapRun,
+  PathCommandOptions,
+  PathRun,
+} from "./modules/run/run.types";
 export { TypescriptImportGraphService } from "./modules/typescript/typescript-import-graph.service";
 export { TypescriptProjectService } from "./modules/typescript/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";

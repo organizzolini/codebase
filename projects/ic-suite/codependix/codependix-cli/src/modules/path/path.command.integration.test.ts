@@ -14,8 +14,8 @@ import { CodependixCliModule } from "../../codependix-cli.module";
 
 import { PathCommand } from "./path.command";
 
-import type { PathCommandOptions } from "./path.types";
 import type { CapturedOutput } from "@codebase/testing";
+import type { PathCommandOptions } from "@codependix/core";
 
 const PROJECT_GRAPH = {
   dependencies: {

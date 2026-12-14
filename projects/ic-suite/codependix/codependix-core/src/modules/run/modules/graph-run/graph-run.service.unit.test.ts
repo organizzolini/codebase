@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 
 import { GraphRunService } from "./graph-run.service";
 import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";

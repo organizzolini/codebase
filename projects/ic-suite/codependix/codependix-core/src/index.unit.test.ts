@@ -42,6 +42,8 @@ describe("codependix-core index", () => {
       "PythonService",
       "RunContextModule",
       "RunContextService",
+      "RunModule",
+      "RunService",
       "TypescriptImportGraphService",
       "TypescriptModule",
       "TypescriptProjectService",

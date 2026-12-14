@@ -2,7 +2,7 @@ import { ConfigurationModule } from "@codependix/input";
 import { DeliveryModule, MermaidModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
-import { PythonModule } from "../../../python/python.module";
+import { PythonModule } from "../../../../../python/python.module";
 
 import { PythonImportsService } from "./python-imports.service";
 

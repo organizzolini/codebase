@@ -1,6 +1,6 @@
 # codependix-core
 
-Boundary rule validation, cycle detection, and the file-import, NestJS module, and Nx project graphs for Codependix. It depends on `@codependix/input` and `@codependix/interface`.
+Boundary rule validation, cycle detection, and the file-import, NestJS module, and Nx project graphs for Codependix. It depends on `@codependix/input`, `@codependix/interface`, and `@codependix/output`.
 
 ## Modules
 
@@ -12,6 +12,6 @@ Boundary rule validation, cycle detection, and the file-import, NestJS module, a
 - `nestjs-modules-workspace-graph/` — Builds the whole-workspace NestJS module graph (`NestjsModulesWorkspaceGraphService`).
 - `nestjs-project/` — Discovers the workspace's `framework:nestjs` projects and explores each one's container (`NestjsProjectService`).
 - `python/` — Discovers the workspace's Python projects and lists each one's source files (`PythonProjectService`).
-- `run-context/` — Resolves everything one run reads, once, before any pass runs (`RunContextService`).
+- `run/` — The whole run behind `map` and `path`: resolves, builds, renders, writes, and hands its host what to log and print (`RunService`). Holds `graph-run/` (every configured graph export, one pass per graph type, and path queries) and `run-context/` (everything one run reads, resolved once).
 - `typescript/` — Discovers the workspace's TypeScript projects and builds a `ts.Program` for each one (`TypescriptProjectService`).
 - `workspace-graph/` — Builds the whole-repository Nx dependency graph, with every project and edge (`WorkspaceGraphService`).

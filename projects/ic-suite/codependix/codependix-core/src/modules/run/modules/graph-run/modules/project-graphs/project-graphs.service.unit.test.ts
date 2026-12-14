@@ -13,14 +13,14 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ModuleGraphService } from "../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
+import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
+import { TypescriptService } from "../../../../../typescript/typescript.service";
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
+import type { TypescriptProjectProgram } from "../../../../../typescript/typescript.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
-import type { TypescriptProjectProgram } from "../../../typescript/typescript.types";
 import type {
   Neighborhood,
   NestjsModuleGraph,

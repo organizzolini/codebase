@@ -8,13 +8,13 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { ModuleGraphService } from "../../../module-graph/module-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
-import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../python/python.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
+import { FileImportsWorkspaceGraphService } from "../../../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
+import { PythonService } from "../../../../../python/python.service";
+import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,

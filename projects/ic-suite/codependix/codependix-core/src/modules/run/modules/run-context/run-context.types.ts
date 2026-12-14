@@ -3,7 +3,7 @@
 import type {
   NxProject,
   NxProjectGraph,
-} from "../neighborhood/neighborhood.types";
+} from "../../../neighborhood/neighborhood.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,

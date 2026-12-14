@@ -9,10 +9,10 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { PythonService } from "../../../python/python.service";
+import { PythonService } from "../../../../../python/python.service";
 import { FILE_IMPORTS_GRAPH_TYPE } from "../../graph-run.constants";
 
-import type { PythonProject } from "../../../python/python.types";
+import type { PythonProject } from "../../../../../python/python.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
 import type { PythonImportGraphExport } from "../../graph-run.types";
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 
 import {
   EMPTY_GRAPH_RUN_OUTCOME,

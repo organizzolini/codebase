@@ -11,19 +11,19 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../module-graph/module-graph.service";
-import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
+import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
+import { TypescriptService } from "../../../../../typescript/typescript.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
   NX_PROJECTS_GRAPH_TYPE,
 } from "../../graph-run.constants";
 
-import type { NxProject } from "../../../neighborhood/neighborhood.types";
-import type { NestjsProject } from "../../../nestjs-project/nestjs-project.types";
+import type { NxProject } from "../../../../../neighborhood/neighborhood.types";
+import type { NestjsProject } from "../../../../../nestjs-project/nestjs-project.types";
+import type { TypescriptProject } from "../../../../../typescript/typescript.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
-import type { TypescriptProject } from "../../../typescript/typescript.types";
 import type {
   NestjsModuleGraphExport,
   TypescriptImportGraphExport,

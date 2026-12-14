@@ -427,7 +427,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-core"] },
         kind: "allow",
         message:
-          "codependix-core holds every analysis and the run: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the contracts, the resolved configuration, and the output package it delivers through, is called by a host rather than calling one, and may never reach the host above it.",
+          "codependix-core holds every analysis and the whole run behind `map` and `path`: the three graph builders, the boundary check that reads them, and the passes that hand each result to the renderer. It reads the contracts, the resolved configuration, and the output package it delivers through, is called by a host rather than calling one, and may never reach the host above it.",
         name: "codependix-core-layer",
         to: {
           tags: [
@@ -460,7 +460,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-cli"] },
         kind: "allow",
         message:
-          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, the four analyzers read both, the output renderer reads all of them, and the command-line host composes the lot.",
+          "The codependix chain points one way: core is the contracts leaf, configuration resolves the config file and the command line over it, core runs the whole map and path, and the command-line host only parses options, prints, logs, and sets the exit code.",
         name: "codependix-cli-layer",
         to: {
           tags: [

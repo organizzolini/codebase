@@ -1,14 +1,7 @@
-import path from "node:path";
-
-import {
-  BoundaryCheckService,
-  GraphRunService,
-  RunContextService,
-} from "@codependix/core";
+import { RunService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { CHECK_NAMES } from "@codependix/interface";
 import {
-  CombinedOutputService,
   FORMAT_MARKDOWN,
   FORMAT_NAMES,
   ReportingService,
@@ -18,20 +11,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CONFIG_FLAG_SURFACE } from "./map.constants";
-
-import type { GraphRunContext, MapRunResult } from "@codependix/core";
-import type {
-  CodependixRunMode,
-  MapCommandOptions,
-  RunMode,
-} from "@codependix/interface";
-import type {
-  BoundaryCheckOutcome,
-  BoundaryReportArguments,
-  CombinedGraphExports,
-  CombinedOutputFormat,
-} from "@codependix/output";
+import type { MapRun } from "@codependix/core";
+import type { MapCommandOptions } from "@codependix/interface";
 
 /**
  * CLI entry point for the codependix dependency graph workflow.
@@ -49,13 +30,10 @@ export class MapCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly graphRunService: GraphRunService,
-    private readonly boundaryCheckService: BoundaryCheckService,
-    private readonly combinedOutputService: CombinedOutputService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
     private readonly reportingService: ReportingService,
-    private readonly runContextService: RunContextService,
+    private readonly runService: RunService,
   ) {
     super();
     this.logger.setContext(MapCommand.name);
@@ -68,127 +46,39 @@ export class MapCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * What a boundary pass found, added only when `--format` or an output path was given.
+   * Logs what a run found, in the order it found it, and fails the run when a pass did. Both
+   * passes are weighed independently, so one failure never hides the other's.
    */
-  private buildBoundaryReport(args: {
-    boundaryOutcome: BoundaryCheckOutcome | undefined;
-    context: GraphRunContext;
-    options: MapCommandOptions;
-  }): BoundaryReportArguments | undefined {
-    const { boundaryOutcome, context, options } = args;
-    const asked =
-      options.format !== undefined ||
-      options.jsonOutput !== undefined ||
-      options.markdownOutput !== undefined;
+  private report(run: MapRun): void {
+    if (run.rejections.length > 0) {
+      this.logger.error("🕸️ Rejected the command line", undefined, {
+        reasons: run.rejections,
+      });
+      process.exitCode = 1;
+      return;
+    }
 
-    if (boundaryOutcome === undefined || !asked) return undefined;
+    if (run.unmatched !== undefined) {
+      this.reportingService.reportUnmatchedSelection(run.unmatched);
+    }
 
-    return {
-      judgedProjects: context.selectedProjects.map((project) => project.name),
-      outcome: boundaryOutcome,
-    };
-  }
+    if (run.exportRun !== undefined) {
+      this.reportingService.reportEmptySelection(
+        run.exportRun.outcome.results.length +
+          run.exportRun.outcome.failures.length,
+      );
+    }
 
-  /**
-   * Resolves the context every pass reads and warns on unmatched `--projects` or `--tags` entries.
-   * Warned first, since a typo narrows silently.
-   */
-  private async resolveContext(args: {
-    mode: CodependixRunMode;
-    options: MapCommandOptions;
-  }): Promise<GraphRunContext> {
-    const context = await this.runContextService.build({
-      ...args,
-      configuration: this.configurationService.requireConfigurationPath(
-        args.options.config,
-        CONFIG_FLAG_SURFACE,
-      ),
-      workingDirectory: path.resolve(args.options.directory ?? process.cwd()),
-    });
-
-    this.reportingService.reportUnmatchedSelection(
-      this.runContextService.findUnmatchedSelection(context),
-    );
-
-    return context;
-  }
-
-  /**
-   * Writes the combined output: every active graph's data, plus the boundary findings when `buildBoundaryReport` carries them.
-   */
-  private runCombinedOutput(args: {
-    boundaryOutcome: BoundaryCheckOutcome | undefined;
-    combinedGraphs: CombinedGraphExports | undefined;
-    context: GraphRunContext;
-    format: CombinedOutputFormat;
-    options: MapCommandOptions;
-  }): void {
-    const { combinedGraphs, context, options } = args;
-    const boundaries = this.buildBoundaryReport({
-      boundaryOutcome: args.boundaryOutcome,
-      context,
-      options,
-    });
-
-    if (combinedGraphs === undefined && boundaries === undefined) return;
-
-    this.combinedOutputService.run({
-      boundaries,
-      format: args.format,
-      graphs: combinedGraphs ?? {},
-      jsonOutputPath: options.jsonOutput,
-      markdownOutputPath: options.markdownOutput,
-      workingDirectory: context.workingDirectory,
-    });
-  }
-
-  /**
-   * Runs the export pass and warns when nothing was selected. Returns the whole-workspace graph data too, so combined output needs no second run.
-   */
-  private async runExports(context: GraphRunContext): Promise<MapRunResult> {
-    const result = await this.graphRunService.run(context);
-
-    this.reportingService.reportEmptySelection(
-      result.outcome.results.length + result.outcome.failures.length,
-    );
-
-    return result;
-  }
-
-  /**
-   * Runs a resolved mode's passes and reports them. Both run directly to keep `run`'s call stack
-   * within the callidescope depth limit.
-   */
-  private async runMode(args: {
-    format: CombinedOutputFormat;
-    mode: RunMode;
-    options: MapCommandOptions;
-  }): Promise<void> {
-    const { format, mode, options } = args;
-    const context = await this.resolveContext({
-      mode: mode.writes ? "write" : "check",
-      options,
-    });
-    const exportRun = this.configurationService.touchesFiles(mode)
-      ? await this.runExports(context)
-      : undefined;
-    const boundaryOutcome = mode.checksBoundaries
-      ? await this.boundaryCheckService.run(context)
-      : undefined;
-
-    this.runCombinedOutput({
-      boundaryOutcome,
-      combinedGraphs: exportRun?.combinedGraphs,
-      context,
-      format,
-      options,
-    });
+    if (run.failure !== undefined) {
+      this.reportingService.reportFailure(run.failure.error);
+      return;
+    }
 
     if (
       !this.reportingService.reportPassOutcomes({
-        boundaryOutcome,
-        exportRun,
-        selectedProjects: context.selectedProjects,
+        boundaryOutcome: run.boundaryOutcome,
+        exportRun: run.exportRun,
+        selectedProjects: run.selectedProjects,
       })
     ) {
       process.exitCode = 1;
@@ -196,8 +86,8 @@ export class MapCommand extends CommandRunner {
     }
 
     this.reportingService.reportSuccess({
-      boundaryOutcome,
-      exportOutcome: exportRun?.outcome,
+      boundaryOutcome: run.boundaryOutcome,
+      exportOutcome: run.exportRun?.outcome,
     });
   }
 
@@ -411,32 +301,11 @@ export class MapCommand extends CommandRunner {
     return this.configurationService.parseFlagOption(value);
   }
 
-  /**
-   * Runs whatever the command line asked for: exports, boundaries, or both. Both passes are weighed
-   * independently, so one failure never hides the other's.
-   */
+  /** Runs what the command line asked for in the working directory, then logs what it found. */
   async run(
     _passedParameters: string[],
     options: MapCommandOptions = {},
   ): Promise<void> {
-    try {
-      const { errors, mode } =
-        await this.configurationService.selectMode(options);
-      const { errors: formatErrors, format } =
-        this.combinedOutputService.resolveFormat(options.format);
-      const rejections = [...errors, ...formatErrors];
-
-      if (rejections.length > 0) {
-        this.logger.error("🕸️ Rejected the command line", undefined, {
-          reasons: rejections,
-        });
-        process.exitCode = 1;
-        return;
-      }
-
-      await this.runMode({ format, mode, options });
-    } catch (error) {
-      this.reportingService.reportFailure(error);
-    }
+    this.report(await this.runService.mapGraphs(options, process.cwd()));
   }
 }

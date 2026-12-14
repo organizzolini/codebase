@@ -13,7 +13,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PythonService } from "../../../python/python.service";
+import { PythonService } from "../../../../../python/python.service";
 
 import { PythonImportsService } from "./python-imports.service";
 

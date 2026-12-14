@@ -4,12 +4,13 @@
 
 **Builds codependix's three graphs and judges them against declared boundary rules, reporting the edges and cycles that break them.**
 
-One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`:
+One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
-- Boundaries: `boundaries/`, `boundary-check/`, and `run-context/` evaluate rules against a graph and check every level of a workspace.
+- Boundaries: `boundaries/` and `boundary-check/` evaluate rules against a graph and check every level of a workspace.
 - File imports: `file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
 - NestJS modules: `module-graph/`, `nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
+- The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and never logs; `@codependix/cli` logs what it returns and sets the exit code.
 
 Codependix draws graphs at three levels and says nothing about whether their
 shape is allowed. This turns it from a documentation tool into a gate, at all

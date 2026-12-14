@@ -4,14 +4,14 @@ import { ConfigurationService } from "@codependix/input";
 import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 
 import { emptySelectionError } from "./run-context.constants";
 
 import type {
   NxProject,
   NxProjectGraph,
-} from "../neighborhood/neighborhood.types";
+} from "../../../neighborhood/neighborhood.types";
 import type { GraphRunContext } from "./run-context.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
