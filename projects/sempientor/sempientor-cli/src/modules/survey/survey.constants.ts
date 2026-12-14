@@ -10,7 +10,6 @@ export const KIND_OPTIONS = {
     "form",
     "language",
     "maximumCandidatesPerSense",
-    "maximumDepth",
     "minimumProductivity",
   ],
   phonotactic: [

@@ -26,31 +26,9 @@ const MOCKS = [
   SempientorSurveySemanticService,
 ];
 
-const SENSE = {
-  affixId: "a",
-  created: 1,
-  depth: 1,
-  existing: 0,
-  form: "un",
-  kind: "prefix",
-  position: 0,
-  produces: [],
-  selects: [],
-  senseId: "s",
-  truncated: true,
-  weight: 2,
-};
 const SUMMARY: ComposeCandidatesSummary = {
-  candidatesCreated: 4,
-  candidatesExisting: 1,
-  candidatesGap: 3,
-  candidatesOccupied: 2,
-  occupanciesCreated: 2,
   readingsCreated: 6,
   readingsTotal: 9,
-  senses: [SENSE],
-  sensesSkipped: 1,
-  sensesUnproductive: 0,
   surveyId: "survey",
 };
 
@@ -147,7 +125,6 @@ describe(SurveyCommand, () => {
     expect(instance.parseForm("un")).toBe("un");
     expect(instance.parseLanguage("fr")).toBe("fr");
     expect(instance.parseMaximumCandidatesPerSense("9")).toBe(9);
-    expect(instance.parseMaximumDepth("2")).toBe(2);
     expect(instance.parseMinimumProductivity("3")).toBe(3);
     expect(instance.parseLimit("40")).toBe(40);
     expect(instance.parseMaximumCoda("2")).toBe(2);
@@ -168,7 +145,7 @@ describe(SurveyCommand, () => {
     expect.hasAssertions();
 
     const { compose, instance, logger, score } = await build();
-    const options = { form: "un", language: "en", maximumDepth: 2 };
+    const options = { form: "un", language: "en" };
 
     await instance.run(["morphological"], options);
 
@@ -178,17 +155,9 @@ describe(SurveyCommand, () => {
       expect.stringContaining("Surveyed"),
       undefined,
       {
-        candidatesCreated: 4,
-        candidatesExisting: 1,
-        candidatesGap: 3,
-        candidatesOccupied: 2,
-        occupanciesCreated: 2,
         readingsCreated: 6,
         readingsScored: READINGS_SCORED,
         readingsTotal: 9,
-        sensesSkipped: 1,
-        sensesTruncated: 1,
-        sensesUnproductive: 0,
         surveyId: "survey",
       },
     );
@@ -314,7 +283,7 @@ describe(SurveyCommand, () => {
     ],
     ["phonotactic", { bins: 4, size: 5 }, "--bins, --size"],
     ["phonotactic", { form: "un" }, "--form"],
-    ["semantic", { maximumDepth: 2 }, "--maximum-depth"],
+    ["semantic", { maximumCoda: 2 }, "--maximum-coda"],
   ])(
     "refuses an option the %s survey does not take, naming the kind and the option, and calls no service",
     async (kind, options, flags) => {

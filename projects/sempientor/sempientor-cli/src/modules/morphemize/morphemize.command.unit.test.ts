@@ -11,10 +11,10 @@ const SUMMARY = {
   entriesRead: 5,
   linesRead: 7,
   malformed: 1,
-  morphemizationsWritten: 4,
   otherLanguage: 1,
   partsWritten: 8,
   resumedFrom: 10,
+  splitsWritten: 4,
   unmatched: 0,
   unmorphemized: 2,
 };

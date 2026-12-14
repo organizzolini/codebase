@@ -31,12 +31,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **letter**: One alphabetic character of a word; `semant` accepts only words made of letters.
 - **lexicon**: The Wiktionary-derived dictionary of attested words that `ingest` reads and `backfill-pronunciations` fills the gaps of.
 - **morpheme**: One atomic piece of words that is not a discovered affix: a root, circumfix, infix or interfix. Prefixes and suffixes are affixes.
-- **morphemization**: One reading of how an ingested word decomposes into ordered morphemes, which the `morphemize` command writes.
 - **morphemize**: The command that reads a local lexicon snapshot into the morphemes and attested affixes composing each ingested word, resuming after the last committed batch.
 - **morphological**: Of how a word is built from morphemes, as in the morphological readings `semant` explores.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **nucleus**: The vowel segments at the heart of a syllable, which `--maximum-nucleus` bounds in the phonotactic survey.
-- **occupancy**: The record that an attested word occupies a candidate's form; the survey command reports how many a run adds.
 - **occupy**: To be an attested word spelled exactly as a candidate form.
 - **onset**: The consonants that open a syllable, which `--maximum-onset` bounds in the phonotactic survey.
 - **phase**: One of the three steps of an assay, which a resumed run continues in.
@@ -59,7 +57,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transcription**: One phonemic IPA string of an English word, which the learn-phonotactics command counts once per lemma and logs as learned or skipped.
 - **unattested**: Describes an enumerated sound sequence that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **unmorphemized**: Describes a word whose etymology templates state no decomposition, recorded by `morphemize` with no parts.
-- **unproductive**: Describes an affix sense with fewer members than the minimum productivity, which the survey leaves out and counts.
 - **unrated**: Counts the readings a judge's reply left without a rating, which the run does not offer again.
 - **unseen**: Counts the segments and pairs of a sequence that the corpus never shows, which the survey logs beside its score.
 

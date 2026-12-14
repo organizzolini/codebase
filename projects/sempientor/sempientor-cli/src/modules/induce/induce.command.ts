@@ -3,10 +3,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
+  SEMPIENTOR_AFFIX_KINDS,
   SempientorDiffAffixSensesService,
   SempientorInduceDefinitionsService,
 } from "@codebase/sempientor-core";
-import { affixKinds } from "@codebase/sempientor-db";
 
 import { positiveNumberSchema } from "../../sempientor-cli.constants";
 
@@ -75,15 +75,15 @@ export class InduceCommand extends CommandRunner {
 
   /** Parses `--kind`, which must be an affix kind. */
   @Option({
-    description: `Only affixes of this kind: ${affixKinds.join(", ")}`,
+    description: `Only affixes of this kind: ${SEMPIENTOR_AFFIX_KINDS.join(", ")}`,
     flags: "-k, --kind <kind>",
   })
   parseKind(value: string): InduceCommandOptions["kind"] {
-    const kind = affixKinds.find((known) => known === value);
+    const kind = SEMPIENTOR_AFFIX_KINDS.find((known) => known === value);
 
     if (kind === undefined) {
       throw new Error(
-        `Unknown kind "${value}"; use one of ${affixKinds.join(", ")}.`,
+        `Unknown kind "${value}"; use one of ${SEMPIENTOR_AFFIX_KINDS.join(", ")}.`,
       );
     }
 

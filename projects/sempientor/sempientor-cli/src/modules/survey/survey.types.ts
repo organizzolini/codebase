@@ -23,9 +23,6 @@ export interface SurveyCommandOptions {
   /** The most consonants closing a syllable. */
   readonly maximumCoda?: number;
 
-  /** The most affixes a candidate may carry. */
-  readonly maximumDepth?: number;
-
   /** The most segments in a syllable's nucleus. */
   readonly maximumNucleus?: number;
 

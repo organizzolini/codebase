@@ -16,15 +16,15 @@ import { KIND_OPTIONS, toFlag, TOP_GAPS } from "./survey.constants";
 import type { SurveyCommandOptions } from "./survey.types";
 
 /**
- * Surveys a kind of gap and logs the counts: morphological composes candidate
- * forms from the induced affix senses, phonotactic enumerates the monosyllables
+ * Surveys a kind of gap and logs the counts: morphological composes a reading
+ * of every induced affix sense on every root, phonotactic enumerates the monosyllables
  * English permits, and each is linked to the attested words that occupy it;
  * semantic records the empty cells of a reduced space of meanings.
  */
 @Command({
   arguments: "<kind> [seed...]",
   description:
-    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies every induced affix sense to every root that is a word, and records each form with its parts and senses as a reading, flagged for a broken spelling, an existing word and a base part of speech the sense does not select, never dropped; it also records candidates to the depth asked, occupied when an attested word is spelled as it, a gap otherwise; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
+    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies every induced affix sense to every root that is a word, and records each form with its parts and senses as a reading, flagged for a broken spelling, an existing word and a base part of speech the sense does not select, never dropped; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
   name: "survey",
 })
 @Injectable()
@@ -151,7 +151,7 @@ export class SurveyCommand extends CommandRunner {
 
   /** Parses `--maximum-candidates-per-sense`, the most bases per sense. */
   @Option({
-    description: "Most roots or bases one affix sense is applied to",
+    description: "Most roots one affix sense is applied to",
     flags: "-c, --maximum-candidates-per-sense <count>",
   })
   parseMaximumCandidatesPerSense(value: string): number {
@@ -164,15 +164,6 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-coda <count>",
   })
   parseMaximumCoda(value: string): number {
-    return Number.parseInt(value, 10);
-  }
-
-  /** Parses `--maximum-depth`, the most affixes a candidate carries. */
-  @Option({
-    description: "Most affixes a candidate may carry, 1 by default",
-    flags: "-d, --maximum-depth <count>",
-  })
-  parseMaximumDepth(value: string): number {
     return Number.parseInt(value, 10);
   }
 
@@ -267,14 +258,12 @@ export class SurveyCommand extends CommandRunner {
 
     this.rejectStrayOptions(kind, options);
 
-    const { senses, ...summary } =
-      await this.composeService.composeCandidates(options);
+    const summary = await this.composeService.composeCandidates(options);
     const readingsScored = await this.scoreService.rescore(summary.surveyId);
 
     this.logger.log("🗺️ Surveyed the morphological gaps", undefined, {
       ...summary,
       readingsScored,
-      sensesTruncated: senses.filter(({ truncated }) => truncated).length,
     });
   }
 }
