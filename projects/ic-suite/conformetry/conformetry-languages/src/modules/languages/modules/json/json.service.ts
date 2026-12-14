@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { parse } from "jsonc-parser";
 
-import { JsonComparisonService } from "../json-comparison/json-comparison.service";
-
 import { JSON_VALIDATOR_DESCRIPTOR } from "./json.constants";
+import { JsonComparisonService } from "./modules/json-comparison/json-comparison.service";
 
 import type { JsonValue } from "../../languages.types";
 import type {

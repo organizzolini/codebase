@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 
-import { DifferencesService } from "../../../differences/differences.service";
-import { ScoringService } from "../../../scoring/scoring.service";
+import { DifferencesService } from "../../../../../differences/differences.service";
+import { ScoringService } from "../../../../../scoring/scoring.service";
 
 import {
   DEFAULT_BRIDGE_WEIGHT,
@@ -47,6 +47,8 @@ export class PythonBridgeService {
   /** Directory of the `python` package, found from this module. */
   private readonly pythonRootPath = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "..",
     "..",
     "..",
     "..",

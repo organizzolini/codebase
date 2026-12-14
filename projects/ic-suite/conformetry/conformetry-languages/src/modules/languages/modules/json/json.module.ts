@@ -1,15 +1,14 @@
 import { Module } from "@nestjs/common";
 
-import { JsonComparisonModule } from "../json-comparison/json-comparison.module";
-
 import { JsonService } from "./json.service";
+import { JsonComparisonModule } from "./modules/json-comparison/json-comparison.module";
 
 /**
  * Provides the JSON language validator.
  */
 @Module({
   controllers: [],
-  exports: [JsonService],
+  exports: [JsonComparisonModule, JsonService],
   imports: [JsonComparisonModule],
   providers: [JsonService],
 })

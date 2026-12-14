@@ -4,9 +4,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ScoringService } from "../../../scoring/scoring.service";
-import { JsonComparisonService } from "../json-comparison/json-comparison.service";
 
 import { JsonService } from "./json.service";
+import { JsonComparisonService } from "./modules/json-comparison/json-comparison.service";
 
 import type { PreparedValidationDocument } from "@conformetry/core";
 

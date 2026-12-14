@@ -3,11 +3,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ScoringService } from "../../../scoring/scoring.service";
+import { ScoringService } from "../../../../../scoring/scoring.service";
 
 import { JsonComparisonService } from "./json-comparison.service";
 
-import type { JsonValue } from "../../languages.types";
+import type { JsonValue } from "../../../../languages.types";
 import type { ConformetryDifference } from "@conformetry/core";
 
 describe(JsonComparisonService, () => {

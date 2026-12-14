@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { PythonBridgeService } from "../python-bridge/python-bridge.service";
-
+import { PythonBridgeService } from "./modules/python-bridge/python-bridge.service";
 import { PYTHON_VALIDATOR_DESCRIPTOR } from "./python.constants";
 
 import type {

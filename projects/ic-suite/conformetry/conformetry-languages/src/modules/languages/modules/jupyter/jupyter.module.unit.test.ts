@@ -6,9 +6,9 @@ import {
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
-import { JsonComparisonModule } from "../json-comparison/json-comparison.module";
+import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
-import { PythonBridgeModule } from "../python-bridge/python-bridge.module";
+import { PythonModule } from "../python/python.module";
 
 import { JupyterModule } from "./jupyter.module";
 import { JupyterService } from "./jupyter.service";
@@ -23,10 +23,10 @@ describe(JupyterModule, () => {
   it("imports the modules it composes", () => {
     expectModuleImports(
       JupyterModule,
-      JsonComparisonModule,
+      JsonModule,
       JupyterNotebookModule,
       MarkdownModule,
-      PythonBridgeModule,
+      PythonModule,
     );
   });
 });

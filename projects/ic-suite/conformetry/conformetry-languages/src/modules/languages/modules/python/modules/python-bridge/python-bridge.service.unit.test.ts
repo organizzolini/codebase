@@ -4,8 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DifferencesModule } from "../../../differences/differences.module";
-import { ScoringModule } from "../../../scoring/scoring.module";
+import { DifferencesModule } from "../../../../../differences/differences.module";
+import { ScoringModule } from "../../../../../scoring/scoring.module";
 
 import { PythonBridgeService } from "./python-bridge.service";
 

@@ -13,10 +13,10 @@ export type {
   JsonValue,
   ResolveValidatorsArguments,
 } from "./modules/languages/languages.types";
-export { JsonComparisonService } from "./modules/languages/modules/json-comparison/json-comparison.service";
-export type { JsonComparison } from "./modules/languages/modules/json-comparison/json-comparison.types";
 export { JsonModule } from "./modules/languages/modules/json/json.module";
 export { JsonService } from "./modules/languages/modules/json/json.service";
+export { JsonComparisonService } from "./modules/languages/modules/json/modules/json-comparison/json-comparison.service";
+export type { JsonComparison } from "./modules/languages/modules/json/modules/json-comparison/json-comparison.types";
 export { JupyterModule } from "./modules/languages/modules/jupyter/jupyter.module";
 export { JupyterService } from "./modules/languages/modules/jupyter/jupyter.service";
 export { JupyterNotebookService } from "./modules/languages/modules/jupyter/modules/jupyter-notebook/jupyter-notebook.service";
@@ -24,7 +24,7 @@ export { MarkdownModule } from "./modules/languages/modules/markdown/markdown.mo
 export { MarkdownService } from "./modules/languages/modules/markdown/markdown.service";
 export { MarkdownNodesService } from "./modules/languages/modules/markdown/modules/markdown-nodes/markdown-nodes.service";
 export { MarkdownTreeService } from "./modules/languages/modules/markdown/modules/markdown-tree/markdown-tree.service";
-export { PythonBridgeService } from "./modules/languages/modules/python-bridge/python-bridge.service";
+export { PythonBridgeService } from "./modules/languages/modules/python/modules/python-bridge/python-bridge.service";
 export { PythonModule } from "./modules/languages/modules/python/python.module";
 export { PythonService } from "./modules/languages/modules/python/python.service";
 export { TextModule } from "./modules/languages/modules/text/text.module";

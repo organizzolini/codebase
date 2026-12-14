@@ -1,7 +1,7 @@
 import { RenderingModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
-import { ScoringModule } from "../../../scoring/scoring.module";
+import { ScoringModule } from "../../../../../scoring/scoring.module";
 
 import { JsonComparisonService } from "./json-comparison.service";
 

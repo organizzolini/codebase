@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { DifferencesModule } from "../../../differences/differences.module";
-import { ScoringModule } from "../../../scoring/scoring.module";
+import { DifferencesModule } from "../../../../../differences/differences.module";
+import { ScoringModule } from "../../../../../scoring/scoring.module";
 
 import { PythonBridgeService } from "./python-bridge.service";
 

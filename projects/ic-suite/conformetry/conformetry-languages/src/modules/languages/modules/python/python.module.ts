@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PythonBridgeModule } from "../python-bridge/python-bridge.module";
-
+import { PythonBridgeModule } from "./modules/python-bridge/python-bridge.module";
 import { PythonService } from "./python.service";
 
 /**
@@ -9,7 +8,7 @@ import { PythonService } from "./python.service";
  */
 @Module({
   controllers: [],
-  exports: [PythonService],
+  exports: [PythonBridgeModule, PythonService],
   imports: [PythonBridgeModule],
   providers: [PythonService],
 })

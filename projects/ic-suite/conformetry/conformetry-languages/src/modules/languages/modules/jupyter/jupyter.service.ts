@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { parse } from "jsonc-parser";
 
-import { JsonComparisonService } from "../json-comparison/json-comparison.service";
+import { JsonComparisonService } from "../json/modules/json-comparison/json-comparison.service";
 import { MarkdownService } from "../markdown/markdown.service";
-import { PythonBridgeService } from "../python-bridge/python-bridge.service";
+import { PythonBridgeService } from "../python/modules/python-bridge/python-bridge.service";
 
 import {
   JUPYTER_VALIDATOR_DESCRIPTOR,

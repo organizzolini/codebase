@@ -1,9 +1,9 @@
 import { RenderingService } from "@conformetry/configuration";
 import { Inject, Injectable } from "@nestjs/common";
 
-import { ScoringService } from "../../../scoring/scoring.service";
+import { ScoringService } from "../../../../../scoring/scoring.service";
 
-import type { JsonValue } from "../../languages.types";
+import type { JsonValue } from "../../../../languages.types";
 import type {
   CompareJsonArguments,
   JsonComparison,

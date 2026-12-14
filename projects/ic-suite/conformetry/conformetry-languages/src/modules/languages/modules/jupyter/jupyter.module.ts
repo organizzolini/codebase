@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { JsonComparisonModule } from "../json-comparison/json-comparison.module";
+import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
-import { PythonBridgeModule } from "../python-bridge/python-bridge.module";
+import { PythonModule } from "../python/python.module";
 
 import { JupyterService } from "./jupyter.service";
 import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
@@ -16,12 +16,7 @@ import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebo
 @Module({
   controllers: [],
   exports: [JupyterService],
-  imports: [
-    JsonComparisonModule,
-    JupyterNotebookModule,
-    MarkdownModule,
-    PythonBridgeModule,
-  ],
+  imports: [JsonModule, JupyterNotebookModule, MarkdownModule, PythonModule],
   providers: [JupyterService],
 })
 export class JupyterModule {}

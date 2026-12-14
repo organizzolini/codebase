@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { JsonComparisonModule } from "../json-comparison/json-comparison.module";
+import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
-import { PythonBridgeModule } from "../python-bridge/python-bridge.module";
+import { PythonModule } from "../python/python.module";
 
 import { JupyterService } from "./jupyter.service";
 import { JupyterNotebookModule } from "./modules/jupyter-notebook/jupyter-notebook.module";
@@ -65,10 +65,10 @@ describe(JupyterService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(JupyterService, {
       imports: [
-        JsonComparisonModule,
+        JsonModule,
         JupyterNotebookModule,
         MarkdownModule,
-        PythonBridgeModule,
+        PythonModule,
       ],
     });
 
@@ -78,10 +78,10 @@ describe(JupyterService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(JupyterService, {
       imports: [
-        JsonComparisonModule,
+        JsonModule,
         JupyterNotebookModule,
         MarkdownModule,
-        PythonBridgeModule,
+        PythonModule,
       ],
     });
 

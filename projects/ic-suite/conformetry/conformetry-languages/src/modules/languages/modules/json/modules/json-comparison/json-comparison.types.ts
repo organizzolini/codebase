@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { JsonValue } from "../../languages.types";
+import type { JsonValue } from "../../../../languages.types";
 import type { ConformetryDifference } from "@conformetry/core";
 
 /** Arguments for comparing two JSON values. */
