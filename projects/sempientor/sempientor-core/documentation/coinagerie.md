@@ -8,15 +8,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **abolitionist**: A fixture word whose second sense has a nested gloss, used to test that a parent and child gloss are joined.
 - **adjoin**: Joins an affix to a base to spell a candidate, applying the two spelling adjustments of the silent e and the final y.
 - **af**: The short name of the affix template, which an ety shorthand names as :af.
-- **affix**: A prefix or suffix that several words share, stored as an Affix row with the words that bear it linked through WordAffix; also, as the Wiktionary template `affix`, the one that lists a word's pieces in order, a hyphen marking a prefix, suffix or interfix. Never a Morpheme row, which holds roots and the other kinds.
+- **affix**: A prefix or suffix that several words share, stored as a `morphemes` row whose `word_count` is its number of real splits; `discover-affixes` finds it, and `induce` discovers its senses from the words that bear it.
 - **affricate**: A stop released into a fricative, written tʃ or dʒ, which the learner keeps as one segment rather than a cluster of two.
 - **agentive**: Describes the sense of the suffix er that names who or what does the action, such as singer; a test direction for senses of that kind.
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
-- **among**:
+- **among**: Plain English in this codebase's prose and test titles, such as 'among the candidates'; it names no domain concept.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
 - **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
-- **assay**: A test of a candidate, deterministic like form blocking or a model's judgment of meaning, whose verdict is recorded and never used to discard it.
+- **assay**: The three resumable phases that judge a survey's readings: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
@@ -25,14 +25,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
-- **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
+- **coinage**: One reading of a composed form, held in `coinages`: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
 - **commentary**: The short note a synthesis carries on how the senses of a word's morphemes compose into its meaning, capped in length.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **coordinate**: A sense's position along one named axis: its cosine along the axis direction, scaled so the positive pole is +1 and the negative pole -1.
-- **corpus**: The senses a retrieval-quality sample searches, or the word counts a user supplies as the frequency table attestation looks words up in.
+- **corpus**: The word counts a user supplies, loaded into `corpus_frequencies` for each base word's familiarity term in a reading's score.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
@@ -61,7 +61,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **forget**: Test helper that drops every saved graph run, so no test resumes an unfinished thread an earlier test left behind.
 - **french**: The other language an ingestion test gives an entry, to prove entries outside English are counted and skipped.
 - **funnel**: Similarity search in two steps: the closest 100 senses by the first 1024 dimensions, then a re-rank by cosine on the full vector.
-- **gap**: A candidate form no attested word occupies, kept as a fact about the cell the survey generated.
+- **gap**: A form or meaning no word occupies, which a survey records: a sound sequence in `phonotactic_gaps`, or an empty cell of a reduced meaning space in `semantic_gaps`.
 - **garble**: To damage a field of a scripted reply so the schema rejects it.
 - **gloss**: The definition text of one sense; nested glosses of the lexicon are joined parent first.
 - **grapheme**: One base character with its combining marks, the unit a syllable's text is split into before modifiers and affricates are joined.
@@ -97,19 +97,19 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lexicon**: The Wiktionary-derived dictionary stream ingestion reads, and the source a pronunciation row names.
 - **man**: A fixture sense in the probe test, the operand an analogy subtracts.
 - **morpheme**: One atomic piece of words that is not a discovered affix: a root, circumfix, infix or interfix. Prefixes and suffixes are affixes, held in their own table.
-- **morphemization**: One reading of how a word decomposes into ordered morphemes, or the record that it has none.
-- **morphemize**: To link an attested word to the morphemes its etymology templates state, or record that it has none.
+- **morphemization**: The act of recording a word's splits, which `morphemize` does from the etymology templates and `discover-affixes` extends from spellings.
+- **morphemize**: To link an attested word to the morphemes its etymology templates state, leaving a word with none unlinked.
 - **morphemized**: Describes a word read as legal morpheme sequences by `morphemizeWord`, as opposed to one linked to its etymology's stated morphemes.
 - **morphemizer**: The word reader `morphemizeWord`, which finds the legal morpheme sequences of an input word and loads each morpheme's senses; the semant service calls it first.
 - **morphological**: Describes the survey kind whose candidates are spellings composed from affix senses; a phonotactic survey is stored under it, marked in its parameters.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
-- **ness**:
+- **ness**: The suffix `-ness`, which forms nouns such as `kindness` and `happiness`; the morphemize and discovery tests and the fixture lexicon use it as a split.
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **norm**: The length of an embedding vector, which the clustering test reads to check that each stored sense centroid is normalized to one.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
-- **nul**:
-- **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
+- **nul**: The name of the test helper `withNul`, which puts a NUL character into a lexicon line in the ingestion test.
+- **occupy**: To be an attested word whose pronunciation is a phonotactic gap's sound sequence; the survey links the lowest-id such word to the gap as its `word_id`.
 - **onset**: The consonants that open a syllable before its vowel; a conversion gives each syllable the longest legal one.
 - **orthogonal**: Describes two test directions with cosine similarity exactly zero, which join a cluster only when the threshold is zero.
 - **outlier**: A sense left out of every stored cluster, because its cluster had too few words or no occurrence chose it.
@@ -162,7 +162,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **subspace**: The few named axes a domain's senses are placed on, so each position reads as a meaning a person can name.
 - **suf**: The short name of the suffix template.
 - **surprise**: A test input key the induction input schema does not know, which it refuses.
-- **survey**: One run of a kind of gap search under the parameters it recorded; its candidates are the forms it generated.
+- **survey**: One run of a kind of gap search under the parameters it recorded: a morphological survey composes readings, a phonotactic or semantic one records gaps.
 - **syllabic**: Describes a consonant marked to act as a syllable's nucleus, such as the l in a transcription of able.
 - **syllabify**: To split converted phones into syllables, placing the stress mark before the syllable it belongs to.
 - **syllable**: A vowel with the consonants around it, the unit a converted pronunciation is split into with dots.
@@ -181,23 +181,23 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unattested**: Describes an enumerated monosyllable that no English word is pronounced as, which the phonotactic survey records as a gap.
 - **undoable**: A fixture adjective whose templates give two readings, un plus doable and undo plus able, used to test replaced readings.
 - **unfair**: A fixture word and candidate: the negative sense of un applied to fair, occupied by the attested entry of the same spelling.
-- **unfirst**:
+- **unfirst**: A test reading the define-coinages test approves while the model's reply omits it, so it stays undefined and fails until the next run.
 - **unhappy**: A fixture word that shares the un prefix with undoable, used to test that a morpheme another word uses survives.
-- **unhere**:
+- **unhere**: A test reading in the define-coinages test's survey, which the model defines.
 - **unjudged**: Describes a candidate the judge's reply omitted or garbled, left pending and counted so a rerun judges it.
 - **unkind**: A fixture word and candidate: the negative sense of un applied to kind, occupied by the attested entry of the same spelling.
-- **unmorphemized**: Describes a word the source states no decomposition for, recorded with no parts.
+- **unmorphemized**: Describes a word whose etymology templates state no decomposition; `morphemize` writes no record for it, so it has no split and looks unprocessed.
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
-- **unold**:
-- **unpending**:
+- **unold**: A test reading the define-coinages test approves and the model defines, beside a reading a person has already defined.
+- **unpending**: A test reading still pending review, which define-coinages leaves undefined.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
 - **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
-- **unrejected**:
-- **unsecond**:
+- **unrejected**: A test reading a reviewer rejected, which define-coinages leaves undefined.
+- **unsecond**: A test reading the define-coinages test approves and the model defines in the same run that leaves `unfirst` undefined.
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
-- **unthere**:
+- **unthere**: A test reading in another survey, which the define-coinages test leaves undefined.
 - **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.
 - **usable**: A reading left after an attested word's own reading is dropped, which a forced inference may infer from.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
