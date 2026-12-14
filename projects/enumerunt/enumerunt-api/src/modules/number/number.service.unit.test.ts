@@ -62,6 +62,25 @@ describe(NumberService, () => {
     });
   });
 
+  it("lists the other member of an amicable pair as the partner of 220", async () => {
+    rowsOf.mockResolvedValue([{ fields: [], tags: [], value: 220 }]);
+    query
+      .mockResolvedValueOnce([{ maximum: "10000" }])
+      .mockResolvedValueOnce([{ path: ["220", "284", "220"] }])
+      .mockResolvedValueOnce([{ path: ["220", "284", "220"] }])
+      .mockResolvedValueOnce([{ value: "1" }]);
+
+    const service = await build();
+    const page = await service.number(220);
+
+    expect(page.partners).toStrictEqual([284]);
+    expect(page.sequences[0]).toStrictEqual({
+      ending: "repeat",
+      kind: "aliquot",
+      terms: [220, 284, 220],
+    });
+  });
+
   it("lists a lone start when the walk returns no row", async () => {
     const service = await build();
     rowsOf.mockResolvedValue([{ fields: [], tags: [], value: 1 }]);

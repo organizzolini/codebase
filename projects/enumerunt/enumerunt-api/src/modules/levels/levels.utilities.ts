@@ -7,8 +7,9 @@ import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
 import { VIEWS } from "../views/views.constants";
 
-import { COUNT_SORT } from "./levels.constants";
+import { COUNT_SORT, VALUE_SORT } from "./levels.constants";
 
+import type { View } from "../views/views.types";
 import type {
   BitmapRequest,
   FieldDefinition,
@@ -101,11 +102,16 @@ export function notFound(slug: string, kind = "slug"): GraphQLError {
 }
 
 /**
- * Validates a query, applies its view, and maps it to bitmap inputs.
+ * Validates a query against its view's grouping, applies the view, and maps it to bitmap inputs.
  * @throws ZodError, or NOT_FOUND for an unknown slug.
  */
 export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
-  const query = viewed(queryInputSchema.parse(input));
+  const query = viewed(
+    queryInputSchema.parse({
+      ...input,
+      grouping: input.grouping ?? viewOf(input)?.query.grouping,
+    }),
+  );
   const { headings, members } = sortsOf(query.sorting?.levels ?? []);
 
   return {
@@ -130,6 +136,21 @@ export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
 }
 
 // 🔏 Private Functions
+
+/** The member sort of a level: the number itself for `value`, else a field's column. */
+function memberSortOf({
+  direction,
+  slug,
+}: {
+  direction: string;
+  slug: string;
+}): BitmapSort {
+  const descending = direction === "descending";
+
+  return slug === VALUE_SORT
+    ? { descending }
+    : { column: fieldOf(slug).column, descending };
+}
 
 /** Whether a validated optional value was given. */
 function present<Value>(value: null | undefined | Value): value is Value {
@@ -156,20 +177,30 @@ function sortsOf(levels: readonly { direction: string; slug: string }[]): {
       count === undefined
         ? {}
         : { descending: count.direction === "descending" },
-    members:
-      field === undefined
-        ? {}
-        : {
-            column: fieldOf(field.slug).column,
-            descending: field.direction === "descending",
-          },
+    members: field === undefined ? {} : memberSortOf(field),
   };
 }
 
-/** The query with the view's strips beneath the ones it names itself. */
+/** The query with the view's filtering, selecting and sorting beneath its own; the grouping is already merged. */
 function viewed(query: QueryInputValue): QueryInputValue {
+  const view = viewOf(query);
+
+  return view === undefined
+    ? query
+    : {
+        ...query,
+        filtering: query.filtering ?? view.query.filtering,
+        selecting: query.selecting ?? view.query.selecting,
+        sorting: query.sorting ?? view.query.sorting,
+      };
+}
+
+/** The view a query names, or `undefined` for none. @throws NOT_FOUND for an unknown view. */
+function viewOf(query: {
+  viewing?: null | undefined | { view: string };
+}): undefined | View {
   if (!present(query.viewing)) {
-    return query;
+    return undefined;
   }
 
   const { view: slug } = query.viewing;
@@ -179,11 +210,5 @@ function viewed(query: QueryInputValue): QueryInputValue {
     throw notFound(slug, "view");
   }
 
-  return {
-    ...query,
-    filtering: query.filtering ?? view.query.filtering,
-    grouping: query.grouping ?? view.query.grouping,
-    selecting: query.selecting ?? view.query.selecting,
-    sorting: query.sorting ?? view.query.sorting,
-  };
+  return view;
 }

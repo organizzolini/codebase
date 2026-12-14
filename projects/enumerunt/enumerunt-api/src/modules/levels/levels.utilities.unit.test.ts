@@ -144,6 +144,20 @@ describe("enumerunt-api query mapping", () => {
       expect(query.sort).toStrictEqual({ descending: false });
     });
 
+    it.each([
+      ["descending", true],
+      ["ascending", false],
+    ] as const)(
+      "orders members by their own value %s for the slug value",
+      (direction, descending) => {
+        const { position } = requestOf({
+          sorting: { levels: [{ direction, slug: "value" }] },
+        });
+
+        expect(position.sort).toStrictEqual({ descending });
+      },
+    );
+
     it("orders by value ascending when nothing is sorted", () => {
       const { position, query } = requestOf({});
 
@@ -173,6 +187,21 @@ describe("enumerunt-api query mapping", () => {
         "aliquot-length-value",
       ]);
       expect(overridden.query.levels).toStrictEqual(["primality"]);
+    });
+
+    it("lets a path reach into the view's grouping", () => {
+      const { position, query } = requestOf({
+        path: ["aliquot-fate/perfect"],
+        viewing: { view: "aliquot-fates" },
+      });
+
+      expect(position.path).toStrictEqual([
+        { group: "aliquot-fate", slug: "perfect" },
+      ]);
+      expect(query.levels).toStrictEqual([
+        "aliquot-fate",
+        "aliquot-length-value",
+      ]);
     });
 
     it("keeps the view's sorting when only the grouping is overridden", () => {

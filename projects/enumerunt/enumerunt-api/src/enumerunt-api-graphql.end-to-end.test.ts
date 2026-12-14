@@ -228,6 +228,34 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
       ).toBe(true);
     });
 
+    it("resolves the aliquot-fates view level by level, opening one heading by its path", async () => {
+      const viewing = { view: "aliquot-fates" };
+      const first = await level({ viewing });
+      const [heading] = first.headings;
+
+      expect(first.headings.length).toBeGreaterThan(1);
+      expect(
+        first.headings.every(({ filter }) =>
+          filter.startsWith("aliquot-fate/"),
+        ),
+      ).toBe(true);
+
+      const second = await level({
+        path: [heading?.filter ?? ""],
+        viewing,
+      });
+
+      expect(second.headings.length).toBeGreaterThan(0);
+      expect(
+        second.headings.every(({ filter }) =>
+          filter.startsWith("aliquot-length-value/"),
+        ),
+      ).toBe(true);
+      expect(
+        second.headings.reduce((total, { count }) => total + count, 0),
+      ).toBe(heading?.count);
+    });
+
     it.each([
       ["a group", { grouping: { levels: ["no-such-group"] } }, "no-such-group"],
       [
@@ -363,6 +391,15 @@ describe("enumerunt-api GraphQL end-to-end suite", () => {
       ).slice(0, 3);
 
       expect(ordered.map(({ value }) => value)).toStrictEqual(expected);
+    });
+
+    it("orders by the number itself for the slug value", async () => {
+      const { numbers: ordered } = await numbers({
+        pagination: { page: 1, size: 3 },
+        sorting: { levels: [{ direction: "DESCENDING", slug: "value" }] },
+      });
+
+      expect(ordered.map(({ value }) => value)).toStrictEqual([100, 99, 98]);
     });
 
     it("names an unknown selected field with NOT_FOUND", async () => {

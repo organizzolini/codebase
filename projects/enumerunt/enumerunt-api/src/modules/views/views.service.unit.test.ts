@@ -36,7 +36,7 @@ describe(ViewsService, () => {
     it.each(VIEWS.map((view) => [view.slug, view] as const))(
       "%s names only groups, fields and tags the catalog holds",
       (_slug, { query }) => {
-        for (const group of query.grouping?.levels ?? []) {
+        for (const group of query.grouping.levels) {
           expect(GROUP_SLUGS.has(group)).toBe(true);
         }
         for (const { slug } of query.sorting?.levels ?? []) {

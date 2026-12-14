@@ -54,7 +54,12 @@
     "type-coverage": {},
     "typecheck": {},
     "typecheck-code": {},
-    "vitest": {},
+    "vitest": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/projects/enumerunt/enumerunt-cli/src/**/*"
+      ]
+    },
     "yaml-lint": {}
   }
 }
