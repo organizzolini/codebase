@@ -231,8 +231,9 @@ written`).
 
 ### Facets, parallel branches and distinctness
 
-- `plan_facets` (analytical tier, `facetPlanSchema`) asks for the subject's facets for
-  `linesWanted` lines, 3 per grammar. `assignFacets` hands them to the grammars round-robin:
+- `plan_facets` (analytical tier, `facetPlanSchema`) asks for up to `linesWanted` facets
+  (3 per grammar), each one an image or idea the brief names, never an invented one, because
+  the subject validator rejects lines written for invented facets. `assignFacets` hands them to the grammars round-robin:
   line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
   lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
