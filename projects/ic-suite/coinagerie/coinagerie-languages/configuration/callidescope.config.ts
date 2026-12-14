@@ -3,9 +3,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What coinagerie-languages is held to, measured rather than assumed.
  *
- * Five frames from the registered TypeScript tokenizer down through the
- * syntax-tree walk to the check for a quoted key, and one callee per
- * callable.
+ * Four frames from the registered TypeScript tokenizer down through the
+ * syntax-tree walk to the check for a quoted key, and three callees in the
+ * YAML tokenizer, the widest callable.
  *
  * Set **at** what the gate measured rather than above it: a stack at the
  * limit passes, so the number is a starting point to ratchet down from rather
@@ -17,7 +17,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 9,
-    maximumCallableDepth: 6,
+    maximumCallableBreadth: 3,
+    maximumCallableDepth: 4,
   },
 };

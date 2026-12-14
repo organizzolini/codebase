@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { TOML_EXTENSIONS, TOML_GRAMMAR } from "./toml.constants";
 
-import type { Language } from "../languages/languages.types";
+import type { Language } from "../../languages.types";
 
 /**
  * Reads the identifiers of a TOML document.

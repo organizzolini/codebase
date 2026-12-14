@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { YAML_EXTENSIONS, YAML_RULES, YAML_UNMATCHED } from "./yaml.constants";
 
-import type { Language } from "../languages/languages.types";
+import type { Language } from "../../languages.types";
 import type { YamlHit } from "./yaml.types";
 
 /**

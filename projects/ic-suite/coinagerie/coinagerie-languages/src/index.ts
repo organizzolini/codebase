@@ -1,52 +1,52 @@
 // 📤 Exports
 
-export { CSS_KEYWORDS as cssKeywords } from "./modules/css/css.constants";
-
-export { CssModule } from "./modules/css/css.module";
-
-export { CssService } from "./modules/css/css.service";
-
-export { HCL_KEYWORDS as hclKeywords } from "./modules/hcl/hcl.constants";
-
-export { HclModule } from "./modules/hcl/hcl.module";
-
-export { HclService } from "./modules/hcl/hcl.service";
-
-export { JSON_KEYWORDS as jsonKeywords } from "./modules/json/json.constants";
-
-export { JsonModule } from "./modules/json/json.module";
-export { JsonService } from "./modules/json/json.service";
-
 export { LanguagesModule } from "./modules/languages/languages.module";
 
 export { LanguagesService } from "./modules/languages/languages.service";
 
 export type { Language, Tokenizer } from "./modules/languages/languages.types";
 
-export { PYTHON_KEYWORDS as pythonKeywords } from "./modules/python/python.constants";
+export { CSS_KEYWORDS as cssKeywords } from "./modules/languages/modules/css/css.constants";
 
-export { PythonModule } from "./modules/python/python.module";
+export { CssModule } from "./modules/languages/modules/css/css.module";
 
-export { PythonService } from "./modules/python/python.service";
+export { CssService } from "./modules/languages/modules/css/css.service";
 
-export { SHELL_KEYWORDS as shellKeywords } from "./modules/shell/shell.constants";
+export { HCL_KEYWORDS as hclKeywords } from "./modules/languages/modules/hcl/hcl.constants";
 
-export { ShellModule } from "./modules/shell/shell.module";
+export { HclModule } from "./modules/languages/modules/hcl/hcl.module";
+export { HclService } from "./modules/languages/modules/hcl/hcl.service";
 
-export { ShellService } from "./modules/shell/shell.service";
+export { JSON_KEYWORDS as jsonKeywords } from "./modules/languages/modules/json/json.constants";
 
-export { SQL_KEYWORDS as sqlKeywords } from "./modules/sql/sql.constants";
+export { JsonModule } from "./modules/languages/modules/json/json.module";
 
-export { SqlModule } from "./modules/sql/sql.module";
+export { JsonService } from "./modules/languages/modules/json/json.service";
 
-export { SqlService } from "./modules/sql/sql.service";
+export { PYTHON_KEYWORDS as pythonKeywords } from "./modules/languages/modules/python/python.constants";
 
-export { TOML_KEYWORDS as tomlKeywords } from "./modules/toml/toml.constants";
-export { TomlModule } from "./modules/toml/toml.module";
-export { TomlService } from "./modules/toml/toml.service";
-export { TYPESCRIPT_KEYWORDS as typescriptKeywords } from "./modules/typescript/typescript.constants";
-export { TypescriptModule } from "./modules/typescript/typescript.module";
-export { TypescriptService } from "./modules/typescript/typescript.service";
-export { YAML_KEYWORDS as yamlKeywords } from "./modules/yaml/yaml.constants";
-export { YamlModule } from "./modules/yaml/yaml.module";
-export { YamlService } from "./modules/yaml/yaml.service";
+export { PythonModule } from "./modules/languages/modules/python/python.module";
+
+export { PythonService } from "./modules/languages/modules/python/python.service";
+
+export { SHELL_KEYWORDS as shellKeywords } from "./modules/languages/modules/shell/shell.constants";
+
+export { ShellModule } from "./modules/languages/modules/shell/shell.module";
+
+export { ShellService } from "./modules/languages/modules/shell/shell.service";
+
+export { SQL_KEYWORDS as sqlKeywords } from "./modules/languages/modules/sql/sql.constants";
+
+export { SqlModule } from "./modules/languages/modules/sql/sql.module";
+
+export { SqlService } from "./modules/languages/modules/sql/sql.service";
+
+export { TOML_KEYWORDS as tomlKeywords } from "./modules/languages/modules/toml/toml.constants";
+export { TomlModule } from "./modules/languages/modules/toml/toml.module";
+export { TomlService } from "./modules/languages/modules/toml/toml.service";
+export { TYPESCRIPT_KEYWORDS as typescriptKeywords } from "./modules/languages/modules/typescript/typescript.constants";
+export { TypescriptModule } from "./modules/languages/modules/typescript/typescript.module";
+export { TypescriptService } from "./modules/languages/modules/typescript/typescript.service";
+export { YAML_KEYWORDS as yamlKeywords } from "./modules/languages/modules/yaml/yaml.constants";
+export { YamlModule } from "./modules/languages/modules/yaml/yaml.module";
+export { YamlService } from "./modules/languages/modules/yaml/yaml.service";

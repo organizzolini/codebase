@@ -4,6 +4,8 @@ Per-language identifier tokenizers and keyword lists for the coinagerie vocabula
 
 ## Modules
 
+`languages/` is the registry. Every language below, and the shared `scanner/`, sits in `src/modules/languages/modules/`, because the registry calls them.
+
 - `css/` — Reads the identifiers of a CSS stylesheet (`CssService`).
 - `hcl/` — Reads the identifiers of an HCL file, such as Terraform configuration (`HclService`).
 - `json/` — Reads the keys of a JSON document (`JsonService`).

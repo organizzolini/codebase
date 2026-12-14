@@ -8,7 +8,7 @@ import {
   TYPESCRIPT_SCRIPT_KINDS,
 } from "./typescript.constants";
 
-import type { Language } from "../languages/languages.types";
+import type { Language } from "../../languages.types";
 
 /**
  * Reads the identifiers of a TypeScript or JavaScript file from its syntax tree.

@@ -4,7 +4,7 @@ import { ScannerService } from "../scanner/scanner.service";
 
 import { SHELL_EXTENSIONS, SHELL_GRAMMAR } from "./shell.constants";
 
-import type { Language } from "../languages/languages.types";
+import type { Language } from "../../languages.types";
 
 /**
  * Reads the identifiers of a shell script.
