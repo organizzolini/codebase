@@ -7,7 +7,7 @@ file. Exporting a function is refused. Every field is optional, but the file is
 not: coinagerie never searches for one.
 
 ```ts
-import { typescriptKeywords } from "@coinagerie/languages";
+import { typescriptKeywords } from "@coinagerie/core";
 
 export default {
   include: ["src/**", "scripts/**"],
@@ -42,7 +42,7 @@ glossary, since coinagerie never reads another glossary itself). An entry is a
 string or a regular expression.
 
 - Nothing is excluded by default, not even keywords. Spread the lists
-  `@coinagerie/languages` exports (`typescriptKeywords`, `pythonKeywords`,
+  `@coinagerie/core` exports (`typescriptKeywords`, `pythonKeywords`,
   `sqlKeywords`, `shellKeywords`, `cssKeywords`, `hclKeywords`, `tomlKeywords`,
   `jsonKeywords`, `yamlKeywords`).
 - Exclusion runs **after folding**, and entries are lowercased and folded too:

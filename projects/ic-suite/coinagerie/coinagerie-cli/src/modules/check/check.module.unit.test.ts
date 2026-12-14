@@ -1,6 +1,6 @@
+import { VocabularyModule } from "@coinagerie/core";
 import { ConfigurationModule } from "@coinagerie/input";
 import { DeliveryModule } from "@coinagerie/output";
-import { VocabularyModule } from "@coinagerie/vocabulary";
 import { describe, it } from "vitest";
 
 import {

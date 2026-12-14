@@ -1,3 +1,4 @@
+import { VocabularyService } from "@coinagerie/core";
 import {
   ConfigurationPathRequiredError,
   ConfigurationService,
@@ -12,7 +13,6 @@ import {
   JsonService,
   MarkdownService,
 } from "@coinagerie/output";
-import { VocabularyService } from "@coinagerie/vocabulary";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

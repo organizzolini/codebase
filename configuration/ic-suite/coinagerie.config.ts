@@ -8,7 +8,7 @@ import {
   tomlKeywords,
   typescriptKeywords,
   yamlKeywords,
-} from "@coinagerie/languages";
+} from "@coinagerie/core/keywords";
 
 import type { CoinagerieConfiguration } from "@coinagerie/input";
 

@@ -217,15 +217,18 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:core"] },
         kind: "allow",
         message:
-          "The core layer runs the analysis itself: it reaches the interface leaf, the resolved configuration, the analysis and output layers beneath it, and itself. No package carries this layer yet; the rule is in place so each toolchain's new core package is reachable the moment it is scaffolded.",
+          "The core layer runs the analysis itself: it reaches the interface leaf, the resolved configuration, the analysis and output layers beneath it, and itself. Only coinagerie-core carries this layer so far; the rule is in place so each other toolchain's core package is reachable the moment it is scaffolded.",
         name: "core-layer-reaches-spine",
         to: {
           tags: [
+            "name:configuration",
             "layer:analysis",
             "layer:input",
             "layer:core",
             "layer:interface",
             "layer:output",
+            "name:observability",
+            "name:testing",
           ],
         },
       },
@@ -627,7 +630,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-interface"] },
         kind: "forbid",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input <- core <- output <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, core tokenizes source into raw identifiers and turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
@@ -635,7 +638,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-input"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input <- core <- output <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, core tokenizes source into raw identifiers and turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-input-layer",
         to: {
           tags: [
@@ -646,33 +649,17 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: { tags: ["name:coinagerie-languages"] },
+        from: { tags: ["name:coinagerie-core"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-languages-layer",
+          "The coinagerie chain is the ic-suite spine: `interface <- input <- core <- output <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, core tokenizes source into raw identifiers and turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+        name: "coinagerie-core-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:coinagerie-core",
             "name:coinagerie-input",
             "name:coinagerie-interface",
-            "name:observability",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["name:coinagerie-vocabulary"] },
-        kind: "allow",
-        message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
-        name: "coinagerie-vocabulary-layer",
-        to: {
-          tags: [
-            "name:configuration",
-            "name:coinagerie-input",
-            "name:coinagerie-interface",
-            "name:coinagerie-languages",
             "name:observability",
             "name:testing",
           ],
@@ -682,14 +669,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-output"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input <- core <- output <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, core tokenizes source into raw identifiers and turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-output-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:coinagerie-core",
             "name:coinagerie-input",
             "name:coinagerie-interface",
-            "name:coinagerie-vocabulary",
             "name:observability",
             "name:testing",
           ],
@@ -699,15 +686,15 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-cli"] },
         kind: "allow",
         message:
-          "The coinagerie chain is the ic-suite spine: `core <- configuration <- languages <- vocabulary <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, languages tokenize source into raw identifiers, vocabulary turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
+          "The coinagerie chain is the ic-suite spine: `interface <- input <- core <- output <- cli`. Interface is the contracts leaf, input resolves the config file and the command line, core tokenizes source into raw identifiers and turns them into headwords, output owns every render target and the glossary comparison, and the command-line host composes all of them. No coinagerie package imports another toolchain; it re-implements what it needs.",
         name: "coinagerie-cli-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:coinagerie-core",
             "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-output",
-            "name:coinagerie-vocabulary",
             "name:observability",
             "name:testing",
           ],
@@ -717,16 +704,16 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-nx"] },
         kind: "allow",
         message:
-          "The coinagerie Nx plugin sits on top of the spine `core <- configuration <- languages <- vocabulary <- output <- cli`, so `@nx/devkit` never reaches a package that reads a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The coinagerie Nx plugin sits on top of the spine `interface <- input <- core <- output <- cli`, so `@nx/devkit` never reaches a package that reads a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "coinagerie-nx-layer",
         to: {
           tags: [
             "name:configuration",
             "name:coinagerie-cli",
+            "name:coinagerie-core",
             "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:coinagerie-output",
-            "name:coinagerie-vocabulary",
             "name:observability",
             "name:testing",
           ],

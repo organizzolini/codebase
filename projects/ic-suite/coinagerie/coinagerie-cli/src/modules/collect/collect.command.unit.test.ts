@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { VocabularyModule, VocabularyService } from "@coinagerie/core";
 import { ConfigurationModule } from "@coinagerie/input";
 import {
   ComparisonModule,
@@ -8,7 +9,6 @@ import {
   JsonModule,
   MarkdownModule,
 } from "@coinagerie/output";
-import { VocabularyModule, VocabularyService } from "@coinagerie/vocabulary";
 import {
   afterEach,
   beforeAll,

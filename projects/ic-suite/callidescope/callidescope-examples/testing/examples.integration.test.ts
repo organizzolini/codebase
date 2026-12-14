@@ -526,9 +526,9 @@ describe("callidescope examples (integration)", () => {
         "projects/ic-suite/codependix/codependix-interface",
         "projects/ic-suite/codometer/codometer-input",
         "projects/ic-suite/codometer/codometer-interface",
+        "projects/ic-suite/coinagerie/coinagerie-core",
         "projects/ic-suite/coinagerie/coinagerie-input",
         "projects/ic-suite/coinagerie/coinagerie-interface",
-        "projects/ic-suite/coinagerie/coinagerie-languages",
       ]);
     });
 

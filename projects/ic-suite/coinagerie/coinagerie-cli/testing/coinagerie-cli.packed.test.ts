@@ -15,11 +15,10 @@ describe("the packed coinagerie command", () => {
     binary: "coinagerie",
     packages: [
       "@coinagerie/cli",
+      "@coinagerie/core",
       "@coinagerie/input",
       "@coinagerie/interface",
-      "@coinagerie/languages",
       "@coinagerie/output",
-      "@coinagerie/vocabulary",
     ],
     workspaceRoot: WORKSPACE_ROOT,
   });

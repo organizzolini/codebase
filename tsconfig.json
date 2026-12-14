@@ -152,6 +152,9 @@
       "path": "./projects/ic-suite/coinagerie/coinagerie-cli/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/ic-suite/coinagerie/coinagerie-core/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/ic-suite/coinagerie/coinagerie-input/configuration/tsconfig.json"
     },
     {
@@ -161,16 +164,10 @@
       "path": "./projects/ic-suite/coinagerie/coinagerie-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-languages/configuration/tsconfig.json"
-    },
-    {
       "path": "./projects/ic-suite/coinagerie/coinagerie-nx/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/coinagerie/coinagerie-output/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/coinagerie/coinagerie-vocabulary/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-agents/configuration/tsconfig.json"

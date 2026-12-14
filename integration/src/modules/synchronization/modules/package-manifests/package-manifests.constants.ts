@@ -87,12 +87,11 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/codependix/codependix-nx-projects",
   "projects/ic-suite/codependix/codependix-output",
 
-  // Coinagerie (7)
+  // Coinagerie (6)
   "projects/ic-suite/coinagerie/coinagerie-cli",
+  "projects/ic-suite/coinagerie/coinagerie-core",
   "projects/ic-suite/coinagerie/coinagerie-input",
   "projects/ic-suite/coinagerie/coinagerie-interface",
-  "projects/ic-suite/coinagerie/coinagerie-languages",
   "projects/ic-suite/coinagerie/coinagerie-nx",
   "projects/ic-suite/coinagerie/coinagerie-output",
-  "projects/ic-suite/coinagerie/coinagerie-vocabulary",
 ] as const;

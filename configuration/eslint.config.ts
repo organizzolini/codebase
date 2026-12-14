@@ -377,7 +377,7 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:codometer-nx",
     },
     // Coinagerie package graph, on the ic-suite spine:
-    // `core <- configuration <- languages <- vocabulary <- output <- cli`.
+    // `interface <- input <- core <- output <- cli`.
     // No coinagerie package depends on another toolchain.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
@@ -389,28 +389,19 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:coinagerie-languages",
+      sourceTag: "name:coinagerie-core",
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
-        "name:coinagerie-languages",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:coinagerie-vocabulary",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:coinagerie-input",
-        "name:coinagerie-interface",
-        "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
       ],
@@ -418,10 +409,10 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-output",
-        "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
       ],
@@ -433,10 +424,10 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:coinagerie-cli",
+        "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:coinagerie-output",
-        "name:coinagerie-vocabulary",
         "name:observability",
         "name:testing",
       ],

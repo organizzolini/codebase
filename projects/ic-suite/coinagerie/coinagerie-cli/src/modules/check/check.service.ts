@@ -1,8 +1,8 @@
 import path from "node:path";
 
+import { VocabularyService } from "@coinagerie/core";
 import { ConfigurationService } from "@coinagerie/input";
 import { DeliveryService } from "@coinagerie/output";
-import { VocabularyService } from "@coinagerie/vocabulary";
 import { Injectable } from "@nestjs/common";
 
 import { REPORT_MARK } from "./check.constants";
