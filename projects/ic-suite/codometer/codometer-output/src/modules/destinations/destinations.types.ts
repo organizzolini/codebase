@@ -4,8 +4,8 @@ import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
-  WriteMarkdownOutput,
 } from "@codometer/input";
+import type { WriteMarkdownOutput } from "@codometer/interface";
 
 /** Arguments accepted when listing the files a run writes. */
 export interface ListOutputPathsArguments {

@@ -22,11 +22,11 @@ import type {
   SyncMarkdownArguments,
   WrapInAnchorsArguments,
 } from "./markdown.types";
+import type { ResolvedCodometerMarkdownOutput } from "@codometer/input";
 import type {
+  CodeStatisticsResult,
   MarkdownAnchorHelpers,
-  ResolvedCodometerMarkdownOutput,
-} from "@codometer/input";
-import type { CodeStatisticsResult } from "@codometer/interface";
+} from "@codometer/interface";
 
 /**
  * Writes generated code statistics badges into a markdown file.

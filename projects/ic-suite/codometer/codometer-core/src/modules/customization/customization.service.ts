@@ -16,7 +16,7 @@ import type { CustomStatisticResult } from "@codometer/interface";
 /**
  * Counts the conventions a repository holds itself to. Which counters apply comes from configuration, not this package.
  *
- * Files and directories are measured here; declaration and comment counts arrive from `@codometer/languages`.
+ * Files and directories are measured here; declaration and comment counts arrive from the `languages` and `comments` modules.
  */
 @Injectable()
 export class CustomizationService {
@@ -131,7 +131,7 @@ export class CustomizationService {
   }
 
   /**
-   * Picks the counters `@codometer/languages`' comment services measure. Each measurer selects its own by `kind`.
+   * Picks the counters the `comments` module's comment services measure. Each measurer selects its own by `kind`.
    */
   buildCommentCounters(
     statistics: CustomizationInput["statistics"],

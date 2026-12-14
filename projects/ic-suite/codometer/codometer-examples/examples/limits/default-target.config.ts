@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [limits guide](./README.md).
 /** The `defaultInput` case: an unqualified path reads as the default input's. */

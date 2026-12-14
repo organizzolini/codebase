@@ -1,7 +1,10 @@
 // 🔐 Private Constants
 
 import {
+  CODOMETER_ANALYSES,
   CODOMETER_COMMENT_LANGUAGES,
+  CODOMETER_COMPRESSIONS,
+  CODOMETER_FORMATS,
   CODOMETER_SEVERITIES,
   CODOMETER_STATISTIC_GROUPS,
   CODOMETER_SYMBOL_KINDS,
@@ -10,14 +13,20 @@ import {
 import { z } from "zod";
 
 import {
-  CODOMETER_ANALYSES,
-  CODOMETER_COMPRESSIONS,
-  CODOMETER_FORMATS,
   MISSING_FORMAT_MESSAGE,
   NEGATION_PREFIX,
 } from "./configuration.constants";
 
-import type { WriteMarkdownOutput } from "./output.types";
+import type {
+  CodometerCommentSelector,
+  CodometerConfiguration,
+  CodometerCustomStatistic,
+  CodometerInput,
+  CodometerJsonOutput,
+  CodometerMarkdownOutput,
+  CodometerTreeSelector,
+  WriteMarkdownOutput,
+} from "@codometer/interface";
 
 // 🧱 The schema, kept apart from the vocabulary it validates against.
 //
@@ -32,7 +41,7 @@ const callbackSchema = <CallbackType>(): z.ZodType<CallbackType> =>
   });
 
 /** A `comment` selector: its language, kind, and budget. */
-const commentSelectorSchema = z.object({
+const commentSelectorSchema: z.ZodType<CodometerCommentSelector> = z.object({
   kind: z.enum(CODOMETER_SYMBOL_KINDS).optional(),
   language: z.enum(CODOMETER_COMMENT_LANGUAGES).optional(),
   maximumCharacters: z.number().int().min(1).optional(),
@@ -42,7 +51,7 @@ const commentSelectorSchema = z.object({
 });
 
 /** A `tree` selector: exactly one ceiling, and the directories it skips. */
-const treeSelectorSchema = z
+const treeSelectorSchema: z.ZodType<CodometerTreeSelector> = z
   .object({
     exclude: z.array(z.string().min(1)).optional(),
     maximumBreadth: z.number().int().min(1).optional(),
@@ -60,7 +69,7 @@ const treeSelectorSchema = z
   );
 
 /** One configured counter: `patterns`, `symbols`, `comment`, `tree`, or a mix. */
-const customStatisticSchema = z
+const customStatisticSchema: z.ZodType<CodometerCustomStatistic> = z
   .object({
     color: z.string().optional(),
     comment: commentSelectorSchema.optional(),
@@ -90,7 +99,7 @@ const customStatisticSchema = z
   );
 
 /** One named set of files, declared by include and exclude globs. */
-const inputSchema = z
+const inputSchema: z.ZodType<CodometerInput> = z
   .object({
     analyses: z.array(z.enum(CODOMETER_ANALYSES)).min(1),
     compression: z.enum(CODOMETER_COMPRESSIONS).optional(),
@@ -125,7 +134,7 @@ const inputSchema = z
   });
 
 /** The JSON output destination: a required path, and its own counter selection. */
-const jsonOutputSchema = z.object({
+const jsonOutputSchema: z.ZodType<CodometerJsonOutput> = z.object({
   custom: z.array(z.string().min(1)).optional(),
   indentation: z.number().int().min(0).optional(),
   path: z.string(),
@@ -133,7 +142,7 @@ const jsonOutputSchema = z.object({
 });
 
 /** The markdown output destination: everything `write` needs, and its own counter selection. */
-const markdownOutputSchema = z
+const markdownOutputSchema: z.ZodType<CodometerMarkdownOutput> = z
   .object({
     custom: z.array(z.string().min(1)).optional(),
     description: z.string().optional(),
@@ -156,7 +165,7 @@ const markdownOutputSchema = z
 // 🔑 Public Constants
 
 /** Validates a configuration file; Zod silently drops removed fields. */
-export const codometerConfigurationSchema = z
+export const codometerConfigurationSchema: z.ZodType<CodometerConfiguration> = z
   .object({
     // A counter is addressed by its own label, so two sharing one would make
     // every `outputs[].custom` selection of either ambiguous.

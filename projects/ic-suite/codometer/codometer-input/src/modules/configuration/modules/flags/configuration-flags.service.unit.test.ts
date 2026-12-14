@@ -1,8 +1,8 @@
+import { ConfigurationPathRequiredError } from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ConfigurationPathRequiredError } from "./configuration-flags.constants";
 import { ConfigurationFlagsService } from "./configuration-flags.service";
 
 import type { MeasureCommandOptions, RunMode } from "../../configuration.types";

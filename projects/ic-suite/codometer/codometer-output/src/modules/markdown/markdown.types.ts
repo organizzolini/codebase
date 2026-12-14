@@ -1,10 +1,10 @@
 // 🏷️ Types
 
+import type { ResolvedCodometerMarkdownOutput } from "@codometer/input";
 import type {
+  CodeStatisticsResult,
   CodometerCompression,
-  ResolvedCodometerMarkdownOutput,
-} from "@codometer/input";
-import type { CodeStatisticsResult } from "@codometer/interface";
+} from "@codometer/interface";
 
 /** Arguments accepted when building the anchor helpers a writer is handed. */
 export interface BuildAnchorHelpersArguments {

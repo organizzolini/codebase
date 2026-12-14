@@ -10,7 +10,7 @@ import { UnreadableTargetFileError } from "./size.constants";
 import { SizeService } from "./size.service";
 
 import type * as TestingPackage from "@codebase/testing";
-import type { CodometerCompression } from "@codometer/input";
+import type { CodometerCompression } from "@codometer/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type * as NodeFileSystem from "node:fs";
 

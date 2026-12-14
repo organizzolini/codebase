@@ -13,7 +13,7 @@ import {
 import { GZIP_LEVEL, UnreadableTargetFileError } from "./size.constants";
 import { SizeService } from "./size.service";
 
-import type { CodometerCompression } from "@codometer/input";
+import type { CodometerCompression } from "@codometer/interface";
 
 /** Two fixtures: one compresses by deflate level, one is small. */
 const MEASURED_FILES = ["dist/index.js", "dist/nested/deep.js"];

@@ -13,7 +13,7 @@ import {
 } from "./size.constants";
 
 import type { AnalyzeSizeArguments, SizeResult } from "./size.types";
-import type { CodometerCompression } from "@codometer/input";
+import type { CodometerCompression } from "@codometer/interface";
 
 /** Measures how many bytes a target's files occupy once compressed. */
 @Injectable()

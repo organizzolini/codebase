@@ -21,11 +21,12 @@ import type {
   MeasureInputArguments,
   MeasurementResult,
 } from "./measure.types";
+import type { ResolvedCodometerInput } from "@codometer/input";
 import type {
+  CodeStatisticsResult,
   CodometerAnalysis,
-  ResolvedCodometerInput,
-} from "@codometer/input";
-import type { CodeStatisticsResult, ReportFailure } from "@codometer/interface";
+  ReportFailure,
+} from "@codometer/interface";
 
 /**
  * Aggregates every analyzer's report into a single set of statistics.

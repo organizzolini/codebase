@@ -1,7 +1,7 @@
 import { projectDefaults } from "../../../../../configuration/ic-suite/callidescope.config.js";
 
 /**
- * What codometer-measurement is held to, measured rather than assumed.
+ * What codometer-core is held to, measured rather than assumed.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack or a callable at either

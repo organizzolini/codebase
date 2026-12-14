@@ -805,9 +805,9 @@ importers:
       '@codependix/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codependix/codependix-nx
-      '@codometer/input':
+      '@codometer/interface':
         specifier: workspace:*
-        version: link:projects/ic-suite/codometer/codometer-input
+        version: link:projects/ic-suite/codometer/codometer-interface
       '@codometer/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codometer/codometer-nx
@@ -3378,6 +3378,9 @@ importers:
       '@codometer/input':
         specifier: workspace:*
         version: link:../codometer-input
+      '@codometer/interface':
+        specifier: workspace:*
+        version: link:../codometer-interface
       '@codometer/output':
         specifier: workspace:*
         version: link:../codometer-output
@@ -3412,9 +3415,6 @@ importers:
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
-      '@codometer/interface':
-        specifier: workspace:*
-        version: link:../codometer-interface
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.1(vitest@5.1.2)
@@ -3524,9 +3524,6 @@ importers:
 
   projects/ic-suite/codometer/codometer-examples:
     dependencies:
-      '@codometer/input':
-        specifier: workspace:*
-        version: link:../codometer-input
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface
@@ -3638,9 +3635,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-nx:
     dependencies:
-      '@codometer/input':
+      '@codometer/interface':
         specifier: workspace:*
-        version: link:../codometer-input
+        version: link:../codometer-interface
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)

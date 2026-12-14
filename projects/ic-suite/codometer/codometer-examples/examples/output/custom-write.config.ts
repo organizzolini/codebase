@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [output guide](./README.md).
 /** A `write` that derives its destination from the measurement's `path`. */

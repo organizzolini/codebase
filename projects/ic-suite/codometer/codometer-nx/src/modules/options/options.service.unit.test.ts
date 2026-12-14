@@ -1,4 +1,4 @@
-import { ConfigurationPathRequiredError } from "@codometer/input";
+import { ConfigurationPathRequiredError } from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // Every limit reads `0`. See the [documentation guide](./README.md).
 /** One `comment` budget per language, so limits can differ. */

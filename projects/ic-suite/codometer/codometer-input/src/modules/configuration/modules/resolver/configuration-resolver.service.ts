@@ -25,16 +25,6 @@ import {
 } from "../../configuration.constants";
 
 import type {
-  CodometerConfiguration,
-  CodometerCustomStatistic,
-  CodometerInput,
-  CodometerJsonOutput,
-  CodometerLimit,
-  CodometerMarkdownOutput,
-  CodometerOutput,
-  CodometerTreeSelector,
-} from "../../configuration.types";
-import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
   ResolvedCodometerInput,
@@ -44,7 +34,17 @@ import type {
   ResolvedCodometerOutput,
   ResolvedCodometerTreeSelector,
 } from "./resolved.types";
-import type { CodometerStatisticGroup } from "@codometer/interface";
+import type {
+  CodometerConfiguration,
+  CodometerCustomStatistic,
+  CodometerInput,
+  CodometerJsonOutput,
+  CodometerLimit,
+  CodometerMarkdownOutput,
+  CodometerOutput,
+  CodometerStatisticGroup,
+  CodometerTreeSelector,
+} from "@codometer/interface";
 
 /**
  * Fills a validated configuration in, field by field, with what it left out. Not exported; `ConfigurationService` states what the layer answers, and this class holds how each default is arrived at.

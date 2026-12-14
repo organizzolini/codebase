@@ -1,8 +1,8 @@
 // 🏷️ Types
 
-import type { CodometerCommentMeasurement } from "@codometer/input";
 import type {
   CodometerCommentLanguage,
+  CodometerDocumentationUnit,
   CodometerSeverity,
   CodometerSymbolKind,
 } from "@codometer/interface";
@@ -30,8 +30,20 @@ export interface CommentCounter {
   language: CodometerCommentLanguage | undefined;
 }
 
-/** One comment block, measured against one declared maximum. */
-export type CommentMeasurement = CodometerCommentMeasurement;
+/** One comment checked against its kind's limit, for any analyzer. */
+export interface CommentMeasurement {
+  breached: boolean;
+  /** What the comment documents: a declaration's name, or the comment itself. */
+  declaration: string;
+  file: string;
+  kind: string;
+  limit: number;
+  /** 1-indexed line the measured thing starts on. */
+  line: number;
+  measured: number;
+  severity: CodometerSeverity;
+  unit: CodometerDocumentationUnit;
+}
 
 /** One comment line, with where it sits and what it says. */
 export interface CommentToken {

@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "@codometer/input": "workspace:*",
     "@codometer/interface": "workspace:*"
   },
   "devDependencies": {

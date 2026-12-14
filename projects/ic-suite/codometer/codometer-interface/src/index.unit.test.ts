@@ -12,7 +12,16 @@ describe("codometer-interface index", () => {
   it("exports the expected components and errors", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "CHECK_LIMITS",
+        "CHECK_NAMES",
+        "CHECK_REPORTS",
+        "CHECK_SEPARATOR",
+        "CHECK_WEIGH",
+        "CODOMETER_ANALYSES",
         "CODOMETER_COMMENT_LANGUAGES",
+        "CODOMETER_COMPRESSIONS",
+        "CODOMETER_DOCUMENTATION_UNITS",
+        "CODOMETER_FORMATS",
         "CODOMETER_SEVERITIES",
         "CODOMETER_STATISTIC_GROUPS",
         "CODOMETER_SYMBOL_KINDS",
@@ -20,6 +29,10 @@ describe("codometer-interface index", () => {
         "CodometerInterfaceModule",
         "CodometerInterfaceService",
         "ConfigurationFileNotFoundError",
+        "ConfigurationPathRequiredError",
+        "FORMAT_JSON",
+        "FORMAT_MARKDOWN",
+        "FORMAT_NAMES",
         "InvalidConfigurationError",
         "InvalidLimitValueError",
         "UnknownConfigurationFileTypeError",

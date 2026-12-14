@@ -1,7 +1,8 @@
 import path from "node:path";
 
 import { MeasureService } from "@codometer/core";
-import { ConfigurationService, FORMAT_NAMES } from "@codometer/input";
+import { ConfigurationService } from "@codometer/input";
+import { FORMAT_NAMES } from "@codometer/interface";
 import {
   DeliveryService,
   DestinationsService,

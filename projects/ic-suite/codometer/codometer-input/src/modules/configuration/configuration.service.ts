@@ -5,8 +5,6 @@ import { ConfigurationLoaderService } from "./modules/loader/configuration-loade
 import { ConfigurationResolverService } from "./modules/resolver/configuration-resolver.service";
 
 import type {
-  CodometerConfiguration,
-  CodometerFormat,
   LoadConfigurationArguments,
   MeasureCommandOptions,
   MeasureFormat,
@@ -16,6 +14,10 @@ import type {
   LoadedConfiguration,
   ResolvedCodometerConfiguration,
 } from "./modules/resolver/resolved.types";
+import type {
+  CodometerConfiguration,
+  CodometerFormat,
+} from "@codometer/interface";
 
 /**
  * Answers what a codometer run is configured to do: the file says what to measure, the flags say what to do with it. Composes the loader, resolver and flags services, so commands inject only this class.

@@ -28,8 +28,8 @@ import { ConfigurationFlagsService } from "./modules/flags/configuration-flags.s
 import { ConfigurationLoaderService } from "./modules/loader/configuration-loader.service";
 import { ConfigurationResolverService } from "./modules/resolver/configuration-resolver.service";
 
-import type { CodometerConfiguration } from "./configuration.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 /** The minimal configuration every test builds on: only `format` is required. */
 const BASE_CONFIGURATION = {
