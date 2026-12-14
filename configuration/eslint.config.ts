@@ -399,8 +399,6 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-core",
-        "name:coinagerie-input",
         "name:coinagerie-interface",
         "name:observability",
         "name:testing",
