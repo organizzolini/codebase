@@ -10,7 +10,7 @@ import { DatabaseModule } from "../../database.module";
 import { Word } from "../lexicon/lexicon.entities";
 
 import {
-  MorphemeForm,
+  Morpheme,
   MorphemePartOfSpeech,
   WordMorpheme,
 } from "./morphemes.entities";
@@ -29,8 +29,8 @@ describe("morphemes entities", () => {
   let database: DatabaseTestingModule;
 
   /** Saves a suffix morpheme form. */
-  async function saveMorpheme(form: string): Promise<MorphemeForm> {
-    const morphemes = database.repository(MorphemeForm);
+  async function saveMorpheme(form: string): Promise<Morpheme> {
+    const morphemes = database.repository(Morpheme);
 
     return morphemes.save(morphemes.create({ form, kind: "suffix" }));
   }
@@ -54,7 +54,7 @@ describe("morphemes entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table word_morphemes, morpheme_speech_parts, morpheme_forms, words cascade",
+      "truncate table word_morphemes, morpheme_speech_parts, morphemes, words cascade",
     );
   });
 
@@ -68,7 +68,7 @@ describe("morphemes entities", () => {
     const saved = await saveMorpheme("ness");
 
     await expect(
-      database.repository(MorphemeForm).findOneByOrFail({ id: saved.id }),
+      database.repository(Morpheme).findOneByOrFail({ id: saved.id }),
     ).resolves.toMatchObject({
       form: "ness",
       inWiktionary: false,
@@ -84,9 +84,7 @@ describe("morphemes entities", () => {
 
     await saveMorpheme("ness");
 
-    await expect(saveMorpheme("ness")).rejects.toThrow(
-      /morpheme_forms_natural_key/,
-    );
+    await expect(saveMorpheme("ness")).rejects.toThrow(/morphemes_natural_key/);
   });
 
   it("round-trips a part of speech and rejects a repeat for one morpheme", async () => {

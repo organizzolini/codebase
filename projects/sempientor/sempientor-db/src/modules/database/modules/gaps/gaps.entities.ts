@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
 /**
  * A pronounceable sound sequence a phonotactic survey found, spelled in IPA.
  *
- * The natural key is the survey and form. A rerun rewrites the word and score of a row that changed and removes the rows it no longer writes, so a survey's rows are its latest run's. The word is set when a word already has the sound.
+ * The natural key is the survey and form. A rerun updates changed rows and removes rows it no longer writes, so a survey keeps its latest run. The word is set when a word already has the sound.
  */
 @Entity({
   comment: "A sound sequence a phonotactic survey found, spelled in IPA",

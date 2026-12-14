@@ -3,10 +3,24 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { Word } from "../lexicon/lexicon.entities";
-import { morphemeKinds } from "../morphemization/morphemization.entities";
 
-import type { MorphemeKind } from "../morphemization/morphemization.entities";
 import type { Relation } from "typeorm";
+
+/** The kind of position a morpheme occupies in a word. */
+export const morphemeKind = {
+  circumfix: "circumfix",
+  infix: "infix",
+  interfix: "interfix",
+  prefix: "prefix",
+  root: "root",
+  suffix: "suffix",
+} as const;
+
+/** Union of morpheme kind values. */
+export type MorphemeKind = (typeof morphemeKind)[keyof typeof morphemeKind];
+
+/** The morpheme kinds, as the enum column lists them. */
+export const morphemeKinds = Object.values(morphemeKind) as MorphemeKind[];
 
 /** Transformer that reads a bigint column back as a number. */
 const COUNT_TRANSFORMER = {
@@ -17,14 +31,14 @@ const COUNT_TRANSFORMER = {
 /**
  * One piece of words: a form in a language, of one kind of position.
  *
- * The natural key is the language, kind and form. It replaces the old morphemes and affixes tables, and takes the name `morphemes` once they are dropped.
+ * The natural key is the language, kind and form. Prefixes and suffixes are morphemes like any other kind.
  */
 @Entity({
   comment: "A morpheme: a form in a language, of one kind of position",
-  name: "morpheme_forms",
+  name: "morphemes",
 })
-@Unique("morpheme_forms_natural_key", ["language", "kind", "form"])
-export class MorphemeForm extends PostgresqlUpdatableEntity {
+@Unique("morphemes_natural_key", ["language", "kind", "form"])
+export class Morpheme extends PostgresqlUpdatableEntity {
   @Column("text", { comment: "The spelling of the morpheme, without hyphens" })
   form!: string;
 
@@ -63,7 +77,7 @@ export class MorphemeForm extends PostgresqlUpdatableEntity {
     comment: "The word spelled as the morpheme, null if it is not a word",
     nullable: true,
   })
-  @Index("morpheme_forms_word_id")
+  @Index("morphemes_word_id")
   wordId?: null | string;
 }
 
@@ -79,8 +93,8 @@ export class MorphemeForm extends PostgresqlUpdatableEntity {
 @Unique("morpheme_speech_parts_morpheme_part", ["morphemeId", "partOfSpeech"])
 export class MorphemePartOfSpeech extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => MorphemeForm, { nullable: false, onDelete: "CASCADE" })
-  morpheme?: Relation<MorphemeForm>;
+  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "CASCADE" })
+  morpheme?: Relation<Morpheme>;
 
   @Column("uuid", { comment: "The morpheme the words split on" })
   morphemeId!: string;
@@ -114,8 +128,8 @@ export class WordMorpheme extends PostgresqlUpdatableEntity {
   inWiktionary!: boolean;
 
   @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => MorphemeForm, { nullable: false, onDelete: "CASCADE" })
-  morpheme?: Relation<MorphemeForm>;
+  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "CASCADE" })
+  morpheme?: Relation<Morpheme>;
 
   @Column("uuid", { comment: "The morpheme at this place in the split" })
   @Index("word_morphemes_morpheme_id")

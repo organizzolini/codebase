@@ -7,37 +7,49 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
 } from "../../data-source.constants";
 import { DatabaseModule } from "../../database.module";
-import { Candidate, Survey, surveyKind } from "../surveys/surveys.entities";
+import { Word } from "../lexicon/lexicon.entities";
+import { Morpheme } from "../morphemes/morphemes.entities";
+import { Survey, surveyKind } from "../surveys/surveys.entities";
 
-import { Coinage } from "./coinages.entities";
+import { Coinage, CoinagePart } from "./coinages.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/** A definition a person might write for a coinage. */
-const DEFINITION = "The ache of reading a sentence you wrote years ago.";
+/** The scores of a reading, each in the closed unit interval. */
+const SCORES = {
+  familiarity: 0.4,
+  productivity: 0.2,
+  score: 0.3,
+  typicality: 0.6,
+} as const;
 
 /**
- * Round-trips coinages through a throwaway Postgres migrated by the real
- * migrations, and asserts the written definition, the natural key and the
- * link to the candidate each came from.
+ * Round-trips coinage readings and their parts through a throwaway Postgres
+ * migrated by the real migrations, and asserts the defaults, the unit-interval
+ * checks and the natural keys.
  */
-describe("coinages entities", () => {
+describe("coinage readings entities", () => {
   let database: DatabaseTestingModule;
 
-  /** Saves a candidate of the one survey, saving the survey first if needed. */
-  async function saveCandidate(form: string): Promise<Candidate> {
+  /** Saves a survey. */
+  async function saveSurvey(): Promise<Survey> {
     const surveys = database.repository(Survey);
-    const candidates = database.repository(Candidate);
-    const survey =
-      (await surveys.findOneBy({ kind: surveyKind.morphological })) ??
-      (await surveys.save(
-        surveys.create({ kind: surveyKind.morphological, parameters: {} }),
-      ));
 
-    return candidates.save(candidates.create({ form, surveyId: survey.id }));
+    return surveys.save(
+      surveys.create({ kind: surveyKind.morphological, parameters: {} }),
+    );
+  }
+
+  /** The columns of a reading that has no flags, judgment or neighbors. */
+  function reading(
+    surveyId: string,
+    form: string,
+    partsKey: string,
+  ): Pick<Coinage, "form" | "partsKey" | "surveyId"> & typeof SCORES {
+    return { form, partsKey, surveyId, ...SCORES };
   }
 
   beforeAll(async () => {
@@ -52,7 +64,7 @@ describe("coinages entities", () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinages, candidates, surveys cascade",
+      "truncate table coinage_parts, coinages, morphemes, surveys, words cascade",
     );
   });
 
@@ -60,91 +72,187 @@ describe("coinages entities", () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("round-trips a coinage with its candidate and definition", async () => {
+  it("round-trips a reading with the neutral judge rating and false flags", async () => {
     expect.hasAssertions();
 
-    const candidate = await saveCandidate("unkind");
-    const coinages = database.repository(Coinage);
-    const saved = await coinages.save(
-      coinages.create({ candidateId: candidate.id, definition: DEFINITION }),
+    const survey = await saveSurvey();
+    const readings = database.repository(Coinage);
+    const saved = await readings.save(
+      readings.create(reading(survey.id, "unkindly", "a:b")),
     );
 
     await expect(
-      coinages.findOneOrFail({
-        relations: { candidate: true },
-        where: { id: saved.id },
-      }),
+      readings.findOneByOrFail({ id: saved.id }),
     ).resolves.toMatchObject({
-      candidate: { form: "unkind", id: candidate.id },
-      candidateId: candidate.id,
-      definition: DEFINITION,
+      breaksSpelling: false,
+      definition: null,
+      form: "unkindly",
+      judgeRating: 0.5,
+      meaningVerdict: null,
+      nearestWordId: null,
+      newSense: false,
+      partOfSpeechMatches: false,
+      partsKey: "a:b",
+      reviewDecision: null,
+      score: 0.3,
+      surveyId: survey.id,
+      wordId: null,
     });
   });
 
-  it("allows one coinage per candidate and rejects a second", async () => {
+  it("defaults the four component scores to zero and the judge rating to one half", async () => {
     expect.hasAssertions();
 
-    const candidate = await saveCandidate("unkind");
-    const other = await saveCandidate("unwrap");
-    const coinages = database.repository(Coinage);
+    const survey = await saveSurvey();
+    const readings = database.repository(Coinage);
 
-    await coinages.insert({
-      candidateId: candidate.id,
-      definition: DEFINITION,
+    await readings.insert({
+      form: "unkindly",
+      partsKey: "a:b",
+      surveyId: survey.id,
     });
 
     await expect(
-      coinages.insert({ candidateId: candidate.id, definition: "Another." }),
-    ).rejects.toThrow(/coinages_candidate/);
+      readings.findOneByOrFail({ form: "unkindly" }),
+    ).resolves.toMatchObject({
+      familiarity: 0,
+      judgeRating: 0.5,
+      productivity: 0,
+      score: 0,
+      typicality: 0,
+    });
+  });
+
+  it("stores a gloss embedding and the model that made it", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const readings = database.repository(Coinage);
+    const saved = await readings.save(
+      readings.create({
+        ...reading(survey.id, "unkindly", "a:b"),
+        glossEmbedding: Array.from({ length: 4096 }, () => 0.5),
+        glossEmbeddingModel: "embed-model",
+      }),
+    );
+    const stored = await readings.findOneOrFail({
+      select: { glossEmbedding: true, id: true },
+      where: { id: saved.id },
+    });
+
+    expect(stored.glossEmbedding).toHaveLength(4096);
+  });
+
+  it("keeps a reading beside a word, its nearest word and a verdict", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const words = database.repository(Word);
+    const word = await words.save(
+      words.create({ lemma: "unkindly", partOfSpeech: "adverb" }),
+    );
+    const readings = database.repository(Coinage);
+    const saved = await readings.save(
+      readings.create({
+        ...reading(survey.id, "unkindly", "a:b"),
+        breaksSpelling: true,
+        judgeRating: 0.9,
+        meaningVerdict: "passed",
+        nearestWordId: word.id,
+        nearestWordSimilarity: 0.88,
+        newSense: true,
+        reviewDecision: "approved",
+        wordId: word.id,
+      }),
+    );
+
     await expect(
-      coinages.insert({ candidateId: other.id, definition: DEFINITION }),
+      readings.findOneByOrFail({ id: saved.id }),
+    ).resolves.toMatchObject({
+      breaksSpelling: true,
+      judgeRating: 0.9,
+      meaningVerdict: "passed",
+      nearestWordId: word.id,
+      nearestWordSimilarity: 0.88,
+      newSense: true,
+      reviewDecision: "approved",
+      wordId: word.id,
+    });
+  });
+
+  it("rejects a repeated survey, form and parts key and allows another parts key", async () => {
+    expect.hasAssertions();
+
+    const survey = await saveSurvey();
+    const readings = database.repository(Coinage);
+
+    await readings.insert(reading(survey.id, "unkindly", "a:b"));
+
+    await expect(
+      readings.insert(reading(survey.id, "unkindly", "a:b")),
+    ).rejects.toThrow(/coinages_survey_form_parts_key/);
+    await expect(
+      readings.insert(reading(survey.id, "unkindly", "a:c")),
     ).resolves.toBeDefined();
   });
 
-  it("rejects an empty or blank definition", async () => {
+  it.each([
+    "score",
+    "productivity",
+    "typicality",
+    "familiarity",
+    "judgeRating",
+  ])("rejects a %s outside zero to one", async (column) => {
     expect.hasAssertions();
 
-    const candidate = await saveCandidate("unkind");
-    const coinages = database.repository(Coinage);
+    const survey = await saveSurvey();
+    const readings = database.repository(Coinage);
 
     await expect(
-      coinages.insert({ candidateId: candidate.id, definition: "" }),
-    ).rejects.toThrow(/coinages_definition_not_blank/);
-    await expect(
-      coinages.insert({ candidateId: candidate.id, definition: " \n\t " }),
-    ).rejects.toThrow(/coinages_definition_not_blank/);
-  });
-
-  it("rejects a coinage with no candidate or a candidate that does not exist", async () => {
-    expect.hasAssertions();
-
-    const coinages = database.repository(Coinage);
-
-    await expect(coinages.insert({ definition: DEFINITION })).rejects.toThrow(
-      /candidate_id/,
-    );
-    await expect(
-      coinages.insert({
-        candidateId: "0192d3a0-0000-7000-8000-000000000000",
-        definition: DEFINITION,
+      readings.insert({
+        ...reading(survey.id, "unkindly", "a:b"),
+        [column]: 1.5,
       }),
-    ).rejects.toThrow(/foreign key/);
+    ).rejects.toThrow(/coinages_.*_unit_interval/);
   });
 
-  it("keeps a candidate that has a coinage from being deleted, and its survey", async () => {
+  it("round-trips ordered parts and cascades them with the reading", async () => {
     expect.hasAssertions();
 
-    const candidate = await saveCandidate("unkind");
+    const survey = await saveSurvey();
+    const morphemes = database.repository(Morpheme);
+    const morpheme = await morphemes.save(
+      morphemes.create({ form: "ly", kind: "suffix" }),
+    );
+    const readings = database.repository(Coinage);
+    const saved = await readings.save(
+      readings.create(reading(survey.id, "unkindly", "a:b")),
+    );
+    const parts = database.repository(CoinagePart);
 
-    await database
-      .repository(Coinage)
-      .insert({ candidateId: candidate.id, definition: DEFINITION });
+    await parts.insert({
+      coinageId: saved.id,
+      morphemeId: morpheme.id,
+      position: 0,
+    });
 
     await expect(
-      database.repository(Candidate).delete(candidate.id),
-    ).rejects.toThrow(/foreign key/);
+      parts.insert({
+        coinageId: saved.id,
+        morphemeId: morpheme.id,
+        position: 0,
+      }),
+    ).rejects.toThrow(/coinage_parts_coinage_position/);
     await expect(
-      database.repository(Survey).delete(candidate.surveyId),
-    ).rejects.toThrow(/foreign key/);
+      parts.findOneByOrFail({ coinageId: saved.id }),
+    ).resolves.toMatchObject({
+      morphemeId: morpheme.id,
+      position: 0,
+      senseId: null,
+    });
+
+    await readings.delete(saved.id);
+
+    await expect(parts.countBy({ coinageId: saved.id })).resolves.toBe(0);
   });
 });

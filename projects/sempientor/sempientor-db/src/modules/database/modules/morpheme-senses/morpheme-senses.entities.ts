@@ -2,34 +2,22 @@ import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { Affix, WordAffix } from "../affixes/affixes.entities";
 import { Sense } from "../lexicon/lexicon.entities";
-import { MorphemeForm, WordMorpheme } from "../morphemes/morphemes.entities";
+import { Morpheme, WordMorpheme } from "../morphemes/morphemes.entities";
 
 import type { Relation } from "typeorm";
 
 /**
- * One distinct sense of an affix, discovered from the words that bear it.
+ * One distinct sense of a morpheme, discovered from the words split on it.
  *
- * The natural key is the affix and position, so a rerun updates a sense in place. The definition stays null until a model induces it.
+ * The natural key is the morpheme and position, so a rerun updates a sense in place. The definition stays null until a model induces it.
  */
 @Entity({
-  comment: "One induced sense of an affix, with its induced definition",
+  comment: "One induced sense of a morpheme, with its induced definition",
   name: "morpheme_senses",
 })
-@Index("morpheme_senses_id_affix", ["id", "affixId"], { unique: true })
-@Unique("morpheme_senses_affix_position", ["affixId", "position"])
+@Unique("morpheme_senses_morpheme_position", ["morphemeId", "position"])
 export class MorphemeSense extends PostgresqlUpdatableEntity {
-  @JoinColumn({
-    foreignKeyConstraintName: "morpheme_senses_affix",
-    name: "affix_id",
-  })
-  @ManyToOne(() => Affix, { nullable: false, onDelete: "CASCADE" })
-  affix?: Relation<Affix>;
-
-  @Column("uuid", { comment: "The affix this is a sense of" })
-  affixId!: string;
-
   @Column("text", {
     comment: "The induced definition of the sense, null until it is induced",
     nullable: true,
@@ -65,85 +53,50 @@ export class MorphemeSense extends PostgresqlUpdatableEntity {
   inducedVersion?: null | string;
 
   @JoinColumn({ name: "morpheme_id" })
-  @ManyToOne(() => MorphemeForm, { nullable: true, onDelete: "CASCADE" })
-  morpheme?: Relation<MorphemeForm>;
+  @ManyToOne(() => Morpheme, { nullable: false, onDelete: "CASCADE" })
+  morpheme?: Relation<Morpheme>;
 
-  @Column("uuid", {
-    comment: "The morpheme this is a sense of, null until the affix is dropped",
-    nullable: true,
-  })
+  @Column("uuid", { comment: "The morpheme this is a sense of" })
   @Index("morpheme_senses_morpheme_id")
-  morphemeId?: null | string;
+  morphemeId!: string;
 
   @Column("smallint", {
-    comment: "Zero-based place of the sense among its affix's senses",
+    comment: "Zero-based place of the sense among its morpheme's senses",
   })
   position!: number;
 
   @Column("text", {
     array: true,
     comment: "The parts of speech most of its member words have",
-    nullable: true,
   })
-  selectedPartsOfSpeech?: null | string[];
+  selectedPartsOfSpeech!: string[];
 }
 
 /**
- * The induced sense of an affix that one word bearing it realizes.
+ * The induced sense of a morpheme that one word split on it realizes.
  *
- * The natural key is the word affix, so a rerun updates it in place. Composite foreign keys keep the word affix and the sense on one affix.
+ * The natural key is the word morpheme, so a rerun updates it in place.
  */
 @Entity({
-  comment: "The induced sense of an affix realized by one word bearing it",
+  comment: "The induced sense of a morpheme realized by one split word",
   name: "morpheme_sense_members",
 })
-@Unique("morpheme_sense_members_word_affix", ["wordAffixId"])
+@Unique("morpheme_sense_members_word_morpheme", ["wordMorphemeId"])
 export class MorphemeSenseMember extends PostgresqlUpdatableEntity {
-  @Column("uuid", {
-    comment: "The affix of the sense, shared with the word affix",
-  })
-  @Index("morpheme_sense_members_affix_id")
-  affixId!: string;
-
-  @JoinColumn([
-    {
-      foreignKeyConstraintName: "morpheme_sense_members_sense",
-      name: "sense_id",
-      referencedColumnName: "id",
-    },
-    { name: "affix_id", referencedColumnName: "affixId" },
-  ])
+  @JoinColumn({ name: "sense_id" })
   @ManyToOne(() => MorphemeSense, { nullable: false, onDelete: "CASCADE" })
   sense?: Relation<MorphemeSense>;
 
-  @Column("uuid", { comment: "The induced sense the word affix realizes" })
+  @Column("uuid", { comment: "The induced sense the word morpheme realizes" })
   @Index("morpheme_sense_members_sense_id")
   senseId!: string;
 
-  @JoinColumn([
-    {
-      foreignKeyConstraintName: "morpheme_sense_members_affix_word",
-      name: "word_affix_id",
-      referencedColumnName: "id",
-    },
-    { name: "affix_id", referencedColumnName: "affixId" },
-  ])
-  @ManyToOne(() => WordAffix, { nullable: false, onDelete: "CASCADE" })
-  wordAffix?: Relation<WordAffix>;
-
-  @Column("uuid", { comment: "The word bearing the affix, with its stem" })
-  wordAffixId!: string;
-
   @JoinColumn({ name: "word_morpheme_id" })
-  @ManyToOne(() => WordMorpheme, { nullable: true, onDelete: "CASCADE" })
+  @ManyToOne(() => WordMorpheme, { nullable: false, onDelete: "CASCADE" })
   wordMorpheme?: Relation<WordMorpheme>;
 
-  @Column("uuid", {
-    comment: "The word's morpheme split, null until it is moved",
-    nullable: true,
-  })
-  @Index("morpheme_sense_members_word_morpheme_id")
-  wordMorphemeId?: null | string;
+  @Column("uuid", { comment: "The word's morpheme split that realizes it" })
+  wordMorphemeId!: string;
 
   @JoinColumn({ name: "word_sense_id" })
   @ManyToOne(() => Sense, { nullable: true, onDelete: "SET NULL" })
