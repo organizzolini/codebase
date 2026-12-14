@@ -28,6 +28,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
   distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   rewrittenAffirmationSchema,
   validationResultSchema,
@@ -43,6 +44,7 @@ import { AFFIRMATIONS_PER_GRAMMAR } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
+import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 import { RetryDelayService } from "./modules/retry-delay/retry-delay.service";
 
@@ -140,6 +142,19 @@ function answerEveryGrammar(
         : verdict(true);
     },
   );
+}
+
+/** Queues the first two structured calls of a thread: the facet writer, then the facet matcher, which leaves every pick to the repair. */
+function answerFacets(): void {
+  inference.generateStructured
+    .mockResolvedValueOnce({
+      output: { facets: PLANNED_FACETS },
+      usage: PLANNING_USAGE,
+    })
+    .mockResolvedValueOnce({
+      output: { assignments: [] },
+      usage: PLANNING_USAGE,
+    });
 }
 
 /**
@@ -345,6 +360,7 @@ describe(AffirmationGraphService, () => {
         AffirmationGraphService,
         CandidateReviewService,
         DistinctnessService,
+        FacetAssignmentService,
         GenerationService,
         GrammarBranchService,
         GrammarService,
@@ -409,11 +425,7 @@ describe(AffirmationGraphService, () => {
         output: "the document analysis",
         usage: ANALYSIS_USAGE,
       });
-    // The facet writer is the first structured call of every thread.
-    inference.generateStructured.mockResolvedValueOnce({
-      output: { facets: PLANNED_FACETS },
-      usage: PLANNING_USAGE,
-    });
+    answerFacets();
   });
 
   afterAll(async (): Promise<void> => {
@@ -444,9 +456,9 @@ describe(AffirmationGraphService, () => {
       ]);
       expect(result.validationFailures).toStrictEqual([]);
       expect(result.tokenUsage).toStrictEqual({
-        inputTokens: 3 * 1200 + 800 + 6 * 200 + 500,
-        outputTokens: 3 * 340 + 120 + 6 * 20 + 90,
-        totalTokens: 3 * 1540 + 920 + 6 * 220 + 590,
+        inputTokens: 3 * 1200 + 800 + 6 * 200 + 2 * 500,
+        outputTokens: 3 * 340 + 120 + 6 * 20 + 2 * 90,
+        totalTokens: 3 * 1540 + 920 + 6 * 220 + 2 * 590,
       });
       expect(waitedAfterAttempts()).toStrictEqual([]);
 
@@ -484,6 +496,7 @@ describe(AffirmationGraphService, () => {
       await expect(callCounts(result.threadId)).resolves.toStrictEqual({
         analyze_document: 1,
         analyze_sources: 1,
+        assign_facets: 1,
         check_distinctness: 1,
         generate_affirmations: 1,
         generate_document: 1,
@@ -543,6 +556,7 @@ describe(AffirmationGraphService, () => {
         ]),
       ).toStrictEqual([
         ["analytical", writtenFacetsSchema],
+        ["analytical", facetAssignmentSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [
           "validator",
@@ -552,13 +566,13 @@ describe(AffirmationGraphService, () => {
       ]);
 
       const generationInput = (
-        inference.generateStructured.mock.calls[1] ?? []
-      )[2];
-      const grammarInput = (
         inference.generateStructured.mock.calls[2] ?? []
       )[2];
-      const subjectInput = (
+      const grammarInput = (
         inference.generateStructured.mock.calls[3] ?? []
+      )[2];
+      const subjectInput = (
+        inference.generateStructured.mock.calls[4] ?? []
       )[2];
 
       expect(JSON.stringify(generationInput)).toContain(
@@ -768,7 +782,7 @@ describe(AffirmationGraphService, () => {
       expect(result.validationFailures).toHaveLength(18);
       expect(waitedAfterAttempts()).toStrictEqual([1, 2, 3, 4, 5]);
       // No line was stored, so the distinctness judge is skipped.
-      expect(inference.generateStructured).toHaveBeenCalledTimes(43);
+      expect(inference.generateStructured).toHaveBeenCalledTimes(44);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(
         [],
       );
@@ -1127,10 +1141,7 @@ describe(AffirmationGraphService, () => {
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE })
         .mockResolvedValueOnce({ output: "again", usage: ANALYSIS_USAGE });
-      inference.generateStructured.mockResolvedValueOnce({
-        output: { facets: PLANNED_FACETS },
-        usage: PLANNING_USAGE,
-      });
+      answerFacets();
       answer(
         written("I begin again", "I am steady", "I am whole"),
         ...passes(6),

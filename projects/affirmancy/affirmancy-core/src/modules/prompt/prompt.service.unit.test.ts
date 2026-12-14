@@ -179,6 +179,43 @@ describe(PromptService, () => {
     expect(both).toContain("few or no clashes");
   });
 
+  it("numbers the grammars and the facets from 1 and asks for the answer by number", async () => {
+    const service = await buildService();
+    const [system, user] = service.affirmationsAssignFacets({
+      facets: FACET_INPUTS,
+      facetsPerGrammar: 3,
+      grammars: [GRAMMAR_INPUTS.second, GRAMMAR_INPUTS.third],
+      subject: SUBJECT,
+    });
+
+    expect(user?.content).toContain("Grammar 1: ");
+    expect(user?.content).toContain("Grammar 2: ");
+    expect(user?.content).toContain("Specifiers: ");
+    expect(user?.content).toContain(
+      "Facet 1: Leap\nImagery: a cliff edge\nLesson: trust the first step",
+    );
+    expect(user?.content).toContain("Facet 3: Bundle");
+    expect(system?.content).toContain("grammarLabel");
+    expect(system?.content).toContain("facetLabels");
+  });
+
+  it("tells the assigner to give three facets that fit the form and to reuse a facet only far apart", async () => {
+    const service = await buildService();
+    const [system, user] = service.affirmationsAssignFacets({
+      facets: FACET_INPUTS,
+      facetsPerGrammar: 3,
+      grammars: [GRAMMAR_INPUTS.second],
+      subject: SUBJECT,
+    });
+    const both = `${system?.content}\n${user?.content}`;
+
+    expect(both).toContain("exactly 3 facets");
+    expect(both).toContain("reads naturally");
+    expect(both).toContain("before any facet is used twice");
+    expect(both).toContain("far apart in form");
+    expect(both).toContain("paraphrases");
+  });
+
   it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {
     const service = await buildService();
     const [, user] = service.affirmationsRewriteAffirmation({

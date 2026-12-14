@@ -69,6 +69,16 @@ export const writtenFacetsSchema = z.object({
     .min(1),
 });
 
+/** The facet matcher's answer: facet numbers per grammar number. */
+export const facetAssignmentSchema = z.object({
+  assignments: z.array(
+    z.object({
+      facetLabels: z.array(z.number().int()),
+      grammarLabel: z.number().int(),
+    }),
+  ),
+});
+
 /** A rewritten line and the facet it draws on. */
 export const rewrittenAffirmationSchema = z.object({
   affirmation: z.string(),

@@ -9,6 +9,7 @@ import { describeGrammar, renderTemplate } from "./prompt.utilities";
 
 import type {
   Facet,
+  PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,
@@ -99,6 +100,22 @@ export class PromptService {
     return this.messages(PROMPT_TEMPLATES.affirmationsAnalyzeSources, {
       ...this.subjectValues(input.subject),
       sources: input.sources,
+    });
+  }
+
+  /** Asks which facets each numbered grammar should get, matched by fit and spread by form. */
+  affirmationsAssignFacets(input: PromptAssignFacetsInput): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsAssignFacets, {
+      ...this.subjectValues(input.subject),
+      facets: this.describeFacets(input.facets),
+      facetsPerGrammar: String(input.facetsPerGrammar),
+      grammars: input.grammars
+        .map((grammar, index) => {
+          const { name, specifiers } = describeGrammar(grammar);
+
+          return `Grammar ${index + 1}: ${name}\nSpecifiers: ${specifiers.join(", ")}`;
+        })
+        .join("\n\n"),
     });
   }
 

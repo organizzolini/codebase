@@ -22,7 +22,7 @@ and nothing it holds depends on either. The names below are module names, not
 folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
-  chat messages (`{ role, content }`), except the four TypeScript-owned prompts
+  chat messages (`{ role, content }`), except the TypeScript-owned prompts
   under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure and takes one typed input object.
   `describeGrammar` builds a grammar's prompt name from its emoji and the
   stored grammar `name`, and derives its specifiers and rules from the
@@ -174,7 +174,7 @@ distinctness checks run, the lines rewritten over all of them, and the known rep
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
-  -> write_facets -> [per grammar, parallel] write_grammar
+  -> write_facets -> assign_facets -> [per grammar, parallel] write_grammar
   -> check_distinctness -> (groups left, checks run <= 3) [per non-keeper line, parallel]
        rewrite_clashes -> check_distinctness -> ... -> END
 ```
@@ -182,7 +182,7 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
 - Tiers: analyses analytical, the document generative, affirmations creative,
   both validators validator. Every call is added to `modelCalls` with its stage
   (`analyze_sources`, `generate_document`, `analyze_document`, `write_facets`,
-  `generate_affirmations`, `validate_grammar`, `validate_subject`, `check_distinctness`,
+  `assign_facets`, `generate_affirmations`, `validate_grammar`, `validate_subject`, `check_distinctness`,
   `rewrite_affirmation`). The two
   analyses and the document are the `sourceAnalysis`, `documentAnalysis` and
   `document` channels.
@@ -234,9 +234,15 @@ written`).
 
 - `write_facets` (analytical tier, `writtenFacetsSchema`) asks for up to `linesWanted` facets
   (3 per grammar), each one an image or idea the brief names, never an invented one, because
-  the subject validator rejects lines written for invented facets. `AffirmationGraphService.writeFacets` hands them to the grammars round-robin:
-  line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
-  lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
+  the subject validator rejects lines written for invented facets. `write_facets` only writes the `facets` channel.
+- `assign_facets` (`FacetAssignmentService.assignFacets`, analytical tier, `facetAssignmentSchema`) writes `grammarFacets`. The prompt (`affirmationsAssignFacets`)
+  numbers the grammars from 1 in id order, with their names and specifiers, and the facets from 1; it asks for exactly 3 facets per
+  grammar that read naturally in the grammar's form, every facet used before any is used twice, and a repeated facet given to grammars far apart in
+  form. The answer is numbers only. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar and anything past 3 are dropped, a grammar listed twice
+  keeps its first entry, and every missing slot gets the least-used facet so far, first in facet order, never one the grammar has
+  (`reserveFacets`, which `DistinctnessService` also uses for rewrites). A call that fails past `InferenceService`'s retries falls back to
+  round-robin (line `i` of the run gets facet `i % facets.length`, so a short list reuses facets) and is recorded in `validationFailures`
+  (`Facet assignment failed: message`); it rethrows only when the run has already aborted. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
 - `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
   runs the service's one write loop (`writeUntilDone`: generate, then both validators
@@ -269,7 +275,7 @@ written`).
   lines the rewrites changed over every round, so the summary can report it.
 - Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
   fan-outs, the grammar branches and the rewrites. The recursion limit is `AFFIRMATION_RECURSION_LIMIT`, a fixed
-  22 (16 plus two per allowed round), not one per grammar.
+  22 (16 plus two per allowed round, with the `assign_facets` step still inside it), not one per grammar.
 
 ## Source extraction
 
@@ -361,9 +367,9 @@ were never fetched. Redo the measurement before changing the extractor.
   generation prompt: the spec forbids rewording beyond what the port needs, so
   they stay for every subject until a later change decides otherwise.
 - The generation prompt is the Python prompt plus a facets block, with the count
-  (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. Three prompts have no
+  (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. Four prompts have no
   Python oracle and are owned by TypeScript: the facet step (`affirmationsWriteFacets`), the
-  distinctness judge (`affirmationsJudgeDistinctness`) and the rewrite
+  facet matcher (`affirmationsAssignFacets`), the distinctness judge (`affirmationsJudgeDistinctness`) and the rewrite
   (`affirmationsRewriteAffirmation`). Their wording is written here, not copied, so change them
   with their tests.
 - Placeholders are `{camelCase}` and are filled in one pass, so a value that

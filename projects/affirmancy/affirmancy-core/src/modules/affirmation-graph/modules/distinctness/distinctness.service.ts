@@ -6,6 +6,7 @@ import { distinctnessVerdictSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
 import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
 import { AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS } from "../../affirmation-graph.constants";
+import { FacetAssignmentService } from "../facet-assignment/facet-assignment.service";
 
 import {
   DISTINCTNESS_IGNORED_WORDS,
@@ -32,6 +33,7 @@ export class DistinctnessService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly facetAssignment: FacetAssignmentService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
   ) {}
@@ -228,27 +230,6 @@ export class DistinctnessService {
     };
   }
 
-  /** One facet per rewrite of a round: each takes the least-used left, first in facet order, and counts as one more use. */
-  private reserveRewriteFacets(
-    facetUsage: readonly { count: number; facetName: string }[],
-    rewriteCount: number,
-  ): (string | undefined)[] {
-    const counts = facetUsage.map((usage) => ({ ...usage }));
-
-    return Array.from({ length: rewriteCount }, () => {
-      // A stable sort keeps facet order among equal counts.
-      const least = counts.toSorted(
-        (first, second) => first.count - second.count,
-      )[0];
-
-      if (least !== undefined) {
-        least.count += 1;
-      }
-
-      return least?.facetName;
-    });
-  }
-
   /** Keeps a group's known members, once each, with a valid keeper; fewer than two members is no group. */
   private sanitizeGroup(
     group: ClashGroup,
@@ -385,7 +366,7 @@ export class DistinctnessService {
         .filter((id) => id !== group.keeperId)
         .map((id) => ({ group, id })),
     );
-    const assignedFacetNames = this.reserveRewriteFacets(
+    const assignedFacetNames = this.facetAssignment.reserveFacets(
       facetUsage,
       rewrites.length,
     );

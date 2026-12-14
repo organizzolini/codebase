@@ -4,6 +4,7 @@ import { InferenceService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PromptService } from "../../../prompt/prompt.service";
+import { FacetAssignmentService } from "../facet-assignment/facet-assignment.service";
 
 import { DistinctnessService } from "./distinctness.service";
 
@@ -15,7 +16,7 @@ import type {
 
 const moduleOptions = {
   mocks: [InferenceService],
-  providers: [PromptService],
+  providers: [FacetAssignmentService, PromptService],
 };
 
 /** A complete state for the distinctness check, with the given fields overridden. */

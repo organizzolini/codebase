@@ -19,6 +19,15 @@ export interface GrammarDescription {
   readonly specifiers: readonly string[];
 }
 
+/** The inputs of the facet matching prompt. */
+export interface PromptAssignFacetsInput {
+  readonly facets: readonly Facet[];
+  /** How many facets each grammar gets. */
+  readonly facetsPerGrammar: number;
+  readonly grammars: readonly PromptGrammar[];
+  readonly subject: PromptSubject;
+}
+
 /** The inputs of the document analysis prompt. */
 export interface PromptDocumentInput {
   readonly document: string;

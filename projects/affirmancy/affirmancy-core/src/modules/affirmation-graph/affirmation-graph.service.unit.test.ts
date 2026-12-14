@@ -11,13 +11,17 @@ import { InferenceService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { writtenFacetsSchema } from "../prompt/prompt.constants";
+import {
+  facetAssignmentSchema,
+  writtenFacetsSchema,
+} from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 
 import { AFFIRMATION_RECURSION_LIMIT } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
+import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
@@ -35,6 +39,7 @@ const moduleOptions = {
   ],
   providers: [
     DistinctnessService,
+    FacetAssignmentService,
     { provide: getRepositoryToken(Grammar), useValue: createMock() },
     { provide: getRepositoryToken(GrammarExample), useValue: createMock() },
   ],
@@ -134,8 +139,12 @@ async function buildThread(
   inference.generateStructured.mockImplementation(async (_tier, schema) => {
     await Promise.resolve();
 
-    return schema === writtenFacetsSchema
-      ? { output: { facets: THREAD_FACETS }, usage: THREAD_USAGE }
+    if (schema === writtenFacetsSchema) {
+      return { output: { facets: THREAD_FACETS }, usage: THREAD_USAGE };
+    }
+
+    return schema === facetAssignmentSchema
+      ? { output: { assignments: [] }, usage: THREAD_USAGE }
       : { output: { groups: [] }, usage: THREAD_USAGE };
   });
   built
@@ -193,7 +202,7 @@ describe(AffirmationGraphService, () => {
     expect(instance).toBeInstanceOf(AffirmationGraphService);
   });
 
-  it("writeFacets records the model call and returns grammarFacets with one entry per grammar", async () => {
+  it("writeFacets records the model call and returns only the facets", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -249,7 +258,7 @@ describe(AffirmationGraphService, () => {
     });
 
     expect(update.facets).toStrictEqual(facets);
-    expect(update.grammarFacets).toHaveLength(2);
+    expect(update.grammarFacets).toBeUndefined();
     expect(update.modelCalls).toStrictEqual([
       expect.objectContaining({ stage: "write_facets", tier: "analytical" }),
     ]);
@@ -323,97 +332,7 @@ describe(AffirmationGraphService, () => {
     await expectLoggerContext(AffirmationGraphService, moduleOptions);
   });
 
-  describe("writeFacets handing facets to grammars", () => {
-    /** The facets each grammar got, by name, when the model wrote `facetCount` facets for `grammarCount` grammars. */
-    async function assignedNames(
-      facetCount: number,
-      grammarCount: number,
-    ): Promise<string[][]> {
-      const { instance, mock } = await buildTestingModule(
-        AffirmationGraphService,
-        {
-          ...moduleOptions,
-          mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
-          providers: [...moduleOptions.providers, PromptService],
-        },
-      );
-
-      mock(InferenceService).generateStructured.mockResolvedValueOnce({
-        output: {
-          facets: Array.from({ length: facetCount }, (_, index) => ({
-            imagery: `imagery ${index}`,
-            lesson: `lesson ${index}`,
-            name: `facet ${index}`,
-          })),
-        },
-        usage: THREAD_USAGE,
-      });
-
-      const update = await instance.writeFacets({
-        ...emptyState(),
-        grammars: Array.from({ length: grammarCount }, (_, index) => ({
-          emoji: "1",
-          examples: [],
-          id: `grammar-${index}`,
-          name: `Grammar ${index}`,
-          note: "note",
-        })),
-      });
-
-      return writtenFacetsSchema.shape.facets
-        .array()
-        .parse(update.grammarFacets)
-        .map((facets) => facets.map(({ name }) => name));
-    }
-
-    it("gives every line its own facet when there are as many facets as lines", async () => {
-      expect.hasAssertions();
-
-      const names = await assignedNames(48, 16);
-
-      expect(names).toHaveLength(16);
-      expect(new Set(names.flat()).size).toBe(48);
-    });
-
-    it("repeats facets as far apart as possible", async () => {
-      expect.hasAssertions();
-
-      const grammarFacets = await assignedNames(12, 16);
-      const names = grammarFacets.flat();
-
-      for (const name of new Set(names)) {
-        const lines = names.flatMap((current, line) =>
-          current === name ? [line] : [],
-        );
-        const [first = 0] = lines;
-
-        expect(lines).toStrictEqual([
-          first,
-          first + 12,
-          first + 24,
-          first + 36,
-        ]);
-      }
-    });
-
-    it("still returns three facets per grammar when facets are fewer than lines", async () => {
-      expect.hasAssertions();
-
-      await expect(assignedNames(2, 1)).resolves.toStrictEqual([
-        ["facet 0", "facet 1", "facet 0"],
-      ]);
-    });
-
-    it('throws "There are no facets to assign" for an empty list', async () => {
-      expect.hasAssertions();
-
-      await expect(assignedNames(0, 1)).rejects.toThrow(
-        "There are no facets to assign",
-      );
-    });
-  });
-
-  it("allows the research, analyses, facet writing and the one fan-out, with headroom", () => {
+  it("allows the research, analyses, facet writing and matching and the one fan-out, with headroom", () => {
     expect(AFFIRMATION_RECURSION_LIMIT).toBe(22);
   });
 

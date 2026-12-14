@@ -43,6 +43,7 @@ export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",
   analyzeSources: "analyze_sources",
+  assignFacets: "assign_facets",
   checkDistinctness: "check_distinctness",
   generateDocument: "generate_document",
   rewriteClashes: "rewrite_clashes",

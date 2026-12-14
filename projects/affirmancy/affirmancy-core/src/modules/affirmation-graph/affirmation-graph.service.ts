@@ -25,6 +25,7 @@ import {
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
+import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { Facet, PromptGrammarValue } from "../prompt/prompt.types";
@@ -52,7 +53,7 @@ import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facet writing, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facets, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -68,6 +69,7 @@ export class AffirmationGraphService {
     private readonly researchGraph: ResearchGraphService,
     private readonly grammarBranch: GrammarBranchService,
     private readonly distinctness: DistinctnessService,
+    private readonly facetAssignment: FacetAssignmentService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -78,26 +80,6 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
-  private assignFacets(
-    facets: readonly Facet[],
-    grammarCount: number,
-    linesPerGrammar: number,
-  ): Facet[][] {
-    if (facets.length === 0) {
-      throw new Error("There are no facets to assign");
-    }
-
-    const cycled = Array.from(
-      { length: grammarCount * linesPerGrammar },
-      (_line, line) => line % facets.length,
-    ).flatMap((position) => facets.slice(position, position + 1));
-
-    return Array.from({ length: grammarCount }, (_grammar, grammar) =>
-      cycled.slice(grammar * linesPerGrammar, (grammar + 1) * linesPerGrammar),
-    );
-  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -345,6 +327,9 @@ export class AffirmationGraphService {
       .addNode(nodes.writeFacets, async (state, config) =>
         this.writeFacets(state, config.signal),
       )
+      .addNode(nodes.assignFacets, async (state, config) =>
+        this.facetAssignment.assignFacets(state, config.signal),
+      )
       .addNode(nodes.writeGrammar, async (input: GrammarBranchInput, config) =>
         this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
       )
@@ -359,8 +344,9 @@ export class AffirmationGraphService {
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
       .addEdge(nodes.generateDocument, nodes.analyzeDocument)
       .addEdge(nodes.analyzeDocument, nodes.writeFacets)
+      .addEdge(nodes.writeFacets, nodes.assignFacets)
       .addConditionalEdges(
-        nodes.writeFacets,
+        nodes.assignFacets,
         (state) =>
           state.grammars.map(
             (grammar, grammarIndex) =>
@@ -419,7 +405,7 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
+  /** Asks the analytical tier for the subject's facets; `assign_facets` hands them to the grammars. */
   async writeFacets(
     state: AffirmationGraphState,
     signal?: AbortSignal,
@@ -437,11 +423,6 @@ export class AffirmationGraphService {
 
     return {
       facets: result.output.facets,
-      grammarFacets: this.assignFacets(
-        result.output.facets,
-        state.grammars.length,
-        AFFIRMATIONS_PER_GRAMMAR,
-      ),
       modelCalls: [
         {
           answer: JSON.stringify(result.output),

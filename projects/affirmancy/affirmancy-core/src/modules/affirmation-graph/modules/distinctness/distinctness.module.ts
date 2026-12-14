@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { InferenceModule } from "@codebase/inference";
 
 import { PromptModule } from "../../../prompt/prompt.module";
+import { FacetAssignmentModule } from "../facet-assignment/facet-assignment.module";
 
 import { DistinctnessService } from "./distinctness.service";
 
@@ -10,7 +11,7 @@ import { DistinctnessService } from "./distinctness.service";
 @Module({
   controllers: [],
   exports: [DistinctnessService],
-  imports: [InferenceModule, PromptModule],
+  imports: [FacetAssignmentModule, InferenceModule, PromptModule],
   providers: [DistinctnessService],
 })
 export class DistinctnessModule {}

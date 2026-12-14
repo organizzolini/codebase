@@ -14,6 +14,7 @@ import {
 
 import {
   distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   ResearchService,
   validationResultSchema,
@@ -217,6 +218,10 @@ function succeedingStubs({ inference, research }: Stubs): void {
           },
           usage: NO_USAGE,
         };
+      }
+
+      if (schema === facetAssignmentSchema) {
+        return { output: { assignments: [] }, usage: NO_USAGE };
       }
 
       if (schema === distinctnessVerdictSchema) {

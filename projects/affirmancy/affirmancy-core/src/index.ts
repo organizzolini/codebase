@@ -23,6 +23,7 @@ export type {
 export {
   affirmationSchema,
   distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
   writtenFacetsSchema,
@@ -31,6 +32,7 @@ export { PromptModule } from "./modules/prompt/prompt.module";
 export { PromptService } from "./modules/prompt/prompt.service";
 export type {
   GrammarDescription,
+  PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,
