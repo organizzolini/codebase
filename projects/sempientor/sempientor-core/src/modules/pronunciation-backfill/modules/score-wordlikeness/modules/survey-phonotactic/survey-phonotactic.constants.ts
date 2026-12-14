@@ -56,15 +56,18 @@ export const OCCUPANTS_SQL = `
    order by p.ipa
    limit $3`;
 
-// $1 is the survey, $2 the forms, $3 their scores and $4 the words pronounced as them, position by position; a form already recorded keeps its row.
-/** Adds the gap rows the survey lacks, each with the word that carries its sound if one does. */
+// $1 is the survey, $2 the forms, $3 their scores and $4 the words pronounced as them, position by position. A row whose word or score changed since the last run takes the new ones, so it matches the summary; a returned row is one inserted or changed.
+/** Adds the gap rows the survey lacks, and relinks those whose word or score changed. */
 export const PHONOTACTIC_GAPS_SQL = `
   insert into phonotactic_gaps (survey_id, form, score, word_id)
   select $1, x.form, x.score, x.word_id
     from unnest($2::text[], $3::double precision[], $4::uuid[])
       as x (form, score, word_id)
-  on conflict on constraint phonotactic_gaps_survey_form do nothing
-  returning id`;
+  on conflict on constraint phonotactic_gaps_survey_form do update
+    set word_id = excluded.word_id, score = excluded.score
+  where (phonotactic_gaps.word_id, phonotactic_gaps.score)
+        is distinct from (excluded.word_id, excluded.score)
+  returning (xmax = 0) as inserted`;
 
 // $1 is the survey; a row with a word is attested, one without is a gap.
 /** Counts the survey's rows a word carries the sound of, and those it does not. */

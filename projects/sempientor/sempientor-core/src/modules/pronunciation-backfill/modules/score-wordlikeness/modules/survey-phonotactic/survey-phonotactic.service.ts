@@ -60,7 +60,7 @@ export class SurveyPhonotacticService {
 
   // 🔏 Private Methods
 
-  /** Adds the gap rows the survey lacks, in batches, and returns how many it added. */
+  /** Writes the gap rows in batches, relinking any whose word or score changed, and returns how many rows it inserted. */
   private async insertGaps(
     manager: EntityManager,
     surveyId: string,
@@ -70,7 +70,7 @@ export class SurveyPhonotacticService {
 
     for (let start = 0; start < rows.length; start += BATCH_SIZE) {
       const batch = rows.slice(start, start + BATCH_SIZE);
-      const added = await manager.query<{ id: string }[]>(
+      const written = await manager.query<{ inserted: boolean }[]>(
         PHONOTACTIC_GAPS_SQL,
         [
           surveyId,
@@ -80,7 +80,7 @@ export class SurveyPhonotacticService {
         ],
       );
 
-      created += added.length;
+      created += written.filter(({ inserted }) => inserted).length;
     }
 
     return created;

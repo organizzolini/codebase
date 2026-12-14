@@ -312,6 +312,50 @@ describe(SurveyPhonotacticService, () => {
     );
   });
 
+  it("relinks a recorded gap to a word added since the last run, and the stored counts match the summary", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const first = await run();
+
+    const before = await gapsOf(first.surveyId);
+
+    expect(first.candidatesGap).toBeGreaterThan(0);
+    expect(before.get("/pæt/")).toBeNull();
+
+    // A new word pronounced as the recorded gap /pæt/ joins the lexicon.
+    await database.dataSource.query(
+      `with added as (
+         insert into words (language, lemma, part_of_speech)
+         values ('en', 'pat', 'noun') returning id)
+       insert into pronunciations (word_id, source, ipa)
+       select id, 'lexicon', '/pæt/' from added`,
+    );
+
+    const again = await run();
+    const found = await gapsOf(again.surveyId);
+    const [stored] = await database.dataSource.query<
+      { gap: number; occupied: number }[]
+    >(
+      `select count(*) filter (where word_id is null)::int as gap,
+              count(*) filter (where word_id is not null)::int as occupied
+         from phonotactic_gaps where survey_id = $1`,
+      [again.surveyId],
+    );
+
+    expect(again.surveyId).toBe(first.surveyId);
+    expect(found.get("/pæt/")).toStrictEqual(expect.any(String));
+    expect(again.gaps.map(({ form }) => form)).not.toContain("/pæt/");
+    expect(again.candidatesGap).toBe(first.candidatesGap - 1);
+    expect(again.candidatesOccupied).toBe(first.candidatesOccupied + 1);
+    expect(stored).toStrictEqual({
+      gap: again.candidatesGap,
+      occupied: again.candidatesOccupied,
+    });
+    expect(again.candidatesCreated).toBe(0);
+  });
+
   it("canonicalizes the parameters, so spelling out the defaults finds the same survey", async () => {
     expect.hasAssertions();
 
