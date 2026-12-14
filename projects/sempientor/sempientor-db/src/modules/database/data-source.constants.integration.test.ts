@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { Migration1797504000123 } from "../../../migrations/1797504000123-migration";
+
 import {
   DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -37,6 +39,40 @@ async function pendingQueries(): Promise<string[]> {
   const pending = await database.dataSource.driver.createSchemaBuilder().log();
 
   return pending.upQueries.map(({ query }) => query);
+}
+
+/** Runs the contract migration's `up` in one transaction. */
+async function reapply(): Promise<void> {
+  const runner = database.dataSource.createQueryRunner();
+
+  await runner.startTransaction();
+
+  try {
+    await new Migration1797504000123().up(runner);
+    await runner.commitTransaction();
+  } catch (error) {
+    await runner.rollbackTransaction();
+    throw error;
+  } finally {
+    await runner.release();
+  }
+}
+
+/** Runs the contract migration's `down` in one transaction, as the migration runner would. */
+async function revert(): Promise<void> {
+  const runner = database.dataSource.createQueryRunner();
+
+  await runner.startTransaction();
+
+  try {
+    await new Migration1797504000123().down(runner);
+    await runner.commitTransaction();
+  } catch (error) {
+    await runner.rollbackTransaction();
+    throw error;
+  } finally {
+    await runner.release();
+  }
 }
 
 /** The names of the tables the schema holds, the bookkeeping table left out. */
@@ -81,5 +117,31 @@ describe("sempientor migrations", () => {
     for (const superseded of SUPERSEDED_TABLES) {
       expect(tables).not.toContain(superseded);
     }
+  });
+
+  it("refuses to revert while a sense table holds rows, and drops nothing", async () => {
+    const before = await tableNames();
+
+    await database.dataSource.query(
+      `with m as (
+         insert into morphemes (form, kind) values ('un', 'prefix') returning id)
+       insert into morpheme_senses (morpheme_id, position, selected_parts_of_speech)
+       select id, 0, '{}' from m`,
+    );
+
+    await expect(revert()).rejects.toThrow(/morpheme_senses/u);
+    await expect(tableNames()).resolves.toStrictEqual(before);
+    await expect(pendingQueries()).resolves.toStrictEqual([]);
+  });
+
+  it("reverts and reapplies once the sense tables are empty", async () => {
+    await database.dataSource.query("delete from morpheme_senses");
+    await revert();
+
+    await expect(tableNames()).resolves.toContain("morpheme_forms");
+
+    await reapply();
+
+    await expect(pendingQueries()).resolves.toStrictEqual([]);
   });
 });

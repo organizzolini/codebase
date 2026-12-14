@@ -44,6 +44,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, stored beside the count so a reader needs no division.
 - **productivity**: How readily a morpheme forms new words; a survey parameter that weights or filters morphemes by it, and a column of the Coinage.
 - **pronunciation**: Entity holding one IPA transcription of a Word with its accent and its source, so a dictionary backfill is told apart from a lexicon entry.
+- **reapply**:
 - **sempientor**: Domain name of the project that ingests attested English words, senses and pronunciations from a lexicon stream, with pronunciations backfilled from a pronunciation dictionary, and the schema these tables live in.
 - **sense**: Entity holding one definition of a Word, with its gloss, examples and zero-based position among the word's senses.
 - **similarity**: The cosine closeness of a coinage's composed gloss to the nearest existing word's sense, stored as nearest_word_similarity.
