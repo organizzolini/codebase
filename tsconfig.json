@@ -68,6 +68,9 @@
       "path": "./projects/enumerunt/enumerunt-core/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/enumerunt/enumerunt-api/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/enumerunt/enumerunt-cli/configuration/tsconfig.json"
     },
     {

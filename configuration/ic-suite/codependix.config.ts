@@ -959,6 +959,10 @@ const codependixConfiguration: CodependixConfiguration = {
         export: "CodometerCliModule",
         file: "src/codometer-cli.module.ts",
       },
+      "enumerunt-api": {
+        export: "EnumeruntApiModule",
+        file: "src/enumerunt-api.module.ts",
+      },
       "enumerunt-cli": {
         export: "EnumeruntCliModule",
         file: "src/enumerunt-cli.module.ts",

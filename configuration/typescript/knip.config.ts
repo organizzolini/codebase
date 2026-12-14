@@ -412,13 +412,20 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // enumerunt-api: NestJS GraphQL API
+    "projects/enumerunt/enumerunt-api": {
+      ignoreDependencies: [
+        // Apollo 5's Express integration, which @nestjs/apollo resolves by
+        // name at startup; without it GraphQLModule refuses to boot.
+        "@as-integrations/express5",
+      ],
+      project: "src/**/*.ts",
+    },
+
     // enumerunt-cli: Command line that fills enumerunt-db. The main and the REPL are
     // entries its own targets run, so nothing imports them.
     "projects/enumerunt/enumerunt-cli": {
-      entry: [
-        "src/enumerunt-cli.main.ts",
-        "src/enumerunt-cli.repl.ts",
-      ],
+      entry: ["src/enumerunt-cli.main.ts", "src/enumerunt-cli.repl.ts"],
       project: "src/**/*.ts",
     },
 
