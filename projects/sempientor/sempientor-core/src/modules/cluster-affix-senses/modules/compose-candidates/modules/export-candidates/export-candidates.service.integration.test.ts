@@ -13,7 +13,6 @@ import {
   seedSurvey,
   seedWord,
 } from "../../../../../../../testing/coinage-readings";
-
 import { isPlainExistingWord } from "../../compose-candidates.utilities";
 
 import { SurveyNotFoundError } from "./export-candidates.constants";

@@ -94,4 +94,57 @@ describe(RenderSummariesService, () => {
     expect(summary).toContain("- Approved, awaiting definition: 1");
     expect(summary).toContain("- Coinages recorded: 1");
   });
+
+  it("escapes Markdown in a parameter", async () => {
+    expect.hasAssertions();
+
+    await seedSurvey(database.dataSource, "# *x* <b>|[l](u)");
+
+    const { files } = await service.renderSummaries();
+    const text = files.map(({ text: file }) => file).join("\n");
+
+    expect(text).toContain(String.raw`- seed: \# \*x\* \<b\>\|\[l\](u)`);
+  });
+
+  it("orders the index by kind and parameters, whenever the surveys were made", async () => {
+    expect.hasAssertions();
+
+    await seedSurvey(database.dataSource, "zz");
+    await seedSurvey(database.dataSource, "aa");
+    await seedSurvey(database.dataSource, "mm");
+
+    const { count, files } = await service.renderSummaries();
+    const links = (files[0]?.text ?? "")
+      .split("\n")
+      .filter((line) => line.startsWith("- ["))
+      .map((line) => /\((.*)\.md\)/u.exec(line)?.[1]);
+
+    expect(count).toBe(3);
+    expect(links).toStrictEqual(
+      files.slice(1).map(({ name }) => name.slice(0, -3)),
+    );
+    expect(
+      files.slice(1).map(({ text }) => /- seed: (\w+)/u.exec(text)?.[1]),
+    ).toStrictEqual(["aa", "mm", "zz"]);
+  });
+
+  it("renders the same bytes again, and after the database is rebuilt", async () => {
+    expect.hasAssertions();
+
+    await seedSurvey(database.dataSource, "zz");
+
+    const first = await service.renderSummaries();
+
+    await expect(service.renderSummaries()).resolves.toStrictEqual(first);
+
+    await database.dataSource.query("truncate table surveys cascade");
+    await seedSurvey(database.dataSource, "zz");
+
+    await expect(service.renderSummaries()).resolves.toStrictEqual(first);
+
+    const text = first.files.map(({ text: file }) => file).join("\n");
+
+    expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/u);
+    expect(text).not.toMatch(/[\da-f]{8}-[\da-f]{4}-/u);
+  });
 });

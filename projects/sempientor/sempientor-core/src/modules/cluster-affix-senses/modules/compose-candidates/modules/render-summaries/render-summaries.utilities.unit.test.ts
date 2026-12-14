@@ -124,4 +124,57 @@ describe("render summaries utilities", () => {
       expect(files[0]?.text).toContain("No surveys have been recorded yet.");
     });
   });
+
+  describe("index and parameter text", () => {
+    it("escapes a parameter that carries Markdown", () => {
+      expect(
+        renderSurvey({ ...BASE, parameters: { "# k": "*x* <b> [l](u)" } }),
+      ).toContain(String.raw`- \# k: \*x\* \<b\> \[l\](u)`);
+    });
+
+    it("shows empty and non-text parameter values", () => {
+      const text = renderSurvey({
+        ...BASE,
+        parameters: { depth: 2, form: "", list: [1, "a"] },
+      });
+
+      expect(text).toContain('- depth: 2\n- form: ""\n- list: \\[1,"a"\\]');
+    });
+
+    it("counts the index cap in code points and never leaves half an astral character", () => {
+      const { files } = renderSummaries([
+        { ...BASE, parameters: { note: "𝒜".repeat(200) } },
+        { ...BASE, parameters: { a: `${"x".repeat(115)}𝒜𝒜𝒜` } },
+      ]);
+      const text = files[0]?.text ?? "";
+
+      expect(text).toContain(`(note: ${"𝒜".repeat(113)}…)`);
+      expect(text).toContain(`(a: ${"x".repeat(115)}𝒜…)`);
+      expect(text).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/u);
+      expect(text).not.toMatch(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u);
+    });
+
+    it("tells two surveys apart in the index by their parameters, escaped and capped", () => {
+      const { files } = renderSummaries([
+        { ...BASE, parameters: { depth: 1, language: "en" } },
+        { ...BASE, parameters: { depth: 2, language: "en" } },
+        { ...BASE, parameters: { note: `*${"x".repeat(300)}` } },
+        { ...BASE, parameters: {} },
+      ]);
+      const lines = (files[0]?.text ?? "")
+        .split("\n")
+        .filter((line) => line.startsWith("- ["));
+
+      expect(lines.at(-1)).toContain("morphological survey, 10 readings");
+      expect(
+        lines.some((line) => line.includes("(depth: 1, language: en)")),
+      ).toBe(true);
+      expect(
+        lines.some((line) => line.includes("(depth: 2, language: en)")),
+      ).toBe(true);
+      expect(lines.find((line) => line.includes("note:"))).toMatch(
+        /\(note: \\\*x+…\), 10 readings/u,
+      );
+    });
+  });
 });

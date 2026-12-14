@@ -39,6 +39,19 @@ describe(RenderDictionaryService, () => {
       .map((line) => line.slice(3));
   }
 
+  /** Approves each form with its definition, as a reading of its own. */
+  async function approve(definitions: Record<string, string>): Promise<void> {
+    for (const [form, definition] of Object.entries(definitions)) {
+      await seedReading(database.dataSource, {
+        definition,
+        form,
+        parts: [{ morphemeId: happy }],
+        reviewDecision: "approved",
+        surveyId,
+      });
+    }
+  }
+
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
@@ -130,5 +143,79 @@ describe(RenderDictionaryService, () => {
     });
 
     await expect(headwords()).resolves.toStrictEqual([]);
+  });
+
+  it("renders the same bytes every time, with no timestamp or id", async () => {
+    expect.hasAssertions();
+
+    await approve({ fairer: "Fairer than fair.", unnew: "Not new." });
+
+    const first = await service.renderDictionary();
+    const second = await service.renderDictionary();
+
+    expect(second.text).toBe(first.text);
+    expect(first.text).not.toMatch(/\d{4}-\d{2}-\d{2}/u);
+    expect(first.text).not.toMatch(/[\da-f]{8}-[\da-f]{4}-/u);
+  });
+
+  it("orders by word whatever order the coinages were recorded in", async () => {
+    expect.hasAssertions();
+
+    await approve({ kinder: "Kind.", unnew: "Not new.", wraper: "A wrapper." });
+    await approve({ fairer: "Fair." });
+
+    await expect(headwords()).resolves.toStrictEqual([
+      "fairer",
+      "kinder",
+      "unnew",
+      "wraper",
+    ]);
+  });
+
+  it("renders the same bytes however a word's equal definitions with different derivations were recorded", async () => {
+    expect.hasAssertions();
+
+    const withPrefix = {
+      morphemeId: unPrefix,
+    };
+    const bare = { morphemeId: happy };
+
+    await seedReading(database.dataSource, {
+      definition: "Not new.",
+      form: "unnew",
+      parts: [withPrefix, bare],
+      reviewDecision: "approved",
+      surveyId,
+    });
+    await seedReading(database.dataSource, {
+      definition: "Not new.",
+      form: "unnew",
+      parts: [bare],
+      reviewDecision: "approved",
+      surveyId,
+    });
+
+    const forwards = await service.renderDictionary();
+
+    await database.dataSource.query("delete from coinage_readings");
+    await seedReading(database.dataSource, {
+      definition: "Not new.",
+      form: "unnew",
+      parts: [bare],
+      reviewDecision: "approved",
+      surveyId,
+    });
+    await seedReading(database.dataSource, {
+      definition: "Not new.",
+      form: "unnew",
+      parts: [withPrefix, bare],
+      reviewDecision: "approved",
+      surveyId,
+    });
+
+    const backwards = await service.renderDictionary();
+
+    expect(forwards.text).toContain("**2.** Not new.");
+    expect(backwards.text).toBe(forwards.text);
   });
 });
