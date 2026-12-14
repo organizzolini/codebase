@@ -11,9 +11,9 @@ import { GeneratorModule } from "../generator/generator.module";
 import { InstancesModule } from "../instances/instances.module";
 import { OptionsModule } from "../options/options.module";
 import { PathsModule } from "../paths/paths.module";
-import { ProjectsModule } from "../projects/projects.module";
 import { ScopeModule } from "../scope/scope.module";
 
+import { ProjectsModule } from "./modules/projects/projects.module";
 import { PluginService } from "./plugin.service";
 
 /**

@@ -24,8 +24,8 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { PathsService } from "../paths/paths.service";
-import { ProjectsService } from "../projects/projects.service";
 
+import { ProjectsService } from "./modules/projects/projects.service";
 import {
   PROJECT_CONFIGURATION_FILENAME,
   TEMPLATE_HASH_SOURCE,

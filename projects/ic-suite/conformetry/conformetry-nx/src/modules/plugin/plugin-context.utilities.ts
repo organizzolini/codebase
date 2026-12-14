@@ -4,8 +4,8 @@ import { NestFactory } from "@nestjs/core";
 import { MainModule } from "../../conformetry-nx.module";
 import { GeneratorService } from "../generator/generator.service";
 import { OptionsService } from "../options/options.service";
-import { ProjectsService } from "../projects/projects.service";
 
+import { ProjectsService } from "./modules/projects/projects.service";
 import {
   PLUGIN_CONTEXT_GLOBAL_KEY,
   PLUGIN_CONTEXT_OPTIONS,

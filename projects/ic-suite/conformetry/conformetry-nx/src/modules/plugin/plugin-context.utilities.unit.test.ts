@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GeneratorService } from "../generator/generator.service";
 import { OptionsService } from "../options/options.service";
-import { ProjectsService } from "../projects/projects.service";
 
+import { ProjectsService } from "./modules/projects/projects.service";
 import {
   resolveGeneratorService,
   resolveOptionsService,
