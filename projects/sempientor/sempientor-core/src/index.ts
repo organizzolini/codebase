@@ -21,12 +21,6 @@ export type {
   AssaySurveyInput,
   AssaySurveySummary,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.types";
-export { AttestCandidatesModule as SempientorAttestCandidatesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.module";
-export { AttestCandidatesService as SempientorAttestCandidatesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.service";
-export type {
-  LoadFrequenciesFileInput,
-  LoadFrequenciesSummary,
-} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/attest-candidates/attest-candidates.types";
 export { ComposeCandidatesFromMatchesModule as SempientorComposeCandidatesFromMatchesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.module";
 export { ComposeCandidatesFromMatchesService as SempientorComposeCandidatesFromMatchesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 export type {
@@ -201,6 +195,12 @@ export type {
   IngestionOptions,
   IngestionSummary,
 } from "./modules/ingestion/ingestion.types";
+export { LoadFrequenciesModule as SempientorLoadFrequenciesModule } from "./modules/ingestion/modules/load-frequencies/load-frequencies.module";
+export { LoadFrequenciesService as SempientorLoadFrequenciesService } from "./modules/ingestion/modules/load-frequencies/load-frequencies.service";
+export type {
+  LoadFrequenciesFileInput,
+  LoadFrequenciesSummary,
+} from "./modules/ingestion/modules/load-frequencies/load-frequencies.types";
 export {
   MODEL as SEMPIENTOR_MODEL,
   sempientorModelEnvironmentSchema,

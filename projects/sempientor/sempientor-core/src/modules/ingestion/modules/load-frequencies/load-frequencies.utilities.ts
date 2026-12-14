@@ -1,9 +1,9 @@
-import { frequencyRowSchema } from "./attest-candidates.constants";
+import { frequencyRowSchema } from "./load-frequencies.constants";
 
 import type {
   LoadFrequenciesSummary,
   ParsedFrequencyLine,
-} from "./attest-candidates.types";
+} from "./load-frequencies.types";
 
 // 🌎 Public Functions
 

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   addLoadSummaries,
   parseFrequencyLine,
-} from "./attest-candidates.utilities";
+} from "./load-frequencies.utilities";
 
-describe("attest candidates utilities", () => {
+describe("load frequencies utilities", () => {
   describe(parseFrequencyLine, () => {
     it("reads a word and its count", () => {
       expect(parseFrequencyLine("unfasten\t2")).toStrictEqual({

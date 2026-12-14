@@ -15,12 +15,12 @@ import {
   healFile,
   removeLineFiles,
   writeLinesFile,
-} from "../../../../../../../../../testing/line-files";
-import { IngestionModule } from "../../../../../../../ingestion/ingestion.module";
-import { IngestionService } from "../../../../../../../ingestion/ingestion.service";
+} from "../../../../../testing/line-files";
+import { IngestionModule } from "../../ingestion.module";
+import { IngestionService } from "../../ingestion.service";
 
-import { AttestCandidatesModule } from "./attest-candidates.module";
-import { AttestCandidatesService } from "./attest-candidates.service";
+import { LoadFrequenciesModule } from "./load-frequencies.module";
+import { LoadFrequenciesService } from "./load-frequencies.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -33,15 +33,15 @@ const FIXTURE_WORDS = 117;
 /** The fixtures directory of the project. */
 const FIXTURES = path.join(
   import.meta.dirname,
-  "../../../../../../../../../testing/fixtures",
+  "../../../../../testing/fixtures",
 );
 
 /** Genuine counts of the words in the glosses of the fixture lexicon. */
 const CORPUS_FILE = path.join(FIXTURES, "corpus-frequencies.tsv");
 
-describe(AttestCandidatesService, () => {
+describe(LoadFrequenciesService, () => {
   let database: DatabaseTestingModule;
-  let service: AttestCandidatesService;
+  let service: LoadFrequenciesService;
   let wordLines: string[];
 
   /** The stored count of a word in a language, if any. */
@@ -68,11 +68,11 @@ describe(AttestCandidatesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [AttestCandidatesModule, IngestionModule],
+      imports: [LoadFrequenciesModule, IngestionModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
-    service = database.module.get(AttestCandidatesService);
+    service = database.module.get(LoadFrequenciesService);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {

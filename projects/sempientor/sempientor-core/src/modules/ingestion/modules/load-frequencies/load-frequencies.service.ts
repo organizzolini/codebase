@@ -2,22 +2,22 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
+import { GraphRunsService } from "../../../graph-runs/graph-runs.service";
 
 import {
   EMPTY_LOAD_SUMMARY,
   languageSchema,
   UPSERT_FREQUENCIES_SQL,
-} from "./attest-candidates.constants";
+} from "./load-frequencies.constants";
 import {
   addLoadSummaries,
   parseFrequencyLine,
-} from "./attest-candidates.utilities";
+} from "./load-frequencies.utilities";
 
 import type {
   LoadFrequenciesFileInput,
   LoadFrequenciesSummary,
-} from "./attest-candidates.types";
+} from "./load-frequencies.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -25,7 +25,7 @@ import type { EntityManager } from "typeorm";
  * lines at a time as a resumable graph run. It calls no model and no network.
  */
 @Injectable()
-export class AttestCandidatesService {
+export class LoadFrequenciesService {
   // 🏗 Dependency Injection
 
   constructor(
