@@ -28,10 +28,10 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
   distinctnessVerdictSchema,
-  facetPlanSchema,
   generatedAffirmationsSchema,
   rewrittenAffirmationSchema,
   validationResultSchema,
+  writtenFacetsSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
@@ -78,7 +78,7 @@ const PLANNING_USAGE = {
   outputTokens: 90,
   totalTokens: 590,
 };
-/** The planner's answer in every test. */
+/** The facet writer's answer in every test. */
 const PLANNED_FACETS = Array.from({ length: 5 }, (_, index) => ({
   imagery: `imagery ${index}`,
   lesson: `lesson ${index}`,
@@ -317,7 +317,7 @@ function rewritten(): {
   return {
     output: {
       affirmation: `${REWRITTEN_PREFIX} ${rewriteNumber}`,
-      facetName: "unplanned facet",
+      facetName: "unlisted facet",
     },
     usage: GENERATION_USAGE,
   };
@@ -415,7 +415,7 @@ describe(AffirmationGraphService, () => {
         output: "the document analysis",
         usage: ANALYSIS_USAGE,
       });
-    // The planner is the first structured call of every thread.
+    // The facet writer is the first structured call of every thread.
     inference.generateStructured.mockResolvedValueOnce({
       output: { facets: PLANNED_FACETS },
       usage: PLANNING_USAGE,
@@ -493,9 +493,9 @@ describe(AffirmationGraphService, () => {
         check_distinctness: 1,
         generate_affirmations: 1,
         generate_document: 1,
-        plan_facets: 1,
         validate_grammar: 3,
         validate_subject: 3,
+        write_facets: 1,
       });
     });
 
@@ -548,7 +548,7 @@ describe(AffirmationGraphService, () => {
           schema,
         ]),
       ).toStrictEqual([
-        ["analytical", facetPlanSchema],
+        ["analytical", writtenFacetsSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [
           "validator",
@@ -1239,7 +1239,7 @@ describe(AffirmationGraphService, () => {
 
       answerWithSlots(duplicateAtSlotThree, {
         rewrite: () => ({
-          output: { affirmation: "I welcome code0", facetName: "Unplanned" },
+          output: { affirmation: "I welcome code0", facetName: "Unlisted" },
           usage: GENERATION_USAGE,
         }),
       });

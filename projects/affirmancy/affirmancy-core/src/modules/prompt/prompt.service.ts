@@ -14,7 +14,6 @@ import type {
   PromptGrammar,
   PromptJudgeDistinctnessInput,
   PromptMessage,
-  PromptPlanFacetsInput,
   PromptRewriteAffirmationInput,
   PromptSourceAnalysisInput,
   PromptSourcesInput,
@@ -22,6 +21,7 @@ import type {
   PromptTemplate,
   PromptValidateGrammarInput,
   PromptValidateSubjectInput,
+  PromptWriteFacetsInput,
 } from "./prompt.types";
 
 /**
@@ -150,15 +150,6 @@ export class PromptService {
     });
   }
 
-  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
-  affirmationsPlanFacets(input: PromptPlanFacetsInput): PromptMessage[] {
-    return this.messages(PROMPT_TEMPLATES.affirmationsPlanFacets, {
-      ...this.subjectValues(input.subject),
-      documentAnalysis: input.documentAnalysis,
-      linesWanted: String(input.linesWanted),
-    });
-  }
-
   /** Asks for one clashing affirmation rewritten, with the facets, their usage and the wording to avoid. */
   affirmationsRewriteAffirmation(
     input: PromptRewriteAffirmationInput,
@@ -205,6 +196,15 @@ export class PromptService {
         document: input.document,
       },
     );
+  }
+
+  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
+  affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsWriteFacets, {
+      ...this.subjectValues(input.subject),
+      documentAnalysis: input.documentAnalysis,
+      linesWanted: String(input.linesWanted),
+    });
   }
 
   /** The web search query for a subject. */

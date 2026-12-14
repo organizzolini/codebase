@@ -174,14 +174,14 @@ distinctness checks run, the lines rewritten over all of them, and the known rep
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
-  -> plan_facets -> [per grammar, parallel] write_grammar
+  -> write_facets -> [per grammar, parallel] write_grammar
   -> check_distinctness -> (groups left, checks run <= 3) [per non-keeper line, parallel]
        rewrite_clashes -> check_distinctness -> ... -> END
 ```
 
 - Tiers: analyses analytical, the document generative, affirmations creative,
   both validators validator. Every call is added to `modelCalls` with its stage
-  (`analyze_sources`, `generate_document`, `analyze_document`, `plan_facets`,
+  (`analyze_sources`, `generate_document`, `analyze_document`, `write_facets`,
   `generate_affirmations`, `validate_grammar`, `validate_subject`, `check_distinctness`,
   `rewrite_affirmation`). The two
   analyses and the document are the `sourceAnalysis`, `documentAnalysis` and
@@ -231,7 +231,7 @@ written`).
 
 ### Facets, parallel branches and distinctness
 
-- `plan_facets` (analytical tier, `facetPlanSchema`) asks for up to `linesWanted` facets
+- `write_facets` (analytical tier, `writtenFacetsSchema`) asks for up to `linesWanted` facets
   (3 per grammar), each one an image or idea the brief names, never an invented one, because
   the subject validator rejects lines written for invented facets. `assignFacets` hands them to the grammars round-robin:
   line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
@@ -359,7 +359,7 @@ were never fetched. Redo the measurement before changing the extractor.
   they stay for every subject until a later change decides otherwise.
 - The generation prompt is the Python prompt plus a facets block, with the count
   (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. Three prompts have no
-  Python oracle and are owned by TypeScript: the facet plan (`affirmationsPlanFacets`), the
+  Python oracle and are owned by TypeScript: the facet step (`affirmationsWriteFacets`), the
   distinctness judge (`affirmationsJudgeDistinctness`) and the rewrite
   (`affirmationsRewriteAffirmation`). Their wording is written here, not copied, so change them
   with their tests.

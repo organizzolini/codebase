@@ -2,7 +2,7 @@
 
 The prompts, research and LangGraph.js graphs of `affirmancy`. Each graph runs as
 a checkpoint thread in Postgres, not rows in tables; only the affirmations that
-passed both validators are stored. The affirmation graph plans facets for the subject,
+passed both validators are stored. The affirmation graph writes facets for the subject,
 writes each grammar in parallel, and then rewrites clashing affirmations over up to three
 rounds, keeping any repeat it cannot clear. `ThreadsService.listThreads`, `viewThread`, `renderThread` and `renderThreads`
 read the threads back. See `AGENTS.md` for the details.

@@ -221,7 +221,7 @@ describe("affirmation graph utilities", () => {
   });
 
   describe(recursionLimitFor, () => {
-    it("allows the research, analyses, planning and the one fan-out, with headroom", () => {
+    it("allows the research, analyses, facet writing and the one fan-out, with headroom", () => {
       expect(recursionLimitFor()).toBe(22);
     });
   });

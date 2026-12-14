@@ -14,10 +14,10 @@ import {
 
 import {
   distinctnessVerdictSchema,
-  facetPlanSchema,
   generatedAffirmationsSchema,
   ResearchService,
   validationResultSchema,
+  writtenFacetsSchema,
 } from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
@@ -210,7 +210,7 @@ function succeedingStubs({ inference, research }: Stubs): void {
     async (_tier, schema) => {
       await Promise.resolve();
 
-      if (schema === facetPlanSchema) {
+      if (schema === writtenFacetsSchema) {
         return {
           output: {
             facets: [{ imagery: "warmth", lesson: "gratitude", name: "Glow" }],

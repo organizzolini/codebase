@@ -25,9 +25,9 @@ export type {
 export {
   affirmationSchema,
   distinctnessVerdictSchema,
-  facetPlanSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
+  writtenFacetsSchema,
 } from "./modules/prompt/prompt.constants";
 export { PromptModule } from "./modules/prompt/prompt.module";
 export { PromptService } from "./modules/prompt/prompt.service";

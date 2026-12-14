@@ -56,8 +56,8 @@ export const generatedAffirmationsSchema = z.object({
     .transform((texts) => texts.map((text) => text.replace(/\.+$/u, ""))),
 });
 
-/** The planner's answer: one or more facets, each named and described. */
-export const facetPlanSchema = z.object({
+/** The facet writer's answer: one or more facets, each named and described. */
+export const writtenFacetsSchema = z.object({
   facets: z
     .array(
       z.object({

@@ -12,7 +12,7 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   distinctnessVerdictSchema,
-  facetPlanSchema,
+  writtenFacetsSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import {
@@ -71,7 +71,7 @@ import type { TokenUsage } from "@codebase/inference";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facet planning, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facet writing, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -334,42 +334,6 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
-  async planFacets(
-    state: AffirmationGraphState,
-    signal?: AbortSignal,
-  ): Promise<AffirmationGraphUpdate> {
-    const messages = this.prompts.affirmationsPlanFacets({
-      documentAnalysis: state.documentAnalysis,
-      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
-      subject: state.subject,
-    });
-    const result = await this.inference.generateStructured(
-      "analytical",
-      facetPlanSchema,
-      { input: messages, signal },
-    );
-
-    return {
-      facets: result.output.facets,
-      grammarFacets: assignFacets(
-        result.output.facets,
-        state.grammars.length,
-        AFFIRMATIONS_PER_GRAMMAR,
-      ),
-      modelCalls: [
-        {
-          answer: JSON.stringify(result.output),
-          messages,
-          stage: "plan_facets",
-          tier: "analytical",
-          usage: result.usage,
-        },
-      ],
-      tokenUsage: result.usage,
-    };
-  }
-
   /** Writes affirmations for each grammar as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(
     subjectReference: SubjectReference,
@@ -399,8 +363,8 @@ export class AffirmationGraphService {
       .addNode(nodes.analyzeDocument, async (state, config) =>
         this.analyzeDocument(state, config.signal),
       )
-      .addNode(nodes.planFacets, async (state, config) =>
-        this.planFacets(state, config.signal),
+      .addNode(nodes.writeFacets, async (state, config) =>
+        this.writeFacets(state, config.signal),
       )
       .addNode(nodes.writeGrammar, async (input: GrammarBranchInput, config) =>
         this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
@@ -415,9 +379,9 @@ export class AffirmationGraphService {
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
       .addEdge(nodes.analyzeSources, nodes.generateDocument)
       .addEdge(nodes.generateDocument, nodes.analyzeDocument)
-      .addEdge(nodes.analyzeDocument, nodes.planFacets)
+      .addEdge(nodes.analyzeDocument, nodes.writeFacets)
       .addConditionalEdges(
-        nodes.planFacets,
+        nodes.writeFacets,
         (state) =>
           state.grammars.map(
             (grammar, grammarIndex) =>
@@ -473,6 +437,42 @@ export class AffirmationGraphService {
       threadId,
       tokenUsage: state.tokenUsage,
       validationFailures: state.validationFailures,
+    };
+  }
+
+  /** Asks the analytical tier for the subject's facets and hands them to the grammars round-robin, three to each. */
+  async writeFacets(
+    state: AffirmationGraphState,
+    signal?: AbortSignal,
+  ): Promise<AffirmationGraphUpdate> {
+    const messages = this.prompts.affirmationsWriteFacets({
+      documentAnalysis: state.documentAnalysis,
+      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
+      subject: state.subject,
+    });
+    const result = await this.inference.generateStructured(
+      "analytical",
+      writtenFacetsSchema,
+      { input: messages, signal },
+    );
+
+    return {
+      facets: result.output.facets,
+      grammarFacets: assignFacets(
+        result.output.facets,
+        state.grammars.length,
+        AFFIRMATIONS_PER_GRAMMAR,
+      ),
+      modelCalls: [
+        {
+          answer: JSON.stringify(result.output),
+          messages,
+          stage: "write_facets",
+          tier: "analytical",
+          usage: result.usage,
+        },
+      ],
+      tokenUsage: result.usage,
     };
   }
 }

@@ -72,7 +72,7 @@ export interface PromptGrammarValue {
 
 /** The judge's inputs: the lines, numbered from 1 in order. */
 export interface PromptJudgeDistinctnessInput {
-  /** The lines to judge, each with its planned facet when it has one. */
+  /** The lines to judge, each with its assigned facet when it has one. */
   readonly lines: readonly {
     readonly facetName?: string | undefined;
     readonly text: string;
@@ -85,14 +85,6 @@ export type PromptMessage = Readonly<{
   content: string;
   role: "system" | "user";
 }>;
-
-/** The inputs of the facet planning prompt. */
-export interface PromptPlanFacetsInput {
-  readonly documentAnalysis: string;
-  /** How many facets the prompt asks for at least: one per line wanted. */
-  readonly linesWanted: number;
-  readonly subject: PromptSubject;
-}
 
 /** The inputs of the rewrite prompt. */
 export interface PromptRewriteAffirmationInput {
@@ -149,5 +141,13 @@ export interface PromptValidateGrammarInput {
 export interface PromptValidateSubjectInput {
   readonly affirmationText: string;
   readonly document: string;
+  readonly subject: PromptSubject;
+}
+
+/** The inputs of the facet writing prompt. */
+export interface PromptWriteFacetsInput {
+  readonly documentAnalysis: string;
+  /** How many facets the prompt asks for at least: one per line wanted. */
+  readonly linesWanted: number;
   readonly subject: PromptSubject;
 }

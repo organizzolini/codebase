@@ -44,8 +44,8 @@ export const AFFIRMATION_GRAPH_NODES = {
   analyzeSources: "analyze_sources",
   checkDistinctness: "check_distinctness",
   generateDocument: "generate_document",
-  planFacets: "plan_facets",
   rewriteClashes: "rewrite_clashes",
+  writeFacets: "write_facets",
   writeGrammar: "write_grammar",
 } as const;
 
@@ -58,7 +58,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   document: Annotation<string>(),
   /** The analysis of the reference document the affirmation prompt reads. */
   documentAnalysis: Annotation<string>(),
-  /** The subject's facets, as the planner listed them. */
+  /** The subject's facets, as the facet writer listed them. */
   facets: Annotation<readonly Facet[]>({
     default: () => [],
     reducer: (_current, update) => update,

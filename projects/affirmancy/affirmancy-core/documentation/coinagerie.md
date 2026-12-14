@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.
-- **imagery**: The concrete picture a `Facet` in `prompt.types.ts` names for its subject, one of the two fields the planner fills besides its lesson.
+- **imagery**: The concrete picture a `Facet` in `prompt.types.ts` names for its subject, one of the two fields the facet writer fills besides its lesson.
 - **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.
 - **interrupt**: To stop a graph before a named node so it leaves a thread unfinished; `affirmancy-threads.service.integration.test.ts` interrupts a small graph before its second node to leave an `incomplete` thread.
 - **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ subject, subjectId, threadId }`.

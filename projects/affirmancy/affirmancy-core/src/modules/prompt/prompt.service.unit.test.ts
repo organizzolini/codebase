@@ -132,7 +132,7 @@ describe(PromptService, () => {
 
   it("asks for up to as many facets as lines wanted, taken only from the brief", async () => {
     const service = await buildService();
-    const [system, user] = service.affirmationsPlanFacets({
+    const [system, user] = service.affirmationsWriteFacets({
       documentAnalysis: "BRIEF TEXT",
       linesWanted: 48,
       subject: SUBJECT,

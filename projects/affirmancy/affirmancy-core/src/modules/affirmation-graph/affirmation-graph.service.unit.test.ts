@@ -11,7 +11,7 @@ import { InferenceService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { facetPlanSchema } from "../prompt/prompt.constants";
+import { writtenFacetsSchema } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 
@@ -105,7 +105,7 @@ async function buildThread(
   inference.generateStructured.mockImplementation(async (_tier, schema) => {
     await Promise.resolve();
 
-    return schema === facetPlanSchema
+    return schema === writtenFacetsSchema
       ? { output: { facets: THREAD_FACETS }, usage: THREAD_USAGE }
       : { output: { groups: [] }, usage: THREAD_USAGE };
   });
@@ -195,7 +195,7 @@ describe(AffirmationGraphService, () => {
     expect(instance).toBeInstanceOf(AffirmationGraphService);
   });
 
-  it("planFacets records the model call and returns grammarFacets with one entry per grammar", async () => {
+  it("writeFacets records the model call and returns grammarFacets with one entry per grammar", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -230,7 +230,7 @@ describe(AffirmationGraphService, () => {
       usage,
     });
 
-    const update = await instance.planFacets({
+    const update = await instance.writeFacets({
       clashGroups: [],
       distinctnessRounds: 0,
       document: "",
@@ -258,7 +258,7 @@ describe(AffirmationGraphService, () => {
     expect(update.facets).toStrictEqual(facets);
     expect(update.grammarFacets).toHaveLength(2);
     expect(update.modelCalls).toStrictEqual([
-      expect.objectContaining({ stage: "plan_facets", tier: "analytical" }),
+      expect.objectContaining({ stage: "write_facets", tier: "analytical" }),
     ]);
     expect(update.tokenUsage).toStrictEqual(usage);
   });
