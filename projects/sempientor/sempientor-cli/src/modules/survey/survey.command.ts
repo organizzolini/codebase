@@ -16,10 +16,10 @@ import { KIND_OPTIONS, toFlag, TOP_GAPS } from "./survey.constants";
 import type { SurveyCommandOptions } from "./survey.types";
 
 /**
- * Surveys a kind of gap and logs the counts: morphological composes a reading
- * of every induced affix sense on every root, phonotactic enumerates the monosyllables
- * English permits, and each is linked to the attested words that occupy it;
- * semantic records the empty cells of a reduced space of meanings.
+ * Surveys one kind of gap and logs the counts. Morphological composes a reading
+ * of every affix sense on every root; phonotactic enumerates the English-
+ * permitted monosyllables, linking each to its attested words; semantic records
+ * empty cells of a reduced meaning space.
  */
 @Command({
   arguments: "<kind> [seed...]",
