@@ -28,7 +28,7 @@ import { Survey } from "./modules/surveys/surveys.entities";
 
 // 🔑 Public Constants
 
-/** The lexicon, the morphemes its words split into, and the surveys over them. */
+/** The lexicon, its morphemes, and the surveys over them. */
 export const DATABASE_ENTITIES = [
   Coinage,
   CoinagePart,

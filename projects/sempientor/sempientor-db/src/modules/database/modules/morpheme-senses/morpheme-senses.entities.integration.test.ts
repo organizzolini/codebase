@@ -18,7 +18,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/** One word that bears the morpheme under test, with its place in a split. */
+/** A word bearing the tested morpheme, with its split place. */
 interface Occurrence {
   readonly word: Word;
   readonly wordMorpheme: WordMorpheme;
