@@ -66,7 +66,7 @@ describe(SurveyPhonotacticService, () => {
     const service = await build([[], [], [], [{ id: "survey" }], []]);
 
     await expect(service.surveyPhonotactic()).rejects.toThrow(
-      "The occupancy count returned no row",
+      "The gap count returned no row",
     );
   });
 });

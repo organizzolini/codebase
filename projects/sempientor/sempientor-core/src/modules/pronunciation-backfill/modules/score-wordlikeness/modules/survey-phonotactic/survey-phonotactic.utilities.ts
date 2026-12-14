@@ -146,7 +146,7 @@ export function onlyRow<Row>(rows: readonly Row[], missing: string): Row {
   return row;
 }
 
-/** Scores the unattested sequences and keeps the `limit` that sound most English. */
+/** Scores every enumerated sequence, and keeps the `limit` unattested ones that sound most English. */
 export function rankSequences(request: {
   bounds: SlotBounds;
   inventory: Inventory;
@@ -155,21 +155,20 @@ export function rankSequences(request: {
   occupied: ReadonlyMap<string, unknown>;
 }): SequenceRanking {
   const { bounds, inventory, limit, model, occupied } = request;
-  const attested: string[] = [];
+  const attested: RankedGap[] = [];
   let enumerated = 0;
   let gaps: RankedGap[] = [];
   let unattested = 0;
 
   for (const syllable of enumerateSyllables(inventory, bounds)) {
     const form = formOf(syllable);
+    const { score, unseen } = scoreSyllables(model, [syllable]);
 
     enumerated += 1;
 
     if (occupied.has(form)) {
-      attested.push(form);
+      attested.push({ form, score, unseen });
     } else {
-      const { score, unseen } = scoreSyllables(model, [syllable]);
-
       unattested += 1;
       gaps.push({ form, score, unseen });
 
@@ -186,6 +185,11 @@ export function rankSequences(request: {
     gaps: gaps.toSorted(compareGaps).slice(0, limit),
     unattested,
   };
+}
+
+/** The word that carries a sound, the first by id so reruns agree, or null when none does. */
+export function wordOf(wordIds: readonly string[] | undefined): null | string {
+  return wordIds?.toSorted()[0] ?? null;
 }
 
 // 🔏 Private Functions

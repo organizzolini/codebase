@@ -110,7 +110,7 @@ export interface SurveySemanticSummary {
   /** Empty cells the survey already held, left as they were. */
   readonly candidatesExisting: number;
 
-  /** Candidates the survey holds after the run. */
+  /** Cells the survey holds after the run. */
   readonly candidatesRecorded: number;
 
   /** The empty cells the run recorded or found recorded, best first. */

@@ -56,12 +56,20 @@ export const OCCUPANTS_SQL = `
    order by p.ipa
    limit $3`;
 
-// $1 is the survey, $2 the forms and $3 the words, paired by position.
-/** Links candidates to the words whose pronunciation is their form. */
-export const PHONOTACTIC_OCCUPANCIES_SQL = `
-  insert into occupancies (candidate_id, word_id)
-  select c.id, o.word_id
-    from unnest($2::text[], $3::uuid[]) as o (form, word_id)
-    join candidates c on c.survey_id = $1 and c.form = o.form
-  on conflict on constraint occupancies_candidate_word do nothing
+// $1 is the survey, $2 the forms, $3 their scores and $4 the words pronounced as them, position by position; a form already recorded keeps its row.
+/** Adds the gap rows the survey lacks, each with the word that carries its sound if one does. */
+export const PHONOTACTIC_GAPS_SQL = `
+  insert into phonotactic_gaps (survey_id, form, score, word_id)
+  select $1, x.form, x.score, x.word_id
+    from unnest($2::text[], $3::double precision[], $4::uuid[])
+      as x (form, score, word_id)
+  on conflict on constraint phonotactic_gaps_survey_form do nothing
   returning id`;
+
+// $1 is the survey; a row with a word is attested, one without is a gap.
+/** Counts the survey's rows a word carries the sound of, and those it does not. */
+export const PHONOTACTIC_COUNTS_SQL = `
+  select count(*) filter (where word_id is not null)::int as occupied,
+         count(*) filter (where word_id is null)::int as gap
+    from phonotactic_gaps
+   where survey_id = $1`;

@@ -85,20 +85,16 @@ describe(SurveyPhonotacticService, () => {
     return survey.surveyPhonotactic(input);
   }
 
-  /** The forms of a survey's candidates with how many words occupy each. */
-  async function occupancies(surveyId: string): Promise<Map<string, number>> {
+  /** The forms of a survey's gap rows, each with the word pronounced as it, or null. */
+  async function gapsOf(surveyId: string): Promise<Map<string, null | string>> {
     const rows = await database.dataSource.query<
-      { count: number; form: string }[]
+      { form: string; wordId: null | string }[]
     >(
-      `select c.form, count(o.id)::int as count
-         from candidates c
-         left join occupancies o on o.candidate_id = c.id
-        where c.survey_id = $1
-        group by c.form`,
+      `select form, word_id as "wordId" from phonotactic_gaps where survey_id = $1`,
       [surveyId],
     );
 
-    return new Map(rows.map(({ count, form }) => [form, count]));
+    return new Map(rows.map(({ form, wordId }) => [form, wordId]));
   }
 
   /** How many rows a table holds. */
@@ -172,27 +168,43 @@ describe(SurveyPhonotacticService, () => {
     await expect(run({ maximumNucleus: 0 })).rejects.toThrow(ZodError);
   });
 
-  it("records an attested monosyllable as occupied by its words and never as a gap", async () => {
+  it("records an attested monosyllable as a gap row linked to its word and never as a gap", async () => {
     expect.hasAssertions();
 
     await learnFixtures();
 
     const summary = await run();
-    const found = await occupancies(summary.surveyId);
+    const found = await gapsOf(summary.surveyId);
     const lemmas = await database.dataSource.query<{ lemma: string }[]>(
       `select distinct w.lemma
-         from occupancies o
-         join candidates c on c.id = o.candidate_id
-         join words w on w.id = o.word_id
-        where c.form = '/kæt/'`,
+         from phonotactic_gaps g
+         join words w on w.id = g.word_id
+        where g.survey_id = $1 and g.form = '/kæt/'`,
+      [summary.surveyId],
     );
 
     // The stressed /ˈkæt/ of cat and the unstressed form are one sequence.
-    expect(found.get("/kæt/")).toBeGreaterThan(0);
+    expect(found.get("/kæt/")).toStrictEqual(expect.any(String));
     expect(lemmas).toStrictEqual([{ lemma: "cat" }]);
     expect(summary.gaps.map(({ form }) => form)).not.toContain("/kæt/");
     expect(summary.candidatesOccupied).toBe(summary.sequencesAttested);
     expect(summary.sequencesAttested).toBeGreaterThan(0);
+  });
+
+  it("writes only gap rows, never candidates, occupancies or coinage readings", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const summary = await run();
+
+    await expect(count("phonotactic_gaps")).resolves.toBe(
+      summary.sequencesEnumerated,
+    );
+    await expect(count("candidates")).resolves.toBe(0);
+    await expect(count("occupancies")).resolves.toBe(0);
+    await expect(count("coinage_readings")).resolves.toBe(0);
+    await expect(count("coinage_reading_parts")).resolves.toBe(0);
   });
 
   it("records a legal sequence no word uses as a gap with its score", async () => {
@@ -201,14 +213,15 @@ describe(SurveyPhonotacticService, () => {
     await learnFixtures();
 
     const summary = await run();
-    const found = await occupancies(summary.surveyId);
+    const found = await gapsOf(summary.surveyId);
     const model = await database.module
       .get(ScoreWordlikenessService)
       .loadModel();
     const gap = summary.gaps.find(({ form }) => form === "/pæt/");
 
     expect(gap).toBeDefined();
-    expect(found.get("/pæt/")).toBe(0);
+    expect(found.has("/pæt/")).toBe(true);
+    expect(found.get("/pæt/")).toBeNull();
     expect(gap?.score).toBe(scoreTranscription(model, "/pæt/").score);
     expect(gap?.unseen).toBe(0);
     expect(summary.candidatesGap).toBe(summary.gaps.length);
@@ -217,8 +230,8 @@ describe(SurveyPhonotacticService, () => {
       summary.sequencesAttested + summary.sequencesUnattested,
     );
     expect(summary.truncated).toBe(false);
-    // Every enumerated sequence is one distinct candidate form.
-    await expect(count("candidates")).resolves.toBe(
+    // Every enumerated sequence is one distinct gap row.
+    await expect(count("phonotactic_gaps")).resolves.toBe(
       summary.sequencesEnumerated,
     );
   });
@@ -274,7 +287,9 @@ describe(SurveyPhonotacticService, () => {
     expect(capped.sequencesUnattested).toBe(all.sequencesUnattested);
     expect(capped.candidatesGap).toBe(5);
     expect(capped.candidatesOccupied).toBe(all.candidatesOccupied);
-    await expect(count("candidates")).resolves.toBe(5 + all.candidatesOccupied);
+    await expect(count("phonotactic_gaps")).resolves.toBe(
+      5 + all.candidatesOccupied,
+    );
   });
 
   it("reruns under the same parameters to the same survey and adds nothing", async () => {
@@ -283,20 +298,18 @@ describe(SurveyPhonotacticService, () => {
     await learnFixtures();
 
     const first = await run();
-    const links = await count("occupancies");
     const again = await run();
 
     expect(again.surveyId).toBe(first.surveyId);
     expect(again.candidatesCreated).toBe(0);
     expect(again.candidatesExisting).toBe(first.candidatesCreated);
-    expect(again.occupanciesCreated).toBe(0);
     expect(again.gaps).toStrictEqual(first.gaps);
     expect(again.candidatesGap).toBe(first.candidatesGap);
     expect(again.candidatesOccupied).toBe(first.candidatesOccupied);
     await expect(count("surveys")).resolves.toBe(1);
-    await expect(count("candidates")).resolves.toBe(first.candidatesCreated);
-    await expect(count("occupancies")).resolves.toBe(links);
-    expect(first.occupanciesCreated).toBe(links);
+    await expect(count("phonotactic_gaps")).resolves.toBe(
+      first.candidatesCreated,
+    );
   });
 
   it("canonicalizes the parameters, so spelling out the defaults finds the same survey", async () => {
@@ -366,7 +379,6 @@ describe(SurveyPhonotacticService, () => {
 
     expect(summary.sequencesAttested).toBe(0);
     expect(summary.candidatesOccupied).toBe(0);
-    expect(summary.occupanciesCreated).toBe(0);
     expect(summary.candidatesGap).toBeGreaterThan(0);
   });
 

@@ -17,6 +17,13 @@ export interface OccupantRow {
   wordIds: string[];
 }
 
+/** One gap row: a sequence, its score and the word that carries its sound, if any. */
+export interface PhonotacticGapRow {
+  form: string;
+  score: number;
+  wordId: null | string;
+}
+
 /** A run of segments in one slot, and its last segment. */
 export interface PhonotacticRun {
   /** The run's last segment, or the one before the run when it is empty. */
@@ -24,7 +31,7 @@ export interface PhonotacticRun {
   segments: string[];
 }
 
-/** An unattested sequence with how English it sounds. */
+/** A sequence with how English it sounds, attested or not. */
 export interface RankedGap {
   /** The sequence as a slashed transcription without stress. */
   form: string;
@@ -36,8 +43,8 @@ export interface RankedGap {
 
 /** What ranking the enumerated sequences found. */
 export interface SequenceRanking {
-  /** Attested sequences, in enumeration order. */
-  attested: string[];
+  /** Attested sequences with their scores, in enumeration order. */
+  attested: RankedGap[];
   /** How many sequences the bounds allow. */
   enumerated: number;
   /** The unattested sequences kept, highest score first. */
@@ -60,7 +67,7 @@ export type SurveyPhonotacticInput = z.input<
 
 /** What one phonotactic survey run did. */
 export interface SurveyPhonotacticSummary {
-  /** Forms the run added to the survey. */
+  /** Gap rows the run added to the survey. */
   readonly candidatesCreated: number;
 
   /** Forms the survey already held, left as they were. */
@@ -74,9 +81,6 @@ export interface SurveyPhonotacticSummary {
 
   /** The gaps recorded, highest score first. */
   readonly gaps: RankedGap[];
-
-  /** Occupant links the run added to the survey. */
-  readonly occupanciesCreated: number;
 
   /** Distinct English transcriptions the parser rejected, so no sequence is occupied by them. */
   readonly occupantsSkipped: number;

@@ -18,8 +18,6 @@ import {
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
 import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
-import { SemanticCellError } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
-import { RecordCoinagesService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
@@ -152,15 +150,19 @@ describe(SurveySemanticService, () => {
     await place(ids[7], at(0.3, -0.3));
   }
 
-  /** A survey's candidate forms, best cell first. */
+  /** A survey's gap cells, labelled as the survey ranked them, best cell first. */
   async function formsOf(surveyId: string): Promise<string[]> {
-    const rows = await database.dataSource.query<{ form: string }[]>(
-      `select c.form from candidates c join semantic_cells s on s.candidate_id = c.id
-        where c.survey_id = $1 order by s.rank, c.form`,
-      [surveyId],
-    );
+    const rows = await database.dataSource.query<
+      { cell: { bounds: { axis: string; bin: number; bins: number }[] } }[]
+    >(`select cell from semantic_gaps where survey_id = $1 order by rank`, [
+      surveyId,
+    ]);
 
-    return rows.map(({ form }) => form);
+    return rows.map(({ cell }) =>
+      cell.bounds
+        .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
+        .join(" | "),
+    );
   }
 
   /** How many rows each survey table holds. */
@@ -168,7 +170,7 @@ describe(SurveySemanticService, () => {
     const [row] = await database.dataSource.query<Record<string, number>[]>(
       `select (select count(*) from surveys)::int as surveys,
               (select count(*) from candidates)::int as candidates,
-              (select count(*) from semantic_cells)::int as cells`,
+              (select count(*) from semantic_gaps)::int as gaps`,
     );
 
     return row ?? {};
@@ -230,7 +232,7 @@ describe(SurveySemanticService, () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("records the empty cells as candidates in rank order and none of the occupied ones", async () => {
+  it("records the empty cells as gap rows in rank order and none of the occupied ones", async () => {
     expect.hasAssertions();
 
     const summary = await survey.surveySemantic(input());
@@ -239,6 +241,11 @@ describe(SurveySemanticService, () => {
     expect(forms).toStrictEqual(SQUARE_CELLS);
     expect(forms).toHaveLength(8);
     expect(forms.filter((form) => OCCUPIED_CELLS.has(form))).toStrictEqual([]);
+    await expect(counts()).resolves.toStrictEqual({
+      candidates: 0,
+      gaps: 8,
+      surveys: 1,
+    });
     expect(summary).toMatchObject({
       candidatesCreated: 8,
       candidatesExisting: 0,
@@ -275,8 +282,8 @@ describe(SurveySemanticService, () => {
       }[]
     >(
       `select s.rank, s.occupied_neighbors, s.cell
-         from semantic_cells s join candidates c on c.id = s.candidate_id
-        where c.survey_id = $1 order by s.rank limit 1`,
+         from semantic_gaps s
+        where s.survey_id = $1 order by s.rank limit 1`,
       [surveyId],
     );
 
@@ -340,8 +347,8 @@ describe(SurveySemanticService, () => {
       SQUARE_CELLS.slice(0, 5),
     );
     await expect(counts()).resolves.toStrictEqual({
-      candidates: 5,
-      cells: 5,
+      candidates: 0,
+      gaps: 5,
       surveys: 1,
     });
   });
@@ -405,7 +412,7 @@ describe(SurveySemanticService, () => {
     });
     await expect(counts()).resolves.toStrictEqual({
       candidates: 0,
-      cells: 0,
+      gaps: 0,
       surveys: 1,
     });
   });
@@ -435,7 +442,7 @@ describe(SurveySemanticService, () => {
     ).rejects.toThrow(EmptyDomainError);
     await expect(counts()).resolves.toStrictEqual({
       candidates: 0,
-      cells: 0,
+      gaps: 0,
       surveys: 0,
     });
   });
@@ -457,29 +464,6 @@ describe(SurveySemanticService, () => {
         /semantic survey: its candidates are empty cells/u,
       );
       expect(meaning.embedGlosses).not.toHaveBeenCalled();
-    });
-
-    it("refuses to record or revise a coinage on a cell, and records none", async () => {
-      expect.hasAssertions();
-
-      const { surveyId } = await survey.surveySemantic(input());
-      const [row] = await database.dataSource.query<{ id: string }[]>(
-        "select id from candidates where survey_id = $1 and form = $2",
-        [surveyId, "first:2/4 | second:2/4"],
-      );
-      const candidateId = row?.id ?? "";
-      const coinages = new RecordCoinagesService(database.dataSource);
-      const request = { candidateId, definition: "A meaning with no word." };
-
-      await expect(coinages.recordCoinage(request)).rejects.toThrow(
-        SemanticCellError,
-      );
-      await expect(coinages.reviseCoinage(request)).rejects.toThrow(
-        "is a semantic cell, which has no word yet",
-      );
-      await expect(
-        database.dataSource.query("select 1 from coinages"),
-      ).resolves.toHaveLength(0);
     });
   });
 });
