@@ -48,7 +48,8 @@ imports `CheckpointerModule.forRoot({ project })`.
   free-model bounds, 20 requests a minute and 1,000 a day. It queues callers in
   order, makes them wait for a refilled token, and throws
   `DailyQuotaExhaustedError` once 1,000 requests went out in the last 24 hours.
-  Only embedding requests pass through it; chat calls do not.
+  Every request passes through it: each `generate` and `generateStructured`
+  attempt, and each embedding batch.
 - `checkpointer`: `CheckpointerModule.forRoot({ project })` (global, like
   `PostgresqlModule.forRoot`) provides `CheckpointerService`. It connects with
   `<PROJECT>_POSTGRES_*` through `postgresConnection` from
