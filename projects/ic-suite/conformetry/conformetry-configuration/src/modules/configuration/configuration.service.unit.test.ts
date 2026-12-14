@@ -6,19 +6,19 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createFileTree, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { InputPromptingService } from "../input/input-prompting.service";
-import { InputSchemaService } from "../input/input-schema.service";
-import { InputService } from "../input/input.service";
-import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
-import { InstanceGroupService } from "../instance-group/instance-group.service";
 import { RenderingService } from "../rendering/rendering.service";
-import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 
 import {
   ConfigurationPathRequiredError,
   UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
+import { InputPromptingService } from "./modules/input-prompting/input-prompting.service";
+import { InputSchemaService } from "./modules/input-schema/input-schema.service";
+import { InputService } from "./modules/input/input.service";
+import { InstanceDiscoveryService } from "./modules/instance-discovery/instance-discovery.service";
+import { InstanceGroupService } from "./modules/instance-group/instance-group.service";
+import { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
 
 import type { ConformetryConfiguration } from "./configuration.types";
 

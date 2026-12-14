@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { JsonService } from "../json/json.service";
-import { JupyterService } from "../jupyter/jupyter.service";
-import { MarkdownService } from "../markdown/markdown.service";
-import { PythonService } from "../python/python.service";
-import { TextService } from "../text/text.service";
-import { TypescriptService } from "../typescript/typescript.service";
+import { JsonService } from "./modules/json/json.service";
+import { JupyterService } from "./modules/jupyter/jupyter.service";
+import { MarkdownService } from "./modules/markdown/markdown.service";
+import { PythonService } from "./modules/python/python.service";
+import { TextService } from "./modules/text/text.service";
+import { TypescriptService } from "./modules/typescript/typescript.service";
 
 import type { ResolveValidatorsArguments } from "./languages.types";
 import type { ConformetryLanguageValidator } from "@conformetry/core";

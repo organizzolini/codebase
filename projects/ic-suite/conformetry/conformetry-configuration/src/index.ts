@@ -1,6 +1,10 @@
 // 📤 Exports
 export {
+  ALL_TEMPLATES_SELECTION,
   ConfigurationPathRequiredError,
+  InputError,
+  missingDirectoryError,
+  missingInputError,
   UnknownConfigurationFileTypeError,
 } from "./modules/configuration/configuration.constants";
 export { ConfigurationModule } from "./modules/configuration/configuration.module";
@@ -9,18 +13,12 @@ export type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
   ConformetryGeneratorInputDefinition,
+  ConformetryInstanceGroup,
   JsonSchemaDefinition,
-} from "./modules/configuration/configuration.types";
-export {
-  ALL_TEMPLATES_SELECTION,
-  InputError,
-  missingDirectoryError,
-  missingInputError,
-} from "./modules/input/input.constants";
-export type {
   ResolveGeneratorInputsArguments,
-  TemplateChoice,
-} from "./modules/input/input.types";
+  TemplateDefinition,
+} from "./modules/configuration/configuration.types";
+export type { TemplateChoice } from "./modules/configuration/modules/input-prompting/input-prompting.types";
 export type {
   FindInstancesArguments,
   Instance,
@@ -33,13 +31,11 @@ export type {
   TemplateMatch,
   UnmatchedInstance,
   UnmatchedReason,
-} from "./modules/instance-discovery/instance-discovery.types";
-export type { ConformetryInstanceGroup } from "./modules/instance-group/instance-group.types";
+} from "./modules/configuration/modules/instance-discovery/instance-discovery.types";
 export { MissingSubstitutionError } from "./modules/rendering/rendering.constants";
 export { RenderingModule } from "./modules/rendering/rendering.module";
 export { RenderingService } from "./modules/rendering/rendering.service";
 export type { Substitutions } from "./modules/rendering/rendering.types";
-export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
 export type {
   GeneratorHook,
   GeneratorHookContext,

@@ -6,20 +6,23 @@ import {
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
-import { JsonModule } from "../json/json.module";
-import { JupyterModule } from "../jupyter/jupyter.module";
-import { MarkdownModule } from "../markdown/markdown.module";
-import { PythonModule } from "../python/python.module";
-import { TextModule } from "../text/text.module";
-import { TypescriptModule } from "../typescript/typescript.module";
-
 import { LanguagesModule } from "./languages.module";
 import { LanguagesService } from "./languages.service";
+import { JsonComparisonModule } from "./modules/json-comparison/json-comparison.module";
+import { JsonModule } from "./modules/json/json.module";
+import { JupyterModule } from "./modules/jupyter/jupyter.module";
+import { MarkdownModule } from "./modules/markdown/markdown.module";
+import { PythonBridgeModule } from "./modules/python-bridge/python-bridge.module";
+import { PythonModule } from "./modules/python/python.module";
+import { TextModule } from "./modules/text/text.module";
+import { TypescriptModule } from "./modules/typescript/typescript.module";
 
 const LANGUAGE_MODULES = [
+  JsonComparisonModule,
   JsonModule,
   JupyterModule,
   MarkdownModule,
+  PythonBridgeModule,
   PythonModule,
   TextModule,
   TypescriptModule,

@@ -6,13 +6,7 @@ import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
 
-import { InputPromptingService } from "../input/input-prompting.service";
-import { InputSchemaService } from "../input/input-schema.service";
-import { InputService } from "../input/input.service";
-import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
-import { InstanceGroupService } from "../instance-group/instance-group.service";
 import { RenderingService } from "../rendering/rendering.service";
-import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
 
 import {
   ConfigurationPathRequiredError,
@@ -20,8 +14,23 @@ import {
   SUPPORTED_CONFIGURATION_EXTENSIONS,
   UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
+import { InputPromptingService } from "./modules/input-prompting/input-prompting.service";
+import { InputSchemaService } from "./modules/input-schema/input-schema.service";
+import { InputService } from "./modules/input/input.service";
+import { InstanceDiscoveryService } from "./modules/instance-discovery/instance-discovery.service";
+import { InstanceGroupService } from "./modules/instance-group/instance-group.service";
+import { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
 
-import type { ResolveGeneratorInputsArguments } from "../input/input.types";
+import type { Substitutions } from "../rendering/rendering.types";
+import type {
+  ConformetryConfiguration,
+  ConformetryGeneratorDefinition,
+  ConformetryGeneratorInputDefinition,
+  ConformetryInstanceGroup,
+  ParsedGeneratorEntry,
+  ResolveGeneratorInputsArguments,
+  TemplateDefinition,
+} from "./configuration.types";
 import type {
   FindInstancesArguments,
   Instance,
@@ -31,16 +40,7 @@ import type {
   PrepareDocumentsArguments,
   ResolvedInstances,
   ResolveInventoryArguments,
-} from "../instance-discovery/instance-discovery.types";
-import type { ConformetryInstanceGroup } from "../instance-group/instance-group.types";
-import type { Substitutions } from "../rendering/rendering.types";
-import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
-import type {
-  ConformetryConfiguration,
-  ConformetryGeneratorDefinition,
-  ConformetryGeneratorInputDefinition,
-  ParsedGeneratorEntry,
-} from "./configuration.types";
+} from "./modules/instance-discovery/instance-discovery.types";
 import type { GeneratorHooks } from "@conformetry/core";
 
 /**

@@ -6,11 +6,10 @@ import {
 } from "@conformetry/languages";
 import { Module } from "@nestjs/common";
 
-import { RunnerModule } from "../runner/runner.module";
-
-import { ValidationDeduplicationService } from "./validation-deduplication.service";
-import { ValidationFindingsService } from "./validation-findings.service";
-import { ValidationScoringService } from "./validation-scoring.service";
+import { RunnerModule } from "./modules/runner/runner.module";
+import { ValidationDeduplicationModule } from "./modules/validation-deduplication/validation-deduplication.module";
+import { ValidationFindingsModule } from "./modules/validation-findings/validation-findings.module";
+import { ValidationScoringModule } from "./modules/validation-scoring/validation-scoring.module";
 import { ValidationService } from "./validation.service";
 
 /**
@@ -28,9 +27,9 @@ import { ValidationService } from "./validation.service";
     LanguagesModule,
     RunnerModule,
     ScoringModule,
-    ValidationDeduplicationService,
-    ValidationFindingsService,
-    ValidationScoringService,
+    ValidationDeduplicationModule,
+    ValidationFindingsModule,
+    ValidationScoringModule,
     ValidationService,
   ],
   imports: [
@@ -39,12 +38,10 @@ import { ValidationService } from "./validation.service";
     LanguagesModule,
     RunnerModule,
     ScoringModule,
+    ValidationDeduplicationModule,
+    ValidationFindingsModule,
+    ValidationScoringModule,
   ],
-  providers: [
-    ValidationDeduplicationService,
-    ValidationFindingsService,
-    ValidationScoringService,
-    ValidationService,
-  ],
+  providers: [ValidationService],
 })
 export class ValidationModule {}

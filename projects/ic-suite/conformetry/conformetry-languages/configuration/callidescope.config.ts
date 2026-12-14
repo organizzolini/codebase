@@ -3,7 +3,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What conformetry-languages is held to, measured rather than assumed.
  *
- * Thirteen frames and eleven direct callees, both measured by a run scoped to
+ * Thirteen frames and eight direct callees, both measured by a run scoped to
  * this project and its dependency closure, and both set **at** what they
  * measured rather than above it: a stack or a callable at either limit
  * passes, so this gate is green the day it arrives and each number is a
@@ -28,10 +28,11 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Declaring thirteen here is what claims them, so the whole-workspace report
  * now has nothing left to say about this package.
  *
- * Eleven direct callees at the widest, among the comparison walks — fan-out
+ * Eight direct callees at the widest, in the JSON comparison walks — fan-out
  * shaped by the syntax tree they descend rather than a budget anybody chose.
  * The next node kind a Language learns to compare is what moves this number
- * now.
+ * now. The notebook validator had eleven until it handed merging its findings
+ * to a private step.
  *
  * @see configuration/ic-suite/callidescope.config.ts — `projectDefaults`, spread below
  * for everything this file does not override
@@ -39,7 +40,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 11,
+    maximumCallableBreadth: 8,
     maximumCallableDepth: 13,
   },
 };

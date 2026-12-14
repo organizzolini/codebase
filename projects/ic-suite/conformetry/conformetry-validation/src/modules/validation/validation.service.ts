@@ -4,11 +4,10 @@ import { ConfigurationService } from "@conformetry/configuration";
 import { FilesService, LanguagesService } from "@conformetry/languages";
 import { Injectable } from "@nestjs/common";
 
-import { RunnerService } from "../runner/runner.service";
-
-import { ValidationDeduplicationService } from "./validation-deduplication.service";
-import { ValidationFindingsService } from "./validation-findings.service";
-import { ValidationScoringService } from "./validation-scoring.service";
+import { RunnerService } from "./modules/runner/runner.service";
+import { ValidationDeduplicationService } from "./modules/validation-deduplication/validation-deduplication.service";
+import { ValidationFindingsService } from "./modules/validation-findings/validation-findings.service";
+import { ValidationScoringService } from "./modules/validation-scoring/validation-scoring.service";
 
 import type {
   InstanceFileResults,
@@ -16,8 +15,15 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/configuration";
-import type { ConformetryLanguageValidator } from "@conformetry/core";
+import type {
+  MatchedInstance,
+  TemplateDefinition,
+  UnmatchedInstance,
+} from "@conformetry/configuration";
+import type {
+  ConformetryLanguageValidator,
+  InstanceScore,
+} from "@conformetry/core";
 
 /**
  * Runs a conformetry validation: matches instances, checks files, then compares contents.
@@ -43,6 +49,36 @@ export class ValidationService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Gathers the deduplicated and unmatched findings into the run's verdict. */
+  private assembleResult(args: {
+    groups: InstanceFileResults[];
+    matched: MatchedInstance[];
+    scores: InstanceScore[];
+    templates: TemplateDefinition[];
+    unmatched: UnmatchedInstance[];
+  }): RunValidationResult {
+    const { matched, scores, unmatched } = args;
+    const fileResults = [
+      ...this.validationDeduplicationService.deduplicate(args.groups),
+      ...this.validationFindingsService.buildUnmatchedResults({
+        templates: args.templates,
+        unmatched,
+      }),
+    ];
+
+    return {
+      checkedPaths: matched.map((instance) => {
+        return instance.instance.path;
+      }),
+      fileResults,
+      // An unmatched instance always fails: no template explains it, so there
+      // is no threshold it could be held to in the first place.
+      ok: unmatched.length === 0 && scores.every((score) => score.ok),
+      scores,
+      unmatched,
+    };
+  }
 
   /**
    * Checks one instance's files exist, then compares the documents the validators claim.
@@ -200,24 +236,13 @@ export class ValidationService {
       groups,
       runThreshold: args.threshold,
     });
-    const fileResults = [
-      ...this.validationDeduplicationService.deduplicate(groups),
-      ...this.validationFindingsService.buildUnmatchedResults({
-        templates: args.templates,
-        unmatched,
-      }),
-    ];
 
-    return {
-      checkedPaths: matched.map((instance) => {
-        return instance.instance.path;
-      }),
-      fileResults,
-      // An unmatched instance always fails: no template explains it, so there
-      // is no threshold it could be held to in the first place.
-      ok: unmatched.length === 0 && scores.every((score) => score.ok),
+    return this.assembleResult({
+      groups,
+      matched,
       scores,
+      templates: args.templates,
       unmatched,
-    };
+    });
   }
 }
