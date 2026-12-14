@@ -22,8 +22,18 @@ describe("coinagerie-interface index", () => {
         "CoinagerieInterfaceModule",
         "CoinagerieInterfaceService",
         "ConfigurationFileNotFoundError",
+        "ConfigurationPathRequiredError",
         "InvalidConfigurationError",
         "MalformedGlossaryError",
+        "cssKeywords",
+        "hclKeywords",
+        "jsonKeywords",
+        "pythonKeywords",
+        "shellKeywords",
+        "sqlKeywords",
+        "tomlKeywords",
+        "typescriptKeywords",
+        "yamlKeywords",
       ].toSorted(),
     );
   });
@@ -77,5 +87,49 @@ describe("coinagerie-interface index", () => {
 
     expect(error.message).toContain("/repo/README.md");
     expect(error.message).not.toContain("undefined");
+  });
+
+  describe("keyword lists", () => {
+    const lists = {
+      cssKeywords: [core.cssKeywords, "media", "inherit"],
+      hclKeywords: [core.hclKeywords, "for", "endif"],
+      jsonKeywords: [core.jsonKeywords, "null", "true"],
+      pythonKeywords: [core.pythonKeywords, "lambda", "none"],
+      shellKeywords: [core.shellKeywords, "esac", "export"],
+      sqlKeywords: [core.sqlKeywords, "select", "where"],
+      tomlKeywords: [core.tomlKeywords, "inf", "nan"],
+      typescriptKeywords: [core.typescriptKeywords, "interface", "readonly"],
+      yamlKeywords: [core.yamlKeywords, "false", "null"],
+    } as const;
+
+    it.each(Object.entries(lists))(
+      "%s is a plain array of its language's words",
+      (_name, [keywords, first, second]) => {
+        expect(Array.isArray(keywords)).toBe(true);
+        expect(keywords).toContain(first);
+        expect(keywords).toContain(second);
+      },
+    );
+
+    it.each(Object.entries(lists))(
+      "%s holds unique lowercase words, sorted",
+      (_name, [keywords]) => {
+        expect(keywords.length).toBeGreaterThan(0);
+        expect(new Set(keywords).size).toBe(keywords.length);
+        expect(keywords.every((keyword) => /^[\p{Ll}]+$/u.test(keyword))).toBe(
+          true,
+        );
+        expect([...keywords].toSorted()).toStrictEqual([...keywords]);
+      },
+    );
+
+    it("keeps ordinary words out of every list", () => {
+      const everyKeyword = new Set(
+        Object.values(lists).flatMap(([list]) => list),
+      );
+
+      expect(everyKeyword.has("configuration")).toBe(false);
+      expect(everyKeyword.has("glossary")).toBe(false);
+    });
   });
 });

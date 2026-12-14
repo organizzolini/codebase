@@ -28,6 +28,3 @@ export const TOML_GRAMMAR: LexicalGrammar = {
     NUMBER_RULE,
   ],
 };
-
-/** TOML literal words, lowercased. Spreading into `exclude.words` excludes nothing extra. */
-export const TOML_KEYWORDS: string[] = ["false", "inf", "nan", "true"];

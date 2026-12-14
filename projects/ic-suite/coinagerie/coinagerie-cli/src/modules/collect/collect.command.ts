@@ -1,9 +1,7 @@
 import { VocabularyService } from "@coinagerie/core";
+import { ConfigurationService } from "@coinagerie/input";
 import {
   ConfigurationPathRequiredError,
-  ConfigurationService,
-} from "@coinagerie/input";
-import {
   InvalidConfigurationError,
   MalformedGlossaryError,
 } from "@coinagerie/interface";
@@ -21,10 +19,8 @@ import { LoggerService } from "@codebase/observability";
 import { COLLECT_FORMATS } from "./collect.constants";
 
 import type { CollectCommandOptions, CollectMode } from "./collect.types";
-import type {
-  ConfigurationOverrides,
-  ResolvedCoinagerieConfiguration,
-} from "@coinagerie/input";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
+import type { ConfigurationOverrides } from "@coinagerie/interface";
 
 /**
  * The `coinagerie` command: collects the vocabulary, then prints, checks, or writes glossaries.

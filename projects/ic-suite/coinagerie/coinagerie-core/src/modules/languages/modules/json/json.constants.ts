@@ -16,6 +16,3 @@ export const JSON_GRAMMAR: LexicalGrammar = {
     { kind: "string", pattern: /"((?:\\.|[^"\\\n])*)"?/y },
   ],
 };
-
-/** JSON literal words, lowercased. Spreading into `exclude.words` excludes nothing extra. */
-export const JSON_KEYWORDS: string[] = ["false", "null", "true"];

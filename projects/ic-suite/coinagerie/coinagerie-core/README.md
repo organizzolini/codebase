@@ -11,8 +11,8 @@ npm install @coinagerie/core
 ## Languages
 
 One tokenizer per language behind `(content, path) => string[]`, chosen by
-file extension. Every language also exports its keywords as a plain array,
-such as `pythonKeywords`, for a configuration to spread into `exclude.words`.
+file extension. The keyword lists a configuration spreads into `exclude.words`,
+such as `pythonKeywords`, are exported by `@coinagerie/interface`.
 
 | Language   | Extensions                               | Reads                                      |
 | ---------- | ---------------------------------------- | ------------------------------------------ |

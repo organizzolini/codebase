@@ -8,9 +8,9 @@ import {
   tomlKeywords,
   typescriptKeywords,
   yamlKeywords,
-} from "@coinagerie/core/keywords";
+} from "@coinagerie/interface";
 
-import type { CoinagerieConfiguration } from "@coinagerie/input";
+import type { CoinagerieConfiguration } from "@coinagerie/interface";
 
 // ♟️ Conventions
 

@@ -19,17 +19,19 @@ import {
 } from "./configuration.constants";
 
 import type {
-  CoinagerieConfiguration,
-  CoinagerieOutput,
-  ConfigurationOverrides,
   ExcludedEntries,
-  ExcludedWords,
-  FoldWord,
   LoadConfigurationArguments,
   LoadedConfiguration,
   ResolvedCoinagerieConfiguration,
   ResolvedCoinagerieOutput,
 } from "./configuration.types";
+import type {
+  CoinagerieConfiguration,
+  CoinagerieOutput,
+  ConfigurationOverrides,
+  ExcludedWords,
+  FoldWord,
+} from "@coinagerie/interface";
 
 /**
  * Reads, validates, and resolves a `coinagerie.config.ts`.

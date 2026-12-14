@@ -1,4 +1,4 @@
-import { ConfigurationPathRequiredError } from "@coinagerie/input";
+import { ConfigurationPathRequiredError } from "@coinagerie/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";

@@ -811,12 +811,9 @@ importers:
       '@codometer/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codometer/codometer-nx
-      '@coinagerie/core':
+      '@coinagerie/interface':
         specifier: workspace:*
-        version: link:projects/ic-suite/coinagerie/coinagerie-core
-      '@coinagerie/input':
-        specifier: workspace:*
-        version: link:projects/ic-suite/coinagerie/coinagerie-input
+        version: link:projects/ic-suite/coinagerie/coinagerie-interface
       '@coinagerie/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/coinagerie/coinagerie-nx
@@ -4029,15 +4026,18 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.9(@types/node@26.6.11)(graphql@17.1.0)(supports-color@8.1.1)(typescript@6.0.3)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   projects/ic-suite/coinagerie/coinagerie-nx:
     dependencies:
-      '@coinagerie/input':
+      '@coinagerie/interface':
         specifier: workspace:*
-        version: link:../coinagerie-input
+        version: link:../coinagerie-interface
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)

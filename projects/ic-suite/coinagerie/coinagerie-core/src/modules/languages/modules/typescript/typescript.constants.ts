@@ -28,24 +28,3 @@ export const QUOTABLE_NAME_OWNER_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.PropertySignature,
   ts.SyntaxKind.SetAccessor,
 ]);
-
-/** Every reserved or contextual keyword, lowercased, read from the compiler. */
-export const TYPESCRIPT_KEYWORDS: string[] = [
-  ...new Set(
-    Object.values(ts.SyntaxKind).filter(
-      (kind): kind is ts.SyntaxKind =>
-        typeof kind === "number" &&
-        kind >= ts.SyntaxKind.FirstKeyword &&
-        kind <= ts.SyntaxKind.LastKeyword,
-    ),
-  ),
-]
-  .map((kind) => ts.tokenToString(kind))
-  .filter((keyword): keyword is string => keyword !== undefined)
-  .reduce<string[]>((sorted, keyword) => {
-    // Inserted in order rather than sorted afterwards: `toSorted` needs a
-    // library newer than every project that typechecks this file reads.
-    const index = sorted.findIndex((existing) => existing > keyword);
-    sorted.splice(index === -1 ? sorted.length : index, 0, keyword);
-    return sorted;
-  }, []);

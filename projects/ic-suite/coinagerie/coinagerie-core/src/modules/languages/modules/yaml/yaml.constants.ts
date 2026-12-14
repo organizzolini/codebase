@@ -35,6 +35,3 @@ export const YAML_RULES: readonly YamlRule[] = [
 
 /** What a position that no rule matches counts as: one skipped character. */
 export const YAML_UNMATCHED: YamlHit = { effect: "skip", keys: [], length: 1 };
-
-/** YAML literal words, lowercased. Spreading into `exclude.words` excludes nothing extra. */
-export const YAML_KEYWORDS: string[] = ["false", "null", "true"];

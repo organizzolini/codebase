@@ -2,13 +2,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { DEFAULT_INCLUDE } from "@coinagerie/input";
+import { typescriptKeywords } from "@coinagerie/interface";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LanguagesModule } from "../languages/languages.module";
-import { TYPESCRIPT_KEYWORDS as typescriptKeywords } from "../languages/modules/typescript/typescript.constants";
 
 import { DiscoveryModule } from "./modules/discovery/discovery.module";
 import { FoldingModule } from "./modules/folding/folding.module";

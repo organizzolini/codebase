@@ -1,17 +1,5 @@
 // 📤 Exports
 
-export {
-  cssKeywords,
-  hclKeywords,
-  jsonKeywords,
-  pythonKeywords,
-  shellKeywords,
-  sqlKeywords,
-  tomlKeywords,
-  typescriptKeywords,
-  yamlKeywords,
-} from "./keywords";
-
 export { LanguagesModule } from "./modules/languages/languages.module";
 
 export { LanguagesService } from "./modules/languages/languages.service";

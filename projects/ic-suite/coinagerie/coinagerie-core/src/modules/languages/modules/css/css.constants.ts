@@ -26,29 +26,3 @@ export const CSS_GRAMMAR: LexicalGrammar = {
     NUMBER_RULE,
   ],
 };
-
-/** Lowercased CSS at-rules and global values; multi-word ones omitted. */
-export const CSS_KEYWORDS: string[] = [
-  "and",
-  "charset",
-  "container",
-  "document",
-  "import",
-  "important",
-  "inherit",
-  "initial",
-  "keyframes",
-  "layer",
-  "media",
-  "namespace",
-  "not",
-  "only",
-  "or",
-  "page",
-  "property",
-  "revert",
-  "scope",
-  "starting",
-  "supports",
-  "unset",
-];

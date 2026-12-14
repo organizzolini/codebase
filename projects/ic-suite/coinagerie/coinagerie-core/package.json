@@ -26,7 +26,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./keywords": "./src/keywords.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -52,10 +51,6 @@
       ".": {
         "types": "./dist/src/index.d.ts",
         "default": "./dist/src/index.js"
-      },
-      "./keywords": {
-        "types": "./dist/src/keywords.d.ts",
-        "default": "./dist/src/keywords.js"
       },
       "./package.json": "./package.json"
     },

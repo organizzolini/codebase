@@ -2,9 +2,13 @@ import { z } from "zod";
 
 import type {
   CoinagerieConfiguration,
+  CoinagerieJsonOutput,
+  CoinagerieMarkdownOutput,
+  ConfigurationOverrides,
+  ExcludedWord,
   ExcludedWords,
   FoldWord,
-} from "./configuration.types";
+} from "@coinagerie/interface";
 
 // 🔐 Private Constants
 
@@ -14,9 +18,9 @@ const DESCRIPTION_FORBIDDEN_LINE_PATTERN = /^\s*(?:[-*+]\s|<!--)/mu;
 const jsonOutputSchema = z.strictObject({
   path: z.string().min(1),
   type: z.literal("json"),
-});
+}) satisfies z.ZodType<CoinagerieJsonOutput>;
 
-const descriptionSchema = z
+const descriptionSchema: z.ZodType<string> = z
   .string()
   .refine(
     (description) => !DESCRIPTION_FORBIDDEN_LINE_PATTERN.test(description),
@@ -31,10 +35,13 @@ const isFunction = (value: unknown): value is (...args: never[]) => unknown =>
   typeof value === "function";
 
 /** One entry of `exclude.words`: an exact word, or a pattern. */
-const excludedWordSchema = z.union([z.string(), z.instanceof(RegExp)]);
+const excludedWordSchema: z.ZodType<ExcludedWord> = z.union([
+  z.string(),
+  z.instanceof(RegExp),
+]);
 
 /** An `unfolded` entry: a lowercase word, as every collected word is. */
-const UNFOLDED_WORD_SCHEMA = z
+const UNFOLDED_WORD_SCHEMA: z.ZodType<string> = z
   .string()
   .regex(/^[^\s*]+$/u)
   .refine((word) => word === word.toLowerCase(), {
@@ -45,44 +52,33 @@ const markdownOutputSchema = z.strictObject({
   description: descriptionSchema.optional(),
   path: z.string().min(1),
   type: z.literal("markdown"),
-});
+}) satisfies z.ZodType<CoinagerieMarkdownOutput>;
 
 // 🔑 Public Constants
 
 // 🚨 Errors
 
-/**
- * Raised when a run names no configuration path.
- *
- * Coinagerie never searches for a configuration or assumes one, so the path is
- * the caller's to supply; the message names the surface that left it out.
- */
-export class ConfigurationPathRequiredError extends Error {
-  constructor(surface: string) {
-    super(
-      `${surface} is required: coinagerie never searches for or assumes a configuration file. Pass the path to a coinagerie configuration file, such as coinagerie.config.ts.`,
-    );
-    this.name = "ConfigurationPathRequiredError";
-  }
-}
-
 /** Globs for all files, dot-files too, since `*` skips dots. */
 export const DEFAULT_INCLUDE = ["**", "**/.*", "**/.*/**"] as const;
 
 /** What `exclude.words` must come to once any function has been called. */
-export const WORD_LIST_SCHEMA = z.array(excludedWordSchema);
+export const WORD_LIST_SCHEMA: z.ZodType<ExcludedWord[]> =
+  z.array(excludedWordSchema);
 
 /** A `fold` result: text with no whitespace or `*`. */
-export const FOLDED_WORD_SCHEMA = z.string().regex(/^[^\s*]+$/u);
+export const FOLDED_WORD_SCHEMA: z.ZodType<string> = z
+  .string()
+  .regex(/^[^\s*]+$/u);
 
 /** The shape the command line's overrides must have. */
-export const OVERRIDES_SCHEMA = z.strictObject({
-  description: descriptionSchema.optional(),
-  excludePaths: z.array(z.string()).optional(),
-  include: z.array(z.string()).optional(),
-  outputJson: z.string().min(1).optional(),
-  outputMarkdown: z.string().min(1).optional(),
-});
+export const OVERRIDES_SCHEMA: z.ZodType<ConfigurationOverrides> =
+  z.strictObject({
+    description: descriptionSchema.optional(),
+    excludePaths: z.array(z.string()).optional(),
+    include: z.array(z.string()).optional(),
+    outputJson: z.string().min(1).optional(),
+    outputMarkdown: z.string().min(1).optional(),
+  });
 
 /** Strict configuration schema, so a misspelled field fails the run. */
 export const CONFIGURATION_SCHEMA: z.ZodType<CoinagerieConfiguration> =

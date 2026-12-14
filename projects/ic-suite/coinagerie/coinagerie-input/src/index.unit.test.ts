@@ -7,7 +7,6 @@ describe("coinagerie-input index", () => {
     expect(Object.keys(configuration).toSorted()).toStrictEqual(
       [
         "ConfigurationModule",
-        "ConfigurationPathRequiredError",
         "ConfigurationService",
         "DEFAULT_INCLUDE",
       ].toSorted(),

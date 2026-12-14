@@ -32,16 +32,3 @@ export const HCL_GRAMMAR: LexicalGrammar = {
     NUMBER_RULE,
   ],
 };
-
-/** HCL's own keywords, lowercased. `resource` and `variable` are not reserved. */
-export const HCL_KEYWORDS: string[] = [
-  "else",
-  "endfor",
-  "endif",
-  "false",
-  "for",
-  "if",
-  "in",
-  "null",
-  "true",
-];

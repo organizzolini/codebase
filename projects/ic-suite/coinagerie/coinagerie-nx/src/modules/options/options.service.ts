@@ -1,4 +1,4 @@
-import { ConfigurationPathRequiredError } from "@coinagerie/input";
+import { ConfigurationPathRequiredError } from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
