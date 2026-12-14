@@ -57,9 +57,14 @@ component folder under that component's `components/`, and a part used by one
 hook into a child hook folder under its `hooks/`, the way a module nests child
 modules under `modules/`. A component may also own hooks under its `hooks/`; a
 hook never owns components. Pass `--parent=<name>` to a folder generator (the
-`parent` input under Nx) to nest the new unit; the file generators add another
-component or hook to a folder that exists at any depth, so a component can
-still be split into parts. A part shared by several units belongs in the
+`parent` input under Nx) to nest the new unit: `react-component-folder` nests
+under a component, and `react-hook-folder` only under another hook, because
+both hook generators search `src/hooks` alone. A hook inside a component's
+`hooks/` (`src/components/<component>/hooks/use-<name>/`) is a valid layout
+that the structure rule and the conformetry patterns accept, but no generator
+writes it yet: place it by hand and fill it in, since `react-hook-file` cannot
+target it either. The file generators add another component or hook to a
+folder that exists at any depth, so a component can still be split into parts. A part shared by several units belongs in the
 nearest folder that all of them sit under. Code several components or hooks
 share goes in the folder that owns it most naturally, under its own name, such
 as `calendar-window.utilities.ts` inside `src/components/events-calendar/`.
@@ -69,10 +74,12 @@ a kind it is not. A folder's own constants, types, or utilities file is
 optional: generate it when the folder needs one, and a utilities file comes
 with its unit test.
 
-A project's units are validated against the nested templates only when it
-carries the `layout:nested` tag, which marks a project whose units already
-conform; a project without it keeps its older units unvalidated until they are
-rebuilt through the generators. Folder breadth is gated by codometer: no folder
+The nested component patterns and the nested hook patterns validate only a
+project carrying the `layout:nested` tag, which marks a project whose units
+already conform; a React application without it keeps its components, and any
+hook nested below `src/hooks/use-*/`, unvalidated until they are rebuilt through
+the generators. Top-level `src/hooks/use-*` folders and their
+`src/hooks/*/use-*.ts` files are validated in every React application. Folder breadth is gated by codometer: no folder
 holds more than twelve entries, and the count of folders over eight may only
 descend.
 

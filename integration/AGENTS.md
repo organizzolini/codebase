@@ -23,7 +23,7 @@ project's `name:integration` tag applies them; each reads the rendering that
 is part of `lint-code`.
 
 Codometer caps a folder at 12 entries and counts the folders over 8 against a
-limit that only descends, and `src/modules/` already holds 9, so each check and
+limit that only descends (its codometer configuration holds the numbers), so each check and
 derivation lives under `src/modules/synchronization/modules/<command>/`, never
 beside the CI commands. To put one in the aggregate, import its module in
 `synchronization.module.ts` and add it to the `SYNCHRONIZABLE_COMMANDS` factory's

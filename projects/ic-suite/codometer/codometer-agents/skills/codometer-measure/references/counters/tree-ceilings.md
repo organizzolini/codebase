@@ -14,7 +14,7 @@ custom: [
 ],
 limits: [
   { metric: "custom.Directory Breadth", value: 0 },
-  { metric: "custom.Broad Directories", value: 3 },
+  { metric: "custom.Broad Directories", value: 3 }, // this project's own measured count
   { metric: "custom.Directory Depth", value: 0 },
 ],
 ```
