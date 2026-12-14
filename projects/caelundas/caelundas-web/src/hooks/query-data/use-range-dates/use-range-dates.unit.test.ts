@@ -1,17 +1,17 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCalendarRange } from "./use-calendar-range";
+import { useRangeDates } from "./use-range-dates";
 
-describe(useCalendarRange, () => {
+describe(useRangeDates, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useCalendarRange());
+    const { result } = renderHook(() => useRangeDates());
 
     expect(result.current).toStrictEqual({ getRangeDates: expect.anything() });
   });
 
   it("returns the same function across a rerender", () => {
-    const { rerender, result } = renderHook(() => useCalendarRange());
+    const { rerender, result } = renderHook(() => useRangeDates());
     const first = result.current.getRangeDates;
 
     rerender();
@@ -20,8 +20,7 @@ describe(useCalendarRange, () => {
   });
 
   it("gives the first and last day a range layout shows", () => {
-    const { getRangeDates } = renderHook(() => useCalendarRange()).result
-      .current;
+    const { getRangeDates } = renderHook(() => useRangeDates()).result.current;
 
     expect(
       getRangeDates(new Date("2026-03-04T00:00:00.000Z"), "2026-03-10"),

@@ -8,7 +8,7 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../use-layout-parameters/layout-names.types";
-import type { CalendarNavigation } from "../use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -37,7 +37,7 @@ export interface UseToolbarFiltersProperties {
   filters?: ((date: FilterDateRange) => ReactNode) | undefined;
   lastDay?: string | undefined;
   layout: LayoutName;
-  navigation: CalendarNavigation;
+  navigation: ToolbarNavigation;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   scale: TimelineScale;
   timeZone: string;

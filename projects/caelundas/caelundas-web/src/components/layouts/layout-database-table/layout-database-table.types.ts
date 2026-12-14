@@ -4,7 +4,7 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
@@ -89,7 +89,7 @@ export interface TableLayoutProperties {
    */
   lastDay?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
   sort?: readonly QuerySortLevel[] | undefined;

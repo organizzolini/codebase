@@ -5,7 +5,7 @@ import type {
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -40,7 +40,7 @@ export interface CalendarLayoutProperties {
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */

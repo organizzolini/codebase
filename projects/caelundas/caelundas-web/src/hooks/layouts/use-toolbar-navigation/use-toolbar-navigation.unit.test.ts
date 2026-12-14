@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useToolbarNavigation } from "./use-toolbar-navigation";
 
 import type {
-  CalendarNavigation,
+  ToolbarNavigation,
   UseToolbarNavigationProperties,
 } from "./use-toolbar-navigation.types";
 
@@ -133,7 +133,7 @@ describe(useToolbarNavigation, () => {
   it("draws the title a view reports and calls its latest buttons", () => {
     const { result } = renderNavigation(new Date());
     const next = vi.fn<() => void>();
-    const reported: CalendarNavigation = {
+    const reported: ToolbarNavigation = {
       isToday: false,
       next,
       prev: vi.fn<() => void>(),

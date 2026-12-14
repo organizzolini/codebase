@@ -1,9 +1,9 @@
 // 🏷️ Types
 
 /**
- * What calendar range gives.
+ * What range dates gives.
  */
-export interface UseCalendarRangeResult {
+export interface UseRangeDatesResult {
   /**
    * The first and last day, as `YYYY-MM-DD`, a range layout shows.
    */

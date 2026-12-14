@@ -3,27 +3,27 @@ import { useCallback, useEffect, useMemo } from "react";
 import { DAY_MILLISECONDS } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.constants";
 import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar-days";
-import { useCalendarRange } from "../../query-data/use-calendar-range/use-calendar-range";
+import { useRangeDates } from "../../query-data/use-range-dates/use-range-dates";
 
 import type {
-  UseTableNavigationOptions,
-  UseTableNavigationResult,
-} from "./use-table-navigation.types";
+  UseRangeNavigationOptions,
+  UseRangeNavigationResult,
+} from "./use-range-navigation.types";
 
 // 🧩 Hook
 
 /**
  * Tells the toolbar how to step by the days the layout lists, each time they change.
  */
-export function useTableNavigation(
-  options: Readonly<UseTableNavigationOptions>,
-): UseTableNavigationResult {
+export function useRangeNavigation(
+  options: Readonly<UseRangeNavigationOptions>,
+): UseRangeNavigationResult {
   const { anchor, lastDay, onNavigationChange, onRangeChange, timeZone } =
     options;
 
   // 🪝 Hooks
   const { formatCalendarDate, isWholeMonth } = useCalendarDays();
-  const { getRangeDates } = useCalendarRange();
+  const { getRangeDates } = useRangeDates();
 
   // 🏗 Setup
   // The span a step lands on: the next or previous month, else the same number of days on or back.

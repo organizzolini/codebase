@@ -1,25 +1,25 @@
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
 
 /**
  * The measured days, and what the toolbar and range are told.
  */
-export interface UseTableNavigationOptions {
+export interface UseRangeNavigationOptions {
   anchor: Date;
   lastDay?: string | undefined;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   timeZone: string;
 }
 
 /**
- * How the toolbar steps by the days measured.
+ * What range navigation gives.
  */
-export interface UseTableNavigationResult {
+export interface UseRangeNavigationResult {
   /**
    * What the toolbar calls: the days, stepped forward or back, and the range that holds today.
    */
-  navigation: CalendarNavigation;
+  navigation: ToolbarNavigation;
 }
