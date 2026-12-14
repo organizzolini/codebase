@@ -42,6 +42,7 @@ export {
   FilterNodeInput,
   GroupingInput,
   Heading,
+  HeadingMetric,
   LevelPage,
   LevelPageInfo,
   PaginationInput,

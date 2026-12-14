@@ -117,6 +117,21 @@ export class GroupingInput {
 }
 
 /**
+ * A metric's value over a heading's items.
+ */
+@ObjectType("HeadingMetric")
+export class HeadingMetric {
+  @Field(() => String, { description: "The metric's slug." })
+  slug!: string;
+
+  @Field(() => Float, {
+    description: "Null when the metric is undefined, as a division by zero.",
+    nullable: true,
+  })
+  value?: null | number;
+}
+
+/**
  * One heading of a level: a filter, its name, its note and how many items it holds.
  */
 @ObjectType("Heading")
@@ -126,6 +141,11 @@ export class Heading {
 
   @Field(() => String, { description: "The filter's slug, as group/filter." })
   filter!: string;
+
+  @Field(() => [HeadingMetric], {
+    description: "The metrics asked for, over this heading's items.",
+  })
+  metrics: HeadingMetric[] = [];
 
   @Field(() => String)
   name!: string;
