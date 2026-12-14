@@ -476,12 +476,16 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        // The glob with a `*` comes first: generation reads the scope folder
-        // from the static segments before the first one.
+        // Generation reads the scope folder from the segments before the first
+        // `*`, and an extglob such as `+(` does not count, so a plain `*` leads.
+        exclude: ["src/hooks/*.*"],
+        patterns: ["src/hooks/use-*"],
+        tags: ["framework:react", "type:application"],
+      },
+      {
         patterns: [
           "src/hooks/**/hooks/use-+([a-z0-9-])",
           "src/components/**/hooks/use-+([a-z0-9-])",
-          "src/hooks/use-+([a-z0-9-])",
         ],
         tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
       },
@@ -505,10 +509,13 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
+        patterns: ["src/hooks/*/use-+([a-z0-9-]).ts"],
+        tags: ["framework:react", "type:application"],
+      },
+      {
         patterns: [
           "src/hooks/**/hooks/*/use-+([a-z0-9-]).ts",
           "src/components/**/hooks/*/use-+([a-z0-9-]).ts",
-          "src/hooks/*/use-+([a-z0-9-]).ts",
         ],
         tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
       },
