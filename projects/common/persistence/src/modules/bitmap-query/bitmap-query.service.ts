@@ -88,13 +88,19 @@ export class BitmapQueryService {
     const rows = await this.run<BitmapLevelRow>(statement);
 
     return {
-      headings: rows.flatMap(({ group_slug, heading_count, slug }) =>
+      headings: rows.flatMap(({ group_slug, heading_count, measures, slug }) =>
         group_slug === null || heading_count === null || slug === null
           ? []
           : [
               {
                 count: Number(heading_count),
                 filter: { group: group_slug, slug },
+                measures: Object.fromEntries(
+                  Object.entries(measures ?? {}).map(([name, value]) => [
+                    name,
+                    value === null ? null : Number(value),
+                  ]),
+                ),
               },
             ],
       ),

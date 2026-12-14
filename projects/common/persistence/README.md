@@ -170,6 +170,12 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
   `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
 - `query.sort` orders headings (a filters column, or the count when omitted); `position.sort`
   orders members (a members column, or the key when omitted). Each method ignores the other.
+- `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
+  "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
+  `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were
+  asked); an empty set gives `0` for count and `null` for the others. They are computed inside
+  the level statement as a lateral aggregate over the heading's set, restriction and path.
+  Names and columns must be lowercase identifiers; the names reach SQL as bind parameters.
 - `limit` and `offset` must be non-negative integers and a range bound finite, or a
   `RangeError` is thrown before any SQL runs; an unknown slug throws `UnknownSlugError`.
 

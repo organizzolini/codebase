@@ -10,10 +10,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { postgresDataSourceOptions } from "../postgresql/postgresql.utilities";
 
-import { UnknownSlugError } from "./bitmap-query.constants";
+import {
+  BitmapIdentifierError,
+  UnknownSlugError,
+} from "./bitmap-query.constants";
 import { BitmapQueryService } from "./bitmap-query.service";
 
 import type {
+  BitmapMeasure,
   BitmapQuery,
   BitmapTables,
   FilterNode,
@@ -133,7 +137,7 @@ describe(BitmapQueryService, () => {
       [KEYS],
     );
     await dataSource.query(
-      `insert into groups (slug) values ('parity'), ('span'), ('weight'), ('stale')`,
+      `insert into groups (slug) values ('parity'), ('span'), ('weight'), ('stale'), ('phantom')`,
     );
     await insertFilter(
       "parity",
@@ -161,6 +165,7 @@ describe(BitmapQueryService, () => {
     await insertFilter("weight", "w9", [1, 2, 3, 4, 5, 6, 7, 8, 9]);
     await insertFilter("stale", "inflated", [1, 2], 99);
     await insertFilter("stale", "exact", [1, 2, 3]);
+    await insertFilter("phantom", "ghost", [], 5);
     const { instance } = await buildTestingModule(BitmapQueryService, {
       providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
     });
@@ -232,8 +237,8 @@ describe(BitmapQueryService, () => {
 
       expect(level).toStrictEqual({
         headings: [
-          { count: 10, filter: even },
-          { count: 10, filter: odd },
+          { count: 10, filter: even, measures: {} },
+          { count: 10, filter: odd, measures: {} },
         ],
         total: 2,
       });
@@ -299,9 +304,17 @@ describe(BitmapQueryService, () => {
       );
 
       expect(level.headings).toStrictEqual([
-        { count: selected.filter((key) => key <= 3).length, filter: w3 },
-        { count: selected.filter((key) => key <= 7).length, filter: w7 },
-        { count: selected.length, filter: w9 },
+        {
+          count: selected.filter((key) => key <= 3).length,
+          filter: w3,
+          measures: {},
+        },
+        {
+          count: selected.filter((key) => key <= 7).length,
+          filter: w7,
+          measures: {},
+        },
+        { count: selected.length, filter: w9, measures: {} },
       ]);
     });
 
@@ -326,7 +339,7 @@ describe(BitmapQueryService, () => {
       );
 
       expect(level).toStrictEqual({
-        headings: [{ count: 10, filter: odd }],
+        headings: [{ count: 10, filter: odd, measures: {} }],
         total: 2,
       });
     });
@@ -490,6 +503,104 @@ describe(BitmapQueryService, () => {
       expect(unrestricted.members).toStrictEqual([1n, 2n, 3n]);
       expect(restricted.members).toStrictEqual([2n, 4n, 6n]);
     });
+  });
+
+  describe("measures", () => {
+    const measures: BitmapMeasure[] = [
+      { aggregate: "count", name: "total" },
+      { aggregate: "max", column: "size", name: "max_size" },
+      { aggregate: "min", column: "size", name: "min_size" },
+      { aggregate: "sum", column: "size", name: "size_sum" },
+    ];
+    const expected = (keys: number[]): Record<string, null | number> => ({
+      max_size:
+        keys.length === 0 ? null : Math.max(...keys.map((key) => sizeOf(key))),
+      min_size:
+        keys.length === 0 ? null : Math.min(...keys.map((key) => sizeOf(key))),
+      size_sum:
+        keys.length === 0
+          ? null
+          : keys.reduce((sum, key) => sum + sizeOf(key), 0),
+      total: keys.length,
+    });
+    const measured = async (
+      overrides: Partial<BitmapQuery>,
+      path: FilterReference[] = [],
+    ): Promise<Record<string, Record<string, null | number>>> => {
+      const { headings } = await service.level(
+        TABLES,
+        query({ measures, ...overrides }),
+        { page: PAGE, path },
+      );
+
+      return Object.fromEntries(
+        headings.map(({ filter, measures: values }) => [filter.slug, values]),
+      );
+    };
+    const evens = KEYS.filter((key) => key % 2 === 0);
+    const odds = KEYS.filter((key) => key % 2 === 1);
+
+    it("totals each heading's own numbers, so max, sum and count differ", async () => {
+      const result = await measured({});
+
+      expect(result).toStrictEqual({
+        even: expected(evens),
+        odd: expected(odds),
+      });
+      expect(
+        new Set(Object.values(result).map(({ max_size }) => max_size)).size,
+      ).toBe(2);
+      expect(
+        new Set(Object.values(result).map(({ size_sum }) => size_sum)).size,
+      ).toBe(2);
+    });
+
+    it("totals over the query's restriction and the path", async () => {
+      const result = await measured(
+        {
+          filter: { range: { column: "size", start: 5 } },
+          levels: ["parity", "span"],
+        },
+        [even],
+      );
+      const kept = evens.filter((key) => sizeOf(key) >= 5);
+
+      expect(result).toStrictEqual({
+        big: expected(kept.filter((key) => key > 10)),
+        small: expected(kept.filter((key) => key <= 10)),
+      });
+    });
+
+    it("gives null sum, max and min and a zero count for an empty set", async () => {
+      const result = await measured({ levels: ["phantom"] });
+
+      expect(result).toStrictEqual({ ghost: expected([]) });
+    });
+
+    it("leaves measures empty when none were asked", async () => {
+      const { headings } = await service.level(TABLES, query(), {
+        page: PAGE,
+        path: [],
+      });
+
+      expect(headings.map(({ measures: values }) => values)).toStrictEqual([
+        {},
+        {},
+      ]);
+    });
+
+    it.each([
+      ["a column", { aggregate: "sum", column: "size; drop", name: "x" }],
+      ["a name", { aggregate: "count", name: "Bad Name" }],
+      ["a missing column", { aggregate: "max", name: "x" }],
+    ] as const)(
+      "rejects %s that is not an identifier",
+      async (_what, measure) => {
+        await expect(measured({ measures: [measure] })).rejects.toThrow(
+          BitmapIdentifierError,
+        );
+      },
+    );
   });
 
   describe("unknown slugs", () => {

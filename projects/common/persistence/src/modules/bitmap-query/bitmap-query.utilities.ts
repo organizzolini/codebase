@@ -8,6 +8,7 @@ import {
 
 import type {
   BitmapLookupRow,
+  BitmapMeasure,
   BitmapNames,
   BitmapPosition,
   BitmapQuery,
@@ -34,9 +35,7 @@ export function compileLevel(
 
   const { names, parameters } = nameTables(tables);
   const { bind, filters, groups } = names;
-  const restriction = restrictionOf(query, path);
-  const combined =
-    restriction === undefined ? undefined : expression(names, restriction);
+  const combined = combinedBitmap(names, query, path);
   const count =
     combined === undefined
       ? `f.${filters.count}`
@@ -46,10 +45,11 @@ export function compileLevel(
       ? undefined
       : `f.${quote(query.sort.column)}`;
   const key = column === undefined ? "heading_count" : "sort_value";
+  const measured = measuresOf(names, query.measures ?? []);
   const clauses = [
     ...commonTables(names, combined),
     `headings as (
-  select g.${groups.slug} as group_slug, f.${filters.slug} as slug, ${count} as heading_count, ${column ?? "null"} as sort_value
+  select g.${groups.slug} as group_slug, f.${filters.slug} as slug, ${count} as heading_count, ${column ?? "null"} as sort_value${measured === undefined ? "" : `, f.${filters.bitmap} as heading_bitmap`}
   from ${filters.table} f
   join ${groups.table} g on g.${groups.id} = f.${filters.group}
   ${combined === undefined ? "" : "cross join c"}
@@ -59,9 +59,9 @@ export function compileLevel(
     `paged as (select * from kept order by ${key} ${direction(query.sort)} nulls last, slug limit ${bind(page.limit)} offset ${bind(page.offset)})`,
   ];
   const text = `with ${clauses.join(",\n")}
-select (select count(*) from kept) as total, paged.group_slug, paged.slug, paged.heading_count
+select (select count(*) from kept) as total, paged.group_slug, paged.slug, paged.heading_count${measured === undefined ? "" : `, ${measured.select}`}
 from (select 1) as anchor
-left join paged on true
+left join paged on true${measured === undefined ? "" : `\n${measured.join(combined !== undefined)}`}
 order by paged.${key} ${direction(query.sort)} nulls last, paged.slug`;
 
   return { parameters, text };
@@ -104,9 +104,7 @@ export function compileMembers(
   assertPage(page);
 
   const { names, parameters } = nameTables(tables);
-  const restriction = restrictionOf(query, path);
-  const combined =
-    restriction === undefined ? undefined : expression(names, restriction);
+  const combined = combinedBitmap(names, query, path);
   const paged = membersPage(names, combined, { page, sort });
   const clauses = [...commonTables(names, combined), `paged as (${paged})`];
   const text = `with ${clauses.join(",\n")}
@@ -186,6 +184,17 @@ function combine(
   return `${operator}(${left}, ${right})`;
 }
 
+/** The bitmap expression of the query and path together, or `undefined` when nothing restricts the members. */
+function combinedBitmap(
+  names: BitmapNames,
+  query: BitmapQuery,
+  path: readonly FilterReference[],
+): string | undefined {
+  const restriction = restrictionOf(query, path);
+
+  return restriction === undefined ? undefined : expression(names, restriction);
+}
+
 /** The tables every statement may need: every member once, and the combined bitmap. */
 function commonTables(
   { members }: BitmapNames,
@@ -238,6 +247,38 @@ function filterBitmap(
   { group, slug }: FilterReference,
 ): string {
   return `(select f.${filters.bitmap} from ${filters.table} f join ${groups.table} g on g.${groups.id} = f.${filters.group} where g.${groups.slug} = ${bind(group)} and f.${filters.slug} = ${bind(slug)})`;
+}
+
+/** The lateral aggregates over a heading's final set and the JSON object of their results, or `undefined` for none. */
+function measuresOf(
+  names: BitmapNames,
+  measures: readonly BitmapMeasure[],
+): undefined | { join: (restricted: boolean) => string; select: string } {
+  if (measures.length === 0) {
+    return undefined;
+  }
+
+  const aggregates = measures.map(({ aggregate, column }, index) => {
+    if (aggregate === "count") {
+      return `count(*) as measure_${String(index)}`;
+    }
+    if (column === undefined) {
+      throw new BitmapIdentifierError("");
+    }
+
+    return `${aggregate}(m.${quote(column)}) as measure_${String(index)}`;
+  });
+  const pairs = measures.map(
+    ({ name }, index) =>
+      `${names.bind(quoteName(name))}::text, measured.measure_${String(index)}`,
+  );
+
+  return {
+    join: (restricted) =>
+      `left join lateral (select ${restricted ? "rb_and((select bitmap from c), paged.heading_bitmap)" : "paged.heading_bitmap"} as bitmap) as final on true
+left join lateral (select ${aggregates.join(", ")} from ${names.members.table} m where rb_contains(final.bitmap, m.${names.members.key}::integer)) as measured on true`,
+    select: `jsonb_build_object(${pairs.join(", ")}) as measures`,
+  };
 }
 
 /** The page of members: `rb_select` for a restricted key order, else an ordered table scan. */
@@ -298,6 +339,13 @@ function quote(name: string): string {
   }
 
   return `"${name}"`;
+}
+
+/** A result key, unquoted but checked as an identifier. */
+function quoteName(name: string): string {
+  quote(name);
+
+  return name;
 }
 
 /** The bitmap of the members whose column falls in `[start, end)`. */

@@ -4,6 +4,9 @@
 export interface BitmapHeading {
   readonly count: number;
   readonly filter: FilterReference;
+
+  /** Each asked measure over the heading's numbers; `{}` when none were asked. */
+  readonly measures: Readonly<Record<string, null | number>>;
 }
 
 /** One page of headings and the non-empty heading total. */
@@ -16,6 +19,7 @@ export interface BitmapLevel {
 export interface BitmapLevelRow {
   readonly group_slug: null | string;
   readonly heading_count: null | string;
+  readonly measures?: null | Record<string, null | number | string>;
   readonly slug: null | string;
   readonly total: string;
 }
@@ -25,6 +29,17 @@ export interface BitmapLookupRow {
   readonly group_slug: string;
   readonly kind: "filter" | "group";
   readonly slug: null | string;
+}
+
+/** An aggregate over a members column, named for the result. */
+export interface BitmapMeasure {
+  readonly aggregate: "count" | "max" | "min" | "sum";
+
+  /** The members column; `count` takes none. */
+  readonly column?: string;
+
+  /** The result key, a lowercase identifier. */
+  readonly name: string;
 }
 
 /** A members row: a key, or null, with the total. */
@@ -62,6 +77,9 @@ export interface BitmapQuery {
 
   /** Group slugs, top level first; `path` opens them one at a time. */
   readonly levels: readonly GroupReference[];
+
+  /** Totals over each heading's numbers, returned on the headings. */
+  readonly measures?: readonly BitmapMeasure[];
 
   /** Orders headings only; `members` ignores it. */
   readonly sort: BitmapSort;

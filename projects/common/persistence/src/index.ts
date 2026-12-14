@@ -7,6 +7,7 @@ export { BitmapQueryService } from "./modules/bitmap-query/bitmap-query.service"
 export type {
   BitmapHeading,
   BitmapLevel,
+  BitmapMeasure,
   BitmapMembers,
   BitmapQuery,
   BitmapSort,

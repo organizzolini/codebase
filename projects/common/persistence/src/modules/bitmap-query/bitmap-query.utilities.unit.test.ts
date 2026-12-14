@@ -87,6 +87,32 @@ describe("the bitmap query compiler", () => {
       ).toThrow(BitmapIdentifierError);
     });
 
+    it("binds each measure's name and aggregates inside the level statement", () => {
+      const { parameters, text } = compileLevel(
+        TABLES,
+        {
+          ...QUERY,
+          measures: [
+            { aggregate: "count", name: "total" },
+            { aggregate: "max", column: "size", name: "max_size" },
+          ],
+        },
+        { page: PAGE, path: [] },
+      );
+
+      expect(text).toContain('max(m."size")');
+      expect(text).toContain("count(*)");
+      expect(parameters).toStrictEqual(
+        expect.arrayContaining(["total", "max_size"]),
+      );
+    });
+
+    it("adds no lateral join when no measure is asked", () => {
+      const { text } = compileLevel(TABLES, QUERY, { page: PAGE, path: [] });
+
+      expect(text).not.toContain("lateral");
+    });
+
     it("orders the outer select of the headings", () => {
       const { text } = compileLevel(TABLES, QUERY, { page: PAGE, path: [] });
 
