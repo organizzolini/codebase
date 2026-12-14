@@ -1,11 +1,4 @@
-import { VocabularyModule } from "@coinagerie/core";
-import { ConfigurationModule } from "@coinagerie/input";
-import {
-  ComparisonModule,
-  DeliveryModule,
-  JsonModule,
-  MarkdownModule,
-} from "@coinagerie/output";
+import { RunModule } from "@coinagerie/core";
 import { describe, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
@@ -22,15 +15,6 @@ describe(CollectModule, () => {
   it("exports and provides CollectCommand", () => {
     expectModuleExports(CollectModule, CollectCommand);
     expectModuleProvides(CollectModule, CollectCommand);
-    expectModuleImports(
-      CollectModule,
-      ComparisonModule,
-      ConfigurationModule,
-      DeliveryModule,
-      JsonModule,
-      LoggerModule,
-      MarkdownModule,
-      VocabularyModule,
-    );
+    expectModuleImports(CollectModule, LoggerModule, RunModule);
   });
 });

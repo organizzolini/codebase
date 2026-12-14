@@ -17,9 +17,11 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   // Before the fold: languages breadth 9, depth 6; vocabulary breadth 7, depth 7.
-  // After: breadth 9, depth 7, the highest each folded package already had.
+  // After the fold: breadth 9, depth 7. After the run moved in from the cli
+  // (breadth 5, depth 13): breadth 9 and depth 13, the highest any folded
+  // package already had.
   limits: {
     maximumCallableBreadth: 9,
-    maximumCallableDepth: 7,
+    maximumCallableDepth: 13,
   },
 };

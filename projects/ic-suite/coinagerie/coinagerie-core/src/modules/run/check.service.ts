@@ -1,9 +1,10 @@
 import path from "node:path";
 
-import { VocabularyService } from "@coinagerie/core";
 import { ConfigurationService } from "@coinagerie/input";
 import { DeliveryService } from "@coinagerie/output";
 import { Injectable } from "@nestjs/common";
+
+import { VocabularyService } from "../vocabulary/vocabulary.service";
 
 import { REPORT_MARK } from "./check.constants";
 
@@ -13,7 +14,6 @@ import type {
   RunCheckArguments,
   Written,
 } from "./check.types";
-import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
 
 /**
  * Judges or rewrites one project's glossaries in this process, as the
@@ -37,34 +37,6 @@ export class CheckService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Checks or writes every destination against the collected words. */
-  private deliver(args: {
-    configuration: ResolvedCoinagerieConfiguration;
-    mode: RunCheckArguments["mode"];
-    words: string[];
-    workspaceRoot: string;
-  }): CheckVerdict {
-    const { configuration, mode, words, workspaceRoot } = args;
-    const destinations = configuration.outputs;
-
-    if (destinations.length === 0) {
-      return {
-        ok: false,
-        report: `${REPORT_MARK} Found no glossary destination to ${mode}: ${path.relative(workspaceRoot, configuration.configurationPath)}`,
-      };
-    }
-
-    return mode === "write"
-      ? this.reportWritten({
-          results: this.deliveryService.write({ destinations, words }),
-          workspaceRoot,
-        })
-      : this.judgeDifferences({
-          differences: this.deliveryService.check({ destinations, words }),
-          workspaceRoot,
-        });
-  }
 
   /**
    * Judges a check: it passes when no destination has a missing or stale word,
@@ -119,12 +91,24 @@ export class CheckService {
       });
       const words = await this.vocabularyService.collect(configuration);
 
-      return this.deliver({
-        configuration,
-        mode: args.mode,
-        words,
-        workspaceRoot: args.workspaceRoot,
-      });
+      const destinations = configuration.outputs;
+
+      if (destinations.length === 0) {
+        return {
+          ok: false,
+          report: `${REPORT_MARK} Found no glossary destination to ${args.mode}: ${path.relative(args.workspaceRoot, configuration.configurationPath)}`,
+        };
+      }
+
+      return args.mode === "write"
+        ? this.reportWritten({
+            results: this.deliveryService.write({ destinations, words }),
+            workspaceRoot: args.workspaceRoot,
+          })
+        : this.judgeDifferences({
+            differences: this.deliveryService.check({ destinations, words }),
+            workspaceRoot: args.workspaceRoot,
+          });
     } catch (error) {
       return {
         ok: false,

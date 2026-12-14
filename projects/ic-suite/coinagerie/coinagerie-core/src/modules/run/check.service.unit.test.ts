@@ -1,9 +1,10 @@
-import { VocabularyService } from "@coinagerie/core";
 import { ConfigurationService } from "@coinagerie/input";
 import { DeliveryService } from "@coinagerie/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { VocabularyService } from "../vocabulary/vocabulary.service";
 
 import { CheckService } from "./check.service";
 

@@ -1,16 +1,13 @@
-import path from "node:path";
-
+import { RunService } from "@coinagerie/core";
 import { ConfigurationPathRequiredError } from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CheckService } from "../check/check.service";
-
 import { BATCH_ARGUMENTS } from "./batch.constants";
 
-import type { BatchCommandOptions, BatchVerdict } from "./batch.types";
+import type { BatchCommandOptions } from "./batch.types";
 
 /**
  * The `batch` command: checks or rewrites many projects' glossaries in one process.
@@ -29,7 +26,7 @@ export class BatchCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly checkService: CheckService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -79,18 +76,12 @@ export class BatchCommand extends CommandRunner {
       return;
     }
 
-    const verdicts: BatchVerdict[] = [];
-
-    for (const directory of directories) {
-      const verdict = await this.checkService.run({
-        directory: path.resolve(directory),
-        mode: options.write === true ? "write" : "check",
-        projectConfigurationPath: options.projectConfigurationPath,
-        workspaceRoot: process.cwd(),
-      });
-
-      verdicts.push({ directory, ...verdict });
-    }
+    const verdicts = await this.runService.batch({
+      directories,
+      mode: options.write === true ? "write" : "check",
+      projectConfigurationPath: options.projectConfigurationPath,
+      workspaceRoot: process.cwd(),
+    });
 
     process.stdout.write(`${JSON.stringify(verdicts)}\n`);
     process.exitCode = verdicts.every(({ ok }) => ok) ? 0 : 1;

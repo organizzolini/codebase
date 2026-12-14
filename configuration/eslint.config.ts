@@ -377,7 +377,7 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:codometer-nx",
     },
     // Coinagerie package graph, on the ic-suite spine:
-    // `interface <- input <- core <- output <- cli`.
+    // `interface <- input, output <- core <- cli`.
     // No coinagerie package depends on another toolchain.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
@@ -392,6 +392,7 @@ const MODULE_BOUNDARIES = {
         "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
+        "name:coinagerie-output",
         "name:observability",
         "name:testing",
       ],

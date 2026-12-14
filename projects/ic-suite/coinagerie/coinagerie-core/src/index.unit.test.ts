@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import * as core from "./index";
 
 describe("coinagerie-core index", () => {
-  it("exports the language and vocabulary modules and their services", () => {
+  it("exports the language, vocabulary, and run modules and their services", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "CheckService",
+        "COLLECT_FORMATS",
         "CssModule",
         "CssService",
         "HclModule",
@@ -16,6 +18,8 @@ describe("coinagerie-core index", () => {
         "LanguagesService",
         "PythonModule",
         "PythonService",
+        "RunModule",
+        "RunService",
         "ShellModule",
         "ShellService",
         "SqlModule",
