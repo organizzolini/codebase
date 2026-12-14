@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 
-import { useGroupsExpansion } from "./hooks/use-groups-expansion/use-groups-expansion";
+import { useExpandedGroupChanges } from "./hooks/use-expanded-group-changes/use-expanded-group-changes";
 import { useGroupsRegistry } from "./hooks/use-groups-registry/use-groups-registry";
 
 import type {
@@ -25,7 +25,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
     keepPickedGroups,
     setLevelsExpanded,
     toggleExpanded,
-  } = useGroupsExpansion();
+  } = useExpandedGroupChanges();
 
   // 🏗 Setup
   // The state after a change to which groups are open, or to which groups there are.

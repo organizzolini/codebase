@@ -6,9 +6,9 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1993 |
-| Files | 903 |
-| Calls traced | 1838 |
+| Callables | 1995 |
+| Files | 907 |
+| Calls traced | 1840 |
 | Call stacks | 275 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
@@ -146,11 +146,11 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Renders a card for each metric with its total and change against the period before, and the groups it breaks down into.
   └─> useLayoutMetrics(options: Readonly<UseLayoutMetricsOptions>): UseLayoutMetricsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:24]
      ↳ Reads the metrics of the days shown and their change against the period before, and tells the toolbar how to step by…
-    └─> useTableNavigation(options: Readonly<UseTableNavigationOptions>): UseTableNavigationResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:18]
+    └─> useRangeNavigation(options: Readonly<UseRangeNavigationOptions>): UseRangeNavigationResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:18]
        ↳ Tells the toolbar how to step by the days the layout lists, each time they change.
-      └─> useCalendarRange(): UseCalendarRangeResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15]
+      └─> useRangeDates(): UseRangeDatesResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:15]
          ↳ Gives the first and last day of the range a layout shows.
-        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21]
+        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:21]
           └─> getRangeDays(anchor: Date, lastDay?: string): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:87]
              ↳ The days a range layout shows: the anchor through the last day, up to a year, else the anchor's month.
 ```
@@ -164,9 +164,9 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The table's rows, grouped and sorted, with handlers to open, close and load more of a group.
     └─> useRowBuilders(): UseRowBuildersResult [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-row-builders/use-row-builders.ts:14]
        ↳ Gathers the helpers that build table rows from query groups: group ids, levels, icons, ranges, ordering and reset key.
-      └─> useCalendarRange(): UseCalendarRangeResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15]
+      └─> useRangeDates(): UseRangeDatesResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:15]
          ↳ Gives the first and last day of the range a layout shows.
-        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21]
+        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:21]
           └─> getRangeDays(anchor: Date, lastDay?: string): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:87]
              ↳ The days a range layout shows: the anchor through the last day, up to a year, else the anchor's month.
 ```
@@ -851,9 +851,9 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Draws an event's symbols as icons, one per symbol in order; a symbol with no icon is drawn as written.
   └─> useEventIcons(): UseEventIconsResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:18]
      ↳ Splits an event's symbols into icons, one per symbol in order, and text for what has no icon.
-    └─> useSymbolFiles(): UseSymbolFilesResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:22]
+    └─> useSymbolIcons(): UseSymbolIconsResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-icons/use-symbol-icons.ts:22]
        ↳ Finds the icon files a symbol is drawn with, and the icons they make.
-      └─> useCallback(…)(…): { files: readonly (string | undefined)[]; length: number; } [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:27]
+      └─> useCallback(…)(…): { files: readonly (string | undefined)[]; length: number; } [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-icons/use-symbol-icons.ts:27]
 ```
 
 **60. `TagLead`** — depth 4 · orphan-root
@@ -1147,7 +1147,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 EventGroupDatabase(properties: Readonly<EventGroupDatabaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-group-database/event-group-database.tsx:38]
    ↳ Renders a group as a row with a cell per column: the group column holds its pill, the rest count distinct values.
-  └─> useTableGroups(): UseTableGroupsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:18]
+  └─> useTableGroups(): UseTableGroupsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:20]
      ↳ Counts each group's distinct column values, lists its ids, levels and first path, and keeps the groups the API listed.
     └─> useTableCells(): UseTableCellsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-cells/use-table-cells.ts:17]
        ↳ Gives what the table writes in a cell: its times and tags, and which columns lead or show a time.
@@ -2424,22 +2424,22 @@ What this project is judged against, as declared in its own `callidescope.config
 **219. `next`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 next(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:94]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+🚀 next(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:94]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:89]
 ```
 
 **220. `prev`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 prev(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:97]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+🚀 prev(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:97]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:89]
 ```
 
 **221. `today`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 today(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:101]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+🚀 today(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:101]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:89]
 ```
 
 **222. `anonymous`** — depth ≥ 2 · orphan-root
@@ -2871,12 +2871,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useTable` | 8 | `useCalendarDays`, `useDurationSpan`, `useTableCells`, `useTableColumns`, `useTableCellText`, `useCallback(…)`, `useCallback(…)`, `useTableRowList` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20` |
 
 <details>
-<summary>757 more callables</summary>
+<summary>759 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `useLayoutCalendar` | 8 | `useEventCalendarEvents`, `useCellGroupOrdering`, `useLayoutCalendarScale`, `useLayoutCalendarClusters`, `useCalendarGridRenderers`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.ts:25` |
-| `useLayoutMetrics` | 8 | `useTableNavigation`, `useMetricTree`, `useMetricsRead`, `useMetrics`, `withDateRule`, `toEventFilterInput`, `toEventGroupingInput`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:24` |
+| `useLayoutMetrics` | 8 | `useRangeNavigation`, `useMetricTree`, `useMetricsRead`, `useMetrics`, `withDateRule`, `toEventFilterInput`, `toEventGroupingInput`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:24` |
+| `useTableGroups` | 8 | `useTableCells`, `useGroupTreeLists`, `useLevelIcons`, `usePageGroups`, `useTableResetKey`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:20` |
 | `createRuleFacets` | 8 | `filter(…)`, `find(…)`, `toUnknownFacet`, `toOperationSegment`, `createValueSegment(…)`, `createEllipsis`, `isOwnedField`, `createFieldMenu` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:87` |
 | `buildTree` | 8 | `listOfferedValues`, `pickCandidates`, `nestTagItems`, `dropListedRows`, `toTagItemRows`, `describeTagItems`, `toFieldItem`, `attachEdgeRows` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:131` |
 | `useGroupStrip` | 8 | `useGroupQuery`, `useFacetTree`, `useEventGroupFields`, `useQueryStripFacet`, `useGroupStripReplace`, `useGroupStripRuns`, `readGrouping`, `useGroupFacets` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:30` |
@@ -2895,7 +2896,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `CalendarMonthGrid` | 7 | `useCalendarDays`, `useMonth`, `useWeekNumber`, `useMemo(…)`, `useMemo(…)`, `useMonthBands`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-grid/calendar-month-grid.tsx:44` |
 | `useChartDrawing` | 7 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.ts:24` |
 | `LayoutDatabaseCharts` | 7 | `useChartParts`, `useMetricCatalog`, `useMemo(…)`, `useLayoutMetrics`, `useLayoutMetricGroups`, `useLayoutDatabaseCharts`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/layout-database-charts.tsx:29` |
-| `useLayoutDatabaseTable` | 7 | `useTableGroupRow`, `useTableSticky`, `useTable`, `useTableNavigation`, `useMemo(…)`, `useMemo(…)`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/use-layout-database-table.ts:25` |
+| `useLayoutDatabaseTable` | 7 | `useTableGroupRow`, `useTableSticky`, `useTable`, `useRangeNavigation`, `useMemo(…)`, `useMemo(…)`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/use-layout-database-table.ts:25` |
 | `useTableRows` | 7 | `useRowBuilders`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-table-rows/use-table-rows.ts:27` |
 | `useRowLayout` | 7 | `useTableGroupRow`, `useEventLabel`, `useEventGroups`, `useGanttEvents`, `useUngroupedRows`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.ts:35` |
 | `loadCalendar` | 7 | `resolveDays`, `readBasics`, `toEventFilterInput`, `resolveGrouping`, `readEvents`, `toQueries`, `describeLoadedEmptiness` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:108` |
@@ -2906,7 +2907,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IndexCalendar` | 7 | `useFilterQuery`, `useGroupQuery`, `useSelectQuery`, `useSortQuery`, `useMemo(…)`, `useMemo(…)`, `parseAllDayMode` | `projects/caelundas/caelundas-web/src/routes/index.tsx:94` |
 | `readStroke` | 6 | `isHexadecimalColor`, `isFiniteNumber`, `normalizeHexadecimalColor`, `clampNumber`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:183` |
 | `useCatalogStatus` | 6 | `useBuildMetricCatalog`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/use-catalog-status.ts:23` |
-| `useEventIcons` | 6 | `useSymbolFiles`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:18` |
+| `useEventIcons` | 6 | `useSymbolIcons`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:18` |
 | `splitParent` | 6 | `scopeLevel`, `collectGroups`, `listLevelKeys`, `formatDerivedKey`, `describeGroup`, `toGroupNodes` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:334` |
 | `labelRows` | 6 | `splitRows`, `listLeafIds`, `findCommonPath`, `find(…)`, `countTags`, `pluralize` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:95` |
 | `useMetricOptions` | 6 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:18` |
@@ -2920,9 +2921,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCharts` | 6 | `useChartColors`, `useMetricValues`, `useChartSegments`, `useChartBars`, `useChartDrawing`, `useChartState` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/use-charts.ts:16` |
 | `useMetricTree` | 6 | `useEventGroupOrder`, `useMetricValues`, `useMetricCompare`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:21` |
 | `useLayoutMetricGroups` | 6 | `useMetricTree`, `useLayoutGroupExpansion`, `useMemo(…)`, `useMemo(…)`, `useMetricExpansion`, `useMetricGroupRows` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.ts:20` |
-| `useTableNavigation` | 6 | `useCalendarDays`, `useCalendarRange`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:18` |
+| `useRangeNavigation` | 6 | `useCalendarDays`, `useRangeDates`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:18` |
 | `useTableGroupRow` | 6 | `useColorDerive`, `useNameTint`, `useGroupGeometry`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-group-row/use-table-group-row.ts:19` |
-| `useTableGroups` | 6 | `useTableCells`, `useGroupListing`, `useGroupKeeping`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:18` |
 | `useGanttGroups` | 6 | `useLayoutGroupsState`, `useTableGroups`, `useGroupLists`, `useCollapsedGroups`, `useRowLabels`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.ts:22` |
 | `useDisplayStrip` | 6 | `useDisplayQuery`, `useLayoutQuery`, `useDisplaySky`, `isMetricLayout`, `map(…)`, `toNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:37` |
 | `useGroupStripReplace` | 6 | `useEventGroupFields`, `useGroupStripChange`, `useGroupLevels`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:23` |
@@ -2947,7 +2947,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useMetricExpansion` | 5 | `usePickedGroup`, `useMemo(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.ts:18` |
 | `useChartsAxis` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.ts:24` |
 | `useTotals` | 5 | `useMetricValues`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts:22` |
-| `useRowBuilders` | 5 | `useCalendarRange`, `useLayoutGroupsState`, `useTableGroups`, `useTable`, `useEventGroups` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-row-builders/use-row-builders.ts:14` |
+| `useRowBuilders` | 5 | `useRangeDates`, `useLayoutGroupsState`, `useTableGroups`, `useTable`, `useEventGroups` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-row-builders/use-row-builders.ts:14` |
 | `useSortColumns` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:18` |
 | `useTableColumnHeads` | 5 | `useFacetMenu`, `useSortColumns`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:22` |
 | `TableColumnHeads` | 5 | `useTable`, `useTableColumnHeads`, `map(…)`, `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-column-heads/table-column-heads.tsx:27` |
@@ -2971,9 +2971,9 @@ What this project is judged against, as declared in its own `callidescope.config
 | `dropUnofferedTags` | 5 | `cleanFilter`, `listUnoffered`, `cleanGrouping`, `cleanColumns`, `cleanSorts` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:123` |
 | `toEventSelectInput` | 4 | `getSelectedColumnIds`, `map(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:254` |
 | `getLayoutDays` | 4 | `joinSpans`, `getTimelineDays`, `getVisibleDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:54` |
-| `useGroupsExpansion` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-expansion/use-groups-expansion.ts:15` |
+| `useExpandedGroupChanges` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-expanded-group-changes/use-expanded-group-changes.ts:15` |
 | `useGroupsRegistry` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.ts:14` |
-| `useLayoutGroupsState` | 4 | `useGroupsRegistry`, `useGroupsExpansion`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.ts:19` |
+| `useLayoutGroupsState` | 4 | `useGroupsRegistry`, `useExpandedGroupChanges`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.ts:19` |
 | `LayoutTimelineSkeleton` | 4 | `useListKeys`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:28` |
 | `useToolbarNavigation` | 4 | `useCalendarDays`, `useCallback(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts:19` |
 | `usePaintTagRoots` | 4 | `useTagTree`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.ts:24` |
@@ -2995,8 +2995,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EventGroupDatabaseTotals` | 4 | `useMetricCompact`, `useMetricValues`, `useTotalsSubtotal`, `useOpenGroups` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/event-group-database-totals.tsx:43` |
 | `LayoutDatabaseTotals` | 4 | `useLayoutMetrics`, `useLayoutMetricGroups`, `useLayoutDatabaseTotals`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-totals/layout-database-totals.tsx:28` |
 | `useStickyPlan` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:19` |
-| `useGroupKeeping` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-group-keeping/use-group-keeping.ts:17` |
-| `useGroupListing` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-group-listing/use-group-listing.ts:11` |
+| `useGroupTreeLists` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-group-tree-lists/use-group-tree-lists.ts:11` |
 | `EventGroupDatabase` | 4 | `useTableGroups`, `useTableGroupRow`, `useMemo(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-group-database/event-group-database.tsx:38` |
 | `EventMenuItems` | 4 | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-items/event-menu-items.tsx:29` |
 | `useGanttEvents` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.ts:19` |
@@ -3025,7 +3024,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `getPeriod` | 3 | `addCalendarDays`, `toUtc`, `getMonthSpan` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223` |
 | `getPickerRange` | 3 | `toDay`, `getPeriod`, `getLayoutDays` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:248` |
 | `listWeekCells` | 3 | `getPeriod`, `formatWeekLabel`, `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:340` |
-| `useSymbolFiles` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:22` |
+| `useSymbolIcons` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-icons/use-symbol-icons.ts:22` |
 | `createPickModel` | 3 | `listBranchTargets`, `flatMap(…)`, `findFullBranches` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:55` |
 | `findFullBranches` | 3 | `listPostOrder`, `coverOf`, `toState` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:98` |
 | `settleBranchPress` | 3 | `flatMap(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:179` |
@@ -3189,14 +3188,15 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 2 | `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts:41` |
 | `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:75` |
 | `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:111` |
-| `useCallback(…)` | 2 | `getRangeDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21` |
-| `useMetricsRead` | 2 | `useCalendarRange`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.ts:16` |
+| `useCallback(…)` | 2 | `getRangeDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:21` |
+| `useMetricsRead` | 2 | `useRangeDates`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.ts:16` |
 | `useEffect(…)` | 2 | `then(…)`, `then(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:54` |
 | `ChartBarTooltip` | 2 | `useCharts`, `find(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx:27` |
 | `useLayoutDatabaseTotals` | 2 | `useTotals`, `useMetricCatalog` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/use-layout-database-totals.ts:15` |
 | `TotalsChange` | 2 | `useMetricCompact`, `useMetricValues` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/components/totals-change/totals-change.tsx:28` |
 | `LayoutDatabaseMetrics` | 2 | `useMetricOptions`, `useMetricCatalog` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.tsx:38` |
 | `useStickyShapes` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-shapes/use-sticky-shapes.ts:16` |
+| `usePageGroups` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-page-groups/use-page-groups.ts:12` |
 | `TableNameCell` | 2 | `useEventLabel`, `useNameTint` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-name-cell/table-name-cell.tsx:25` |
 | `TableHeaderCell` | 2 | `useTable`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-header-cell/table-header-cell.tsx:44` |
 | `TableSizer` | 2 | `useTable`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-sizer/table-sizer.tsx:21` |
@@ -3443,12 +3443,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `useCallback(…)` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts:28` |
 | `usePickedGroup` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.ts:11` |
 | `useMetricGroupRows` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.ts:12` |
-| `useCalendarRange` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15` |
-| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:31` |
-| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:65` |
-| `next` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:94` |
-| `prev` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:97` |
-| `today` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:101` |
+| `useRangeDates` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-range-dates/use-range-dates.ts:15` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:31` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:65` |
+| `next` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:94` |
+| `prev` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:97` |
+| `today` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-range-navigation/use-range-navigation.ts:101` |
 | `useCallback(…)` | 1 | `queryApi` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:35` |
 | `useCallback(…)` | 1 | `setAttempt(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:46` |
 | `useMemo(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:47` |
@@ -3460,6 +3460,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TotalsGroupList` | 1 | `useTotals` | `projects/caelundas/caelundas-web/src/components/events/event-database-totals/components/totals-group-list/totals-group-list.tsx:40` |
 | `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:27` |
 | `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.ts:24` |
+| `useLevelIcons` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-level-icons/use-level-icons.ts:12` |
+| `useTableResetKey` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-table-reset-key/use-table-reset-key.ts:11` |
 | `useMemo(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-table-rows/use-table-rows.ts:72` |
 | `useEventIndent` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-event-indent/use-event-indent.ts:12` |
 | `TableMoreRow` | 1 | `useTableGroupRow` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-more-row/table-more-row.tsx:26` |

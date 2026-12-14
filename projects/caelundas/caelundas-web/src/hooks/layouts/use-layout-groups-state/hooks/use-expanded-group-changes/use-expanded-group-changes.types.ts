@@ -7,9 +7,9 @@ import type {
 // 🏷️ Types
 
 /**
- * What groups expansion gives.
+ * What expanded group changes gives.
  */
-export interface UseGroupsExpansionResult {
+export interface UseExpandedGroupChangesResult {
   /**
    * What can be done to the groups at some levels.
    */

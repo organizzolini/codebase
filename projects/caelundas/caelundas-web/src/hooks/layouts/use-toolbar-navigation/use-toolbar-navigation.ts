@@ -6,7 +6,7 @@ import { useCalendarDays } from "../../query-data/use-calendar-days/use-calendar
 import type { LayoutDaysOptions } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
-  CalendarNavigation,
+  ToolbarNavigation,
   UseToolbarNavigationProperties,
   UseToolbarNavigationResult,
 } from "./use-toolbar-navigation.types";
@@ -24,7 +24,7 @@ export function useToolbarNavigation(
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
   const [title, setTitle] = useState("");
-  const latest = useReference<CalendarNavigation | null>(null);
+  const latest = useReference<null | ToolbarNavigation>(null);
 
   // 🏗 Setup
   // Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day it opens on.
@@ -60,7 +60,7 @@ export function useToolbarNavigation(
     layout,
     options: { lastDay, scale },
   });
-  const navigation = useMemo<CalendarNavigation>(
+  const navigation = useMemo<ToolbarNavigation>(
     () => ({
       isToday,
       next: () => {
@@ -79,7 +79,7 @@ export function useToolbarNavigation(
 
   // 💪 Handlers
   const handleNavigationChange = useCallback(
-    (reported: CalendarNavigation) => {
+    (reported: ToolbarNavigation) => {
       latest.current = reported;
       setTitle(reported.title);
     },

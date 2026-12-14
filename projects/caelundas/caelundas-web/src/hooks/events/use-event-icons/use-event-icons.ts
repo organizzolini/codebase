@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 
-import { useSymbolFiles } from "./hooks/use-symbol-files/use-symbol-files";
+import { useSymbolIcons } from "./hooks/use-symbol-icons/use-symbol-icons";
 import {
   FILE_BY_EVENT_NAME,
   URL_BY_FILE,
   VARIATION_SELECTORS,
 } from "./use-event-icons.constants";
 
-import type { SymbolIcon } from "./hooks/use-symbol-files/use-symbol-files.types";
+import type { SymbolIcon } from "./hooks/use-symbol-icons/use-symbol-icons.types";
 import type { GlyphPart, UseEventIconsResult } from "./use-event-icons.types";
 
 // 🧩 Hook
@@ -17,7 +17,7 @@ import type { GlyphPart, UseEventIconsResult } from "./use-event-icons.types";
  */
 export function useEventIcons(): UseEventIconsResult {
   // 🪝 Hooks
-  const { readSymbol } = useSymbolFiles();
+  const { readSymbol } = useSymbolIcons();
 
   // 🏗 Setup
   const appendText = useCallback((parts: GlyphPart[], text: string): void => {

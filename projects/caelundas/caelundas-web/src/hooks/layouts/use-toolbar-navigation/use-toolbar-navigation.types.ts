@@ -8,7 +8,7 @@ import type {
 /**
  * Moves the layout and titles its period: calendar or timeline.
  */
-export interface CalendarNavigation {
+export interface ToolbarNavigation {
   /**
    * Whether the days the layout shows include today.
    */
@@ -37,6 +37,6 @@ export interface UseToolbarNavigationResult {
   /**
    * Handed each layout's own navigation, which only a child of it can read.
    */
-  handleNavigationChange: (reported: CalendarNavigation) => void;
-  navigation: CalendarNavigation;
+  handleNavigationChange: (reported: ToolbarNavigation) => void;
+  navigation: ToolbarNavigation;
 }

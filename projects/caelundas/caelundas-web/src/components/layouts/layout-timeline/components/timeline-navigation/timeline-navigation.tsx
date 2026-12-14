@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 
 import { useGanttNavigation } from "@codebase/presentation";
 
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  */
 export interface TimelineNavigationProperties {
   className?: string;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
 }
 
 // 🧩 Component

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { INITIAL_LAYOUT_GROUPS } from "../../../use-layout-group-expansion/use-layout-group-expansion.constants";
 
-import { useGroupsExpansion } from "./use-groups-expansion";
+import { useExpandedGroupChanges } from "./use-expanded-group-changes";
 
-describe(useGroupsExpansion, () => {
+describe(useExpandedGroupChanges, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupsExpansion());
+    const { result } = renderHook(() => useExpandedGroupChanges());
 
     expect(result.current).toStrictEqual({
       getCollapseActions: expect.any(Function),
@@ -18,7 +18,7 @@ describe(useGroupsExpansion, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupsExpansion());
+    const { rerender, result } = renderHook(() => useExpandedGroupChanges());
     const first = result.current;
 
     rerender();
@@ -30,8 +30,8 @@ describe(useGroupsExpansion, () => {
   });
 
   it("offers closing while one group of the levels is open", () => {
-    const { getCollapseActions } = renderHook(() => useGroupsExpansion()).result
-      .current;
+    const { getCollapseActions } = renderHook(() => useExpandedGroupChanges())
+      .result.current;
 
     expect(
       getCollapseActions(
@@ -42,8 +42,8 @@ describe(useGroupsExpansion, () => {
   });
 
   it("keeps the picked groups still open, with one more when it is open", () => {
-    const { keepPickedGroups } = renderHook(() => useGroupsExpansion()).result
-      .current;
+    const { keepPickedGroups } = renderHook(() => useExpandedGroupChanges())
+      .result.current;
     const kept = { color: undefined, id: "a", label: "A" };
     const added = { color: undefined, id: "b", label: "B" };
     const dropped = { color: undefined, id: "c", label: "C" };
@@ -54,8 +54,8 @@ describe(useGroupsExpansion, () => {
   });
 
   it("opens the groups of the levels, then closes them", () => {
-    const { setLevelsExpanded } = renderHook(() => useGroupsExpansion()).result
-      .current;
+    const { setLevelsExpanded } = renderHook(() => useExpandedGroupChanges())
+      .result.current;
     const state = {
       ...INITIAL_LAYOUT_GROUPS,
       groupIds: ["a", "b"],
@@ -75,8 +75,8 @@ describe(useGroupsExpansion, () => {
   });
 
   it("opens a closed group and closes an open one", () => {
-    const { toggleExpanded } = renderHook(() => useGroupsExpansion()).result
-      .current;
+    const { toggleExpanded } = renderHook(() => useExpandedGroupChanges())
+      .result.current;
 
     expect([...toggleExpanded(new Set(), "a")]).toStrictEqual(["a"]);
     expect(toggleExpanded(new Set(["a"]), "a").size).toBe(0);

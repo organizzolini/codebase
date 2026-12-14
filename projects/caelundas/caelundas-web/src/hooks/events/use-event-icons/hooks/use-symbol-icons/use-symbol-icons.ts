@@ -11,15 +11,15 @@ import {
 
 import type {
   SymbolIcon,
-  UseSymbolFilesResult,
-} from "./use-symbol-files.types";
+  UseSymbolIconsResult,
+} from "./use-symbol-icons.types";
 
 // 🧩 Hook
 
 /**
  * Finds the icon files a symbol is drawn with, and the icons they make.
  */
-export function useSymbolFiles(): UseSymbolFilesResult {
+export function useSymbolIcons(): UseSymbolIconsResult {
   // 🪝 Hooks
 
   // 🏗 Setup

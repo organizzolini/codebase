@@ -10,7 +10,7 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 /**
  * What the hook adds later pages' events to.
  */
-export interface CalendarPagesSource {
+export interface EventPagesSource {
   emptiness: CalendarEmptiness | null;
   events: readonly CalendarEventRecord[];
   following: FollowingPages | null;
@@ -38,7 +38,7 @@ export interface SettledEmptiness {
 /**
  * The load, its events with every page's.
  */
-export type UseEventPagesResult<TSource extends CalendarPagesSource> = Omit<
+export type UseEventPagesResult<TSource extends EventPagesSource> = Omit<
   TSource,
   "events"
 > & {

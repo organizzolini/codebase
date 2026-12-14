@@ -3,9 +3,9 @@ import type { EventGroupNode } from "../../../../../components/querying/query-ba
 // 🏷️ Types
 
 /**
- * What group listing gives.
+ * What group tree lists gives.
  */
-export interface UseGroupListingResult {
+export interface UseGroupTreeListsResult {
   /**
    * The ids of the first path through the groups, top down.
    */

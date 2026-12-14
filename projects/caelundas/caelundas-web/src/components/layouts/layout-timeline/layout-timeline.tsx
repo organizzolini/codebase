@@ -22,7 +22,7 @@ import type {
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type {
   CalendarEventRecord,
@@ -67,7 +67,7 @@ export interface LayoutTimelineProperties {
    * Called with how the timeline moves, whenever that changes, for the
    * toolbar that sits above it.
    */
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.

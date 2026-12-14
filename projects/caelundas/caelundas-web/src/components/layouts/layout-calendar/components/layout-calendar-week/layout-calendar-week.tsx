@@ -6,7 +6,7 @@ import {
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
 import type { UseLayoutCalendarResult } from "../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types";
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -19,7 +19,7 @@ export interface LayoutCalendarWeekProperties {
   calendar: UseLayoutCalendarResult;
   className?: string;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
    * How much of the week the grid shows: the week's seven days, or one.
    */

@@ -5,14 +5,14 @@ import type {
   LayoutGroupsState,
   PickedGroup,
 } from "../../../use-layout-group-expansion/use-layout-group-expansion.types";
-import type { UseGroupsExpansionResult } from "./use-groups-expansion.types";
+import type { UseExpandedGroupChangesResult } from "./use-expanded-group-changes.types";
 
 // 🧩 Hook
 
 /**
  * Gives what changes which groups are open: collapse actions, opening or closing levels, toggling and the groups picked by name.
  */
-export function useGroupsExpansion(): UseGroupsExpansionResult {
+export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
   // 🪝 Hooks
 
   // 🏗 Setup

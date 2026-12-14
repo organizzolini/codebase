@@ -5,8 +5,8 @@ import {
   NO_COLUMNS,
   NUMBER_COLUMN,
 } from "../../../components/layouts/layout-database-table/layout-database-table.constants";
+import { useRangeNavigation } from "../use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
-import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 import { useTable } from "../use-table/use-table";
 
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
@@ -43,7 +43,7 @@ export function useLayoutDatabaseTable(
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
   const { getTableWidth, resolveColumns } = useTable();
-  useTableNavigation({
+  useRangeNavigation({
     anchor,
     lastDay,
     onNavigationChange,

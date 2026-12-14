@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useTableNavigation } from "./use-table-navigation";
+import { useRangeNavigation } from "./use-range-navigation";
 
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
-import type { UseTableNavigationOptions } from "./use-table-navigation.types";
+import type { ToolbarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { UseRangeNavigationOptions } from "./use-range-navigation.types";
 
-function createOptions(): UseTableNavigationOptions {
+function createOptions(): UseRangeNavigationOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     lastDay: "2026-03-07",
@@ -18,19 +18,19 @@ function createOptions(): UseTableNavigationOptions {
 }
 
 function navigate(
-  context: Omit<UseTableNavigationOptions, "onNavigationChange"> & {
-    onNavigationChange?: UseTableNavigationOptions["onNavigationChange"];
+  context: Omit<UseRangeNavigationOptions, "onNavigationChange"> & {
+    onNavigationChange?: UseRangeNavigationOptions["onNavigationChange"];
   },
-): CalendarNavigation {
+): ToolbarNavigation {
   return renderHook(() =>
-    useTableNavigation({ onNavigationChange: vi.fn(), ...context }),
+    useRangeNavigation({ onNavigationChange: vi.fn(), ...context }),
   ).result.current.navigation;
 }
 
-describe(useTableNavigation, () => {
+describe(useRangeNavigation, () => {
   it("returns its result", () => {
     const options = createOptions();
-    const { result } = renderHook(() => useTableNavigation(options));
+    const { result } = renderHook(() => useRangeNavigation(options));
 
     expect(result.current).toStrictEqual({
       navigation: expect.objectContaining({
@@ -41,7 +41,7 @@ describe(useTableNavigation, () => {
 
   it("tells the toolbar the days it steps by", () => {
     const options = createOptions();
-    const { result } = renderHook(() => useTableNavigation(options));
+    const { result } = renderHook(() => useRangeNavigation(options));
 
     expect(options.onNavigationChange).toHaveBeenCalledWith(
       result.current.navigation,
@@ -50,7 +50,7 @@ describe(useTableNavigation, () => {
 
   it("steps the range by its own length", () => {
     const options = createOptions();
-    const { result } = renderHook(() => useTableNavigation(options));
+    const { result } = renderHook(() => useRangeNavigation(options));
 
     result.current.navigation.next();
 
@@ -62,7 +62,7 @@ describe(useTableNavigation, () => {
 
   it("keeps the same navigation across a rerender", () => {
     const options = createOptions();
-    const { rerender, result } = renderHook(() => useTableNavigation(options));
+    const { rerender, result } = renderHook(() => useRangeNavigation(options));
     const first = result.current.navigation;
 
     rerender();
@@ -71,7 +71,7 @@ describe(useTableNavigation, () => {
     expect(options.onNavigationChange).toHaveBeenCalledTimes(1);
   });
 
-  describe("createTableNavigation", () => {
+  describe("navigation", () => {
     const navigation = {
       anchor: new Date("2026-03-10T12:00:00.000Z"),
       timeZone: "UTC",

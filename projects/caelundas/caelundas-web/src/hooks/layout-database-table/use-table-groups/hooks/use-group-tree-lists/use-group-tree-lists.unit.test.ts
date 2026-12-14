@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useGroupListing } from "./use-group-listing";
+import { useGroupTreeLists } from "./use-group-tree-lists";
 
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
@@ -24,9 +24,9 @@ function group(
 
 const TREE = [group("b", 0, [group("b1", 1)]), group("a", 0)];
 
-describe(useGroupListing, () => {
+describe(useGroupTreeLists, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupListing());
+    const { result } = renderHook(() => useGroupTreeLists());
 
     expect(result.current).toStrictEqual({
       listFirstPath: expect.any(Function),
@@ -37,7 +37,7 @@ describe(useGroupListing, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupListing());
+    const { rerender, result } = renderHook(() => useGroupTreeLists());
     const first = result.current;
 
     rerender();
@@ -46,7 +46,7 @@ describe(useGroupListing, () => {
   });
 
   it("lists the first path, and each group's id and level sorted by id", () => {
-    const { result } = renderHook(() => useGroupListing());
+    const { result } = renderHook(() => useGroupTreeLists());
 
     expect(result.current.listFirstPath(TREE)).toStrictEqual(["b", "b1"]);
     expect(result.current.listGroupIds(TREE)).toStrictEqual(["a", "b", "b1"]);
@@ -54,7 +54,7 @@ describe(useGroupListing, () => {
   });
 
   it("keeps an entry for each of two groups that share an id", () => {
-    const { result } = renderHook(() => useGroupListing());
+    const { result } = renderHook(() => useGroupTreeLists());
     const shared = [group("a", 0, [group("a", 1)]), group("a", 2)];
 
     expect(result.current.listGroupEntries(shared)).toHaveLength(3);

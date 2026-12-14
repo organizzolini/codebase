@@ -1,14 +1,14 @@
 import { useCallback } from "react";
 
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { UseGroupListingResult } from "./use-group-listing.types";
+import type { UseGroupTreeListsResult } from "./use-group-tree-lists.types";
 
 // 🧩 Hook
 
 /**
  * Lists a tree of groups: its first path, and each group's id and level.
  */
-export function useGroupListing(): UseGroupListingResult {
+export function useGroupTreeLists(): UseGroupTreeListsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
