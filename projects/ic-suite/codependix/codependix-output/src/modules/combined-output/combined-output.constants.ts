@@ -4,7 +4,7 @@ import {
   NX_PROJECTS_MARKDOWN_SUBHEADING,
 } from "../graph-run/graph-run.constants";
 
-import type { CodependixGraphType } from "@codependix/input";
+import type { CodependixGraphType } from "@codependix/interface";
 
 // 🔐 Private Constants
 

@@ -18,7 +18,7 @@ import type {
 import type {
   CodependixBoundaryAccessRule,
   CodependixBoundaryAcyclicRule,
-} from "@codependix/input";
+} from "@codependix/interface";
 
 /**
  * Judges a built graph against the rules declared for its level.

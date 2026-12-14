@@ -799,9 +799,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:projects/common/observability
-      '@codependix/input':
+      '@codependix/interface':
         specifier: workspace:*
-        version: link:projects/ic-suite/codependix/codependix-input
+        version: link:projects/ic-suite/codependix/codependix-interface
       '@codependix/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/codependix/codependix-nx

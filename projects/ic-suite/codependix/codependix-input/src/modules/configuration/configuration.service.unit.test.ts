@@ -1,6 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+} from "@codependix/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
@@ -14,21 +20,15 @@ import { InputService } from "../input/input.service";
 import { OverrideResolutionService } from "../override-resolution/override-resolution.service";
 
 import { ConfigurationLoaderService } from "./configuration-loader.service";
-import {
-  codependixConfigurationSchema,
-  ConfigurationFileNotFoundError,
-  ConfigurationPathRequiredError,
-  ProjectConfigurationPathRequiredError,
-  ProjectTsconfigPathRequiredError,
-} from "./configuration.constants";
+import { codependixConfigurationSchema } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
 import { FlagResolutionService } from "./flag-resolution.service";
 
-import type { CodependixBoundaryRule } from "./configuration-boundaries.types";
+import type { ResolvedCodependixConfiguration } from "./configuration.types";
 import type {
+  CodependixBoundaryRule,
   CodependixProjectConfiguration,
-  ResolvedCodependixConfiguration,
-} from "./configuration.types";
+} from "@codependix/interface";
 
 /** Writes a JSON configuration holding whatever the caller passes. */
 async function writeConfiguration(configuration: object): Promise<string> {

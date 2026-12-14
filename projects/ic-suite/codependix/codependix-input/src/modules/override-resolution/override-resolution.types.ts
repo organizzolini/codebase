@@ -1,10 +1,10 @@
 // 🏷️ Types
 
+import type { ResolvedCodependixConfiguration } from "../configuration/configuration.types";
 import type {
   CodependixConfiguration,
   CodependixConfigurationOverrides,
-  ResolvedCodependixConfiguration,
-} from "../configuration/configuration.types";
+} from "@codependix/interface";
 
 /** Arguments accepted when applying `--include`/`--exclude` overrides. */
 export interface ApplyOverridesArguments {

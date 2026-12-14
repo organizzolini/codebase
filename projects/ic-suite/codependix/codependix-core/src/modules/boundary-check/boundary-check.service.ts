@@ -27,11 +27,11 @@ import type {
   BoundaryVerdict,
   LevelCheckArguments,
 } from "./boundary-check.types";
+import type { ResolvedCodependixBoundariesConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,
-  ResolvedCodependixBoundariesConfiguration,
-} from "@codependix/input";
+} from "@codependix/interface";
 
 /**
  * Judges every level's graph against its declared rules. A level with no rules is never built,

@@ -7,7 +7,7 @@ import {
   TypescriptService,
   WorkspaceGraphService,
 } from "@codependix/core";
-import { CODEPENDIX_GRAPH_TYPES } from "@codependix/input";
+import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import {

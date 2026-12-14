@@ -1,11 +1,42 @@
+export {
+  CHECK_BOUNDARIES,
+  CHECK_NAMES,
+  CHECK_REPORTS,
+  CODEPENDIX_EXPORT_TARGETS,
+  CODEPENDIX_GRAPH_TYPES,
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "./modules/codependix-interface/codependix-interface.constants";
 export { CodependixInterfaceModule } from "./modules/codependix-interface/codependix-interface.module";
 
 export { CodependixInterfaceService } from "./modules/codependix-interface/codependix-interface.service";
 // 📤 Exports
 export type {
   AnchorCheckResult,
+  CodependixBoundariesConfiguration,
+  CodependixBoundaryAccessRule,
+  CodependixBoundaryAcyclicRule,
+  CodependixBoundaryEdgeSelector,
+  CodependixBoundaryRule,
+  CodependixBoundarySelector,
+  CodependixConfiguration,
+  CodependixConfigurationOverrides,
+  CodependixExportTarget,
+  CodependixFileImportsBoundariesConfiguration,
+  CodependixGraphOutput,
+  CodependixGraphType,
+  CodependixJsonOutput,
+  CodependixMarkdownOutput,
+  CodependixNestjsModulesConfiguration,
+  CodependixNestjsRootModule,
+  CodependixProjectConfiguration,
   CodependixRunMode,
+  CodependixWorkspaceConfiguration,
   GraphRunOutcome,
+  MapCommandOptions,
   MarkdownSectionArguments,
   ProjectRunFailure,
   ProjectRunResult,

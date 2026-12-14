@@ -1,18 +1,23 @@
+import {
+  CHECK_BOUNDARIES,
+  CHECK_NAMES,
+  CHECK_REPORTS,
+} from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { InputService } from "../input/input.service";
 
 import {
-  CHECK_BOUNDARIES,
-  CHECK_NAMES,
-  CHECK_REPORTS,
   CHECK_SEPARATOR,
   RUN_MODE_CHOICES,
   RUN_MODE_SUBJECT,
 } from "./configuration.constants";
 
-import type { MapCommandOptions } from "./configuration.types";
-import type { RunMode, RunModeSelection } from "@codependix/interface";
+import type {
+  MapCommandOptions,
+  RunMode,
+  RunModeSelection,
+} from "@codependix/interface";
 
 /**
  * Reads the command line into what the run will do. Internal to this module, since

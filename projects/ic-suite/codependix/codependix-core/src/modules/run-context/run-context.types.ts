@@ -4,12 +4,12 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../neighborhood/neighborhood.types";
+import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
   CodependixProjectConfiguration,
-  ResolvedCodependixConfiguration,
-} from "@codependix/input";
-import type { CodependixRunMode } from "@codependix/interface";
+  CodependixRunMode,
+} from "@codependix/interface";
 
 /** Everything every graph-type pass reads, resolved once per run. */
 export interface GraphRunContext {

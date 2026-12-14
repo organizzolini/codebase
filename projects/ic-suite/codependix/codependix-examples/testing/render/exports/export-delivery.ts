@@ -17,10 +17,8 @@ import { buildExampleAnchor } from "../paths";
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
-  MapCommandOptions,
-} from "@codependix/input";
-import type {
   CodependixRunMode,
+  MapCommandOptions,
   ProjectRunResult,
 } from "@codependix/interface";
 

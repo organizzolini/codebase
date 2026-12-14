@@ -29,8 +29,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MapCommand } from "./map.command";
 
 import type { LoggerService } from "@codebase/observability";
-import type { MapCommandOptions } from "@codependix/input";
-import type { GraphRunOutcome, RunMode } from "@codependix/interface";
+import type {
+  GraphRunOutcome,
+  MapCommandOptions,
+  RunMode,
+} from "@codependix/interface";
 import type { CombinedGraphExports } from "@codependix/output";
 
 /**

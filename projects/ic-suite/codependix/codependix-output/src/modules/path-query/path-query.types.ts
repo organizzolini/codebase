@@ -2,7 +2,7 @@
 
 import type { PATH_FORMAT_NAMES } from "./path-query.constants";
 import type { GraphRunContext } from "@codependix/core";
-import type { CodependixGraphType } from "@codependix/input";
+import type { CodependixGraphType } from "@codependix/interface";
 
 /** Every active graph type's path query outcome, keyed by type. */
 export type CombinedPathResults = Partial<

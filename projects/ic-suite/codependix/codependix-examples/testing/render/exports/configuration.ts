@@ -1,9 +1,7 @@
 import path from "node:path";
 
-import {
-  codependixConfigurationSchema,
-  ConfigurationPathRequiredError,
-} from "@codependix/input";
+import { codependixConfigurationSchema } from "@codependix/input";
+import { ConfigurationPathRequiredError } from "@codependix/interface";
 import { z } from "zod";
 
 import { getConfigurationService } from "../builders";
@@ -12,11 +10,13 @@ import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
-  CodependixGraphType,
-  CodependixProjectConfiguration,
   ConfigurationService,
   ResolvedCodependixConfiguration,
 } from "@codependix/input";
+import type {
+  CodependixGraphType,
+  CodependixProjectConfiguration,
+} from "@codependix/interface";
 
 // 🔐 Private Constants
 

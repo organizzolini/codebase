@@ -32,11 +32,9 @@ import type {
   NxProject,
   TypescriptProject,
 } from "@codependix/core";
+import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixGraphType,
-  ResolvedCodependixGraphOutput,
-} from "@codependix/input";
-import type {
   CodependixRunMode,
   GraphRunOutcome,
   MarkdownSectionArguments,

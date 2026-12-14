@@ -3,17 +3,19 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  ConfigurationFileNotFoundError,
+  UnknownConfigurationFileTypeError,
+} from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 
 import {
   codependixConfigurationSchema,
-  ConfigurationFileNotFoundError,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
-  UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
 
-import type { CodependixConfiguration } from "./configuration.types";
+import type { CodependixConfiguration } from "@codependix/interface";
 
 /**
  * Reads and parses codependix configuration files from disk.

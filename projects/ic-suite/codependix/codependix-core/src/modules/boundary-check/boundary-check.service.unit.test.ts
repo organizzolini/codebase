@@ -20,11 +20,11 @@ import type {
   BoundaryViolation,
 } from "../boundaries/boundaries.types";
 import type { BoundaryCheckContext } from "./boundary-check.types";
+import type { ResolvedCodependixBoundariesConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,
-  ResolvedCodependixBoundariesConfiguration,
-} from "@codependix/input";
+} from "@codependix/interface";
 
 const RULE: CodependixBoundaryRule = {
   from: { id: ["a"] },

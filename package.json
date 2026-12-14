@@ -9,7 +9,7 @@
     "@callidescope/nx": "workspace:*",
     "@codebase/configuration": "workspace:*",
     "@codebase/observability": "workspace:*",
-    "@codependix/input": "workspace:*",
+    "@codependix/interface": "workspace:*",
     "@codependix/nx": "workspace:*",
     "@codometer/input": "workspace:*",
     "@codometer/nx": "workspace:*",

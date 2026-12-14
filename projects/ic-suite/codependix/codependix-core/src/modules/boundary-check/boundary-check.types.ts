@@ -8,11 +8,11 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../neighborhood/neighborhood.types";
+import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,
-  ResolvedCodependixConfiguration,
-} from "@codependix/input";
+} from "@codependix/interface";
 
 /** What a boundary check reads; narrower than `GraphRunContext`. */
 export interface BoundaryCheckContext {

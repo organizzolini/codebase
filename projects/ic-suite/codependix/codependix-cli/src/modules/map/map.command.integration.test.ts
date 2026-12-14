@@ -22,7 +22,7 @@ import { CodependixCliModule } from "../../codependix-cli.module";
 import { MapCommand } from "./map.command";
 
 import type { CapturedOutput } from "@codebase/testing";
-import type { MapCommandOptions } from "@codependix/input";
+import type { MapCommandOptions } from "@codependix/interface";
 
 /** Fake Nx project graph, standing in for `nx graph --file`. */
 const PROJECT_GRAPH = {

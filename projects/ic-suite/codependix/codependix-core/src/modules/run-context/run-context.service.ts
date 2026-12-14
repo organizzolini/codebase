@@ -1,9 +1,7 @@
 import path from "node:path";
 
-import {
-  CODEPENDIX_GRAPH_TYPES,
-  ConfigurationService,
-} from "@codependix/input";
+import { ConfigurationService } from "@codependix/input";
+import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { NeighborhoodService } from "../neighborhood/neighborhood.service";
@@ -15,13 +13,13 @@ import type {
   NxProjectGraph,
 } from "../neighborhood/neighborhood.types";
 import type { GraphRunContext, UnmatchedSelection } from "./run-context.types";
+import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
   CodependixProjectConfiguration,
+  CodependixRunMode,
   MapCommandOptions,
-  ResolvedCodependixConfiguration,
-} from "@codependix/input";
-import type { CodependixRunMode } from "@codependix/interface";
+} from "@codependix/interface";
 
 /**
  * Resolves everything one run reads, once, before any pass runs. Every pass shares this one

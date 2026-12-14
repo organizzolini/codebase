@@ -1,7 +1,7 @@
-import {
-  type CodependixConfiguration,
-  type CodependixProjectConfiguration,
-} from "@codependix/input";
+import type {
+  CodependixConfiguration,
+  CodependixProjectConfiguration,
+} from "@codependix/interface";
 
 /** Settings a project's `codependix.config.ts` spreads for its README graph. */
 export const projectDefaults = {
