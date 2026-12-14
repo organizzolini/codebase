@@ -29,28 +29,6 @@ export class FacetAssignmentService {
 
   // 🔏 Private Methods
 
-  /** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
-  private assignRoundRobin(
-    facets: readonly Facet[],
-    grammarCount: number,
-  ): Facet[][] {
-    if (facets.length === 0) {
-      throw new Error("There are no facets to assign");
-    }
-
-    const cycled = Array.from(
-      { length: grammarCount * AFFIRMATIONS_PER_GRAMMAR },
-      (_line, line) => line % facets.length,
-    ).flatMap((position) => facets.slice(position, position + 1));
-
-    return Array.from({ length: grammarCount }, (_grammar, grammar) =>
-      cycled.slice(
-        grammar * AFFIRMATIONS_PER_GRAMMAR,
-        (grammar + 1) * AFFIRMATIONS_PER_GRAMMAR,
-      ),
-    );
-  }
-
   /** The facets a number list names: numbers count from 1, and an unknown number or a repeat is dropped, and only three stay. */
   private facetsOfLabels(
     labels: readonly number[],
@@ -63,28 +41,31 @@ export class FacetAssignmentService {
     return [...new Set(named)].slice(0, AFFIRMATIONS_PER_GRAMMAR);
   }
 
-  /** Fills each grammar up to three facets with the least-used ones, counting every grammar's facets so far. */
+  /** Fills each grammar to three with the least-used facets, never letting two grammars share a second facet while another facet will do. */
   private fillMissing(
     kept: readonly (readonly Facet[])[],
     facets: readonly Facet[],
   ): Facet[][] {
+    if (facets.length === 0) {
+      throw new Error("There are no facets to assign");
+    }
+
+    const grammars = kept.map((own) => [...own]);
     const usage = facets.map(({ name }) => ({
-      count: kept.flat().filter((facet) => facet.name === name).length,
+      count: grammars.flat().filter((facet) => facet.name === name).length,
       facetName: name,
     }));
 
-    return kept.map((own) => {
-      const filled = [...own];
-
+    for (const [index, filled] of grammars.entries()) {
       while (filled.length < AFFIRMATIONS_PER_GRAMMAR) {
-        const [fresh] = this.reserveFacets(
-          usage,
-          1,
-          filled.map((candidate) => candidate.name),
-        );
-        // With every facet already in the grammar, the least-used one repeats.
-        const [name] =
-          fresh === undefined ? this.reserveFacets(usage, 1) : [fresh];
+        const own = filled.map(({ name }) => name);
+        const name =
+          this.reserveFacets(usage, 1, [
+            ...own,
+            ...this.sharingFacets(grammars, index),
+          ])[0] ??
+          this.reserveFacets(usage, 1, own)[0] ??
+          this.reserveFacets(usage, 1)[0];
         const facet = facets.find((candidate) => candidate.name === name);
         const entry = usage.find(({ facetName }) => facetName === name);
 
@@ -95,31 +76,65 @@ export class FacetAssignmentService {
         filled.push(facet);
         entry.count += 1;
       }
+    }
 
-      return filled;
-    });
+    return grammars;
   }
 
-  /** Maps the answer's numbers back to facets, one list per grammar; a grammar the answer missed or listed again gets nothing from the repeat. */
+  /** Maps the answer's numbers back to facets per grammar, dropping one that would share a second facet with an earlier grammar. */
   private keptFacets(
     assignments: readonly { facetLabels: number[]; grammarLabel: number }[],
     facets: readonly Facet[],
     grammarCount: number,
   ): Facet[][] {
-    return Array.from({ length: grammarCount }, (_grammar, index) => {
-      const first = assignments.find(
-        ({ grammarLabel }) => grammarLabel === index + 1,
-      );
+    const kept: Facet[][] = [];
 
-      return first === undefined
-        ? []
-        : this.facetsOfLabels(first.facetLabels, facets);
-    });
+    for (let grammar = 1; grammar <= grammarCount; grammar += 1) {
+      const first = assignments.find(
+        ({ grammarLabel }) => grammarLabel === grammar,
+      );
+      const own: Facet[] = [];
+
+      for (const facet of this.facetsOfLabels(
+        first?.facetLabels ?? [],
+        facets,
+      )) {
+        const candidate = new Set([...own, facet]);
+
+        if (
+          kept.every(
+            (earlier) =>
+              earlier.filter((shared) => candidate.has(shared)).length < 2,
+          )
+        ) {
+          own.push(facet);
+        }
+      }
+
+      kept.push(own);
+    }
+
+    return kept;
+  }
+
+  /** The facets of every other grammar that already shares one with this grammar: taking any of them would share a second. */
+  private sharingFacets(
+    grammars: readonly (readonly Facet[])[],
+    index: number,
+  ): string[] {
+    const own = grammars[index] ?? [];
+
+    return grammars
+      .filter(
+        (other, position) =>
+          position !== index && other.some((facet) => own.includes(facet)),
+      )
+      .flatMap((other) => other.map(({ name }) => name));
   }
 
   // 🌎 Public Methods
 
-  /** The `assign_facets` node: asks which facets each grammar gets, repairs the answer, and falls back to round-robin when the call fails. */
+  /** The `assign_facets` node: asks which facets each grammar gets, repairs the answer, and fills every grammar by least use when the call fails. */
   async assignFacets(
     state: AffirmationGraphState,
     signal?: AbortSignal,
@@ -164,9 +179,9 @@ export class FacetAssignmentService {
       }
 
       return {
-        grammarFacets: this.assignRoundRobin(
+        grammarFacets: this.fillMissing(
+          state.grammars.map(() => []),
           state.facets,
-          state.grammars.length,
         ),
         tokenUsage: NO_TOKEN_USAGE,
         validationFailures: [

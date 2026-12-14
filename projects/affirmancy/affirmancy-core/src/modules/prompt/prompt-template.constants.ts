@@ -40,7 +40,7 @@ Be concise.`,
   affirmationsAssignFacets: {
     system: `You are a spiritual subject analyst. Match the facets of a subject to grammars, so that affirmations written from them read naturally and each says something different.
 Give every grammar exactly {facetsPerGrammar} facets. Each facet must be one that reads naturally in that grammar's form: its mood, voice, person, tense and polarity.
-Spread the facets evenly: every facet is used before any facet is used twice. A facet that goes to two grammars must go to grammars far apart in form, so the two lines cannot read as paraphrases of each other.
+Spread the facets evenly: every facet is used before any facet is used twice. A facet that goes to two grammars must go to grammars far apart in form, so the two lines cannot read as paraphrases of each other. No two grammars may share more than one facet: two grammars given the same two facets say the same two things.
 Grammars and facets are numbered from 1. Return a JSON object with an "assignments" key: a list with one object per grammar, each with "grammarLabel" (the grammar's number) and "facetLabels" (the numbers of its {facetsPerGrammar} facets). Use numbers only.`,
     user: `Grammars for "{subjectName}" ({typeName}):
 
@@ -54,7 +54,7 @@ Facets of "{subjectName}" ({typeName}):
 
 ---
 
-Assign exactly {facetsPerGrammar} facets to each grammar. Choose facets that read naturally in the grammar's form, use every facet before any facet is used twice, and when a facet is used twice give it to grammars far apart in form.
+Assign exactly {facetsPerGrammar} facets to each grammar. Choose facets that read naturally in the grammar's form, use every facet before any facet is used twice, when a facet is used twice give it to grammars far apart in form, and never give two grammars more than one facet in common.
 
 Return a JSON object with an "assignments" key, as the system message describes.`,
   },

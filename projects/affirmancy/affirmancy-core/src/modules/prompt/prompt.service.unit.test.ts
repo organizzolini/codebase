@@ -199,7 +199,7 @@ describe(PromptService, () => {
     expect(system?.content).toContain("facetLabels");
   });
 
-  it("tells the assigner to give three facets that fit the form and to reuse a facet only far apart", async () => {
+  it("tells the assigner to give three facets that fit the form, to reuse a facet only far apart and to share at most one", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsAssignFacets({
       facets: FACET_INPUTS,
@@ -213,6 +213,7 @@ describe(PromptService, () => {
     expect(both).toContain("reads naturally");
     expect(both).toContain("before any facet is used twice");
     expect(both).toContain("far apart in form");
+    expect(both).toContain("No two grammars may share more than one facet");
     expect(both).toContain("paraphrases");
   });
 
