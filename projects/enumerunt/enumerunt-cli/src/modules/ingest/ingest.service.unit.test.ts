@@ -26,10 +26,9 @@ const moduleOptions = (
 /** A data source whose transaction hands its work the mocked manager. */
 const transactionalDataSource = (): DeepMocked<DataSource> => {
   const manager = createMock<EntityManager>();
-  const transaction = vi.fn(
-    async (work: (entities: EntityManager) => Promise<unknown>) =>
-      work(manager),
-  );
+  const transaction = vi.fn<
+    (work: (entities: EntityManager) => Promise<unknown>) => Promise<unknown>
+  >(async (work) => work(manager));
 
   return Object.assign(createMock<DataSource>(), { transaction });
 };

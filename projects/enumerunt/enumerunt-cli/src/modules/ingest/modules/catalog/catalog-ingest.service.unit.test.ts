@@ -8,7 +8,7 @@ import {
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerunt-core";
-import { MetricExpression } from "@codebase/enumerunt-db";
+import { MetricExpression, OeisSequence } from "@codebase/enumerunt-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -141,7 +141,21 @@ describe(CatalogIngestService, () => {
     );
   });
 
-  it("names the OEIS sequences it upserts", () => {
-    expect(OEIS_SEQUENCES.length).toBeGreaterThan(0);
+  it("upserts every OEIS sequence by its id", async () => {
+    const { instance } = await buildTestingModule(CatalogIngestService);
+    const { manager } = catalogManager();
+
+    await instance.write(manager);
+
+    expect(manager.upsert).toHaveBeenCalledWith(
+      OeisSequence,
+      OEIS_SEQUENCES.map(({ id, name, note, rank }) => ({
+        id,
+        name,
+        note,
+        rank,
+      })),
+      ["id"],
+    );
   });
 });

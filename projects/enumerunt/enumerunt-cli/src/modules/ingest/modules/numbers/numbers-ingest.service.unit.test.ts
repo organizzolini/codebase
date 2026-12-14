@@ -5,6 +5,8 @@ import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerunt-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BATCH_SIZE } from "../../ingest.constants";
+
 import { NumbersIngestService } from "./numbers-ingest.service";
 
 import type { EntityManager } from "typeorm";
@@ -49,6 +51,11 @@ describe(NumbersIngestService, () => {
       instance.compute(2500, DEFAULT_SEQUENCE_CAPS),
     );
 
-    expect(manager.insert.mock.calls.length).toBeGreaterThan(3);
+    const sizes = manager.insert.mock.calls.map(([, items]) =>
+      Array.isArray(items) ? items.length : 1,
+    );
+
+    expect(sizes).toContain(BATCH_SIZE);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(BATCH_SIZE);
   });
 });

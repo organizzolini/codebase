@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aliquot**:
 - **beneath**:
 - **bi**:
+- **cardinality**:
 - **coarser**:
 - **db**:
 - **denominator**:

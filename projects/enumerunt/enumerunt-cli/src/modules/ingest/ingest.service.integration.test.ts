@@ -8,6 +8,7 @@ import {
   vi,
 } from "vitest";
 
+import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerunt-core";
 import {
   ENUMERUNT_DATABASE_ENTITIES,
   ENUMERUNT_DATABASE_MIGRATIONS,
@@ -20,6 +21,7 @@ import {
 } from "@codebase/persistence/testing";
 
 import { IngestService } from "./ingest.service";
+import { membersBeneath, membersByTagOf, numberRows } from "./ingest.utilities";
 import { CatalogIngestService } from "./modules/catalog/catalog-ingest.service";
 import { FiltersIngestService } from "./modules/filters/filters-ingest.service";
 import { NumbersIngestService } from "./modules/numbers/numbers-ingest.service";
@@ -49,8 +51,8 @@ const FILTER_COUNTS_QUERY = `
 const NUMBERS_QUERY = `
   select
     (select count(*) from numbers)::text as numbers,
-    (select count(*) from divisor_edges)::text as divisor_edges,
-    (select count(*) from aliquot_edges)::text as aliquot_edges`;
+    (select count(*) from divisor_edges)::text as "divisorEdges",
+    (select count(*) from aliquot_edges)::text as "aliquotEdges"`;
 
 /**
  * Every edge and join row, with the transaction that wrote it. A row a rerun
@@ -84,6 +86,13 @@ interface JoinRow {
   readonly written: string;
 }
 
+/** The row counts, as `NUMBERS_QUERY` selects them. */
+interface NumbersRow {
+  readonly aliquotEdges: string;
+  readonly divisorEdges: string;
+  readonly numbers: string;
+}
+
 describe(IngestService, () => {
   let database: DatabaseTestingModule;
   let service: IngestService;
@@ -107,10 +116,10 @@ describe(IngestService, () => {
 
   /** The state one run writes: every catalog, join, number, edge and filter row. */
   const snapshot = async (): Promise<unknown[]> => [
-    await database.dataSource.query(CATALOG_QUERY),
-    await database.dataSource.query(JOIN_ROWS_QUERY),
-    await database.dataSource.query(NUMBERS_QUERY),
-    await database.dataSource.query(FILTER_COUNTS_QUERY),
+    await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY),
+    await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),
+    await database.dataSource.query<NumbersRow[]>(NUMBERS_QUERY),
+    await database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
   ];
 
   beforeAll(async () => {
@@ -236,13 +245,33 @@ describe(IngestService, () => {
     await expect(countOf("abundance", "perfect")).resolves.toBeDefined();
   });
 
-  it("counts a parent tag's numbers with its children's", async () => {
+  it("stores a parent tag's filter as the union of its descendants' members", async () => {
     expect.hasAssertions();
 
-    const rows = await database.dataSource.query<{ members: number[] }[]>(
-      "select rb_to_array(f.numbers) as members from filters f join groups g on g.id = f.group_id where g.slug = 'abundance' and f.slug = 'abundant'",
+    const { numbers } = numberRows(100, DEFAULT_SEQUENCE_CAPS);
+    const union = membersBeneath("abundant", membersByTagOf(numbers)).toSorted(
+      (a, b) => a - b,
+    );
+    const [parent] = await database.dataSource.query<
+      { count: string; members: number[] }[]
+    >(
+      "select f.count::text as count, rb_to_array(f.numbers) as members from filters f join groups g on g.id = f.group_id where g.slug = 'abundance' and f.slug = 'abundant'",
     );
 
-    expect(rows[0]?.members).toStrictEqual(expect.arrayContaining([20, 70]));
+    expect(union.length).toBeGreaterThan(0);
+    expect(Number(parent?.count)).toBe(union.length);
+    expect(parent?.members).toStrictEqual(union);
+  });
+
+  it("gives a tag with no members a filter of count 0 and an empty bitmap", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<
+      { cardinality: string; count: string }[]
+    >(
+      "select f.count::text as count, rb_cardinality(f.numbers)::text as cardinality from filters f where f.slug = 'quasi-perfect'",
+    );
+
+    expect(rows).toStrictEqual([{ cardinality: "0", count: "0" }]);
   });
 });

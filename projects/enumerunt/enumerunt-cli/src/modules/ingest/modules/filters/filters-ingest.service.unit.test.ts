@@ -10,11 +10,35 @@ import { NumbersIngestService } from "../numbers/numbers-ingest.service";
 import { FiltersIngestService } from "./filters-ingest.service";
 
 import type { CatalogIds, IngestedNumber } from "../../ingest.types";
-import type { EntityManager } from "typeorm";
+import type { DeepMocked } from "@golevelup/ts-vitest";
+import type { EntityManager, ObjectLiteral } from "typeorm";
 
 const catalogIds: CatalogIds = {
   groups: new Map(GROUPS.map(({ slug }) => [slug, `${slug}-id`])),
   tags: new Map(TAGS.map(({ slug }) => [slug, `${slug}-id`])),
+};
+
+/** A manager that records the tag id, the third parameter, of each filter insert. */
+const managerRecordingTagIds = (): {
+  manager: DeepMocked<EntityManager>;
+  tagIds: unknown[];
+} => {
+  const manager = createMock<EntityManager>();
+  const tagIds: unknown[] = [];
+  manager.query.mockImplementation(
+    async (
+      sql: string,
+      parameters?: ObjectLiteral | unknown[],
+    ): Promise<unknown[]> => {
+      if (sql.includes("insert into filters") && Array.isArray(parameters)) {
+        tagIds.push(parameters[2]);
+      }
+
+      return await Promise.resolve([]);
+    },
+  );
+
+  return { manager, tagIds };
 };
 
 const twelveNumbers = async (): Promise<readonly IngestedNumber[]> => {
@@ -51,17 +75,25 @@ describe(FiltersIngestService, () => {
   it("leaves a tag filter's tag id null when the catalog has no tag row for it", async () => {
     const { instance } = await buildTestingModule(FiltersIngestService);
     const numbers = await twelveNumbers();
-    const manager = createMock<EntityManager>();
+    const { manager, tagIds } = managerRecordingTagIds();
 
     await instance.write(manager, numbers, {
       groups: catalogIds.groups,
       tags: new Map(),
     });
 
-    expect(manager.query).toHaveBeenCalledWith(
-      expect.stringContaining("insert into filters"),
-      expect.arrayContaining([null]),
-    );
+    expect(tagIds.length).toBeGreaterThan(0);
+    expect(tagIds.every((tagId) => tagId === null)).toBe(true);
+  });
+
+  it("writes a tag filter's tag id at parameter 3 when the catalog has its tag row", async () => {
+    const { instance } = await buildTestingModule(FiltersIngestService);
+    const numbers = await twelveNumbers();
+    const { manager, tagIds } = managerRecordingTagIds();
+
+    await instance.write(manager, numbers, catalogIds);
+
+    expect(tagIds.some((tagId) => tagId !== null)).toBe(true);
   });
 
   it("rejects a group the catalog has no row for", async () => {
