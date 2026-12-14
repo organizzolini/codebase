@@ -175,15 +175,12 @@ describe(RenderDictionaryService, () => {
   it("renders the same bytes however a word's equal definitions with different derivations were recorded", async () => {
     expect.hasAssertions();
 
-    const withPrefix = {
-      morphemeId: unPrefix,
-    };
     const bare = { morphemeId: happy };
 
     await seedReading(database.dataSource, {
       definition: "Not new.",
       form: "unnew",
-      parts: [withPrefix, bare],
+      parts: [{ morphemeId: unPrefix }, bare],
       reviewDecision: "approved",
       surveyId,
     });
@@ -208,7 +205,7 @@ describe(RenderDictionaryService, () => {
     await seedReading(database.dataSource, {
       definition: "Not new.",
       form: "unnew",
-      parts: [withPrefix, bare],
+      parts: [{ morphemeId: unPrefix }, bare],
       reviewDecision: "approved",
       surveyId,
     });

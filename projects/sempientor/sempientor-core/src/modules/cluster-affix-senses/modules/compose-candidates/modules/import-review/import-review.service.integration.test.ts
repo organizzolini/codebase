@@ -333,10 +333,15 @@ describe(ImportReviewService, () => {
     const [other] = await database.dataSource.query<{ id: string }[]>(
       `insert into surveys (kind, parameters) values ('morphological', '{"other": true}') returning id`,
     );
+
+    if (other === undefined) {
+      throw new Error("The other survey was not inserted");
+    }
+
     const foreign = await seedReading(database.dataSource, {
       form: "elsewhere",
       parts: [{ morphemeId: unPrefix }],
-      surveyId: other?.id ?? "",
+      surveyId: other.id,
     });
     const section = (n: number, form: string, id: string): string =>
       `\n## ${n}. ${form}\n- Candidate: ${id}\n- Decision: rejected\n- Definition:\n`;

@@ -592,6 +592,37 @@ describe("syntax utilities", () => {
         expect(text).not.toContain("not checked");
       });
 
+      it("labels only a lexicon word as an existing word, and a corpus-only form as a new coinage with its corpus count", () => {
+        const corpusOnly = renderSyntax(
+          resultWith({
+            candidates: toCandidates(
+              [
+                ranked(
+                  {
+                    corpusOccurrences: 3,
+                    flags: {
+                      attested: true,
+                      belowFloor: false,
+                      blockedByMeaning: null,
+                    },
+                  },
+                  { wordId: null },
+                ),
+              ],
+              undefined,
+            ),
+          }),
+          "markdown",
+        );
+
+        expect(corpusOnly).toContain("## 1. unkind (new coinage)");
+        expect(corpusOnly).not.toContain("existing word)");
+        expect(corpusOnly).toContain("- Flags: 3 corpus occurrences");
+        expect(corpusOnly).toContain(
+          "meaning not checked against existing words",
+        );
+      });
+
       it("marks an existing word and flags its occupants, corpus count, new sense and a reading not stored", () => {
         const shown = toCandidates(
           [
@@ -608,7 +639,7 @@ describe("syntax utilities", () => {
                   { partOfSpeech: "noun", wordId: "w2" },
                 ],
               },
-              { newSense: true, partOfSpeechMatches: null },
+              { newSense: true, partOfSpeechMatches: null, wordId: "w1" },
             ),
           ],
           {

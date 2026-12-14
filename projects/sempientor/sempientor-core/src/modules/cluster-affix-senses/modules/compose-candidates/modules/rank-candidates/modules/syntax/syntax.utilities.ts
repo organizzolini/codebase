@@ -317,7 +317,7 @@ function candidateLines(candidate: SyntaxCandidate): string[] {
 
   return [
     "",
-    `## ${String(candidate.rank)}. ${escapeMarkdown(candidate.form)} (${candidate.attested ? "existing word" : "new coinage"})`,
+    `## ${String(candidate.rank)}. ${escapeMarkdown(candidate.form)} (${candidate.wordId === null ? "new coinage" : "existing word"})`,
     "",
     `- Parts: ${candidate.parts.map((part) => partPhrase(part)).join(" + ")}`,
     `- Score: ${number(scores.combined)} (fit ${number(scores.fit)}, reading ${number(scores.score)})`,
@@ -370,7 +370,7 @@ function flagPhrases(candidate: SyntaxCandidate): string[] {
     ...(flags.partOfSpeechMatches === null
       ? ["no stored reading, so its score is the unjudged one"]
       : []),
-    ...(!candidate.attested && flags.blockedByMeaning === null
+    ...(candidate.wordId === null && flags.blockedByMeaning === null
       ? ["meaning not checked against existing words"]
       : []),
   ];
