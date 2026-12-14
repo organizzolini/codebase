@@ -23,7 +23,7 @@ import { MarkdownModule } from "../markdown/markdown.module";
 
 import { DeliveryService } from "./delivery.service";
 
-import type { ResolvedCoinagerieOutput } from "@coinagerie/input";
+import type { ResolvedCoinagerieOutput } from "@coinagerie/interface";
 
 const START = "<!-- coinagerie:start -->";
 const END = "<!-- coinagerie:end -->";

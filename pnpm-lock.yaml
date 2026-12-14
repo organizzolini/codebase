@@ -4078,9 +4078,6 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-output:
     dependencies:
-      '@coinagerie/input':
-        specifier: workspace:*
-        version: link:../coinagerie-input
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface

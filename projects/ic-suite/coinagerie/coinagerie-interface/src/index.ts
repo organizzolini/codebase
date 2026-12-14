@@ -37,5 +37,8 @@ export type {
   GlossaryDifference,
   GlossaryFormat,
   MalformedGlossaryLocation,
+  ResolvedCoinagerieJsonOutput,
+  ResolvedCoinagerieMarkdownOutput,
+  ResolvedCoinagerieOutput,
   VocabularyReport,
 } from "./modules/coinagerie-interface/coinagerie-interface.types";

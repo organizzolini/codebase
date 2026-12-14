@@ -13,8 +13,10 @@ import type {
   GlossaryFormatHandler,
   ReadDestination,
 } from "./delivery.types";
-import type { ResolvedCoinagerieOutput } from "@coinagerie/input";
-import type { GlossaryDifference } from "@coinagerie/interface";
+import type {
+  GlossaryDifference,
+  ResolvedCoinagerieOutput,
+} from "@coinagerie/interface";
 
 /**
  * Checks and writes every configured glossary destination.

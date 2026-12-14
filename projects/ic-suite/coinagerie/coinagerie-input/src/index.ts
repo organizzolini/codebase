@@ -8,7 +8,4 @@ export { ConfigurationService } from "./modules/configuration/configuration.serv
 export type {
   LoadConfigurationArguments,
   ResolvedCoinagerieConfiguration,
-  ResolvedCoinagerieJsonOutput,
-  ResolvedCoinagerieMarkdownOutput,
-  ResolvedCoinagerieOutput,
 } from "./modules/configuration/configuration.types";

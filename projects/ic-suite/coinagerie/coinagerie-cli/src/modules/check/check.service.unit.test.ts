@@ -8,10 +8,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { CheckService } from "./check.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type {
-  ResolvedCoinagerieConfiguration,
-  ResolvedCoinagerieOutput,
-} from "@coinagerie/input";
+import type { ResolvedCoinagerieConfiguration } from "@coinagerie/input";
+import type { ResolvedCoinagerieOutput } from "@coinagerie/interface";
 
 const loadConfiguration = vi.fn<ConfigurationService["loadConfiguration"]>();
 const collect = vi.fn<VocabularyService["collect"]>();

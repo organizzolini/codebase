@@ -2,6 +2,7 @@ import type {
   CoinagerieConfiguration,
   ConfigurationOverrides,
   FoldWord,
+  ResolvedCoinagerieOutput,
 } from "@coinagerie/interface";
 
 // 🏷️ Types
@@ -59,21 +60,3 @@ export interface ResolvedCoinagerieConfiguration {
   /** Words that skip every fold. */
   unfolded: string[];
 }
-
-/** A JSON destination whose path has been made absolute. */
-export interface ResolvedCoinagerieJsonOutput {
-  path: string;
-  type: "json";
-}
-
-/** A markdown destination whose path has been made absolute. */
-export interface ResolvedCoinagerieMarkdownOutput {
-  description: string | undefined;
-  path: string;
-  type: "markdown";
-}
-
-/** One destination, resolved. */
-export type ResolvedCoinagerieOutput =
-  | ResolvedCoinagerieJsonOutput
-  | ResolvedCoinagerieMarkdownOutput;

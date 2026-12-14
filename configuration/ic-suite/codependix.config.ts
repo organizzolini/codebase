@@ -674,8 +674,6 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-core",
-            "name:coinagerie-input",
             "name:coinagerie-interface",
             "name:observability",
             "name:testing",

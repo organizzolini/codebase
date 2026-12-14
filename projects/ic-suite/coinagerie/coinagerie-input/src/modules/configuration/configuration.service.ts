@@ -23,7 +23,6 @@ import type {
   LoadConfigurationArguments,
   LoadedConfiguration,
   ResolvedCoinagerieConfiguration,
-  ResolvedCoinagerieOutput,
 } from "./configuration.types";
 import type {
   CoinagerieConfiguration,
@@ -31,6 +30,7 @@ import type {
   ConfigurationOverrides,
   ExcludedWords,
   FoldWord,
+  ResolvedCoinagerieOutput,
 } from "@coinagerie/interface";
 
 /**
