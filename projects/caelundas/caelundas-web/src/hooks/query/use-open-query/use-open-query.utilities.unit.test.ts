@@ -46,6 +46,22 @@ describe("open group ids", () => {
       expect(keepOpenGroups(["/0:Body/1:Sign/2:Aries"])).toStrictEqual([]);
     });
 
+    it("keeps at most 256 ids, the shallowest first, in the order given", () => {
+      const tops = Array.from({ length: 200 }, (_, n) => `/0:top${String(n)}`);
+      const deeper = Array.from(
+        { length: 100 },
+        (_, n) => `/0:top${String(n)}/1:sub`,
+      );
+      // Deeper ids come first in the link, so their order alone would keep them.
+      const kept = keepOpenGroups([...deeper, ...tops]);
+
+      expect(kept).toHaveLength(256);
+      expect(tops.every((id) => kept.includes(id))).toBe(true);
+      expect(kept.filter((id) => id.includes("/1:"))).toStrictEqual(
+        deeper.slice(0, 56),
+      );
+    });
+
     it("keeps the order the ids were given in", () => {
       expect(
         keepOpenGroups(["/0:Body/1:Sign", "/0:Type", "/0:Body"]),

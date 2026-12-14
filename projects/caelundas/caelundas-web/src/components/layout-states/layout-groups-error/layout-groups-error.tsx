@@ -1,3 +1,5 @@
+import { Button } from "@codebase/presentation";
+
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -8,6 +10,10 @@ import type { ReactNode } from "react";
 export interface LayoutGroupsErrorProperties {
   className?: string;
   error: Error | null;
+  /**
+   * Reads again what failed; the notice offers a Retry only when given.
+   */
+  onRetry?: (() => void) | undefined;
   /**
    * What the layout is called in the notice.
    */
@@ -22,7 +28,7 @@ export interface LayoutGroupsErrorProperties {
 export function LayoutGroupsError(
   properties: Readonly<LayoutGroupsErrorProperties>,
 ): ReactNode {
-  const { className, error, subject } = properties;
+  const { className, error, onRetry, subject } = properties;
 
   // 🪝 Hooks
 
@@ -43,12 +49,23 @@ export function LayoutGroupsError(
       className={className}
       data-testid="layout-groups-error"
     >
-      <p
-        className="text-destructive px-2 text-xs"
-        role="alert"
-      >
-        {`Some of the ${subject} could not be loaded: ${error.message}`}
-      </p>
+      <div className="flex items-center gap-2 px-2">
+        <p
+          className="text-destructive text-xs"
+          role="alert"
+        >
+          {`Some of the ${subject} could not be loaded: ${error.message}`}
+        </p>
+        {onRetry === undefined ? null : (
+          <Button
+            onClick={onRetry}
+            size="sm"
+            variant="outline"
+          >
+            Retry
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

@@ -11,7 +11,10 @@ import {
   BUILDER_WAIT,
   findDayCell,
 } from "../../../../testing/calendar/calendar-page";
-import { renderCalendarRoute } from "../../../../testing/render-route";
+import {
+  readOpenLink,
+  renderCalendarRoute,
+} from "../../../../testing/render-route";
 
 // Grouped by body alone: Mars, Mercury and Venus each hold an event on the fourth of March.
 const BODY_GROUPING = encodeURIComponent(
@@ -131,6 +134,30 @@ describe("calendar layouts read their groups one level at a time", () => {
       expect(within(late).queryAllByTestId("calendar-event-pill")).toHaveLength(
         0,
       );
+    }, BUILDER_WAIT);
+  });
+
+  it("offers a Retry when an opened group's events could not be read, and Retry draws them", async () => {
+    await renderCalendarRoute(
+      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+    );
+
+    const early = await findDayCell("2026-03-02");
+
+    readServedApi().fail("blip");
+    fireEvent.click(
+      within(early).getByRole("button", { name: "Mercury, 1 events" }),
+    );
+    await screen.findByText(
+      /Some of the calendar could not be loaded: .*blip/u,
+    );
+    readServedApi().recover();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await waitFor(() => {
+      expect(
+        screen.getAllByTestId("calendar-all-week-bar").length,
+      ).toBeGreaterThan(0);
     }, BUILDER_WAIT);
   });
 
@@ -313,6 +340,12 @@ describe("calendar layouts read their groups one level at a time", () => {
       await waitFor(() => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("true");
       }, BUILDER_WAIT);
+      // Expanded is written to the link, so a shared link reproduces it.
+      await waitFor(() => {
+        expect(readOpenLink()).toStrictEqual(
+          expect.arrayContaining(["/0:tag-mercury", "/0:tag-venus"]),
+        );
+      });
 
       // Expanded steps on to Icons, which leaves Expanded, and Icons to Grouped, whose pills are named.
       const press = (): void => {
@@ -339,6 +372,9 @@ describe("calendar layouts read their groups one level at a time", () => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
         expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("true");
       }, BUILDER_WAIT);
+      await waitFor(() => {
+        expect(readOpenLink()).toStrictEqual(["/0:tag-venus"]);
+      });
     });
   });
 

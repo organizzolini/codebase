@@ -6,6 +6,7 @@ import {
   toLowerText,
 } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_KEYS } from "../../../../../../../hooks/page/use-skyfield-parameters/use-skyfield-parameters.constants";
+import { capOpenGroups } from "../../../../../../../hooks/query/use-open-query/use-open-query.utilities";
 import { FOLDABLE_STRIPS } from "../../../../../../controls/query-strip/query-strip.constants";
 import { parseCalendarSymbols } from "../../../../../../events/event-glyphs/calendar-symbols.utilities";
 import {
@@ -241,7 +242,16 @@ const queryShape = {
   }),
   limit: positiveInteger,
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
-  open: listOf(z.string().min(1)),
+  open: forgiving((value) => {
+    const ids = z
+      .array(z.string().min(1))
+      .safeParse(Array.isArray(value) ? value : [value]).data;
+
+    // A link naming more is cut to the most the table keeps, not refused.
+    return ids === undefined || ids.length === 0
+      ? undefined
+      : capOpenGroups(ids);
+  }),
   page: positiveInteger,
   // A base column spelled in capitals is read as its id; a tag's id is kept as written.
   "select.columns": listOf(

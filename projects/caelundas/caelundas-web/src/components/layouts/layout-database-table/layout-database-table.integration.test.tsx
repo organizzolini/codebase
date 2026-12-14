@@ -15,15 +15,11 @@ import {
   filterLink,
   tagRule,
 } from "../../../../testing/event-filters";
-import { renderCalendarRoute } from "../../../../testing/render-route";
-import { getRouter } from "../../../router";
+import {
+  readOpenLink,
+  renderCalendarRoute,
+} from "../../../../testing/render-route";
 import { getRangeDays } from "../../querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-
-vi.mock(import("../../../router"), async (importOriginal) => {
-  const original = await importOriginal();
-
-  return { ...original, getRouter: vi.fn(original.getRouter) };
-});
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });
@@ -58,16 +54,6 @@ async function readEventNames(): Promise<string[]> {
   await screen.findAllByTestId("event-database");
 
   return screen.getAllByTestId("event-database").map((row) => row.textContent);
-}
-
-/**
- * The groups the link holds open, as the router holds it.
- */
-function readOpenLink(): string[] {
-  const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
-  const open: unknown = router?.state.location.search.open;
-
-  return Array.isArray(open) ? (open as string[]) : [];
 }
 
 /**
@@ -222,6 +208,34 @@ describe("table layout", () => {
       ).toHaveLength(2);
     });
 
+    it("writes Expand all and then Collapse all to the link's open groups", async () => {
+      await renderCalendarRoute(levelsLink());
+
+      const table = await screen.findByTestId("layout-database-table");
+
+      await within(table).findByRole("button", { name: /2026/u });
+      fireEvent.click(
+        await screen.findByRole("button", { name: /Year options/u }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Expand all" }),
+      );
+      await within(table).findByRole("button", { name: /March/u });
+
+      expect(readOpenLink()).toStrictEqual([year]);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: /Year options/u }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Collapse all" }),
+      );
+
+      await waitFor(() => {
+        expect(readOpenLink()).toStrictEqual([]);
+      });
+    });
+
     it("keeps a group opened on one page of the top level open in the link when the strip moves to another page", async () => {
       const days = encodeURIComponent(JSON.stringify([{ field: "day" }]));
 
@@ -354,6 +368,27 @@ describe("table layout", () => {
       expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
     });
 
+    it("offers a Retry when a group's children could not be read, and Retry reads them", async () => {
+      await renderCalendarRoute(levelsLink());
+
+      const table = await screen.findByTestId("layout-database-table");
+      const header = await within(table).findByRole("button", {
+        name: /2026/u,
+      });
+
+      readServedApi().fail("blip");
+      fireEvent.click(header);
+
+      await screen.findByText(/Some of the table could not be loaded: .*blip/u);
+      readServedApi().recover();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await within(table).findByRole("button", { name: /March/u });
+      await waitFor(() => {
+        expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      });
+    });
+
     it("reads the next page of a group's events when Show more is pressed", async () => {
       serveCalendarApi({
         events: [
@@ -384,6 +419,22 @@ describe("table layout", () => {
       );
 
       expect(pages.map((read) => read.page?.page)).toStrictEqual([1, 2]);
+    });
+
+    it("keeps every tag on an open group's events with colors on, so names tint", async () => {
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${encodeURIComponent(JSON.stringify([{ field: "year" }]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
+      );
+      await screen.findAllByTestId("event-database");
+
+      expect(readServedApi().requests.eventPages[0]?.select).toStrictEqual({
+        columns: ["name", "start", "end"],
+      });
+      expect(
+        screen
+          .getAllByTestId("table-name-cell")
+          .some((cell) => cell.getAttribute("style") !== null),
+      ).toBe(true);
     });
 
     it("shows the groups a link holds open, read with the first level", async () => {

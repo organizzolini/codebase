@@ -328,6 +328,25 @@ describe("calendar timeline", () => {
       await expect(findTimelineRows()).resolves.toStrictEqual(["20264", ""]);
     });
 
+    it("offers a Retry when a page it reads fails, and Retry reads it and draws the bars", async () => {
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      );
+
+      const toggle = await findYearToggle();
+
+      readServedApi().fail("page lost");
+      fireEvent.click(toggle);
+      await screen.findByText(/Some of the timeline could not be loaded/u);
+      readServedApi().recover();
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await screen.findByRole("button", { name: /^Mercury Retrograde/u });
+      await waitFor(() => {
+        expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      });
+    });
+
     it("keeps the Gantt drawn while a new scale reads its top level", async () => {
       await renderCalendarRoute(
         `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,

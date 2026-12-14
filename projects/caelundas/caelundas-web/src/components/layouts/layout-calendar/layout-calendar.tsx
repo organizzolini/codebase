@@ -134,6 +134,9 @@ export function LayoutCalendar(
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleRetry = (): void => {
+    levels.retry(open.state.expanded);
+  };
 
   // ♻️ Lifecycle
 
@@ -152,6 +155,7 @@ export function LayoutCalendar(
     >
       <LayoutGroupsError
         error={levels.error}
+        onRetry={handleRetry}
         subject="calendar"
       />
       <CalendarGroupsContext value={shared.value}>

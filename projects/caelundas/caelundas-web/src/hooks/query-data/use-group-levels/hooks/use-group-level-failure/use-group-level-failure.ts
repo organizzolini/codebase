@@ -14,7 +14,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Holds the failure of the last read that failed, and ends it when its own parent answers.
+ * Holds the failure of the last read that failed, and ends it once every parent it names has answered.
  */
 export function useGroupLevelFailure(
   options: UseGroupLevelFailureOptions,
@@ -43,7 +43,7 @@ export function useGroupLevelFailure(
     [latest],
   );
 
-  // An answer ends a failure only for the query asked, and only when it covers every parent the failure names.
+  // An answer ends a failure for the query asked, and strikes the parents it covers off the failure's; the last one ends it.
   const clear = useCallback(
     (asked: string, parents: readonly string[]): void => {
       setFailure((kept) => {
@@ -51,14 +51,22 @@ export function useGroupLevelFailure(
           return kept;
         }
 
-        // A loop keeps the call stack flat; one parent the answer lacks keeps the failure.
+        const remaining: string[] = [];
+
+        // A loop keeps the call stack flat.
         for (const parent of kept.parents) {
           if (!parents.includes(parent)) {
-            return kept;
+            remaining.push(parent);
           }
         }
 
-        return null;
+        if (remaining.length === 0) {
+          return null;
+        }
+
+        return remaining.length === kept.parents.length
+          ? kept
+          : { ...kept, parents: remaining };
       });
     },
     [],

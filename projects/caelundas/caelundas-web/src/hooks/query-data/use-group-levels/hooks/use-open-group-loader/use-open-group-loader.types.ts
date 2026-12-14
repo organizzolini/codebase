@@ -5,6 +5,23 @@ import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-grou
 // 🏷️ Types
 
 /**
+ * What the loader has asked of one query.
+ */
+export interface Asked {
+  claimed: Set<string>;
+  gate: Gate;
+  key: string;
+}
+
+/**
+ * The events reads in flight, and those waiting for one to end.
+ */
+export interface Gate {
+  active: number;
+  waiting: (() => void)[];
+}
+
+/**
  * What the loader reads with, and what it reads for.
  */
 export interface OpenGroupLoaderInput {

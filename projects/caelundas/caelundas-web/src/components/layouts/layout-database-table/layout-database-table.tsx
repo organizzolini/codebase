@@ -6,6 +6,7 @@ import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../../hooks/query/use-group-query/hooks/use-table-columns/use-table-columns";
 import { useTableQuery } from "../../../hooks/query/use-group-query/hooks/use-table-query/use-table-query";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { LayoutDatabaseTableSkeleton } from "./components/layout-database-table-skeleton/layout-database-table-skeleton";
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
@@ -115,6 +116,9 @@ export function LayoutDatabaseTable(
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleRetry = (): void => {
+    levels.retry(open.state.expanded);
+  };
 
   // ♻️ Lifecycle
 
@@ -138,6 +142,11 @@ export function LayoutDatabaseTable(
       data-testid="layout-database-table"
     >
       <div className="flex h-full flex-col border-t">
+        <LayoutGroupsError
+          error={levels.error}
+          onRetry={handleRetry}
+          subject="table"
+        />
         <TableHeadStrip
           columns={columns}
           onColumnsChange={onColumnsChange}

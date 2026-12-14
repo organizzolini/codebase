@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { LayoutGroupsError } from "./layout-groups-error";
 
@@ -40,5 +40,31 @@ describe(LayoutGroupsError, () => {
     );
 
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("offers a retry that reads again what failed", () => {
+    const onRetry = vi.fn();
+
+    render(
+      <LayoutGroupsError
+        error={new Error("page lost")}
+        onRetry={onRetry}
+        subject="timeline"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers no retry when the layout names no handler", () => {
+    render(
+      <LayoutGroupsError
+        error={new Error("page lost")}
+        subject="timeline"
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 });

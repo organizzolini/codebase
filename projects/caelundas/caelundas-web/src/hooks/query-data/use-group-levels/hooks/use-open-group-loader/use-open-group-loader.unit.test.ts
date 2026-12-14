@@ -152,5 +152,123 @@ describe(useOpenGroupLoader, () => {
         ]);
       });
     });
+
+    it("reads a group's events again once it is closed and opened after the read failed", async () => {
+      const readEvents = vi
+        .fn()
+        .mockRejectedValueOnce(new Error("down"))
+        .mockResolvedValue(undefined);
+      const { rerender } = renderHook(
+        ({ open }: { open: string[] }) => {
+          const held = useGroupLevelStore(QUERY, new Set(open), undefined);
+
+          useOpenGroupLoader({
+            clear: vi.fn(),
+            fail: vi.fn(),
+            held,
+            readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
+          });
+        },
+        { initialProps: { open: ["/0:tag-venus"] } },
+      );
+
+      await waitFor(() => {
+        expect(readEvents).toHaveBeenCalledTimes(1);
+      });
+      rerender({ open: [] });
+      rerender({ open: ["/0:tag-venus"] });
+
+      await waitFor(() => {
+        expect(readEvents).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    it("reads a batch of parents again once they are closed and opened after the read failed", async () => {
+      const readLevels = vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockRejectedValueOnce(new Error("down"))
+        .mockResolvedValue([]);
+      const query = {
+        ...QUERY,
+        grouping: { levels: [{ field: "tag:body" }, { field: "tag:sign" }] },
+      };
+      const { rerender } = renderHook(
+        ({ open }: { open: string[] }) => {
+          const held = useGroupLevelStore(query, new Set(open), undefined);
+
+          useOpenGroupLoader({
+            clear: vi.fn(),
+            fail: vi.fn(),
+            held,
+            readers: {
+              readEvents: vi.fn().mockResolvedValue(undefined),
+              readLevels,
+            },
+          });
+        },
+        { initialProps: { open: ["/0:a"] } },
+      );
+
+      await waitFor(() => {
+        expect(readLevels).toHaveBeenCalledTimes(2);
+      });
+      rerender({ open: [] });
+      rerender({ open: ["/0:a"] });
+
+      await waitFor(() => {
+        expect(readLevels).toHaveBeenCalledTimes(3);
+      });
+    });
+  });
+
+  describe("the open leaves", () => {
+    it("reads at most six groups' events at once, and the rest as those answer", async () => {
+      const ids = Array.from({ length: 10 }, (_, n) => `/0:g${String(n)}`);
+      const reads = { active: 0, answers: [] as (() => void)[], most: 0 };
+      const readEvents = vi.fn().mockImplementation(async () => {
+        reads.active += 1;
+        reads.most = Math.max(reads.most, reads.active);
+        await new Promise<void>((resolve) => {
+          reads.answers.push(resolve);
+        });
+        reads.active -= 1;
+      });
+      const answerOne = async (): Promise<void> => {
+        reads.answers.shift()?.();
+        await waitFor(() => {
+          expect(reads.active).toBeLessThanOrEqual(6);
+        });
+      };
+
+      renderHook(() => {
+        const held = useGroupLevelStore(
+          {
+            days: ["2026-03-01", "2026-03-31"],
+            grouping: { levels: [{ field: "tag:body" }] },
+          },
+          new Set(ids),
+          undefined,
+        );
+
+        useOpenGroupLoader({
+          clear: vi.fn(),
+          fail: vi.fn(),
+          held,
+          readers: { readEvents, readLevels: vi.fn().mockResolvedValue([]) },
+        });
+      });
+
+      await waitFor(() => {
+        expect(readEvents).toHaveBeenCalledTimes(6);
+      });
+
+      while (readEvents.mock.calls.length < ids.length) {
+        await answerOne();
+      }
+
+      expect(reads.most).toBe(6);
+      expect(readEvents.mock.calls.map(([id]) => id)).toStrictEqual(ids);
+    });
   });
 });

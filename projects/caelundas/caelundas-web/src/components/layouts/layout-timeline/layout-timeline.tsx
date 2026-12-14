@@ -132,6 +132,9 @@ export function LayoutTimeline(
   // 🏗 Setup
 
   // 💪 Handlers
+  const handleRetry = (): void => {
+    levels.retry(open.state.expanded);
+  };
 
   // ♻️ Lifecycle
 
@@ -163,6 +166,7 @@ export function LayoutTimeline(
     >
       <LayoutGroupsError
         error={levels.error}
+        onRetry={handleRetry}
         subject="timeline"
       />
       <Gantt<TimelineBar>

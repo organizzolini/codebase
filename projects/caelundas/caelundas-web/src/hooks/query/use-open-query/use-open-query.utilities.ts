@@ -1,4 +1,28 @@
+import { MAXIMUM_OPEN_GROUPS } from "./use-open-query.constants";
+
 // 🌎 Public Functions
+
+/**
+ * At most the most ids the link keeps, shallowest first then in order, so a parent outlasts its children.
+ */
+export function capOpenGroups(ids: readonly string[]): string[] {
+  if (ids.length <= MAXIMUM_OPEN_GROUPS) {
+    return [...ids];
+  }
+
+  const kept = new Set(
+    ids
+      .map((id, position) => ({
+        depth: id.match(/\/\d+:/gu)?.length ?? 0,
+        position,
+      }))
+      .toSorted((a, b) => a.depth - b.depth || a.position - b.position)
+      .slice(0, MAXIMUM_OPEN_GROUPS)
+      .map(({ position }) => position),
+  );
+
+  return ids.filter((_id, position) => kept.has(position));
+}
 
 /**
  * The ids whose parent is open too, the top level always open: a child of a closed group is dropped with its own children.
@@ -6,16 +30,18 @@
 export function keepOpenGroups(ids: readonly string[]): string[] {
   const open = new Set(ids);
 
-  return ids.filter((id) => {
-    let parent = parentOfGroupId(id);
+  return capOpenGroups(
+    ids.filter((id) => {
+      let parent = parentOfGroupId(id);
 
-    // A loop rather than a recursion keeps the call stacks shallow.
-    while (parent !== "" && open.has(parent)) {
-      parent = parentOfGroupId(parent);
-    }
+      // A loop rather than a recursion keeps the call stacks shallow.
+      while (parent !== "" && open.has(parent)) {
+        parent = parentOfGroupId(parent);
+      }
 
-    return parent === "";
-  });
+      return parent === "";
+    }),
+  );
 }
 
 // Assumes no key holds "/<n>:": derived period keys never do, and tag ids were not checked for it.

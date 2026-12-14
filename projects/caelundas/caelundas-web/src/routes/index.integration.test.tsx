@@ -817,12 +817,18 @@ describe("index", () => {
         },
       });
 
-      await waitFor(
-        () => {
-          expect(readServedApi().requests.eventPages).toHaveLength(3);
-        },
-        { timeout: 30_000 },
-      );
+      await waitFor(() => {
+        expect(readServedApi().requests.eventPages).toHaveLength(3);
+      });
+
+      // The week draws what the pages brought in, the busy events with no tag as a group of their own, not only asks for them.
+      await waitFor(() => {
+        expect(
+          [
+            ...document.querySelectorAll('[data-slot="event-calendar-event"]'),
+          ].some((drawn) => drawn.textContent.includes("No Tags")),
+        ).toBe(true);
+      }, BUILDER_WAIT);
 
       const pages = readServedApi().requests.eventPages;
 

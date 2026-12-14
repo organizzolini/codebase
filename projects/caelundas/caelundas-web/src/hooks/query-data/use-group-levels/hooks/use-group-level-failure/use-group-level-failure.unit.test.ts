@@ -68,7 +68,7 @@ describe(useGroupLevelFailure, () => {
     expect(reads.readParents).not.toHaveBeenCalled();
   });
 
-  it("ends a batch's failure only when an answer covers every parent of it", () => {
+  it("ends a batch's failure once every parent it names has been answered, across separate answers", () => {
     const { result } = renderHook(() => useGroupLevelFailure({ latest }));
 
     act(() => {
@@ -80,10 +80,10 @@ describe(useGroupLevelFailure, () => {
       result.current.clear("k", ["a"]);
     });
 
-    expect(result.current.failure).not.toBeNull();
+    expect(result.current.failure?.parents).toStrictEqual(["b"]);
 
     act(() => {
-      result.current.clear("k", ["a", "b"]);
+      result.current.clear("k", ["b"]);
     });
 
     expect(result.current.failure).toBeNull();

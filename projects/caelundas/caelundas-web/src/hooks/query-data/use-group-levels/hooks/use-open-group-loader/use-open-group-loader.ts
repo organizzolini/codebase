@@ -6,10 +6,17 @@ import {
   findMissing,
 } from "../../use-group-levels.utilities";
 
-import { EVENTS_READ } from "./use-open-group-loader.constants";
+import {
+  EVENTS_READ,
+  MAXIMUM_EVENT_READS,
+} from "./use-open-group-loader.constants";
 
 import type { FailedRead } from "../use-group-level-failure/use-group-level-failure.types";
-import type { OpenGroupLoaderInput } from "./use-open-group-loader.types";
+import type {
+  Asked,
+  Gate,
+  OpenGroupLoaderInput,
+} from "./use-open-group-loader.types";
 
 // 🧩 Hook
 
@@ -20,7 +27,11 @@ export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,
 ): void {
   // 🪝 Hooks
-  const asked = useReference({ claimed: new Set<string>(), key: "" });
+  const asked = useReference<Asked>({
+    claimed: new Set<string>(),
+    gate: { active: 0, waiting: [] },
+    key: "",
+  });
 
   // 🏗 Setup
   const { clear, fail, held, readers } = input;
@@ -37,14 +48,19 @@ export function useOpenGroupLoader(
 
     // A query returned to starts with nothing asked, as its store does.
     if (asked.current.key !== key) {
-      asked.current = { claimed: new Set<string>(), key };
+      asked.current = {
+        claimed: new Set<string>(),
+        gate: { active: 0, waiting: [] },
+        key,
+      };
     }
 
-    const claim = (id: string, what: string): boolean => {
-      const claimed = `${what}\n${id}`;
-      const isNew = !asked.current.claimed.has(claimed);
+    const { claimed, gate } = asked.current;
 
-      asked.current.claimed.add(claimed);
+    const claim = (id: string, what: string): boolean => {
+      const isNew = !claimed.has(`${what}\n${id}`);
+
+      claimed.add(`${what}\n${id}`);
 
       return isNew;
     };
@@ -71,6 +87,9 @@ export function useOpenGroupLoader(
           key,
           parents: [TOP_LEVEL],
           read: { depth: 1, kind: "levels", page: topPage },
+          release: () => {
+            claimed.delete(`level\n${TOP_LEVEL}`);
+          },
         },
       );
     }
@@ -82,17 +101,28 @@ export function useOpenGroupLoader(
         key,
         parents,
         read: { depth: 1, kind: "levels", page: 1 },
+        release: () => {
+          for (const id of parents) {
+            claimed.delete(`level\n${id}`);
+          }
+        },
       });
     }
 
     for (const id of missing.events.filter((id_) => claim(id_, "events"))) {
-      settle(readEvents(id), {
-        clear,
-        fail,
-        key,
-        parents: [id],
-        read: EVENTS_READ,
-      });
+      settle(
+        queueRead(gate, async () => readEvents(id)),
+        {
+          clear,
+          fail,
+          key,
+          parents: [id],
+          read: EVENTS_READ,
+          release: () => {
+            claimed.delete(`events\n${id}`);
+          },
+        },
+      );
     }
   }, [clear, fail, key, latest, openKey, readEvents, readLevels, store]);
 
@@ -102,7 +132,36 @@ export function useOpenGroupLoader(
 // 🔏 Private Functions
 
 /**
- * Ends the failure an answer covers, or notes a failed read under every parent it asked.
+ * Runs the read when fewer than the most are in flight, else when one of them ends.
+ */
+async function queueRead(
+  gate: Gate,
+  read: () => Promise<unknown>,
+): Promise<unknown> {
+  if (gate.active < MAXIMUM_EVENT_READS) {
+    gate.active += 1;
+  } else {
+    // A slot that frees passes to the next waiting read as it is, so the count stays.
+    await new Promise<void>((resolve) => {
+      gate.waiting.push(resolve);
+    });
+  }
+
+  try {
+    return await read();
+  } finally {
+    const next = gate.waiting.shift();
+
+    if (next === undefined) {
+      gate.active -= 1;
+    } else {
+      next();
+    }
+  }
+}
+
+/**
+ * Ends the failure an answer covers, or notes a failed read under every parent it asked and lets them be asked again.
  */
 function settle(
   read: Promise<unknown>,
@@ -112,6 +171,7 @@ function settle(
     key: string;
     parents: readonly string[];
     read: FailedRead;
+    release: () => void;
   }>,
 ): void {
   const { clear, fail, key, parents } = outcome;
@@ -121,6 +181,8 @@ function settle(
       clear(key, parents);
     },
     (error: unknown) => {
+      // A claim kept would stop closing and opening the group from reading it again.
+      outcome.release();
       fail(error, parents, outcome.read);
     },
   );
