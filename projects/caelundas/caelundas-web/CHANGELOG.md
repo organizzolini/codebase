@@ -1,3 +1,9 @@
+## 0.0.37 (2026-12-14)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ finish the hook rules the layouts rebuild deferred ([#3183](https://github.com/organizzolini/codebase/pull/3183), [#3042](https://github.com/organizzolini/codebase/issues/3042))
+
 ## 0.0.36 (2026-12-13)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

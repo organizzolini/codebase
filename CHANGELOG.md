@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.4](https://github.com/organizzolini/codebase/compare/v6.38.3...v6.38.4) (2026-12-14)
+
+### 📝 Documentation
+
+* **documentation:** 📝 add ACCESSIBILITY.md ([#3181](https://github.com/organizzolini/codebase/issues/3181)) ([b7dadca](https://github.com/organizzolini/codebase/commit/b7dadcadd758038755852cd6e9438998caee1113)), closes [#3182](https://github.com/organizzolini/codebase/issues/3182)
+* **documentation:** 📝 name the accessibility owner left as a template placeholder ([#3187](https://github.com/organizzolini/codebase/issues/3187)) ([a591252](https://github.com/organizzolini/codebase/commit/a591252d282d7641d2d1e6cd581f7985291e9ce8)), closes [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3186](https://github.com/organizzolini/codebase/issues/3186) [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ finish the hook rules the layouts rebuild deferred ([#3183](https://github.com/organizzolini/codebase/issues/3183)) ([3584997](https://github.com/organizzolini/codebase/commit/3584997773740cc0459e305d2c98db9f36a8149c)), closes [#3042](https://github.com/organizzolini/codebase/issues/3042) [#3086](https://github.com/organizzolini/codebase/issues/3086) [#3099](https://github.com/organizzolini/codebase/issues/3099) [#3043](https://github.com/organizzolini/codebase/issues/3043) [#3046](https://github.com/organizzolini/codebase/issues/3046)
+
 ## [6.38.3](https://github.com/organizzolini/codebase/compare/v6.38.2...v6.38.3) (2026-12-13)
 
 ### 🐛 Bug Fixes
