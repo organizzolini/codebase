@@ -15,16 +15,16 @@ Every shape below has a conformetry generator, and the generator's template is
 also the standard the file is validated against. Generate rather than writing
 the file by hand:
 
-| Shape                       | Generator                                                                                                                                                        | Lands in                                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                                                                                   | `src/components/user-card/`                             |
-| Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                | `src/components/user-card/user-avatar.tsx`              |
-| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>` (add `--directory=<path>/src/hooks/<group>` to land it in a grouping folder)            | `src/hooks/use-user/`, or `src/hooks/<group>/use-user/` |
-| Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                    | `src/hooks/use-user/use-user-name.ts`                   |
-| Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`) | `src/components/user-card/user-card.types.ts`           |
-| Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`                                                                           | `src/routes/word.$id.tsx`                               |
-| Server functions            | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                 | `src/modules/bookmarks/`                                |
-| Application                 | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                       | `projects/<name>/`                                      |
+| Shape                       | Generator                                                                                                                                                        | Lands in                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>` (add `--parent=<component>` to nest it in that component's `components/`)         | `src/components/user-card/`, or `.../<parent>/components/user-card/` |
+| Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                | `src/components/user-card/user-avatar.tsx`                           |
+| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>` (add `--parent=<hook>` to nest it in that hook's `hooks/`)                              | `src/hooks/use-user/`, or `.../<parent>/hooks/use-user/`             |
+| Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                    | `src/hooks/use-user/use-user-name.ts`                                |
+| Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`) | `src/components/user-card/user-card.types.ts`                        |
+| Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`                                                                           | `src/routes/word.$id.tsx`                                            |
+| Server functions            | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                 | `src/modules/bookmarks/`                                             |
+| Application                 | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                       | `projects/<name>/`                                                   |
 
 A template is the standard its instances are validated against, bodies
 included: every declaration, statement, and section comment it writes must
@@ -37,33 +37,44 @@ In a React application — a project tagged `framework:react` and
 `type:application` — every file in `src/` is one kind, and ESLint fails a file
 that holds anything else:
 
-| File                                           | Holds only                                                           |
-| ---------------------------------------------- | -------------------------------------------------------------------- |
-| `src/components/<feature>/<folder>/<name>.tsx` | Imports, one exported component, and its exported `<Name>Properties` |
-| `src/hooks/<folder>/use-<name>.ts`             | Imports and one exported hook                                        |
-| `src/routes/<route>.tsx`                       | Imports, the exported `Route`, and the components it renders         |
-| `*.types.ts`                                   | Types and interfaces                                                 |
-| `*.constants.ts`                               | `const` declarations, and the `Error` classes thrown beside them     |
-| `*.utilities.ts`                               | Function declarations                                                |
+| File                                 | Holds only                                                           |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| `src/components/<name>/<name>.tsx`   | Imports, one exported component, and its exported `<Name>Properties` |
+| `src/hooks/use-<name>/use-<name>.ts` | Imports and one exported hook                                        |
+| `src/routes/<route>.tsx`             | Imports, the exported `Route`, and the components it renders         |
+| `*.types.ts`                         | Types and interfaces                                                 |
+| `*.constants.ts`                     | `const` declarations, and the `Error` classes thrown beside them     |
+| `*.utilities.ts`                     | Function declarations                                                |
 
 `src/` holds `components/`, `hooks/`, and `routes/`, and every component and
-hook sits in a folder of its own (a hooks folder that outgrows twelve entries groups its hook folders under feature folders, `src/hooks/<group>/use-<name>/`) with its `.types.ts`, `.constants.ts`, and
-`.utilities.ts`, the way a NestJS service sits in its module. `src/components/`
-holds feature folders — components that work together, such as the calendar's
-views — and each feature folder holds component folders. A component folder
-that outgrows twelve entries moves its parts into child component folders
-under its own `components/`, and a hook folder into child hook folders under
-`hooks/`, the way a module nests child modules under `modules/`. The folder
-generators write all of them (pass `--directory` naming the parent's
-`components/` or `hooks/` folder for a child); the file generators add another component or
-hook to a folder that exists at any depth, so a component can still be split into parts.
-Code several components or hooks share goes in the folder that owns it most
-naturally, under its own name, such as `calendar-window.utilities.ts` inside
-`src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
-`lib/` folders are not allowed, and any other `.ts` file in `src/` — a barrel
-`index.ts`, a loose helper — fails as a kind it is not. A folder's own
-constants, types, or utilities file is optional: generate it when the folder
-needs one, and a utilities file comes with its unit test.
+hook sits in a folder of its own, with its `.types.ts`, `.constants.ts`, and
+`.utilities.ts`, the way a NestJS service sits in its module. **A unit nests
+under what uses it, never under a topic.** `src/components/` and `src/hooks/`
+hold only component and hook folders: a topic folder such as
+`src/components/widgets/` or a grouping folder such as `src/hooks/<group>/` is
+rejected by the structure rule. A part used by one component moves into a child
+component folder under that component's `components/`, and a part used by one
+hook into a child hook folder under its `hooks/`, the way a module nests child
+modules under `modules/`. A component may also own hooks under its `hooks/`; a
+hook never owns components. Pass `--parent=<name>` to a folder generator (the
+`parent` input under Nx) to nest the new unit; the file generators add another
+component or hook to a folder that exists at any depth, so a component can
+still be split into parts. A part shared by several units belongs in the
+nearest folder that all of them sit under. Code several components or hooks
+share goes in the folder that owns it most naturally, under its own name, such
+as `calendar-window.utilities.ts` inside `src/components/events-calendar/`.
+`constants/`, `types/`, `utilities/`, and `lib/` folders are not allowed, and
+any other `.ts` file in `src/` — a barrel `index.ts`, a loose helper — fails as
+a kind it is not. A folder's own constants, types, or utilities file is
+optional: generate it when the folder needs one, and a utilities file comes
+with its unit test.
+
+A project's units are validated against the nested templates only when it
+carries the `layout:nested` tag, which marks a project whose units already
+conform; a project without it keeps its older units unvalidated until they are
+rebuilt through the generators. Folder breadth is gated by codometer: no folder
+holds more than twelve entries, and the count of folders over eight may only
+descend.
 
 > ✅ **Best practice:** Logic a component or hook calls belongs in a hook, with its private helpers inline under `// 🔏 Private Functions`. A utilities file stays only for a caller that cannot call hooks: a function run at module load, a route loader or `validateSearch`, a server function, an Nx executor, or a test helper. Convert a call chain together, since a hook cannot be called from a utility.
 >

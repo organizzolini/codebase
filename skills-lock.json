@@ -15,7 +15,7 @@
     "callidescope-trace": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
       "sourceType": "local",
-      "computedHash": "4f07ec217f129df08618f3a800dcbdff6313e0a929f09a2bce59767e1d1771ca"
+      "computedHash": "2a93326f3c743a1b41eee4d4058c461ab4839eba30be15ca24fa160aa8260e7f"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
@@ -30,12 +30,12 @@
     "codometer-measure": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local",
-      "computedHash": "86afe73c0a68e546cb075433b9ababccb235c29c3d47bbd280cd4aa8027ede45"
+      "computedHash": "f611abf046919752193aa4679e5d6e9bca45161e442a76a8bc8ac0af01ee83f5"
     },
     "codometer-review": {
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local",
-      "computedHash": "d33f716e6d250fa7cdef7a481ef77069c94669db2e3f91cda82967e98e4b9a70"
+      "computedHash": "e5779024c8cc2142bb72843f2200e37dcda891902a1393e281a4bfadb8b1f3e0"
     },
     "coinagerie-define": {
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
@@ -50,7 +50,7 @@
     "conformetry-generate": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-generate",
       "sourceType": "local",
-      "computedHash": "a24f1b502a50665646e75b93fd017b1689daf1c27ea6825d9b46a3033412d4e9"
+      "computedHash": "760f8e817a9e91cd54612b20e23a090bf5d0fb9ce2dcb2735bccd1d6fc47e087"
     },
     "conformetry-review": {
       "source": "./projects/ic-suite/conformetry/conformetry-agents/skills/conformetry-review",

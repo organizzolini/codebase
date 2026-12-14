@@ -33,6 +33,11 @@ The four optional React limits (`maximumComponentDepth`,
 `maximumComponentBreadth`, `maximumDomDepth`, `maximumDomBreadth`) have no
 default, and command-line overrides cannot supply an unset one.
 
+**Breadth descends, and depth may rise in the commit that lowers it.** A
+project's own number is its measured breadth, and it only goes down; narrowing
+a callable adds frames, so the project's depth may go up in that same commit.
+Never raise breadth to make room.
+
 **Breadth has no default, on purpose.** Until something picks a number, breadth
 is reported without being gated, and `--check breadth` is refused rather than
 falling back to an unbounded limit that looks like passing. It takes a

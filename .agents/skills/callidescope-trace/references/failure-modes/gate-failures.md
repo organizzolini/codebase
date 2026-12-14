@@ -61,7 +61,9 @@ A callable calls more callables directly than `limits.maximumCallableBreadth`.
 Breadth has no default, so this only happens in a project whose own file chose
 a number. **Split the callable along the responsibilities its callees already
 group into**; do not inline. Run `breadth` against its address to see callees
-and callers side by side before choosing the seam.
+and callers side by side before choosing the seam. Breadth only descends, and
+narrowing a callable adds frames, so depth may rise in the same commit: raise
+that project's depth number there, never its breadth.
 
 ## A React gate that failed
 

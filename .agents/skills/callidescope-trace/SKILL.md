@@ -65,7 +65,8 @@ results for addressed component roots when React limits are configured.
   exceeds `limits.maximumCallableDepth`.
 - **Breadth.** How many callables one callable calls directly. Always reported;
   gated only when a project declares `limits.maximumCallableBreadth`, the one
-  limit with no default.
+  limit with no default. A project's breadth only descends; its depth may
+  rise in the commit that lowers breadth.
 - **Each finding carries the limit it was weighed against.** That limit belongs
   to the project owning the stack's root, so one report can hold several
   numbers, and identical stacks in two projects can differ in verdict.
