@@ -131,6 +131,26 @@ describe(CatalogIngestService, () => {
     expect(tree.remove).toHaveBeenCalledWith(stale);
   });
 
+  it("removes the deepest stale expressions first, so a child goes before its parent", async () => {
+    const { instance } = await buildTestingModule(CatalogIngestService);
+    const parent = Object.assign(new MetricExpression(), {
+      id: "p",
+      path: "retired/0",
+    });
+    const child = Object.assign(new MetricExpression(), {
+      id: "c",
+      path: "retired/0/1",
+    });
+    const { manager, tree } = catalogManager([parent, child]);
+
+    await instance.write(manager);
+
+    expect(tree.remove.mock.calls.map(([node]) => node.path)).toStrictEqual([
+      "retired/0/1",
+      "retired/0",
+    ]);
+  });
+
   it("rejects a catalog whose rows it cannot find after upserting", async () => {
     const { instance } = await buildTestingModule(CatalogIngestService);
     const manager = createMock<EntityManager>();

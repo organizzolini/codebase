@@ -334,7 +334,7 @@ function isDefaultCaps(caps: SequenceCaps): boolean {
 function rangeSlug(start: number, end: number, width: number): string {
   if (Number.isInteger(width)) return `${start}-${end - 1}`;
 
-  const decimals = String(width).split(".")[1]?.length ?? 0;
+  const decimals = String(width).replace(/^\d*\.?/, "").length;
   return start.toFixed(decimals).replace(".", "-");
 }
 

@@ -48,7 +48,7 @@ describe(NumbersIngestService, () => {
 
     await instance.write(
       manager,
-      instance.compute(2500, DEFAULT_SEQUENCE_CAPS),
+      instance.compute(BATCH_SIZE + 1, DEFAULT_SEQUENCE_CAPS),
     );
 
     const sizes = manager.insert.mock.calls.map(([, items]) =>
