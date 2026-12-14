@@ -8,6 +8,7 @@ import {
   vi,
 } from "vitest";
 
+import { CheckpointerService } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -461,6 +462,55 @@ describe(SemantService, () => {
       readings: [],
       source: "none",
     });
+  });
+
+  it("reads the word splits with the legacy affix tables emptied, and records the query in one new thread", async () => {
+    expect.hasAssertions();
+
+    const { schema } = database.module.get(CheckpointerService).connection();
+    const threads = async (): Promise<number> => {
+      const [row] = await database.dataSource.query<{ count: string }[]>(
+        `select count(distinct thread_id) as count from "${schema}".checkpoints`,
+      );
+
+      return Number(row?.count);
+    };
+    const shape = (
+      readings: readonly {
+        morphemes: readonly { form: string; kind: string }[];
+        stated: boolean;
+      }[],
+    ): unknown[] =>
+      readings.map(({ morphemes, stated }) => [
+        morphemes.map(({ form, kind }) => `${kind}:${form}`).join("+"),
+        stated,
+      ]);
+    const before = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "unhappiness",
+    });
+    const statedBefore = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "unhappy",
+    });
+
+    // Word affixes reference affixes, and both are read by no reader now.
+    await database.dataSource.query("delete from word_affixes");
+    await database.dataSource.query("delete from affixes");
+
+    const threadsBefore = await threads();
+    const result = await serviceWith().service.semant({ word: "unhappy" });
+
+    expect(shape(result.readings)).toStrictEqual(shape(statedBefore.sequences));
+    expect(result.readings[0]?.stated).toBe(true);
+
+    const after = await morphemizer.morphemizeWord({
+      limit: 3,
+      word: "unhappiness",
+    });
+
+    expect(shape(after.sequences)).toStrictEqual(shape(before.sequences));
+    await expect(threads()).resolves.toBe(threadsBefore + 1);
   });
 
   it("throws a typed model error when the model has no reply, naming the cause", async () => {

@@ -183,7 +183,7 @@ describe(MorphemizeWordService, () => {
       { form: "happy", kind: "root" },
       { form: "ness", kind: "suffix" },
     ]);
-    // The member keeps its legacy word affix, a foreign key until Task 16; its count is read by sense.
+    // A member's legacy word affix is a required foreign key until Task 16; the count reads the sense.
     await database.dataSource.query(
       `with l as (
          insert into word_affixes (word_id, affix_id, stem)

@@ -9,7 +9,7 @@ import { SemantService } from "./semant.service";
 /**
  * Registers the semant service over the morphemizer, which reads only the
  * database, the synthesizer, whose model binds to OpenRouter on first use, and
- * the graph runs that save each query's thread, so importing it never fails at boot.
+ * the graph runs that record each query. Importing it never fails at boot.
  */
 @Module({
   controllers: [],
