@@ -29,7 +29,7 @@ export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 /** Rewrite rounds a thread runs, each followed by a distinctness check. */
 export const AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS = 3;
 
-/** Supersteps a thread may take, with headroom: one check per rewrite round, plus the final check. */
+/** Supersteps a thread may take: two per rewrite round, plus headroom. */
 export const AFFIRMATION_RECURSION_LIMIT =
   16 + 2 * AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS;
 

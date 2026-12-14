@@ -42,7 +42,7 @@ export interface ClashRewriteUpdate {
   readonly validationFailures: readonly string[];
 }
 
-/** What a model call wrote: its record, usage and the texts worth reviewing. */
+/** A model call's record, usage and the texts to review. */
 export interface GeneratedCandidates {
   readonly call: ModelCall;
   readonly candidates: readonly WrittenAffirmation[];
@@ -91,7 +91,7 @@ export interface PendingFacet {
   readonly index: number;
 }
 
-/** How the write loop asks for texts, from what has passed so far. */
+/** How the write loop asks for texts, given what passed. */
 export interface WriteLoop {
   /** What the validators need to know about the lines. */
   readonly context: Pick<

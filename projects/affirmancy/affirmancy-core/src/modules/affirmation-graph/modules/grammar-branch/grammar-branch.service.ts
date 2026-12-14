@@ -297,7 +297,7 @@ export class GrammarBranchService {
     };
   }
 
-  /** Attempts until nothing more is wanted, the attempts run out or the run aborts, waiting between them; a throw is recorded as the failure when the loop describes one and the run has not aborted. */
+  /** Attempts until nothing is wanted, attempts run out or the run aborts; a throw becomes the failure the loop describes, unless aborted. */
   private async writeUntilDone(loop: WriteLoop): Promise<WriteLoopResult> {
     const kept: WrittenAffirmation[] = [];
     const attempts: GrammarBranchAttempt[] = [];
@@ -335,7 +335,7 @@ export class GrammarBranchService {
 
   // 🌎 Public Methods
 
-  /** Rewrites one clashing line until a rewrite passes both validators and updates its row; keeps the line when none does or a model call fails. */
+  /** Rewrites one clashing line until a rewrite passes both validators, then updates its row. */
   async rewriteLine(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
     const { attempts, failure, kept } = await this.writeUntilDone({
       context: input,
