@@ -24,10 +24,8 @@ import type {
   KnownRepeat,
   StoredAffirmation,
 } from "./affirmation-graph.types";
-import type {
-  ClashGroup,
-  ClashRewriteInput,
-} from "./modules/distinctness/distinctness.types";
+import type { ClashGroup } from "./modules/distinctness/distinctness.types";
+import type { ClashRewriteInput } from "./modules/grammar-branch/grammar-branch.types";
 import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 

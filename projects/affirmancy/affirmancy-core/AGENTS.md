@@ -238,11 +238,11 @@ written`).
   lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
 - `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
-  loops generate, then both validators (`CandidateReviewService`), for up to 6 attempts,
-  keeping passes until it has 3. When it finishes it stores its kept lines in one
+  runs the service's one write loop (`writeUntilDone`: generate, then both validators
+  (`CandidateReviewService`), for up to 6 attempts), keeping passes until it has 3. When it finishes it stores its kept lines in one
   `addAffirmations` call, in facet order, so a grammar that kept fewer stores fewer. The branch is not a
   subgraph and has no state channels of its own: it returns its results to the parent state.
-- `check_distinctness` lists the stored lines in grammar order, then rank, so a group's keeper
+- `check_distinctness` (`DistinctnessService.checkDistinctness`) lists the stored lines in grammar order, then rank, so a group's keeper
   is its earliest line. It runs a deterministic pass (`findNearDuplicateGroups`: equal normalized
   text, or at least 0.6 of their content words in common, stop words dropped) and the model judge
   (`affirmationsJudgeDistinctness`, analytical tier, `distinctnessVerdictSchema`). The judge sees the
@@ -253,9 +253,11 @@ written`).
   in `validationFailures` (`Distinctness judge failed: message`) and the check keeps the deterministic
   groups alone; it rethrows only when the run has already aborted.
 - Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
-  out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
-  tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
-  to 6 attempts. Each rewrite of a round is assigned its own facet (`reserveRewriteFacets`: the least used,
+  out one `rewrite_clashes` per non-keeper line. `GrammarBranchService.rewriteLine` runs the same write
+  loop as `writeGrammar`, but asks the creative tier for a replacement with its own prompt
+  (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
+  to 6 attempts; a call that throws is recorded as `Rewrite of 'text' failed: message` and keeps the line.
+  Each rewrite of a round is assigned its own facet (`reserveRewriteFacets`: the least used,
   counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one.
   A passing text updates the row in place and the line's text in state, and the rewrite
   names its facet (`facetName`), which tags the line again when it matches a known facet, so the "Facet usage

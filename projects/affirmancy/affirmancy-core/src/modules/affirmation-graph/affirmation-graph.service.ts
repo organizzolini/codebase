@@ -10,15 +10,9 @@ import {
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  distinctnessVerdictSchema,
-  writtenFacetsSchema,
-} from "../prompt/prompt.constants";
+import { writtenFacetsSchema } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
-import {
-  NO_TOKEN_USAGE,
-  SEARCH_SOURCES_NODE,
-} from "../research-graph/research-graph.constants";
+import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { invokeThread } from "../research-graph/research-graph.utilities";
 
@@ -39,16 +33,8 @@ import {
   toKnownRepeats,
 } from "./affirmation-graph.utilities";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
-import {
-  describeJudgeFailure,
-  findNearDuplicateGroups,
-  idOfLabel,
-  mergeClashGroups,
-  sortInGrammarOrder,
-} from "./modules/distinctness/distinctness.utilities";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
-import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
@@ -59,15 +45,12 @@ import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
   IdentifiedGrammar,
-  StoredAffirmation,
 } from "./affirmation-graph.types";
 import type {
-  ClashGroup,
   ClashRewriteInput,
-} from "./modules/distinctness/distinctness.types";
-import type { GrammarBranchInput } from "./modules/grammar-branch/grammar-branch.types";
+  GrammarBranchInput,
+} from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
-import type { TokenUsage } from "@codebase/inference";
 import type { Repository } from "typeorm";
 
 /**
@@ -97,43 +80,6 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Asks the judge which numbered lines clash and maps its numbers back to ids, dropping unknown ones. */
-  private async judgeDistinctness(
-    state: AffirmationGraphState,
-    lines: readonly StoredAffirmation[],
-    signal: AbortSignal | undefined,
-  ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
-    const messages = this.prompts.affirmationsJudgeDistinctness({
-      lines,
-      subject: state.subject,
-    });
-    const result = await this.inference.generateStructured(
-      "analytical",
-      distinctnessVerdictSchema,
-      { input: messages, signal },
-    );
-
-    return {
-      call: {
-        answer: JSON.stringify(result.output),
-        messages,
-        stage: "check_distinctness",
-        tier: "analytical",
-        usage: result.usage,
-      },
-      groups: result.output.groups.map(
-        ({ affirmationLabels, keeperLabel, reason }) => ({
-          keeperId: idOfLabel(lines, keeperLabel) ?? "",
-          memberIds: affirmationLabels.flatMap(
-            (label) => idOfLabel(lines, label) ?? [],
-          ),
-          reason,
-        }),
-      ),
-      usage: result.usage,
-    };
-  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -183,35 +129,6 @@ export class AffirmationGraphService {
           .map(({ text }) => text),
       ),
     );
-  }
-
-  /** The judge's verdict, nothing for no lines, or its failure line when the call fails; an aborted run rethrows. */
-  private async tryJudgeDistinctness(
-    state: AffirmationGraphState,
-    lines: readonly StoredAffirmation[],
-    signal: AbortSignal | undefined,
-  ): Promise<{
-    failure: string | undefined;
-    judgment:
-      | Awaited<ReturnType<AffirmationGraphService["judgeDistinctness"]>>
-      | undefined;
-  }> {
-    if (lines.length === 0) {
-      return { failure: undefined, judgment: undefined };
-    }
-
-    try {
-      return {
-        failure: undefined,
-        judgment: await this.judgeDistinctness(state, lines, signal),
-      };
-    } catch (error) {
-      if (signal?.aborted) {
-        throw error;
-      }
-
-      return { failure: describeJudgeFailure(error), judgment: undefined };
-    }
   }
 
   /** Calls the model for text and keeps the call. */
@@ -281,37 +198,6 @@ export class AffirmationGraphService {
     };
   }
 
-  /** The distinctness check: groups clashing lines by a duplicate check, then the judge, and records the groups without rewriting them. */
-  async checkDistinctness(
-    state: AffirmationGraphState,
-    signal?: AbortSignal,
-  ): Promise<AffirmationGraphUpdate> {
-    const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
-    const deterministic = findNearDuplicateGroups(lines);
-    const { failure, judgment } = await this.tryJudgeDistinctness(
-      state,
-      lines,
-      signal,
-    );
-    const clashGroups = mergeClashGroups(
-      deterministic,
-      judgment?.groups ?? [],
-      lines,
-    );
-    // A check past the last rewrite ends the loop, so whatever it still finds stays as known repeats.
-    const endsLoop =
-      state.distinctnessRounds + 1 > AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS;
-
-    return {
-      clashGroups,
-      distinctnessRounds: state.distinctnessRounds + 1,
-      knownRepeats: endsLoop ? clashGroups : [],
-      modelCalls: judgment === undefined ? [] : [judgment.call],
-      tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
-      validationFailures: failure === undefined ? [] : [failure],
-    };
-  }
-
   /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
   async generateDocument(
     state: AffirmationGraphState,
@@ -370,10 +256,10 @@ export class AffirmationGraphService {
         this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
       )
       .addNode(nodes.checkDistinctness, async (state, config) =>
-        this.checkDistinctness(state, config.signal),
+        this.distinctness.checkDistinctness(state, config.signal),
       )
       .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput, config) =>
-        this.distinctness.rewriteClash({ ...input, signal: config.signal }),
+        this.grammarBranch.rewriteLine({ ...input, signal: config.signal }),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)

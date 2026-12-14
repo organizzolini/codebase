@@ -11,6 +11,44 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
+/** What one rewrite of a clashing line needs. */
+export interface ClashRewriteInput {
+  /** Every current line, by id and text. */
+  readonly affirmations: readonly { id: string; text: string }[];
+  /** The facet to write from, given to no other rewrite of the round; none when there are no facets. */
+  readonly assignedFacetName: string | undefined;
+  /** The other group members' texts, to avoid. */
+  readonly avoid: readonly string[];
+  readonly document: string;
+  readonly documentAnalysis: string;
+  readonly facets: readonly Facet[];
+  /** How many lines each facet has, in facet order. */
+  readonly facetUsage: readonly { count: number; facetName: string }[];
+  readonly grammar: IdentifiedGrammar;
+  /** The line to rewrite; its id, grammar, rank and facet stay with it. */
+  readonly replacing: StoredAffirmation;
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
+  readonly subject: PromptSubject;
+}
+
+/** What a rewrite adds to the thread. */
+export interface ClashRewriteUpdate {
+  readonly modelCalls: readonly ModelCall[];
+  readonly reviews: readonly AffirmationReview[];
+  readonly rewrittenCount: number;
+  readonly storedAffirmations: readonly StoredAffirmation[];
+  readonly tokenUsage: TokenUsage;
+  readonly validationFailures: readonly string[];
+}
+
+/** What a model call wrote: its record, usage and the texts worth reviewing. */
+export interface GeneratedCandidates {
+  readonly call: ModelCall;
+  readonly candidates: readonly WrittenAffirmation[];
+  readonly usage: TokenUsage;
+}
+
 /** One attempt's kept lines and validator results. */
 export interface GrammarBranchAttempt {
   readonly calls: readonly ModelCall[];
@@ -51,6 +89,31 @@ export interface GrammarBranchUpdate {
 export interface PendingFacet {
   readonly facet: Facet;
   readonly index: number;
+}
+
+/** How the write loop asks for texts, from what has passed so far. */
+export interface WriteLoop {
+  /** What the validators need to know about the lines. */
+  readonly context: Pick<
+    GrammarBranchInput,
+    "document" | "grammar" | "signal" | "subject"
+  >;
+  /** Turns a thrown model call into the failure to record; without it a throw propagates. */
+  readonly describeFailure?: ((error: unknown) => string) | undefined;
+  /** Asks the creative tier for `wanted` texts. */
+  readonly generate: (
+    kept: readonly WrittenAffirmation[],
+  ) => Promise<GeneratedCandidates>;
+  /** How many more lines are wanted; none ends the loop. */
+  readonly wanted: (kept: readonly WrittenAffirmation[]) => number;
+}
+
+/** Every attempt of a write loop and what passed. */
+export interface WriteLoopResult {
+  readonly attempts: readonly GrammarBranchAttempt[];
+  /** The recorded failure of a call that threw. */
+  readonly failure: string | undefined;
+  readonly kept: readonly WrittenAffirmation[];
 }
 
 /** A written text and the position of its facet. */

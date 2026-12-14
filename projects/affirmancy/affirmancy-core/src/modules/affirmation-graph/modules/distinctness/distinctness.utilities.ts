@@ -28,22 +28,6 @@ export function describeJudgeFailure(error: unknown): string {
   return `Distinctness judge failed: ${error instanceof Error ? error.message : String(error)}`;
 }
 
-/** A failed rewrite call as the state keeps it: `Rewrite of 'text' failed: message`. */
-export function describeRewriteFailure(text: string, error: unknown): string {
-  return `Rewrite of '${text}' failed: ${error instanceof Error ? error.message : String(error)}`;
-}
-
-/** The facet a rewrite is tagged with: the one it named when that is a known facet, otherwise the old tag. */
-export function facetNameAfterRewrite(
-  facets: readonly Facet[],
-  writtenFacetName: string | undefined,
-  oldFacetName: string | undefined,
-): string | undefined {
-  return facets.some(({ name }) => name === writtenFacetName)
-    ? writtenFacetName
-    : oldFacetName;
-}
-
 /** Groups lines with equal text or enough shared content words; groups close transitively, and a group's keeper is its earliest line. */
 export function findNearDuplicateGroups(
   lines: readonly StoredAffirmation[],
