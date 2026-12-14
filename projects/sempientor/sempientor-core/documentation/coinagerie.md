@@ -14,7 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ah**: ARPAbet symbol for the vowel of cut, written ʌ in IPA, or ə when unstressed.
 - **among**: Plain English in this codebase's prose and test titles, such as 'among the candidates'; it names no domain concept.
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
-- **approximation**: A score that stands in for the real thing and says so, such as a candidate's sound score, which joins the parts' pronunciations and ignores the changes where they meet.
+- **approximation**: A caveat printed under a syntax answer's results, saying what its scores only approximate, such as that a rank is a fit times a stored reading's score, not a verdict.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
 - **assay**: The three resumable phases that judge a survey's readings: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
@@ -28,7 +28,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **coinage**: One reading of a composed form, held in `coinages`: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
 - **commentary**: The short note a synthesis carries on how the senses of a word's morphemes compose into its meaning, capped in length.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
-- **composition**: Applying an affix sense to attested roots to generate the candidate forms of a morphological survey.
+- **composition**: Applying affix senses to the roots they select, then to the forms reached, to generate a morphological survey's readings (`composeDerivations`).
 - **con**: The short name of the confix template.
 - **confix**: The template that gives a word as a prefix-like first piece and a suffix-like last piece, such as bio and graphy.
 - **coordinate**: A sense's position along one named axis: its cosine along the axis direction, scaled so the positive pole is +1 and the negative pole -1.
@@ -38,7 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
 - **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
 - **degenerate**: Describes an axis on which every sense of the domain has the same coordinate, so it has one bin and no gaps.
-- **derivation**: The affix, with its sense, and the root that spell one candidate; a candidate keeps a single derivation.
+- **derivation**: A reading's form with its parts in word order and the parts of speech it offers the next affix; a form keeps the first derivation that reaches it.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
 - **dh**: ARPAbet symbol for the consonant of the, written ð in IPA.
 - **dictionary**: The pronunciation dictionary (the CMU Pronouncing Dictionary) a backfill reads, and the source value naming rows that came from it.
@@ -157,7 +157,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **spend**: To use up the daily request quota, after which the embedding run stops.
 - **square**: A coordinate multiplied by itself, summed per vector when computing a cosine similarity.
 - **star**: The `*` that joins a weight to a sense in a probe expression, of which a term may hold only one.
-- **stem**: What a word is left with once an affix is cut off, as letters, so baker leaves bak; stored on each WordAffix, with the word spelled as the stem when there is one.
+- **stem**: What a word is left with once a prefix or suffix is cut off, as letters. A suffix's stem is restored by spelling (a silent `e` put back, an undoubled consonant, a final `y` for `i`), and a split is real only where the restored stem is an attested root morpheme.
 - **stress**: The emphasis on a syllable, one digit on each ARPAbet vowel, written ˈ for primary and ˌ for secondary in IPA.
 - **subspace**: The few named axes a domain's senses are placed on, so each position reads as a meaning a person can name.
 - **suf**: The short name of the suffix template.
@@ -170,9 +170,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synthesis**: What the model infers for one reading of a word: a primary definition, alternatives, a part of speech and commentary, each within its cap.
 - **synthesize**: To infer a word's definitions from the senses of its morphemes in one model request, as the definition synthesizer does.
 - **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
-- **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
+- **tally**: To add a batch's outcomes to a run's count of them, such as readings judged or left unrated, which the run's summary then reports.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
-- **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
+- **transcribe**: To join a reading's parts into one transcription, each part by its first clean pronunciation, for the wordlikeness scorer to read.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **twin**: A test candidate spelled as another but with one more part, which ranks after it on the tie.
 - **typicality**: How typical a reading's chosen sense is: its share of the affix's sense members.
@@ -191,14 +191,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unold**: A test reading the define-coinages test approves and the model defines, beside a reading a person has already defined.
 - **unpending**: A test reading still pending review, which define-coinages leaves undefined.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
-- **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
+- **unrated**: Readings a judge's reply left without a rating; the run counts them and does not offer them again.
 - **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
 - **unrejected**: A test reading a reviewer rejected, which define-coinages leaves undefined.
 - **unsecond**: A test reading the define-coinages test approves and the model defines in the same run that leaves `unfirst` undefined.
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **unthere**: A test reading in another survey, which the define-coinages test leaves undefined.
-- **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.
+- **untried**: The state of a survey with readings none of which a meaning judgment has reached, which its summary tells apart from one that composed nothing.
 - **usable**: A reading left after an attested word's own reading is dropped, which a forced inference may infer from.
 - **uw**: ARPAbet symbol for the vowel of too, written u in IPA.
 - **verb**: The part of speech of a root such as wrap or singe, which the agent sense of er and the reversive sense of un select.
