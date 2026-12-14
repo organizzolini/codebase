@@ -110,6 +110,27 @@ export function mergeClashGroups(
   );
 }
 
+/** One facet per rewrite of a round: each takes the least-used left, first in facet order, and counts as one more use. */
+export function reserveRewriteFacets(
+  facetUsage: readonly { count: number; facetName: string }[],
+  rewriteCount: number,
+): (string | undefined)[] {
+  const counts = facetUsage.map((usage) => ({ ...usage }));
+
+  return Array.from({ length: rewriteCount }, () => {
+    // A stable sort keeps facet order among equal counts.
+    const least = counts.toSorted(
+      (first, second) => first.count - second.count,
+    )[0];
+
+    if (least !== undefined) {
+      least.count += 1;
+    }
+
+    return least?.facetName;
+  });
+}
+
 /** Lists the lines in grammar order, then by rank, so the earliest grammar's line is the first one a group keeps. */
 export function sortInGrammarOrder(
   lines: readonly StoredAffirmation[],

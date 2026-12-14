@@ -314,6 +314,51 @@ describe("affirmation graph utilities", () => {
   });
 
   describe(clashRewriteInputs, () => {
+    it("gives every rewrite of a round a different least-used facet", () => {
+      const state = stateWith({
+        clashGroups: [
+          { keeperId: "a", memberIds: ["a", "b", "c"], reason: "same" },
+        ],
+        facets: [
+          { imagery: "i0", lesson: "l0", name: "Ember" },
+          { imagery: "i1", lesson: "l1", name: "Tide" },
+          { imagery: "i2", lesson: "l2", name: "Stone" },
+        ],
+        grammars: [
+          { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+        ],
+        storedAffirmations: [
+          {
+            facetName: "Ember",
+            grammarId: "one",
+            id: "a",
+            rank: 1,
+            text: "I glow",
+          },
+          {
+            facetName: "Ember",
+            grammarId: "one",
+            id: "b",
+            rank: 2,
+            text: "I glow on",
+          },
+          {
+            facetName: "Tide",
+            grammarId: "one",
+            id: "c",
+            rank: 3,
+            text: "I glow still",
+          },
+        ],
+      });
+
+      expect(
+        clashRewriteInputs(state).map(
+          ({ assignedFacetName }) => assignedFacetName,
+        ),
+      ).toStrictEqual(["Stone", "Tide"]);
+    });
+
     it("fails for a clash group that names a line with no stored affirmation", () => {
       const state = stateWith({
         clashGroups: [

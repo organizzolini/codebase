@@ -100,6 +100,8 @@ export interface PromptRewriteAffirmationInput {
     readonly id: string;
     readonly text: string;
   }[];
+  /** The facet to write from, or none to pick one used least. */
+  readonly assignedFacetName: string | undefined;
   /** The other lines of the clash to avoid repeating, as their text. */
   readonly avoid: readonly string[];
   readonly documentAnalysis: string;

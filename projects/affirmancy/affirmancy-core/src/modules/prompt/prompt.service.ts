@@ -171,6 +171,10 @@ export class PromptService {
         .join("\n"),
       avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
       documentAnalysis: input.documentAnalysis,
+      facetDirection:
+        input.assignedFacetName === undefined
+          ? "Write from a facet used least so far."
+          : `Write from the facet "${input.assignedFacetName}": no other rewrite in this round draws on it.`,
       facets: this.describeFacets(input.facets),
       facetUsage: input.facetUsage
         .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)

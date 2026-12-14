@@ -56,6 +56,7 @@ function rewriteInput(
       { id: "line-1", text: "I hold the sea" },
       { id: "line-2", text: "I hold the sea again" },
     ],
+    assignedFacetName: "Tide",
     avoid: ["I hold the sea"],
     document: "THE DOCUMENT",
     documentAnalysis: "THE BRIEF",

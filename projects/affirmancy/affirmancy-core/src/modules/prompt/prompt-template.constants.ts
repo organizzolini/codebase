@@ -152,7 +152,7 @@ Return a JSON object with a "facets" key containing the list.`,
     system: `You are an affirmation writer specializing in spirituality and personal growth.
 You rewrite one affirmation that repeats another in the same set, so that every affirmation carries a distinct core message.
 The rewrite must match the grammar's mood, voice, tense, aspect, person, number, polarity, and form, and stay thematically connected to the subject's meaning and symbolism.
-Write from a facet that is used least so far, so the set covers the subject evenly.
+Write from the facet the request assigns, so the set covers the subject evenly.
 The rewrite must be 12 words or fewer and must not end with a period.
 Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
     user: `Subject: "{subjectName}" ({typeName})
@@ -176,6 +176,8 @@ Facets:
 
 Facet usage so far:
 {facetUsage}
+
+{facetDirection}
 
 Every current affirmation, including the one being rewritten:
 {affirmations}

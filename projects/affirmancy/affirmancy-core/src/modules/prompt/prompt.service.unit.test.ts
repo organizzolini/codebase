@@ -186,6 +186,7 @@ describe(PromptService, () => {
         { id: "row-1", text: "CURRENT LINE ONE" },
         { id: "row-2", text: "CURRENT LINE TWO" },
       ],
+      assignedFacetName: "SECOND FACET",
       avoid: ["AVOIDED WORDING"],
       documentAnalysis: "BRIEF TEXT",
       facets: [
@@ -213,6 +214,7 @@ describe(PromptService, () => {
     expect(content).toContain("FIRST IMAGERY");
     expect(content).toContain("SECOND IMAGERY");
     expect(content).toContain("- FIRST FACET: used 2 times");
+    expect(content).toContain('Write from the facet "SECOND FACET"');
     expect(content).toContain("- SECOND FACET: used 0 times");
     expect(content).toContain("AVOIDED WORDING");
     expect(content).toContain("CURRENT LINE ONE");

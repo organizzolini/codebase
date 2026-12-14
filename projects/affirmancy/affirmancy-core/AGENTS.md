@@ -255,7 +255,9 @@ written`).
 - Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
   out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
   tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
-  to 6 attempts. A passing text updates the row in place and the line's text in state, and the rewrite
+  to 6 attempts. Each rewrite of a round is assigned its own facet (`reserveRewriteFacets`: the least used,
+  counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one.
+  A passing text updates the row in place and the line's text in state, and the rewrite
   names its facet (`facetName`), which tags the line again when it matches a known facet, so the "Facet usage
   so far" the next rewrite reads stays current; a rewrite that
   never passes keeps the original. That is at most 3 rewrite passes and 4 checks.

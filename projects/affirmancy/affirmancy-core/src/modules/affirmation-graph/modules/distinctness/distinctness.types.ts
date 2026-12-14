@@ -35,6 +35,8 @@ export interface ClashRewriteAttempt {
 export interface ClashRewriteInput {
   /** Every current line, by id and text. */
   readonly affirmations: readonly { id: string; text: string }[];
+  /** The facet to write from, given to no other rewrite of the round; none when there are no facets. */
+  readonly assignedFacetName: string | undefined;
   /** The other group members' texts, to avoid. */
   readonly avoid: readonly string[];
   readonly document: string;

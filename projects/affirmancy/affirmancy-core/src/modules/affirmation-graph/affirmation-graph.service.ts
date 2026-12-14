@@ -185,7 +185,7 @@ export class AffirmationGraphService {
     );
   }
 
-  /** The judge's verdict, or its failure line when the call fails; an aborted run rethrows. */
+  /** The judge's verdict, nothing for no lines, or its failure line when the call fails; an aborted run rethrows. */
   private async tryJudgeDistinctness(
     state: AffirmationGraphState,
     lines: readonly StoredAffirmation[],
@@ -196,6 +196,10 @@ export class AffirmationGraphService {
       | Awaited<ReturnType<AffirmationGraphService["judgeDistinctness"]>>
       | undefined;
   }> {
+    if (lines.length === 0) {
+      return { failure: undefined, judgment: undefined };
+    }
+
     try {
       return {
         failure: undefined,
@@ -284,10 +288,11 @@ export class AffirmationGraphService {
   ): Promise<AffirmationGraphUpdate> {
     const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
     const deterministic = findNearDuplicateGroups(lines);
-    const { failure, judgment } =
-      lines.length === 0
-        ? { failure: undefined, judgment: undefined }
-        : await this.tryJudgeDistinctness(state, lines, signal);
+    const { failure, judgment } = await this.tryJudgeDistinctness(
+      state,
+      lines,
+      signal,
+    );
     const clashGroups = mergeClashGroups(
       deterministic,
       judgment?.groups ?? [],

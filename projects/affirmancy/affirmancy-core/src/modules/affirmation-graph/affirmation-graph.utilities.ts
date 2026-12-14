@@ -6,7 +6,10 @@ import {
   AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
 } from "./affirmation-graph.constants";
-import { countFacetUsage } from "./modules/distinctness/distinctness.utilities";
+import {
+  countFacetUsage,
+  reserveRewriteFacets,
+} from "./modules/distinctness/distinctness.utilities";
 
 import type {
   Facet,
@@ -63,37 +66,38 @@ export function clashRewriteInputs(
     text,
   }));
   const facetUsage = countFacetUsage(state.storedAffirmations, state.facets);
-
-  return state.clashGroups.flatMap((group) =>
+  const rewrites = state.clashGroups.flatMap((group) =>
     group.memberIds
       .filter((id) => id !== group.keeperId)
-      .map((id) => {
-        const replacing = state.storedAffirmations.find(
-          (line) => line.id === id,
-        );
-        const grammar = state.grammars.find(
-          ({ id: grammarId }) => grammarId === replacing?.grammarId,
-        );
-
-        if (replacing === undefined || grammar === undefined) {
-          throw new Error(`There is no stored affirmation with the id ${id}`);
-        }
-
-        return {
-          affirmations,
-          avoid: group.memberIds
-            .filter((memberId) => memberId !== id)
-            .map((memberId) => textOf(memberId)),
-          document: state.document,
-          documentAnalysis: state.documentAnalysis,
-          facets: state.facets,
-          facetUsage,
-          grammar,
-          replacing,
-          subject: state.subject,
-        };
-      }),
+      .map((id) => ({ group, id })),
   );
+  const assignedFacetNames = reserveRewriteFacets(facetUsage, rewrites.length);
+
+  return rewrites.map(({ group, id }, position) => {
+    const replacing = state.storedAffirmations.find((line) => line.id === id);
+    const grammar = state.grammars.find(
+      ({ id: grammarId }) => grammarId === replacing?.grammarId,
+    );
+
+    if (replacing === undefined || grammar === undefined) {
+      throw new Error(`There is no stored affirmation with the id ${id}`);
+    }
+
+    return {
+      affirmations,
+      assignedFacetName: assignedFacetNames[position],
+      avoid: group.memberIds
+        .filter((memberId) => memberId !== id)
+        .map((memberId) => textOf(memberId)),
+      document: state.document,
+      documentAnalysis: state.documentAnalysis,
+      facets: state.facets,
+      facetUsage,
+      grammar,
+      replacing,
+      subject: state.subject,
+    };
+  });
 }
 
 /**

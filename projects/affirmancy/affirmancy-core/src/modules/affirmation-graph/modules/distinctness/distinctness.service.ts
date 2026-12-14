@@ -70,6 +70,7 @@ export class DistinctnessService {
   ): Promise<ClashRewriteAttempt> {
     const messages = this.prompts.affirmationsRewriteAffirmation({
       affirmations: input.affirmations,
+      assignedFacetName: input.assignedFacetName,
       avoid: input.avoid,
       documentAnalysis: input.documentAnalysis,
       facets: input.facets,

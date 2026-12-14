@@ -4,6 +4,7 @@ import {
   countFacetUsage,
   findNearDuplicateGroups,
   mergeClashGroups,
+  reserveRewriteFacets,
   sortInGrammarOrder,
 } from "./distinctness.utilities";
 
@@ -178,6 +179,25 @@ describe("distinctness utilities", () => {
           reason: "same text; same core",
         },
       ]);
+    });
+  });
+
+  describe(reserveRewriteFacets, () => {
+    it("gives each rewrite the least-used facet left, counting the ones given before it", () => {
+      expect(
+        reserveRewriteFacets(
+          [
+            { count: 2, facetName: "Ember" },
+            { count: 0, facetName: "Tide" },
+            { count: 0, facetName: "Stone" },
+          ],
+          3,
+        ),
+      ).toStrictEqual(["Tide", "Stone", "Tide"]);
+    });
+
+    it("gives no facet when there are none", () => {
+      expect(reserveRewriteFacets([], 2)).toStrictEqual([undefined, undefined]);
     });
   });
 
