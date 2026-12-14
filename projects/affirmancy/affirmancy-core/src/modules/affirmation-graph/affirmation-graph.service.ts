@@ -40,6 +40,7 @@ import {
 } from "./affirmation-graph.utilities";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import {
+  describeJudgeFailure,
   findNearDuplicateGroups,
   idOfLabel,
   mergeClashGroups,
@@ -184,6 +185,31 @@ export class AffirmationGraphService {
     );
   }
 
+  /** The judge's verdict, or its failure line when the call fails; an aborted run rethrows. */
+  private async tryJudgeDistinctness(
+    state: AffirmationGraphState,
+    lines: readonly StoredAffirmation[],
+    signal: AbortSignal | undefined,
+  ): Promise<{
+    failure: string | undefined;
+    judgment:
+      | Awaited<ReturnType<AffirmationGraphService["judgeDistinctness"]>>
+      | undefined;
+  }> {
+    try {
+      return {
+        failure: undefined,
+        judgment: await this.judgeDistinctness(state, lines, signal),
+      };
+    } catch (error) {
+      if (signal?.aborted) {
+        throw error;
+      }
+
+      return { failure: describeJudgeFailure(error), judgment: undefined };
+    }
+  }
+
   /** Calls the model for text and keeps the call. */
   private async writeDocument({
     messages,
@@ -258,10 +284,10 @@ export class AffirmationGraphService {
   ): Promise<AffirmationGraphUpdate> {
     const lines = sortInGrammarOrder(state.storedAffirmations, state.grammars);
     const deterministic = findNearDuplicateGroups(lines);
-    const judgment =
+    const { failure, judgment } =
       lines.length === 0
-        ? undefined
-        : await this.judgeDistinctness(state, lines, signal);
+        ? { failure: undefined, judgment: undefined }
+        : await this.tryJudgeDistinctness(state, lines, signal);
     const clashGroups = mergeClashGroups(
       deterministic,
       judgment?.groups ?? [],
@@ -277,6 +303,7 @@ export class AffirmationGraphService {
       knownRepeats: endsLoop ? clashGroups : [],
       modelCalls: judgment === undefined ? [] : [judgment.call],
       tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
+      validationFailures: failure === undefined ? [] : [failure],
     };
   }
 

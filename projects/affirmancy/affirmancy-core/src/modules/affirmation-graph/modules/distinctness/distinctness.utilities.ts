@@ -23,6 +23,11 @@ export function countFacetUsage(
   }));
 }
 
+/** A failed judge call as the state keeps it: `Distinctness judge failed: message`. */
+export function describeJudgeFailure(error: unknown): string {
+  return `Distinctness judge failed: ${error instanceof Error ? error.message : String(error)}`;
+}
+
 /** A failed rewrite call as the state keeps it: `Rewrite of 'text' failed: message`. */
 export function describeRewriteFailure(text: string, error: unknown): string {
   return `Rewrite of '${text}' failed: ${error instanceof Error ? error.message : String(error)}`;

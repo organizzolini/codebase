@@ -249,7 +249,9 @@ written`).
   lines numbered from 1 and answers with those numbers; `checkDistinctness` maps them back to ids, and
   a number that names no line is dropped. `mergeClashGroups` then drops unknown ids, groups under two lines and keepers outside their group (the first line
   becomes keeper), and joins groups that share a line. With no stored lines the judge is skipped,
-  but the round still counts.
+  but the round still counts. A judge call that fails past `InferenceService`'s retries is recorded
+  in `validationFailures` (`Distinctness judge failed: message`) and the check keeps the deterministic
+  groups alone; it rethrows only when the run has already aborted.
 - Rewrites: while groups remain and the checks run so far are at most 3, `check_distinctness` fans
   out one `rewrite_clashes` per non-keeper line. `DistinctnessService.rewriteClash` asks the creative
   tier for a replacement (`affirmationsRewriteAffirmation`) and has both validators judge it, for up

@@ -463,6 +463,81 @@ describe(AffirmationGraphService, () => {
     );
   });
 
+  it("checkDistinctness keeps the duplicate check's groups and records the failure when the judge call fails", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+
+    mock(InferenceService).generateStructured.mockRejectedValueOnce(
+      new TypeError("fetch failed"),
+    );
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({
+        storedAffirmations: [
+          { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+          { grammarId: "one", id: "b", rank: 2, text: "I hold the sea" },
+        ],
+      }),
+    );
+
+    expect(update.clashGroups).toStrictEqual([
+      expect.objectContaining({ keeperId: "a", memberIds: ["a", "b"] }),
+    ]);
+    expect(update.distinctnessRounds).toBe(1);
+    expect(update.modelCalls).toStrictEqual([]);
+    expect(update.validationFailures).toStrictEqual([
+      "Distinctness judge failed: fetch failed",
+    ]);
+  });
+
+  it("checkDistinctness rethrows a failed judge call once the run has aborted", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      AffirmationGraphService,
+      {
+        ...moduleOptions,
+        mocks: [
+          DistinctnessService,
+          GrammarBranchService,
+          InferenceService,
+          ResearchGraphService,
+        ],
+        providers: [...moduleOptions.providers, PromptService],
+      },
+    );
+    const controller = new AbortController();
+
+    controller.abort();
+    mock(InferenceService).generateStructured.mockRejectedValueOnce(
+      new Error("aborted"),
+    );
+
+    await expect(
+      instance.checkDistinctness(
+        distinctnessState({
+          storedAffirmations: [
+            { grammarId: "one", id: "a", rank: 1, text: "I hold the sea" },
+          ],
+        }),
+        controller.signal,
+      ),
+    ).rejects.toThrow("aborted");
+  });
+
   it("checkDistinctness leaves the groups out of the known repeats while rewrites remain", async () => {
     expect.hasAssertions();
 
