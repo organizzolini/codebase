@@ -493,6 +493,7 @@ export class PluginService {
       report: this.reportingService.formatReport({
         fileResults: result.fileResults,
         scores: result.scores,
+        total: result.total,
         workingDirectory: args.workspaceRoot,
       }),
     };

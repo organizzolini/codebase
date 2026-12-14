@@ -114,6 +114,7 @@ describe(ValidateCommand, () => {
       fileResults: [],
       ok: true,
       scores: [],
+      total: { failedWeight: 0, score: 1, totalWeight: 0 },
       unmatched: [],
     });
     vi.mocked(configurationService.isAtTerminal).mockReturnValue(false);
@@ -293,6 +294,7 @@ describe(ValidateCommand, () => {
         fileResults: [],
         ok: false,
         scores: [],
+        total: { failedWeight: 0, score: 1, totalWeight: 0 },
         unmatched: [
           { instance: INSTANCE, reason: "no-match", tiedTemplateNames: [] },
         ],
@@ -335,8 +337,10 @@ describe(ValidateCommand, () => {
         fileResults: [
           {
             differences: [],
+            failedWeight: 0,
             filename: "gears.ts",
             instanceFilePath: "/w/gears.ts",
+            score: 1,
             templateFilePath: "/w/template.ts",
             totalWeight: 4,
           },
@@ -353,6 +357,7 @@ describe(ValidateCommand, () => {
             totalWeight: 4,
           },
         ],
+        total: { failedWeight: 1, score: 0.75, totalWeight: 4 },
         unmatched: [],
       });
 

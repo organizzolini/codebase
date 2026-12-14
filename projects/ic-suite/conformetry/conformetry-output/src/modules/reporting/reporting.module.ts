@@ -1,4 +1,3 @@
-import { ScoringModule } from "@conformetry/core";
 import { Module } from "@nestjs/common";
 
 import { ReportingService } from "./reporting.service";
@@ -12,7 +11,7 @@ import { ReportingService } from "./reporting.service";
 @Module({
   controllers: [],
   exports: [ReportingService],
-  imports: [ScoringModule],
+  imports: [],
   providers: [ReportingService],
 })
 export class ReportingModule {}

@@ -6,7 +6,6 @@ describe("conformetry-core index", () => {
   it("exports the analysis, discovery, and rendering surface", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
-        "DEFAULT_ERROR_WEIGHT",
         "DifferencesModule",
         "DifferencesService",
         "EMPTY_TEMPLATE_SCORE",
@@ -31,7 +30,6 @@ describe("conformetry-core index", () => {
         "MarkdownService",
         "MarkdownTreeService",
         "MissingSubstitutionError",
-        "PERFECT_SCORE",
         "PythonBridgeService",
         "PythonModule",
         "PythonService",

@@ -106,6 +106,7 @@ async function main(): Promise<void> {
     `${context.get(ReportingService).formatReport({
       fileResults: result.fileResults,
       scores: result.scores,
+      total: result.total,
       workingDirectory,
     })}\n`,
   );

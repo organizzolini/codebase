@@ -779,13 +779,13 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-output"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the output package owns every render target, so it reads what analysis produced and renders it without running any analysis of its own.",
+          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the output package owns every render target, so it renders what it is handed and reads nothing from the toolchain but the contracts leaf.",
         name: "conformetry-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:conformetry-core",
             "name:conformetry-interface",
+            "name:observability",
             "name:testing",
           ],
         },

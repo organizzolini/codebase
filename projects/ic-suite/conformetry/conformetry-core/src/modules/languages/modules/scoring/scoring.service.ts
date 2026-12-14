@@ -1,10 +1,7 @@
+import { DEFAULT_ERROR_WEIGHT, PERFECT_SCORE } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
-import {
-  DEFAULT_ERROR_WEIGHT,
-  EMPTY_TEMPLATE_SCORE,
-  PERFECT_SCORE,
-} from "./scoring.constants";
+import { EMPTY_TEMPLATE_SCORE } from "./scoring.constants";
 
 import type { CalculateScoreArguments, WeightedFinding } from "./scoring.types";
 

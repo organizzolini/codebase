@@ -1,10 +1,6 @@
 import path from "node:path";
 
-import {
-  DEFAULT_ERROR_WEIGHT,
-  PERFECT_SCORE,
-  ScoringService,
-} from "@conformetry/core";
+import { DEFAULT_ERROR_WEIGHT, PERFECT_SCORE } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -20,11 +16,12 @@ import {
 import type {
   FormatLocationArguments,
   FormatReportArguments,
+  ReportFileResult,
+  ReportTotal,
 } from "./reporting.types";
 import type {
   ConformetryDifference,
   InstanceScore,
-  ValidationFileResult,
 } from "@conformetry/interface";
 
 /**
@@ -38,7 +35,7 @@ import type {
 export class ReportingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly scoringService: ScoringService) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
@@ -94,7 +91,7 @@ export class ReportingService {
    * paths relative to the working directory, then each of its differences.
    */
   private formatFileResult(args: {
-    fileResult: ValidationFileResult;
+    fileResult: ReportFileResult;
     index: number;
     workingDirectory: string;
   }): string[] {
@@ -104,7 +101,8 @@ export class ReportingService {
       "",
       `${REPORT_FILE_INDENT}${String(args.index + 1)}. file: ${fileResult.filename}${this.formatFraction(
         {
-          failedWeight: this.scoringService.sumWeights(fileResult.differences),
+          failedWeight: fileResult.failedWeight,
+          score: fileResult.score,
           totalWeight: fileResult.totalWeight,
         },
       )}`,
@@ -127,12 +125,12 @@ export class ReportingService {
    */
   private formatFraction(args: {
     failedWeight: number;
+    score: number;
     totalWeight: number;
   }): string {
     const metWeight = args.totalWeight - args.failedWeight;
-    const score = this.scoringService.calculateScore(args);
 
-    return ` — ${String(metWeight)}/${String(args.totalWeight)} requirements met (${this.formatPercentage(score)})`;
+    return ` — ${String(metWeight)}/${String(args.totalWeight)} requirements met (${this.formatPercentage(args.score)})`;
   }
 
   /**
@@ -185,6 +183,7 @@ export class ReportingService {
    */
   private formatScores(args: {
     scores: InstanceScore[];
+    total: ReportTotal | undefined;
     workingDirectory: string;
   }): string[] {
     const imperfect = args.scores.filter((score) => {
@@ -203,7 +202,9 @@ export class ReportingService {
           workingDirectory: args.workingDirectory,
         });
       }),
-      this.formatTotal(args.scores),
+      ...(args.total === undefined
+        ? []
+        : [this.formatTotal(args.total, args.scores)]),
       "",
     ];
   }
@@ -211,18 +212,12 @@ export class ReportingService {
   /**
    * Renders the run's total across every scored instance, not only the failures.
    *
-   * A file under two templates counts twice.
+   * The host sums the figures; this only counts the instances below threshold.
    */
-  private formatTotal(scores: InstanceScore[]): string {
-    const failedWeight = scores.reduce((total, score) => {
-      return total + score.failedWeight;
-    }, 0);
-    const totalWeight = scores.reduce((total, score) => {
-      return total + score.totalWeight;
-    }, 0);
+  private formatTotal(total: ReportTotal, scores: InstanceScore[]): string {
     const belowCount = scores.filter((score) => !score.ok).length;
 
-    return `${REPORT_FILE_INDENT}Total${this.formatFraction({ failedWeight, totalWeight })} across ${String(scores.length)} instance(s), ${String(belowCount)} below threshold`;
+    return `${REPORT_FILE_INDENT}Total${this.formatFraction(total)} across ${String(scores.length)} instance(s), ${String(belowCount)} below threshold`;
   }
 
   // 🌎 Public Methods
@@ -240,6 +235,7 @@ export class ReportingService {
   public formatReport(args: FormatReportArguments): string {
     const scoreLines = this.formatScores({
       scores: args.scores ?? [],
+      total: args.total,
       workingDirectory: args.workingDirectory,
     });
 

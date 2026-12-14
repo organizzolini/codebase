@@ -178,6 +178,7 @@ export class ValidateCommand extends CommandRunner {
       `${this.reportingService.formatReport({
         fileResults: args.result.fileResults,
         scores: args.result.scores,
+        total: args.result.total,
         workingDirectory: args.workingDirectory,
       })}\n`,
     );

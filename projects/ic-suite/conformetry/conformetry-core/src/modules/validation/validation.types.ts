@@ -26,6 +26,16 @@ export interface PlaceholderInference {
   readonly missing: Record<string, string>;
 }
 
+/** Run-level figures summed across every scored instance. */
+export interface RunTotal {
+  /** Combined weight of every failed requirement across the run. */
+  readonly failedWeight: number;
+  /** Share of the run's requirements honoured, from 0 to 1. */
+  readonly score: number;
+  /** Combined weight of every requirement checked across the run. */
+  readonly totalWeight: number;
+}
+
 /** Arguments for one validation run. */
 export interface RunValidationArguments {
   /**
@@ -54,15 +64,31 @@ export interface RunValidationArguments {
 export interface RunValidationResult {
   /** Every directory that was compared against a template. */
   readonly checkedPaths: string[];
-  readonly fileResults: ValidationFileResult[];
+  readonly fileResults: ScoredFileResult[];
   readonly ok: boolean;
   /** One score per matched instance, in the order they were matched. */
   readonly scores: InstanceScore[];
+  /** Run-level figures over `scores`, printed beneath the score summary. */
+  readonly total: RunTotal;
   /**
    * Instances matching no template, or two equally well. Matching nothing means
    * the instance drifted or the glob is wrong.
    */
   readonly unmatched: UnmatchedInstance[];
+}
+
+/** A file result with the figures the report prints beside it. */
+export interface ScoredFileResult extends ValidationFileResult {
+  /** Combined weight of the findings this file reports. */
+  readonly failedWeight: number;
+  /** Share of the file's requirements it honoured, from 0 to 1. */
+  readonly score: number;
+}
+
+/** A run's file results and total, with the figures the report prints. */
+export interface ScoredRun {
+  readonly fileResults: ScoredFileResult[];
+  readonly total: RunTotal;
 }
 
 /** Arguments for scoring one matched instance. */
@@ -79,4 +105,10 @@ export interface ScoreInstancesArguments {
   readonly groups: InstanceFileResults[];
   /** Run-level threshold, from a `--threshold` flag. The weakest level. */
   readonly runThreshold?: number | undefined;
+}
+
+/** Arguments for adding the report's figures to a run. */
+export interface ScoreRunArguments {
+  readonly fileResults: ValidationFileResult[];
+  readonly scores: InstanceScore[];
 }

@@ -8,10 +8,17 @@ import { DEFAULT_THRESHOLD, SCORE_KEY_SEPARATOR } from "./validation.constants";
 
 import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type {
+  RunTotal,
+  ScoredFileResult,
+  ScoredRun,
   ScoreInstanceArguments,
   ScoreInstancesArguments,
+  ScoreRunArguments,
 } from "./validation.types";
-import type { InstanceScore } from "@conformetry/interface";
+import type {
+  InstanceScore,
+  ValidationFileResult,
+} from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -47,6 +54,42 @@ export class ValidationScoringService {
   }
 
   // 🌎 Public Methods
+
+  /** Adds the failed weight and score each file result contributes to the report. */
+  private scoreFileResults(
+    fileResults: ValidationFileResult[],
+  ): ScoredFileResult[] {
+    return fileResults.map((fileResult) => {
+      const failedWeight = this.scoringService.sumWeights(
+        fileResult.differences,
+      );
+
+      return {
+        ...fileResult,
+        failedWeight,
+        score: this.scoringService.calculateScore({
+          failedWeight,
+          totalWeight: fileResult.totalWeight,
+        }),
+      };
+    });
+  }
+
+  /** Sums every instance score into the run's total, not only the failures. */
+  private totalScores(scores: InstanceScore[]): RunTotal {
+    const failedWeight = scores.reduce((total, score) => {
+      return total + score.failedWeight;
+    }, 0);
+    const totalWeight = scores.reduce((total, score) => {
+      return total + score.totalWeight;
+    }, 0);
+
+    return {
+      failedWeight,
+      score: this.scoringService.calculateScore({ failedWeight, totalWeight }),
+      totalWeight,
+    };
+  }
 
   /**
    * Resolves which threshold applies, narrowest level first.
@@ -117,5 +160,18 @@ export class ValidationScoringService {
     }
 
     return [...scoresByKey.values()];
+  }
+
+  /**
+   * Adds the figures the report prints to a run: each file's failed weight and
+   * score, and the total across every instance.
+   *
+   * A file under two templates counts twice in the total.
+   */
+  public scoreRun(args: ScoreRunArguments): ScoredRun {
+    return {
+      fileResults: this.scoreFileResults(args.fileResults),
+      total: this.totalScores(args.scores),
+    };
   }
 }

@@ -203,23 +203,27 @@ export class ValidationService {
       groups,
       runThreshold: args.threshold,
     });
-    const fileResults = [
-      ...this.validationDeduplicationService.deduplicate(groups),
-      ...this.validationFindingsService.buildUnmatchedResults({
-        templates: args.templates,
-        unmatched,
-      }),
-    ];
+    const run = this.validationScoringService.scoreRun({
+      fileResults: [
+        ...this.validationDeduplicationService.deduplicate(groups),
+        ...this.validationFindingsService.buildUnmatchedResults({
+          templates: args.templates,
+          unmatched,
+        }),
+      ],
+      scores,
+    });
 
     return {
       checkedPaths: matched.map((instance) => {
         return instance.instance.path;
       }),
-      fileResults,
+      fileResults: run.fileResults,
       // An unmatched instance always fails: no template explains it, so there
       // is no threshold it could be held to in the first place.
       ok: unmatched.length === 0 && scores.every((score) => score.ok),
       scores,
+      total: run.total,
       unmatched,
     };
   }

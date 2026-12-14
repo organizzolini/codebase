@@ -47,11 +47,7 @@ export { MarkdownService } from "./modules/languages/modules/markdown/markdown.s
 export { PythonBridgeService } from "./modules/languages/modules/python/python-bridge.service";
 export { PythonModule } from "./modules/languages/modules/python/python.module";
 export { PythonService } from "./modules/languages/modules/python/python.service";
-export {
-  DEFAULT_ERROR_WEIGHT,
-  EMPTY_TEMPLATE_SCORE,
-  PERFECT_SCORE,
-} from "./modules/languages/modules/scoring/scoring.constants";
+export { EMPTY_TEMPLATE_SCORE } from "./modules/languages/modules/scoring/scoring.constants";
 export { ScoringModule } from "./modules/languages/modules/scoring/scoring.module";
 export { ScoringService } from "./modules/languages/modules/scoring/scoring.service";
 export type {

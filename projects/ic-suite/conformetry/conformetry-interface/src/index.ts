@@ -1,7 +1,11 @@
-export { ConformetryInterfaceModule } from "./modules/conformetry-interface/conformetry-interface.module";
-
-export { ConformetryInterfaceService } from "./modules/conformetry-interface/conformetry-interface.service";
 // 📤 Exports
+export {
+  DEFAULT_ERROR_WEIGHT,
+  PERFECT_SCORE,
+} from "./modules/conformetry-interface/conformetry-interface.constants";
+
+export { ConformetryInterfaceModule } from "./modules/conformetry-interface/conformetry-interface.module";
+export { ConformetryInterfaceService } from "./modules/conformetry-interface/conformetry-interface.service";
 export type {
   ConformetryConfiguration,
   ConformetryDifference,

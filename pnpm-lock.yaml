@@ -4512,9 +4512,6 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-output:
     dependencies:
-      '@conformetry/core':
-        specifier: workspace:*
-        version: link:../conformetry-core
       '@conformetry/interface':
         specifier: workspace:*
         version: link:../conformetry-interface

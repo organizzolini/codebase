@@ -296,4 +296,66 @@ describe(ValidationScoringService, () => {
       expect(scores[0]?.threshold).toBe(0.8);
     });
   });
+
+  describe("scoreRun", () => {
+    it("adds the weight each file failed and the score that leaves", () => {
+      const { fileResults } = service.scoreRun({
+        fileResults: [{ ...buildFileResult(2), totalWeight: 8 }],
+        scores: [],
+      });
+
+      expect(fileResults[0]?.failedWeight).toBe(2);
+      expect(fileResults[0]?.score).toBe(0.75);
+    });
+
+    it("keeps every other field of each file result", () => {
+      const fileResult = buildFileResult(3);
+
+      expect(
+        service.scoreRun({ fileResults: [fileResult], scores: [] }).fileResults,
+      ).toStrictEqual([{ ...fileResult, failedWeight: 3, score: 0 }]);
+    });
+
+    it("sums every instance, failed or not, into one run total", () => {
+      const { total } = service.scoreRun({
+        fileResults: [],
+        scores: [
+          {
+            failedWeight: 4,
+            instancePath: "a",
+            ok: false,
+            score: 0.8,
+            templateName: "t",
+            threshold: 1,
+            totalWeight: 20,
+          },
+          {
+            failedWeight: 0,
+            instancePath: "b",
+            ok: true,
+            score: 1,
+            templateName: "t",
+            threshold: 1,
+            totalWeight: 20,
+          },
+        ],
+      });
+
+      expect(total).toStrictEqual({
+        failedWeight: 4,
+        score: 0.9,
+        totalWeight: 40,
+      });
+    });
+
+    it("scores an empty run as conforming", () => {
+      expect(
+        service.scoreRun({ fileResults: [], scores: [] }).total,
+      ).toStrictEqual({
+        failedWeight: 0,
+        score: 1,
+        totalWeight: 0,
+      });
+    });
+  });
 });
