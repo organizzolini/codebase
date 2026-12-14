@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   ENUMERUNT_DATABASE_ENTITIES,
@@ -36,6 +44,13 @@ const FILTER_COUNTS_QUERY = `
   select g.slug as "group", f.slug, f.count::text as count
   from filters f join groups g on g.id = f.group_id
   order by 1, 2`;
+
+/** The number of rows in each table a run writes from the numbers. */
+const NUMBERS_QUERY = `
+  select
+    (select count(*) from numbers)::text as numbers,
+    (select count(*) from divisor_edges)::text as divisor_edges,
+    (select count(*) from aliquot_edges)::text as aliquot_edges`;
 
 /**
  * Every edge and join row, with the transaction that wrote it. A row a rerun
@@ -85,6 +100,18 @@ describe(IngestService, () => {
 
     return rows[0]?.count;
   };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** The state one run writes: every catalog, join, number, edge and filter row. */
+  const snapshot = async (): Promise<unknown[]> => [
+    await database.dataSource.query(CATALOG_QUERY),
+    await database.dataSource.query(JOIN_ROWS_QUERY),
+    await database.dataSource.query(NUMBERS_QUERY),
+    await database.dataSource.query(FILTER_COUNTS_QUERY),
+  ];
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
@@ -177,6 +204,19 @@ describe(IngestService, () => {
     await expect(
       database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
     ).resolves.toStrictEqual(counts);
+  });
+
+  it("rolls back the catalog, numbers and filters when a write after the catalog fails", async () => {
+    expect.hasAssertions();
+
+    const before = await snapshot();
+    const filters = database.module.get(FiltersIngestService);
+    vi.spyOn(filters, "write").mockRejectedValueOnce(
+      new Error("injected failure"),
+    );
+
+    await expect(service.ingest(50)).rejects.toThrow("injected failure");
+    await expect(snapshot()).resolves.toStrictEqual(before);
   });
 
   it("gives every metric the root of its expression tree", async () => {
