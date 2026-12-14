@@ -171,7 +171,9 @@ describe("index", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Go to Jun 21, 2026" }));
 
-    await expect(findMonthEvent(/^Sun Ingress Cancer/u)).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(queryMonthEvent(/^Sun Ingress Cancer/u)).not.toBeNull();
+    }, BUILDER_WAIT);
   });
 
   it("says when a month inside the data holds no events", async () => {

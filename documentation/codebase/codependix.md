@@ -81,6 +81,9 @@ graph LR
   persistence["persistence"]
   presentation["presentation"]
   processes["processes"]
+  sempientor_cli["sempientor-cli"]
+  sempientor_core["sempientor-core"]
+  sempientor_db["sempientor-db"]
   testing["testing"]
   affirmancy_cli --> affirmancy_core
   affirmancy_cli --> affirmancy_db
@@ -100,6 +103,7 @@ graph LR
   affirmancy_db --> testing
   caelundas_api --> caelundas_db
   caelundas_api --> configuration
+  caelundas_api --> interface
   caelundas_api --> observability
   caelundas_api --> persistence
   caelundas_api --> testing
@@ -399,6 +403,20 @@ graph LR
   persistence --> testing
   presentation --> configuration
   processes --> configuration
+  sempientor_cli --> configuration
+  sempientor_cli --> observability
+  sempientor_cli --> persistence
+  sempientor_cli --> sempientor_core
+  sempientor_cli --> sempientor_db
+  sempientor_cli --> testing
+  sempientor_core --> configuration
+  sempientor_core --> inference
+  sempientor_core --> persistence
+  sempientor_core --> sempientor_db
+  sempientor_core --> testing
+  sempientor_db --> configuration
+  sempientor_db --> persistence
+  sempientor_db --> testing
   testing --> configuration
   testing --> observability
   testing --> processes
@@ -423,6 +441,7 @@ graph LR
   module_affirmancy_cli_DatabaseModule["affirmancy-cli/DatabaseModule"]
   module_affirmancy_cli_DiscoveryModule["affirmancy-cli/DiscoveryModule"]
   module_affirmancy_cli_ElementModule["affirmancy-cli/ElementModule"]
+  module_affirmancy_cli_EmbeddingsModule["affirmancy-cli/EmbeddingsModule"]
   module_affirmancy_cli_GenerateAffirmationsModule["affirmancy-cli/GenerateAffirmationsModule"]
   module_affirmancy_cli_GenerationModule["affirmancy-cli/GenerationModule"]
   module_affirmancy_cli_GrammarModule["affirmancy-cli/GrammarModule"]
@@ -436,6 +455,7 @@ graph LR
   module_affirmancy_cli_PostgresqlModule["affirmancy-cli/PostgresqlModule"]
   module_affirmancy_cli_PreflightModule["affirmancy-cli/PreflightModule"]
   module_affirmancy_cli_PromptModule["affirmancy-cli/PromptModule"]
+  module_affirmancy_cli_RateLimiterModule["affirmancy-cli/RateLimiterModule"]
   module_affirmancy_cli_ResearchGraphModule["affirmancy-cli/ResearchGraphModule"]
   module_affirmancy_cli_ResearchModule["affirmancy-cli/ResearchModule"]
   module_affirmancy_cli_RuneModule["affirmancy-cli/RuneModule"]
@@ -457,6 +477,7 @@ graph LR
   module_affirmancy_core_ChristianityModule["affirmancy-core/ChristianityModule"]
   module_affirmancy_core_DatabaseModule["affirmancy-core/DatabaseModule"]
   module_affirmancy_core_ElementModule["affirmancy-core/ElementModule"]
+  module_affirmancy_core_EmbeddingsModule["affirmancy-core/EmbeddingsModule"]
   module_affirmancy_core_GenerationModule["affirmancy-core/GenerationModule"]
   module_affirmancy_core_GrammarModule["affirmancy-core/GrammarModule"]
   module_affirmancy_core_HandModule["affirmancy-core/HandModule"]
@@ -467,6 +488,7 @@ graph LR
   module_affirmancy_core_MusicModule["affirmancy-core/MusicModule"]
   module_affirmancy_core_PostgresqlModule["affirmancy-core/PostgresqlModule"]
   module_affirmancy_core_PromptModule["affirmancy-core/PromptModule"]
+  module_affirmancy_core_RateLimiterModule["affirmancy-core/RateLimiterModule"]
   module_affirmancy_core_ReferenceDocumentModule["affirmancy-core/ReferenceDocumentModule"]
   module_affirmancy_core_ResearchGraphModule["affirmancy-core/ResearchGraphModule"]
   module_affirmancy_core_ResearchModule["affirmancy-core/ResearchModule"]
@@ -1057,8 +1079,10 @@ graph LR
   module_documentation_RefreshDocumentationModule["documentation/RefreshDocumentationModule"]
   module_documentation_SupervisorModule["documentation/SupervisorModule"]
   module_inference_CheckpointerModule["inference/CheckpointerModule"]
+  module_inference_EmbeddingsModule["inference/EmbeddingsModule"]
   module_inference_InferenceModule["inference/InferenceModule"]
   module_inference_LoggerModule["inference/LoggerModule"]
+  module_inference_RateLimiterModule["inference/RateLimiterModule"]
   module_inference_ThreadModule["inference/ThreadModule"]
   module_installation_DependenciesModule["installation/DependenciesModule"]
   module_installation_DiscoveryModule["installation/DiscoveryModule"]
@@ -1265,7 +1289,11 @@ graph LR
   module_persistence_PostgresqlErdSectionsModule["persistence/PostgresqlErdSectionsModule"]
   module_persistence_PostgresqlExportModule["persistence/PostgresqlExportModule"]
   module_persistence_PostgresqlImportModule["persistence/PostgresqlImportModule"]
+  module_persistence_PostgresqlMergeCatalogModule["persistence/PostgresqlMergeCatalogModule"]
+  module_persistence_PostgresqlMergeLinksModule["persistence/PostgresqlMergeLinksModule"]
   module_persistence_PostgresqlMergeModule["persistence/PostgresqlMergeModule"]
+  module_persistence_PostgresqlMergeRowsModule["persistence/PostgresqlMergeRowsModule"]
+  module_persistence_PostgresqlMergeSqlModule["persistence/PostgresqlMergeSqlModule"]
   module_persistence_PostgresqlModule["persistence/PostgresqlModule"]
   module_persistence_PostgresqlPortForwardModule["persistence/PostgresqlPortForwardModule"]
   module_persistence_PostgresqlSyncModule["persistence/PostgresqlSyncModule"]
@@ -1302,6 +1330,114 @@ graph LR
   module_processes_NxModule["processes/NxModule"]
   module_processes_ProcessesModule["processes/ProcessesModule"]
   module_processes_SupervisorModule["processes/SupervisorModule"]
+  module_sempientor_cli_AssayCandidatesModule["sempientor-cli/AssayCandidatesModule"]
+  module_sempientor_cli_AssayModule["sempientor-cli/AssayModule"]
+  module_sempientor_cli_AssaySurveyModule["sempientor-cli/AssaySurveyModule"]
+  module_sempientor_cli_AttestCandidatesModule["sempientor-cli/AttestCandidatesModule"]
+  module_sempientor_cli_BackfillPronunciationsModule["sempientor-cli/BackfillPronunciationsModule"]
+  module_sempientor_cli_BlockMeaningModule["sempientor-cli/BlockMeaningModule"]
+  module_sempientor_cli_ClusterAffixSensesModule["sempientor-cli/ClusterAffixSensesModule"]
+  module_sempientor_cli_ComposeCandidatesFromMatchesModule["sempientor-cli/ComposeCandidatesFromMatchesModule"]
+  module_sempientor_cli_ComposeCandidatesModule["sempientor-cli/ComposeCandidatesModule"]
+  module_sempientor_cli_CoreModule["sempientor-cli/CoreModule"]
+  module_sempientor_cli_DatabaseModule["sempientor-cli/DatabaseModule"]
+  module_sempientor_cli_DefineCoinagesModule["sempientor-cli/DefineCoinagesModule"]
+  module_sempientor_cli_DiffAffixSensesModule["sempientor-cli/DiffAffixSensesModule"]
+  module_sempientor_cli_DiscoverAffixesModule["sempientor-cli/DiscoverAffixesModule"]
+  module_sempientor_cli_DiscoveryModule["sempientor-cli/DiscoveryModule"]
+  module_sempientor_cli_EmbeddingsModule["sempientor-cli/EmbeddingsModule"]
+  module_sempientor_cli_EmbedModule["sempientor-cli/EmbedModule"]
+  module_sempientor_cli_EmbedSensesModule["sempientor-cli/EmbedSensesModule"]
+  module_sempientor_cli_ExportCandidatesModule["sempientor-cli/ExportCandidatesModule"]
+  module_sempientor_cli_ImportReviewModule["sempientor-cli/ImportReviewModule"]
+  module_sempientor_cli_InduceDefinitionsModule["sempientor-cli/InduceDefinitionsModule"]
+  module_sempientor_cli_InduceModule["sempientor-cli/InduceModule"]
+  module_sempientor_cli_InferenceModule["sempientor-cli/InferenceModule"]
+  module_sempientor_cli_IngestionModule["sempientor-cli/IngestionModule"]
+  module_sempientor_cli_IngestModule["sempientor-cli/IngestModule"]
+  module_sempientor_cli_LearnPhonotacticsModule["sempientor-cli/LearnPhonotacticsModule"]
+  module_sempientor_cli_LoadFrequenciesModule["sempientor-cli/LoadFrequenciesModule"]
+  module_sempientor_cli_LoggerModule["sempientor-cli/LoggerModule"]
+  module_sempientor_cli_MatchMorphemesModule["sempientor-cli/MatchMorphemesModule"]
+  module_sempientor_cli_ModelModule["sempientor-cli/ModelModule"]
+  module_sempientor_cli_ModelVerdictsModule["sempientor-cli/ModelVerdictsModule"]
+  module_sempientor_cli_MorphemizeModule["sempientor-cli/MorphemizeModule"]
+  module_sempientor_cli_MorphemizeWordModule["sempientor-cli/MorphemizeWordModule"]
+  module_sempientor_cli_PostgresqlModule["sempientor-cli/PostgresqlModule"]
+  module_sempientor_cli_ProbeModule["sempientor-cli/ProbeModule"]
+  module_sempientor_cli_ProbePointsModule["sempientor-cli/ProbePointsModule"]
+  module_sempientor_cli_PronunciationBackfillModule["sempientor-cli/PronunciationBackfillModule"]
+  module_sempientor_cli_RankCandidatesModule["sempientor-cli/RankCandidatesModule"]
+  module_sempientor_cli_RateLimiterModule["sempientor-cli/RateLimiterModule"]
+  module_sempientor_cli_RecordCoinagesModule["sempientor-cli/RecordCoinagesModule"]
+  module_sempientor_cli_ReduceDomainModule["sempientor-cli/ReduceDomainModule"]
+  module_sempientor_cli_ReduceModule["sempientor-cli/ReduceModule"]
+  module_sempientor_cli_RenderDictionaryModule["sempientor-cli/RenderDictionaryModule"]
+  module_sempientor_cli_RenderSummariesModule["sempientor-cli/RenderSummariesModule"]
+  module_sempientor_cli_ResumableLinesModule["sempientor-cli/ResumableLinesModule"]
+  module_sempientor_cli_RetrievalQualityModule["sempientor-cli/RetrievalQualityModule"]
+  module_sempientor_cli_ReviewDefineModule["sempientor-cli/ReviewDefineModule"]
+  module_sempientor_cli_ReviewExportModule["sempientor-cli/ReviewExportModule"]
+  module_sempientor_cli_ReviewImportModule["sempientor-cli/ReviewImportModule"]
+  module_sempientor_cli_ScoreWordlikenessModule["sempientor-cli/ScoreWordlikenessModule"]
+  module_sempientor_cli_SemantModule["sempientor-cli/SemantModule"]
+  module_sempientor_cli_SempientorCliModule["sempientor-cli/SempientorCliModule"]
+  module_sempientor_cli_SimilarSensesModule["sempientor-cli/SimilarSensesModule"]
+  module_sempientor_cli_SurveyModule["sempientor-cli/SurveyModule"]
+  module_sempientor_cli_SurveyPhonotacticModule["sempientor-cli/SurveyPhonotacticModule"]
+  module_sempientor_cli_SurveySemanticModule["sempientor-cli/SurveySemanticModule"]
+  module_sempientor_cli_SyntaxModule["sempientor-cli/SyntaxModule"]
+  module_sempientor_cli_SynthesizeDefinitionsModule["sempientor-cli/SynthesizeDefinitionsModule"]
+  module_sempientor_cli_TypeOrmModule["sempientor-cli/TypeOrmModule"]
+  module_sempientor_core_AssayCandidatesModule["sempientor-core/AssayCandidatesModule"]
+  module_sempientor_core_AssaySurveyModule["sempientor-core/AssaySurveyModule"]
+  module_sempientor_core_AttestCandidatesModule["sempientor-core/AttestCandidatesModule"]
+  module_sempientor_core_BlockMeaningModule["sempientor-core/BlockMeaningModule"]
+  module_sempientor_core_ClusterAffixSensesModule["sempientor-core/ClusterAffixSensesModule"]
+  module_sempientor_core_ComposeCandidatesFromMatchesModule["sempientor-core/ComposeCandidatesFromMatchesModule"]
+  module_sempientor_core_ComposeCandidatesModule["sempientor-core/ComposeCandidatesModule"]
+  module_sempientor_core_CoreModule["sempientor-core/CoreModule"]
+  module_sempientor_core_DatabaseModule["sempientor-core/DatabaseModule"]
+  module_sempientor_core_DefineCoinagesModule["sempientor-core/DefineCoinagesModule"]
+  module_sempientor_core_DeterministicModelModule["sempientor-core/DeterministicModelModule"]
+  module_sempientor_core_DiffAffixSensesModule["sempientor-core/DiffAffixSensesModule"]
+  module_sempientor_core_DiscoverAffixesModule["sempientor-core/DiscoverAffixesModule"]
+  module_sempientor_core_EmbeddingsModule["sempientor-core/EmbeddingsModule"]
+  module_sempientor_core_EmbedSensesModule["sempientor-core/EmbedSensesModule"]
+  module_sempientor_core_ExportCandidatesModule["sempientor-core/ExportCandidatesModule"]
+  module_sempientor_core_ImportReviewModule["sempientor-core/ImportReviewModule"]
+  module_sempientor_core_InduceDefinitionsModule["sempientor-core/InduceDefinitionsModule"]
+  module_sempientor_core_InferenceModule["sempientor-core/InferenceModule"]
+  module_sempientor_core_IngestionModule["sempientor-core/IngestionModule"]
+  module_sempientor_core_LearnPhonotacticsModule["sempientor-core/LearnPhonotacticsModule"]
+  module_sempientor_core_LoggerModule["sempientor-core/LoggerModule"]
+  module_sempientor_core_MatchMorphemesModule["sempientor-core/MatchMorphemesModule"]
+  module_sempientor_core_ModelModule["sempientor-core/ModelModule"]
+  module_sempientor_core_ModelVerdictsModule["sempientor-core/ModelVerdictsModule"]
+  module_sempientor_core_MorphemizeModule["sempientor-core/MorphemizeModule"]
+  module_sempientor_core_MorphemizeWordModule["sempientor-core/MorphemizeWordModule"]
+  module_sempientor_core_PostgresqlModule["sempientor-core/PostgresqlModule"]
+  module_sempientor_core_ProbePointsModule["sempientor-core/ProbePointsModule"]
+  module_sempientor_core_PronunciationBackfillModule["sempientor-core/PronunciationBackfillModule"]
+  module_sempientor_core_RankCandidatesModule["sempientor-core/RankCandidatesModule"]
+  module_sempientor_core_RateLimiterModule["sempientor-core/RateLimiterModule"]
+  module_sempientor_core_RecordCoinagesModule["sempientor-core/RecordCoinagesModule"]
+  module_sempientor_core_ReduceDomainModule["sempientor-core/ReduceDomainModule"]
+  module_sempientor_core_RenderDictionaryModule["sempientor-core/RenderDictionaryModule"]
+  module_sempientor_core_RenderSummariesModule["sempientor-core/RenderSummariesModule"]
+  module_sempientor_core_ResumableLinesModule["sempientor-core/ResumableLinesModule"]
+  module_sempientor_core_RetrievalQualityModule["sempientor-core/RetrievalQualityModule"]
+  module_sempientor_core_ScoreWordlikenessModule["sempientor-core/ScoreWordlikenessModule"]
+  module_sempientor_core_SemantModule["sempientor-core/SemantModule"]
+  module_sempientor_core_SimilarSensesModule["sempientor-core/SimilarSensesModule"]
+  module_sempientor_core_SurveyPhonotacticModule["sempientor-core/SurveyPhonotacticModule"]
+  module_sempientor_core_SurveySemanticModule["sempientor-core/SurveySemanticModule"]
+  module_sempientor_core_SyntaxModule["sempientor-core/SyntaxModule"]
+  module_sempientor_core_SynthesizeDefinitionsModule["sempientor-core/SynthesizeDefinitionsModule"]
+  module_sempientor_core_TypeOrmModule["sempientor-core/TypeOrmModule"]
+  module_sempientor_db_DatabaseModule["sempientor-db/DatabaseModule"]
+  module_sempientor_db_PostgresqlModule["sempientor-db/PostgresqlModule"]
+  module_sempientor_db_TypeOrmModule["sempientor-db/TypeOrmModule"]
   module_affirmancy_cli_AffirmancyCliModule --> module_affirmancy_cli_DiscoveryModule
   module_affirmancy_cli_AffirmancyCliModule --> module_affirmancy_cli_GenerateAffirmationsModule
   module_affirmancy_cli_AffirmancyCliModule --> module_affirmancy_cli_SeedModule
@@ -1334,10 +1470,13 @@ graph LR
   module_affirmancy_cli_DatabaseModule --> module_affirmancy_cli_SolfeggioModule
   module_affirmancy_cli_DatabaseModule --> module_affirmancy_cli_SubjectModule
   module_affirmancy_cli_ElementModule --> module_affirmancy_cli_SubjectModule
+  module_affirmancy_cli_EmbeddingsModule --> module_affirmancy_cli_RateLimiterModule
   module_affirmancy_cli_GenerateAffirmationsModule --> module_affirmancy_cli_AffirmationGraphModule
   module_affirmancy_cli_GenerateAffirmationsModule --> module_affirmancy_cli_InputModule
   module_affirmancy_cli_GenerateAffirmationsModule --> module_affirmancy_cli_PreflightModule
   module_affirmancy_cli_HandModule --> module_affirmancy_cli_SubjectModule
+  module_affirmancy_cli_InferenceModule --> module_affirmancy_cli_EmbeddingsModule
+  module_affirmancy_cli_InferenceModule --> module_affirmancy_cli_RateLimiterModule
   module_affirmancy_cli_InputModule --> module_affirmancy_cli_DatabaseModule
   module_affirmancy_cli_KabbalahModule --> module_affirmancy_cli_SubjectModule
   module_affirmancy_cli_KabbalahWorldModule --> module_affirmancy_cli_SubjectModule
@@ -1385,7 +1524,10 @@ graph LR
   module_affirmancy_core_DatabaseModule --> module_affirmancy_core_SolfeggioModule
   module_affirmancy_core_DatabaseModule --> module_affirmancy_core_SubjectModule
   module_affirmancy_core_ElementModule --> module_affirmancy_core_SubjectModule
+  module_affirmancy_core_EmbeddingsModule --> module_affirmancy_core_RateLimiterModule
   module_affirmancy_core_HandModule --> module_affirmancy_core_SubjectModule
+  module_affirmancy_core_InferenceModule --> module_affirmancy_core_EmbeddingsModule
+  module_affirmancy_core_InferenceModule --> module_affirmancy_core_RateLimiterModule
   module_affirmancy_core_KabbalahModule --> module_affirmancy_core_SubjectModule
   module_affirmancy_core_KabbalahWorldModule --> module_affirmancy_core_SubjectModule
   module_affirmancy_core_MusicModule --> module_affirmancy_core_SubjectModule
@@ -2324,6 +2466,9 @@ graph LR
   module_documentation_ProcessesModule --> module_documentation_SupervisorModule
   module_documentation_RefreshDocumentationModule --> module_documentation_ProcessesModule
   module_documentation_SupervisorModule --> module_documentation_ExecutionModule
+  module_inference_EmbeddingsModule --> module_inference_RateLimiterModule
+  module_inference_InferenceModule --> module_inference_EmbeddingsModule
+  module_inference_InferenceModule --> module_inference_RateLimiterModule
   module_installation_DependenciesModule --> module_installation_ProcessesModule
   module_installation_EnvironmentFilesModule --> module_installation_ProcessesModule
   module_installation_GithubModule --> module_installation_ExecutionModule
@@ -2640,8 +2785,14 @@ graph LR
   module_persistence_PostgresqlErdSectionsModule --> module_persistence_RenderMermaidModule
   module_persistence_PostgresqlExportModule --> module_persistence_PostgresqlUtilitiesModule
   module_persistence_PostgresqlImportModule --> module_persistence_PostgresqlUtilitiesModule
+  module_persistence_PostgresqlMergeCatalogModule --> module_persistence_PostgresqlTablesModule
+  module_persistence_PostgresqlMergeLinksModule --> module_persistence_PostgresqlMergeSqlModule
   module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlCredentialsModule
-  module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlTablesModule
+  module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlMergeCatalogModule
+  module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlMergeLinksModule
+  module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlMergeRowsModule
+  module_persistence_PostgresqlMergeModule --> module_persistence_PostgresqlMergeSqlModule
+  module_persistence_PostgresqlMergeRowsModule --> module_persistence_PostgresqlMergeSqlModule
   module_persistence_PostgresqlSyncModule --> module_persistence_PostgresqlTransferModule
   module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlMergeModule
   module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlPortForwardModule
@@ -2708,6 +2859,149 @@ graph LR
   module_processes_ProcessesModule --> module_processes_NxModule
   module_processes_ProcessesModule --> module_processes_SupervisorModule
   module_processes_SupervisorModule --> module_processes_ExecutionModule
+  module_sempientor_cli_AssayModule --> module_sempientor_cli_AssaySurveyModule
+  module_sempientor_cli_AssaySurveyModule --> module_sempientor_cli_AssayCandidatesModule
+  module_sempientor_cli_AssaySurveyModule --> module_sempientor_cli_AttestCandidatesModule
+  module_sempientor_cli_AssaySurveyModule --> module_sempientor_cli_BlockMeaningModule
+  module_sempientor_cli_AttestCandidatesModule --> module_sempientor_cli_AssayCandidatesModule
+  module_sempientor_cli_AttestCandidatesModule --> module_sempientor_cli_ResumableLinesModule
+  module_sempientor_cli_BackfillPronunciationsModule --> module_sempientor_cli_CoreModule
+  module_sempientor_cli_BlockMeaningModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_BlockMeaningModule --> module_sempientor_cli_ModelVerdictsModule
+  module_sempientor_cli_BlockMeaningModule --> module_sempientor_cli_SimilarSensesModule
+  module_sempientor_cli_ComposeCandidatesFromMatchesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_ComposeCandidatesFromMatchesModule --> module_sempientor_cli_ScoreWordlikenessModule
+  module_sempientor_cli_ComposeCandidatesFromMatchesModule --> module_sempientor_cli_SimilarSensesModule
+  module_sempientor_cli_CoreModule --> module_sempientor_cli_DatabaseModule
+  module_sempientor_cli_CoreModule --> module_sempientor_cli_IngestionModule
+  module_sempientor_cli_CoreModule --> module_sempientor_cli_MorphemizeModule
+  module_sempientor_cli_CoreModule --> module_sempientor_cli_PronunciationBackfillModule
+  module_sempientor_cli_DatabaseModule --> module_sempientor_cli_PostgresqlModule
+  module_sempientor_cli_DefineCoinagesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_DefineCoinagesModule --> module_sempientor_cli_RecordCoinagesModule
+  module_sempientor_cli_DiscoverAffixesModule --> module_sempientor_cli_DiscoverAffixesModule
+  module_sempientor_cli_EmbeddingsModule --> module_sempientor_cli_RateLimiterModule
+  module_sempientor_cli_EmbedModule --> module_sempientor_cli_EmbedSensesModule
+  module_sempientor_cli_EmbedSensesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_ImportReviewModule --> module_sempientor_cli_RecordCoinagesModule
+  module_sempientor_cli_InduceDefinitionsModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_InduceModule --> module_sempientor_cli_ClusterAffixSensesModule
+  module_sempientor_cli_InduceModule --> module_sempientor_cli_DiffAffixSensesModule
+  module_sempientor_cli_InduceModule --> module_sempientor_cli_InduceDefinitionsModule
+  module_sempientor_cli_InferenceModule --> module_sempientor_cli_EmbeddingsModule
+  module_sempientor_cli_InferenceModule --> module_sempientor_cli_RateLimiterModule
+  module_sempientor_cli_IngestionModule --> module_sempientor_cli_ResumableLinesModule
+  module_sempientor_cli_IngestModule --> module_sempientor_cli_CoreModule
+  module_sempientor_cli_LearnPhonotacticsModule --> module_sempientor_cli_LearnPhonotacticsModule
+  module_sempientor_cli_LoadFrequenciesModule --> module_sempientor_cli_AttestCandidatesModule
+  module_sempientor_cli_MatchMorphemesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_MatchMorphemesModule --> module_sempientor_cli_SimilarSensesModule
+  module_sempientor_cli_ModelModule --> module_sempientor_cli_InferenceModule
+  module_sempientor_cli_MorphemizeModule --> module_sempientor_cli_CoreModule
+  module_sempientor_cli_MorphemizeModule --> module_sempientor_cli_ResumableLinesModule
+  module_sempientor_cli_PostgresqlModule --> module_sempientor_cli_TypeOrmModule
+  module_sempientor_cli_ProbeModule --> module_sempientor_cli_ProbePointsModule
+  module_sempientor_cli_ProbePointsModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_ProbePointsModule --> module_sempientor_cli_SimilarSensesModule
+  module_sempientor_cli_PronunciationBackfillModule --> module_sempientor_cli_ResumableLinesModule
+  module_sempientor_cli_RankCandidatesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_ReduceDomainModule --> module_sempientor_cli_ProbePointsModule
+  module_sempientor_cli_ReduceDomainModule --> module_sempientor_cli_SimilarSensesModule
+  module_sempientor_cli_ReduceModule --> module_sempientor_cli_ReduceDomainModule
+  module_sempientor_cli_RenderDictionaryModule --> module_sempientor_cli_RenderDictionaryModule
+  module_sempientor_cli_RenderSummariesModule --> module_sempientor_cli_RenderSummariesModule
+  module_sempientor_cli_ResumableLinesModule --> module_sempientor_cli_DatabaseModule
+  module_sempientor_cli_RetrievalQualityModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_RetrievalQualityModule --> module_sempientor_cli_RetrievalQualityModule
+  module_sempientor_cli_ReviewDefineModule --> module_sempientor_cli_DefineCoinagesModule
+  module_sempientor_cli_ReviewExportModule --> module_sempientor_cli_ExportCandidatesModule
+  module_sempientor_cli_ReviewImportModule --> module_sempientor_cli_ImportReviewModule
+  module_sempientor_cli_SemantModule --> module_sempientor_cli_MorphemizeWordModule
+  module_sempientor_cli_SemantModule --> module_sempientor_cli_SemantModule
+  module_sempientor_cli_SemantModule --> module_sempientor_cli_SynthesizeDefinitionsModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_AssayModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_BackfillPronunciationsModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_CoreModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_DatabaseModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_DiscoverAffixesModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_DiscoveryModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_EmbedModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_InduceModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_IngestModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_LearnPhonotacticsModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_LoadFrequenciesModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_MorphemizeModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_ProbeModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_ReduceModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_RenderDictionaryModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_RenderSummariesModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_RetrievalQualityModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_ReviewDefineModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_ReviewExportModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_ReviewImportModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_SemantModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_SurveyModule
+  module_sempientor_cli_SempientorCliModule --> module_sempientor_cli_SyntaxModule
+  module_sempientor_cli_SimilarSensesModule --> module_sempientor_cli_ModelModule
+  module_sempientor_cli_SurveyModule --> module_sempientor_cli_ComposeCandidatesModule
+  module_sempientor_cli_SurveyModule --> module_sempientor_cli_SurveyPhonotacticModule
+  module_sempientor_cli_SurveyModule --> module_sempientor_cli_SurveySemanticModule
+  module_sempientor_cli_SurveyPhonotacticModule --> module_sempientor_cli_ScoreWordlikenessModule
+  module_sempientor_cli_SurveySemanticModule --> module_sempientor_cli_ReduceDomainModule
+  module_sempientor_cli_SyntaxModule --> module_sempientor_cli_ComposeCandidatesFromMatchesModule
+  module_sempientor_cli_SyntaxModule --> module_sempientor_cli_MatchMorphemesModule
+  module_sempientor_cli_SyntaxModule --> module_sempientor_cli_RankCandidatesModule
+  module_sempientor_cli_SyntaxModule --> module_sempientor_cli_SyntaxModule
+  module_sempientor_cli_SynthesizeDefinitionsModule --> module_sempientor_cli_ModelModule
+  module_sempientor_core_AssaySurveyModule --> module_sempientor_core_AssayCandidatesModule
+  module_sempientor_core_AssaySurveyModule --> module_sempientor_core_AttestCandidatesModule
+  module_sempientor_core_AssaySurveyModule --> module_sempientor_core_BlockMeaningModule
+  module_sempientor_core_AttestCandidatesModule --> module_sempientor_core_AssayCandidatesModule
+  module_sempientor_core_AttestCandidatesModule --> module_sempientor_core_ResumableLinesModule
+  module_sempientor_core_BlockMeaningModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_BlockMeaningModule --> module_sempientor_core_ModelVerdictsModule
+  module_sempientor_core_BlockMeaningModule --> module_sempientor_core_SimilarSensesModule
+  module_sempientor_core_ComposeCandidatesFromMatchesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_ComposeCandidatesFromMatchesModule --> module_sempientor_core_ScoreWordlikenessModule
+  module_sempientor_core_ComposeCandidatesFromMatchesModule --> module_sempientor_core_SimilarSensesModule
+  module_sempientor_core_CoreModule --> module_sempientor_core_DatabaseModule
+  module_sempientor_core_CoreModule --> module_sempientor_core_IngestionModule
+  module_sempientor_core_CoreModule --> module_sempientor_core_MorphemizeModule
+  module_sempientor_core_CoreModule --> module_sempientor_core_PronunciationBackfillModule
+  module_sempientor_core_DatabaseModule --> module_sempientor_core_PostgresqlModule
+  module_sempientor_core_DefineCoinagesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_DefineCoinagesModule --> module_sempientor_core_RecordCoinagesModule
+  module_sempientor_core_EmbeddingsModule --> module_sempientor_core_RateLimiterModule
+  module_sempientor_core_EmbedSensesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_ImportReviewModule --> module_sempientor_core_RecordCoinagesModule
+  module_sempientor_core_InduceDefinitionsModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_InferenceModule --> module_sempientor_core_EmbeddingsModule
+  module_sempientor_core_InferenceModule --> module_sempientor_core_RateLimiterModule
+  module_sempientor_core_IngestionModule --> module_sempientor_core_ResumableLinesModule
+  module_sempientor_core_MatchMorphemesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_MatchMorphemesModule --> module_sempientor_core_SimilarSensesModule
+  module_sempientor_core_ModelModule --> module_sempientor_core_InferenceModule
+  module_sempientor_core_MorphemizeModule --> module_sempientor_core_ResumableLinesModule
+  module_sempientor_core_PostgresqlModule --> module_sempientor_core_TypeOrmModule
+  module_sempientor_core_ProbePointsModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_ProbePointsModule --> module_sempientor_core_SimilarSensesModule
+  module_sempientor_core_PronunciationBackfillModule --> module_sempientor_core_ResumableLinesModule
+  module_sempientor_core_RankCandidatesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_ReduceDomainModule --> module_sempientor_core_ProbePointsModule
+  module_sempientor_core_ReduceDomainModule --> module_sempientor_core_SimilarSensesModule
+  module_sempientor_core_ResumableLinesModule --> module_sempientor_core_DatabaseModule
+  module_sempientor_core_RetrievalQualityModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_SemantModule --> module_sempientor_core_MorphemizeWordModule
+  module_sempientor_core_SemantModule --> module_sempientor_core_SynthesizeDefinitionsModule
+  module_sempientor_core_SimilarSensesModule --> module_sempientor_core_ModelModule
+  module_sempientor_core_SurveyPhonotacticModule --> module_sempientor_core_ScoreWordlikenessModule
+  module_sempientor_core_SurveySemanticModule --> module_sempientor_core_ReduceDomainModule
+  module_sempientor_core_SyntaxModule --> module_sempientor_core_ComposeCandidatesFromMatchesModule
+  module_sempientor_core_SyntaxModule --> module_sempientor_core_MatchMorphemesModule
+  module_sempientor_core_SyntaxModule --> module_sempientor_core_RankCandidatesModule
+  module_sempientor_core_SynthesizeDefinitionsModule --> module_sempientor_core_ModelModule
+  module_sempientor_db_DatabaseModule --> module_sempientor_db_PostgresqlModule
+  module_sempientor_db_PostgresqlModule --> module_sempientor_db_TypeOrmModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 

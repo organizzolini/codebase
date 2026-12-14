@@ -5,7 +5,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { writeFileTree } from "../../../file-tree/file-tree.utilities";
-import { createTemporaryDirectory } from "../../../temporary-directory/temporary-directory.utilities";
+import { useTemporaryDirectory } from "../../../temporary-directory/temporary-directory.utilities";
 
 import {
   DEVELOPMENT_STORE_PREFIXES,
@@ -17,6 +17,7 @@ import {
 import type {
   ApplicationBundleExpectations,
   BuiltBundle,
+  InvalidRun,
 } from "./application-bundle.types";
 
 // 🌎 Public Functions
@@ -29,17 +30,29 @@ export function describeApplicationBundle(
     expectations;
 
   describe(`${path.basename(directory)} build`, () => {
+    const runDirectory = useTemporaryDirectory("bundle-entry");
     let storeEntries: string[] = [];
-    const built: BuiltBundle = { directory, storeEntries: () => storeEntries };
+    let invalidRun: InvalidRun = { output: "", status: null };
+    const built: BuiltBundle = {
+      directory,
+      invalidRun: () => invalidRun,
+      storeEntries: () => storeEntries,
+    };
 
+    // Booting the bundle is setup, like building it: the test reads its output.
     beforeAll(async () => {
       await bundle();
       storeEntries = readdirSync(path.join(directory, "node_modules/.pnpm"));
+      invalidRun = runInvalidEnvironment(
+        { directory, runDirectory: runDirectory() },
+        entry,
+        invalid,
+      );
     }, 120_000);
 
     describeContents(built, entry[0], packages);
     describeOmissions(built, expectations.workspaceRoot, maximumFileBytes);
-    describeInvalidRun(built, entry, invalid);
+    describeInvalidRun(built, invalid.message);
   });
 }
 
@@ -86,28 +99,12 @@ function describeContents(
 }
 
 /** Checks that the entry stops on an invalid run with the expected message. */
-function describeInvalidRun(
-  built: BuiltBundle,
-  entry: readonly [string, ...string[]],
-  invalid: ApplicationBundleExpectations["invalid"],
-): void {
+function describeInvalidRun(built: BuiltBundle, message: string): void {
   it("loads its entry and stops on an invalid environment with the schema's error", () => {
-    const runDirectory = createTemporaryDirectory("bundle-entry");
-    writeFileTree(runDirectory, { ...invalid.files });
+    const { output, status } = built.invalidRun();
 
-    const [entryFile, ...entryArguments] = entry;
-    const result = spawnSync(
-      process.execPath,
-      [path.join(built.directory, entryFile), ...entryArguments],
-      {
-        cwd: runDirectory,
-        encoding: "utf8",
-        env: { ...invalid.environment, PATH: process.env["PATH"] ?? "" },
-      },
-    );
-
-    expect(result.status).not.toBe(0);
-    expect(`${result.stdout}${result.stderr}`).toContain(invalid.message);
+    expect(status).not.toBe(0);
+    expect(output).toContain(message);
   });
 }
 
@@ -194,4 +191,27 @@ function missingDependencies(
         .storeEntries()
         .some((entry) => entry.startsWith(`${name.replace("/", "+")}@`)),
   );
+}
+
+/** Runs the built entry beside the invalid run's files, with only its environment. */
+function runInvalidEnvironment(
+  directories: { readonly directory: string; readonly runDirectory: string },
+  entry: readonly [string, ...string[]],
+  invalid: ApplicationBundleExpectations["invalid"],
+): InvalidRun {
+  const { directory, runDirectory } = directories;
+  writeFileTree(runDirectory, { ...invalid.files });
+
+  const [entryFile, ...entryArguments] = entry;
+  const result = spawnSync(
+    process.execPath,
+    [path.join(directory, entryFile), ...entryArguments],
+    {
+      cwd: runDirectory,
+      encoding: "utf8",
+      env: { ...invalid.environment, PATH: process.env["PATH"] ?? "" },
+    },
+  );
+
+  return { output: `${result.stdout}${result.stderr}`, status: result.status };
 }

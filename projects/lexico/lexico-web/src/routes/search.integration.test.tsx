@@ -7,16 +7,17 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
+import { lexicoApi } from "../../testing/lexico-api";
 import {
-  mockSearchEnglishQuery,
-  mockSearchLatinQuery,
-} from "../graphql/generated/mocks";
-import { SearchMatchSource } from "../graphql/generated/operations";
+  SearchEnglishDocument,
+  SearchLatinDocument,
+  SearchMatchSource,
+} from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./search";
 
-import type { SearchLatinQuery } from "../graphql/generated/mocks";
+import type { SearchLatinQuery } from "../graphql/generated/operations";
 
 /**
  * Answers one search query with the shape the GraphQL API returns.
@@ -76,10 +77,10 @@ function stubSearch(
   english: [string, number][],
 ): void {
   graphqlMockServer.use(
-    mockSearchLatinQuery(() =>
+    lexicoApi.query(SearchLatinDocument, () =>
       HttpResponse.json({ data: { searchLatin: answer(latin) } }),
     ),
-    mockSearchEnglishQuery(() =>
+    lexicoApi.query(SearchEnglishDocument, () =>
       HttpResponse.json({ data: { searchEnglish: answer(english) } }),
     ),
   );
@@ -98,8 +99,8 @@ describe("search", () => {
 
   it("says search is unavailable when the API cannot answer", async () => {
     graphqlMockServer.use(
-      mockSearchLatinQuery(() => HttpResponse.error()),
-      mockSearchEnglishQuery(() => HttpResponse.error()),
+      lexicoApi.query(SearchLatinDocument, () => HttpResponse.error()),
+      lexicoApi.query(SearchEnglishDocument, () => HttpResponse.error()),
     );
 
     await renderRoute(getRouter(), "/search?query=amo");

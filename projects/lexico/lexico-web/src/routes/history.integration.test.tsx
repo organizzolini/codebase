@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import { mockTextReaderQuery } from "../graphql/generated/mocks";
+import { lexicoApi } from "../../testing/lexico-api";
+import { TextReaderDocument } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./history";
@@ -57,7 +58,9 @@ describe("history", () => {
 
   it("opens a recorded text from its card", async () => {
     graphqlMockServer.use(
-      mockTextReaderQuery(() => HttpResponse.json({ data: { text: null } })),
+      lexicoApi.query(TextReaderDocument, () =>
+        HttpResponse.json({ data: { text: null } }),
+      ),
     );
     globalThis.localStorage.setItem(HISTORY_KEY, JSON.stringify([TEXT]));
     const router = getRouter();
@@ -86,7 +89,9 @@ describe("history", () => {
 
   it("opens a recent lookup at its line in its text", async () => {
     graphqlMockServer.use(
-      mockTextReaderQuery(() => HttpResponse.json({ data: { text: null } })),
+      lexicoApi.query(TextReaderDocument, () =>
+        HttpResponse.json({ data: { text: null } }),
+      ),
     );
     globalThis.localStorage.setItem(HISTORY_KEY, JSON.stringify([LOOKUP]));
     const router = getRouter();

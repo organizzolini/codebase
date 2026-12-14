@@ -547,8 +547,10 @@ graph LR
   file_src_components_time_labels_time_label_time_label_tsx["src/components/time-labels/time-label/time-label.tsx"]
   file_src_components_time_labels_time_label_time_label_types_ts["src/components/time-labels/time-label/time-label.types.ts"]
   file_src_components_time_labels_time_label_time_label_unit_test_tsx["src/components/time-labels/time-label/time-label.unit.test.tsx"]
-  file_src_graphql_generated_mocks_ts["src/graphql/generated/mocks.ts"]
   file_src_graphql_generated_operations_ts["src/graphql/generated/operations.ts"]
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts["src/hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors.ts"]
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_types_ts["src/hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors.types.ts"]
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_unit_test_ts["src/hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors.unit.test.ts"]
   file_src_hooks_controls_use_facet_menu_use_facet_menu_constants_ts["src/hooks/controls/use-facet-menu/use-facet-menu.constants.ts"]
   file_src_hooks_controls_use_facet_menu_use_facet_menu_ts["src/hooks/controls/use-facet-menu/use-facet-menu.ts"]
   file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts["src/hooks/controls/use-facet-menu/use-facet-menu.types.ts"]
@@ -572,9 +574,6 @@ graph LR
   file_src_hooks_controls_use_state_box_use_state_box_ts["src/hooks/controls/use-state-box/use-state-box.ts"]
   file_src_hooks_controls_use_state_box_use_state_box_types_ts["src/hooks/controls/use-state-box/use-state-box.types.ts"]
   file_src_hooks_controls_use_state_box_use_state_box_unit_test_ts["src/hooks/controls/use-state-box/use-state-box.unit.test.ts"]
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_ts["src/hooks/controls/use-tag-colors/use-tag-colors.ts"]
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_types_ts["src/hooks/controls/use-tag-colors/use-tag-colors.types.ts"]
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_unit_test_ts["src/hooks/controls/use-tag-colors/use-tag-colors.unit.test.ts"]
   file_src_hooks_controls_use_tag_icons_use_tag_icons_ts["src/hooks/controls/use-tag-icons/use-tag-icons.ts"]
   file_src_hooks_controls_use_tag_icons_use_tag_icons_types_ts["src/hooks/controls/use-tag-icons/use-tag-icons.types.ts"]
   file_src_hooks_controls_use_tag_icons_use_tag_icons_unit_test_ts["src/hooks/controls/use-tag-icons/use-tag-icons.unit.test.ts"]
@@ -590,6 +589,10 @@ graph LR
   file_src_hooks_controls_use_tag_option_use_tag_option_ts["src/hooks/controls/use-tag-option/use-tag-option.ts"]
   file_src_hooks_controls_use_tag_option_use_tag_option_types_ts["src/hooks/controls/use-tag-option/use-tag-option.types.ts"]
   file_src_hooks_controls_use_tag_option_use_tag_option_unit_test_ts["src/hooks/controls/use-tag-option/use-tag-option.unit.test.ts"]
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_constants_ts["src/hooks/events/use-calendar-icons/use-calendar-icons.constants.ts"]
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_ts["src/hooks/events/use-calendar-icons/use-calendar-icons.ts"]
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_types_ts["src/hooks/events/use-calendar-icons/use-calendar-icons.types.ts"]
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_unit_test_ts["src/hooks/events/use-calendar-icons/use-calendar-icons.unit.test.ts"]
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_ts["src/hooks/events/use-card-glyphs/use-card-glyphs.ts"]
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_types_ts["src/hooks/events/use-card-glyphs/use-card-glyphs.types.ts"]
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_unit_test_ts["src/hooks/events/use-card-glyphs/use-card-glyphs.unit.test.ts"]
@@ -599,13 +602,6 @@ graph LR
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_ts["src/hooks/events/use-event-group-timeline/use-event-group-timeline.ts"]
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_types_ts["src/hooks/events/use-event-group-timeline/use-event-group-timeline.types.ts"]
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_unit_test_ts["src/hooks/events/use-event-group-timeline/use-event-group-timeline.unit.test.ts"]
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_ts["src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts"]
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_types_ts["src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.types.ts"]
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_unit_test_ts["src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.unit.test.ts"]
-  file_src_hooks_events_use_event_icons_use_event_icons_constants_ts["src/hooks/events/use-event-icons/use-event-icons.constants.ts"]
-  file_src_hooks_events_use_event_icons_use_event_icons_ts["src/hooks/events/use-event-icons/use-event-icons.ts"]
-  file_src_hooks_events_use_event_icons_use_event_icons_types_ts["src/hooks/events/use-event-icons/use-event-icons.types.ts"]
-  file_src_hooks_events_use_event_icons_use_event_icons_unit_test_ts["src/hooks/events/use-event-icons/use-event-icons.unit.test.ts"]
   file_src_hooks_events_use_event_label_use_event_label_constants_ts["src/hooks/events/use-event-label/use-event-label.constants.ts"]
   file_src_hooks_events_use_event_label_use_event_label_ts["src/hooks/events/use-event-label/use-event-label.ts"]
   file_src_hooks_events_use_event_label_use_event_label_types_ts["src/hooks/events/use-event-label/use-event-label.types.ts"]
@@ -766,12 +762,9 @@ graph LR
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.unit.test.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-cell-group-ordering/use-cell-group-ordering.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-cell-group-ordering/use-cell-group-ordering.types.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-cell-group-ordering/use-cell-group-ordering.unit.test.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.types.ts"]
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.unit.test.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-group-sort/use-group-sort.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-group-sort/use-group-sort.types.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-group-sort/use-group-sort.unit.test.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/hooks/use-layout-calendar-day/use-layout-calendar-day.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/hooks/use-layout-calendar-day/use-layout-calendar-day.types.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/hooks/use-layout-calendar-day/use-layout-calendar-day.unit.test.ts"]
@@ -784,6 +777,9 @@ graph LR
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/use-layout-calendar-scale.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/use-layout-calendar-scale.types.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/use-layout-calendar-scale.unit.test.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-week-events/use-week-events.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_types_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-week-events/use-week-events.types.ts"]
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/hooks/use-week-events/use-week-events.unit.test.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts["src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts["src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types.ts"]
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_unit_test_ts["src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.unit.test.ts"]
@@ -809,12 +805,6 @@ graph LR
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_ts["src/hooks/layout-database-table/use-event-indent/use-event-indent.ts"]
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_types_ts["src/hooks/layout-database-table/use-event-indent/use-event-indent.types.ts"]
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_unit_test_ts["src/hooks/layout-database-table/use-event-indent/use-event-indent.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_types_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.types.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_unit_test_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-shapes/use-sticky-shapes.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_types_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-shapes/use-sticky-shapes.types.ts"]
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_unit_test_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-shapes/use-sticky-shapes.unit.test.ts"]
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.ts"]
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_types_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.types.ts"]
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_unit_test_ts["src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.unit.test.ts"]
@@ -824,59 +814,122 @@ graph LR
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts["src/hooks/layout-database-table/use-table-cells/use-table-cells.ts"]
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_types_ts["src/hooks/layout-database-table/use-table-cells/use-table-cells.types.ts"]
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_unit_test_ts["src/hooks/layout-database-table/use-table-cells/use-table-cells.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts["src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts"]
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts["src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.types.ts"]
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_unit_test_ts["src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.unit.test.ts"]
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts["src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts"]
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_types_ts["src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.types.ts"]
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_unit_test_ts["src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_ts["src/hooks/layout-database-table/use-table-group-row/hooks/use-group-geometry/use-group-geometry.ts"]
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_types_ts["src/hooks/layout-database-table/use-table-group-row/hooks/use-group-geometry/use-group-geometry.types.ts"]
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_unit_test_ts["src/hooks/layout-database-table/use-table-group-row/hooks/use-group-geometry/use-group-geometry.unit.test.ts"]
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts["src/hooks/layout-database-table/use-table-group-row/use-table-group-row.ts"]
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_types_ts["src/hooks/layout-database-table/use-table-group-row/use-table-group-row.types.ts"]
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_unit_test_ts["src/hooks/layout-database-table/use-table-group-row/use-table-group-row.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-keeping/use-group-keeping.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_types_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-keeping/use-group-keeping.types.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_unit_test_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-keeping/use-group-keeping.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-listing/use-group-listing.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_types_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-listing/use-group-listing.types.ts"]
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_unit_test_ts["src/hooks/layout-database-table/use-table-groups/hooks/use-group-listing/use-group-listing.unit.test.ts"]
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts["src/hooks/layout-database-table/use-table-groups/use-table-groups.ts"]
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts["src/hooks/layout-database-table/use-table-groups/use-table-groups.types.ts"]
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_unit_test_ts["src/hooks/layout-database-table/use-table-groups/use-table-groups.unit.test.ts"]
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts["src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts"]
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts["src/hooks/layout-database-table/use-table-navigation/use-table-navigation.types.ts"]
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts["src/hooks/layout-database-table/use-table-navigation/use-table-navigation.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts["src/hooks/layout-database-table/use-table/hooks/use-table-cell-text/use-table-cell-text.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts["src/hooks/layout-database-table/use-table/hooks/use-table-cell-text/use-table-cell-text.types.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_unit_test_ts["src/hooks/layout-database-table/use-table/hooks/use-table-cell-text/use-table-cell-text.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts["src/hooks/layout-database-table/use-table/hooks/use-table-columns/use-table-columns.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts["src/hooks/layout-database-table/use-table/hooks/use-table-columns/use-table-columns.types.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_unit_test_ts["src/hooks/layout-database-table/use-table/hooks/use-table-columns/use-table-columns.unit.test.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts["src/hooks/layout-database-table/use-table/hooks/use-table-row-list/use-table-row-list.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts["src/hooks/layout-database-table/use-table/hooks/use-table-row-list/use-table-row-list.types.ts"]
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_unit_test_ts["src/hooks/layout-database-table/use-table/hooks/use-table-row-list/use-table-row-list.unit.test.ts"]
   file_src_hooks_layout_database_table_use_table_use_table_ts["src/hooks/layout-database-table/use-table/use-table.ts"]
   file_src_hooks_layout_database_table_use_table_use_table_types_ts["src/hooks/layout-database-table/use-table/use-table.types.ts"]
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts["src/hooks/layout-database-table/use-table/use-table.unit.test.ts"]
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts["src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.ts"]
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_types_ts["src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.types.ts"]
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_unit_test_ts["src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.unit.test.ts"]
-  file_src_hooks_layouts_use_event_pages_use_event_pages_constants_ts["src/hooks/layouts/use-event-pages/use-event-pages.constants.ts"]
-  file_src_hooks_layouts_use_event_pages_use_event_pages_ts["src/hooks/layouts/use-event-pages/use-event-pages.ts"]
-  file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts["src/hooks/layouts/use-event-pages/use-event-pages.types.ts"]
-  file_src_hooks_layouts_use_event_pages_use_event_pages_unit_test_ts["src/hooks/layouts/use-event-pages/use-event-pages.unit.test.ts"]
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts["src/hooks/layout-database/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts"]
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts["src/hooks/layout-database/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.types.ts"]
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts["src/hooks/layout-database/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.unit.test.ts"]
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts["src/hooks/layout-database/use-catalog-status/use-catalog-status.ts"]
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts["src/hooks/layout-database/use-catalog-status/use-catalog-status.types.ts"]
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_unit_test_ts["src/hooks/layout-database/use-catalog-status/use-catalog-status.unit.test.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts["src/hooks/layout-database/use-charts/hooks/use-chart-colors/use-chart-colors.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts["src/hooks/layout-database/use-charts/hooks/use-chart-colors/use-chart-colors.types.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_unit_test_ts["src/hooks/layout-database/use-charts/hooks/use-chart-colors/use-chart-colors.unit.test.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts["src/hooks/layout-database/use-charts/hooks/use-charts-axis/use-charts-axis.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts["src/hooks/layout-database/use-charts/hooks/use-charts-axis/use-charts-axis.types.ts"]
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts["src/hooks/layout-database/use-charts/hooks/use-charts-axis/use-charts-axis.unit.test.ts"]
+  file_src_hooks_layout_database_use_charts_use_charts_ts["src/hooks/layout-database/use-charts/use-charts.ts"]
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts["src/hooks/layout-database/use-charts/use-charts.types.ts"]
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts["src/hooks/layout-database/use-charts/use-charts.unit.test.ts"]
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts["src/hooks/layout-database/use-duration-span/use-duration-span.constants.ts"]
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_ts["src/hooks/layout-database/use-duration-span/use-duration-span.ts"]
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_types_ts["src/hooks/layout-database/use-duration-span/use-duration-span.types.ts"]
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_unit_test_ts["src/hooks/layout-database/use-duration-span/use-duration-span.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts["src/hooks/layout-database/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts["src/hooks/layout-database/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.types.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_unit_test_ts["src/hooks/layout-database/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts["src/hooks/layout-database/use-layout-database-charts/use-layout-database-charts.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts["src/hooks/layout-database/use-layout-database-charts/use-layout-database-charts.types.ts"]
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_unit_test_ts["src/hooks/layout-database/use-layout-database-charts/use-layout-database-charts.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts["src/hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_types_ts["src/hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals.types.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts["src/hooks/layout-database/use-layout-database-totals/hooks/use-totals/use-totals.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts["src/hooks/layout-database/use-layout-database-totals/use-layout-database-totals.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts["src/hooks/layout-database/use-layout-database-totals/use-layout-database-totals.types.ts"]
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_unit_test_ts["src/hooks/layout-database/use-layout-database-totals/use-layout-database-totals.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.types.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_constants_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.constants.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.types.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_constants_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.constants.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.types.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts["src/hooks/layout-database/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_constants_ts["src/hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups.constants.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts["src/hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts["src/hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups.types.ts"]
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts["src/hooks/layout-database/use-layout-metric-groups/use-layout-metric-groups.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.types.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.constants.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.types.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts["src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.unit.test.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts["src/hooks/layout-database/use-layout-metrics/use-layout-metrics.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts["src/hooks/layout-database/use-layout-metrics/use-layout-metrics.types.ts"]
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_unit_test_ts["src/hooks/layout-database/use-layout-metrics/use-layout-metrics.unit.test.ts"]
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_constants_ts["src/hooks/layout-database/use-metric-catalog/use-metric-catalog.constants.ts"]
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts["src/hooks/layout-database/use-metric-catalog/use-metric-catalog.ts"]
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts["src/hooks/layout-database/use-metric-catalog/use-metric-catalog.types.ts"]
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_unit_test_ts["src/hooks/layout-database/use-metric-catalog/use-metric-catalog.unit.test.ts"]
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts["src/hooks/layout-database/use-metric-compact/use-metric-compact.ts"]
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_types_ts["src/hooks/layout-database/use-metric-compact/use-metric-compact.types.ts"]
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_unit_test_ts["src/hooks/layout-database/use-metric-compact/use-metric-compact.unit.test.ts"]
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_constants_ts["src/hooks/layout-database/use-metric-tree/hooks/use-metric-compare/use-metric-compare.constants.ts"]
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts["src/hooks/layout-database/use-metric-tree/hooks/use-metric-compare/use-metric-compare.ts"]
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts["src/hooks/layout-database/use-metric-tree/hooks/use-metric-compare/use-metric-compare.types.ts"]
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts["src/hooks/layout-database/use-metric-tree/hooks/use-metric-compare/use-metric-compare.unit.test.ts"]
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts["src/hooks/layout-database/use-metric-tree/use-metric-tree.ts"]
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts["src/hooks/layout-database/use-metric-tree/use-metric-tree.types.ts"]
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_unit_test_ts["src/hooks/layout-database/use-metric-tree/use-metric-tree.unit.test.ts"]
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts["src/hooks/layout-database/use-metric-values/use-metric-values.ts"]
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts["src/hooks/layout-database/use-metric-values/use-metric-values.types.ts"]
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_unit_test_ts["src/hooks/layout-database/use-metric-values/use-metric-values.unit.test.ts"]
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts["src/hooks/layout-database/use-totals-subtotal/use-totals-subtotal.ts"]
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_types_ts["src/hooks/layout-database/use-totals-subtotal/use-totals-subtotal.types.ts"]
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_unit_test_ts["src/hooks/layout-database/use-totals-subtotal/use-totals-subtotal.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_constants_ts["src/hooks/layouts/use-calendar-navigation/use-calendar-navigation.constants.ts"]
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_ts["src/hooks/layouts/use-calendar-navigation/use-calendar-navigation.ts"]
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts["src/hooks/layouts/use-calendar-navigation/use-calendar-navigation.types.ts"]
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_unit_test_ts["src/hooks/layouts/use-calendar-navigation/use-calendar-navigation.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts["src/hooks/layouts/use-calendar-pages/hooks/use-page-readers/use-page-readers.ts"]
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_types_ts["src/hooks/layouts/use-calendar-pages/hooks/use-page-readers/use-page-readers.types.ts"]
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_unit_test_ts["src/hooks/layouts/use-calendar-pages/hooks/use-page-readers/use-page-readers.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_constants_ts["src/hooks/layouts/use-calendar-pages/use-calendar-pages.constants.ts"]
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts["src/hooks/layouts/use-calendar-pages/use-calendar-pages.ts"]
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts["src/hooks/layouts/use-calendar-pages/use-calendar-pages.types.ts"]
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_unit_test_ts["src/hooks/layouts/use-calendar-pages/use-calendar-pages.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_ts["src/hooks/layouts/use-calendar-toolbar-filters/use-calendar-toolbar-filters.ts"]
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts["src/hooks/layouts/use-calendar-toolbar-filters/use-calendar-toolbar-filters.types.ts"]
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_unit_test_ts["src/hooks/layouts/use-calendar-toolbar-filters/use-calendar-toolbar-filters.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts["src/hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_types_ts["src/hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts.types.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_unit_test_ts["src/hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts.unit.test.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_constants_ts["src/hooks/layouts/use-calendar-viewport/use-calendar-viewport.constants.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts["src/hooks/layouts/use-calendar-viewport/use-calendar-viewport.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_types_ts["src/hooks/layouts/use-calendar-viewport/use-calendar-viewport.types.ts"]
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_unit_test_ts["src/hooks/layouts/use-calendar-viewport/use-calendar-viewport.unit.test.ts"]
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts["src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants.ts"]
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts["src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.ts"]
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts["src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.types.ts"]
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_unit_test_ts["src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-expansion/use-groups-expansion.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_types_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-expansion/use-groups-expansion.types.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_unit_test_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-expansion/use-groups-expansion.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_types_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.types.ts"]
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_unit_test_ts["src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.unit.test.ts"]
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts["src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.ts"]
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_types_ts["src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.types.ts"]
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_unit_test_ts["src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.unit.test.ts"]
@@ -923,12 +976,9 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/use-layout-timeline-lanes.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/use-layout-timeline-lanes.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/use-layout-timeline-lanes.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.types.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.types.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.unit.test.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-timeline/use-timeline.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-timeline/use-timeline.types.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-timeline/use-timeline.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-ungrouped-rows/use-ungrouped-rows.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-ungrouped-rows/use-ungrouped-rows.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-ungrouped-rows/use-ungrouped-rows.unit.test.ts"]
@@ -941,20 +991,20 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-collapsed-groups/use-collapsed-groups.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-collapsed-groups/use-collapsed-groups.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-collapsed-groups/use-collapsed-groups.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.constants.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.types.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-group-lists/use-group-lists.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-group-lists/use-group-lists.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-group-lists/use-group-lists.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-row-labels/use-row-labels.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-row-labels/use-row-labels.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-row-labels/use-row-labels.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-panel-fit/use-tree-panel-fit.constants.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-panel-fit/use-tree-panel-fit.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-panel-fit/use-tree-panel-fit.types.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-panel-fit/use-tree-panel-fit.unit.test.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.constants.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.types.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.unit.test.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-tree/use-timeline-tree.constants.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-tree/use-timeline-tree.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-tree/use-timeline-tree.types.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-timeline-tree/use-timeline-tree.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.constants.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.types.ts"]
@@ -962,16 +1012,16 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree.unit.test.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-timeline-window/use-timeline-window.constants.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-timeline-window/use-timeline-window.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-timeline-window/use-timeline-window.types.ts"]
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-timeline-window/use-timeline-window.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-viewport-readers/use-viewport-readers.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-viewport-readers/use-viewport-readers.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-viewport-readers/use-viewport-readers.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-visible-rows/use-visible-rows.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-visible-rows/use-visible-rows.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-visible-rows/use-visible-rows.unit.test.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_constants_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.constants.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.types.ts"]
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.unit.test.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_types_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.types.ts"]
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_unit_test_ts["src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.unit.test.ts"]
@@ -984,114 +1034,6 @@ graph LR
   file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_ts["src/hooks/layouts/use-skeleton-width/use-skeleton-width.ts"]
   file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_types_ts["src/hooks/layouts/use-skeleton-width/use-skeleton-width.types.ts"]
   file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_unit_test_ts["src/hooks/layouts/use-skeleton-width/use-skeleton-width.unit.test.ts"]
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_ts["src/hooks/layouts/use-toolbar-filters/use-toolbar-filters.ts"]
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts["src/hooks/layouts/use-toolbar-filters/use-toolbar-filters.types.ts"]
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_unit_test_ts["src/hooks/layouts/use-toolbar-filters/use-toolbar-filters.unit.test.ts"]
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_constants_ts["src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.constants.ts"]
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts["src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts"]
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts["src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types.ts"]
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_unit_test_ts["src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.unit.test.ts"]
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts["src/hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts.ts"]
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_types_ts["src/hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts.types.ts"]
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_unit_test_ts["src/hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts.unit.test.ts"]
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_constants_ts["src/hooks/layouts/use-wide-viewport/use-wide-viewport.constants.ts"]
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts["src/hooks/layouts/use-wide-viewport/use-wide-viewport.ts"]
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_types_ts["src/hooks/layouts/use-wide-viewport/use-wide-viewport.types.ts"]
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_unit_test_ts["src/hooks/layouts/use-wide-viewport/use-wide-viewport.unit.test.ts"]
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts["src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts"]
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts["src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.types.ts"]
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts["src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.unit.test.ts"]
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts["src/hooks/metrics/use-catalog-status/use-catalog-status.ts"]
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts["src/hooks/metrics/use-catalog-status/use-catalog-status.types.ts"]
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_unit_test_ts["src/hooks/metrics/use-catalog-status/use-catalog-status.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts["src/hooks/metrics/use-charts/hooks/use-chart-bars/use-chart-bars.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts["src/hooks/metrics/use-charts/hooks/use-chart-bars/use-chart-bars.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-chart-bars/use-chart-bars.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts["src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts["src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts["src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_types_ts["src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts["src/hooks/metrics/use-charts/hooks/use-chart-segments/use-chart-segments.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts["src/hooks/metrics/use-charts/hooks/use-chart-segments/use-chart-segments.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-chart-segments/use-chart-segments.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts["src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts["src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts["src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts["src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.types.ts"]
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts["src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.unit.test.ts"]
-  file_src_hooks_metrics_use_charts_use_charts_ts["src/hooks/metrics/use-charts/use-charts.ts"]
-  file_src_hooks_metrics_use_charts_use_charts_types_ts["src/hooks/metrics/use-charts/use-charts.types.ts"]
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts["src/hooks/metrics/use-charts/use-charts.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts["src/hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts["src/hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.types.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_unit_test_ts["src/hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts["src/hooks/metrics/use-layout-database-charts/use-layout-database-charts.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts["src/hooks/metrics/use-layout-database-charts/use-layout-database-charts.types.ts"]
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts["src/hooks/metrics/use-layout-database-charts/use-layout-database-charts.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts["src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_types_ts["src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.types.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts["src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts["src/hooks/metrics/use-layout-database-totals/use-layout-database-totals.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts["src/hooks/metrics/use-layout-database-totals/use-layout-database-totals.types.ts"]
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts["src/hooks/metrics/use-layout-database-totals/use-layout-database-totals.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.types.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_constants_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.constants.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.types.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_constants_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.constants.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.types.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts["src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_constants_ts["src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.constants.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts["src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts["src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.types.ts"]
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts["src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.types.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.constants.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.types.ts"]
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts["src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.unit.test.ts"]
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts["src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts"]
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts["src/hooks/metrics/use-layout-metrics/use-layout-metrics.types.ts"]
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_unit_test_ts["src/hooks/metrics/use-layout-metrics/use-layout-metrics.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_constants_ts["src/hooks/metrics/use-metric-catalog/use-metric-catalog.constants.ts"]
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts["src/hooks/metrics/use-metric-catalog/use-metric-catalog.ts"]
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts["src/hooks/metrics/use-metric-catalog/use-metric-catalog.types.ts"]
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_unit_test_ts["src/hooks/metrics/use-metric-catalog/use-metric-catalog.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts["src/hooks/metrics/use-metric-compact/use-metric-compact.ts"]
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_types_ts["src/hooks/metrics/use-metric-compact/use-metric-compact.types.ts"]
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_unit_test_ts["src/hooks/metrics/use-metric-compact/use-metric-compact.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts["src/hooks/metrics/use-metric-options/use-metric-options.ts"]
-  file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts["src/hooks/metrics/use-metric-options/use-metric-options.types.ts"]
-  file_src_hooks_metrics_use_metric_options_use_metric_options_unit_test_ts["src/hooks/metrics/use-metric-options/use-metric-options.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_constants_ts["src/hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.constants.ts"]
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts["src/hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.ts"]
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts["src/hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.types.ts"]
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts["src/hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts["src/hooks/metrics/use-metric-tree/use-metric-tree.ts"]
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts["src/hooks/metrics/use-metric-tree/use-metric-tree.types.ts"]
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_unit_test_ts["src/hooks/metrics/use-metric-tree/use-metric-tree.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts["src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.constants.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts["src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_types_ts["src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.types.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_unit_test_ts["src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts["src/hooks/metrics/use-metric-values/hooks/use-metric-formats/use-metric-formats.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_types_ts["src/hooks/metrics/use-metric-values/hooks/use-metric-formats/use-metric-formats.types.ts"]
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_unit_test_ts["src/hooks/metrics/use-metric-values/hooks/use-metric-formats/use-metric-formats.unit.test.ts"]
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts["src/hooks/metrics/use-metric-values/use-metric-values.ts"]
-  file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts["src/hooks/metrics/use-metric-values/use-metric-values.types.ts"]
-  file_src_hooks_metrics_use_metric_values_use_metric_values_unit_test_ts["src/hooks/metrics/use-metric-values/use-metric-values.unit.test.ts"]
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts["src/hooks/metrics/use-totals-subtotal/use-totals-subtotal.ts"]
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_types_ts["src/hooks/metrics/use-totals-subtotal/use-totals-subtotal.types.ts"]
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_unit_test_ts["src/hooks/metrics/use-totals-subtotal/use-totals-subtotal.unit.test.ts"]
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_constants_ts["src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.constants.ts"]
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_ts["src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts"]
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_types_ts["src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.types.ts"]
@@ -1148,64 +1090,61 @@ graph LR
   file_src_hooks_page_use_virtual_window_use_virtual_window_ts["src/hooks/page/use-virtual-window/use-virtual-window.ts"]
   file_src_hooks_page_use_virtual_window_use_virtual_window_types_ts["src/hooks/page/use-virtual-window/use-virtual-window.types.ts"]
   file_src_hooks_page_use_virtual_window_use_virtual_window_unit_test_ts["src/hooks/page/use-virtual-window/use-virtual-window.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts["src/hooks/query-data/use-calendar-color-derive/use-calendar-color-derive.ts"]
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_types_ts["src/hooks/query-data/use-calendar-color-derive/use-calendar-color-derive.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_unit_test_ts["src/hooks/query-data/use-calendar-color-derive/use-calendar-color-derive.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-node/use-paint-node.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-node/use-paint-node.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-node/use-paint-node.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tops/use-tag-tops.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tops/use-tag-tops.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tops/use-tag-tops.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tree/use-tag-tree.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tree/use-tag-tree.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/hooks/use-tag-tree/use-tag-tree.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts["src/hooks/query-data/use-calendar-color-schemes/use-calendar-color-schemes.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_types_ts["src/hooks/query-data/use-calendar-color-schemes/use-calendar-color-schemes.types.ts"]
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts["src/hooks/query-data/use-calendar-color-schemes/use-calendar-color-schemes.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts["src/hooks/query-data/use-calendar-colorings/use-calendar-colorings.ts"]
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_types_ts["src/hooks/query-data/use-calendar-colorings/use-calendar-colorings.types.ts"]
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_unit_test_ts["src/hooks/query-data/use-calendar-colorings/use-calendar-colorings.unit.test.ts"]
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts["src/hooks/query-data/use-calendar-days/use-calendar-days.ts"]
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_types_ts["src/hooks/query-data/use-calendar-days/use-calendar-days.types.ts"]
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_unit_test_ts["src/hooks/query-data/use-calendar-days/use-calendar-days.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_ts["src/hooks/query-data/use-calendar-format/hooks/use-event-stamps/use-event-stamps.ts"]
+  file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_types_ts["src/hooks/query-data/use-calendar-format/hooks/use-event-stamps/use-event-stamps.types.ts"]
+  file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_unit_test_ts["src/hooks/query-data/use-calendar-format/hooks/use-event-stamps/use-event-stamps.unit.test.ts"]
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts["src/hooks/query-data/use-calendar-format/use-calendar-format.ts"]
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_types_ts["src/hooks/query-data/use-calendar-format/use-calendar-format.types.ts"]
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_unit_test_ts["src/hooks/query-data/use-calendar-format/use-calendar-format.unit.test.ts"]
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts["src/hooks/query-data/use-calendar-loader/use-calendar-loader.ts"]
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_types_ts["src/hooks/query-data/use-calendar-loader/use-calendar-loader.types.ts"]
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_unit_test_ts["src/hooks/query-data/use-calendar-loader/use-calendar-loader.unit.test.ts"]
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts["src/hooks/query-data/use-calendar-range/use-calendar-range.ts"]
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_types_ts["src/hooks/query-data/use-calendar-range/use-calendar-range.types.ts"]
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_unit_test_ts["src/hooks/query-data/use-calendar-range/use-calendar-range.unit.test.ts"]
-  file_src_hooks_query_data_use_color_derive_use_color_derive_ts["src/hooks/query-data/use-color-derive/use-color-derive.ts"]
-  file_src_hooks_query_data_use_color_derive_use_color_derive_types_ts["src/hooks/query-data/use-color-derive/use-color-derive.types.ts"]
-  file_src_hooks_query_data_use_color_derive_use_color_derive_unit_test_ts["src/hooks/query-data/use-color-derive/use-color-derive.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-node/use-paint-node.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-node/use-paint-node.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-node/use-paint-node.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tags/use-paint-tags.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tags/use-paint-tags.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-tags/use-paint-tags.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tops/use-tag-tops.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tops/use-tag-tops.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tops/use-tag-tops.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tree/use-tag-tree.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tree/use-tag-tree.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_unit_test_ts["src/hooks/query-data/use-color-schemes/hooks/use-tag-tree/use-tag-tree.unit.test.ts"]
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts["src/hooks/query-data/use-color-schemes/use-color-schemes.ts"]
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_types_ts["src/hooks/query-data/use-color-schemes/use-color-schemes.types.ts"]
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts["src/hooks/query-data/use-color-schemes/use-color-schemes.unit.test.ts"]
   file_src_hooks_query_data_use_event_colors_use_event_colors_ts["src/hooks/query-data/use-event-colors/use-event-colors.ts"]
   file_src_hooks_query_data_use_event_colors_use_event_colors_types_ts["src/hooks/query-data/use-event-colors/use-event-colors.types.ts"]
   file_src_hooks_query_data_use_event_colors_use_event_colors_unit_test_ts["src/hooks/query-data/use-event-colors/use-event-colors.unit.test.ts"]
-  file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_ts["src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts"]
-  file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_types_ts["src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.types.ts"]
-  file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_unit_test_ts["src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.unit.test.ts"]
-  file_src_hooks_query_data_use_event_format_use_event_format_ts["src/hooks/query-data/use-event-format/use-event-format.ts"]
-  file_src_hooks_query_data_use_event_format_use_event_format_types_ts["src/hooks/query-data/use-event-format/use-event-format.types.ts"]
-  file_src_hooks_query_data_use_event_format_use_event_format_unit_test_ts["src/hooks/query-data/use-event-format/use-event-format.unit.test.ts"]
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts["src/hooks/query-data/use-event-groups/hooks/use-arrange-event-groups/use-arrange-event-groups.ts"]
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_types_ts["src/hooks/query-data/use-event-groups/hooks/use-arrange-event-groups/use-arrange-event-groups.types.ts"]
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_unit_test_ts["src/hooks/query-data/use-event-groups/hooks/use-arrange-event-groups/use-arrange-event-groups.unit.test.ts"]
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts["src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts"]
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_types_ts["src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.types.ts"]
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_unit_test_ts["src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.unit.test.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts["src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_types_ts["src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.types.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_unit_test_ts["src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.unit.test.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts["src/hooks/query-data/use-event-groups/hooks/use-order-event-groups/use-order-event-groups.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_types_ts["src/hooks/query-data/use-event-groups/hooks/use-order-event-groups/use-order-event-groups.types.ts"]
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_unit_test_ts["src/hooks/query-data/use-event-groups/hooks/use-order-event-groups/use-order-event-groups.unit.test.ts"]
   file_src_hooks_query_data_use_event_groups_use_event_groups_integration_test_ts["src/hooks/query-data/use-event-groups/use-event-groups.integration.test.ts"]
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts["src/hooks/query-data/use-event-groups/use-event-groups.ts"]
   file_src_hooks_query_data_use_event_groups_use_event_groups_types_ts["src/hooks/query-data/use-event-groups/use-event-groups.types.ts"]
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts["src/hooks/query-data/use-event-groups/use-event-groups.unit.test.ts"]
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts["src/hooks/query-data/use-group-colorings/use-group-colorings.ts"]
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_types_ts["src/hooks/query-data/use-group-colorings/use-group-colorings.types.ts"]
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_unit_test_ts["src/hooks/query-data/use-group-colorings/use-group-colorings.unit.test.ts"]
+  file_src_hooks_query_data_use_events_api_use_events_api_ts["src/hooks/query-data/use-events-api/use-events-api.ts"]
+  file_src_hooks_query_data_use_events_api_use_events_api_types_ts["src/hooks/query-data/use-events-api/use-events-api.types.ts"]
+  file_src_hooks_query_data_use_events_api_use_events_api_unit_test_ts["src/hooks/query-data/use-events-api/use-events-api.unit.test.ts"]
   file_src_hooks_query_strip_use_display_strip_hooks_use_display_sky_use_display_sky_ts["src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts"]
   file_src_hooks_query_strip_use_display_strip_hooks_use_display_sky_use_display_sky_types_ts["src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.types.ts"]
   file_src_hooks_query_strip_use_display_strip_use_display_strip_constants_ts["src/hooks/query-strip/use-display-strip/use-display-strip.constants.ts"]
@@ -1350,6 +1289,7 @@ graph LR
   file_src_routes_index_integration_test_tsx["src/routes/index.integration.test.tsx"]
   file_src_routes_index_tsx["src/routes/index.tsx"]
   file_src_routeTree_gen_ts["src/routeTree.gen.ts"]
+  file_testing_caelundas_api_ts["testing/caelundas-api.ts"]
   file_testing_calendar_calendar_api_ts["testing/calendar/calendar-api.ts"]
   file_testing_calendar_calendar_builders_ts["testing/calendar/calendar-builders.ts"]
   file_testing_calendar_calendar_event_query_ts["testing/calendar/calendar-event-query.ts"]
@@ -1541,8 +1481,8 @@ graph LR
   file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_constants_ts
   file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_graphql_generated_operations_ts
-  file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts
-  file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
+  file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts
+  file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_unit_test_tsx --> file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_tsx
   file_src_components_event_groups_event_group_database_totals_components_totals_change_totals_change_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_event_groups_event_group_database_totals_components_totals_share_bar_totals_share_bar_unit_test_tsx --> file_src_components_event_groups_event_group_database_totals_components_totals_share_bar_totals_share_bar_tsx
@@ -1553,9 +1493,9 @@ graph LR
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_components_tags_tag_lead_tag_lead_tsx
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_events_use_open_groups_use_open_groups_ts
-  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts
-  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts
+  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts
+  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx --> file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_unit_test_tsx --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_event_groups_event_group_database_totals_event_group_database_totals_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
@@ -1571,7 +1511,7 @@ graph LR
   file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx --> file_src_hooks_events_use_name_tint_use_name_tint_constants_ts
   file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx --> file_src_hooks_events_use_name_tint_use_name_tint_ts
   file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx --> file_src_hooks_events_use_open_groups_hooks_use_event_outline_use_event_outline_ts
-  file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_unit_test_tsx --> file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx
   file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_unit_test_tsx --> file_testing_calendar_calendar_records_ts
   file_src_components_events_event_calendar_components_event_calendar_grid_event_calendar_grid_tsx --> file_src_components_controls_pill_components_event_pill_event_pill_tsx
@@ -1584,7 +1524,7 @@ graph LR
   file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx --> file_src_components_events_event_hover_overlay_event_hover_overlay_tsx
   file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx --> file_src_components_events_event_menu_event_menu_tsx
   file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_unit_test_tsx --> file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_tsx
   file_src_components_events_event_calendar_components_event_calendar_list_event_calendar_list_unit_test_tsx --> file_testing_calendar_calendar_records_ts
   file_src_components_events_event_calendar_event_calendar_tsx --> file_src_components_events_event_calendar_components_event_calendar_block_event_calendar_block_tsx
@@ -1600,7 +1540,7 @@ graph LR
   file_src_components_events_event_card_event_card_tsx --> file_src_components_tags_tag_pills_tag_pills_tsx
   file_src_components_events_event_card_event_card_tsx --> file_src_hooks_events_use_card_glyphs_use_card_glyphs_ts
   file_src_components_events_event_card_event_card_tsx --> file_src_hooks_events_use_event_label_use_event_label_ts
-  file_src_components_events_event_card_event_card_tsx --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_events_event_card_event_card_tsx --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_events_event_card_event_card_unit_test_tsx --> file_src_components_events_event_card_event_card_tsx
   file_src_components_events_event_card_event_card_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_events_event_cluster_dialog_event_cluster_dialog_tsx --> file_src_components_events_event_row_event_row_tsx
@@ -1612,7 +1552,7 @@ graph LR
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_tsx
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx --> file_src_graphql_generated_operations_ts
-  file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts
+  file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_tsx
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_events_event_database_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
@@ -1623,14 +1563,14 @@ graph LR
   file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_components_tags_tag_icon_tag_icon_tsx
   file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_hooks_events_use_open_groups_use_open_groups_ts
-  file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts
-  file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
+  file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts
+  file_src_components_events_event_database_totals_event_database_totals_tsx --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_components_events_event_database_totals_event_database_totals_unit_test_tsx --> file_src_components_events_event_database_totals_event_database_totals_tsx
   file_src_components_events_event_database_totals_event_database_totals_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_events_event_database_totals_event_database_totals_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_events_event_glyphs_calendar_symbols_constants_ts --> file_src_components_events_event_glyphs_calendar_symbols_types_ts
   file_src_components_events_event_glyphs_calendar_symbols_utilities_unit_test_ts --> file_src_components_events_event_glyphs_calendar_symbols_utilities_ts
-  file_src_components_events_event_glyphs_event_glyphs_tsx --> file_src_hooks_events_use_event_icons_use_event_icons_ts
+  file_src_components_events_event_glyphs_event_glyphs_tsx --> file_src_hooks_events_use_calendar_icons_use_calendar_icons_ts
   file_src_components_events_event_glyphs_event_glyphs_unit_test_tsx --> file_src_components_events_event_glyphs_event_glyphs_tsx
   file_src_components_events_event_hover_overlay_event_hover_overlay_tsx --> file_src_components_events_event_tooltip_event_tooltip_tsx
   file_src_components_events_event_hover_overlay_event_hover_overlay_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -1690,7 +1630,7 @@ graph LR
   file_src_components_events_event_row_event_row_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_events_event_row_event_row_tsx --> file_src_components_tags_tag_pills_tag_pills_tsx
   file_src_components_events_event_row_event_row_tsx --> file_src_hooks_events_use_event_label_use_event_label_ts
-  file_src_components_events_event_row_event_row_tsx --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_events_event_row_event_row_tsx --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_events_event_row_event_row_unit_test_tsx --> file_src_components_events_event_glyphs_calendar_symbols_constants_ts
   file_src_components_events_event_row_event_row_unit_test_tsx --> file_src_components_events_event_row_event_row_tsx
   file_src_components_events_event_timeline_components_event_timeline_card_event_timeline_card_tsx --> file_src_components_events_event_card_event_card_tsx
@@ -1806,7 +1746,7 @@ graph LR
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_components_time_labels_time_label_time_label_tsx
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_graphql_generated_operations_ts
-  file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -1833,12 +1773,12 @@ graph LR
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts
-  file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_unit_test_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_unit_test_tsx --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts
-  file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_unit_test_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_unit_test_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_skeleton_layout_calendar_skeleton_tsx --> file_src_components_layout_states_layout_skeleton_layout_skeleton_constants_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_skeleton_layout_calendar_skeleton_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_skeleton_layout_calendar_skeleton_constants_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_skeleton_layout_calendar_skeleton_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_skeleton_layout_calendar_skeleton_tsx
@@ -1846,39 +1786,39 @@ graph LR
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx --> file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_tsx
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts
-  file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_unit_test_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_unit_test_tsx --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts
-  file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_unit_test_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_unit_test_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_constants_ts --> file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_types_ts
   file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_tsx --> file_src_components_layout_states_layout_skeleton_layout_skeleton_constants_ts
   file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_tsx --> file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_constants_ts
   file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_tsx --> file_src_hooks_page_use_list_keys_use_list_keys_ts
   file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_skeleton_columns_skeleton_columns_tsx
-  file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_unit_test_tsx --> file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_tsx
-  file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_unit_test_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_components_week_navigation_week_navigation_unit_test_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_constants_ts --> file_src_components_layouts_layout_calendar_layout_calendar_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_constants_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_layouts_layout_calendar_components_calendar_all_day_calendar_all_day_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_month_layout_calendar_month_tsx
   file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_tsx
   file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_layouts_layout_calendar_layout_calendar_constants_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_layouts_layout_calendar_layout_calendar_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_constants_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_components_layouts_layout_calendar_components_calendar_all_day_calendar_all_day_types_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_components_time_labels_time_label_time_label_types_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_components_layouts_layout_calendar_layout_calendar_tsx
   file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
+  file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
   file_src_components_layouts_layout_calendar_layout_calendar_unit_test_tsx --> file_testing_calendar_calendar_records_ts
   file_src_components_layouts_layout_database_charts_charts_segments_integration_test_tsx --> file_src_components_layouts_layout_database_charts_layout_database_charts_tsx
   file_src_components_layouts_layout_database_charts_charts_segments_integration_test_tsx --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
@@ -1894,7 +1834,7 @@ graph LR
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_src_components_layouts_layout_database_charts_components_chart_tooltip_heading_chart_tooltip_heading_tsx
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_src_components_layouts_layout_database_charts_components_chart_tooltip_row_chart_tooltip_row_tsx
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_src_hooks_metrics_use_charts_use_charts_ts
+  file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_src_hooks_layout_database_use_charts_use_charts_ts
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_testing_chart_bars_ts
   file_src_components_layouts_layout_database_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_testing_chart_size_ts
@@ -1902,8 +1842,8 @@ graph LR
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_graphql_generated_operations_ts
-  file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts
-  file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_hooks_metrics_use_charts_use_charts_ts
+  file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts
+  file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx --> file_src_hooks_layout_database_use_charts_use_charts_ts
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_tsx
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
   file_src_components_layouts_layout_database_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_testing_chart_bars_ts
@@ -1944,11 +1884,7 @@ graph LR
   file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_components_layouts_layout_database_charts_components_charts_notice_charts_notice_tsx
   file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_components_layouts_layout_database_charts_components_metric_chart_metric_chart_tsx
   file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts
-  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts
-  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts
-  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
-  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
+  file_src_components_layouts_layout_database_charts_layout_database_charts_tsx --> file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts
   file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
   file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts --> file_src_graphql_generated_operations_ts
@@ -1959,15 +1895,15 @@ graph LR
   file_src_components_layouts_layout_database_charts_layout_database_charts_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_src_graphql_generated_operations_ts
-  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts
+  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
-  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts
+  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx
-  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts
-  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
+  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts
+  file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_testing_calendar_calendar_api_ts
   file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_layouts_layout_database_metrics_components_metrics_pending_metrics_pending_tsx --> file_src_components_layout_states_layout_skeleton_layout_skeleton_tsx
@@ -1980,15 +1916,15 @@ graph LR
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_components_layouts_layout_database_metrics_components_metrics_pending_metrics_pending_tsx
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_components_layouts_layout_database_totals_layout_database_totals_tsx
+  file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
+  file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx --> file_src_hooks_metrics_use_metric_options_use_metric_options_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_tsx
-  file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts
+  file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_testing_calendar_calendar_api_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_integration_test_tsx --> file_testing_calendar_calendar_api_ts
@@ -1997,12 +1933,13 @@ graph LR
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_integration_test_tsx --> file_testing_metrics_metric_catalog_tsx
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_integration_test_tsx --> file_testing_render_route_tsx
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_ts
-  file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
+  file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_components_layouts_layout_database_metrics_layout_database_metrics_utilities_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
   file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
   file_src_components_layouts_layout_database_table_components_event_database_event_database_tsx --> file_src_components_layouts_layout_database_table_components_table_name_cell_table_name_cell_tsx
   file_src_components_layouts_layout_database_table_components_event_database_event_database_tsx --> file_src_components_layouts_layout_database_table_components_table_tag_cell_table_tag_cell_tsx
   file_src_components_layouts_layout_database_table_components_event_database_event_database_tsx --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
@@ -2092,16 +2029,14 @@ graph LR
   file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_layouts_layout_database_table_components_table_body_rows_table_body_rows_tsx
   file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_layouts_layout_database_table_components_table_head_strip_table_head_strip_tsx
   file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_layouts_layout_database_table_components_table_sizer_table_sizer_tsx
-  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
+  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
+  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
+  file_src_components_layouts_layout_database_table_layout_database_table_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_components_layouts_layout_database_table_layout_database_table_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
   file_src_components_layouts_layout_database_table_layout_database_table_unit_test_tsx --> file_src_components_layouts_layout_database_table_layout_database_table_tsx
   file_src_components_layouts_layout_database_table_layout_database_table_unit_test_tsx --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
   file_src_components_layouts_layout_database_table_layout_database_table_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -2119,9 +2054,7 @@ graph LR
   file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_components_events_event_database_totals_event_database_totals_tsx
   file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_components_layout_states_layout_skeleton_layout_skeleton_tsx
   file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts
-  file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts
-  file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
+  file_src_components_layouts_layout_database_totals_layout_database_totals_tsx --> file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts
   file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts --> file_src_graphql_generated_operations_ts
   file_src_components_layouts_layout_database_totals_layout_database_totals_unit_test_tsx --> file_src_components_layouts_layout_database_totals_layout_database_totals_tsx
   file_src_components_layouts_layout_database_totals_layout_database_totals_unit_test_tsx --> file_testing_calendar_calendar_api_ts
@@ -2132,9 +2065,9 @@ graph LR
   file_src_components_layouts_layout_timeline_components_layout_timeline_skeleton_layout_timeline_skeleton_tsx --> file_src_hooks_page_use_list_keys_use_list_keys_ts
   file_src_components_layouts_layout_timeline_components_layout_timeline_skeleton_layout_timeline_skeleton_unit_test_tsx --> file_src_components_layouts_layout_timeline_components_layout_timeline_skeleton_layout_timeline_skeleton_constants_ts
   file_src_components_layouts_layout_timeline_components_layout_timeline_skeleton_layout_timeline_skeleton_unit_test_tsx --> file_src_components_layouts_layout_timeline_components_layout_timeline_skeleton_layout_timeline_skeleton_tsx
-  file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx --> file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_tsx
-  file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_layouts_layout_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_constants_ts --> file_src_components_events_event_timeline_components_event_timeline_card_event_timeline_card_tsx
   file_src_components_layouts_layout_timeline_layout_timeline_constants_ts --> file_src_components_events_event_timeline_components_event_timeline_menu_event_timeline_menu_tsx
   file_src_components_layouts_layout_timeline_layout_timeline_constants_ts --> file_src_components_events_event_timeline_event_timeline_tsx
@@ -2149,18 +2082,12 @@ graph LR
   file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
   file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts
-  file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts
   file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts
-  file_src_components_layouts_layout_timeline_layout_timeline_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_components_layouts_layout_timeline_layout_timeline_unit_test_tsx --> file_src_components_layouts_layout_timeline_layout_timeline_tsx
-  file_src_components_layouts_layout_timeline_layout_timeline_unit_test_tsx --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
-  file_src_components_layouts_layout_timeline_layout_timeline_unit_test_tsx --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_components_layouts_layout_timeline_layout_timeline_unit_test_tsx --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_components_layouts_layout_timeline_layout_timeline_unit_test_tsx --> file_testing_calendar_calendar_builders_ts
   file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
   file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts
   file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_unit_test_tsx --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
@@ -2177,10 +2104,10 @@ graph LR
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_components_layouts_layouts_components_layouts_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_constants_ts
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_components_layouts_layouts_components_layouts_skeleton_skeleton_body_tsx
+  file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_hooks_layouts_use_layout_names_use_layout_names_ts
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_ts
-  file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_unit_test_tsx --> file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_tsx
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_unit_test_tsx --> file_src_components_layouts_layouts_components_layouts_skeleton_skeleton_body_tsx
   file_src_components_layouts_layouts_components_layouts_skeleton_layouts_skeleton_unit_test_tsx --> file_testing_viewport_ts
@@ -2210,13 +2137,13 @@ graph LR
   file_src_components_layouts_layouts_layouts_tsx --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_ts
+  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_constants_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
   file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_layouts_use_layouts_ts
-  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_ts
-  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts
-  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts
+  file_src_components_layouts_layouts_layouts_tsx --> file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts
   file_src_components_layouts_layouts_layouts_unit_test_tsx --> file_src_components_layouts_layouts_layouts_tsx
   file_src_components_layouts_layouts_layouts_unit_test_tsx --> file_testing_calendar_calendar_api_ts
   file_src_components_layouts_layouts_layouts_unit_test_tsx --> file_testing_metrics_metric_catalog_tsx
@@ -2305,7 +2232,7 @@ graph LR
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_tsx --> file_src_hooks_filter_strip_use_filter_strip_use_filter_strip_ts
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
-  file_src_components_querying_query_bar_components_filter_strip_filter_strip_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_components_querying_query_bar_components_filter_strip_filter_strip_types_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_unit_test_tsx --> file_src_components_controls_query_strip_query_strip_types_ts
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_unit_test_tsx --> file_src_components_querying_query_bar_components_filter_strip_filter_strip_tsx
   file_src_components_querying_query_bar_components_filter_strip_filter_strip_unit_test_tsx --> file_testing_calendar_calendar_builders_ts
@@ -2366,8 +2293,9 @@ graph LR
   file_src_components_querying_query_bar_components_page_strip_page_strip_unit_test_tsx --> file_src_components_querying_query_bar_components_page_strip_page_strip_tsx
   file_src_components_querying_query_bar_components_page_strip_page_strip_unit_test_tsx --> file_testing_render_with_search_tsx
   file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
-  file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_src_graphql_generated_mocks_ts
   file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_src_hooks_query_data_use_events_api_use_events_api_ts
+  file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_testing_caelundas_api_ts
   file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_integration_test_ts --> file_testing_graphql_api_ts
   file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
@@ -2400,13 +2328,13 @@ graph LR
   file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
   file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_unit_test_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
-  file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_unit_test_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts
   file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_utilities_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_utilities_unit_test_ts --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_utilities_unit_test_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
+  file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_constants_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_constants_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_constants_ts --> file_src_components_querying_query_bar_components_view_strip_components_views_views_types_ts
@@ -2573,8 +2501,8 @@ graph LR
   file_src_components_tags_tag_lead_tag_lead_unit_test_tsx --> file_src_components_tags_tag_lead_tag_lead_tsx
   file_src_components_tags_tag_pills_tag_pills_tsx --> file_src_components_controls_pill_pill_tsx
   file_src_components_tags_tag_pills_tag_pills_tsx --> file_src_graphql_generated_operations_ts
+  file_src_components_tags_tag_pills_tag_pills_tsx --> file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts
   file_src_components_tags_tag_pills_tag_pills_tsx --> file_src_hooks_controls_use_pill_use_pill_ts
-  file_src_components_tags_tag_pills_tag_pills_tsx --> file_src_hooks_controls_use_tag_colors_use_tag_colors_ts
   file_src_components_tags_tag_pills_tag_pills_unit_test_tsx --> file_src_components_controls_pill_pill_tsx
   file_src_components_tags_tag_pills_tag_pills_unit_test_tsx --> file_src_components_events_event_glyphs_calendar_symbols_constants_ts
   file_src_components_tags_tag_pills_tag_pills_unit_test_tsx --> file_src_components_tags_tag_lead_tag_lead_icons_constants_ts
@@ -2592,6 +2520,13 @@ graph LR
   file_src_components_time_labels_time_label_time_label_types_ts --> file_src_hooks_events_use_time_label_hooks_use_time_label_levels_use_time_label_levels_types_ts
   file_src_components_time_labels_time_label_time_label_unit_test_tsx --> file_src_components_time_labels_time_label_time_label_tsx
   file_src_components_time_labels_time_label_time_label_unit_test_tsx --> file_src_components_time_labels_time_label_time_label_types_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts --> file_src_components_tags_tag_pills_calendar_tag_colors_constants_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts --> file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_types_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_unit_test_ts --> file_src_hooks_controls_use_calendar_tag_colors_use_calendar_tag_colors_ts
   file_src_hooks_controls_use_facet_menu_use_facet_menu_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_controls_use_facet_menu_use_facet_menu_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_constants_ts
   file_src_hooks_controls_use_facet_menu_use_facet_menu_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts
@@ -2636,13 +2571,6 @@ graph LR
   file_src_hooks_controls_use_state_box_use_state_box_ts --> file_src_hooks_controls_use_state_box_use_state_box_types_ts
   file_src_hooks_controls_use_state_box_use_state_box_unit_test_ts --> file_src_components_controls_state_box_state_box_types_ts
   file_src_hooks_controls_use_state_box_use_state_box_unit_test_ts --> file_src_hooks_controls_use_state_box_use_state_box_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_ts --> file_src_components_tags_tag_pills_calendar_tag_colors_constants_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_ts --> file_src_hooks_controls_use_tag_colors_use_tag_colors_types_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_unit_test_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_controls_use_tag_colors_use_tag_colors_unit_test_ts --> file_src_hooks_controls_use_tag_colors_use_tag_colors_ts
   file_src_hooks_controls_use_tag_icons_use_tag_icons_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_controls_use_tag_icons_use_tag_icons_ts --> file_src_hooks_controls_use_tag_icons_use_tag_icons_types_ts
   file_src_hooks_controls_use_tag_icons_use_tag_icons_unit_test_ts --> file_src_hooks_controls_use_tag_icons_use_tag_icons_ts
@@ -2666,6 +2594,9 @@ graph LR
   file_src_hooks_controls_use_tag_option_use_tag_option_types_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
   file_src_hooks_controls_use_tag_option_use_tag_option_unit_test_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
   file_src_hooks_controls_use_tag_option_use_tag_option_unit_test_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_ts
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_ts --> file_src_hooks_events_use_calendar_icons_use_calendar_icons_constants_ts
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_ts --> file_src_hooks_events_use_calendar_icons_use_calendar_icons_types_ts
+  file_src_hooks_events_use_calendar_icons_use_calendar_icons_unit_test_ts --> file_src_hooks_events_use_calendar_icons_use_calendar_icons_ts
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_ts --> file_src_hooks_events_use_card_glyphs_use_card_glyphs_types_ts
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
   file_src_hooks_events_use_card_glyphs_use_card_glyphs_unit_test_ts --> file_src_hooks_events_use_card_glyphs_use_card_glyphs_ts
@@ -2681,14 +2612,6 @@ graph LR
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_ts --> file_src_hooks_events_use_name_tint_use_name_tint_constants_ts
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_ts --> file_src_hooks_events_use_name_tint_use_name_tint_ts
   file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_unit_test_ts --> file_src_hooks_events_use_event_group_timeline_use_event_group_timeline_ts
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_ts --> file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_types_ts
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_ts --> file_src_hooks_events_use_event_icons_use_event_icons_constants_ts
-  file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_unit_test_ts --> file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_ts
-  file_src_hooks_events_use_event_icons_use_event_icons_ts --> file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_ts
-  file_src_hooks_events_use_event_icons_use_event_icons_ts --> file_src_hooks_events_use_event_icons_hooks_use_symbol_files_use_symbol_files_types_ts
-  file_src_hooks_events_use_event_icons_use_event_icons_ts --> file_src_hooks_events_use_event_icons_use_event_icons_constants_ts
-  file_src_hooks_events_use_event_icons_use_event_icons_ts --> file_src_hooks_events_use_event_icons_use_event_icons_types_ts
-  file_src_hooks_events_use_event_icons_use_event_icons_unit_test_ts --> file_src_hooks_events_use_event_icons_use_event_icons_ts
   file_src_hooks_events_use_event_label_use_event_label_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_events_use_event_label_use_event_label_ts --> file_src_hooks_events_use_event_label_use_event_label_constants_ts
   file_src_hooks_events_use_event_label_use_event_label_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
@@ -2725,8 +2648,6 @@ graph LR
   file_src_hooks_events_use_open_groups_use_open_groups_ts --> file_src_hooks_events_use_open_groups_hooks_use_event_outline_use_event_outline_ts
   file_src_hooks_events_use_open_groups_use_open_groups_ts --> file_src_hooks_events_use_open_groups_use_open_groups_types_ts
   file_src_hooks_events_use_open_groups_use_open_groups_unit_test_ts --> file_src_hooks_events_use_open_groups_use_open_groups_ts
-  file_src_hooks_events_use_overflow_rows_use_overflow_rows_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_events_use_overflow_rows_use_overflow_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
   file_src_hooks_events_use_overflow_rows_use_overflow_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_events_use_overflow_rows_use_overflow_rows_ts --> file_src_hooks_events_use_event_row_height_use_event_row_height_ts
   file_src_hooks_events_use_overflow_rows_use_overflow_rows_ts --> file_src_hooks_events_use_overflow_rows_use_overflow_rows_types_ts
@@ -2782,7 +2703,7 @@ graph LR
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts --> file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_types_ts
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts --> file_src_hooks_filter_strip_use_event_query_menu_use_event_query_menu_ts
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
-  file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_types_ts --> file_src_components_events_event_menu_event_menu_types_ts
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_unit_test_ts --> file_src_hooks_filter_strip_use_event_query_filter_hooks_use_timing_picks_use_timing_picks_ts
@@ -3079,10 +3000,10 @@ graph LR
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_group_strip_use_event_group_tags_use_event_group_tags_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_types_ts
+  file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_constants_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
-  file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_constants_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_types_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_group_strip_use_group_strip_hooks_use_group_levels_use_group_levels_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
@@ -3245,7 +3166,7 @@ graph LR
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_src_hooks_layout_calendar_use_week_edges_use_week_edges_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_src_components_layouts_layout_calendar_components_calendar_all_day_calendar_all_day_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_src_components_time_labels_time_label_time_label_types_ts
@@ -3253,21 +3174,17 @@ graph LR
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_src_hooks_layout_calendar_use_layout_calendar_clusters_use_layout_calendar_clusters_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts --> file_src_components_time_labels_time_label_time_label_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_unit_test_ts --> file_testing_calendar_calendar_builders_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_constants_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts --> file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_types_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_constants_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_unit_test_ts --> file_testing_calendar_calendar_builders_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_ts --> file_src_components_layouts_layout_calendar_layout_calendar_constants_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_ts --> file_src_hooks_layout_calendar_use_layout_calendar_clusters_use_layout_calendar_clusters_constants_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_hooks_use_layout_calendar_day_use_layout_calendar_day_types_ts
@@ -3299,13 +3216,22 @@ graph LR
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_unit_test_ts --> file_src_components_layouts_layout_calendar_layout_calendar_constants_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_clusters_use_layout_calendar_clusters_constants_ts
   file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_constants_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts --> file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_types_ts --> file_src_components_layouts_layout_calendar_components_layout_calendar_week_layout_calendar_week_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_unit_test_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_components_layouts_layout_calendar_layout_calendar_constants_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_clusters_use_layout_calendar_clusters_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_cell_group_ordering_use_cell_group_ordering_ts
-  file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_event_calendar_events_use_event_calendar_events_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_group_sort_use_group_sort_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_layout_calendar_scale_use_layout_calendar_scale_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_hooks_use_week_events_use_week_events_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_ts --> file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts
+  file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts --> file_src_components_layouts_layout_calendar_layout_calendar_tsx
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts --> file_src_components_layouts_layout_calendar_layout_calendar_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
   file_src_hooks_layout_calendar_use_layout_calendar_use_layout_calendar_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -3353,43 +3279,26 @@ graph LR
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_ts --> file_src_hooks_layout_database_table_use_event_indent_use_event_indent_types_ts
   file_src_hooks_layout_database_table_use_event_indent_use_event_indent_unit_test_ts --> file_src_hooks_layout_database_table_use_event_indent_use_event_indent_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_types_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_unit_test_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_unit_test_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_plan_use_sticky_plan_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_hooks_use_sticky_shapes_use_sticky_shapes_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_unit_test_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
+  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_layout_database_table_use_layout_database_table_hooks_use_table_sticky_use_table_sticky_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
+  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts --> file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_ts
+  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_tsx
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts --> file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
+  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_tsx
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_ts
-  file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_types_ts
   file_src_hooks_layout_database_table_use_layout_database_table_use_layout_database_table_unit_test_ts --> file_testing_calendar_calendar_builders_ts
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
@@ -3400,26 +3309,13 @@ graph LR
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_database_table_use_table_cells_use_table_cells_unit_test_ts --> file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_components_layouts_layout_database_table_components_table_column_heads_table_column_heads_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_components_layouts_layout_database_table_components_table_header_cell_table_header_cell_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts --> file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts --> file_src_components_layouts_layout_database_table_components_table_column_heads_table_column_heads_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts --> file_src_components_layouts_layout_database_table_components_table_header_cell_table_header_cell_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_unit_test_ts --> file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_components_layouts_layout_database_table_components_table_column_heads_table_column_heads_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_components_layouts_layout_database_table_components_table_header_cell_table_header_cell_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_ts
-  file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_hooks_layout_database_table_use_table_column_heads_hooks_use_sort_columns_use_sort_columns_ts
+  file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts --> file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_types_ts --> file_src_components_layouts_layout_database_table_components_table_column_heads_table_column_heads_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_types_ts --> file_src_components_layouts_layout_database_table_components_table_header_cell_table_header_cell_types_ts
@@ -3429,148 +3325,356 @@ graph LR
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_unit_test_ts --> file_src_hooks_layout_database_table_use_table_column_heads_use_table_column_heads_ts
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_ts --> file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_types_ts
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_unit_test_ts --> file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_ts
+  file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_events_use_name_tint_use_name_tint_constants_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_events_use_name_tint_use_name_tint_ts
-  file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_layout_database_table_use_table_group_row_hooks_use_group_geometry_use_group_geometry_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_types_ts
-  file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_query_data_use_color_derive_use_color_derive_ts
+  file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts --> file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_unit_test_ts --> file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_constants_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_unit_test_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_unit_test_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
+  file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_constants_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts
-  file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_keeping_use_group_keeping_ts
-  file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_hooks_layout_database_table_use_table_groups_hooks_use_group_listing_use_group_listing_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_database_table_use_table_groups_use_table_groups_unit_test_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts
-  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_constants_ts
-  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
-  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
-  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
+  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts
   file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_types_ts
-  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts --> file_src_hooks_layout_database_table_use_table_cells_use_table_cells_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_unit_test_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts --> file_src_components_querying_query_bar_components_page_strip_page_strip_constants_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_unit_test_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_components_querying_query_bar_components_page_strip_page_strip_constants_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_unit_test_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts
+  file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_unit_test_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_layouts_layout_database_table_layout_database_table_constants_ts
   file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_querying_query_bar_components_page_strip_page_strip_constants_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
   file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_table_use_table_cells_use_table_cells_ts
-  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_ts
-  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_ts
-  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_ts
   file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_table_use_table_use_table_types_ts
-  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts
+  file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_ts
   file_src_hooks_layout_database_table_use_table_use_table_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
   file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
+  file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_hooks_layout_database_table_use_table_cells_use_table_cells_types_ts
-  file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_cell_text_use_table_cell_text_types_ts
-  file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_columns_use_table_columns_types_ts
-  file_src_hooks_layout_database_table_use_table_use_table_types_ts --> file_src_hooks_layout_database_table_use_table_hooks_use_table_row_list_use_table_row_list_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts --> file_src_components_layouts_layout_database_table_layout_database_table_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts
   file_src_hooks_layout_database_table_use_table_use_table_unit_test_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts
-  file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_unit_test_ts --> file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_constants_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_utilities_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_ts --> file_src_hooks_layouts_use_event_pages_hooks_use_page_readers_use_page_readers_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_constants_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_unit_test_ts --> file_src_hooks_layouts_use_event_pages_use_event_pages_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_layouts_use_event_pages_use_event_pages_unit_test_ts --> file_testing_calendar_calendar_fixture_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_fixture_ts
+  file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts --> file_src_hooks_query_data_use_events_api_use_events_api_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_types_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_unit_test_ts --> file_src_hooks_layout_database_use_catalog_status_use_catalog_status_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_catalog_status_use_catalog_status_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_unit_test_ts --> file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_testing_chart_bars_ts
+  file_src_hooks_layout_database_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_hooks_layout_database_use_charts_hooks_use_chart_colors_use_chart_colors_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_hooks_layout_database_use_charts_use_charts_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_types_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_hooks_layout_database_use_charts_use_charts_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_testing_chart_bars_ts
+  file_src_hooks_layout_database_use_charts_use_charts_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_types_ts
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_types_ts
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_unit_test_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_ts
+  file_src_hooks_layout_database_use_duration_span_use_duration_span_unit_test_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_layout_database_use_charts_use_charts_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_layout_database_use_charts_use_charts_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_layout_database_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_types_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_constants_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts
+  file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_types_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_constants_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_layout_database_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
+  file_src_hooks_layout_database_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_hooks_query_data_use_events_api_use_events_api_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts
+  file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_types_ts
+  file_src_hooks_layout_database_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
+  file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_types_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_unit_test_ts --> file_src_hooks_layout_database_use_metric_compact_use_metric_compact_ts
+  file_src_hooks_layout_database_use_metric_compact_use_metric_compact_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_tree_event_group_tree_constants_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_group_strip_use_event_group_order_use_event_group_order_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_constants_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts --> file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_hooks_group_strip_use_event_group_order_use_event_group_order_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_hooks_layout_database_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_metric_tree_use_metric_tree_unit_test_ts --> file_src_hooks_layout_database_use_metric_tree_use_metric_tree_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_components_tags_tag_icon_tag_icon_tsx
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_constants_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_hooks_layout_database_use_duration_span_use_duration_span_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
+  file_src_hooks_layout_database_use_metric_values_use_metric_values_unit_test_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_layout_database_use_layout_database_totals_hooks_use_totals_use_totals_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_ts
+  file_src_hooks_layout_database_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_unit_test_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_ts
+  file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_unit_test_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_types_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts
+  file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_unit_test_ts --> file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_constants_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_utilities_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts --> file_src_hooks_layouts_use_calendar_pages_hooks_use_page_readers_use_page_readers_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_constants_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_types_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_unit_test_ts --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_unit_test_ts --> file_testing_calendar_calendar_api_ts
+  file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_unit_test_ts --> file_testing_calendar_calendar_fixture_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_ts --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_ts --> file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts --> file_src_components_querying_query_bar_components_filter_strip_filter_strip_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts --> file_src_hooks_layouts_use_calendar_navigation_use_calendar_navigation_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts --> file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_types_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_unit_test_ts --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_ts
+  file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_unit_test_ts --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_layout_names_use_layout_names_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_layouts_use_layouts_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_layout_names_use_layout_names_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_layouts_use_layouts_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_unit_test_ts --> file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_constants_ts
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_types_ts
+  file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_unit_test_ts --> file_src_hooks_layouts_use_calendar_viewport_use_calendar_viewport_ts
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_unit_test_ts --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
   file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_unit_test_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_unit_test_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_ts
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts --> file_src_components_querying_query_bar_components_page_strip_page_strip_constants_ts
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_expansion_use_groups_expansion_ts
-  file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts --> file_src_hooks_layouts_use_layout_groups_state_hooks_use_groups_registry_use_groups_registry_ts
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_types_ts
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
   file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
@@ -3670,55 +3774,38 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_unit_test_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_events_use_event_label_use_event_label_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_unit_test_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_events_use_event_label_use_event_label_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_layout_database_table_use_table_group_row_use_table_group_row_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_unit_test_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_hooks_events_use_event_label_use_event_label_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_unit_test_ts --> file_src_hooks_events_use_event_label_use_event_label_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_gantt_events_use_gantt_events_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_ungrouped_rows_use_ungrouped_rows_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_row_layout_use_row_layout_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_hooks_use_timeline_use_timeline_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -3734,21 +3821,10 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_constants_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_constants_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts --> file_src_components_event_groups_event_group_timeline_event_group_timeline_tsx
@@ -3758,46 +3834,57 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_collapsed_groups_use_collapsed_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_group_lists_use_group_lists_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_row_labels_use_row_labels_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_constants_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_panel_fit_use_tree_panel_fit_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_tree_use_timeline_tree_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_gantt_groups_use_gantt_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_unit_test_ts --> file_src_components_layouts_layout_timeline_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_constants_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts --> file_src_hooks_page_use_virtual_window_use_virtual_window_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_unit_test_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts --> file_src_components_layouts_layout_timeline_layout_timeline_constants_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_viewport_readers_use_viewport_readers_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_constants_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts --> file_src_hooks_page_use_virtual_window_use_virtual_window_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_unit_test_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_types_ts
+  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_timeline_window_use_timeline_window_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_visible_rows_use_visible_rows_ts
-  file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_hooks_use_window_rows_use_window_rows_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_unit_test_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
@@ -3806,7 +3893,9 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_bar_dialog_use_layout_timeline_bar_dialog_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_clusters_use_layout_timeline_clusters_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_lanes_use_layout_timeline_lanes_ts
+  file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_scale_use_layout_timeline_scale_ts
+  file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_use_layout_timeline_tree_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_window_use_layout_timeline_window_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts --> file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_components_events_event_timeline_event_timeline_types_ts
@@ -3814,365 +3903,21 @@ graph LR
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_bar_dialog_use_layout_timeline_bar_dialog_types_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_types_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_scale_use_layout_timeline_scale_types_ts
+  file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
+  file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_tree_hooks_use_tree_width_use_tree_width_types_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_hooks_use_layout_timeline_rows_use_layout_timeline_rows_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_ts
   file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_unit_test_ts --> file_src_hooks_layouts_use_layout_timeline_use_layout_timeline_types_ts
   file_src_hooks_layouts_use_layouts_use_layouts_ts --> file_src_components_layouts_layouts_layouts_constants_ts
   file_src_hooks_layouts_use_layouts_use_layouts_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_layouts_use_layouts_use_layouts_ts --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts
   file_src_hooks_layouts_use_layouts_use_layouts_ts --> file_src_hooks_layouts_use_layouts_use_layouts_types_ts
-  file_src_hooks_layouts_use_layouts_use_layouts_ts --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts
   file_src_hooks_layouts_use_layouts_use_layouts_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_layouts_use_layouts_use_layouts_types_ts --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts
+  file_src_hooks_layouts_use_layouts_use_layouts_types_ts --> file_src_hooks_layouts_use_calendar_toolbar_filters_use_calendar_toolbar_filters_types_ts
   file_src_hooks_layouts_use_layouts_use_layouts_unit_test_ts --> file_src_hooks_layouts_use_layouts_use_layouts_ts
   file_src_hooks_layouts_use_layouts_use_layouts_unit_test_ts --> file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_ts
   file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_ts --> file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_types_ts
   file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_unit_test_ts --> file_src_hooks_layouts_use_skeleton_width_use_skeleton_width_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_ts --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_ts --> file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts --> file_src_components_querying_query_bar_components_filter_strip_filter_strip_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts --> file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_types_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_unit_test_ts --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_ts
-  file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_unit_test_ts --> file_src_hooks_layouts_use_toolbar_filters_use_toolbar_filters_types_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_types_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_unit_test_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_ts
-  file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_unit_test_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_layout_names_use_layout_names_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_layouts_use_layouts_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_types_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_layout_names_use_layout_names_types_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_layouts_use_layouts_types_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_types_ts --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_types_ts
-  file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_unit_test_ts --> file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_constants_ts
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_types_ts
-  file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_unit_test_ts --> file_src_hooks_layouts_use_wide_viewport_use_wide_viewport_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts --> file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_fixture_ts
-  file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_types_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_unit_test_ts --> file_src_hooks_metrics_use_catalog_status_use_catalog_status_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_catalog_status_use_catalog_status_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_unit_test_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts --> file_src_hooks_query_data_use_color_derive_use_color_derive_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_unit_test_ts --> file_testing_chart_bars_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_types_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_unit_test_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_constants_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts --> file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_testing_chart_bars_ts
-  file_src_hooks_metrics_use_charts_hooks_use_charts_axis_use_charts_axis_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_segments_use_chart_segments_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_charts_use_charts_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_charts_use_charts_types_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_bars_use_chart_bars_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_types_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_colors_use_chart_colors_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_types_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_drawing_use_chart_drawing_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_types_ts --> file_src_hooks_metrics_use_charts_hooks_use_chart_state_use_chart_state_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_hooks_metrics_use_charts_use_charts_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_testing_chart_bars_ts
-  file_src_hooks_metrics_use_charts_use_charts_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_metrics_use_charts_use_charts_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_metrics_use_charts_use_charts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_unit_test_ts --> file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_components_layouts_layout_database_charts_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_layout_database_charts_hooks_use_chart_parts_use_chart_parts_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_types_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_layout_database_charts_use_layout_database_charts_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_constants_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts
-  file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_components_layouts_layout_database_totals_layout_database_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_components_layouts_layout_database_metrics_metrics_layout_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_types_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_layout_database_totals_use_layout_database_totals_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_hooks_use_picked_group_use_picked_group_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_constants_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_types_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts
-  file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_expansion_use_metric_expansion_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_metrics_use_layout_metric_groups_hooks_use_metric_group_rows_use_metric_group_rows_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_components_layouts_layouts_components_layout_groups_provider_layout_groups_provider_tsx
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metric_groups_use_layout_metric_groups_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_unit_test_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts
-  file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_layout_database_table_use_table_navigation_use_table_navigation_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_read_use_metrics_read_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts --> file_src_hooks_layouts_use_toolbar_navigation_use_toolbar_navigation_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_types_ts
-  file_src_hooks_metrics_use_layout_metrics_use_layout_metrics_unit_test_ts --> file_testing_calendar_calendar_api_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_types_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_unit_test_ts --> file_src_hooks_metrics_use_metric_compact_use_metric_compact_ts
-  file_src_hooks_metrics_use_metric_compact_use_metric_compact_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_components_tags_tag_icon_tag_icon_tsx
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_unit_test_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_unit_test_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_ts
-  file_src_hooks_metrics_use_metric_options_use_metric_options_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_tree_event_group_tree_constants_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_group_strip_use_event_group_order_use_event_group_order_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_constants_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_unit_test_ts --> file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_hooks_group_strip_use_event_group_order_use_event_group_order_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_hooks_metrics_use_metric_tree_hooks_use_metric_compare_use_metric_compare_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_types_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_metric_tree_use_metric_tree_unit_test_ts --> file_src_hooks_metrics_use_metric_tree_use_metric_tree_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_types_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_types_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_unit_test_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_unit_test_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_types_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_types_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_unit_test_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_constants_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_duration_span_use_duration_span_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_hooks_metrics_use_metric_values_hooks_use_metric_formats_use_metric_formats_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_unit_test_ts --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_constants_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_unit_test_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_metric_values_use_metric_values_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_metrics_use_layout_database_totals_hooks_use_totals_use_totals_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_metrics_use_metric_values_use_metric_values_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts --> file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_components_event_groups_event_group_database_totals_event_group_database_totals_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_ts
-  file_src_hooks_metrics_use_totals_subtotal_use_totals_subtotal_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_constants_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_constants_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_hooks_page_use_calendar_date_picker_use_calendar_date_picker_ts --> file_src_components_page_calendar_date_picker_calendar_date_picker_types_ts
@@ -4243,8 +3988,9 @@ graph LR
   file_src_hooks_page_use_skyfield_use_skyfield_ts --> file_src_hooks_page_use_skyfield_hooks_use_window_size_use_window_size_types_ts
   file_src_hooks_page_use_skyfield_use_skyfield_ts --> file_src_hooks_page_use_skyfield_skyfield_constants_ts
   file_src_hooks_page_use_skyfield_use_skyfield_ts --> file_src_hooks_page_use_skyfield_use_skyfield_types_ts
-  file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_src_graphql_generated_mocks_ts
+  file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_src_hooks_page_use_skyfield_use_skyfield_ts
+  file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_testing_caelundas_api_ts
   file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_testing_calendar_calendar_api_ts
   file_src_hooks_page_use_skyfield_use_skyfield_unit_test_ts --> file_testing_graphql_api_ts
   file_src_hooks_page_use_toolbar_sticky_use_toolbar_sticky_ts --> file_src_hooks_page_use_toolbar_sticky_use_toolbar_sticky_constants_ts
@@ -4278,104 +4024,123 @@ graph LR
   file_src_hooks_page_use_virtual_list_use_virtual_list_unit_test_ts --> file_src_hooks_page_use_virtual_list_use_virtual_list_ts
   file_src_hooks_page_use_virtual_window_use_virtual_window_ts --> file_src_hooks_page_use_virtual_window_use_virtual_window_types_ts
   file_src_hooks_page_use_virtual_window_use_virtual_window_unit_test_ts --> file_src_hooks_page_use_virtual_window_use_virtual_window_ts
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts --> file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_types_ts
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_hooks_query_data_use_calendar_color_derive_use_calendar_color_derive_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_hooks_group_strip_use_event_group_labels_use_event_group_labels_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tops_use_tag_tops_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_node_use_paint_node_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_tags_use_paint_tags_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_calendar_color_schemes_hooks_use_paint_values_use_paint_values_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts --> file_src_hooks_query_data_use_event_colors_use_event_colors_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_testing_calendar_calendar_builders_ts
+  file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_unit_test_ts --> file_testing_calendar_calendar_facets_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts --> file_src_hooks_query_data_use_calendar_color_schemes_use_calendar_color_schemes_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts --> file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_types_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts --> file_src_hooks_query_data_use_event_colors_use_event_colors_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_unit_test_ts --> file_src_hooks_query_data_use_calendar_colorings_use_calendar_colorings_ts
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_constants_ts
+  file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_types_ts
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
+  file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_types_ts
+  file_src_hooks_query_data_use_calendar_days_use_calendar_days_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_types_ts
+  file_src_hooks_query_data_use_calendar_days_use_calendar_days_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_hooks_query_data_use_calendar_days_use_calendar_days_unit_test_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
+  file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_ts --> file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_types_ts
+  file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_unit_test_ts --> file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts --> file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_constants_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts --> file_src_hooks_query_data_use_calendar_format_hooks_use_event_stamps_use_event_stamps_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_types_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_calendar_format_use_calendar_format_unit_test_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_events_constants_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts --> file_src_hooks_events_use_event_label_use_event_label_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts --> file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_types_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_unit_test_ts --> file_src_hooks_query_data_use_calendar_loader_use_calendar_loader_ts
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts --> file_src_components_querying_query_bar_components_query_data_components_data_days_calendar_days_utilities_ts
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_types_ts
-  file_src_hooks_query_data_use_calendar_range_use_calendar_range_unit_test_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts
-  file_src_hooks_query_data_use_color_derive_use_color_derive_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_derive_use_color_derive_ts --> file_src_hooks_query_data_use_color_derive_use_color_derive_types_ts
-  file_src_hooks_query_data_use_color_derive_use_color_derive_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_derive_use_color_derive_unit_test_ts --> file_src_hooks_query_data_use_color_derive_use_color_derive_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_hooks_query_data_use_color_derive_use_color_derive_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_constants_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_types_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_types_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_constants_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_hooks_group_strip_use_event_group_labels_use_event_group_labels_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tops_use_tag_tops_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts --> file_src_components_querying_query_bar_components_filter_strip_components_event_filter_model_event_filters_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_tag_tree_use_tag_tree_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_group_fields_constants_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_controls_use_tag_option_use_tag_option_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_node_use_paint_node_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tag_roots_use_paint_tag_roots_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_tags_use_paint_tags_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_color_schemes_hooks_use_paint_values_use_paint_values_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_color_schemes_use_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts --> file_src_hooks_query_data_use_event_colors_use_event_colors_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_constants_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_testing_calendar_calendar_builders_ts
-  file_src_hooks_query_data_use_color_schemes_use_color_schemes_unit_test_ts --> file_testing_calendar_calendar_facets_ts
   file_src_hooks_query_data_use_event_colors_use_event_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
   file_src_hooks_query_data_use_event_colors_use_event_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_types_ts
   file_src_hooks_query_data_use_event_colors_use_event_colors_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
@@ -4385,14 +4150,14 @@ graph LR
   file_src_hooks_query_data_use_event_colors_use_event_colors_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
   file_src_hooks_query_data_use_event_colors_use_event_colors_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_query_data_use_event_colors_use_event_colors_unit_test_ts --> file_src_hooks_query_data_use_event_colors_use_event_colors_ts
-  file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_ts --> file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_types_ts
-  file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_unit_test_ts --> file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_ts --> file_src_components_querying_query_bar_components_query_data_components_data_format_calendar_format_constants_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_ts --> file_src_hooks_query_data_use_event_format_hooks_use_event_stamps_use_event_stamps_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_ts --> file_src_hooks_query_data_use_event_format_use_event_format_types_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_format_use_event_format_unit_test_ts --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
+  file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_unit_test_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_labels_event_group_labels_constants_ts
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
@@ -4415,29 +4180,15 @@ graph LR
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_unit_test_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_unit_test_ts --> file_testing_calendar_calendar_api_ts
   file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_unit_test_ts --> file_testing_calendar_calendar_builders_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_unit_test_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_unit_test_ts --> file_testing_calendar_calendar_records_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
-  file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_unit_test_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_integration_test_ts --> file_testing_calendar_calendar_api_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_integration_test_ts --> file_testing_calendar_calendar_page_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_integration_test_ts --> file_testing_render_route_tsx
+  file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_arrange_event_groups_use_arrange_event_groups_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts
-  file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_color_event_groups_use_color_event_groups_ts
-  file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_order_event_groups_use_order_event_groups_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_types_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
@@ -4447,20 +4198,17 @@ graph LR
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_group_strip_components_event_group_model_event_groups_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_groups_calendar_groups_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_types_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_testing_calendar_calendar_builders_ts
   file_src_hooks_query_data_use_event_groups_use_event_groups_unit_test_ts --> file_testing_calendar_calendar_records_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts --> file_src_hooks_query_data_use_color_schemes_use_color_schemes_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts --> file_src_hooks_query_data_use_event_colors_use_event_colors_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts --> file_src_hooks_query_data_use_group_colorings_use_group_colorings_types_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_color_schemes_calendar_color_schemes_types_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_types_ts --> file_src_graphql_generated_operations_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_colors_calendar_colors_constants_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_unit_test_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_records_types_ts
-  file_src_hooks_query_data_use_group_colorings_use_group_colorings_unit_test_ts --> file_src_hooks_query_data_use_group_colorings_use_group_colorings_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_utilities_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_ts --> file_src_hooks_query_data_use_events_api_use_events_api_types_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_types_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_types_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_types_ts --> file_src_graphql_generated_operations_ts
+  file_src_hooks_query_data_use_events_api_use_events_api_unit_test_ts --> file_src_hooks_query_data_use_events_api_use_events_api_ts
   file_src_hooks_query_strip_use_display_strip_hooks_use_display_sky_use_display_sky_ts --> file_src_hooks_page_use_skyfield_hooks_use_skyfield_controls_skyfield_controls_constants_ts
   file_src_hooks_query_strip_use_display_strip_hooks_use_display_sky_use_display_sky_ts --> file_src_hooks_page_use_skyfield_hooks_use_skyfield_controls_skyfield_controls_types_ts
   file_src_hooks_query_strip_use_display_strip_hooks_use_display_sky_use_display_sky_ts --> file_src_hooks_page_use_skyfield_hooks_use_skyfield_controls_use_skyfield_controls_ts
@@ -4500,7 +4248,7 @@ graph LR
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_components_tags_tag_icon_tag_icon_tsx
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_filter_strip_use_event_query_menu_use_event_query_menu_ts
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_filter_strip_use_event_query_tags_use_event_query_tags_ts
-  file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_query_data_use_event_format_use_event_format_ts
+  file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_query_data_use_calendar_format_use_calendar_format_ts
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_types_ts
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts
   file_src_hooks_query_strip_use_event_query_sort_use_event_query_sort_types_ts --> file_src_components_events_event_menu_event_menu_types_ts
@@ -4575,7 +4323,6 @@ graph LR
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_components_querying_query_bar_components_select_strip_select_strip_constants_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_components_tags_tag_icon_tag_icon_tsx
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_components_tags_tag_lead_tag_lead_tsx
-  file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_hooks_query_strip_use_query_strip_facet_use_query_strip_facet_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_columns_use_select_columns_ts --> file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts
@@ -4591,8 +4338,8 @@ graph LR
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_components_querying_query_bar_components_select_strip_select_strip_constants_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_components_tags_tag_icon_tag_icon_tsx
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_ts
-  file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
-  file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_ts
+  file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
+  file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_ts --> file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_types_ts --> file_src_components_controls_query_strip_query_strip_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_types_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
@@ -4602,12 +4349,11 @@ graph LR
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_metrics_use_select_metrics_unit_test_ts --> file_testing_render_with_search_tsx
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts --> file_src_hooks_group_strip_use_group_strip_items_use_group_strip_items_ts
+  file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts --> file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_types_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_types_ts --> file_src_hooks_group_strip_use_group_strip_items_use_group_strip_items_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_types_ts --> file_src_hooks_layout_database_table_use_table_use_table_types_ts
-  file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_unit_test_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
-  file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_unit_test_ts --> file_src_hooks_layout_database_table_use_table_use_table_types_ts
   file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_unit_test_ts --> file_src_hooks_query_strip_use_select_strip_hooks_use_select_parts_use_select_parts_ts
   file_src_hooks_query_strip_use_select_strip_use_select_strip_ts --> file_src_components_querying_query_bar_components_select_strip_select_strip_constants_ts
   file_src_hooks_query_strip_use_select_strip_use_select_strip_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
@@ -4664,7 +4410,6 @@ graph LR
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_graphql_generated_operations_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_layouts_use_layout_parameters_layout_names_utilities_ts
-  file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_metrics_use_metric_options_use_metric_options_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_query_strip_use_query_facet_ellipsis_use_query_facet_ellipsis_types_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_query_strip_use_select_strip_scope_use_select_strip_scope_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_types_ts
@@ -4685,12 +4430,14 @@ graph LR
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_unit_test_ts --> file_testing_metrics_metric_catalog_tsx
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_ts --> file_src_hooks_group_strip_use_group_strip_items_use_group_strip_items_ts
+  file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_types_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_types_ts --> file_src_hooks_controls_use_facet_menu_use_facet_menu_types_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_types_ts --> file_src_hooks_group_strip_use_group_strip_items_use_group_strip_items_types_ts
+  file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_types_ts --> file_src_hooks_layout_database_use_metric_values_use_metric_values_types_ts
   file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_unit_test_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_parts_use_sort_parts_ts
   file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_components_querying_query_bar_components_sort_strip_sort_strip_constants_ts
-  file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_hooks_metrics_use_metric_catalog_use_metric_catalog_ts
+  file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_hooks_layout_database_use_metric_catalog_use_metric_catalog_ts
   file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_hooks_query_strip_use_query_strip_facet_use_query_strip_facet_ts
   file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_facets_use_sort_facets_ts
   file_src_hooks_query_strip_use_sort_strip_use_sort_strip_ts --> file_src_hooks_query_strip_use_sort_strip_hooks_use_sort_levels_use_sort_levels_ts
@@ -4805,13 +4552,13 @@ graph LR
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_layout_database_table_use_table_use_table_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_ts
-  file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_ts
+  file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts --> file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_layout_database_table_use_table_groups_use_table_groups_types_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_layout_database_table_use_table_use_table_types_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_layouts_use_layout_groups_state_use_layout_groups_state_types_ts
-  file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_query_data_use_calendar_range_use_calendar_range_types_ts
+  file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_query_data_use_calendar_days_use_calendar_days_types_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_types_ts --> file_src_hooks_query_data_use_event_groups_use_event_groups_types_ts
   file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_unit_test_ts --> file_src_hooks_query_use_group_query_hooks_use_row_builders_use_row_builders_ts
   file_src_hooks_query_use_group_query_hooks_use_table_rows_use_table_rows_ts --> file_src_hooks_layouts_use_layout_group_expansion_use_layout_group_expansion_constants_ts
@@ -4982,13 +4729,13 @@ graph LR
   file_src_routes_index_tsx --> file_src_components_querying_query_bar_query_bar_tsx
   file_src_routes_index_tsx --> file_src_components_tags_tag_icons_provider_tag_icons_provider_tsx
   file_src_routes_index_tsx --> file_src_graphql_generated_operations_ts
-  file_src_routes_index_tsx --> file_src_hooks_layouts_use_event_pages_use_event_pages_ts
-  file_src_routes_index_tsx --> file_src_hooks_layouts_use_event_pages_use_event_pages_types_ts
+  file_src_routes_index_tsx --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_ts
+  file_src_routes_index_tsx --> file_src_hooks_layouts_use_calendar_pages_use_calendar_pages_types_ts
+  file_src_routes_index_tsx --> file_src_hooks_layouts_use_calendar_viewport_hooks_use_index_parts_use_index_parts_ts
   file_src_routes_index_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_constants_ts
   file_src_routes_index_tsx --> file_src_hooks_layouts_use_layout_parameters_layout_names_types_ts
   file_src_routes_index_tsx --> file_src_hooks_layouts_use_layout_parameters_use_layout_parameters_ts
   file_src_routes_index_tsx --> file_src_hooks_layouts_use_layout_parameters_use_layout_parameters_types_ts
-  file_src_routes_index_tsx --> file_src_hooks_layouts_use_wide_viewport_hooks_use_index_parts_use_index_parts_ts
   file_src_routes_index_tsx --> file_src_hooks_page_use_unoffered_tags_use_unoffered_tags_ts
   file_src_routes_index_tsx --> file_src_hooks_query_use_filter_query_use_filter_query_ts
   file_src_routes_index_tsx --> file_src_hooks_query_use_group_query_use_group_query_ts
@@ -4997,11 +4744,12 @@ graph LR
   file_src_routeTree_gen_ts --> file_src_router_tsx
   file_src_routeTree_gen_ts --> file_src_routes___root_tsx
   file_src_routeTree_gen_ts --> file_src_routes_index_tsx
+  file_testing_caelundas_api_ts --> file_src_components_querying_query_bar_components_query_data_components_data_api_events_api_constants_ts
   file_testing_calendar_calendar_api_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_constants_ts
   file_testing_calendar_calendar_api_ts --> file_src_components_querying_query_bar_components_query_data_components_data_search_calendar_search_utilities_ts
-  file_testing_calendar_calendar_api_ts --> file_src_graphql_generated_mocks_ts
   file_testing_calendar_calendar_api_ts --> file_src_graphql_generated_operations_ts
   file_testing_calendar_calendar_api_ts --> file_src_hooks_query_data_use_event_groups_hooks_use_build_event_groups_use_build_event_groups_ts
+  file_testing_calendar_calendar_api_ts --> file_testing_caelundas_api_ts
   file_testing_calendar_calendar_api_ts --> file_testing_calendar_calendar_builders_ts
   file_testing_calendar_calendar_api_ts --> file_testing_calendar_calendar_fixture_ts
   file_testing_calendar_calendar_api_ts --> file_testing_calendar_calendar_sort_ts
@@ -5030,7 +4778,7 @@ graph LR
   file_testing_metrics_metric_catalog_tsx --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_testing_metrics_metric_catalog_tsx --> file_src_components_layouts_layout_database_metrics_layout_database_metrics_types_ts
   file_testing_metrics_metric_catalog_tsx --> file_src_graphql_generated_operations_ts
-  file_testing_metrics_metric_catalog_tsx --> file_src_hooks_metrics_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
+  file_testing_metrics_metric_catalog_tsx --> file_src_hooks_layout_database_use_catalog_status_hooks_use_build_metric_catalog_use_build_metric_catalog_ts
   file_testing_metrics_metric_catalog_tsx --> file_testing_metrics_metric_catalog_fixture_ts
   file_testing_render_route_tsx --> file_src_router_tsx
   file_testing_render_route_tsx --> file_testing_calendar_calendar_api_ts
@@ -5039,7 +4787,7 @@ graph LR
   file_testing_render_with_search_tsx --> file_testing_metrics_metric_catalog_tsx
   file_testing_setup_ts --> file_src_components_layouts_layout_database_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
   file_testing_setup_ts --> file_src_components_querying_query_bar_components_query_data_components_data_loader_calendar_loader_constants_ts
-  file_testing_setup_ts --> file_src_hooks_metrics_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
+  file_testing_setup_ts --> file_src_hooks_layout_database_use_layout_metrics_hooks_use_metrics_use_metrics_constants_ts
   file_testing_setup_ts --> file_testing_viewport_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->
