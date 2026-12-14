@@ -42,7 +42,7 @@ function writeConsumer(root: string): void {
     directory: path.join(root, "node_modules/@codependix/cli"),
     manifest: {
       dependencies: {
-        "@codependix/boundaries": "0.0.6",
+        "@codependix/core": "0.0.6",
         "@codependix/interface": "0.0.6",
         zod: "^4.0.0",
       },
@@ -211,8 +211,8 @@ describe(resolveToolInputs, () => {
     expect(inputs).toStrictEqual([
       {
         externalDependencies: [
-          "@codependix/boundaries",
           "@codependix/cli",
+          "@codependix/core",
           "@codependix/interface",
         ],
       },

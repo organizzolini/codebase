@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { RunContextService } from "@codependix/boundaries";
+import { RunContextService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import {
   FORMAT_MARKDOWN,

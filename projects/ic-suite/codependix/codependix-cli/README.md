@@ -11,7 +11,7 @@ Each graph is delivered to whichever destinations
 `codependix.config.ts` names for that project — a JSON file, a Markdown anchor
 block spliced into an existing file such as a `README.md`, or both. The same
 built graphs are then judged against whatever rules the configuration
-declares — see [`@codependix/boundaries`](../codependix-boundaries/README.md).
+declares — see [`@codependix/core`](../codependix-core/README.md).
 
 ```bash
 pnpm add --filter <project> --save-dev @codependix/cli
@@ -189,16 +189,13 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 
 ## Packages
 
-| Package                                                                | Role                                                                                                                                                                 |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@codependix/cli`](.)                                                 | Orchestrates the four graph builders and delivers their exports                                                                                                      |
-| [`@codependix/boundaries`](../codependix-boundaries/README.md)         | Builds each level's graph for a workspace, judges it against the declared rules, and reports what breaks them. `--check boundaries` delegates to it wholesale        |
-| [`@codependix/input`](../codependix-input/README.md)                   | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                                                                         |
-| [`@codependix/examples`](../codependix-examples/README.md)             | Twenty-one subjects built to be graphed, each with the guide codependix renders from it                                                                              |
-| [`@codependix/nx`](../codependix-nx/README.md)                         | Nx plugin: infers a per-project `codependix-bound` target that runs `--check boundaries` over the project and its Nx dependencies                                    |
-| [`@codependix/nx-projects`](../codependix-nx-projects/README.md)       | Builds a project's Nx Neighborhood and the whole-workspace Workspace Graph                                                                                           |
-| [`@codependix/nestjs-modules`](../codependix-nestjs-modules/README.md) | Explores a NestJS project's container and builds its module graph                                                                                                    |
-| [`@codependix/file-imports`](../codependix-file-imports/README.md)     | Builds a project's file-level import graph — a `typescript` module walking its own `ts.Program`, and a `python` module parsing `import`/`from ... import` statements |
+| Package                                                    | Role                                                                                                                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@codependix/cli`](.)                                     | Orchestrates the four graph builders and delivers their exports                                                                                                                                               |
+| [`@codependix/core`](../codependix-core/README.md)         | Builds each level's graph for a workspace (file imports, NestJS modules, and Nx projects), judges it against the declared rules, and reports what breaks them. `--check boundaries` delegates to it wholesale |
+| [`@codependix/input`](../codependix-input/README.md)       | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                                                                                                                  |
+| [`@codependix/examples`](../codependix-examples/README.md) | Twenty-one subjects built to be graphed, each with the guide codependix renders from it                                                                                                                       |
+| [`@codependix/nx`](../codependix-nx/README.md)             | Nx plugin: infers a per-project `codependix-bound` target that runs `--check boundaries` over the project and its Nx dependencies                                                                             |
 
 ## Agent skills
 

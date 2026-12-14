@@ -1,14 +1,12 @@
 import {
   FileImportsWorkspaceGraphService,
-  PythonService,
-  TypescriptService,
-} from "@codependix/file-imports";
-import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphService } from "@codependix/nx-projects";
+  PythonService,
+  TypescriptService,
+  WorkspaceGraphService,
+} from "@codependix/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,8 +14,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PathQueryService } from "./path-query.service";
 
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { TypescriptProjectProgram } from "@codependix/file-imports";
+import type {
+  GraphRunContext,
+  TypescriptProjectProgram,
+} from "@codependix/core";
 
 describe(PathQueryService, () => {
   let service: PathQueryService;

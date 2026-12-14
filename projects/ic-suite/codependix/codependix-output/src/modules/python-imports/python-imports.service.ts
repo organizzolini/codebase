@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { PythonService } from "@codependix/file-imports";
+import { PythonService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
@@ -12,8 +12,7 @@ import {
 } from "../graph-run/graph-run.constants";
 
 import type { PythonImportGraphExport } from "../graph-run/graph-run.types";
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { PythonProject } from "@codependix/file-imports";
+import type { GraphRunContext, PythonProject } from "@codependix/core";
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixRunMode,

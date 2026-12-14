@@ -1,7 +1,4 @@
-import {
-  type GraphRunContext,
-  RunContextService,
-} from "@codependix/boundaries";
+import { type GraphRunContext, RunContextService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { PathQueryService, ReportingService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";

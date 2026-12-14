@@ -1,4 +1,4 @@
-import { NeighborhoodModule } from "@codependix/nx-projects";
+import { NeighborhoodModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

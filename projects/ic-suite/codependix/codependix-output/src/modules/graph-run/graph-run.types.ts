@@ -2,16 +2,15 @@
 
 import type {
   FileImportsWorkspaceGraph,
-  PythonImportGraph,
-  TypescriptImportGraph,
-} from "@codependix/file-imports";
-import type { CodependixGraphType } from "@codependix/input";
-import type { GraphRunOutcome } from "@codependix/interface";
-import type {
+  Neighborhood,
   NestjsModuleGraph,
   NestjsModulesWorkspaceGraph,
-} from "@codependix/nestjs-modules";
-import type { Neighborhood, WorkspaceGraph } from "@codependix/nx-projects";
+  PythonImportGraph,
+  TypescriptImportGraph,
+  WorkspaceGraph,
+} from "@codependix/core";
+import type { CodependixGraphType } from "@codependix/input";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 /** One graph type's whole-workspace data, kept even without a workspace destination. */
 export interface CombinedGraphEntry {

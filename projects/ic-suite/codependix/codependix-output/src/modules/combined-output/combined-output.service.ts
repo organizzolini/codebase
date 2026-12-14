@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { BoundaryOutcomeReportService } from "@codependix/boundaries";
+import { BoundaryOutcomeReportService } from "@codependix/core";
 import { CODEPENDIX_GRAPH_TYPES } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 

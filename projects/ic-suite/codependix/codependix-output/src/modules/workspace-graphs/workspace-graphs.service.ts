@@ -1,15 +1,13 @@
 import {
   FileImportsWorkspaceGraphService,
-  PythonService,
-  TypescriptService,
-} from "@codependix/file-imports";
-import { ConfigurationService } from "@codependix/input";
-import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphService } from "@codependix/nx-projects";
+  PythonService,
+  TypescriptService,
+  WorkspaceGraphService,
+} from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import { DeliveryService } from "../delivery/delivery.service";
@@ -29,16 +27,18 @@ import type {
   NxWorkspaceGraphExport,
 } from "../graph-run/graph-run.types";
 import type { WorkspaceGraphRunOutcome } from "./workspace-graphs.types";
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { TypescriptImportGraph } from "@codependix/file-imports";
+import type {
+  GraphRunContext,
+  NestjsModuleGraph,
+  TypescriptImportGraph,
+  WorkspaceGraph,
+} from "@codependix/core";
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   CodependixRunMode,
   MarkdownSectionArguments,
   ProjectRunResult,
 } from "@codependix/interface";
-import type { NestjsModuleGraph } from "@codependix/nestjs-modules";
-import type { WorkspaceGraph } from "@codependix/nx-projects";
 
 /**
  * Builds and delivers every whole-workspace graph: the Nx Workspace Graph, the file-imports graph,

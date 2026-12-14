@@ -2,7 +2,7 @@
 
 import type { CombinedGraphExports } from "../graph-run/graph-run.types";
 import type { FORMAT_NAMES } from "./combined-output.constants";
-import type { BoundaryReportArguments } from "@codependix/boundaries";
+import type { BoundaryReportArguments } from "@codependix/core";
 
 /** What `--format` prints, derived from `FORMAT_NAMES`. */
 export type CombinedOutputFormat = (typeof FORMAT_NAMES)[number];

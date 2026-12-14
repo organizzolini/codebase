@@ -41,12 +41,12 @@ Register it in `nx.json`:
 }
 ```
 
-| Option | Meaning |
-| ------ | ------- |
-| `configurationPath` | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path |
-| `projectConfigurationPath` | **Required.** Where each project's own configuration file sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
-| `projectTsconfigPath` | **Required.** Where each project's TypeScript configuration sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
-| `gateTargetName` | Name of the inferred gate target. `codependix-bound` when omitted |
+| Option                     | Meaning                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath`        | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path                                                                          |
+| `projectConfigurationPath` | **Required.** Where each project's own configuration file sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path   |
+| `projectTsconfigPath`      | **Required.** Where each project's TypeScript configuration sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
+| `gateTargetName`           | Name of the inferred gate target. `codependix-bound` when omitted                                                                                                                                                               |
 
 The gate runs the command line under the `@swc-node/register` hooks, which
 this plugin depends on and registers itself — the workspace does not need to
@@ -177,12 +177,12 @@ nx run lexico-api:codependix-bound --projects=lexico-db,lexico-api
 nx run logging:codependix-bound --tags=type:package --dependencies=false
 ```
 
-| Option | Meaning |
-| ------ | ------- |
-| `projects` | Nx project names to judge, replacing the target's own project |
-| `tags` | Nx project tags, judging every project carrying **any** of them |
-| `dependencies` | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
-| `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused |
+| Option          | Meaning                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `projects`      | Nx project names to judge, replacing the target's own project                                                           |
+| `tags`          | Nx project tags, judging every project carrying **any** of them                                                         |
+| `dependencies`  | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
+| `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused          |
 
 Nx hands plugin options to inference and to nothing else, so a gate given no
 `configuration` reads this plugin's `configurationPath` registration back out of
@@ -193,12 +193,12 @@ such as `check` or `write`.
 
 ## Packages
 
-| Package | Role |
-| ------- | ---- |
-| [`@codependix/nx`](.) | Nx plugin: a per-project boundary gate, built over the Nx dependency closure |
-| [`@codependix/cli`](../codependix-cli/README.md) | Orchestrates the four graph builders, delivers their exports, and runs `--check boundaries` |
-| [`@codependix/boundaries`](../codependix-boundaries/README.md) | Builds each level's graph, judges it against the declared rules, and charges each finding to a project |
-| [`@codependix/input`](../codependix-input/README.md) | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules |
+| Package                                              | Role                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [`@codependix/nx`](.)                                | Nx plugin: a per-project boundary gate, built over the Nx dependency closure                           |
+| [`@codependix/cli`](../codependix-cli/README.md)     | Orchestrates the four graph builders, delivers their exports, and runs `--check boundaries`            |
+| [`@codependix/core`](../codependix-core/README.md)   | Builds each level's graph, judges it against the declared rules, and charges each finding to a project |
+| [`@codependix/input`](../codependix-input/README.md) | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules           |
 
 ## Test
 

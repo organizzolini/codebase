@@ -1,7 +1,7 @@
 import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import { InputError } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
@@ -12,7 +12,7 @@ import type {
   BoundaryCheckOutcome,
   BoundaryVerdict,
   UnmatchedSelection,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import type { GraphRunOutcome } from "@codependix/interface";
 
 /**

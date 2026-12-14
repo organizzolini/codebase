@@ -1,10 +1,10 @@
-import { TypescriptModule } from "@codependix/file-imports";
-import { ConfigurationModule } from "@codependix/input";
 import {
   ModuleGraphModule,
+  NeighborhoodModule,
   NestjsProjectModule,
-} from "@codependix/nestjs-modules";
-import { NeighborhoodModule } from "@codependix/nx-projects";
+  TypescriptModule,
+} from "@codependix/core";
+import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { DeliveryModule } from "../delivery/delivery.module";

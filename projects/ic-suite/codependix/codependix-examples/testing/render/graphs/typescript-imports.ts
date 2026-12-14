@@ -8,7 +8,7 @@ import type { ExampleDocument } from "../render.types";
 import type {
   TypescriptImportGraph,
   TypescriptProject,
-} from "@codependix/file-imports";
+} from "@codependix/core";
 
 // 🏷️ Types
 

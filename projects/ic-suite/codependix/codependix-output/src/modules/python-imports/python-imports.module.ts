@@ -1,4 +1,4 @@
-import { PythonModule } from "@codependix/file-imports";
+import { PythonModule } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 

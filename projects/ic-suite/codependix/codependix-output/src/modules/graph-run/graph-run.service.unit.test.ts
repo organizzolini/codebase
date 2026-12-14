@@ -1,4 +1,4 @@
-import { NeighborhoodService } from "@codependix/nx-projects";
+import { NeighborhoodService } from "@codependix/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,9 +11,8 @@ import { WorkspaceGraphsService } from "../workspace-graphs/workspace-graphs.ser
 
 import { GraphRunService } from "./graph-run.service";
 
-import type { GraphRunContext } from "@codependix/boundaries";
+import type { GraphRunContext, Neighborhood } from "@codependix/core";
 import type { GraphRunOutcome } from "@codependix/interface";
-import type { Neighborhood } from "@codependix/nx-projects";
 
 describe(GraphRunService, () => {
   let service: GraphRunService;

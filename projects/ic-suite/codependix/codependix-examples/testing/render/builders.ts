@@ -7,28 +7,22 @@ import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
   BoundarySelectorService,
-  RunContextService,
-} from "@codependix/boundaries";
-import {
   FileImportsWorkspaceGraphService,
+  ModuleGraphService,
+  NeighborhoodService,
+  NestjsModulesWorkspaceGraphService,
+  NestjsProjectService,
   PythonImportGraphService,
   PythonImportParserService,
   PythonProjectService,
   PythonService,
+  RunContextService,
   TypescriptImportGraphService,
   TypescriptProjectService,
   TypescriptService,
-} from "@codependix/file-imports";
-import { ConfigurationModule, ConfigurationService } from "@codependix/input";
-import {
-  ModuleGraphService,
-  NestjsModulesWorkspaceGraphService,
-  NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import {
-  NeighborhoodService,
   WorkspaceGraphService,
-} from "@codependix/nx-projects";
+} from "@codependix/core";
+import { ConfigurationModule, ConfigurationService } from "@codependix/input";
 import {
   AnchorsService,
   DeliveryService,

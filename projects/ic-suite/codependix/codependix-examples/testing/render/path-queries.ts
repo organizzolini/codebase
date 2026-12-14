@@ -7,7 +7,7 @@ import {
 } from "./graphs/nx-graphs";
 
 import type { ExampleDocument, ExampleSection } from "./render.types";
-import type { GraphRunContext } from "@codependix/boundaries";
+import type { GraphRunContext } from "@codependix/core";
 
 /** Builds the path-queries example document. */
 export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {

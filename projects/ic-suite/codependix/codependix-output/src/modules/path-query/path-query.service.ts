@@ -1,15 +1,13 @@
 import {
   FileImportsWorkspaceGraphService,
-  PythonService,
-  TypescriptService,
-} from "@codependix/file-imports";
-import { CODEPENDIX_GRAPH_TYPES } from "@codependix/input";
-import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphService } from "@codependix/nx-projects";
+  PythonService,
+  TypescriptService,
+  WorkspaceGraphService,
+} from "@codependix/core";
+import { CODEPENDIX_GRAPH_TYPES } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -34,8 +32,7 @@ import type {
   PathQueryResult,
   PathReportArguments,
 } from "./path-query.types";
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { NestjsModuleGraph } from "@codependix/nestjs-modules";
+import type { GraphRunContext, NestjsModuleGraph } from "@codependix/core";
 
 /**
  * Searches for connecting paths between two nodes in codependix graphs and renders results.

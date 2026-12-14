@@ -19,14 +19,14 @@ describe("the codependix plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@codependix"],
     packages: [
-      "@codependix/boundaries",
+      "@codependix/core",
       "@codependix/cli",
       "@codependix/input",
       "@codependix/interface",
-      "@codependix/file-imports",
-      "@codependix/nestjs-modules",
+      "@codependix/core",
+      "@codependix/core",
       "@codependix/nx",
-      "@codependix/nx-projects",
+      "@codependix/core",
       "@codependix/output",
     ],
     workspaceRoot: WORKSPACE_ROOT,

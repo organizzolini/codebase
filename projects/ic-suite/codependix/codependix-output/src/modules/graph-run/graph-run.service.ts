@@ -1,4 +1,4 @@
-import { NeighborhoodService } from "@codependix/nx-projects";
+import { NeighborhoodService } from "@codependix/core";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -22,7 +22,7 @@ import type {
   GraphTypePassOutcome,
   MapRunResult,
 } from "./graph-run.types";
-import type { GraphRunContext } from "@codependix/boundaries";
+import type { GraphRunContext } from "@codependix/core";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
 
 /**

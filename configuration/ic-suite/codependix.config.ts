@@ -6,10 +6,11 @@ import {
 /** Settings a project's `codependix.config.ts` spreads for its README graph. */
 export const projectDefaults = {
   /**
-   * Each anchor is named after the package that builds the graph it holds —
-   * `codependix-file-imports`, `codependix-nestjs-modules`,
+   * Each anchor is named after the `codependix-core` module that builds the
+   * graph it holds — `codependix-file-imports`, `codependix-nestjs-modules`,
    * `codependix-nx-projects` — so a block in a README names the thing that
-   * wrote it rather than an abbreviation of it.
+   * wrote it rather than an abbreviation of it. The modules were packages
+   * before they folded into `codependix-core`, and the names stayed.
    *
    * **Renaming one of these is a two-place change, and doing half of it
    * stops every release.** An anchor a README no longer carries is not an
@@ -221,11 +222,14 @@ const codependixConfiguration: CodependixConfiguration = {
         name: "core-layer-reaches-spine",
         to: {
           tags: [
+            "name:configuration",
             "layer:analysis",
             "layer:input",
             "layer:core",
             "layer:interface",
             "layer:output",
+            "name:observability",
+            "name:testing",
           ],
         },
       },
@@ -420,41 +424,18 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: {
-          id: [
-            "codependix-file-imports",
-            "codependix-nestjs-modules",
-            "codependix-nx-projects",
-          ],
-        },
+        from: { tags: ["name:codependix-core"] },
         kind: "allow",
         message:
-          "The three graph builders are analysis leaves: each reads the contracts and the resolved configuration and nothing else, which is what lets a host take one graph builder without dragging the others behind it. Narrowed from the rule that let them reach no codependix package at all, now that core and configuration sit beneath them.",
-        name: "codependix-graph-builders-are-leaves",
+          "codependix-core holds every analysis: the three graph builders and the boundary check that reads them. It reads the contracts and the resolved configuration, is called by a host rather than calling one, and may never reach the renderer or the host above it.",
+        name: "codependix-core-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:codependix-core",
             "name:codependix-input",
             "name:codependix-interface",
             "name:observability",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["name:codependix-boundaries"] },
-        kind: "allow",
-        message:
-          "codependix-boundaries builds each level's graph and judges it, and is called by a host rather than calling one. It sits at the top of the analysis layer — the one analyzer that reads the other three — and may never reach the renderer or the host above it.",
-        name: "codependix-boundaries-layer",
-        to: {
-          tags: [
-            "name:configuration",
-            "name:codependix-input",
-            "name:codependix-interface",
-            "name:codependix-file-imports",
-            "name:codependix-nestjs-modules",
-            "name:codependix-nx-projects",
             "name:testing",
           ],
         },
@@ -468,12 +449,9 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-boundaries",
+            "name:codependix-core",
             "name:codependix-input",
             "name:codependix-interface",
-            "name:codependix-file-imports",
-            "name:codependix-nestjs-modules",
-            "name:codependix-nx-projects",
             "name:observability",
             "name:testing",
           ],
@@ -488,7 +466,7 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-boundaries",
+            "name:codependix-core",
             "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-output",

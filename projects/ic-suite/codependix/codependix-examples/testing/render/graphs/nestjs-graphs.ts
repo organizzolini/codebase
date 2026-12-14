@@ -9,7 +9,7 @@ import type {
   NestjsModuleGraph,
   NestjsProject,
   NestjsRootModule,
-} from "@codependix/nestjs-modules";
+} from "@codependix/core";
 
 // 🏷️ Types
 

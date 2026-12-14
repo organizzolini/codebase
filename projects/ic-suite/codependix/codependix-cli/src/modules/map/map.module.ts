@@ -1,4 +1,4 @@
-import { BoundaryCheckModule, RunContextModule } from "@codependix/boundaries";
+import { BoundaryCheckModule, RunContextModule } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
 import {
   CombinedOutputModule,

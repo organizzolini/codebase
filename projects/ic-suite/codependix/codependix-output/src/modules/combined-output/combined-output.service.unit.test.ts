@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
@@ -16,7 +16,7 @@ import { CombinedOutputService } from "./combined-output.service";
 
 import type { CombinedGraphExports } from "../graph-run/graph-run.types";
 import type { CapturedOutput } from "@codebase/testing";
-import type { BoundaryReportArguments } from "@codependix/boundaries";
+import type { BoundaryReportArguments } from "@codependix/core";
 
 describe(CombinedOutputService, () => {
   let service: CombinedOutputService;

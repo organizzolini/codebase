@@ -14,9 +14,9 @@ import type { ExampleWorkspace } from "../graphs/nx-graphs";
 import type {
   BoundaryCheckOutcome,
   BoundaryReport,
-} from "@codependix/boundaries";
+  NestjsRootModule,
+} from "@codependix/core";
 import type { CodependixBoundaryRule } from "@codependix/input";
-import type { NestjsRootModule } from "@codependix/nestjs-modules";
 
 // 🏷️ Types
 

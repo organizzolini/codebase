@@ -29,13 +29,13 @@ describe("the packed codependix command", () => {
   const packed = usePackedSandbox({
     binary: "codependix",
     packages: [
-      "@codependix/boundaries",
+      "@codependix/core",
       "@codependix/cli",
       "@codependix/input",
       "@codependix/interface",
-      "@codependix/file-imports",
-      "@codependix/nestjs-modules",
-      "@codependix/nx-projects",
+      "@codependix/core",
+      "@codependix/core",
+      "@codependix/core",
       "@codependix/output",
     ],
     workspaceRoot: WORKSPACE_ROOT,

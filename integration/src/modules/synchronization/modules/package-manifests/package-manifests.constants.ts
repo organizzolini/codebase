@@ -76,15 +76,12 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/callidescope/callidescope-nx",
   "projects/ic-suite/callidescope/callidescope-output",
 
-  // Codependix (9)
-  "projects/ic-suite/codependix/codependix-boundaries",
+  // Codependix (6)
+  "projects/ic-suite/codependix/codependix-core",
   "projects/ic-suite/codependix/codependix-cli",
   "projects/ic-suite/codependix/codependix-input",
   "projects/ic-suite/codependix/codependix-interface",
-  "projects/ic-suite/codependix/codependix-file-imports",
-  "projects/ic-suite/codependix/codependix-nestjs-modules",
   "projects/ic-suite/codependix/codependix-nx",
-  "projects/ic-suite/codependix/codependix-nx-projects",
   "projects/ic-suite/codependix/codependix-output",
 
   // Coinagerie (7)

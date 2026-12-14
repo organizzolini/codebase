@@ -1,9 +1,6 @@
 import path from "node:path";
 
-import {
-  BoundaryCheckService,
-  RunContextService,
-} from "@codependix/boundaries";
+import { BoundaryCheckService, RunContextService } from "@codependix/core";
 import { CHECK_NAMES, ConfigurationService } from "@codependix/input";
 import {
   CombinedOutputService,
@@ -23,7 +20,7 @@ import type {
   BoundaryCheckOutcome,
   BoundaryReportArguments,
   GraphRunContext,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import type { MapCommandOptions } from "@codependix/input";
 import type { CodependixRunMode, RunMode } from "@codependix/interface";
 import type {

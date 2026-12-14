@@ -1,15 +1,13 @@
 import {
   FileImportsWorkspaceGraphModule,
-  PythonModule,
-  TypescriptModule,
-} from "@codependix/file-imports";
-import { ConfigurationModule } from "@codependix/input";
-import {
   ModuleGraphModule,
   NestjsModulesWorkspaceGraphModule,
   NestjsProjectModule,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphModule } from "@codependix/nx-projects";
+  PythonModule,
+  TypescriptModule,
+  WorkspaceGraphModule,
+} from "@codependix/core";
+import { ConfigurationModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { DeliveryModule } from "../delivery/delivery.module";

@@ -1,13 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { TypescriptService } from "@codependix/file-imports";
-import { ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
+  NeighborhoodService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { NeighborhoodService } from "@codependix/nx-projects";
+  TypescriptService,
+} from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,13 +19,13 @@ import { DeliveryService } from "../delivery/delivery.service";
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
-import type { GraphRunContext } from "@codependix/boundaries";
 import type {
+  GraphRunContext,
+  Neighborhood,
+  NestjsModuleGraph,
   TypescriptImportGraph,
   TypescriptProjectProgram,
-} from "@codependix/file-imports";
-import type { NestjsModuleGraph } from "@codependix/nestjs-modules";
-import type { Neighborhood } from "@codependix/nx-projects";
+} from "@codependix/core";
 
 const NEIGHBORHOOD: Neighborhood = {
   dependencies: ["logger"],

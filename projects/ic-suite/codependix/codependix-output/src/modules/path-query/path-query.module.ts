@@ -1,14 +1,12 @@
 import {
   FileImportsWorkspaceGraphModule,
-  PythonModule,
-  TypescriptModule,
-} from "@codependix/file-imports";
-import {
   ModuleGraphModule,
   NestjsModulesWorkspaceGraphModule,
   NestjsProjectModule,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphModule } from "@codependix/nx-projects";
+  PythonModule,
+  TypescriptModule,
+  WorkspaceGraphModule,
+} from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { PathQueryService } from "./path-query.service";

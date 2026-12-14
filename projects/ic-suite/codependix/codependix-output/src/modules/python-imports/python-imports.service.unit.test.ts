@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { PythonService } from "@codependix/file-imports";
+import { PythonService } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,8 +14,7 @@ import { DeliveryService } from "../delivery/delivery.service";
 
 import { PythonImportsService } from "./python-imports.service";
 
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { PythonImportGraph } from "@codependix/file-imports";
+import type { GraphRunContext, PythonImportGraph } from "@codependix/core";
 
 const PYTHON_IMPORT_GRAPH: PythonImportGraph = {
   edges: [{ source: "src/index.py", target: "src/helper.py" }],

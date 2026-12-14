@@ -1,6 +1,6 @@
 # codependix-output
 
-Mermaid diagram rendering, Markdown anchor splicing, and JSON export for Codependix dependency graphs. It depends on `@codependix/boundaries`, `@codependix/input`, `@codependix/interface`, `@codependix/file-imports`, `@codependix/nestjs-modules`, `@codependix/nx-projects`.
+Mermaid diagram rendering, Markdown anchor splicing, and JSON export for Codependix dependency graphs. It depends on `@codependix/core`, `@codependix/input`, `@codependix/interface`, `@codependix/core`, `@codependix/core`, `@codependix/core`.
 
 ## Modules
 

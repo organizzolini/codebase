@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { PATH_FORMAT_NAMES } from "./path-query.constants";
-import type { GraphRunContext } from "@codependix/boundaries";
+import type { GraphRunContext } from "@codependix/core";
 import type { CodependixGraphType } from "@codependix/input";
 
 /** Every active graph type's path query outcome, keyed by type. */

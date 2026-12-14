@@ -1,12 +1,12 @@
 import path from "node:path";
 
-import { TypescriptService } from "@codependix/file-imports";
-import { ConfigurationService } from "@codependix/input";
 import {
   ModuleGraphService,
+  NeighborhoodService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { NeighborhoodService } from "@codependix/nx-projects";
+  TypescriptService,
+} from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import { DeliveryService } from "../delivery/delivery.service";
@@ -25,8 +25,13 @@ import type {
   NxNeighborhoodExport,
   TypescriptImportGraphExport,
 } from "../graph-run/graph-run.types";
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { TypescriptProject } from "@codependix/file-imports";
+import type {
+  GraphRunContext,
+  Neighborhood,
+  NestjsProject,
+  NxProject,
+  TypescriptProject,
+} from "@codependix/core";
 import type {
   CodependixGraphType,
   ResolvedCodependixGraphOutput,
@@ -38,8 +43,6 @@ import type {
   ProjectRunFailure,
   ProjectRunResult,
 } from "@codependix/interface";
-import type { NestjsProject } from "@codependix/nestjs-modules";
-import type { Neighborhood, NxProject } from "@codependix/nx-projects";
 
 /**
  * Builds, renders, and delivers each included project's graph for the three per-project graph types.

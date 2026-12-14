@@ -3,16 +3,14 @@ import path from "node:path";
 
 import {
   FileImportsWorkspaceGraphService,
-  PythonService,
-  TypescriptService,
-} from "@codependix/file-imports";
-import { ConfigurationService } from "@codependix/input";
-import {
   ModuleGraphService,
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import { WorkspaceGraphService } from "@codependix/nx-projects";
+  PythonService,
+  TypescriptService,
+  WorkspaceGraphService,
+} from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -29,8 +27,10 @@ import {
 
 import { WorkspaceGraphsService } from "./workspace-graphs.service";
 
-import type { GraphRunContext } from "@codependix/boundaries";
-import type { TypescriptProjectProgram } from "@codependix/file-imports";
+import type {
+  GraphRunContext,
+  TypescriptProjectProgram,
+} from "@codependix/core";
 
 describe(WorkspaceGraphsService, () => {
   let service: WorkspaceGraphsService;

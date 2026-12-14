@@ -4,7 +4,7 @@ import {
   BoundaryReportService,
   type BoundaryViolation,
   type JudgedBoundaryFinding,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import { InputError } from "@codependix/input";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

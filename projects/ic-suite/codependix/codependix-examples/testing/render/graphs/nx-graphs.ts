@@ -7,7 +7,7 @@ import type {
   NxProject,
   NxProjectGraph,
   WorkspaceGraph,
-} from "@codependix/nx-projects";
+} from "@codependix/core";
 
 // 🏷️ Types
 

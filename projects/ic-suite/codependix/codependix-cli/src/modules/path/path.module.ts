@@ -1,4 +1,4 @@
-import { RunContextModule } from "@codependix/boundaries";
+import { RunContextModule } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
 import { PathQueryModule, ReportingModule } from "@codependix/output";
 import { Module } from "@nestjs/common";

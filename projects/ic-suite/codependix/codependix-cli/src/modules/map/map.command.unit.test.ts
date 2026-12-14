@@ -7,7 +7,7 @@ import {
   type GraphRunContext,
   type JudgedBoundaryFinding,
   RunContextService,
-} from "@codependix/boundaries";
+} from "@codependix/core";
 import {
   ConfigurationService,
   InputError,

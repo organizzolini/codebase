@@ -1,4 +1,4 @@
-import { BoundaryCheckModule } from "@codependix/boundaries";
+import { BoundaryCheckModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
