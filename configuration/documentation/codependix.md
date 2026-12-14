@@ -17,7 +17,7 @@ graph LR
   callidescope_agents["callidescope-agents"]
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
-  callidescope_interface["callidescope-interface"]
+  callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
@@ -26,7 +26,7 @@ graph LR
   codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
   codependix_configuration["codependix-configuration"]
-  codependix_interface["codependix-interface"]
+  codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
   codependix_file_imports["codependix-file-imports"]
   codependix_nestjs_modules["codependix-nestjs-modules"]
@@ -36,7 +36,7 @@ graph LR
   codometer_agents["codometer-agents"]
   codometer_cli["codometer-cli"]
   codometer_configuration["codometer-configuration"]
-  codometer_interface["codometer-interface"]
+  codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
   codometer_languages["codometer-languages"]
   codometer_measurement["codometer-measurement"]
@@ -45,7 +45,7 @@ graph LR
   coinagerie_agents["coinagerie-agents"]
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
-  coinagerie_interface["coinagerie-interface"]
+  coinagerie_core["coinagerie-core"]
   coinagerie_examples["coinagerie-examples"]
   coinagerie_languages["coinagerie-languages"]
   coinagerie_nx["coinagerie-nx"]
@@ -56,7 +56,7 @@ graph LR
   conformetry_agents["conformetry-agents"]
   conformetry_cli["conformetry-cli"]
   conformetry_configuration["conformetry-configuration"]
-  conformetry_interface["conformetry-interface"]
+  conformetry_core["conformetry-core"]
   conformetry_examples["conformetry-examples"]
   conformetry_generation["conformetry-generation"]
   conformetry_languages["conformetry-languages"]
@@ -94,7 +94,7 @@ graph LR
   callidescope_agents --> configuration
   callidescope_cli --> configuration
   callidescope_configuration --> configuration
-  callidescope_interface --> configuration
+  callidescope_core --> configuration
   callidescope_examples --> configuration
   callidescope_nx --> configuration
   callidescope_output --> configuration
@@ -103,7 +103,7 @@ graph LR
   codependix_boundaries --> configuration
   codependix_cli --> configuration
   codependix_configuration --> configuration
-  codependix_interface --> configuration
+  codependix_core --> configuration
   codependix_examples --> configuration
   codependix_file_imports --> configuration
   codependix_nestjs_modules --> configuration
@@ -113,7 +113,7 @@ graph LR
   codometer_agents --> configuration
   codometer_cli --> configuration
   codometer_configuration --> configuration
-  codometer_interface --> configuration
+  codometer_core --> configuration
   codometer_examples --> configuration
   codometer_languages --> configuration
   codometer_measurement --> configuration
@@ -122,7 +122,7 @@ graph LR
   coinagerie_agents --> configuration
   coinagerie_cli --> configuration
   coinagerie_configuration --> configuration
-  coinagerie_interface --> configuration
+  coinagerie_core --> configuration
   coinagerie_examples --> configuration
   coinagerie_languages --> configuration
   coinagerie_nx --> configuration
@@ -132,7 +132,7 @@ graph LR
   conformetry_agents --> configuration
   conformetry_cli --> configuration
   conformetry_configuration --> configuration
-  conformetry_interface --> configuration
+  conformetry_core --> configuration
   conformetry_examples --> configuration
   conformetry_generation --> configuration
   conformetry_languages --> configuration

@@ -9,7 +9,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   configuration["configuration"]
   conformetry_cli["conformetry-cli"]
-  conformetry_interface["conformetry-interface"]
+  conformetry_core["conformetry-core"]
   conformetry_examples["conformetry-examples"]
   conformetry_languages["conformetry-languages"]
   conformetry_nx["conformetry-nx"]
@@ -19,7 +19,7 @@ graph LR
   conformetry_examples --> conformetry_output
   conformetry_nx --> conformetry_output
   conformetry_output --> configuration
-  conformetry_output --> conformetry_interface
+  conformetry_output --> conformetry_core
   conformetry_output --> conformetry_languages
   conformetry_output --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px

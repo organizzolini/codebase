@@ -9,13 +9,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
-  coinagerie_interface["coinagerie-interface"]
+  coinagerie_core["coinagerie-core"]
   coinagerie_output["coinagerie-output"]
   configuration["configuration"]
   testing["testing"]
   coinagerie_cli --> coinagerie_output
   coinagerie_output --> coinagerie_configuration
-  coinagerie_output --> coinagerie_interface
+  coinagerie_output --> coinagerie_core
   coinagerie_output --> configuration
   coinagerie_output --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px

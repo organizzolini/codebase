@@ -40,13 +40,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
-  coinagerie_interface["coinagerie-interface"]
+  coinagerie_core["coinagerie-core"]
   coinagerie_nx["coinagerie-nx"]
   coinagerie_output["coinagerie-output"]
   coinagerie_vocabulary["coinagerie-vocabulary"]
   configuration["configuration"]
   coinagerie_cli --> coinagerie_configuration
-  coinagerie_configuration --> coinagerie_interface
+  coinagerie_configuration --> coinagerie_core
   coinagerie_configuration --> configuration
   coinagerie_nx --> coinagerie_configuration
   coinagerie_output --> coinagerie_configuration
@@ -127,7 +127,7 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 ConfigurationService.anonymous(word: string): string [projects/ic-suite/coinagerie/coinagerie-configuration/src/modules/configuration/configuration.service.ts:67]
-  └─> InvalidConfigurationError.constructor(filePath: string, reason: string): InvalidConfigurationError [projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts:32]
+  └─> InvalidConfigurationError.constructor(filePath: string, reason: string): InvalidConfigurationError [projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts:32]
 ```
 
 ### Breadth

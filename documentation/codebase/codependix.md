@@ -15,7 +15,7 @@ graph LR
   callidescope_agents["callidescope-agents"]
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
-  callidescope_interface["callidescope-interface"]
+  callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
@@ -24,7 +24,7 @@ graph LR
   codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
   codependix_configuration["codependix-configuration"]
-  codependix_interface["codependix-interface"]
+  codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
   codependix_file_imports["codependix-file-imports"]
   codependix_nestjs_modules["codependix-nestjs-modules"]
@@ -34,7 +34,7 @@ graph LR
   codometer_agents["codometer-agents"]
   codometer_cli["codometer-cli"]
   codometer_configuration["codometer-configuration"]
-  codometer_interface["codometer-interface"]
+  codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
   codometer_languages["codometer-languages"]
   codometer_measurement["codometer-measurement"]
@@ -43,7 +43,7 @@ graph LR
   coinagerie_agents["coinagerie-agents"]
   coinagerie_cli["coinagerie-cli"]
   coinagerie_configuration["coinagerie-configuration"]
-  coinagerie_interface["coinagerie-interface"]
+  coinagerie_core["coinagerie-core"]
   coinagerie_examples["coinagerie-examples"]
   coinagerie_languages["coinagerie-languages"]
   coinagerie_nx["coinagerie-nx"]
@@ -54,7 +54,7 @@ graph LR
   conformetry_agents["conformetry-agents"]
   conformetry_cli["conformetry-cli"]
   conformetry_configuration["conformetry-configuration"]
-  conformetry_interface["conformetry-interface"]
+  conformetry_core["conformetry-core"]
   conformetry_examples["conformetry-examples"]
   conformetry_generation["conformetry-generation"]
   conformetry_languages["conformetry-languages"]
@@ -122,45 +122,45 @@ graph LR
   callidescope_agents --> configuration
   callidescope_agents --> testing
   callidescope_cli --> callidescope_configuration
-  callidescope_cli --> callidescope_interface
+  callidescope_cli --> callidescope_core
   callidescope_cli --> callidescope_output
   callidescope_cli --> callidescope_trace
   callidescope_cli --> configuration
   callidescope_cli --> observability
   callidescope_cli --> testing
-  callidescope_configuration --> callidescope_interface
+  callidescope_configuration --> callidescope_core
   callidescope_configuration --> configuration
   callidescope_configuration --> testing
-  callidescope_interface --> configuration
-  callidescope_interface --> testing
+  callidescope_core --> configuration
+  callidescope_core --> testing
   callidescope_examples -.-> callidescope_cli
   callidescope_examples --> callidescope_configuration
-  callidescope_examples --> callidescope_interface
+  callidescope_examples --> callidescope_core
   callidescope_examples --> configuration
   callidescope_examples --> testing
   callidescope_nx --> callidescope_cli
   callidescope_nx --> callidescope_configuration
-  callidescope_nx --> callidescope_interface
+  callidescope_nx --> callidescope_core
   callidescope_nx --> callidescope_output
   callidescope_nx --> callidescope_trace
   callidescope_nx --> configuration
   callidescope_nx --> observability
   callidescope_nx --> testing
   callidescope_output --> callidescope_configuration
-  callidescope_output --> callidescope_interface
+  callidescope_output --> callidescope_core
   callidescope_output --> callidescope_trace
   callidescope_output --> configuration
   callidescope_output --> observability
   callidescope_output --> testing
   callidescope_trace --> callidescope_configuration
-  callidescope_trace --> callidescope_interface
+  callidescope_trace --> callidescope_core
   callidescope_trace --> configuration
   callidescope_trace --> observability
   callidescope_trace --> testing
   codependix_agents --> configuration
   codependix_agents --> testing
   codependix_boundaries --> codependix_configuration
-  codependix_boundaries --> codependix_interface
+  codependix_boundaries --> codependix_core
   codependix_boundaries --> codependix_file_imports
   codependix_boundaries --> codependix_nestjs_modules
   codependix_boundaries --> codependix_nx_projects
@@ -168,20 +168,20 @@ graph LR
   codependix_boundaries --> testing
   codependix_cli --> codependix_boundaries
   codependix_cli --> codependix_configuration
-  codependix_cli --> codependix_interface
+  codependix_cli --> codependix_core
   codependix_cli --> codependix_output
   codependix_cli --> configuration
   codependix_cli --> observability
   codependix_cli --> testing
-  codependix_configuration --> codependix_interface
+  codependix_configuration --> codependix_core
   codependix_configuration --> configuration
   codependix_configuration --> testing
-  codependix_interface --> configuration
-  codependix_interface --> testing
+  codependix_core --> configuration
+  codependix_core --> testing
   codependix_examples --> codependix_boundaries
   codependix_examples -.-> codependix_cli
   codependix_examples --> codependix_configuration
-  codependix_examples --> codependix_interface
+  codependix_examples --> codependix_core
   codependix_examples --> codependix_file_imports
   codependix_examples --> codependix_nestjs_modules
   codependix_examples --> codependix_nx_projects
@@ -202,7 +202,7 @@ graph LR
   codependix_nx_projects --> testing
   codependix_output --> codependix_boundaries
   codependix_output --> codependix_configuration
-  codependix_output --> codependix_interface
+  codependix_output --> codependix_core
   codependix_output --> codependix_file_imports
   codependix_output --> codependix_nestjs_modules
   codependix_output --> codependix_nx_projects
@@ -212,29 +212,29 @@ graph LR
   codometer_agents --> configuration
   codometer_agents --> testing
   codometer_cli --> codometer_configuration
-  codometer_cli --> codometer_interface
+  codometer_cli --> codometer_core
   codometer_cli --> codometer_measurement
   codometer_cli --> codometer_output
   codometer_cli --> configuration
   codometer_cli --> observability
   codometer_cli --> testing
-  codometer_configuration --> codometer_interface
+  codometer_configuration --> codometer_core
   codometer_configuration --> configuration
   codometer_configuration --> testing
-  codometer_interface --> configuration
-  codometer_interface --> testing
+  codometer_core --> configuration
+  codometer_core --> testing
   codometer_examples -.-> codometer_cli
   codometer_examples --> codometer_configuration
-  codometer_examples --> codometer_interface
+  codometer_examples --> codometer_core
   codometer_examples --> configuration
   codometer_examples --> testing
   codometer_languages --> codometer_configuration
-  codometer_languages --> codometer_interface
+  codometer_languages --> codometer_core
   codometer_languages --> configuration
   codometer_languages --> observability
   codometer_languages --> testing
   codometer_measurement --> codometer_configuration
-  codometer_measurement --> codometer_interface
+  codometer_measurement --> codometer_core
   codometer_measurement --> codometer_languages
   codometer_measurement --> configuration
   codometer_measurement --> observability
@@ -244,24 +244,24 @@ graph LR
   codometer_nx --> configuration
   codometer_nx --> testing
   codometer_output --> codometer_configuration
-  codometer_output --> codometer_interface
+  codometer_output --> codometer_core
   codometer_output --> codometer_measurement
   codometer_output --> configuration
   codometer_output --> observability
   codometer_output --> testing
   coinagerie_agents --> configuration
   coinagerie_cli --> coinagerie_configuration
-  coinagerie_cli --> coinagerie_interface
+  coinagerie_cli --> coinagerie_core
   coinagerie_cli --> coinagerie_output
   coinagerie_cli --> coinagerie_vocabulary
   coinagerie_cli --> configuration
   coinagerie_cli --> observability
   coinagerie_cli --> testing
-  coinagerie_configuration --> coinagerie_interface
+  coinagerie_configuration --> coinagerie_core
   coinagerie_configuration --> configuration
   coinagerie_configuration --> testing
-  coinagerie_interface --> configuration
-  coinagerie_interface --> testing
+  coinagerie_core --> configuration
+  coinagerie_core --> testing
   coinagerie_examples -.-> coinagerie_cli
   coinagerie_examples --> configuration
   coinagerie_examples --> testing
@@ -272,7 +272,7 @@ graph LR
   coinagerie_nx --> configuration
   coinagerie_nx --> testing
   coinagerie_output --> coinagerie_configuration
-  coinagerie_output --> coinagerie_interface
+  coinagerie_output --> coinagerie_core
   coinagerie_output --> configuration
   coinagerie_output --> testing
   coinagerie_vocabulary --> coinagerie_configuration
@@ -287,17 +287,17 @@ graph LR
   conformetry_agents --> testing
   conformetry_cli --> configuration
   conformetry_cli --> conformetry_configuration
-  conformetry_cli --> conformetry_interface
+  conformetry_cli --> conformetry_core
   conformetry_cli --> conformetry_generation
   conformetry_cli --> conformetry_output
   conformetry_cli --> conformetry_validation
   conformetry_cli --> observability
   conformetry_cli --> testing
   conformetry_configuration --> configuration
-  conformetry_configuration --> conformetry_interface
+  conformetry_configuration --> conformetry_core
   conformetry_configuration --> testing
-  conformetry_interface --> configuration
-  conformetry_interface --> testing
+  conformetry_core --> configuration
+  conformetry_core --> testing
   conformetry_examples --> configuration
   conformetry_examples -.-> conformetry_cli
   conformetry_examples --> conformetry_configuration
@@ -308,11 +308,11 @@ graph LR
   conformetry_examples --> testing
   conformetry_generation --> configuration
   conformetry_generation --> conformetry_configuration
-  conformetry_generation --> conformetry_interface
+  conformetry_generation --> conformetry_core
   conformetry_generation --> testing
   conformetry_languages --> configuration
   conformetry_languages --> conformetry_configuration
-  conformetry_languages --> conformetry_interface
+  conformetry_languages --> conformetry_core
   conformetry_languages --> testing
   conformetry_nx --> configuration
   conformetry_nx --> conformetry_configuration
@@ -322,12 +322,12 @@ graph LR
   conformetry_nx --> observability
   conformetry_nx --> testing
   conformetry_output --> configuration
-  conformetry_output --> conformetry_interface
+  conformetry_output --> conformetry_core
   conformetry_output --> conformetry_languages
   conformetry_output --> testing
   conformetry_validation --> configuration
   conformetry_validation --> conformetry_configuration
-  conformetry_validation --> conformetry_interface
+  conformetry_validation --> conformetry_core
   conformetry_validation --> conformetry_languages
   conformetry_validation --> testing
   deployment --> configuration
@@ -626,7 +626,7 @@ graph LR
   module_callidescope_configuration_FlagResolutionModule["callidescope-configuration/FlagResolutionModule"]
   module_callidescope_configuration_InputModule["callidescope-configuration/InputModule"]
   module_callidescope_configuration_RunPlanModule["callidescope-configuration/RunPlanModule"]
-  module_callidescope_core_CallidescopeInterfaceModule["callidescope-interface/CallidescopeInterfaceModule"]
+  module_callidescope_core_CallidescopeCoreModule["callidescope-core/CallidescopeCoreModule"]
   module_callidescope_nx_AddressLookupModule["callidescope-nx/AddressLookupModule"]
   module_callidescope_nx_AddressModule["callidescope-nx/AddressModule"]
   module_callidescope_nx_AddressReportModule["callidescope-nx/AddressReportModule"]
@@ -732,7 +732,7 @@ graph LR
   module_codependix_configuration_ConfigurationModule["codependix-configuration/ConfigurationModule"]
   module_codependix_configuration_InputModule["codependix-configuration/InputModule"]
   module_codependix_configuration_OverrideResolutionModule["codependix-configuration/OverrideResolutionModule"]
-  module_codependix_core_CodependixInterfaceModule["codependix-interface/CodependixInterfaceModule"]
+  module_codependix_core_CodependixCoreModule["codependix-core/CodependixCoreModule"]
   module_codependix_file_imports_FileImportsWorkspaceGraphModule["codependix-file-imports/FileImportsWorkspaceGraphModule"]
   module_codependix_file_imports_PythonModule["codependix-file-imports/PythonModule"]
   module_codependix_file_imports_TypescriptModule["codependix-file-imports/TypescriptModule"]
@@ -804,7 +804,7 @@ graph LR
   module_codometer_cli_TypescriptModule["codometer-cli/TypescriptModule"]
   module_codometer_cli_YamlModule["codometer-cli/YamlModule"]
   module_codometer_configuration_ConfigurationModule["codometer-configuration/ConfigurationModule"]
-  module_codometer_core_CodometerInterfaceModule["codometer-interface/CodometerInterfaceModule"]
+  module_codometer_core_CodometerCoreModule["codometer-core/CodometerCoreModule"]
   module_codometer_languages_CommentsModule["codometer-languages/CommentsModule"]
   module_codometer_languages_CssModule["codometer-languages/CssModule"]
   module_codometer_languages_HclModule["codometer-languages/HclModule"]
@@ -882,7 +882,7 @@ graph LR
   module_coinagerie_cli_WordsModule["coinagerie-cli/WordsModule"]
   module_coinagerie_cli_YamlModule["coinagerie-cli/YamlModule"]
   module_coinagerie_configuration_ConfigurationModule["coinagerie-configuration/ConfigurationModule"]
-  module_coinagerie_core_CoinagerieInterfaceModule["coinagerie-interface/CoinagerieInterfaceModule"]
+  module_coinagerie_core_CoinagerieCoreModule["coinagerie-core/CoinagerieCoreModule"]
   module_coinagerie_languages_CssModule["coinagerie-languages/CssModule"]
   module_coinagerie_languages_HclModule["coinagerie-languages/HclModule"]
   module_coinagerie_languages_JsonModule["coinagerie-languages/JsonModule"]
@@ -967,7 +967,7 @@ graph LR
   module_conformetry_configuration_InstanceGroupModule["conformetry-configuration/InstanceGroupModule"]
   module_conformetry_configuration_RenderingModule["conformetry-configuration/RenderingModule"]
   module_conformetry_configuration_TemplateDiscoveryModule["conformetry-configuration/TemplateDiscoveryModule"]
-  module_conformetry_core_ConformetryInterfaceModule["conformetry-interface/ConformetryInterfaceModule"]
+  module_conformetry_core_ConformetryCoreModule["conformetry-core/ConformetryCoreModule"]
   module_conformetry_generation_ConfigurationModule["conformetry-generation/ConfigurationModule"]
   module_conformetry_generation_GenerationModule["conformetry-generation/GenerationModule"]
   module_conformetry_generation_InputModule["conformetry-generation/InputModule"]
@@ -5274,22 +5274,22 @@ graph LR
   file_callidescope_configuration_src_modules_run_plan_run_plan_service_unit_test_ts["callidescope-configuration/src/modules/run-plan/run-plan.service.unit.test.ts"]
   file_callidescope_configuration_src_modules_run_plan_run_plan_types_ts["callidescope-configuration/src/modules/run-plan/run-plan.types.ts"]
   file_callidescope_configuration_testing_mocks_ts["callidescope-configuration/testing/mocks.ts"]
-  file_callidescope_core_configuration_callidescope_config_ts["callidescope-interface/configuration/callidescope.config.ts"]
-  file_callidescope_core_configuration_codependix_config_ts["callidescope-interface/configuration/codependix.config.ts"]
-  file_callidescope_core_configuration_codometer_config_ts["callidescope-interface/configuration/codometer.config.ts"]
-  file_callidescope_core_configuration_coinagerie_config_ts["callidescope-interface/configuration/coinagerie.config.ts"]
-  file_callidescope_core_configuration_eslint_config_ts["callidescope-interface/configuration/eslint.config.ts"]
-  file_callidescope_core_configuration_vite_config_ts["callidescope-interface/configuration/vite.config.ts"]
-  file_callidescope_core_configuration_vitest_config_ts["callidescope-interface/configuration/vitest.config.ts"]
-  file_callidescope_core_src_index_ts["callidescope-interface/src/index.ts"]
-  file_callidescope_core_src_index_unit_test_ts["callidescope-interface/src/index.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_core_callidescope_core_module_ts["callidescope-interface/src/modules/callidescope-interface/callidescope-interface.module.ts"]
-  file_callidescope_core_src_modules_callidescope_core_callidescope_core_service_ts["callidescope-interface/src/modules/callidescope-interface/callidescope-interface.service.ts"]
-  file_callidescope_core_src_modules_callidescope_core_callidescope_core_service_unit_test_ts["callidescope-interface/src/modules/callidescope-interface/callidescope-interface.service.unit.test.ts"]
-  file_callidescope_core_src_modules_callidescope_core_callidescope_core_types_ts["callidescope-interface/src/modules/callidescope-interface/callidescope-interface.types.ts"]
-  file_callidescope_core_testing_callables_ts["callidescope-interface/testing/callables.ts"]
-  file_callidescope_core_testing_index_ts["callidescope-interface/testing/index.ts"]
-  file_callidescope_core_testing_mocks_ts["callidescope-interface/testing/mocks.ts"]
+  file_callidescope_core_configuration_callidescope_config_ts["callidescope-core/configuration/callidescope.config.ts"]
+  file_callidescope_core_configuration_codependix_config_ts["callidescope-core/configuration/codependix.config.ts"]
+  file_callidescope_core_configuration_codometer_config_ts["callidescope-core/configuration/codometer.config.ts"]
+  file_callidescope_core_configuration_coinagerie_config_ts["callidescope-core/configuration/coinagerie.config.ts"]
+  file_callidescope_core_configuration_eslint_config_ts["callidescope-core/configuration/eslint.config.ts"]
+  file_callidescope_core_configuration_vite_config_ts["callidescope-core/configuration/vite.config.ts"]
+  file_callidescope_core_configuration_vitest_config_ts["callidescope-core/configuration/vitest.config.ts"]
+  file_callidescope_core_src_index_ts["callidescope-core/src/index.ts"]
+  file_callidescope_core_src_index_unit_test_ts["callidescope-core/src/index.unit.test.ts"]
+  file_callidescope_core_src_modules_callidescope_core_callidescope_core_module_ts["callidescope-core/src/modules/callidescope-core/callidescope-core.module.ts"]
+  file_callidescope_core_src_modules_callidescope_core_callidescope_core_service_ts["callidescope-core/src/modules/callidescope-core/callidescope-core.service.ts"]
+  file_callidescope_core_src_modules_callidescope_core_callidescope_core_service_unit_test_ts["callidescope-core/src/modules/callidescope-core/callidescope-core.service.unit.test.ts"]
+  file_callidescope_core_src_modules_callidescope_core_callidescope_core_types_ts["callidescope-core/src/modules/callidescope-core/callidescope-core.types.ts"]
+  file_callidescope_core_testing_callables_ts["callidescope-core/testing/callables.ts"]
+  file_callidescope_core_testing_index_ts["callidescope-core/testing/index.ts"]
+  file_callidescope_core_testing_mocks_ts["callidescope-core/testing/mocks.ts"]
   file_callidescope_examples_callidescope_workspace_config_ts["callidescope-examples/callidescope.workspace.config.ts"]
   file_callidescope_examples_configuration_callidescope_config_ts["callidescope-examples/configuration/callidescope.config.ts"]
   file_callidescope_examples_configuration_codependix_config_ts["callidescope-examples/configuration/codependix.config.ts"]
@@ -5666,20 +5666,20 @@ graph LR
   file_codependix_configuration_src_modules_override_resolution_override_resolution_service_unit_test_ts["codependix-configuration/src/modules/override-resolution/override-resolution.service.unit.test.ts"]
   file_codependix_configuration_src_modules_override_resolution_override_resolution_types_ts["codependix-configuration/src/modules/override-resolution/override-resolution.types.ts"]
   file_codependix_configuration_testing_mocks_ts["codependix-configuration/testing/mocks.ts"]
-  file_codependix_core_configuration_callidescope_config_ts["codependix-interface/configuration/callidescope.config.ts"]
-  file_codependix_core_configuration_codependix_config_ts["codependix-interface/configuration/codependix.config.ts"]
-  file_codependix_core_configuration_codometer_config_ts["codependix-interface/configuration/codometer.config.ts"]
-  file_codependix_core_configuration_coinagerie_config_ts["codependix-interface/configuration/coinagerie.config.ts"]
-  file_codependix_core_configuration_eslint_config_ts["codependix-interface/configuration/eslint.config.ts"]
-  file_codependix_core_configuration_vite_config_ts["codependix-interface/configuration/vite.config.ts"]
-  file_codependix_core_configuration_vitest_config_ts["codependix-interface/configuration/vitest.config.ts"]
-  file_codependix_core_src_index_ts["codependix-interface/src/index.ts"]
-  file_codependix_core_src_index_unit_test_ts["codependix-interface/src/index.unit.test.ts"]
-  file_codependix_core_src_modules_codependix_core_codependix_core_module_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.module.ts"]
-  file_codependix_core_src_modules_codependix_core_codependix_core_service_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.service.ts"]
-  file_codependix_core_src_modules_codependix_core_codependix_core_service_unit_test_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.service.unit.test.ts"]
-  file_codependix_core_src_modules_codependix_core_codependix_core_types_ts["codependix-interface/src/modules/codependix-interface/codependix-interface.types.ts"]
-  file_codependix_core_testing_mocks_ts["codependix-interface/testing/mocks.ts"]
+  file_codependix_core_configuration_callidescope_config_ts["codependix-core/configuration/callidescope.config.ts"]
+  file_codependix_core_configuration_codependix_config_ts["codependix-core/configuration/codependix.config.ts"]
+  file_codependix_core_configuration_codometer_config_ts["codependix-core/configuration/codometer.config.ts"]
+  file_codependix_core_configuration_coinagerie_config_ts["codependix-core/configuration/coinagerie.config.ts"]
+  file_codependix_core_configuration_eslint_config_ts["codependix-core/configuration/eslint.config.ts"]
+  file_codependix_core_configuration_vite_config_ts["codependix-core/configuration/vite.config.ts"]
+  file_codependix_core_configuration_vitest_config_ts["codependix-core/configuration/vitest.config.ts"]
+  file_codependix_core_src_index_ts["codependix-core/src/index.ts"]
+  file_codependix_core_src_index_unit_test_ts["codependix-core/src/index.unit.test.ts"]
+  file_codependix_core_src_modules_codependix_core_codependix_core_module_ts["codependix-core/src/modules/codependix-core/codependix-core.module.ts"]
+  file_codependix_core_src_modules_codependix_core_codependix_core_service_ts["codependix-core/src/modules/codependix-core/codependix-core.service.ts"]
+  file_codependix_core_src_modules_codependix_core_codependix_core_service_unit_test_ts["codependix-core/src/modules/codependix-core/codependix-core.service.unit.test.ts"]
+  file_codependix_core_src_modules_codependix_core_codependix_core_types_ts["codependix-core/src/modules/codependix-core/codependix-core.types.ts"]
+  file_codependix_core_testing_mocks_ts["codependix-core/testing/mocks.ts"]
   file_codependix_examples_configuration_callidescope_config_ts["codependix-examples/configuration/callidescope.config.ts"]
   file_codependix_examples_configuration_codependix_config_ts["codependix-examples/configuration/codependix.config.ts"]
   file_codependix_examples_configuration_codometer_config_ts["codependix-examples/configuration/codometer.config.ts"]
@@ -5971,25 +5971,25 @@ graph LR
   file_codometer_configuration_src_modules_configuration_modules_resolver_resolved_types_ts["codometer-configuration/src/modules/configuration/modules/resolver/resolved.types.ts"]
   file_codometer_configuration_src_modules_configuration_output_types_ts["codometer-configuration/src/modules/configuration/output.types.ts"]
   file_codometer_configuration_testing_mocks_ts["codometer-configuration/testing/mocks.ts"]
-  file_codometer_core_configuration_callidescope_config_ts["codometer-interface/configuration/callidescope.config.ts"]
-  file_codometer_core_configuration_codependix_config_ts["codometer-interface/configuration/codependix.config.ts"]
-  file_codometer_core_configuration_codometer_config_ts["codometer-interface/configuration/codometer.config.ts"]
-  file_codometer_core_configuration_coinagerie_config_ts["codometer-interface/configuration/coinagerie.config.ts"]
-  file_codometer_core_configuration_eslint_config_ts["codometer-interface/configuration/eslint.config.ts"]
-  file_codometer_core_configuration_vite_config_ts["codometer-interface/configuration/vite.config.ts"]
-  file_codometer_core_configuration_vitest_config_ts["codometer-interface/configuration/vitest.config.ts"]
-  file_codometer_core_src_index_ts["codometer-interface/src/index.ts"]
-  file_codometer_core_src_index_unit_test_ts["codometer-interface/src/index.unit.test.ts"]
-  file_codometer_core_src_modules_codometer_core_codometer_core_constants_ts["codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts"]
-  file_codometer_core_src_modules_codometer_core_codometer_core_module_ts["codometer-interface/src/modules/codometer-interface/codometer-interface.module.ts"]
-  file_codometer_core_src_modules_codometer_core_codometer_core_service_ts["codometer-interface/src/modules/codometer-interface/codometer-interface.service.ts"]
-  file_codometer_core_src_modules_codometer_core_codometer_core_service_unit_test_ts["codometer-interface/src/modules/codometer-interface/codometer-interface.service.unit.test.ts"]
-  file_codometer_core_src_modules_codometer_core_codometer_core_types_ts["codometer-interface/src/modules/codometer-interface/codometer-interface.types.ts"]
-  file_codometer_core_testing_code_statistics_code_statistics_utilities_ts["codometer-interface/testing/code-statistics/code-statistics.utilities.ts"]
-  file_codometer_core_testing_codometer_report_codometer_report_utilities_ts["codometer-interface/testing/codometer-report/codometer-report.utilities.ts"]
-  file_codometer_core_testing_index_ts["codometer-interface/testing/index.ts"]
-  file_codometer_core_testing_mocks_ts["codometer-interface/testing/mocks.ts"]
-  file_codometer_core_testing_throw_unknown_throw_unknown_utilities_ts["codometer-interface/testing/throw-unknown/throw-unknown.utilities.ts"]
+  file_codometer_core_configuration_callidescope_config_ts["codometer-core/configuration/callidescope.config.ts"]
+  file_codometer_core_configuration_codependix_config_ts["codometer-core/configuration/codependix.config.ts"]
+  file_codometer_core_configuration_codometer_config_ts["codometer-core/configuration/codometer.config.ts"]
+  file_codometer_core_configuration_coinagerie_config_ts["codometer-core/configuration/coinagerie.config.ts"]
+  file_codometer_core_configuration_eslint_config_ts["codometer-core/configuration/eslint.config.ts"]
+  file_codometer_core_configuration_vite_config_ts["codometer-core/configuration/vite.config.ts"]
+  file_codometer_core_configuration_vitest_config_ts["codometer-core/configuration/vitest.config.ts"]
+  file_codometer_core_src_index_ts["codometer-core/src/index.ts"]
+  file_codometer_core_src_index_unit_test_ts["codometer-core/src/index.unit.test.ts"]
+  file_codometer_core_src_modules_codometer_core_codometer_core_constants_ts["codometer-core/src/modules/codometer-core/codometer-core.constants.ts"]
+  file_codometer_core_src_modules_codometer_core_codometer_core_module_ts["codometer-core/src/modules/codometer-core/codometer-core.module.ts"]
+  file_codometer_core_src_modules_codometer_core_codometer_core_service_ts["codometer-core/src/modules/codometer-core/codometer-core.service.ts"]
+  file_codometer_core_src_modules_codometer_core_codometer_core_service_unit_test_ts["codometer-core/src/modules/codometer-core/codometer-core.service.unit.test.ts"]
+  file_codometer_core_src_modules_codometer_core_codometer_core_types_ts["codometer-core/src/modules/codometer-core/codometer-core.types.ts"]
+  file_codometer_core_testing_code_statistics_code_statistics_utilities_ts["codometer-core/testing/code-statistics/code-statistics.utilities.ts"]
+  file_codometer_core_testing_codometer_report_codometer_report_utilities_ts["codometer-core/testing/codometer-report/codometer-report.utilities.ts"]
+  file_codometer_core_testing_index_ts["codometer-core/testing/index.ts"]
+  file_codometer_core_testing_mocks_ts["codometer-core/testing/mocks.ts"]
+  file_codometer_core_testing_throw_unknown_throw_unknown_utilities_ts["codometer-core/testing/throw-unknown/throw-unknown.utilities.ts"]
   file_codometer_examples_configuration_callidescope_config_ts["codometer-examples/configuration/callidescope.config.ts"]
   file_codometer_examples_configuration_codependix_config_ts["codometer-examples/configuration/codependix.config.ts"]
   file_codometer_examples_configuration_codometer_config_ts["codometer-examples/configuration/codometer.config.ts"]
@@ -6361,22 +6361,22 @@ graph LR
   file_coinagerie_configuration_src_modules_configuration_configuration_service_unit_test_ts["coinagerie-configuration/src/modules/configuration/configuration.service.unit.test.ts"]
   file_coinagerie_configuration_src_modules_configuration_configuration_types_ts["coinagerie-configuration/src/modules/configuration/configuration.types.ts"]
   file_coinagerie_configuration_testing_mocks_ts["coinagerie-configuration/testing/mocks.ts"]
-  file_coinagerie_core_configuration_callidescope_config_ts["coinagerie-interface/configuration/callidescope.config.ts"]
-  file_coinagerie_core_configuration_codependix_config_ts["coinagerie-interface/configuration/codependix.config.ts"]
-  file_coinagerie_core_configuration_codometer_config_ts["coinagerie-interface/configuration/codometer.config.ts"]
-  file_coinagerie_core_configuration_coinagerie_config_ts["coinagerie-interface/configuration/coinagerie.config.ts"]
-  file_coinagerie_core_configuration_eslint_config_ts["coinagerie-interface/configuration/eslint.config.ts"]
-  file_coinagerie_core_configuration_vite_config_ts["coinagerie-interface/configuration/vite.config.ts"]
-  file_coinagerie_core_configuration_vitest_config_ts["coinagerie-interface/configuration/vitest.config.ts"]
-  file_coinagerie_core_src_index_ts["coinagerie-interface/src/index.ts"]
-  file_coinagerie_core_src_index_unit_test_ts["coinagerie-interface/src/index.unit.test.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_constants_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_module_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.module.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_module_unit_test_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.module.unit.test.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_service_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.service.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_service_unit_test_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.service.unit.test.ts"]
-  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_types_ts["coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.types.ts"]
-  file_coinagerie_core_testing_mocks_ts["coinagerie-interface/testing/mocks.ts"]
+  file_coinagerie_core_configuration_callidescope_config_ts["coinagerie-core/configuration/callidescope.config.ts"]
+  file_coinagerie_core_configuration_codependix_config_ts["coinagerie-core/configuration/codependix.config.ts"]
+  file_coinagerie_core_configuration_codometer_config_ts["coinagerie-core/configuration/codometer.config.ts"]
+  file_coinagerie_core_configuration_coinagerie_config_ts["coinagerie-core/configuration/coinagerie.config.ts"]
+  file_coinagerie_core_configuration_eslint_config_ts["coinagerie-core/configuration/eslint.config.ts"]
+  file_coinagerie_core_configuration_vite_config_ts["coinagerie-core/configuration/vite.config.ts"]
+  file_coinagerie_core_configuration_vitest_config_ts["coinagerie-core/configuration/vitest.config.ts"]
+  file_coinagerie_core_src_index_ts["coinagerie-core/src/index.ts"]
+  file_coinagerie_core_src_index_unit_test_ts["coinagerie-core/src/index.unit.test.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_constants_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_module_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.module.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_module_unit_test_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.module.unit.test.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_service_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.service.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_service_unit_test_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.service.unit.test.ts"]
+  file_coinagerie_core_src_modules_coinagerie_core_coinagerie_core_types_ts["coinagerie-core/src/modules/coinagerie-core/coinagerie-core.types.ts"]
+  file_coinagerie_core_testing_mocks_ts["coinagerie-core/testing/mocks.ts"]
   file_coinagerie_examples_configuration_callidescope_config_ts["coinagerie-examples/configuration/callidescope.config.ts"]
   file_coinagerie_examples_configuration_codependix_config_ts["coinagerie-examples/configuration/codependix.config.ts"]
   file_coinagerie_examples_configuration_codometer_config_ts["coinagerie-examples/configuration/codometer.config.ts"]
@@ -6861,20 +6861,20 @@ graph LR
   file_conformetry_configuration_src_modules_template_discovery_template_discovery_service_unit_test_ts["conformetry-configuration/src/modules/template-discovery/template-discovery.service.unit.test.ts"]
   file_conformetry_configuration_src_modules_template_discovery_template_discovery_types_ts["conformetry-configuration/src/modules/template-discovery/template-discovery.types.ts"]
   file_conformetry_configuration_testing_mocks_ts["conformetry-configuration/testing/mocks.ts"]
-  file_conformetry_core_configuration_callidescope_config_ts["conformetry-interface/configuration/callidescope.config.ts"]
-  file_conformetry_core_configuration_codependix_config_ts["conformetry-interface/configuration/codependix.config.ts"]
-  file_conformetry_core_configuration_codometer_config_ts["conformetry-interface/configuration/codometer.config.ts"]
-  file_conformetry_core_configuration_coinagerie_config_ts["conformetry-interface/configuration/coinagerie.config.ts"]
-  file_conformetry_core_configuration_eslint_config_ts["conformetry-interface/configuration/eslint.config.ts"]
-  file_conformetry_core_configuration_vite_config_ts["conformetry-interface/configuration/vite.config.ts"]
-  file_conformetry_core_configuration_vitest_config_ts["conformetry-interface/configuration/vitest.config.ts"]
-  file_conformetry_core_src_index_ts["conformetry-interface/src/index.ts"]
-  file_conformetry_core_src_index_unit_test_ts["conformetry-interface/src/index.unit.test.ts"]
-  file_conformetry_core_src_modules_conformetry_core_conformetry_core_module_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.module.ts"]
-  file_conformetry_core_src_modules_conformetry_core_conformetry_core_service_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.service.ts"]
-  file_conformetry_core_src_modules_conformetry_core_conformetry_core_service_unit_test_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.service.unit.test.ts"]
-  file_conformetry_core_src_modules_conformetry_core_conformetry_core_types_ts["conformetry-interface/src/modules/conformetry-interface/conformetry-interface.types.ts"]
-  file_conformetry_core_testing_mocks_ts["conformetry-interface/testing/mocks.ts"]
+  file_conformetry_core_configuration_callidescope_config_ts["conformetry-core/configuration/callidescope.config.ts"]
+  file_conformetry_core_configuration_codependix_config_ts["conformetry-core/configuration/codependix.config.ts"]
+  file_conformetry_core_configuration_codometer_config_ts["conformetry-core/configuration/codometer.config.ts"]
+  file_conformetry_core_configuration_coinagerie_config_ts["conformetry-core/configuration/coinagerie.config.ts"]
+  file_conformetry_core_configuration_eslint_config_ts["conformetry-core/configuration/eslint.config.ts"]
+  file_conformetry_core_configuration_vite_config_ts["conformetry-core/configuration/vite.config.ts"]
+  file_conformetry_core_configuration_vitest_config_ts["conformetry-core/configuration/vitest.config.ts"]
+  file_conformetry_core_src_index_ts["conformetry-core/src/index.ts"]
+  file_conformetry_core_src_index_unit_test_ts["conformetry-core/src/index.unit.test.ts"]
+  file_conformetry_core_src_modules_conformetry_core_conformetry_core_module_ts["conformetry-core/src/modules/conformetry-core/conformetry-core.module.ts"]
+  file_conformetry_core_src_modules_conformetry_core_conformetry_core_service_ts["conformetry-core/src/modules/conformetry-core/conformetry-core.service.ts"]
+  file_conformetry_core_src_modules_conformetry_core_conformetry_core_service_unit_test_ts["conformetry-core/src/modules/conformetry-core/conformetry-core.service.unit.test.ts"]
+  file_conformetry_core_src_modules_conformetry_core_conformetry_core_types_ts["conformetry-core/src/modules/conformetry-core/conformetry-core.types.ts"]
+  file_conformetry_core_testing_mocks_ts["conformetry-core/testing/mocks.ts"]
   file_conformetry_examples_configuration_callidescope_config_ts["conformetry-examples/configuration/callidescope.config.ts"]
   file_conformetry_examples_configuration_codependix_config_ts["conformetry-examples/configuration/codependix.config.ts"]
   file_conformetry_examples_configuration_codometer_config_ts["conformetry-examples/configuration/codometer.config.ts"]

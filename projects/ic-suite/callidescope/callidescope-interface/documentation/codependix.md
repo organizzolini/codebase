@@ -9,23 +9,23 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
-  callidescope_interface["callidescope-interface"]
+  callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   callidescope_nx["callidescope-nx"]
   callidescope_output["callidescope-output"]
   callidescope_trace["callidescope-trace"]
   configuration["configuration"]
   testing["testing"]
-  callidescope_cli --> callidescope_interface
-  callidescope_configuration --> callidescope_interface
-  callidescope_interface --> configuration
-  callidescope_interface --> testing
-  callidescope_examples --> callidescope_interface
-  callidescope_nx --> callidescope_interface
-  callidescope_output --> callidescope_interface
-  callidescope_trace --> callidescope_interface
+  callidescope_cli --> callidescope_core
+  callidescope_configuration --> callidescope_core
+  callidescope_core --> configuration
+  callidescope_core --> testing
+  callidescope_examples --> callidescope_core
+  callidescope_nx --> callidescope_core
+  callidescope_output --> callidescope_core
+  callidescope_trace --> callidescope_core
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
-  class callidescope_interface subject
+  class callidescope_core subject
 ```
 <!-- codependix:end name="codependix-nx-projects" -->
 
@@ -34,7 +34,7 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
-  CallidescopeInterfaceModule
+  CallidescopeCoreModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -52,10 +52,10 @@ graph LR
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_index_unit_test_ts["src/index.unit.test.ts"]
-  file_src_modules_callidescope_core_callidescope_core_module_ts["src/modules/callidescope-interface/callidescope-interface.module.ts"]
-  file_src_modules_callidescope_core_callidescope_core_service_ts["src/modules/callidescope-interface/callidescope-interface.service.ts"]
-  file_src_modules_callidescope_core_callidescope_core_service_unit_test_ts["src/modules/callidescope-interface/callidescope-interface.service.unit.test.ts"]
-  file_src_modules_callidescope_core_callidescope_core_types_ts["src/modules/callidescope-interface/callidescope-interface.types.ts"]
+  file_src_modules_callidescope_core_callidescope_core_module_ts["src/modules/callidescope-core/callidescope-core.module.ts"]
+  file_src_modules_callidescope_core_callidescope_core_service_ts["src/modules/callidescope-core/callidescope-core.service.ts"]
+  file_src_modules_callidescope_core_callidescope_core_service_unit_test_ts["src/modules/callidescope-core/callidescope-core.service.unit.test.ts"]
+  file_src_modules_callidescope_core_callidescope_core_types_ts["src/modules/callidescope-core/callidescope-core.types.ts"]
   file_testing_callables_ts["testing/callables.ts"]
   file_testing_index_ts["testing/index.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]

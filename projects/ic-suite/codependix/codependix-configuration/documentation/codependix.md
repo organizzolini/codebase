@@ -10,7 +10,7 @@ graph LR
   codependix_boundaries["codependix-boundaries"]
   codependix_cli["codependix-cli"]
   codependix_configuration["codependix-configuration"]
-  codependix_interface["codependix-interface"]
+  codependix_core["codependix-core"]
   codependix_examples["codependix-examples"]
   codependix_nx["codependix-nx"]
   codependix_output["codependix-output"]
@@ -18,7 +18,7 @@ graph LR
   testing["testing"]
   codependix_boundaries --> codependix_configuration
   codependix_cli --> codependix_configuration
-  codependix_configuration --> codependix_interface
+  codependix_configuration --> codependix_core
   codependix_configuration --> configuration
   codependix_configuration --> testing
   codependix_examples --> codependix_configuration

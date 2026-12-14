@@ -2,7 +2,7 @@
 
 ## 🔬 Callidescope
 
-Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-interface`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
+Call stacks traced through `projects/ic-suite/coinagerie/coinagerie-core`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
 
 | Measure | Value |
 | --- | --- |

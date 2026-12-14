@@ -9,13 +9,13 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   callidescope_cli["callidescope-cli"]
   callidescope_configuration["callidescope-configuration"]
-  callidescope_interface["callidescope-interface"]
+  callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   configuration["configuration"]
   testing["testing"]
   callidescope_examples -.-> callidescope_cli
   callidescope_examples --> callidescope_configuration
-  callidescope_examples --> callidescope_interface
+  callidescope_examples --> callidescope_core
   callidescope_examples --> configuration
   callidescope_examples --> testing
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px

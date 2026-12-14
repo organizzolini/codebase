@@ -8888,7 +8888,7 @@
     },
     {
       "callableBreadths": [],
-      "projectName": "projects/ic-suite/callidescope/callidescope-interface",
+      "projectName": "projects/ic-suite/callidescope/callidescope-core",
       "stacks": [],
       "summary": {
         "callableCount": 1,
@@ -15400,7 +15400,7 @@
     },
     {
       "callableBreadths": [],
-      "projectName": "projects/ic-suite/codependix/codependix-interface",
+      "projectName": "projects/ic-suite/codependix/codependix-core",
       "stacks": [],
       "summary": {
         "callableCount": 1,
@@ -15510,7 +15510,7 @@
             },
             {
               "displayName": "UnknownConfigurationFileTypeError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#1649"
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#1649"
             },
             {
               "displayName": "ConfigurationLoaderService.loadConfigurationModule",
@@ -15694,7 +15694,7 @@
             },
             {
               "displayName": "InvalidLimitValueError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#1034"
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#1034"
             }
           ],
           "displayName": "ConfigurationResolverService.parseLimitValue",
@@ -16223,7 +16223,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#167"
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#167"
             }
           ],
           "displayName": "ConfigurationLoaderService.resolveConfigurationPath",
@@ -16251,7 +16251,7 @@
           "callees": [
             {
               "displayName": "InvalidConfigurationError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#647"
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#647"
             }
           ],
           "displayName": "ConfigurationResolverService.parseConfigurationInternal",
@@ -16279,7 +16279,7 @@
           "callees": [
             {
               "displayName": "InvalidLimitValueError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#1034"
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#1034"
             }
           ],
           "displayName": "ConfigurationResolverService.parseLimitValueText",
@@ -17080,11 +17080,11 @@
             },
             {
               "displayName": "InvalidLimitValueError.constructor",
-              "id": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts#1034",
+              "id": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts#1034",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts",
+                "filePath": "projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts",
                 "line": 33
               },
               "signature": {
@@ -18133,7 +18133,7 @@
     },
     {
       "callableBreadths": [],
-      "projectName": "projects/ic-suite/codometer/codometer-interface",
+      "projectName": "projects/ic-suite/codometer/codometer-core",
       "stacks": [],
       "summary": {
         "callableCount": 5,
@@ -18153,7 +18153,7 @@
           "callees": [
             {
               "displayName": "InvalidConfigurationError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#1078"
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#1078"
             },
             {
               "displayName": "ConfigurationService.describe",
@@ -18189,7 +18189,7 @@
           "callees": [
             {
               "displayName": "InvalidConfigurationError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#1078"
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#1078"
             },
             {
               "displayName": "ConfigurationService.override",
@@ -18261,7 +18261,7 @@
           "callees": [
             {
               "displayName": "InvalidConfigurationError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#1078"
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#1078"
             },
             {
               "displayName": "ConfigurationService.describe",
@@ -18293,7 +18293,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#731"
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#731"
             }
           ],
           "displayName": "ConfigurationService.locate",
@@ -18379,11 +18379,11 @@
             },
             {
               "displayName": "ConfigurationFileNotFoundError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#731",
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#731",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts",
                 "line": 21
               },
               "signature": {
@@ -18430,11 +18430,11 @@
             },
             {
               "displayName": "InvalidConfigurationError.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts#1078",
+              "id": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts#1078",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-interface/src/modules/coinagerie-interface/coinagerie-interface.constants.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-core/src/modules/coinagerie-core/coinagerie-core.constants.ts",
                 "line": 32
               },
               "signature": {
@@ -18473,7 +18473,7 @@
     },
     {
       "callableBreadths": [],
-      "projectName": "projects/ic-suite/coinagerie/coinagerie-interface",
+      "projectName": "projects/ic-suite/coinagerie/coinagerie-core",
       "stacks": [],
       "summary": {
         "callableCount": 4,

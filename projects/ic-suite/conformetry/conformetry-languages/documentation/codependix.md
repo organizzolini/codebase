@@ -9,14 +9,14 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   configuration["configuration"]
   conformetry_configuration["conformetry-configuration"]
-  conformetry_interface["conformetry-interface"]
+  conformetry_core["conformetry-core"]
   conformetry_languages["conformetry-languages"]
   conformetry_output["conformetry-output"]
   conformetry_validation["conformetry-validation"]
   testing["testing"]
   conformetry_languages --> configuration
   conformetry_languages --> conformetry_configuration
-  conformetry_languages --> conformetry_interface
+  conformetry_languages --> conformetry_core
   conformetry_languages --> testing
   conformetry_output --> conformetry_languages
   conformetry_validation --> conformetry_languages

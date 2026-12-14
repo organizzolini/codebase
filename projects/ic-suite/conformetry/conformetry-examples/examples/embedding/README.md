@@ -53,7 +53,7 @@ Six services do the work:
 | `InstanceDiscoveryService` | `@conformetry/configuration` | `findInstances({ patterns, workingDirectory })` |
 | `TemplateDiscoveryService` | `@conformetry/configuration` | `collectTemplates({ configuration, workingDirectory })` |
 | `ValidationService` | `@conformetry/validation` | `validate({ instances, templates })` |
-| `ReportingService` | `@conformetry/core` | `formatReport({ fileResults, scores, workingDirectory })` |
+| `ReportingService` | `@conformetry/output` | `formatReport({ fileResults, scores, workingDirectory })` |
 
 Note what the host itself is responsible for: **expanding globs into
 instances**. `ValidationService.validate` takes instances, not patterns, because
@@ -90,7 +90,7 @@ services construct with `undefined` dependencies rather than erroring at import.
 ## The package graph
 
 Conformetry is split so that embedding it does not mean depending on a CLI.
-`@conformetry/core` is the leaf — it depends on nothing else in the graph — and
+`@conformetry/interface` is the leaf — it depends on nothing else in the graph — and
 every other package declares exactly which siblings it may import. This example
 imports five of them, and this repository's own Nx boundary rules forbid it from
 importing `@conformetry/cli` at all, which is the same claim enforced rather

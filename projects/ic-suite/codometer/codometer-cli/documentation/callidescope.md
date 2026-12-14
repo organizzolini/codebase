@@ -80,7 +80,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Reads a limit's value, in decimal units when written as text. Anything unreadable is refused, not coerced to zero.
                     └─> ConfigurationResolverService.parseLimitValueText(metric: string, text: string): number [projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/modules/resolver/configuration-resolver.service.ts:97]
                        ↳ Reads a limit written as text, unit included. The rounding keeps `"0.1 KB"` from arriving as a float artifact.
-                      └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-interface/src/modules/codometer-interface/codometer-interface.constants.ts:31]
+                      └─> InvalidLimitValueError.constructor(metric: string, value: string): InvalidLimitValueError [projects/ic-suite/codometer/codometer-core/src/modules/codometer-core/codometer-core.constants.ts:31]
 ```
 
 **3. `ChangesCommand.run`** — depth ≥ 11 · decorated-method

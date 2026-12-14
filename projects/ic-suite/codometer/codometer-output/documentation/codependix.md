@@ -9,7 +9,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 graph LR
   codometer_cli["codometer-cli"]
   codometer_configuration["codometer-configuration"]
-  codometer_interface["codometer-interface"]
+  codometer_core["codometer-core"]
   codometer_measurement["codometer-measurement"]
   codometer_output["codometer-output"]
   configuration["configuration"]
@@ -17,7 +17,7 @@ graph LR
   testing["testing"]
   codometer_cli --> codometer_output
   codometer_output --> codometer_configuration
-  codometer_output --> codometer_interface
+  codometer_output --> codometer_core
   codometer_output --> codometer_measurement
   codometer_output --> configuration
   codometer_output --> observability
