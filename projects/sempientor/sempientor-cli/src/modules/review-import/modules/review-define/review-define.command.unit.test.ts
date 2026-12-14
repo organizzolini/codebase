@@ -15,11 +15,11 @@ const MOCKS = [SempientorDefineCoinagesService];
 const FAILURE = { candidateId: "c", form: "unnew", reason: "empty" };
 const SUMMARY: DefineCoinagesSummary = {
   failed: [FAILURE],
+  finished: true,
   model: "model",
   quotaExhausted: false,
   requests: 2,
-  taken: 4,
-  unattempted: 0,
+  resumed: false,
   version: "version",
   written: 3,
 };
@@ -62,7 +62,7 @@ describe(ReviewDefineCommand, () => {
     expect(instance.parseLimit("20")).toBe(20);
   });
 
-  it("defines the approved candidates and logs the counts and the failures", async () => {
+  it("defines the approved readings and logs the counts and the failures", async () => {
     expect.hasAssertions();
 
     const { define, instance, logger } = await build();
@@ -75,12 +75,12 @@ describe(ReviewDefineCommand, () => {
       surveyId: "survey",
     });
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-      "⚠️ Left these candidates without a definition",
+      "⚠️ Left these readings without a definition",
       undefined,
       { failed: [FAILURE] },
     );
     expect(logger.log).toHaveBeenCalledExactlyOnceWith(
-      "📖 Defined the approved candidates",
+      "📖 Defined the approved readings",
       undefined,
       { ...COUNTS, failed: 1 },
     );
@@ -107,17 +107,17 @@ describe(ReviewDefineCommand, () => {
 
     const { instance, logger } = await build({
       ...SUMMARY,
+      finished: false,
       quotaExhausted: true,
-      unattempted: 1,
     });
 
     await instance.run(["survey"], {});
 
     expect(logger.log).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenLastCalledWith(
-      "⏳ Stopped because the daily quota is spent; run again to resume the candidates awaiting a definition",
+      "⏳ Stopped because the daily quota is spent; run again to resume the readings awaiting a definition",
       undefined,
-      { ...COUNTS, failed: 1, quotaExhausted: true, unattempted: 1 },
+      { ...COUNTS, failed: 1, finished: false, quotaExhausted: true },
     );
   });
 
