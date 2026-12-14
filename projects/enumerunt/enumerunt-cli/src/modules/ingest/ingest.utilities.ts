@@ -190,7 +190,7 @@ export function fateOf(
   kind: SequenceKind,
   caps: SequenceCaps,
 ): SequenceFate {
-  return caps === DEFAULT_SEQUENCE_CAPS
+  return isDefaultCaps(caps)
     ? followWithExceptions(n, kind)
     : follow(n, kind, caps);
 }
@@ -324,6 +324,14 @@ export function numberRows(maximum: number, caps: SequenceCaps): NumberRows {
 }
 
 // 🔏 Private Functions
+
+/** Whether caps equal the defaults by value; the known exceptions hold only under those. */
+function isDefaultCaps(caps: SequenceCaps): boolean {
+  return (
+    caps.maxSteps === DEFAULT_SEQUENCE_CAPS.maxSteps &&
+    caps.maxValue === DEFAULT_SEQUENCE_CAPS.maxValue
+  );
+}
 
 /**
  * The slug of a range: `1000-1099` for an integer width, else its start with

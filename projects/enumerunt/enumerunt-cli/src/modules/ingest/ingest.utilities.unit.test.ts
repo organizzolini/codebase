@@ -51,6 +51,12 @@ describe("ingest utilities", () => {
       );
     });
 
+    it("applies the known exceptions to a copy of the default caps, which equals them by value", () => {
+      const copy = { ...DEFAULT_SEQUENCE_CAPS };
+
+      expect(fateOf(840n, "aliquot", copy).tag).toBe("terminates");
+    });
+
     it("follows the sequence under caps other than the default", () => {
       expect(fateOf(12n, "aliquot", SMALL_CAPS)).toStrictEqual(
         follow(12n, "aliquot", SMALL_CAPS),
