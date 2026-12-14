@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
@@ -41,6 +42,23 @@ describe(ExportCandidatesService, () => {
     });
 
     return candidates.map(({ form }) => form);
+  }
+
+  /** Five readings a judge passed, scored so that their rank is the order below. */
+  async function seedRanked(): Promise<string[]> {
+    const forms = ["ardent", "bold", "candid", "daring", "eager"];
+
+    for (const [index, form] of forms.entries()) {
+      await seedReading(database.dataSource, {
+        form,
+        meaningVerdict: "passed",
+        parts: [{ morphemeId: unPrefix }, { morphemeId: happy }],
+        score: (5 - index) / 10,
+        surveyId,
+      });
+    }
+
+    return forms;
   }
 
   beforeAll(async () => {
@@ -251,5 +269,68 @@ describe(ExportCandidatesService, () => {
 
     await expect(exportedForms()).resolves.toStrictEqual(kept);
     expect(kept.length).toBeGreaterThan(0);
+  });
+
+  it("takes a limited batch and pages through the rest without repeating", async () => {
+    expect.hasAssertions();
+
+    const forms = await seedRanked();
+    const first = await service.exportCandidates({ limit: 2, surveyId });
+
+    expect([first.exported, first.total]).toStrictEqual([2, 5]);
+    expect(first.candidates.map(({ form }) => form)).toStrictEqual(
+      forms.slice(0, 2),
+    );
+
+    const page = async (offset: number): Promise<string[]> => {
+      const batch = await service.exportCandidates({
+        limit: 2,
+        offset,
+        surveyId,
+      });
+
+      return batch.candidates.map(({ form }) => form);
+    };
+
+    await expect(page(2)).resolves.toStrictEqual(forms.slice(2, 4));
+    await expect(page(4)).resolves.toStrictEqual(forms.slice(4));
+  });
+
+  it("reports the survivors when the offset is past the end", async () => {
+    expect.hasAssertions();
+
+    await seedRanked();
+
+    const result = await service.exportCandidates({ offset: 100, surveyId });
+
+    expect([result.exported, result.total]).toStrictEqual([0, 5]);
+    expect(result.text).toContain(
+      "- Exported: none, rank 101 is past the 5 surviving candidates",
+    );
+  });
+
+  it("exports the same text twice for the same database state", async () => {
+    expect.hasAssertions();
+
+    await seedRanked();
+
+    const first = await service.exportCandidates({ surveyId });
+    const second = await service.exportCandidates({ surveyId });
+
+    expect(second.text).toBe(first.text);
+  });
+
+  it("refuses an invalid batch", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      service.exportCandidates({ limit: 0, surveyId }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      service.exportCandidates({ limit: 1001, surveyId }),
+    ).rejects.toThrow(ZodError);
+    await expect(
+      service.exportCandidates({ surveyId: "not-a-uuid" }),
+    ).rejects.toThrow(ZodError);
   });
 });

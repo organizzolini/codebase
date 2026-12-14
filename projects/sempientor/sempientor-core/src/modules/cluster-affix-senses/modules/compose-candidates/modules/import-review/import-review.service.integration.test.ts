@@ -12,6 +12,8 @@ import {
   seedReading,
   seedSurvey,
 } from "../../../../../../../testing/coinage-readings";
+import { ExportCandidatesModule } from "../export-candidates/export-candidates.module";
+import { ExportCandidatesService } from "../export-candidates/export-candidates.service";
 
 import { ImportReviewModule } from "./import-review.module";
 import { ImportReviewService } from "./import-review.service";
@@ -27,6 +29,38 @@ interface Mark {
   readonly definition?: string;
   readonly form: string;
   readonly id: string;
+}
+
+/** The export's text with one reading's decision, and its definition when given, set as a reviewer sets them. */
+function markExport(
+  text: string,
+  form: string,
+  decision: string,
+  definition?: string,
+): string {
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) =>
+    new RegExp(String.raw`^## \d+\. ${form}$`, "u").test(line),
+  );
+  let index = start + 1;
+
+  while (index < lines.length && !lines[index]?.startsWith("## ")) {
+    if (lines[index]?.startsWith("- Decision:")) {
+      lines[index] = `- Decision: ${decision}`;
+    }
+
+    if (lines[index]?.startsWith("- Definition:") && definition !== undefined) {
+      const [first = "", ...rest] = definition.split("\n");
+
+      lines.splice(index, 1, `- Definition: ${first}`, ...rest);
+
+      break;
+    }
+
+    index += 1;
+  }
+
+  return lines.join("\n");
 }
 
 /** A review file of the given sections, as an export names them. */
@@ -73,7 +107,7 @@ describe(ImportReviewService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [ImportReviewModule],
+      imports: [ExportCandidatesModule, ImportReviewModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -238,6 +272,99 @@ describe(ImportReviewService, () => {
     ]);
     await expect(stored(good)).resolves.toStrictEqual({
       definition: "C",
+      reviewDecision: "approved",
+    });
+  });
+
+  it("re-imports an unedited decided export unchanged, a rejected row and a multi-line definition included", async () => {
+    expect.hasAssertions();
+
+    const unnew = await seedReading(database.dataSource, {
+      form: "unnew",
+      meaningVerdict: "passed",
+      parts: [{ morphemeId: unPrefix }],
+      score: 0.9,
+      surveyId,
+    });
+    const kinder = await seedReading(database.dataSource, {
+      form: "kinder",
+      meaningVerdict: "passed",
+      parts: [{ morphemeId: unPrefix }],
+      score: 0.8,
+      surveyId,
+    });
+    const { text: first } = await database.module
+      .get(ExportCandidatesService)
+      .exportCandidates({ surveyId });
+    const definition = "Line one.\nLine two.";
+
+    await service.importReview({
+      text: markExport(
+        markExport(first, "unnew", "approved", definition),
+        "kinder",
+        "rejected",
+      ),
+    });
+
+    const { text } = await database.module
+      .get(ExportCandidatesService)
+      .exportCandidates({ includeDecided: true, surveyId });
+    const summary = await service.importReview({ text });
+
+    expect(summary).toMatchObject({ changed: false, errors: [] });
+    await expect(stored(unnew)).resolves.toStrictEqual({
+      definition,
+      reviewDecision: "approved",
+    });
+    await expect(stored(kinder)).resolves.toStrictEqual({
+      definition: null,
+      reviewDecision: "rejected",
+    });
+  });
+
+  it("reports a candidate named twice, or from another survey, and applies only the first", async () => {
+    expect.hasAssertions();
+
+    const unnew = await seedReading(database.dataSource, {
+      form: "unnew",
+      parts: [{ morphemeId: unPrefix }],
+      surveyId,
+    });
+    const [other] = await database.dataSource.query<{ id: string }[]>(
+      `insert into surveys (kind, parameters) values ('morphological', '{"other": true}') returning id`,
+    );
+    const foreign = await seedReading(database.dataSource, {
+      form: "elsewhere",
+      parts: [{ morphemeId: unPrefix }],
+      surveyId: other?.id ?? "",
+    });
+    const section = (n: number, form: string, id: string): string =>
+      `\n## ${n}. ${form}\n- Candidate: ${id}\n- Decision: rejected\n- Definition:\n`;
+    const text =
+      reviewOf(surveyId, [
+        {
+          decision: "approved",
+          definition: "Not new.",
+          form: "unnew",
+          id: unnew,
+        },
+      ]) +
+      section(2, "again", unnew) +
+      section(3, "elsewhere", foreign);
+    const summary = await service.importReview({ text });
+
+    expect(summary.errors).toStrictEqual([
+      expect.objectContaining({
+        message: `Candidate already appears in row 1`,
+        row: 2,
+      }),
+      expect.objectContaining({
+        message: `Reading ${foreign} is not in survey ${surveyId}`,
+        row: 3,
+      }),
+    ]);
+    await expect(stored(unnew)).resolves.toStrictEqual({
+      definition: "Not new.",
       reviewDecision: "approved",
     });
   });

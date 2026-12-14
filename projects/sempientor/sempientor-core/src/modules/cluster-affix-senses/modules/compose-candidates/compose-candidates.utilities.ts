@@ -12,9 +12,7 @@ import type {
 
 // 🌎 Public Functions
 
-/**
- *
- */
+/** Joins an affix to a base, dropping a silent e or turning y to i. */
 export function adjoin(
   base: string,
   affix: string,
@@ -95,7 +93,6 @@ export function deriveCandidates(
   );
 }
 
-/** Joins an affix to a base, dropping a silent e or turning y to i. */
 /** Whether a reading is a plain existing word: spelled as a word, with no new sense of it. */
 export function isPlainExistingWord(reading: {
   readonly newSense: boolean;
