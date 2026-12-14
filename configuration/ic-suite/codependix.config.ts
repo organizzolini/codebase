@@ -763,7 +763,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-core"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and core is the analysis package: generation, the per-language comparisons, and validation share one package, so it consumes rendering upward from the configuration layer rather than owning it.",
+          "The conformetry spine points one way — core, configuration, analysis, output, cli — and core is the analysis package and owns the run: generation, the per-language comparisons, and validation share one package, which resolves through the input layer and renders through the output layer, so the hosts only wrap it.",
         name: "conformetry-core-layer",
         to: {
           tags: [
@@ -771,6 +771,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:conformetry-core",
             "name:conformetry-input",
             "name:conformetry-interface",
+            "name:conformetry-output",
             "name:testing",
           ],
         },

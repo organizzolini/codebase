@@ -1,20 +1,11 @@
-import { InstanceDiscoveryService } from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { InventoryService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  CONFIGURATION_FLAG_SURFACE,
-  JSON_INDENT,
-} from "../../conformetry-cli.constants.js";
-
-import {
-  NO_MATCHES_MESSAGE,
-  NO_TEMPLATES_MESSAGE,
-} from "./templates.constants.js";
+import { CONFIGURATION_FLAG_SURFACE } from "../../conformetry-cli.constants.js";
 
 import type { TemplatesCommandOptions } from "./templates.types.js";
 
@@ -42,8 +33,7 @@ export class TemplatesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly instanceDiscoveryService: InstanceDiscoveryService,
-    private readonly inventoryService: InventoryService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -99,43 +89,13 @@ export class TemplatesCommand extends CommandRunner {
       instanceFilter: options.instances,
     });
 
-    const workingDirectory = process.cwd();
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        options.config,
-      );
-    const templates = this.inventoryService.shortenTemplatePairings({
-      templates: this.instanceDiscoveryService.resolveInventoriedTemplates({
-        configuration,
-        ...(options.instances === undefined
-          ? {}
-          : { instancePatterns: options.instances }),
-        workingDirectory,
-      }),
-      workingDirectory,
-    });
-
-    if (options.json === true) {
-      console.info(JSON.stringify(templates, undefined, JSON_INDENT));
-      return;
-    }
-
-    if (templates.length === 0) {
-      console.info(
-        options.instances === undefined
-          ? NO_TEMPLATES_MESSAGE
-          : NO_MATCHES_MESSAGE,
-      );
-      return;
-    }
-
     console.info(
-      this.inventoryService
-        .describeTemplates({
-          showInstances: options.instances !== undefined,
-          templates,
-        })
-        .join("\n"),
+      await this.runService.listTemplates({
+        configurationPath: options.config,
+        instancePatterns: options.instances,
+        json: options.json,
+        workingDirectory: process.cwd(),
+      }),
     );
   }
 }

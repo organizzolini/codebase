@@ -1,10 +1,5 @@
-import {
-  GenerationModule,
-  TemplateDiscoveryModule,
-  ValidationModule,
-} from "@conformetry/core";
+import { RunModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
-import { ReportingModule } from "@conformetry/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -33,31 +28,25 @@ import { PluginService } from "./plugin.service";
     InstancesModule,
     ConfigurationModule,
     GeneratorModule,
-    GenerationModule,
     LoggerModule,
     OptionsModule,
     PathsModule,
     PluginService,
     ProjectsModule,
-    ReportingModule,
+    RunModule,
     ScopeModule,
-    TemplateDiscoveryModule,
-    ValidationModule,
   ],
   imports: [
     AdapterModule,
     InstancesModule,
     ConfigurationModule,
     GeneratorModule,
-    GenerationModule,
     LoggerModule,
     OptionsModule,
     PathsModule,
     ProjectsModule,
-    ReportingModule,
+    RunModule,
     ScopeModule,
-    TemplateDiscoveryModule,
-    ValidationModule,
   ],
   providers: [PluginService],
 })

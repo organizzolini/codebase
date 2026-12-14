@@ -1,10 +1,5 @@
-import {
-  InstanceDiscoveryModule,
-  TemplateDiscoveryModule,
-  ValidationModule,
-} from "@conformetry/core";
+import { RunModule } from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
-import { ReportingModule } from "@conformetry/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -17,14 +12,7 @@ import { ValidateCommand } from "./validate.command";
 @Module({
   controllers: [],
   exports: [ValidateCommand],
-  imports: [
-    ConfigurationModule,
-    InstanceDiscoveryModule,
-    LoggerModule,
-    ReportingModule,
-    TemplateDiscoveryModule,
-    ValidationModule,
-  ],
+  imports: [ConfigurationModule, LoggerModule, RunModule],
   providers: [ValidateCommand],
 })
 export class ValidateModule {}

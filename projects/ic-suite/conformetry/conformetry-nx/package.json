@@ -10,7 +10,6 @@
     "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
     "@conformetry/interface": "workspace:*",
-    "@conformetry/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",

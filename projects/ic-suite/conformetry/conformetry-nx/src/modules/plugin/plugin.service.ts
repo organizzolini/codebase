@@ -1,13 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import {
-  GenerationService,
-  TemplateDiscoveryService,
-  ValidationService,
-} from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { ReportingService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -43,11 +38,8 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./plugin.types";
-import type {
-  GeneratorDefinition,
-  Instance,
-  TemplateDefinition,
-} from "@conformetry/core";
+import type { Instance } from "@conformetry/core";
+import type { ConformetryGeneratorDefinition } from "@conformetry/interface";
 
 /**
  * The plugin's whole surface: infer targets, generate, validate.
@@ -65,13 +57,10 @@ export class PluginService {
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
     private readonly generatorService: GeneratorService,
-    private readonly generationService: GenerationService,
     private readonly optionsService: OptionsService,
     private readonly pathsService: PathsService,
     private readonly projectsService: ProjectsService,
-    private readonly reportingService: ReportingService,
-    private readonly templateDiscoveryService: TemplateDiscoveryService,
-    private readonly validationService: ValidationService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PluginService.name);
@@ -181,19 +170,11 @@ export class PluginService {
     return parsed;
   }
 
-  /**
-   * Finds a configured generator, shaped for the runtime.
-   *
-   * Hooks anchor to the same file the command line reads.
-   */
+  /** Finds a configured generator by name, or refuses naming the real ones. */
   private async resolveGeneratorDefinition(args: {
     configurationPath: string;
     generatorName: string;
-    workspaceRoot: string;
-  }): Promise<{
-    configurationDirectoryPath: string;
-    definition: GeneratorDefinition;
-  }> {
+  }): Promise<ConformetryGeneratorDefinition> {
     const configuration =
       await this.configurationService.loadConformetryConfiguration(
         args.configurationPath,
@@ -211,19 +192,7 @@ export class PluginService {
       );
     }
 
-    return {
-      configurationDirectoryPath: path.dirname(args.configurationPath),
-      definition: {
-        // Forwarded only when declared, as the command line does, so a
-        // generator with none reaches the runtime unchanged.
-        ...(definition.hooks === undefined ? {} : { hooks: definition.hooks }),
-        name: definition.name,
-        templateDirectoryPath: path.resolve(
-          args.workspaceRoot,
-          definition.templatePath,
-        ),
-      },
-    };
+    return definition;
   }
 
   /**
@@ -279,25 +248,6 @@ export class PluginService {
       ),
       { runtime: this.buildTemplateHashCommand(templatePaths) },
     ];
-  }
-
-  /** Reads every configured generator's template folder. */
-  private async resolveTemplates(args: {
-    configurationPath: string;
-    workspaceRoot: string;
-  }): Promise<TemplateDefinition[]> {
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        args.configurationPath,
-      );
-
-    return configuration.map((generator) => {
-      return this.templateDiscoveryService.collectTemplate({
-        name: generator.name,
-        templatePath: path.resolve(args.workspaceRoot, generator.templatePath),
-        threshold: generator.threshold,
-      });
-    });
   }
 
   // 🌎 Public Methods
@@ -413,19 +363,17 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const { configurationDirectoryPath, definition } =
-      await this.resolveGeneratorDefinition({
-        configurationPath,
-        generatorName: args.generatorName,
-        workspaceRoot: args.workspaceRoot,
-      });
+    const definition = await this.resolveGeneratorDefinition({
+      configurationPath,
+      generatorName: args.generatorName,
+    });
     const adapters = this.adapterService.createAdapters({
       tree: args.tree,
       workspaceRoot: args.workspaceRoot,
     });
     const inputs = this.optionsService.resolveGeneratorInputs(args.options);
-    const { generatedFilePaths } = await this.generationService.runGenerator({
-      configurationDirectoryPath,
+    const { generatedFilePaths } = await this.runService.generateInstance({
+      configurationPath,
       definition,
       filesystem: adapters.filesystem,
       formatter: adapters.formatter,
@@ -437,6 +385,7 @@ export class PluginService {
         tree: args.tree,
         workspaceRoot: args.workspaceRoot,
       }),
+      workingDirectory: args.workspaceRoot,
     });
 
     this.logger.info("✨ Generated instance files", undefined, {
@@ -468,34 +417,25 @@ export class PluginService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    const result = this.validationService.validate({
+    const result = this.runService.validateInstances({
+      configuration:
+        await this.configurationService.loadConformetryConfiguration(
+          configurationPath,
+        ),
       instances: await this.instancesService.findProjectInstances({
         configurationPath,
         project: args.project,
         workspaceRoot: args.workspaceRoot,
       }),
-      ...(args.languageNames === undefined
-        ? {}
-        : { languageNames: args.languageNames }),
-      templates: await this.resolveTemplates({
-        configurationPath,
-        workspaceRoot: args.workspaceRoot,
-      }),
-      ...(args.threshold === undefined ? {} : { threshold: args.threshold }),
+      languageNames: args.languageNames,
+      threshold: args.threshold,
+      workingDirectory: args.workspaceRoot,
     });
 
     this.logger.info("👔 Validated conformetry instances", undefined, {
       ok: result.ok,
     });
 
-    return {
-      ok: result.ok,
-      report: this.reportingService.formatReport({
-        fileResults: result.fileResults,
-        scores: result.scores,
-        total: result.total,
-        workingDirectory: args.workspaceRoot,
-      }),
-    };
+    return { ok: result.ok, report: result.report };
   }
 }

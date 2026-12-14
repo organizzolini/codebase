@@ -455,13 +455,15 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:conformetry-input",
     },
     // One rule for the analysis package, `conformetry-core`, which holds every
-    // Language, the existence pass, the scoring primitives, and validation.
-    // Jupyter's delegation to JSON, markdown, and Python is an intra-package
-    // import that no rule polices; accepted.
+    // Language, the existence pass, the scoring primitives, validation, and the
+    // run itself, so it reads the input layer and renders through the output
+    // layer. Jupyter's delegation to JSON, markdown, and Python is an
+    // intra-package import that no rule polices; accepted.
     {
       onlyDependOnLibsWithTags: [
         "name:conformetry-input",
         "name:conformetry-interface",
+        "name:conformetry-output",
         "name:testing",
       ],
       sourceTag: "name:conformetry-core",

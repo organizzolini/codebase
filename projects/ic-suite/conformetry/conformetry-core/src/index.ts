@@ -65,6 +65,25 @@ export { MissingSubstitutionError } from "./modules/rendering/rendering.constant
 export { RenderingModule } from "./modules/rendering/rendering.module";
 export { RenderingService } from "./modules/rendering/rendering.service";
 export type { Substitutions } from "./modules/rendering/rendering.types";
+export {
+  MissingDirectoryError,
+  RemovedGeneratorOptionError,
+  UnknownTemplateError,
+} from "./modules/run/run.constants";
+export { RunModule } from "./modules/run/run.module";
+export { RunService } from "./modules/run/run.service";
+export type {
+  EmptySelection,
+  GeneratedRun,
+  GenerateInstanceArguments,
+  GenerateRunArguments,
+  ListInstancesArguments,
+  ListTemplatesArguments,
+  ValidatedRun,
+  ValidateInstancesArguments,
+  ValidateOutcome,
+  ValidateRunArguments,
+} from "./modules/run/run.types";
 export { TemplateDiscoveryModule } from "./modules/template-discovery/template-discovery.module";
 export { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
 export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";

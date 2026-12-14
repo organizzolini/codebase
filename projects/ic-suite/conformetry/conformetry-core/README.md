@@ -12,11 +12,12 @@ npm install --save-dev @conformetry/core
 
 ## Modules
 
-| Module        | Responsibility                                                                                                                                                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `generation/` | `GenerationService` walks a template tree, renders every path and file, runs the `preGenerate` and `postGenerate` hooks, and writes the result.                                         |
-| `languages/`  | One comparison engine per file family (`json`, `markdown`, `python`, `text`, `typescript`, `jupyter`), plus file-existence checks, scoring, and the structured differences they report. |
-| `validation/` | Matches instances to templates, checks declared files exist, routes each document to the validator that claims its extension, and deduplicates and scores the findings.                 |
+| Module        | Responsibility                                                                                                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `generation/` | `GenerationService` walks a template tree, renders every path and file, runs the `preGenerate` and `postGenerate` hooks, and writes the result.                                                                                    |
+| `languages/`  | One comparison engine per file family (`json`, `markdown`, `python`, `text`, `typescript`, `jupyter`), plus file-existence checks, scoring, and the structured differences they report.                                            |
+| `run/`        | `RunService` is the whole run: it resolves the configuration, narrows templates and instances, generates, validates, and lists, rendering through `@conformetry/output`. Hosts only parse options, print, log, and set exit codes. |
+| `validation/` | Matches instances to templates, checks declared files exist, routes each document to the validator that claims its extension, and deduplicates and scores the findings.                                                            |
 
 Python files are compared through the interpreter's own `ast` module, by the
 bridge in `src/python/`.

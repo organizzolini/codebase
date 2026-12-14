@@ -13,10 +13,10 @@ npm install --save-dev @conformetry/output
 
 ## What it owns
 
-| Module | Responsibility |
-| ------ | -------------- |
+| Module      | Responsibility                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `reporting` | Renders structured conformance differences, and the per-instance score summary above them, as readable and actionable text |
-| `inventory` | Renders the template and instance inventory: the indent ladder, the headings, and the match percentage |
+| `inventory` | Renders the template and instance inventory: the indent ladder, the headings, and the match percentage                     |
 
 Both are rendering, and both used to live in
 [`@conformetry/interface`](../conformetry-interface/README.md) — which is why that package
@@ -26,13 +26,14 @@ so that adding a render format has exactly one home.
 
 ## Where a host gets them
 
-`ReportingModule` and `InventoryModule` are named explicitly by whichever host
-wants them. Neither is re-exported by `ValidationModule`: validation is an
-analysis package and sits _beneath_ this one, so it cannot reach up to hand a
-renderer on.
+This package reads only `@conformetry/interface`, so it renders what it is
+handed and nothing more. `@conformetry/core` computes the figures and hands
+them on, and owns the run that calls these two services: a host takes
+`RunModule` from core rather than wiring `ReportingModule` or `InventoryModule`
+itself.
 
 ```ts
-@Module({ imports: [ReportingModule, ValidationModule] })
+@Module({ imports: [RunModule] })
 class EmbeddedConformetryModule {}
 ```
 
