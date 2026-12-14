@@ -417,12 +417,11 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "name:coinagerie-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which keeps `@nx/devkit` out of
-    // every package that reads a codebase.
+    // The Nx plugin wraps coinagerie-core in-process and never reaches the
+    // cli, and nothing in the chain may depend back on it, which keeps
+    // `@nx/devkit` out of every package that reads a codebase.
     {
       onlyDependOnLibsWithTags: [
-        "name:coinagerie-cli",
         "name:coinagerie-core",
         "name:coinagerie-input",
         "name:coinagerie-interface",
