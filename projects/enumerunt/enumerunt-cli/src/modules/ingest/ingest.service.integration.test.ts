@@ -37,6 +37,17 @@ const FILTER_COUNTS_QUERY = `
   from filters f join groups g on g.id = f.group_id
   order by 1, 2`;
 
+/**
+ * Every edge and join row, with the transaction that wrote it. A row a rerun
+ * keeps keeps its `written`; one it rewrites gets a new transaction id.
+ */
+const JOIN_ROWS_QUERY = `
+  select 'tag_edges' as "table", source_node::text || '>' || target_node::text as pair, xmin::text as written from tag_edges
+  union all select 'group_edges', source_node::text || '>' || target_node::text, xmin::text from group_edges
+  union all select 'tag_oeis_sequences', tag_id::text || '>' || oeis_sequence_id, xmin::text from tag_oeis_sequences
+  union all select 'group_oeis_sequences', group_id::text || '>' || oeis_sequence_id, xmin::text from group_oeis_sequences
+  order by 1, 2`;
+
 /** A catalog row, as `CATALOG_QUERY` selects it. */
 interface CatalogRow {
   readonly id: string;
@@ -49,6 +60,13 @@ interface CountRow {
   readonly count: string;
   readonly group: string;
   readonly slug: string;
+}
+
+/** An edge or join row, as `JOIN_ROWS_QUERY` selects it. */
+interface JoinRow {
+  readonly pair: string;
+  readonly table: string;
+  readonly written: string;
 }
 
 describe(IngestService, () => {
@@ -135,15 +153,17 @@ describe(IngestService, () => {
     expect(rows).toStrictEqual([{ target: "25" }]);
   });
 
-  it("keeps the catalog ids and the filter counts on a second run", async () => {
+  it("keeps the catalog ids, the join rows and the filter counts on a second run", async () => {
     expect.hasAssertions();
 
     const catalog =
       await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY);
+    const joins = await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY);
     const counts =
       await database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY);
 
     expect(catalog).not.toHaveLength(0);
+    expect(joins).not.toHaveLength(0);
     expect(counts).not.toHaveLength(0);
 
     await service.ingest(100);
@@ -151,6 +171,9 @@ describe(IngestService, () => {
     await expect(
       database.dataSource.query<CatalogRow[]>(CATALOG_QUERY),
     ).resolves.toStrictEqual(catalog);
+    await expect(
+      database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),
+    ).resolves.toStrictEqual(joins);
     await expect(
       database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
     ).resolves.toStrictEqual(counts);

@@ -64,6 +64,35 @@ export class CatalogIngestService {
   }
 
   /**
+   * Inserts each pair the table lacks and deletes the rows no pair names, so a
+   * pair that stays keeps its row.
+   */
+  private async syncPairs(
+    manager: EntityManager,
+    options: {
+      readonly columns: readonly [string, string];
+      readonly pairs: readonly (readonly [string, string])[];
+      readonly table: string;
+      readonly types: readonly [string, string];
+    },
+  ): Promise<void> {
+    const { columns, pairs, table, types } = options;
+    const [left, right] = columns;
+    const [leftType, rightType] = types;
+    const leftValues = pairs.map(([first]) => first);
+    const rightValues = pairs.map(([, second]) => second);
+
+    await manager.query(
+      `insert into ${table} (${left}, ${right}) select * from unnest($1::${leftType}[], $2::${rightType}[]) on conflict (${left}, ${right}) do nothing`,
+      [leftValues, rightValues],
+    );
+    await manager.query(
+      `delete from ${table} where (${left}, ${right}) not in (select * from unnest($1::${leftType}[], $2::${rightType}[]))`,
+      [leftValues, rightValues],
+    );
+  }
+
+  /**
    * Upserts every expression node by its path, parents before operands, then
    * removes the nodes no metric names any more. Returns each node's id by path.
    */
@@ -141,14 +170,12 @@ export class CatalogIngestService {
             },
           ],
     );
-    await manager.query("delete from group_edges");
-    await manager.query(
-      "insert into group_edges (source_node, target_node) select * from unnest($1::uuid[], $2::uuid[])",
-      [
-        coarser.map(({ finer }) => finer),
-        coarser.map(({ coarser: target }) => target),
-      ],
-    );
+    await this.syncPairs(manager, {
+      columns: ["source_node", "target_node"],
+      pairs: coarser.map(({ coarser: target, finer }) => [finer, target]),
+      table: "group_edges",
+      types: ["uuid", "uuid"],
+    });
 
     const fieldJoins = GROUPS.flatMap((group) => {
       const field = FIELDS.find(({ slug }) => slug === group.field);
@@ -158,14 +185,12 @@ export class CatalogIngestService {
         oeis,
       }));
     });
-    await manager.query("delete from group_oeis_sequences");
-    await manager.query(
-      "insert into group_oeis_sequences (group_id, oeis_sequence_id) select * from unnest($1::uuid[], $2::text[])",
-      [
-        fieldJoins.map(({ groupId }) => groupId),
-        fieldJoins.map(({ oeis }) => oeis),
-      ],
-    );
+    await this.syncPairs(manager, {
+      columns: ["group_id", "oeis_sequence_id"],
+      pairs: fieldJoins.map(({ groupId, oeis }) => [groupId, oeis]),
+      table: "group_oeis_sequences",
+      types: ["uuid", "text"],
+    });
 
     return groups;
   }
@@ -250,20 +275,22 @@ export class CatalogIngestService {
         parent: this.requireId(tags, parent),
       })),
     );
-    await manager.query("delete from tag_edges");
-    await manager.query(
-      "insert into tag_edges (source_node, target_node) select * from unnest($1::uuid[], $2::uuid[])",
-      [edges.map(({ parent }) => parent), edges.map(({ child }) => child)],
-    );
+    await this.syncPairs(manager, {
+      columns: ["source_node", "target_node"],
+      pairs: edges.map(({ child, parent }) => [parent, child]),
+      table: "tag_edges",
+      types: ["uuid", "uuid"],
+    });
 
     const joins = TAGS.flatMap((tag) =>
       tag.oeis.map((oeis) => ({ oeis, tagId: this.requireId(tags, tag.slug) })),
     );
-    await manager.query("delete from tag_oeis_sequences");
-    await manager.query(
-      "insert into tag_oeis_sequences (tag_id, oeis_sequence_id) select * from unnest($1::uuid[], $2::text[])",
-      [joins.map(({ tagId }) => tagId), joins.map(({ oeis }) => oeis)],
-    );
+    await this.syncPairs(manager, {
+      columns: ["tag_id", "oeis_sequence_id"],
+      pairs: joins.map(({ oeis, tagId }) => [tagId, oeis]),
+      table: "tag_oeis_sequences",
+      types: ["uuid", "text"],
+    });
 
     return tags;
   }
