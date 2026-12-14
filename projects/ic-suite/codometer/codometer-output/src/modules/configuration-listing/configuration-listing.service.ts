@@ -1,10 +1,10 @@
 import path from "node:path";
 
+import { DiscoveryService } from "@codometer/core";
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
 } from "@codometer/input";
-import { DiscoveryService } from "@codometer/measurement";
 import { Inject, Injectable } from "@nestjs/common";
 
 import { RenderFormatService } from "../render/render-format.service";

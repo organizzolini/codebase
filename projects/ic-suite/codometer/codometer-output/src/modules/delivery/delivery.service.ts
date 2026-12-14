@@ -8,8 +8,8 @@ import { DEFAULT_MARKDOWN_DESTINATION } from "./delivery.constants";
 
 import type { TargetSize } from "../markdown/markdown.types";
 import type { DeliverArguments } from "./delivery.types";
+import type { MeasurementResult } from "@codometer/core";
 import type { RunMode } from "@codometer/input";
-import type { MeasurementResult } from "@codometer/measurement";
 
 /**
  * Produces every resolved output, and says which written ones are stale.

@@ -1,7 +1,6 @@
 export { codometerConfigurationSchema } from "./modules/configuration/configuration-schema.constants";
 export {
   CODOMETER_ANALYSES,
-  CODOMETER_COMMENT_LANGUAGES,
   CODOMETER_COMPRESSIONS,
   CODOMETER_DOCUMENTATION_UNITS,
   CODOMETER_FORMATS,
@@ -24,7 +23,6 @@ export { ConfigurationModule } from "./modules/configuration/configuration.modul
 export { ConfigurationService } from "./modules/configuration/configuration.service";
 export type {
   CodometerAnalysis,
-  CodometerCommentLanguage,
   CodometerCommentMeasurement,
   CodometerCommentSelector,
   CodometerCompression,
@@ -76,4 +74,7 @@ export type {
   WriteMarkdownOutputArguments,
 } from "./modules/configuration/output.types";
 // 📤 Exports
-export { CODOMETER_SYMBOL_KINDS } from "@codometer/interface";
+export {
+  CODOMETER_COMMENT_LANGUAGES,
+  CODOMETER_SYMBOL_KINDS,
+} from "@codometer/interface";

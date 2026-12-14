@@ -36,6 +36,7 @@ export class InvalidLimitValueError extends Error {
   }
 }
 import type {
+  CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,
@@ -70,6 +71,18 @@ export const CODOMETER_STATISTIC_GROUPS = [
   "typescript",
   "yaml",
 ] as const satisfies readonly CodometerStatisticGroup[];
+
+/** Languages a `comment` selector may narrow itself to. */
+export const CODOMETER_COMMENT_LANGUAGES = [
+  "css",
+  "hcl",
+  "python",
+  "shell",
+  "sql",
+  "toml",
+  "typescript",
+  "yaml",
+] as const satisfies readonly CodometerCommentLanguage[];
 
 /** Severities a limit may declare for the breach it would report. */
 export const CODOMETER_SEVERITIES = [

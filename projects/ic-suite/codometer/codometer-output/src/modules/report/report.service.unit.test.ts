@@ -4,8 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReportService } from "./report.service";
 
+import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/core";
 import type { CodometerReport } from "@codometer/interface";
-import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/measurement";
 
 /** Builds one target's index, since only its metrics and file count vary. */
 function buildIndex(

@@ -7,13 +7,13 @@
 
 import type {
   CodometerAnalysis,
-  CodometerCommentLanguage,
   CodometerCompression,
   CodometerFormat,
   CodometerSymbolMatcher,
 } from "../../configuration.types";
 import type { WriteMarkdownOutput } from "../../output.types";
 import type {
+  CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,

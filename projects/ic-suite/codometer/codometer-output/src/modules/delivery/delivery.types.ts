@@ -5,9 +5,9 @@ import type {
   RunDestinations,
 } from "../destinations/destinations.types";
 import type { MeasurementScope } from "../markdown/markdown.types";
+import type { MeasurementResult } from "@codometer/core";
 import type { MeasureFormat, RunMode } from "@codometer/input";
 import type { CodometerReport } from "@codometer/interface";
-import type { MeasurementResult } from "@codometer/measurement";
 
 /** Arguments accepted when producing every one of a run's outputs. */
 export interface DeliverArguments {

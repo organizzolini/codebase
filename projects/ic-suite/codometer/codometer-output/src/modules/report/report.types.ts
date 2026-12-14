@@ -1,7 +1,7 @@
 // 🏷️ Types
 
+import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/core";
 import type { ReportFailure } from "@codometer/interface";
-import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/measurement";
 
 /** Arguments accepted when building the report from one measurement. */
 export interface BuildReportArguments {

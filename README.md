@@ -62,8 +62,7 @@
 `││├` **[codometer-cli](projects/ic-suite/codometer/codometer-cli)** - Measures codebases and reports the results [![npm](https://img.shields.io/npm/v/@codometer/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/cli)\
 `││├` **[codometer-input](projects/ic-suite/codometer/codometer-input)** - Resolves measurement and output settings [![npm](https://img.shields.io/npm/v/@codometer/input?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/input)\
 `││├` **[codometer-output](projects/ic-suite/codometer/codometer-output)** - Renders and writes measurement reports [![npm](https://img.shields.io/npm/v/@codometer/output?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/output)\
-`││├` **[codometer-measurement](projects/ic-suite/codometer/codometer-measurement)** - Measures files against limits [![npm](https://img.shields.io/npm/v/@codometer/measurement?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/measurement)\
-`││├` **[codometer-languages](projects/ic-suite/codometer/codometer-languages)** - Analyzes languages for measurement [![npm](https://img.shields.io/npm/v/@codometer/languages?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/languages)\
+`││├` **[codometer-core](projects/ic-suite/codometer/codometer-core)** - Analyzes languages and measures files against limits [![npm](https://img.shields.io/npm/v/@codometer/core?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/core)\
 `││├` **[codometer-interface](projects/ic-suite/codometer/codometer-interface)** - Shared measurement contracts and errors [![npm](https://img.shields.io/npm/v/@codometer/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/interface)\
 `││├` **[codometer-agents](projects/ic-suite/codometer/codometer-agents)** - Guidance for using code measurement tools\
 `││└` **[codometer-examples](projects/ic-suite/codometer/codometer-examples)** - Examples of code measurement features\

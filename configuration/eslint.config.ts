@@ -323,28 +323,19 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:codometer-languages",
+      sourceTag: "name:codometer-core",
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-languages",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:codometer-measurement",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:codometer-input",
-        "name:codometer-interface",
-        "name:codometer-measurement",
         "name:observability",
         "name:testing",
       ],
@@ -352,9 +343,9 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
         "name:testing",
@@ -367,9 +358,9 @@ const MODULE_BOUNDARIES = {
     {
       onlyDependOnLibsWithTags: [
         "name:codometer-cli",
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
         "name:testing",

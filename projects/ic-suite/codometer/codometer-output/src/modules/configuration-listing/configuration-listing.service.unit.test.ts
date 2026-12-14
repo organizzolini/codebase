@@ -1,8 +1,8 @@
+import { DiscoveryService } from "@codometer/core";
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
 } from "@codometer/input";
-import { DiscoveryService } from "@codometer/measurement";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -12,11 +12,11 @@ import { RenderFormatService } from "../render/render-format.service";
 import { ConfigurationListingService } from "./configuration-listing.service";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { DiscoveryResult } from "@codometer/core";
 import type {
   LoadedConfiguration,
   ResolvedCodometerConfiguration,
 } from "@codometer/input";
-import type { DiscoveryResult } from "@codometer/measurement";
 
 /** A resolved configuration with only the fields these tests read filled in. */
 function buildConfiguration(

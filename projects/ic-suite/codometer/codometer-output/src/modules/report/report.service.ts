@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { METRIC_NAME_SEPARATOR, SIZE_METRIC_PATH } from "./report.constants";
 
 import type { BuildReportArguments } from "./report.types";
+import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/core";
 import type {
   CodometerReport,
   MetricUnit,
@@ -10,7 +11,6 @@ import type {
   ReportMetric,
   ReportTarget,
 } from "@codometer/interface";
-import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/measurement";
 
 /**
  * Writes out what a run measured, in codometer's own shape.

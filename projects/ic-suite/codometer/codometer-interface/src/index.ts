@@ -1,6 +1,7 @@
 // 📤 Exports
 
 export {
+  CODOMETER_COMMENT_LANGUAGES,
   CODOMETER_SEVERITIES,
   CODOMETER_STATISTIC_GROUPS,
   CODOMETER_SYMBOL_KINDS,
@@ -16,6 +17,7 @@ export { CodometerInterfaceModule } from "./modules/codometer-interface/codomete
 export { CodometerInterfaceService } from "./modules/codometer-interface/codometer-interface.service";
 export type {
   CodeStatisticsResult,
+  CodometerCommentLanguage,
   CodometerReport,
   CodometerSeverity,
   CodometerStatisticGroup,

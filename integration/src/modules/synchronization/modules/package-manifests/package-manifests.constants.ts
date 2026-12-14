@@ -63,8 +63,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/codometer/codometer-cli",
   "projects/ic-suite/codometer/codometer-input",
   "projects/ic-suite/codometer/codometer-interface",
-  "projects/ic-suite/codometer/codometer-languages",
-  "projects/ic-suite/codometer/codometer-measurement",
+  "projects/ic-suite/codometer/codometer-core",
   "projects/ic-suite/codometer/codometer-nx",
   "projects/ic-suite/codometer/codometer-output",
 

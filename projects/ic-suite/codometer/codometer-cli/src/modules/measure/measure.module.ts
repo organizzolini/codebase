@@ -1,5 +1,5 @@
+import { MeasureModule as CodometerMeasureModule } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
-import { MeasureModule as CodometerMeasureModule } from "@codometer/measurement";
 import {
   DeliveryModule,
   DestinationsModule,

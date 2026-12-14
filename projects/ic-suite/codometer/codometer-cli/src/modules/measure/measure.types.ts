@@ -1,11 +1,11 @@
 // 🏷️ Types
 
+import type { MeasurementResult } from "@codometer/core";
 import type {
   MeasureFormat,
   ResolvedCodometerConfiguration,
   RunMode,
 } from "@codometer/input";
-import type { MeasurementResult } from "@codometer/measurement";
 import type {
   ResolvedMarkdownDestination,
   RunDestinations,

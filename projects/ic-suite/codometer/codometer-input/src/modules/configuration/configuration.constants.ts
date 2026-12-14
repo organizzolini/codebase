@@ -1,6 +1,5 @@
 import type {
   CodometerAnalysis,
-  CodometerCommentLanguage,
   CodometerCompression,
   CodometerDocumentationUnit,
   CodometerFormat,
@@ -102,18 +101,6 @@ export const CODOMETER_ANALYSES = [
   "language",
   "size",
 ] as const satisfies readonly CodometerAnalysis[];
-
-/** Languages a `comment` selector may narrow itself to. */
-export const CODOMETER_COMMENT_LANGUAGES = [
-  "css",
-  "hcl",
-  "python",
-  "shell",
-  "sql",
-  "toml",
-  "typescript",
-  "yaml",
-] as const satisfies readonly CodometerCommentLanguage[];
 
 /** Compressions an input may ask its size to be measured under. */
 export const CODOMETER_COMPRESSIONS = [

@@ -134,10 +134,7 @@
       "path": "./projects/ic-suite/codometer/codometer-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codometer/codometer-languages/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codometer/codometer-measurement/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codometer/codometer-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codometer/codometer-nx/configuration/tsconfig.json"

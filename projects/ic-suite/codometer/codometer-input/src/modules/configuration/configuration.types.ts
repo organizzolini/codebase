@@ -3,6 +3,7 @@
 import type { FORMAT_NAMES } from "./modules/flags/configuration-flags.constants";
 import type { WriteMarkdownOutput } from "./output.types";
 import type {
+  CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,
@@ -11,17 +12,6 @@ import type {
 
 /** Measures an input: `language` counts declarations, `size` compressed bytes. */
 export type CodometerAnalysis = "language" | "size";
-
-/** Language a `comment` selector narrows to; JSDoc goes by `kind`. */
-export type CodometerCommentLanguage =
-  | "css"
-  | "hcl"
-  | "python"
-  | "shell"
-  | "sql"
-  | "toml"
-  | "typescript"
-  | "yaml";
 
 /** One comment checked against its kind's limit, for any analyzer. */
 export interface CodometerCommentMeasurement {

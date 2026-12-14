@@ -1,11 +1,11 @@
 import path from "node:path";
 
+import { MeasureService } from "@codometer/core";
 import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import {
   buildCodeStatistics,
   throwUnknown,
 } from "@codometer/interface/testing";
-import { MeasureService } from "@codometer/measurement";
 import {
   DeliveryService,
   DestinationsService,
@@ -24,13 +24,13 @@ import { MeasureCommand } from "./measure.command";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { EvaluatedLimit, MeasureArguments } from "@codometer/core";
 import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
   ResolvedCodometerInput,
   ResolvedCodometerLimit,
 } from "@codometer/input";
-import type { EvaluatedLimit, MeasureArguments } from "@codometer/measurement";
 import type {
   JsonService,
   MarkdownService,

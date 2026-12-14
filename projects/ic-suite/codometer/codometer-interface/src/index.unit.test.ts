@@ -12,6 +12,7 @@ describe("codometer-interface index", () => {
   it("exports the expected components and errors", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "CODOMETER_COMMENT_LANGUAGES",
         "CODOMETER_SEVERITIES",
         "CODOMETER_STATISTIC_GROUPS",
         "CODOMETER_SYMBOL_KINDS",
