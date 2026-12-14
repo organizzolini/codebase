@@ -63,7 +63,8 @@ describe(SurveyPhonotacticService, () => {
   it("fails clearly when the occupancy count returns no row", async () => {
     expect.hasAssertions();
 
-    const service = await build([[], [], [], [{ id: "survey" }], []]);
+    // Inventory segments, inventory pairs, one empty occupant page, the survey, the prune, then no count row.
+    const service = await build([[], [], [], [{ id: "survey" }], [], []]);
 
     await expect(service.surveyPhonotactic()).rejects.toThrow(
       "The gap count returned no row",

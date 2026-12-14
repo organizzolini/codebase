@@ -356,6 +356,51 @@ describe(SurveyPhonotacticService, () => {
     expect(again.candidatesCreated).toBe(0);
   });
 
+  it("keeps only the latest run's rows: a form that leaves the inventory is pruned, and the counts agree", async () => {
+    expect.hasAssertions();
+
+    await learnFixtures();
+
+    const first = await run();
+
+    const before = await gapsOf(first.surveyId);
+
+    expect(before.has("/pæt/")).toBe(true);
+
+    // Without the æ-t pair the inventory no longer allows /pæt/, so the run no longer writes it.
+    await database.dataSource.query(
+      "delete from phonotactic_biphones where preceding = 'æ' and following = 't'",
+    );
+
+    const again = await run();
+    const stored = await gapsOf(again.surveyId);
+    const [counted] = await database.dataSource.query<
+      { gap: number; occupied: number }[]
+    >(
+      `select count(*) filter (where word_id is null)::int as gap,
+              count(*) filter (where word_id is not null)::int as occupied
+         from phonotactic_gaps where survey_id = $1`,
+      [again.surveyId],
+    );
+    const storedGaps = await database.dataSource.query<{ form: string }[]>(
+      `select form from phonotactic_gaps
+        where survey_id = $1 and word_id is null order by form`,
+      [again.surveyId],
+    );
+
+    expect(again.sequencesEnumerated).toBeLessThan(first.sequencesEnumerated);
+    expect(again.surveyId).toBe(first.surveyId);
+    expect(stored.has("/pæt/")).toBe(false);
+    expect(counted).toStrictEqual({
+      gap: again.candidatesGap,
+      occupied: again.candidatesOccupied,
+    });
+    expect(storedGaps.map(({ form }) => form)).toStrictEqual(
+      again.gaps.map(({ form }) => form).toSorted(),
+    );
+    expect(again.candidatesGap).toBe(again.gaps.length);
+  });
+
   it("canonicalizes the parameters, so spelling out the defaults finds the same survey", async () => {
     expect.hasAssertions();
 

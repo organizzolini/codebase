@@ -17,6 +17,7 @@ import {
   PAIRS_SQL,
   PHONOTACTIC_COUNTS_SQL,
   PHONOTACTIC_GAPS_SQL,
+  PHONOTACTIC_PRUNE_SQL,
   PHONOTACTIC_SURVEY_KIND,
   PHONOTACTIC_SURVEY_SQL,
   SEGMENTS_SQL,
@@ -60,7 +61,7 @@ export class SurveyPhonotacticService {
 
   // 🔏 Private Methods
 
-  /** Writes the gap rows in batches, relinking any whose word or score changed, and returns how many rows it inserted. */
+  /** Writes the gap rows in batches, relinks any whose word or score changed, prunes the rest of the survey's, and returns how many rows it inserted. */
   private async insertGaps(
     manager: EntityManager,
     surveyId: string,
@@ -82,6 +83,11 @@ export class SurveyPhonotacticService {
 
       created += written.filter(({ inserted }) => inserted).length;
     }
+
+    await manager.query(PHONOTACTIC_PRUNE_SQL, [
+      surveyId,
+      rows.map(({ form }) => form),
+    ]);
 
     return created;
   }

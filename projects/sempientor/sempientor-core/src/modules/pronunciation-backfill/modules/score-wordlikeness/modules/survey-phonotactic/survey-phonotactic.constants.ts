@@ -69,6 +69,12 @@ export const PHONOTACTIC_GAPS_SQL = `
         is distinct from (excluded.word_id, excluded.score)
   returning (xmax = 0) as inserted`;
 
+// $1 is the survey, $2 the forms this run wrote; a row of an earlier run that no longer enumerates is removed.
+/** Removes the survey's rows this run did not write, so the stored rows are the run's. */
+export const PHONOTACTIC_PRUNE_SQL = `
+  delete from phonotactic_gaps
+   where survey_id = $1 and form <> all($2::text[])`;
+
 // $1 is the survey; a row with a word is attested, one without is a gap.
 /** Counts the survey's rows a word carries the sound of, and those it does not. */
 export const PHONOTACTIC_COUNTS_SQL = `
