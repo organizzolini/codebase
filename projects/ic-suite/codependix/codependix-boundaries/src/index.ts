@@ -18,6 +18,12 @@ export type {
   JudgedBoundaryFinding,
   LevelCheckArguments,
 } from "./modules/boundary-check/boundary-check.types";
+export type {
+  BoundaryEdge,
+  BoundaryGraph,
+  BoundaryNode,
+  BoundaryViolation,
+} from "./modules/boundary-check/boundary-check.types";
 // 📤 Exports
 export {
   CYCLE_SEPARATOR,
@@ -29,10 +35,6 @@ export { BoundariesModule } from "./modules/boundary-check/modules/boundaries/bo
 export { BoundariesService } from "./modules/boundary-check/modules/boundaries/boundaries.service";
 export type {
   BoundaryCycle,
-  BoundaryEdge,
-  BoundaryGraph,
-  BoundaryNode,
-  BoundaryViolation,
   EvaluateBoundariesArguments,
   FindCyclesArguments,
 } from "./modules/boundary-check/modules/boundaries/boundaries.types";

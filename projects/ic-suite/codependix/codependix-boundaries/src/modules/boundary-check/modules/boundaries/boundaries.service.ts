@@ -13,8 +13,8 @@ import type {
   BoundaryGraph,
   BoundaryNode,
   BoundaryViolation,
-  EvaluateBoundariesArguments,
-} from "./boundaries.types";
+} from "../../boundary-check.types";
+import type { EvaluateBoundariesArguments } from "./boundaries.types";
 import type {
   CodependixBoundaryAccessRule,
   CodependixBoundaryAcyclicRule,

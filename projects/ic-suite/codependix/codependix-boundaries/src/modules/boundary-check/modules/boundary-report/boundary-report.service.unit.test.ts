@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundaryReportService } from "./boundary-report.service";
 
-import type { BoundaryViolation } from "../boundaries/boundaries.types";
+import type { BoundaryViolation } from "../../boundary-check.types";
 
 /** Builds a violation, defaulting everything a test does not care about. */
 function buildViolation(

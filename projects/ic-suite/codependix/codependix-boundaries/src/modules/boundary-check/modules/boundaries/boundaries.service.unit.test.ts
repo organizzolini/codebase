@@ -6,7 +6,7 @@ import { BoundariesService } from "./boundaries.service";
 import { BoundaryCyclesService } from "./modules/boundary-cycles/boundary-cycles.service";
 import { BoundarySelectorService } from "./modules/boundary-selector/boundary-selector.service";
 
-import type { BoundaryGraph, BoundaryNode } from "./boundaries.types";
+import type { BoundaryGraph, BoundaryNode } from "../../boundary-check.types";
 import type { CodependixBoundaryRule } from "@codependix/configuration";
 
 /**

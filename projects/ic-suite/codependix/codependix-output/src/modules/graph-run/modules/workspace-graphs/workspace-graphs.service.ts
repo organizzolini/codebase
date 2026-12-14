@@ -27,8 +27,8 @@ import type {
   FileImportsWorkspaceGraphExport,
   NestjsModulesWorkspaceGraphExport,
   NxWorkspaceGraphExport,
+  WorkspaceGraphRunOutcome,
 } from "../../graph-run.types";
-import type { WorkspaceGraphRunOutcome } from "./workspace-graphs.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
 import type {

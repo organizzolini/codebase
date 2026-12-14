@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundaryCyclesService } from "./boundary-cycles.service";
 
-import type { BoundaryEdge } from "../../boundaries.types";
+import type { BoundaryEdge } from "../../../../boundary-check.types";
 
 /** Builds edges from `"a>b"` shorthand, so a fixture reads as a graph. */
 function buildEdges(shorthand: string[]): BoundaryEdge[] {

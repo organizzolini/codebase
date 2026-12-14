@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type { BoundaryNode } from "../../boundaries.types";
+import type { BoundaryNode } from "../../../../boundary-check.types";
 import type { CodependixBoundarySelector } from "@codependix/configuration";
 
 /**

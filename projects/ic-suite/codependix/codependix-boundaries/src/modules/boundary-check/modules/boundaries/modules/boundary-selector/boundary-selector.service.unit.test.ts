@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { BoundarySelectorService } from "./boundary-selector.service";
 
-import type { BoundaryNode } from "../../boundaries.types";
+import type { BoundaryNode } from "../../../../boundary-check.types";
 
 const PROJECT_NODE: BoundaryNode = {
   id: "codependix-nx-projects",

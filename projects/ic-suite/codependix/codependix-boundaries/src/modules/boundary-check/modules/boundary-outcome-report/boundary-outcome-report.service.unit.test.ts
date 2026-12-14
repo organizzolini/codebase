@@ -9,9 +9,9 @@ import { BoundaryOutcomeReportService } from "./boundary-outcome-report.service"
 import type {
   BoundaryCheckFailure,
   BoundaryCheckOutcome,
+  BoundaryViolation,
   JudgedBoundaryFinding,
 } from "../../boundary-check.types";
-import type { BoundaryViolation } from "../boundaries/boundaries.types";
 
 /** Builds a judged failure, defaulting everything a test does not care about. */
 function buildFailure(

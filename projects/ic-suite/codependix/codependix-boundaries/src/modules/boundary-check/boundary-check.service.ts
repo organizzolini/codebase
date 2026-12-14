@@ -18,15 +18,13 @@ import type {
   BoundaryCheckContext,
   BoundaryCheckFailure,
   BoundaryCheckOutcome,
+  BoundaryGraph,
   BoundaryLevelOutcome,
   BoundaryVerdict,
-  LevelCheckArguments,
-} from "./boundary-check.types";
-import type {
-  BoundaryGraph,
   BoundaryViolation,
   CodependixBoundaryLevel,
-} from "./modules/boundaries/boundaries.types";
+  LevelCheckArguments,
+} from "./boundary-check.types";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,

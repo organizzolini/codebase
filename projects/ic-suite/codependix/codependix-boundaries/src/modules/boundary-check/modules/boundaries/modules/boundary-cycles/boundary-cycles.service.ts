@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import type { BoundaryEdge } from "../../../../boundary-check.types";
 import type {
   BoundaryCycle,
-  BoundaryEdge,
   CycleWalkState,
   FindCyclesArguments,
 } from "../../boundaries.types";

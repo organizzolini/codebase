@@ -2,10 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type {
-  BoundaryGraph,
-  BoundaryNode,
-} from "../boundaries/boundaries.types";
+import type { BoundaryGraph, BoundaryNode } from "../../boundary-check.types";
 import type {
   PythonImportGraph,
   TypescriptImportGraph,

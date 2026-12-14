@@ -17,11 +17,11 @@ import { BoundariesService } from "./modules/boundaries/boundaries.service";
 import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
 import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
-import type { BoundaryCheckContext } from "./boundary-check.types";
 import type {
+  BoundaryCheckContext,
   BoundaryGraph,
   BoundaryViolation,
-} from "./modules/boundaries/boundaries.types";
+} from "./boundary-check.types";
 import type {
   CodependixBoundaryRule,
   CodependixGraphType,

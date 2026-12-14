@@ -1,10 +1,6 @@
 // 🏷️ Types
 
 import type {
-  BoundaryViolation,
-  CodependixBoundaryLevel,
-} from "./modules/boundaries/boundaries.types";
-import type {
   CodependixBoundaryRule,
   CodependixGraphType,
   ResolvedCodependixConfiguration,
@@ -57,10 +53,38 @@ export interface BoundaryCheckOutcome {
   readonly violations: JudgedBoundaryFinding<BoundaryViolation>[];
 }
 
+/** One dependency edge; `implicit` marks Nx `implicitDependencies`. */
+export interface BoundaryEdge {
+  readonly implicit?: boolean | undefined;
+  readonly source: string;
+  readonly target: string;
+}
+
+/** A built graph, reduced to what rule evaluation needs. */
+export interface BoundaryGraph {
+  readonly edges: readonly BoundaryEdge[];
+  /** Which of codependix's four levels this graph was built at. */
+  readonly level: CodependixBoundaryLevel;
+  readonly nodes: readonly BoundaryNode[];
+  /**
+   * What the graph covers: an Nx project name, or the workspace.
+   * Reported beside each violation, since file paths alone omit the project.
+   */
+  readonly scope: string;
+}
+
 /** What every level found, charged but not yet judged. */
 export interface BoundaryLevelOutcome {
   readonly failures: BoundaryCheckFailure[];
   readonly violations: BoundaryViolation[];
+}
+
+/** One graph node; levels carry different optional fields. */
+export interface BoundaryNode {
+  readonly id: string;
+  readonly path?: string | undefined;
+  readonly project?: string | undefined;
+  readonly tags?: readonly string[] | undefined;
 }
 
 /** Boundary findings as `--format json` prints them. */
@@ -104,6 +128,35 @@ export interface BoundaryReportViolation {
 
 /** `"fail"` when a charged project is judged, else `"note"`. */
 export type BoundaryVerdict = "fail" | "note";
+
+/** One edge, or one cycle, breaking one declared rule. */
+export interface BoundaryViolation {
+  /**
+   * The whole cycle, closing node repeated, for an `acyclic` rule.
+   * Absent for an access rule, which has no path.
+   */
+  readonly cycle: readonly string[] | undefined;
+  readonly level: CodependixBoundaryLevel;
+  /** The sentence reported, whether the rule's own or the generated one. */
+  readonly message: string;
+  /**
+   * Projects this violation is charged to, sorted: an access rule's source,
+   * or every project owning a cycle node. Decides whether the run fails.
+   */
+  readonly projects: readonly string[];
+  /** The `name` of the rule that reported it. */
+  readonly rule: string;
+  readonly scope: string;
+  readonly source: string;
+  readonly target: string;
+}
+
+/** Level a graph is built at; finer than `CodependixGraphType`. */
+export type CodependixBoundaryLevel =
+  | "nestjsModules"
+  | "nxProjects"
+  | "python"
+  | "typescript";
 
 /** Arguments accepted when collecting one graph's failure. */
 export interface CollectFailureArguments {

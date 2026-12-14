@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { BoundaryViolation } from "../boundaries/boundaries.types";
+import type { BoundaryViolation } from "../../boundary-check.types";
 
 /**
  * Renders violations into the lines a run prints, since this package knows what a finding means.

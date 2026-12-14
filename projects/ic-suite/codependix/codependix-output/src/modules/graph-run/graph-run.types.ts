@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { CodependixGraphType } from "@codependix/configuration";
-import type { GraphRunOutcome } from "@codependix/core";
+import type { GraphRunOutcome, ProjectRunResult } from "@codependix/core";
 import type {
   FileImportsWorkspaceGraph,
   PythonImportGraph,
@@ -60,3 +60,14 @@ export type PythonImportGraphExport = PythonImportGraph;
 
 /** One project's TypeScript file import export, kept apart from `TypescriptImportGraph`. */
 export type TypescriptImportGraphExport = TypescriptImportGraph;
+
+/** One whole-workspace graph pass's outcome. */
+export interface WorkspaceGraphRunOutcome {
+  /**
+   * The graph's own data for combined output. Populated whenever the workspace
+   * target is not `"none"`, even if no destination was written.
+   */
+  entry: CombinedGraphEntry | undefined;
+  /** The delivery outcome, or `undefined` when nothing was configured to deliver. */
+  result: ProjectRunResult | undefined;
+}

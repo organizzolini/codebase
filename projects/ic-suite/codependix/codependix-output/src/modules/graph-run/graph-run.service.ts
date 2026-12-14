@@ -19,8 +19,8 @@ import type {
   CombinedGraphExports,
   GraphTypePassOutcome,
   MapRunResult,
+  WorkspaceGraphRunOutcome,
 } from "./graph-run.types";
-import type { WorkspaceGraphRunOutcome } from "./modules/workspace-graphs/workspace-graphs.types";
 import type { GraphRunContext } from "@codependix/boundaries";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/core";
 
