@@ -27,11 +27,10 @@ export function addMorphemizeSummaries(
     entriesRead: first.entriesRead + second.entriesRead,
     linesRead: first.linesRead + second.linesRead,
     malformed: first.malformed + second.malformed,
-    morphemizationsWritten:
-      first.morphemizationsWritten + second.morphemizationsWritten,
     otherLanguage: first.otherLanguage + second.otherLanguage,
     partsWritten: first.partsWritten + second.partsWritten,
     resumedFrom: first.resumedFrom,
+    splitsWritten: first.splitsWritten + second.splitsWritten,
     unmatched: first.unmatched + second.unmatched,
     unmorphemized: first.unmorphemized + second.unmorphemized,
   };

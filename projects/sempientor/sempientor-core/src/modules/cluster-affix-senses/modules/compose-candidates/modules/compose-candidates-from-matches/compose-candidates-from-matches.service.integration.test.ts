@@ -25,7 +25,6 @@ import {
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../testing/review-survey";
-import { splitsFromWordAffixes } from "../../../../../../../testing/splits";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { EmbeddingWidthError } from "../../../../../embed-senses/embed-senses.constants";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
@@ -163,9 +162,10 @@ describe(ComposeCandidatesFromMatchesService, () => {
     >(
       `select a.id as "morphemeId", m.id as "senseId",
               coalesce(m.definition, '') as gloss,
-              (select count(*) from morpheme_sense_members x where x.affix_id = a.id)::int as "memberCount"
-         from affixes a
-         join morpheme_senses m on m.affix_id = a.id
+              (select count(*) from morpheme_sense_members x
+                where x.sense_id in (select id from morpheme_senses where morpheme_id = a.id))::int as "memberCount"
+         from morphemes a
+         join morpheme_senses m on m.morpheme_id = a.id
         where a.kind::text = $2 and a.form = $1
         order by m.position limit 1`,
       [form, kind],
@@ -282,7 +282,6 @@ describe(ComposeCandidatesFromMatchesService, () => {
       .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    await splitsFromWordAffixes(database.dataSource);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

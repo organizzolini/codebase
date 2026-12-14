@@ -11,7 +11,7 @@ import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../../../testing/coinage-readings";
+} from "../../../../../../../testing/coinages";
 import { ExportCandidatesModule } from "../export-candidates/export-candidates.module";
 import { ExportCandidatesService } from "../export-candidates/export-candidates.service";
 
@@ -95,7 +95,7 @@ describe(ImportReviewService, () => {
       { definition: null | string; reviewDecision: null | string }[]
     >(
       `select review_decision as "reviewDecision", definition
-         from coinage_readings where id = $1`,
+         from coinages where id = $1`,
       [id],
     );
 
@@ -116,7 +116,7 @@ describe(ImportReviewService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+      "truncate table coinage_parts, coinages, surveys, morphemes, words cascade",
     );
     surveyId = await seedSurvey(database.dataSource, "import");
     unPrefix = await seedMorpheme(database.dataSource, "un", "prefix");

@@ -13,7 +13,7 @@ import {
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../../../testing/coinage-readings";
+} from "../../../../../../../testing/coinages";
 import { isPlainExistingWord } from "../../compose-candidates.utilities";
 
 import { SurveyNotFoundError } from "./export-candidates.constants";
@@ -75,7 +75,7 @@ describe(ExportCandidatesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+      "truncate table coinage_parts, coinages, surveys, morphemes, words cascade",
     );
     surveyId = await seedSurvey(database.dataSource, "export");
     unPrefix = await seedMorpheme(database.dataSource, "un", "prefix");

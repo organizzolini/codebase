@@ -11,7 +11,7 @@ import {
   seedMorpheme,
   seedReading,
   seedSurvey,
-} from "../../../../../../../testing/coinage-readings";
+} from "../../../../../../../testing/coinages";
 import { DraftingModel } from "../../../../../../../testing/drafting-model";
 import { forgetRuns } from "../../../../../../../testing/forget-runs";
 import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
@@ -68,7 +68,7 @@ describe(DefineCoinagesService, () => {
   async function definitions(): Promise<Record<string, string>> {
     const rows = await database.dataSource.query<
       { definition: null | string; form: string }[]
-    >(`select form, definition from coinage_readings order by form`);
+    >(`select form, definition from coinages order by form`);
 
     return Object.fromEntries(
       rows.map(({ definition, form }) => [form, definition ?? "-"]),
@@ -88,7 +88,7 @@ describe(DefineCoinagesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+      "truncate table coinage_parts, coinages, surveys, morphemes, words cascade",
     );
     await forgetRuns(database);
     surveyId = await seedSurvey(database.dataSource, "define");

@@ -12,18 +12,16 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../testing/line-files";
-import { splitsFromWordAffixes } from "../../../../../testing/splits";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
 import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
-import { DiscoverAffixesModule } from "../../../morphemize/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../../../morphemize/modules/discover-affixes/discover-affixes.service";
 
 import { DiffAffixSensesModule } from "./diff-affix-senses.module";
 import { DiffAffixSensesService } from "./diff-affix-senses.service";
@@ -123,7 +121,7 @@ describe(DiffAffixSensesService, () => {
   ): Promise<void> {
     await database.dataSource.query(
       `update morpheme_senses set definition = case position when 0 then $1 else $2 end
-        where affix_id = (select id from affixes where form = 'un' and kind = 'prefix')`,
+        where morpheme_id = (select id from morphemes where form = 'un' and kind = 'prefix')`,
       [reversive, negative],
     );
   }
@@ -140,7 +138,6 @@ describe(DiffAffixSensesService, () => {
       extensions: ["vector"],
       imports: [
         IngestionModule,
-        DiscoverAffixesModule,
         ClusterAffixSensesModule,
         DiffAffixSensesModule,
       ],
@@ -152,15 +149,17 @@ describe(DiffAffixSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
+      "truncate table senses, pronunciations, words cascade",
     );
     await database.module
       .get(IngestionService)
       .ingestFile(
         await writeStreamFile(stream([...wordLines, ...affixLines]), "jsonl"),
       );
-    await database.module.get(DiscoverAffixesService).discoverAffixes();
-    await splitsFromWordAffixes(database.dataSource);
+    await splitWordsByAffix(database.dataSource, [
+      ["un", "prefix"],
+      ["er", "suffix"],
+    ]);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

@@ -30,7 +30,7 @@ import type {
 import type {
   SyntaxCandidate,
   SyntaxFormat,
-  SyntaxMorphemeForm,
+  SyntaxMorpheme,
   SyntaxPart,
   SyntaxRanked,
   SyntaxReading,
@@ -149,7 +149,7 @@ export function matchNotes(
 /** The ordered `morpheme_id:sense_id` list of a candidate's parts joined by `|`, or undefined when a part's morpheme is not stored. */
 export function partsKeyOf(
   parts: readonly CandidatePart[],
-  forms: readonly SyntaxMorphemeForm[],
+  forms: readonly SyntaxMorpheme[],
 ): string | undefined {
   const ids = new Map(forms.map((stored) => [morphemeKey(stored), stored.id]));
   const keys = parts
@@ -408,7 +408,7 @@ function messageOf(error: unknown): string {
 function morphemeKey({
   form,
   kind,
-}: Pick<SyntaxMorphemeForm, "form" | "kind">): string {
+}: Pick<SyntaxMorpheme, "form" | "kind">): string {
   return `${kind}:${form}`;
 }
 

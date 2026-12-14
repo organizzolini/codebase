@@ -127,8 +127,7 @@ describe(LearnPhonotacticsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      `truncate table ingestion_checkpoints, pronunciations, senses, words,
-         phonotactic_segments, phonotactic_biphones cascade`,
+      `truncate table pronunciations, senses, words, phonotactic_segments, phonotactic_biphones cascade`,
     );
     await lexicon.ingestFile(
       await writeStreamFile(streamOf(lexiconLines), "jsonl"),

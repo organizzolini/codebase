@@ -33,6 +33,7 @@ const LEXICON_ENTRIES = 41;
 /** What `morphemize` makes of the fixture: seven decomposed words, the rest unmorphemized. */
 const FIXTURE_DECOMPOSED = 7;
 const FIXTURE_PARTS = 14;
+const FIXTURE_SPLITS = 7;
 
 /** The reading of a word as `[position, form, kind]` triples. */
 type Reading = [number, string, string][];
@@ -89,68 +90,53 @@ describe(MorphemizeService, () => {
     };
   }
 
-  /** The readings of a word, by alternative, as ordered triples. */
+  /** The stated splits of a word, by split number, as ordered triples. */
   async function readingsOf(
     lemma: string,
     partOfSpeech: string,
     etymologyNumber = 0,
-  ): Promise<{ parts: Reading; status: string }[]> {
+  ): Promise<{ parts: Reading }[]> {
     const rows = await database.dataSource.query<
-      {
-        alternative: number;
-        form: null | string;
-        kind: null | string;
-        position: null | number;
-        status: string;
-      }[]
+      { form: string; kind: string; position: number; split: number }[]
     >(
-      `select m.alternative, m.status, p.position,
-              coalesce(e.form, f.form) as form, coalesce(e.kind::text, f.kind::text) as kind
-         from morphemizations m
-         join words w on w.id = m.word_id
-         left join morphemization_parts p on p.morphemization_id = m.id
-         left join morphemes e on e.id = p.root_id
-         left join affixes f on f.id = p.affix_id
+      `select wm.split, wm.position, m.form, m.kind::text as kind
+         from word_morphemes wm
+         join words w on w.id = wm.word_id
+         join morphemes m on m.id = wm.morpheme_id
         where w.lemma = $1 and w.part_of_speech = $2 and w.etymology_number = $3
-        order by m.alternative, p.position`,
+          and wm.in_wiktionary
+        order by wm.split, wm.position`,
       [lemma, partOfSpeech, etymologyNumber],
     );
-    const byAlternative = new Map<number, { parts: Reading; status: string }>();
+    const bySplit = new Map<number, { parts: Reading }>();
 
-    for (const { alternative, form, kind, position, status } of rows) {
-      const reading = byAlternative.get(alternative) ?? { parts: [], status };
+    for (const { form, kind, position, split } of rows) {
+      const reading = bySplit.get(split) ?? { parts: [] };
 
-      if (position !== null) {
-        reading.parts.push([position, form ?? "", kind ?? ""]);
-      }
-
-      byAlternative.set(alternative, reading);
+      reading.parts.push([position, form, kind]);
+      bySplit.set(split, reading);
     }
 
-    return [...byAlternative.values()];
+    return [...bySplit.values()];
   }
 
-  /** Every morphemization with its parts, and the affixes and morphemes, without generated columns. */
+  /** Every stated split and every morpheme, without generated columns. */
   async function snapshot(): Promise<unknown[]> {
     const query = async (sql: string): Promise<unknown[]> =>
       database.dataSource.query(sql);
 
     return Promise.all([
       query(
-        `select w.lemma, w.part_of_speech, w.etymology_number, m.alternative, m.status,
-                p.position, coalesce(e.form, f.form) as form,
-                coalesce(e.kind::text, f.kind::text) as kind
-           from morphemizations m
-           join words w on w.id = m.word_id
-           left join morphemization_parts p on p.morphemization_id = m.id
-           left join morphemes e on e.id = p.root_id
-           left join affixes f on f.id = p.affix_id
-          order by 1, 2, 3, 4, 6`,
+        `select w.lemma, w.part_of_speech, w.etymology_number, wm.split,
+                wm.position, m.form, m.kind::text as kind
+           from word_morphemes wm
+           join words w on w.id = wm.word_id
+           join morphemes m on m.id = wm.morpheme_id
+          order by 1, 2, 3, 4, 5`,
       ),
       query(
-        "select language, form, kind, attested from affixes order by 1, 2, 3",
+        "select language, form, kind, in_wiktionary from morphemes order by 1, 2, 3",
       ),
-      query("select language, form, kind from morphemes order by 1, 2, 3"),
     ]);
   }
 
@@ -181,7 +167,7 @@ describe(MorphemizeService, () => {
               wm.in_wiktionary as "inWiktionary", hw.lemma as "wordLemma"
          from word_morphemes wm
          join words w on w.id = wm.word_id
-         join morpheme_forms m on m.id = wm.morpheme_id
+         join morphemes m on m.id = wm.morpheme_id
          left join words hw on hw.id = m.word_id
         where w.lemma = $1 and w.part_of_speech = $2
         order by wm.split, wm.position`,
@@ -217,7 +203,7 @@ describe(MorphemizeService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table morphemes, senses, pronunciations, words cascade",
     );
     await lexicon.ingestFile(await writeLinesFile(lexiconLines));
   });
@@ -240,10 +226,10 @@ describe(MorphemizeService, () => {
       entriesRead: LEXICON_ENTRIES,
       linesRead: LEXICON_ENTRIES,
       malformed: 0,
-      morphemizationsWritten: LEXICON_ENTRIES,
       otherLanguage: 0,
       partsWritten: FIXTURE_PARTS,
       resumedFrom: 0,
+      splitsWritten: FIXTURE_SPLITS,
       unmatched: 0,
       unmorphemized: LEXICON_ENTRIES - FIXTURE_DECOMPOSED,
     });
@@ -253,7 +239,6 @@ describe(MorphemizeService, () => {
           [0, "un", "prefix"],
           [1, "doable", "root"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(readingsOf("undoable", "adj", 2)).resolves.toStrictEqual([
@@ -262,7 +247,6 @@ describe(MorphemizeService, () => {
           [0, "undo", "root"],
           [1, "able", "suffix"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(readingsOf("unhappy", "noun")).resolves.toStrictEqual([
@@ -271,7 +255,6 @@ describe(MorphemizeService, () => {
           [0, "un", "prefix"],
           [1, "happy", "root"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(readingsOf("abolitionist", "adj")).resolves.toStrictEqual([
@@ -280,7 +263,6 @@ describe(MorphemizeService, () => {
           [0, "abolition", "root"],
           [1, "ist", "suffix"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(readingsOf("anglophone", "noun")).resolves.toStrictEqual([
@@ -289,7 +271,6 @@ describe(MorphemizeService, () => {
           [0, "anglo", "prefix"],
           [1, "phone", "suffix"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(readingsOf("blackboard", "noun")).resolves.toStrictEqual([
@@ -298,21 +279,21 @@ describe(MorphemizeService, () => {
           [0, "black", "root"],
           [1, "board", "root"],
         ],
-        status: "decomposed",
       },
     ]);
   });
 
-  it("records each prefix and suffix as an attested affix and writes no affix morpheme", async () => {
+  it("records each prefix and suffix as a morpheme the dictionary states", async () => {
     expect.hasAssertions();
 
     await morphemize.morphemizeFile(await writeLinesFile(lexiconLines));
 
     const rows = await database.dataSource.query<
-      { attested: boolean; form: string; kind: string; wordCount: number }[]
+      { form: string; inWiktionary: boolean; kind: string; wordCount: number }[]
     >(
-      `select form, kind::text as kind, attested, word_count::int as "wordCount"
-         from affixes order by kind, form`,
+      `select form, kind::text as kind, in_wiktionary as "inWiktionary",
+              word_count::int as "wordCount"
+         from morphemes where kind in ('prefix', 'suffix') order by kind, form`,
     );
 
     expect(rows).toStrictEqual(
@@ -328,24 +309,19 @@ describe(MorphemizeService, () => {
           `${kindA}${formA}`.localeCompare(`${kindB}${formB}`),
         )
         .map(([form, kind]) => ({
-          attested: true,
           form,
+          inWiktionary: true,
           kind,
           wordCount: 0,
         })),
     );
-    await expect(
-      database.dataSource.query(
-        "select 1 from morphemes where kind in ('prefix', 'suffix')",
-      ),
-    ).resolves.toStrictEqual([]);
   });
 
-  it("attests an existing affix a template declares and leaves its word count", async () => {
+  it("marks an existing affix a template declares as stated and leaves its word count", async () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "insert into affixes (form, kind, attested, word_count) values ('un', 'prefix', false, 5)",
+      "insert into morphemes (form, kind, language, in_wiktionary, word_count) values ('un', 'prefix', 'en', false, 5)",
     );
     await morphemize.morphemizeFile(
       await writeLinesFile([
@@ -355,16 +331,16 @@ describe(MorphemizeService, () => {
 
     await expect(
       database.dataSource.query(
-        `select attested, word_count::int as "wordCount" from affixes`,
+        `select in_wiktionary as "inWiktionary", word_count::int as "wordCount"
+           from morphemes where form = 'un'`,
       ),
-    ).resolves.toStrictEqual([{ attested: true, wordCount: 5 }]);
+    ).resolves.toStrictEqual([{ inWiktionary: true, wordCount: 5 }]);
     await expect(readingsOf("unhappy", "noun")).resolves.toStrictEqual([
       {
         parts: [
           [0, "un", "prefix"],
           [1, "happy", "root"],
         ],
-        status: "decomposed",
       },
     ]);
   });
@@ -383,29 +359,20 @@ describe(MorphemizeService, () => {
           [0, "sesquipedalian", "root"],
           [1, "ism", "suffix"],
         ],
-        status: "decomposed",
       },
     ]);
   });
 
-  it("records words the source does not decompose as unmorphemized, with no parts", async () => {
+  it("records no split for a word the source does not decompose", async () => {
     expect.hasAssertions();
 
     await morphemize.morphemizeFile(await writeLinesFile(lexiconLines));
 
-    await expect(readingsOf("cat", "verb", 2)).resolves.toStrictEqual([
-      { parts: [], status: "unmorphemized" },
-    ]);
-    await expect(readingsOf("swop", "noun", 2)).resolves.toStrictEqual([
-      { parts: [], status: "unmorphemized" },
-    ]);
-    await expect(countOf("morphemizations")).resolves.toBe(LEXICON_ENTRIES - 1);
+    await expect(readingsOf("cat", "verb", 2)).resolves.toStrictEqual([]);
+    await expect(readingsOf("swop", "noun", 2)).resolves.toStrictEqual([]);
     await expect(
-      database.dataSource.query(
-        `select 1 from morphemizations m join morphemization_parts p on p.morphemization_id = m.id
-          where m.status = 'unmorphemized'`,
-      ),
-    ).resolves.toStrictEqual([]);
+      database.dataSource.query("select distinct word_id from word_morphemes"),
+    ).resolves.toHaveLength(FIXTURE_DECOMPOSED);
   });
 
   it("leaves the graph unchanged when run again", async () => {
@@ -415,21 +382,9 @@ describe(MorphemizeService, () => {
 
     await morphemize.morphemizeFile(file);
 
-    const before = await Promise.all([
-      countOf("morphemes"),
-      countOf("morphemizations"),
-      countOf("morphemization_parts"),
-      countOf("morpheme_forms"),
-      countOf("word_morphemes"),
-    ]);
+    const before = await snapshot();
     const again = await morphemize.morphemizeFile(file);
-    const after = await Promise.all([
-      countOf("morphemes"),
-      countOf("morphemizations"),
-      countOf("morphemization_parts"),
-      countOf("morpheme_forms"),
-      countOf("word_morphemes"),
-    ]);
+    const after = await snapshot();
 
     expect(after).toStrictEqual(before);
     expect(again).toMatchObject({
@@ -466,10 +421,8 @@ describe(MorphemizeService, () => {
           [0, "un", "prefix"],
           [1, "doable", "root"],
         ],
-        status: "decomposed",
       },
     ]);
-    await expect(countOf("morphemization_parts")).resolves.toBe(2);
     await expect(splitsOf("undoable", "adj")).resolves.toStrictEqual([
       expect.objectContaining({ form: "un", position: 0, split: 1 }),
       expect.objectContaining({ form: "doable", position: 1, split: 1 }),
@@ -493,7 +446,6 @@ describe(MorphemizeService, () => {
     await morphemize.morphemizeFile(await writeLinesFile([one]));
 
     await expect(readingsOf("undoable", "adj", 1)).resolves.toHaveLength(1);
-    await expect(countOf("morphemization_parts")).resolves.toBe(2);
     await expect(splitsOf("undoable", "adj")).resolves.toStrictEqual([
       expect.objectContaining({ form: "un", position: 0, split: 1 }),
       expect.objectContaining({ form: "doable", position: 1, split: 1 }),
@@ -519,11 +471,10 @@ describe(MorphemizeService, () => {
           [1, "do", "root"],
           [2, "able", "root"],
         ],
-        status: "decomposed",
       },
     ]);
     await expect(countOf("morphemes")).resolves.toBe(3);
-    await expect(countOf("morphemization_parts")).resolves.toBe(3);
+    await expect(countOf("word_morphemes")).resolves.toBe(3);
   });
 
   it("keeps what another word still uses when one word drops its decomposition", async () => {
@@ -536,13 +487,12 @@ describe(MorphemizeService, () => {
     await morphemize.morphemizeFile(await writeLinesFile([undoable, unhappy]));
     await morphemize.morphemizeFile(await writeLinesFile([bare]));
 
-    await expect(countOf("morphemes")).resolves.toBe(1);
-    await expect(countOf("affixes")).resolves.toBe(1);
+    await expect(countOf("morphemes")).resolves.toBe(2);
     await expect(readingsOf("unhappy", "noun")).resolves.toHaveLength(1);
-    await expect(countOf("morphemization_parts")).resolves.toBe(2);
+    await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
-  it("turns a decomposed word unmorphemized and strips its parts when the source drops the decomposition", async () => {
+  it("strips a word's split and its morphemes when the source drops the decomposition", async () => {
     expect.hasAssertions();
 
     const decomposed = withTemplates("undoable", "adj", [
@@ -553,10 +503,7 @@ describe(MorphemizeService, () => {
     await morphemize.morphemizeFile(await writeLinesFile([decomposed]));
     await morphemize.morphemizeFile(await writeLinesFile([bare]));
 
-    await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([
-      { parts: [], status: "unmorphemized" },
-    ]);
-    await expect(countOf("morphemization_parts")).resolves.toBe(0);
+    await expect(readingsOf("undoable", "adj", 1)).resolves.toStrictEqual([]);
     await expect(countOf("word_morphemes")).resolves.toBe(0);
   });
 
@@ -661,7 +608,7 @@ describe(MorphemizeService, () => {
       >(
         `select w.part_of_speech as "partOfSpeech",
                 w.etymology_number::int as "etymologyNumber"
-           from morpheme_forms m
+           from morphemes m
            join words w on w.id = m.word_id
           where m.form = 'bank' and m.kind = 'root'`,
       ),
@@ -706,7 +653,7 @@ describe(MorphemizeService, () => {
       otherLanguage: 1,
       unmatched: 1,
     });
-    await expect(countOf("morphemizations")).resolves.toBe(0);
+    await expect(countOf("word_morphemes")).resolves.toBe(0);
   });
 
   it("resumes at the committed byte offset and ends as a clean run does", async () => {
@@ -723,9 +670,7 @@ describe(MorphemizeService, () => {
 
     const clean = await snapshot();
 
-    await database.dataSource.query(
-      "truncate table affixes, morphemes, morphemizations cascade",
-    );
+    await database.dataSource.query("truncate table morphemes cascade");
 
     const file = await writeLinesFile(withWord("x\u0000y"));
 
@@ -742,7 +687,6 @@ describe(MorphemizeService, () => {
       resumedFrom: 16,
     });
     await expect(snapshot()).resolves.toStrictEqual(clean);
-    await expect(countOf("ingestion_checkpoints")).resolves.toBe(0);
   });
 
   it("a changed file size starts a new thread", async () => {

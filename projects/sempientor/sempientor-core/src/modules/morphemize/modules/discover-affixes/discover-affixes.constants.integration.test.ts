@@ -79,7 +79,7 @@ describe("discover affixes real splits", () => {
               rw.lemma as "rootWord"
          from word_morphemes wm
          join words w on w.id = wm.word_id
-         join morpheme_forms f on f.id = wm.morpheme_id
+         join morphemes f on f.id = wm.morpheme_id
          left join words rw on rw.id = f.word_id
         where w.lemma = $1
         order by wm.split, wm.position`,
@@ -94,7 +94,7 @@ describe("discover affixes real splits", () => {
   ): Promise<FormRow | undefined> {
     const rows = await database.dataSource.query<FormRow[]>(
       `select id, in_wiktionary as "inWiktionary", word_count::int as "wordCount"
-         from morpheme_forms where language = 'en' and form = $1 and kind::text = $2`,
+         from morphemes where language = 'en' and form = $1 and kind::text = $2`,
       [form, kind],
     );
 
@@ -111,7 +111,7 @@ describe("discover affixes real splits", () => {
     >(
       `select s.part_of_speech as part, s.word_count::int as count
          from morpheme_speech_parts s
-         join morpheme_forms f on f.id = s.morpheme_id
+         join morphemes f on f.id = s.morpheme_id
         where f.form = $1 and f.kind::text = $2
         order by s.part_of_speech`,
       [form, kind],
@@ -123,7 +123,7 @@ describe("discover affixes real splits", () => {
   /** Everything the run writes to the new tables, ids and timestamps included. */
   async function newRows(): Promise<unknown[]> {
     return Promise.all(
-      ["morpheme_forms", "word_morphemes", "morpheme_speech_parts"].map(
+      ["morphemes", "word_morphemes", "morpheme_speech_parts"].map(
         async (table) =>
           database.dataSource.query<unknown[]>(
             `select * from ${table} order by id`,
@@ -153,9 +153,7 @@ describe("discover affixes real splits", () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      "truncate table affixes, morphemes, morpheme_forms, words cascade",
-    );
+    await database.dataSource.query("truncate table morphemes, words cascade");
     await database.dataSource.query(
       `insert into words (language, lemma, part_of_speech)
        select 'en', l, p from unnest($1::text[], $2::text[]) as t(l, p)`,
@@ -164,11 +162,11 @@ describe("discover affixes real splits", () => {
     // Wiktionary lists happiness as happy + ness and redo as re + do, and declares -s.
     await database.dataSource.query(
       `with roots as (
-         insert into morpheme_forms (form, kind, in_wiktionary, word_id)
+         insert into morphemes (form, kind, in_wiktionary, word_id)
          select w.lemma, 'root', true, w.id from words w
           where w.lemma in ('happy', 'do') returning id, form),
        affixes as (
-         insert into morpheme_forms (form, kind, in_wiktionary)
+         insert into morphemes (form, kind, in_wiktionary)
          values ('ness', 'suffix', true), ('s', 'suffix', true), ('re', 'prefix', true)
          returning id, form),
        splits (lemma, split, position, form, is_root) as (
@@ -348,7 +346,7 @@ describe("discover affixes real splits", () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "insert into morpheme_forms (form, kind, in_wiktionary) values ('e', 'suffix', true)",
+      "insert into morphemes (form, kind, in_wiktionary) values ('e', 'suffix', true)",
     );
     await discover.discoverAffixes();
 
@@ -402,8 +400,8 @@ describe("discover affixes real splits", () => {
     const un = await formOf("un", "prefix");
 
     await database.dataSource.query(
-      `insert into morpheme_senses (affix_id, morpheme_id, position)
-       select a.id, $1, 0 from affixes a where a.form = 'un' and a.kind = 'prefix'`,
+      `insert into morpheme_senses (morpheme_id, position, selected_parts_of_speech)
+       values ($1, 0, '{}')`,
       [un?.id],
     );
     await removeWords(["wrap"]);

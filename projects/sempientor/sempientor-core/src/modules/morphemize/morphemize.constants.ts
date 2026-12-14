@@ -16,10 +16,10 @@ export const EMPTY_MORPHEMIZE_SUMMARY = {
   entriesRead: 0,
   linesRead: 0,
   malformed: 0,
-  morphemizationsWritten: 0,
   otherLanguage: 0,
   partsWritten: 0,
   resumedFrom: 0,
+  splitsWritten: 0,
   unmatched: 0,
   unmorphemized: 0,
 } as const;

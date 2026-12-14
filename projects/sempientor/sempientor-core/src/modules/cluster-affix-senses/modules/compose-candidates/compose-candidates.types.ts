@@ -41,39 +41,15 @@ export type ComposeCandidatesInput = z.input<
   typeof composeCandidatesInputSchema
 >;
 
-/** What one composition run did, with one entry per sense that composed. */
+/** What one composition run did. */
 export interface ComposeCandidatesSummary {
-  /** Forms the run added to the survey. */
-  readonly candidatesCreated: number;
-
-  /** Forms the survey already held, left as they were. */
-  readonly candidatesExisting: number;
-
-  /** Forms of the survey no attested word occupies, after the run. */
-  readonly candidatesGap: number;
-
-  /** Forms of the survey an attested word occupies, after the run. */
-  readonly candidatesOccupied: number;
-
-  /** Occupant links the run added to the survey. */
-  readonly occupanciesCreated: number;
-
   /** Readings the run added to the survey. */
   readonly readingsCreated: number;
 
   /** Readings the survey holds after the run. */
   readonly readingsTotal: number;
 
-  /** The senses applied, heaviest first. */
-  readonly senses: SenseComposition[];
-
-  /** Senses skipped because their members show no base to attach to. */
-  readonly sensesSkipped: number;
-
-  /** Senses left out for fewer members than the productivity threshold. */
-  readonly sensesUnproductive: number;
-
-  /** The survey the candidates belong to. */
+  /** The survey the readings belong to. */
   readonly surveyId: string;
 }
 
@@ -122,16 +98,4 @@ export interface ReadingSense {
   readonly position: number;
   readonly selects: string[];
   readonly senseId: string;
-}
-
-/** A sense's profile with what it added to the survey. */
-export interface SenseComposition extends AffixSenseProfile {
-  readonly created: number;
-
-  /** How many affixes the forms it composed carry. */
-  readonly depth: number;
-  readonly existing: number;
-
-  /** Whether the per-sense cap left bases unused. */
-  readonly truncated: boolean;
 }

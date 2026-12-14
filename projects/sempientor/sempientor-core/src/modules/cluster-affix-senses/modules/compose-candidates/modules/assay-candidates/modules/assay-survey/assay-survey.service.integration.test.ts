@@ -204,7 +204,7 @@ describe(AssaySurveyService, () => {
   async function readings(): Promise<Map<string, StoredReading>> {
     const rows = await database.dataSource.query<StoredReading[]>(
       `select form, score, judge_rating, meaning_verdict, new_sense, nearest_word_id
-         from coinage_readings where survey_id = $1`,
+         from coinages where survey_id = $1`,
       [surveyId],
     );
 
@@ -240,7 +240,7 @@ describe(AssaySurveyService, () => {
     wordId: null | string,
   ): Promise<string> {
     const [row] = await database.dataSource.query<{ id: string }[]>(
-      `insert into morpheme_forms (form, kind, language, word_id, in_wiktionary)
+      `insert into morphemes (form, kind, language, word_id, in_wiktionary)
        values ($1, $2::morpheme_kind, 'en', $3, true) returning id`,
       [form, kind, wordId],
     );
@@ -255,15 +255,10 @@ describe(AssaySurveyService, () => {
     definition: string,
   ): Promise<{ morphemeId: string; senseId: string }> {
     const morphemeId = await addMorpheme(form, kind, null);
-    const [affix] = await database.dataSource.query<{ id: string }[]>(
-      `insert into affixes (form, kind, language) values ($1, $2::affix_kind, 'en')
-       returning id`,
-      [form, kind],
-    );
     const [sense] = await database.dataSource.query<{ id: string }[]>(
-      `insert into morpheme_senses (affix_id, morpheme_id, position, definition)
-       values ($1, $2, 0, $3) returning id`,
-      [affix?.id, morphemeId, definition],
+      `insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech)
+       values ($1, 0, $2, '{}') returning id`,
+      [morphemeId, definition],
     );
 
     return { morphemeId, senseId: sense?.id ?? "" };
@@ -280,7 +275,7 @@ describe(AssaySurveyService, () => {
   }): Promise<void> {
     const { affix, baseId, form, prefix, score, wordId } = input;
     const [reading] = await database.dataSource.query<{ id: string }[]>(
-      `insert into coinage_readings (survey_id, form, parts_key, score, word_id)
+      `insert into coinages (survey_id, form, parts_key, score, word_id)
        values ($1, $2, $3, $4, $5) returning id`,
       [
         surveyId,
@@ -302,7 +297,7 @@ describe(AssaySurveyService, () => {
 
     for (const [position, morphemeId, senseId] of parts) {
       await database.dataSource.query(
-        `insert into coinage_reading_parts (coinage_id, position, morpheme_id, sense_id)
+        `insert into coinage_parts (coinage_id, position, morpheme_id, sense_id)
          values ($1, $2, $3, $4)`,
         [reading?.id, position, morphemeId, senseId],
       );
@@ -383,7 +378,7 @@ describe(AssaySurveyService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table surveys, affixes, morpheme_forms, senses, words cascade",
+      "truncate table surveys, morphemes, senses, words cascade",
     );
     await forgetRuns(database);
     await seed();

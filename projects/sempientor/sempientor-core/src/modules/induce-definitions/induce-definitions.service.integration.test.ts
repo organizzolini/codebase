@@ -12,6 +12,7 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { splitWordsByAffix } from "../../../testing/affix-splits";
 import {
   directionOf,
   vectorOf,
@@ -20,7 +21,6 @@ import {
 import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { RecordingModel } from "../../../testing/recording-model";
-import { splitsFromWordAffixes } from "../../../testing/splits";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
@@ -28,8 +28,6 @@ import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
-import { DiscoverAffixesModule } from "../morphemize/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../morphemize/modules/discover-affixes/discover-affixes.service";
 
 import { MAX_DEFINITION_LENGTH } from "./induce-definitions.constants";
 import { InduceDefinitionsService } from "./induce-definitions.service";
@@ -88,7 +86,7 @@ describe(InduceDefinitionsService, () => {
     >(
       `select w.lemma, w.part_of_speech as "partOfSpeech", s.gloss
          from morpheme_sense_members t
-         join word_affixes l on l.id = t.word_affix_id
+         join word_morphemes l on l.id = t.word_morpheme_id
          join words w on w.id = l.word_id
          join senses s on s.id = t.word_sense_id
         where w.lemma = any($1::text[]) order by w.lemma, s.position`,
@@ -138,7 +136,7 @@ describe(InduceDefinitionsService, () => {
     return database.dataSource.query<Stored[]>(
       `select s.id, s.position, s.definition, s.induced_model as "inducedModel",
               s.induced_version as "inducedVersion"
-         from morpheme_senses s join affixes e on e.id = s.affix_id
+         from morpheme_senses s join morphemes e on e.id = s.morpheme_id
         where e.form = 'un' and e.kind = 'prefix' order by s.position`,
     );
   }
@@ -162,11 +160,7 @@ describe(InduceDefinitionsService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [
-        IngestionModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-      ],
+      imports: [IngestionModule, ClusterAffixSensesModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -174,14 +168,16 @@ describe(InduceDefinitionsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
+      "truncate table senses, pronunciations, words cascade",
     );
     await forgetRuns(database);
     await database.module
       .get(IngestionService)
       .ingestFile(await writeStreamFile(stream(), "jsonl"));
-    await database.module.get(DiscoverAffixesService).discoverAffixes();
-    await splitsFromWordAffixes(database.dataSource);
+    await splitWordsByAffix(database.dataSource, [
+      ["un", "prefix"],
+      ["er", "suffix"],
+    ]);
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -281,18 +277,17 @@ describe(InduceDefinitionsService, () => {
     expect(negative).toContain("(3 of 3)");
   });
 
-  it("writes the senses, members and parts of speech of a morpheme with no senses, and the legacy rows of one that had none", async () => {
+  it("writes the senses, members and parts of speech of a morpheme with no senses", async () => {
     expect.hasAssertions();
 
     // The reversive words' roots are spelled as a noun's word, the negative words' as an adjective's.
     await database.dataSource.query(
-      `update morpheme_forms r set word_id = (select id from words where lemma = x.lemma)
+      `update morphemes r set word_id = (select id from words where lemma = x.lemma)
          from (values ('clear', 'singer'), ('do', 'singer'), ('fold', 'singer'),
                       ('wrap', 'singer'), ('fair', 'newer'), ('happy', 'newer'),
                       ('kind', 'newer')) as x(stem, lemma)
         where r.kind = 'root' and r.form = x.stem`,
     );
-    await database.dataSource.query("delete from affixes");
     capture("reverses an action", "not");
 
     await serviceWith(recording()).induceDefinitions({ form: "un" });
@@ -300,15 +295,13 @@ describe(InduceDefinitionsService, () => {
     await expect(
       database.dataSource.query(
         `select s.position, s.definition, s.selected_parts_of_speech as parts,
-                s.morpheme_id = f.id as "onMorpheme", e.form, e.attested,
+                e.form, e.in_wiktionary as attested,
                 (select count(*) from morpheme_sense_members t
                   where t.sense_id = s.id and t.word_morpheme_id is not null)::int as members,
-                (select count(*) from word_affixes l where l.affix_id = e.id)::int as links,
+                (select count(*) from word_morphemes l where l.morpheme_id = e.id)::int as links,
                 s.embedding is not null as centroid
            from morpheme_senses s
-           join affixes e on e.id = s.affix_id
-           join morpheme_forms f on f.language = e.language and f.form = e.form
-            and f.kind::text = e.kind::text
+           join morphemes e on e.id = s.morpheme_id
           order by s.position`,
       ),
     ).resolves.toStrictEqual([
@@ -319,7 +312,6 @@ describe(InduceDefinitionsService, () => {
         form: "un",
         links: 7,
         members: 4,
-        onMorpheme: true,
         parts: ["noun"],
         position: 0,
       },
@@ -330,7 +322,6 @@ describe(InduceDefinitionsService, () => {
         form: "un",
         links: 7,
         members: 3,
-        onMorpheme: true,
         parts: ["adj"],
         position: 1,
       },
@@ -484,13 +475,13 @@ describe(InduceDefinitionsService, () => {
 
     // A second prefix on three of the words, narrower than un-, so it comes after it.
     await database.dataSource.query(
-      `insert into morpheme_forms (language, form, kind, word_count)
+      `insert into morphemes (language, form, kind, word_count)
        values ('en', 'dis', 'prefix', 3)`,
     );
     await database.dataSource.query(
       `insert into word_morphemes (word_id, split, position, morpheme_id)
        select m.word_id, 5, m.position,
-              case m.position when 0 then (select id from morpheme_forms where form = 'dis') else m.morpheme_id end
+              case m.position when 0 then (select id from morphemes where form = 'dis') else m.morpheme_id end
          from word_morphemes m join words w on w.id = m.word_id
         where w.lemma in ('unfair', 'unhappy', 'unkind') and m.split = 0`,
     );
@@ -508,7 +499,7 @@ describe(InduceDefinitionsService, () => {
     await expect(
       database.dataSource.query(
         `select e.form, s.definition from morpheme_senses s
-           join affixes e on e.id = s.affix_id order by e.form, s.position`,
+           join morphemes e on e.id = s.morpheme_id order by e.form, s.position`,
       ),
     ).resolves.toStrictEqual([
       { definition: "reverses an action", form: "un" },
@@ -529,7 +520,7 @@ describe(InduceDefinitionsService, () => {
     await expect(
       database.dataSource.query(
         `select e.form, s.definition from morpheme_senses s
-           join affixes e on e.id = s.affix_id order by e.form, s.position`,
+           join morphemes e on e.id = s.morpheme_id order by e.form, s.position`,
       ),
     ).resolves.toStrictEqual([
       { definition: "less", form: "dis" },

@@ -183,9 +183,9 @@ describe(EmbedSensesService, () => {
   ): Promise<void> {
     await database.dataSource.query(
       `with morpheme as (
-         insert into morpheme_forms (form, kind, language, word_count, in_wiktionary)
+         insert into morphemes (form, kind, language, word_count, in_wiktionary)
          values ($1, 'suffix', 'en', $2, true)
-         on conflict on constraint morpheme_forms_natural_key
+         on conflict on constraint morphemes_natural_key
          do update set word_count = excluded.word_count
          returning id)
        insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
@@ -231,7 +231,7 @@ describe(EmbedSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, morpheme_forms, word_morphemes, senses, pronunciations, words cascade",
+      "truncate table morphemes, word_morphemes, senses, pronunciations, words cascade",
     );
     await forgetRuns(database);
 

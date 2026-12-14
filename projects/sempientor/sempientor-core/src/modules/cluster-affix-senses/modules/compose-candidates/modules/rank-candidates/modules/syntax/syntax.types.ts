@@ -71,7 +71,7 @@ export type SyntaxFormat = (typeof SYNTAX_FORMATS)[number];
 export type SyntaxInput = z.input<typeof syntaxInputSchema>;
 
 /** A stored morpheme a part is spelled as. */
-export interface SyntaxMorphemeForm {
+export interface SyntaxMorpheme {
   readonly form: string;
   readonly id: string;
   readonly kind: string;

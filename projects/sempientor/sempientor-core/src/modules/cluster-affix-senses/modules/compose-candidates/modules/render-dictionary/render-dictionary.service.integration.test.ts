@@ -12,7 +12,7 @@ import {
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../../../testing/coinage-readings";
+} from "../../../../../../../testing/coinages";
 
 import { RenderDictionaryModule } from "./render-dictionary.module";
 import { RenderDictionaryService } from "./render-dictionary.service";
@@ -66,7 +66,7 @@ describe(RenderDictionaryService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+      "truncate table coinage_parts, coinages, surveys, morphemes, words cascade",
     );
     surveyId = await seedSurvey(database.dataSource, "dictionary");
     unPrefix = await seedMorpheme(database.dataSource, "un", "prefix");
@@ -194,7 +194,7 @@ describe(RenderDictionaryService, () => {
 
     const forwards = await service.renderDictionary();
 
-    await database.dataSource.query("delete from coinage_readings");
+    await database.dataSource.query("delete from coinages");
     await seedReading(database.dataSource, {
       definition: "Not new.",
       form: "unnew",

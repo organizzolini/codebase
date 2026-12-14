@@ -100,7 +100,7 @@ export const PRONUNCIATIONS_SQL = `
       union all
       select m.id as "senseId", p.ipa, p.source, p.accent
         from morpheme_senses m
-        join affixes a on a.id = m.affix_id
+        join morphemes a on a.id = m.morpheme_id
         join words w on w.language = a.language and w.part_of_speech = a.kind::text
          and w.lemma = case a.kind when 'prefix' then a.form || '-' else '-' || a.form end
         join pronunciations p on p.word_id = w.id

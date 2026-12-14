@@ -21,7 +21,6 @@ import {
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../testing/review-survey";
-import { splitsFromWordAffixes } from "../../../../../../../testing/splits";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
@@ -117,7 +116,7 @@ describe(ScoreCoinagesService, () => {
     return database.dataSource.query<StoredReading[]>(
       `select id, productivity, typicality, familiarity, score,
               judge_rating as "judgeRating"
-         from coinage_readings where survey_id = $1 order by id`,
+         from coinages where survey_id = $1 order by id`,
       [surveyId],
     );
   }
@@ -152,7 +151,7 @@ describe(ScoreCoinagesService, () => {
       Readable.from(lines.map((line) => `${line}\n`));
 
     await database.dataSource.query(
-      "truncate table surveys, corpus_frequencies, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, corpus_frequencies, morphemes, senses, pronunciations, words cascade",
     );
     await database.module
       .get(IngestionService)
@@ -164,7 +163,6 @@ describe(ScoreCoinagesService, () => {
       .morphemizeFile(await writeStreamFile(stream(wordLines), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    await splitsFromWordAffixes(database.dataSource);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -205,9 +203,9 @@ describe(ScoreCoinagesService, () => {
   /** The first reading with exactly one affix on a root that is a word. */
   async function singleAffixReading(): Promise<string> {
     const [row] = await database.dataSource.query<{ id: string }[]>(
-      `select c.id from coinage_readings c
-         join coinage_reading_parts p on p.coinage_id = c.id
-         join morpheme_forms f on f.id = p.morpheme_id
+      `select c.id from coinages c
+         join coinage_parts p on p.coinage_id = c.id
+         join morphemes f on f.id = p.morpheme_id
         where c.survey_id = $1
         group by c.id
        having count(*) = 2
@@ -225,8 +223,8 @@ describe(ScoreCoinagesService, () => {
     return database.dataSource.query<Part[]>(
       `select f.id as "morphemeId", f.form, f.kind::text as kind,
               f.language, p.sense_id as "senseId"
-         from coinage_reading_parts p
-         join morpheme_forms f on f.id = p.morpheme_id
+         from coinage_parts p
+         join morphemes f on f.id = p.morpheme_id
         where p.coinage_id = $1 order by p.position`,
       [readingId],
     );
@@ -324,13 +322,13 @@ describe(ScoreCoinagesService, () => {
     );
     await database.dataSource.query(
       `update morpheme_sense_members
-          set sense_id = $2, affix_id = (select affix_id from morpheme_senses where id = $2)
+          set sense_id = $2
         where id = any($1::uuid[])`,
       [[memberIds[0]], affix.senseId],
     );
     await database.dataSource.query(
       `update morpheme_sense_members
-          set sense_id = $2, affix_id = (select affix_id from morpheme_senses where id = $2)
+          set sense_id = $2
         where id = $1`,
       [memberIds[1], other.id],
     );
@@ -387,7 +385,7 @@ describe(ScoreCoinagesService, () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      "update coinage_readings set score = 0.123 where survey_id = $1",
+      "update coinages set score = 0.123 where survey_id = $1",
       [surveyId],
     );
     const readingId = await singleAffixReading();

@@ -16,7 +16,7 @@ export const UNREAD_SCORE = 0.5;
 /** The stored morphemes spelled as the parts of the results. */
 export const MORPHEME_FORMS_SQL = `
   select id, form, kind::text as kind
-    from morpheme_forms
+    from morphemes
    where language = $1 and form = any($2::text[])`;
 
 // $1 and $2 are the forms and parts keys, pair by pair; several surveys may hold one reading.
@@ -26,7 +26,7 @@ export const READINGS_SQL = `
          r.breaks_spelling as "breaksSpelling", r.new_sense as "newSense",
          r.part_of_speech_matches as "partOfSpeechMatches", r.word_id as "wordId"
     from unnest($1::text[], $2::text[]) as k(form, parts_key)
-    join coinage_readings r on r.form = k.form and r.parts_key = k.parts_key`;
+    join coinages r on r.form = k.form and r.parts_key = k.parts_key`;
 
 /** The output formats, Markdown first as the default. */
 export const SYNTAX_FORMATS = ["markdown", "json"] as const;

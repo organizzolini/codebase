@@ -58,8 +58,8 @@ export const DESCRIPTION_PARTS_SQL = `
             where m.kind = 'root' and g.word_id = m.word_id
             order by g.position, g.gloss
             limit $2) as glosses
-    from coinage_reading_parts p
-    join morpheme_forms m on m.id = p.morpheme_id
+    from coinage_parts p
+    join morphemes m on m.id = p.morpheme_id
     left join morpheme_senses s on s.id = p.sense_id
    where p.coinage_id = any($1::uuid[])
    order by p.coinage_id, p.position`;
@@ -122,8 +122,8 @@ const GLOSS_SQL = `(
                     select s.gloss from senses s
                      where s.word_id = m.word_id order by s.position limit 1), '')
                   else m.form || ': ' || coalesce(ms.definition, '') end as piece
-        from coinage_reading_parts p
-        join morpheme_forms m on m.id = p.morpheme_id
+        from coinage_parts p
+        join morphemes m on m.id = p.morpheme_id
         left join morpheme_senses ms on ms.id = p.sense_id
        where p.coinage_id = r.id) as pieces)`;
 
@@ -137,10 +137,10 @@ export const pendingReadingsSql = (
     select r.id, r.form, r.score, ${GLOSS_SQL} as gloss,
            (select w.lemma from words w where w.id = r.nearest_word_id) as "nearestLemma",
            r.nearest_word_similarity as "nearestSimilarity",
-           (select p.sense_id from coinage_reading_parts p
+           (select p.sense_id from coinage_parts p
              where p.coinage_id = r.id and p.sense_id is not null
              order by p.position desc limit 1) as last_sense
-      from coinage_readings r
+      from coinages r
      where r.survey_id = $1 and ${condition}),
   ranked as (
     select *, row_number() over (partition by last_sense order by score desc, id) as place
@@ -166,7 +166,7 @@ export const UNJUDGED_SQL = pendingReadingsSql(
 /** Embedded readings after a cursor, in id order. */
 export const EMBEDDED_AFTER_SQL = `
   select id, gloss_embedding::text as vector
-    from coinage_readings
+    from coinages
    where survey_id = $1 and gloss_embedding is not null
      and gloss_embedding_model = $2 and ($3::uuid is null or id > $3::uuid)
    order by id limit $4`;
@@ -179,7 +179,7 @@ export const SENSE_WORDS_SQL = `
 // $1 reading ids, $2 vectors, $3 model.
 /** Stores a batch of gloss embeddings. */
 export const STORE_EMBEDDINGS_SQL = `
-  update coinage_readings r
+  update coinages r
      set gloss_embedding = v.vector::halfvec(${EMBEDDING_COLUMN_WIDTH}), gloss_embedding_model = $3,
          updated_at = now()
     from unnest($1::uuid[], $2::text[]) as v(id, vector)
@@ -188,7 +188,7 @@ export const STORE_EMBEDDINGS_SQL = `
 // $1 reading ids, $2 nearest word ids, $3 similarities, $4 model, $5 threshold. A reading spelled as a word is a new sense when the best similarity to that word's own embedded senses is under the threshold.
 /** Stores each reading's nearest word and whether it is a new sense of its own word. */
 export const STORE_PLACEMENTS_SQL = `
-  update coinage_readings r
+  update coinages r
      set nearest_word_id = v.word_id, nearest_word_similarity = v.similarity,
          new_sense = r.word_id is not null and coalesce((
            select max(1 - (r.gloss_embedding <=> s.embedding))
@@ -202,7 +202,7 @@ export const STORE_PLACEMENTS_SQL = `
 // $1 reading ids, $2 ratings, $3 verdicts.
 /** Stores the judge's rating and verdict of each reading. */
 export const STORE_JUDGMENTS_SQL = `
-  update coinage_readings r
+  update coinages r
      set judge_rating = v.rating, meaning_verdict = v.verdict::assay_verdict,
          updated_at = now()
     from unnest($1::uuid[], $2::float8[], $3::text[]) as v(id, rating, verdict)

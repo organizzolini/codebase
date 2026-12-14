@@ -53,7 +53,7 @@ export const SPLIT_PARTS_SQL = `
          ${MORPHEME_USAGE_SQL} as usage
     from words w
     join word_morphemes m on m.word_id = w.id
-    join morpheme_forms f on f.id = m.morpheme_id
+    join morphemes f on f.id = m.morpheme_id
    where w.language = $1 and w.lemma = any($2::text[]) and w.part_of_speech <> all($3::text[])
    order by m.word_id, m.split, m.position`;
 
@@ -62,11 +62,11 @@ export const SPLIT_PARTS_SQL = `
 /** The discovered prefixes and suffixes among those forms, with their usage. */
 export const AFFIXES_SQL = `
   select f.id as "morphemeId", f.form, f.kind::text as kind, ${MORPHEME_USAGE_SQL} as usage
-    from morpheme_forms f
+    from morphemes f
    where f.language = $1 and f.kind = 'prefix' and f.form = any($2::text[])
   union all
   select f.id as "morphemeId", f.form, f.kind::text as kind, ${MORPHEME_USAGE_SQL} as usage
-    from morpheme_forms f
+    from morphemes f
    where f.language = $1 and f.kind = 'suffix' and f.form = any($2::text[])
   order by form, kind, "morphemeId"`;
 
@@ -74,7 +74,7 @@ export const AFFIXES_SQL = `
 /** The candidate roots some attested word is spelled as, with their morpheme. */
 export const ROOTS_SQL = `
   select r.form,
-         (select m.id from morpheme_forms m
+         (select m.id from morphemes m
            where m.language = $1 and m.kind = 'root' and m.form = r.form) as "morphemeId"
     from (select distinct lower(w.lemma) as form from words w
            where w.language = $1 and w.lemma = any($2::text[])

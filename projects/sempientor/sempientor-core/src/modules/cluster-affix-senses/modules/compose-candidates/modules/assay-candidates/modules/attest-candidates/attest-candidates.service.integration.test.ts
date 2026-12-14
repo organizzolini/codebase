@@ -174,11 +174,6 @@ describe(AttestCandidatesService, () => {
         rowsWritten: 6,
       });
       await expect(snapshot()).resolves.toStrictEqual(clean);
-      await expect(
-        database.dataSource.query(
-          "select count(*) c from ingestion_checkpoints",
-        ),
-      ).resolves.toStrictEqual([{ c: "0" }]);
     });
 
     it("a changed file size starts a new thread", async () => {

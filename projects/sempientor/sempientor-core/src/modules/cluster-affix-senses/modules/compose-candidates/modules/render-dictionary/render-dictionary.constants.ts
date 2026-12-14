@@ -16,5 +16,5 @@ export const EMPTY_DICTIONARY_LINE = "No coinages have been recorded yet.";
 /** Every approved reading with a definition, whatever its flags. */
 export const COINAGES_SQL = `
   select r.id as "readingId", r.form, r.definition
-    from coinage_readings r
+    from coinages r
    where r.review_decision = 'approved' and r.definition is not null`;

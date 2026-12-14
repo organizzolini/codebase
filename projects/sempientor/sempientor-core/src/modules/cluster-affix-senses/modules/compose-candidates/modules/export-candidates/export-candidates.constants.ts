@@ -69,11 +69,11 @@ export const EXPORT_READINGS_SQL = `
                        'definition', s.definition, 'form', m.form,
                        'kind', m.kind::text)
                        order by p.position)
-                       from coinage_reading_parts p
-                       join morpheme_forms m on m.id = p.morpheme_id
+                       from coinage_parts p
+                       join morphemes m on m.id = p.morpheme_id
                        left join morpheme_senses s on s.id = p.sense_id
                       where p.coinage_id = r.id), '[]'::json) as parts
-      from coinage_readings r
+      from coinages r
      where r.survey_id = $1
        and (r.meaning_verdict is not null or $2)
        and (r.meaning_verdict is null or r.meaning_verdict = 'passed')

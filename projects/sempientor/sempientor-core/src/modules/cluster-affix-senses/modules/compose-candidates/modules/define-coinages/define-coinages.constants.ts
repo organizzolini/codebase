@@ -60,7 +60,7 @@ export const definitionEntrySchema = z.object({
 /** The approved readings still without a definition, after the cursor, by id. */
 export const AWAITING_SQL = `
   select r.id, r.form
-    from coinage_readings r
+    from coinages r
    where r.review_decision = 'approved'
      and r.definition is null
      and ($1::uuid is null or r.survey_id = $1)
@@ -72,7 +72,7 @@ export const AWAITING_SQL = `
 /** Gives an approved reading its definition, only while it has none. The update sits in a CTE so the driver returns its rows. */
 export const SET_DEFINITION_SQL = `
   with updated as (
-    update coinage_readings
+    update coinages
        set definition = $2, updated_at = now()
      where id = $1 and review_decision = 'approved' and definition is null
     returning id)

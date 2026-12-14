@@ -43,14 +43,14 @@ export const CUT_MESSAGE =
 export const READ_TARGET_SQL = `
   select r.id, r.form, r.survey_id as "surveyId",
          r.review_decision as decision, r.definition
-    from coinage_readings r
+    from coinages r
    where r.id = $1`;
 
 // $1 reading, $2 decision, $3 definition. No row returns when the stored decision and definition already match. The update sits in a CTE so the driver returns its rows.
 /** Records a reading's decision and definition, when either differs. */
 export const UPDATE_DECISION_SQL = `
   with updated as (
-    update coinage_readings
+    update coinages
        set review_decision = $2, definition = $3, updated_at = now()
      where id = $1
        and (review_decision is distinct from $2 or definition is distinct from $3)

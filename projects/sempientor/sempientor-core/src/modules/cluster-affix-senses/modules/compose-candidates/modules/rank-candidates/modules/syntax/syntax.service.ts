@@ -42,7 +42,7 @@ import type { CommentedCandidates } from "../../rank-candidates.types";
 import type {
   SyntaxComposition,
   SyntaxInput,
-  SyntaxMorphemeForm,
+  SyntaxMorpheme,
   SyntaxRanked,
   SyntaxReading,
   SyntaxRequest,
@@ -251,7 +251,7 @@ export class SyntaxService {
   ): Promise<SyntaxReading[]> {
     if (candidates.length === 0) return [];
 
-    const forms = await this.dataSource.query<SyntaxMorphemeForm[]>(
+    const forms = await this.dataSource.query<SyntaxMorpheme[]>(
       MORPHEME_FORMS_SQL,
       [
         language,

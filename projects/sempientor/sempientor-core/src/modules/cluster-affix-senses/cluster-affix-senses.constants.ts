@@ -1,10 +1,11 @@
 import { z } from "zod";
 
-import { affixKind } from "@codebase/sempientor-db";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The kinds of morpheme that attach to a base. */
+export const AFFIX_KINDS = ["prefix", "suffix"] as const;
 
 /** Parts of speech that name an affix, never a base. */
 export const AFFIX_PARTS_OF_SPEECH: readonly string[] = [
@@ -37,7 +38,7 @@ export const DEFAULT_MAXIMUM_SENSES = 2000;
 export const clusterAffixSensesInputSchema = z.strictObject({
   embeddingModel: z.string().min(1).optional(),
   form: z.string().min(1).optional(),
-  kind: z.enum(affixKind).optional(),
+  kind: z.enum(AFFIX_KINDS).optional(),
   language: z.string().min(1).default("en"),
   limit: z.int().min(1).default(DEFAULT_AFFIX_LIMIT),
   maximumSenses: z.int().min(1).default(DEFAULT_MAXIMUM_SENSES),
@@ -56,7 +57,7 @@ export const morphemeCursorSchema = z.strictObject({
 /** The prefixes and suffixes that real splits use, the one with the most words first. */
 export const MORPHEMES_SQL = `
   select f.id as "id", f.form, f.kind::text as kind, f.word_count::int as "wordCount"
-    from morpheme_forms f
+    from morphemes f
    where f.language = $1
      and f.kind in ('prefix', 'suffix')
      and ($2::text is null or f.form = $2)
@@ -116,11 +117,11 @@ export const OCCURRENCES_SQL = `
            else left(w.lemma, greatest(length(w.lemma) - length(f.form), 0)) end) as stem,
          r.word_id as "stemWordId", bw.part_of_speech as "basePartOfSpeech"
     from word_morphemes a
-    join morpheme_forms f on f.id = a.morpheme_id
+    join morphemes f on f.id = a.morpheme_id
     join words w on w.id = a.word_id
     left join lateral (
       select x.form, x.word_id
-        from word_morphemes m join morpheme_forms x on x.id = m.morpheme_id
+        from word_morphemes m join morphemes x on x.id = m.morpheme_id
        where m.word_id = a.word_id and m.split = a.split and x.kind = 'root'
        order by m.position limit 1) r on true
     left join words bw on bw.id = r.word_id
@@ -136,26 +137,6 @@ export const STORED_SENSES_SQL = `
     left join morpheme_sense_members t on t.sense_id = s.id
    where s.morpheme_id = $1
    group by s.id, s.position`;
-
-// The legacy affixes row keeps its attestation once set, so a rerun never downgrades it.
-/** Makes sure the legacy affixes row of the morpheme exists, and returns its id. */
-export const LEGACY_AFFIX_SQL = `
-  insert into affixes (language, form, kind, attested, word_count)
-  select f.language, f.form, f.kind::text::affix_kind, f.in_wiktionary, f.word_count
-    from morpheme_forms f where f.id = $1
-  on conflict (language, form, kind) do update
-    set attested = affixes.attested or excluded.attested, updated_at = now()
-  returning id`;
-
-// $1 is the legacy affix, $2 to $4 the words, their stems and the words spelled as the stems.
-/** Makes sure each word has its legacy word affixes row, and returns their ids. */
-export const LEGACY_WORD_AFFIXES_SQL = `
-  insert into word_affixes (word_id, affix_id, stem, stem_word_id)
-  select v.word_id, $1, v.stem, v.stem_word_id
-    from unnest($2::uuid[], $3::text[], $4::uuid[]) as v(word_id, stem, stem_word_id)
-  on conflict (word_id, affix_id) do update
-    set stem = excluded.stem, stem_word_id = excluded.stem_word_id, updated_at = now()
-  returning id, word_id as "wordId"`;
 
 /** Frees the positions of kept senses while they move. */
 export const CLEAR_POSITIONS_SQL = `
@@ -195,21 +176,21 @@ export const KEPT_DEFINITIONS_SQL = `
 /** Inserts new senses with their parts of speech and definitions. */
 export const NEW_SENSES_SQL = `
   insert into morpheme_senses
-         (affix_id, morpheme_id, position, selected_parts_of_speech,
+         (morpheme_id, position, selected_parts_of_speech,
           definition, induced_model, induced_version)
-       select $1, $2, v.position, string_to_array(v.parts, ','),
+       select $1, v.position, string_to_array(v.parts, ','),
               v.definition, v.model, v.version
-         from unnest($3::int[], $4::text[], $5::text[], $6::text[], $7::text[])
+         from unnest($2::int[], $3::text[], $4::text[], $5::text[], $6::text[])
               as v(position, parts, definition, model, version)`;
 
 /** Inserts the members of the new senses. */
 export const NEW_MEMBERS_SQL = `
   insert into morpheme_sense_members
-         (affix_id, word_affix_id, word_morpheme_id, sense_id, word_sense_id)
-       select $1, v.word_affix_id, v.word_morpheme_id, s.id, v.word_sense_id
-         from unnest($2::uuid[], $3::uuid[], $4::int[], $5::uuid[])
-              as v(word_affix_id, word_morpheme_id, position, word_sense_id)
-         join morpheme_senses s on s.affix_id = $1 and s.position = v.position`;
+         (word_morpheme_id, sense_id, word_sense_id)
+       select v.word_morpheme_id, s.id, v.word_sense_id
+         from unnest($2::uuid[], $3::int[], $4::uuid[])
+              as v(word_morpheme_id, position, word_sense_id)
+         join morpheme_senses s on s.morpheme_id = $1 and s.position = v.position`;
 
 /** Checks a vector the database wrote out as text. */
 export const vectorSchema = z.array(z.number());

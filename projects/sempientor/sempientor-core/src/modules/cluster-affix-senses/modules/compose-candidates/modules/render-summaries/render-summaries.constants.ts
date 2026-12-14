@@ -44,7 +44,7 @@ export const SURVEY_COUNTS_SQL = `
          count(r.id) filter (where r.review_decision = 'approved' and r.definition is null)::int as "awaitingDefinition",
          count(r.id) filter (where r.review_decision = 'approved' and r.definition is not null)::int as coinages
     from surveys s
-    left join coinage_readings r on r.survey_id = s.id
+    left join coinages r on r.survey_id = s.id
    group by s.id`;
 
 /** One line per state, for each summary and the index. */

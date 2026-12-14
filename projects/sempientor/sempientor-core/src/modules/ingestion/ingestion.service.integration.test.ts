@@ -5,7 +5,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  IngestionCheckpoint,
   Pronunciation,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -327,9 +326,6 @@ describe(IngestionService, () => {
       resumedFrom: 10,
     });
     await expect(snapshot()).resolves.toStrictEqual(clean);
-    await expect(
-      database.repository(IngestionCheckpoint).count(),
-    ).resolves.toBe(0);
   });
 
   it("a changed file size starts a new thread", async () => {

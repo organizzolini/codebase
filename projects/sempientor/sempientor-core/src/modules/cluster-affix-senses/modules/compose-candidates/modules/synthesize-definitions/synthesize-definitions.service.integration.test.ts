@@ -72,25 +72,20 @@ describe(SynthesizeDefinitionsService, () => {
     }
 
     await one(
-      "insert into morpheme_forms (form, kind, language) values ('happy', 'root', 'en') returning id",
+      "insert into morphemes (form, kind, language) values ('happy', 'root', 'en') returning id",
       [],
     );
 
     for (const [form, kind, definitions] of AFFIXES) {
-      // A morpheme_senses row keeps its legacy affix until Task 16 drops the column.
-      const affix = await one(
-        "insert into affixes (form, kind, language) values ($1, $2, 'en') returning id",
-        [form, kind],
-      );
       const morpheme = await one(
-        "insert into morpheme_forms (form, kind, language) values ($1, $2, 'en') returning id",
+        "insert into morphemes (form, kind, language) values ($1, $2, 'en') returning id",
         [form, kind],
       );
 
       for (const [position, definition] of definitions.entries()) {
         await one(
-          "insert into morpheme_senses (affix_id, morpheme_id, position, definition) values ($1, $2, $3, $4) returning id",
-          [affix, morpheme, position, definition],
+          "insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech) values ($1, $2, $3, '{}') returning id",
+          [morpheme, position, definition],
         );
       }
     }
@@ -98,14 +93,14 @@ describe(SynthesizeDefinitionsService, () => {
     // `unhappy` is split as `un+happy` in its etymology: one split, listed by Wiktionary.
     await one(
       `insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
-       select w.id, 0, 0, m.id, true from words w, morpheme_forms m
+       select w.id, 0, 0, m.id, true from words w, morphemes m
         where w.lemma = 'unhappy' and m.form = 'un' and m.kind = 'prefix'
        returning word_id as id`,
       [],
     );
     await one(
       `insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
-       select w.id, 0, 1, m.id, true from words w, morpheme_forms m
+       select w.id, 0, 1, m.id, true from words w, morphemes m
         where w.lemma = 'unhappy' and m.form = 'happy' and m.kind = 'root'
        returning word_id as id`,
       [],
@@ -126,7 +121,7 @@ describe(SynthesizeDefinitionsService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table affixes, morpheme_forms, senses, words cascade",
+      "truncate table morphemes, senses, words cascade",
     );
     await seed();
   });

@@ -1,13 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { IsNull, MoreThanOrEqual, Not } from "typeorm";
+import { MoreThanOrEqual } from "typeorm";
 
 import {
-  Affix,
   DataSource,
   Morpheme,
-  MorphemeForm,
-  Morphemization,
-  MorphemizationPart,
   Word,
   WordMorpheme,
 } from "@codebase/sempientor-db";
@@ -29,16 +25,14 @@ import type {
   Piece,
   Reading,
   WordSplit,
-  WrittenPiece,
 } from "./morphemize.types";
-import type { AffixKind } from "@codebase/sempientor-db";
 import type { EntityManager } from "typeorm";
 
 /**
- * Links each ingested word to the roots and attested affixes its etymology
- * templates state, from a lexicon file, a batch per graph checkpoint so it resumes by byte
- * offset. A word the templates do not decompose is recorded as unmorphemized;
- * a rerun replaces readings, drops stale parts and morphemes nothing uses.
+ * Splits each ingested word into the morphemes its etymology templates state,
+ * from a lexicon file, a batch per graph checkpoint so it resumes by byte
+ * offset. A word the templates do not decompose keeps no stated split; a rerun
+ * replaces splits and drops morphemes nothing uses.
  */
 @Injectable()
 export class MorphemizeService {
@@ -54,31 +48,6 @@ export class MorphemizeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The id of the affix a prefix or suffix stands for, written attested if absent or not yet. */
-  private async attestedAffixId(
-    manager: EntityManager,
-    {
-      form,
-      kind,
-      language,
-    }: { form: string; kind: AffixKind; language: string },
-  ): Promise<string> {
-    await manager.query(
-      `insert into affixes (language, form, kind, attested) values ($1, $2, $3, true)
-       on conflict (language, form, kind)
-       do update set attested = true, updated_at = now() where not affixes.attested`,
-      [language, form, kind],
-    );
-
-    const affix = await manager.findOneByOrFail(Affix, {
-      form,
-      kind,
-      language,
-    });
-
-    return affix.id;
-  }
 
   /** Writes one batch, then returns what it did. */
   private async commitBatch(
@@ -111,10 +80,10 @@ export class MorphemizeService {
       entriesRead: words.length,
       linesRead: lines.length,
       malformed: parsed.filter((line) => line.kind === "malformed").length,
-      morphemizationsWritten: written.readings,
       otherLanguage: parsed.filter((line) => line.kind === "other-language")
         .length,
       partsWritten: written.parts,
+      splitsWritten: written.readings,
       unmatched: written.unmatched,
       unmorphemized: words.length - written.unmatched - written.decomposed,
     };
@@ -150,28 +119,33 @@ export class MorphemizeService {
     return rows[0]?.id ?? null;
   }
 
-  /** The ids of the morphemes the word's readings use now, before a rewrite. */
+  /** The ids of the morphemes the word's stated splits use now, before a rewrite. */
   private async morphemeIdsOf(
     manager: EntityManager,
     wordId: string,
   ): Promise<string[]> {
-    const parts = await manager.findBy(MorphemizationPart, {
-      morphemization: { wordId },
-      rootId: Not(IsNull()),
+    const parts = await manager.findBy(WordMorpheme, {
+      inWiktionary: true,
+      wordId,
     });
 
-    return [...new Set(parts.flatMap(({ rootId }) => rootId ?? []))];
+    return [...new Set(parts.map(({ morphemeId }) => morphemeId))];
   }
 
-  /** Deletes those of `morphemeIds` no part uses any more, such as an old kind of a reclassified form. */
+  /** Deletes those of `morphemeIds` no split, sense or coinage uses any more, such as an old kind of a reclassified form. */
   private async removeUnused(
     manager: EntityManager,
     morphemeIds: string[],
   ): Promise<void> {
     for (const morphemeId of morphemeIds) {
-      if (
-        !(await manager.existsBy(MorphemizationPart, { rootId: morphemeId }))
-      ) {
+      const used = await manager.query<{ used: boolean }[]>(
+        `select exists (select 1 from word_morphemes where morpheme_id = $1)
+             or exists (select 1 from morpheme_senses where morpheme_id = $1)
+             or exists (select 1 from coinage_parts where morpheme_id = $1) as used`,
+        [morphemeId],
+      );
+
+      if (used[0]?.used !== true) {
         await manager.delete(Morpheme, { id: morphemeId });
       }
     }
@@ -188,7 +162,7 @@ export class MorphemizeService {
         ? null
         : await this.lemmaWordId(manager, language, form);
     const { identifiers } = await manager.upsert(
-      MorphemeForm,
+      Morpheme,
       { form, inWiktionary: true, kind, language, wordId },
       ["language", "kind", "form"],
     );
@@ -196,77 +170,28 @@ export class MorphemizeService {
     return identifiers[0]?.["id"] as string;
   }
 
-  /** Upserts the decomposition's pieces and returns the part and form each fills, in word order. */
+  /** Upserts the decomposition's pieces and returns the morpheme each fills, in word order. */
   private async writePieces(
     manager: EntityManager,
     language: string,
     decomposition: Decomposition,
-  ): Promise<WrittenPiece[]> {
-    const pieces: WrittenPiece[] = [];
+  ): Promise<string[]> {
+    const morphemeIds: string[] = [];
 
     for (const piece of decomposition) {
-      const { form, kind } = piece;
-      const morphemeId = await this.upsertForm(manager, language, piece);
-
-      if (kind === "prefix" || kind === "suffix") {
-        pieces.push({
-          affixId: await this.attestedAffixId(manager, {
-            form,
-            kind,
-            language,
-          }),
-          morphemeId,
-          rootId: null,
-        });
-      } else {
-        await manager.upsert(Morpheme, { form, kind, language }, [
-          "language",
-          "form",
-          "kind",
-        ]);
-
-        const morpheme = await manager.findOneByOrFail(Morpheme, {
-          form,
-          kind,
-          language,
-        });
-
-        pieces.push({ affixId: null, morphemeId, rootId: morpheme.id });
-      }
+      morphemeIds.push(await this.upsertForm(manager, language, piece));
     }
 
-    return pieces;
+    return morphemeIds;
   }
 
-  /** Upserts one reading and its parts, and deletes the parts past its length. */
+  /** Upserts one reading as its split of the word and returns its length. */
   private async writeReading(
     manager: EntityManager,
     { alternative, decomposition, language, wordId }: Reading,
   ): Promise<number> {
-    const { identifiers } = await manager.upsert(
-      Morphemization,
-      { alternative, status: "decomposed", wordId },
-      ["wordId", "alternative"],
-    );
-    const morphemizationId = identifiers[0]?.["id"] as string;
-    const pieces = await this.writePieces(manager, language, decomposition);
-
-    await manager.upsert(
-      MorphemizationPart,
-      pieces.map(({ affixId, rootId }, position) => ({
-        affixId,
-        morphemizationId,
-        position,
-        rootId,
-      })),
-      ["morphemizationId", "position"],
-    );
-    await manager.delete(MorphemizationPart, {
-      morphemizationId,
-      position: MoreThanOrEqual(decomposition.length),
-    });
     await this.writeSplit(manager, {
-      morphemeIds: pieces.map(({ morphemeId }) => morphemeId),
+      morphemeIds: await this.writePieces(manager, language, decomposition),
       split: alternative + 1,
       wordId,
     });
@@ -297,35 +222,14 @@ export class MorphemizeService {
     });
   }
 
-  /** Records the word as unmorphemized: reading zero with no parts, and no other reading. */
-  private async writeUnmorphemized(
-    manager: EntityManager,
-    wordId: string,
-  ): Promise<void> {
-    const { identifiers } = await manager.upsert(
-      Morphemization,
-      { alternative: 0, status: "unmorphemized", wordId },
-      ["wordId", "alternative"],
-    );
-
-    await manager.delete(MorphemizationPart, {
-      morphemizationId: identifiers[0]?.["id"] as string,
-    });
-  }
-
-  /** Writes the word's readings, or the unmorphemized record, and removes the readings it dropped. */
+  /** Writes the word's stated splits, and removes the ones it dropped. */
   private async writeWord(
     manager: EntityManager,
     wordId: string,
     { decompositions, language }: MorphemizeWord,
   ): Promise<{ parts: number; readings: number }> {
-    const readings = Math.max(decompositions.length, 1);
     const parts: number[] = [];
     const before = await this.morphemeIdsOf(manager, wordId);
-
-    if (decompositions.length === 0) {
-      await this.writeUnmorphemized(manager, wordId);
-    }
 
     for (const [alternative, decomposition] of decompositions.entries()) {
       parts.push(
@@ -338,18 +242,14 @@ export class MorphemizeService {
       );
     }
 
-    // Parts go with their reading, by cascade.
-    await manager.delete(Morphemization, {
-      alternative: MoreThanOrEqual(readings),
-      wordId,
-    });
     await manager.delete(WordMorpheme, {
+      inWiktionary: true,
       split: MoreThanOrEqual(decompositions.length + 1),
       wordId,
     });
     await this.removeUnused(manager, before);
 
-    return { parts: sum(parts), readings };
+    return { parts: sum(parts), readings: decompositions.length };
   }
 
   // 🌎 Public Methods

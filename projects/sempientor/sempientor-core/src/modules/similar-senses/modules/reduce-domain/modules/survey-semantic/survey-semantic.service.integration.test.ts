@@ -169,7 +169,6 @@ describe(SurveySemanticService, () => {
   async function counts(): Promise<Record<string, number>> {
     const [row] = await database.dataSource.query<Record<string, number>[]>(
       `select (select count(*) from surveys)::int as surveys,
-              (select count(*) from candidates)::int as candidates,
               (select count(*) from semantic_gaps)::int as gaps`,
     );
 
@@ -216,10 +215,7 @@ describe(SurveySemanticService, () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
-    await database.dataSource.query(
-      `truncate table semantic_cells, coinages, review_decisions, model_verdicts,
-              occupancies, candidate_parts, candidates, surveys cascade`,
-    );
+    await database.dataSource.query(`truncate table coinages, surveys cascade`);
     await database.dataSource.query(
       `update senses set embedding = null, embedding_model = null,
               embedding_dimensions = null, embedding_version = null`,
@@ -242,7 +238,6 @@ describe(SurveySemanticService, () => {
     expect(forms).toHaveLength(8);
     expect(forms.filter((form) => OCCUPIED_CELLS.has(form))).toStrictEqual([]);
     await expect(counts()).resolves.toStrictEqual({
-      candidates: 0,
       gaps: 8,
       surveys: 1,
     });
@@ -347,7 +342,6 @@ describe(SurveySemanticService, () => {
       SQUARE_CELLS.slice(0, 5),
     );
     await expect(counts()).resolves.toStrictEqual({
-      candidates: 0,
       gaps: 5,
       surveys: 1,
     });
@@ -411,7 +405,6 @@ describe(SurveySemanticService, () => {
       truncated: false,
     });
     await expect(counts()).resolves.toStrictEqual({
-      candidates: 0,
       gaps: 0,
       surveys: 1,
     });
@@ -441,7 +434,6 @@ describe(SurveySemanticService, () => {
       survey.surveySemantic(input({ partOfSpeech: "adv" })),
     ).rejects.toThrow(EmptyDomainError);
     await expect(counts()).resolves.toStrictEqual({
-      candidates: 0,
       gaps: 0,
       surveys: 0,
     });

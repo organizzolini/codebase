@@ -29,7 +29,7 @@ export async function seedMorpheme(
   kind: "prefix" | "root" | "suffix",
 ): Promise<string> {
   const [row] = await dataSource.query<{ id: string }[]>(
-    `insert into morpheme_forms (form, kind, language, in_wiktionary, word_count)
+    `insert into morphemes (form, kind, language, in_wiktionary, word_count)
      values ($1, $2, 'en', true, 0) returning id`,
     [form, kind],
   );
@@ -46,7 +46,7 @@ export async function seedReading(
     .map(({ morphemeId, senseId }) => `${morphemeId}:${senseId ?? ""}`)
     .join("|");
   const [row] = await dataSource.query<{ id: string }[]>(
-    `insert into coinage_readings (
+    `insert into coinages (
        survey_id, form, parts_key, definition, breaks_spelling, word_id,
        new_sense, part_of_speech_matches, score, judge_rating,
        meaning_verdict, review_decision)
@@ -71,7 +71,7 @@ export async function seedReading(
 
   for (const [position, part] of reading.parts.entries()) {
     await dataSource.query(
-      `insert into coinage_reading_parts (coinage_id, position, morpheme_id, sense_id)
+      `insert into coinage_parts (coinage_id, position, morpheme_id, sense_id)
        values ($1, $2, $3, $4)`,
       [id, position, part.morphemeId, part.senseId ?? null],
     );

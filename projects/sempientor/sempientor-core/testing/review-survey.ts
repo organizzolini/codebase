@@ -4,15 +4,12 @@ import { Readable } from "node:stream";
 
 import { ClusterAffixSensesService } from "../src/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { ComposeCandidatesService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.service";
-import { ModelVerdictsService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/model-verdicts/model-verdicts.service";
 import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
 import { IngestionService } from "../src/modules/ingestion/ingestion.service";
 import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeService } from "../src/modules/morphemize/morphemize.service";
 
-import { recordAttestation, recordFormBlocking } from "./legacy-assays";
 import { writeStreamFile } from "./line-files";
-import { splitsFromWordAffixes } from "./splits";
 
 import type { DataSource } from "@codebase/sempientor-db";
 import type { Type } from "@nestjs/common";
@@ -52,30 +49,6 @@ export async function addSingWord(dataSource: DataSource): Promise<void> {
   );
 }
 
-/** Records a passing meaning verdict from a model for the candidate spelled `form`. */
-export async function judgePassed(
-  database: ReviewDatabase,
-  form: string,
-): Promise<void> {
-  const [row] = await database.dataSource.query<{ id: string }[]>(
-    "select id from candidates where form = $1",
-    [form],
-  );
-
-  await database.module.get(ModelVerdictsService).recordVerdicts({
-    assay: "meaning",
-    judgments: [
-      {
-        candidateId: row?.id ?? "",
-        input: `Does ${form} carry its meaning?`,
-        verdict: "passed",
-      },
-    ],
-    model: "judge",
-    modelVersion: "1",
-  });
-}
-
 /** The review text with `form`'s decision and definition set, as a person marks it up. */
 export function markReview(
   text: string,
@@ -101,14 +74,14 @@ export function markReview(
 }
 
 /**
- * Rebuilds the fixture survey through the real services, leaving five
- * candidates that pass both deterministic assays. Returns the survey's id.
+ * Rebuilds the fixture survey through the real services, leaving its
+ * readings composed. Returns the survey's id.
  */
 export async function seedReviewSurvey(
   database: ReviewDatabase,
 ): Promise<string> {
   await database.dataSource.query(
-    "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+    "truncate table coinages, surveys, morphemes, senses, pronunciations, words cascade",
   );
 
   const bases = await readFile(BASES_FIXTURE, "utf8");
@@ -126,7 +99,6 @@ export async function seedReviewSurvey(
     .morphemizeFile(await writeStreamFile(words, "jsonl"));
   await addSingWord(database.dataSource);
   await database.module.get(DiscoverAffixesService).discoverAffixes();
-  await splitsFromWordAffixes(database.dataSource);
 
   const senses = await database.dataSource.query<
     { id: string; position: number }[]
@@ -150,17 +122,6 @@ export async function seedReviewSurvey(
   const composed = await database.module
     .get(ComposeCandidatesService)
     .composeCandidates();
-
-  await recordFormBlocking(database.dataSource, composed.surveyId);
-
-  const passed = await database.dataSource.query<{ id: string }[]>(
-    "select id from candidates where form_verdict = 'passed' order by form",
-  );
-
-  await recordAttestation(
-    database.dataSource,
-    passed.map(({ id }) => ({ candidateId: id, verdict: "passed" as const })),
-  );
 
   return composed.surveyId;
 }

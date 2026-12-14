@@ -12,7 +12,7 @@ import {
   seedReading,
   seedSurvey,
   seedWord,
-} from "../../../../../../../testing/coinage-readings";
+} from "../../../../../../../testing/coinages";
 
 import { RenderSummariesModule } from "./render-summaries.module";
 import { RenderSummariesService } from "./render-summaries.service";
@@ -40,7 +40,7 @@ describe(RenderSummariesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table coinage_reading_parts, coinage_readings, surveys, morpheme_forms, words cascade",
+      "truncate table coinage_parts, coinages, surveys, morphemes, words cascade",
     );
   });
 

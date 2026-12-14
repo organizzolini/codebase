@@ -33,15 +33,15 @@ export const SENSE_COUNT_SATURATION = 30;
 export const RESCORE_SQL = `
   with readings as (
     select c.id, c.judge_rating
-      from coinage_readings c
+      from coinages c
      where c.survey_id = $1
        and ($2::uuid[] is null or c.id = any($2::uuid[]))),
   parts as (
     select p.coinage_id, p.morpheme_id, p.sense_id, f.kind::text as kind,
            f.form, f.language
-      from coinage_reading_parts p
+      from coinage_parts p
       join readings r on r.id = p.coinage_id
-      join morpheme_forms f on f.id = p.morpheme_id),
+      join morphemes f on f.id = p.morpheme_id),
   bases as (
     select distinct coinage_id, language, form from parts where kind = 'root'),
   base_speech as (
@@ -110,7 +110,7 @@ export const RESCORE_SQL = `
       from readings r
       left join affix_means am on am.coinage_id = r.id
       left join base_familiarity bf on bf.coinage_id = r.id)
-  update coinage_readings c
+  update coinages c
      set productivity = s.productivity,
          typicality = s.typicality,
          familiarity = s.familiarity,

@@ -91,11 +91,11 @@ describe(ComposeCandidatesService, () => {
               c.breaks_spelling as "breaksSpelling",
               c.part_of_speech_matches as matches, c.word_id is not null as "isWord",
               (select string_agg(f.form || coalesce(':' || s.definition, ''), ' + ' order by p.position)
-                 from coinage_reading_parts p
-                 join morpheme_forms f on f.id = p.morpheme_id
+                 from coinage_parts p
+                 join morphemes f on f.id = p.morpheme_id
                  left join morpheme_senses s on s.id = p.sense_id
                 where p.coinage_id = c.id) as parts
-         from coinage_readings c where c.form = $1 order by parts`,
+         from coinages c where c.form = $1 order by parts`,
       [form],
     );
   }
@@ -103,7 +103,7 @@ describe(ComposeCandidatesService, () => {
   /** Every reading and part row, ids and timestamps included. */
   async function everything(): Promise<unknown[]> {
     return Promise.all(
-      ["coinage_readings", "coinage_reading_parts"].map(async (table) =>
+      ["coinages", "coinage_parts"].map(async (table) =>
         database.dataSource.query<unknown[]>(
           `select * from ${table} order by id`,
         ),
@@ -114,11 +114,9 @@ describe(ComposeCandidatesService, () => {
   /** Gives each affix morpheme without a sense one generic noun-selecting sense. */
   async function giveMissingSenses(): Promise<void> {
     await database.dataSource.query(
-      `insert into morpheme_senses (affix_id, morpheme_id, position, definition, selected_parts_of_speech)
-       select a.id, f.id, 0, 'generic', '{noun}'::text[]
-         from morpheme_forms f
-         join affixes a on a.language = f.language and a.form = f.form
-          and a.kind::text = f.kind::text
+      `insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech)
+       select f.id, 0, 'generic', '{noun}'::text[]
+         from morphemes f
         where f.kind in ('prefix', 'suffix')
           and not exists (select 1 from morpheme_senses s where s.morpheme_id = f.id)`,
     );
@@ -139,27 +137,20 @@ describe(ComposeCandidatesService, () => {
   beforeEach(async () => {
     const query = database.dataSource.query.bind(database.dataSource);
 
-    await query(
-      "truncate table surveys, affixes, morpheme_forms, words cascade",
-    );
+    await query("truncate table surveys, morphemes, words cascade");
     await query(
       `insert into words (language, lemma, part_of_speech)
        select 'en', l, p from unnest($1::text[], $2::text[]) as t(l, p)`,
       [LEXICON.map(([lemma]) => lemma), LEXICON.map(([, part]) => part)],
     );
     await query(
-      `insert into morpheme_forms (form, kind, word_id)
+      `insert into morphemes (form, kind, word_id)
        select w.lemma, 'root', min(w.id::text)::uuid from words w
         where w.lemma = any($1::text[]) group by w.lemma`,
       [ROOTS],
     );
     await query(
-      `insert into affixes (language, form, kind)
-       select 'en', t.form, t.kind::affix_kind from unnest($1::text[], $2::text[]) as t(form, kind)`,
-      [AFFIXES.map(([form]) => form), AFFIXES.map(([, kind]) => kind)],
-    );
-    await query(
-      `insert into morpheme_forms (form, kind, in_wiktionary, word_count)
+      `insert into morphemes (form, kind, in_wiktionary, word_count)
        select t.form, t.kind::morpheme_kind, true, 5 from unnest($1::text[], $2::text[]) as t(form, kind)`,
       [AFFIXES.map(([form]) => form), AFFIXES.map(([, kind]) => kind)],
     );
@@ -174,11 +165,10 @@ describe(ComposeCandidatesService, () => {
     );
 
     await query(
-      `insert into morpheme_senses (affix_id, morpheme_id, position, definition, selected_parts_of_speech)
-       select a.id, f.id, t.position, t.definition, t.parts::text[]
+      `insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech)
+       select f.id, t.position, t.definition, t.parts::text[]
          from unnest($1::text[], $2::int[], $3::text[], $4::text[]) as t(form, position, definition, parts)
-         join affixes a on a.form = t.form
-         join morpheme_forms f on f.form = t.form and f.kind = 'suffix'`,
+         join morphemes f on f.form = t.form and f.kind = 'suffix'`,
       [
         senses.map(({ form }) => form),
         senses.map(({ position }) => position),
@@ -194,7 +184,7 @@ describe(ComposeCandidatesService, () => {
            from words w,
                 (select i - 1 as position, ($2::text[])[i] as form
                    from generate_subscripts($2::text[], 1) as i) t
-           join morpheme_forms f on f.form = t.form
+           join morphemes f on f.form = t.form
             and f.kind::text = case when t.position = 0 then 'root' else 'suffix' end
           where w.lemma = $1`,
         [lemma, forms],

@@ -23,7 +23,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cancellation**: Operands of a probe whose weighted unit vectors sum to nearly nothing, within the precision the stored vectors keep, which leaves no direction to probe.
 - **centre**: The point midway between a cell's edges on every axis, from which its nearest senses are measured.
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
-- **checkpoint**: The count of lines of one lexicon stream whose batches are committed, which a rerun resumes after.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
 - **coinage**: A definition, written by a person or drafted by the model, recorded for an approved candidate and read back with the form it spells. `RecordCoinagesService` in `record-coinages.service.ts` records one per candidate.
@@ -52,7 +51,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **encyclopaedia**: A fixture word with a hyphenation and an etymology, used to test that both are carried into the database.
 - **enpr**: A pronunciation respelling the lexicon gives some entries beside the IPA, which ingestion does not read.
 - **er**: ARPAbet symbol for the r-coloured vowel of bird, written ɝ in IPA, or ɚ when unstressed.
-- **etry**: The suffix -etry, a letter pattern that poetry, geometry and symmetry share in the discovery fixture; discovery finds it though no etymology declares it, so it is not attested.
 - **ety**: The newer Wiktionary template that names a decomposition template in its second argument, as :af.
 - **exhaust**: To spend the daily request quota; the embedding run treats it as a clean stop and a rerun resumes from the senses still lacking a vector.
 - **ey**: ARPAbet symbol for the vowel of day, written eɪ in IPA.
@@ -106,12 +104,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **morphological**: Describes the survey kind whose candidates are spellings composed from affix senses; a phonotactic survey is stored under it, marked in its parameters.
 - **mrr**: Mean reciprocal rank: the average over queries of one over the place of the first expected sense in the results, zero when it is absent.
 - **narrower**: A vector or dimension count below the 4096 the embedding column holds, which the embed run refuses to store.
-- **newer**: A fixture word and candidate: the comparative sense of er applied to new, occupied by the attested entry of the same spelling.
+- **ness**:
 - **nope**: A test reply or entry that fits no schema, used to show the judge and the commentator treat it as unusable.
 - **norm**: The length of an embedding vector, which the clustering test reads to check that each stored sense centroid is normalized to one.
 - **nucleus**: The vowel at the centre of a syllable, one per syllable in a converted pronunciation.
 - **nul**:
-- **occupancy**: The record that an attested word occupies a candidate's form; the candidate and the word are both kept.
 - **occupy**: To be an attested word spelled exactly as a candidate form, which the survey records as an occupancy.
 - **onset**: The consonants that open a syllable before its vowel; a conversion gives each syllable the longest legal one.
 - **orthogonal**: Describes two test directions with cosine similarity exactly zero, which join a cluster only when the threshold is zero.
@@ -128,11 +125,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
 - **product**: A component of one vector times the same component of another; their sum is the dot product.
-- **productive**: Describes an affix sense with at least the minimum number of members, so composition applies it.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey. Not the `affixUsage` that ranks a word's sequences, which counts the decomposition parts using an affix.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
-- **queryable**: Anything that runs SQL, the connection or a transaction's manager, which the coinage service accepts so a caller can record a coinage inside its own transaction.
 - **quota**: The daily allowance of free-model requests that the embedding run stops at.
 - **ranker**: The service that orders composed candidates by score and writes their commentary; the syntax service calls it after composing.
 - **raptor**: A fixture homograph with two numbered etymologies and a hyphenation.
@@ -141,12 +136,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rarest**: The lowest probability among a model's seen segments and pairs, half of which caps the unseen floor.
 - **rationale**: The one sentence the commentator writes on why a candidate's parts were joined for the wanted meaning, kept to 300 characters.
 - **recall**: The share of queries whose first or first ten results include an expected sense, reported as recall at one and recall at ten.
-- **recount**: To count again the words that bear an affix discovery kept despite its falling below the minimums, in `RECOUNT_KEPT_AFFIXES`, so its word_count stays true while its links go.
 - **replay**: To answer a prompt with the response captured for it, as the deterministic model does in place of a hosted model.
 - **rescore**: To recompute the components and score of a survey's coinage readings in one statement, after a corpus loads or a verdict lands.
 - **retrieval**: Finding the expected senses of a query by embedding similarity, which the quality check scores to judge a model.
 - **reversive**: Describes the sense of the prefix un that undoes an action, such as undo or unwrap, as Wiktionary labels it.
-- **revise**: To replace a recorded coinage's definition with a newer one, which `reviseCoinage` does and `recordCoinage` refuses.
 - **saturate**: To cap a count at one as it reaches its saturation, rising by log before it, so no single count outweighs the others.
 - **saver**: The `PostgresSaver` a checkpointer hands out, which writes one checkpoint of a graph's state per step into the project's database.
 - **semant**: The word-to-meaning answer: dictionary definitions for an attested word, or definitions inferred from the senses of its morphemes, with the readings explored.
@@ -179,7 +172,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synthesizer**: The definition writer `synthesizeDefinitions`, which makes one model request for the readings it is given; the semant service calls it when a definition must be inferred.
 - **tally**: To add a batch of attestation findings to a run's counts by what attested each candidate.
 - **thinnest**: The cluster with the fewest assigned words, dropped first when a cluster has fewer than the minimum.
-- **tion**: The suffix -tion, a letter pattern that nation, station, motion and notion share in the discovery fixture, used to test that discovery counts shared endings.
 - **transcribe**: To write a candidate's parts as one phonemic transcription, each part's first clean pronunciation joined at the morpheme boundary, so the wordlikeness scorer can read it.
 - **transcription**: One phonemic IPA string of a word, counted once per lemma however many words or parts of speech share it.
 - **twin**: A test candidate spelled as another but with one more part, which ranks after it on the tie.
@@ -198,14 +190,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unnew**: A fixture form: the negative sense of the prefix un applied to the adjective new, a gap because no entry spells it.
 - **unold**:
 - **unpending**:
-- **unproductive**: Describes an affix sense with fewer members than the minimum, which composition leaves out and counts.
 - **unpronounced**: A fixture word whose entry lists no pronunciation, used to test that none are written for it.
 - **unrated**: Describes a candidate with no pronunciation to score, which takes the neutral sound value and is flagged so the stand-in shows.
 - **unready**: A test matching service whose model has no embedding model configured, used to show the match fails with the model's error.
 - **unrejected**:
 - **unsecond**:
 - **unseen**: Describes a segment or pair the learned tables have no row for, counted in a score and valued at the floor.
-- **unsinge**: A fixture form: the reversive sense of the prefix un applied to the verb singe, a gap because no entry spells it.
 - **unstressed**: A syllable with stress digit 0, where AH becomes ə and ER becomes ɚ.
 - **unthere**:
 - **untried**: The state of a survey no assay has judged any candidate of, which a summary tells apart from one that found nothing.

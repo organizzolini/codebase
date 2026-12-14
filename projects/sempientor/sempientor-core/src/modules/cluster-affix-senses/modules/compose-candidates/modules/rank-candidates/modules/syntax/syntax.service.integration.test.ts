@@ -21,7 +21,6 @@ import {
   writeStreamFile,
 } from "../../../../../../../../../testing/line-files";
 import { addSingWord } from "../../../../../../../../../testing/review-survey";
-import { splitsFromWordAffixes } from "../../../../../../../../../testing/splits";
 import { DeterministicModelService } from "../../../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
 import { GraphRunsModule } from "../../../../../../../graph-runs/graph-runs.module";
@@ -298,7 +297,7 @@ describe(SyntaxService, () => {
         `select f.id, f.kind::text as kind,
                 (select s.id from morpheme_senses s where s.morpheme_id = f.id
                   order by s.position limit 1) as sense
-           from morpheme_forms f where f.language = 'en' and f.form = $1`,
+           from morphemes f where f.language = 'en' and f.form = $1`,
         [part],
       );
 
@@ -314,7 +313,7 @@ describe(SyntaxService, () => {
     );
 
     await database.dataSource.query(
-      `insert into coinage_readings (survey_id, form, parts_key, score,
+      `insert into coinages (survey_id, form, parts_key, score,
               breaks_spelling, new_sense, part_of_speech_matches, word_id)
        values ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [
@@ -362,7 +361,7 @@ describe(SyntaxService, () => {
   async function placeCentroids(form: string, angle: number): Promise<void> {
     await database.dataSource.query(
       `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
-         from affixes a where a.id = m.affix_id and a.form = $1`,
+         from morphemes a where a.id = m.morpheme_id and a.form = $1`,
       [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
     );
   }
@@ -445,7 +444,6 @@ describe(SyntaxService, () => {
       .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
     await addSingWord(database.dataSource);
     await database.module.get(DiscoverAffixesService).discoverAffixes();
-    await splitsFromWordAffixes(database.dataSource);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

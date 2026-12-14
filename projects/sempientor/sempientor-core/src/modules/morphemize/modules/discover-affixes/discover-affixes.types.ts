@@ -13,22 +13,22 @@ export type DiscoverAffixesOptions = z.output<
 
 /** What the language holds once a run is done. */
 export interface DiscoverAffixesSummary {
-  /** Affixes stored for the language. */
+  /** Prefixes and suffixes stored for the language. */
   readonly affixes: number;
 
   /** Affixes some etymology or dictionary entry declares. */
   readonly attested: number;
 
-  /** Links whose stem is itself a word. */
+  /** Splits on an affix whose root is itself a word. */
   readonly linkedStems: number;
 
-  /** Links from a word to an affix it bears. */
+  /** Splits of a word on an affix, one per affix and split. */
   readonly links: number;
 
   /** Prefixes among the affixes. */
   readonly prefixes: number;
 
-  /** Affixes the run deleted because they no longer meet the minimums. */
+  /** Undeclared affixes the run deleted because no split uses them. */
   readonly removed: number;
 
   /** Suffixes among the affixes. */
@@ -53,18 +53,6 @@ export interface LetterBatch {
   readonly sql: string;
 }
 
-/** One link phase: its affix kind, parameters and listener. */
-export interface LinkBatch {
-  /** Whether the phase links prefixes or suffixes. */
-  readonly kind: "prefix" | "suffix";
-
-  /** Who hears each committed chunk. */
-  readonly onProgress: LinkProgress;
-
-  /** The parameters before the letter. */
-  readonly parameters: unknown[];
-}
-
 /** One committed chunk: the words with one first or last letter. */
 export interface LinkChunk {
   /** Whether the chunk linked prefixes or suffixes. */
@@ -73,7 +61,7 @@ export interface LinkChunk {
   /** The first or last letter of the chunk's words. */
   readonly letter: string;
 
-  /** Links the chunk wrote or changed. */
+  /** Splits the chunk wrote. */
   readonly links: number;
 }
 

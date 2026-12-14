@@ -11,8 +11,6 @@ import {
   EMBEDDINGS_SQL,
   KEPT_DEFINITIONS_SQL,
   KEPT_PARTS_SQL,
-  LEGACY_AFFIX_SQL,
-  LEGACY_WORD_AFFIXES_SQL,
   MORPHEMES_SQL,
   MOVE_TO_SQL,
   NEW_MEMBERS_SQL,
@@ -47,7 +45,7 @@ import type { EntityManager } from "typeorm";
  * 1024 dimensions, into the morpheme's distinct senses, merges near-duplicates,
  * assigns each split to one and records the word sense that placed it, then
  * stores each sense's centroid and the base parts of speech it selects. It
- * keeps the legacy affix rows in step. It never calls the model.
+ * never calls the model.
  */
 @Injectable()
 export class ClusterAffixSensesService {
@@ -141,10 +139,6 @@ export class ClusterAffixSensesService {
     { definitions, force }: WriteOptions,
   ): Promise<{ definitionsWritten: number; kept: number }> {
     const { id: morphemeId } = plan.morpheme;
-    const [legacy] = await manager.query<{ id: string }[]>(LEGACY_AFFIX_SQL, [
-      morphemeId,
-    ]);
-    const affixId = legacy?.id ?? "";
     const planned = planClusters(
       plan.planned.map(({ cluster }) => cluster),
       await this.storedSenses(manager, morphemeId),
@@ -158,20 +152,9 @@ export class ClusterAffixSensesService {
         ? []
         : [{ id: sense.id, moved: sense.position !== position, position }],
     );
-    const assigned = new Set(
-      planned.flatMap(({ cluster }) => cluster.wordMorphemeIds),
-    );
-    const wordAffixIds = await this.writeWordAffixes(
-      manager,
-      affixId,
-      plan.occurrences.filter(({ wordMorphemeId }) =>
-        assigned.has(wordMorphemeId),
-      ),
-    );
-
     await manager.query(
-      `delete from morpheme_senses where affix_id = $1 and id <> all($2::uuid[])`,
-      [affixId, kept.map(({ id }) => id)],
+      `delete from morpheme_senses where morpheme_id = $1 and id <> all($2::uuid[])`,
+      [morphemeId, kept.map(({ id }) => id)],
     );
     await this.movePositions(
       manager,
@@ -186,7 +169,7 @@ export class ClusterAffixSensesService {
     const updated = await this.updateKept(manager, planned, force);
     const fresh = planned.filter(({ kept: sense }) => sense === undefined);
 
-    await this.writeNew(manager, { affixId, morphemeId, wordAffixIds }, fresh);
+    await this.writeNew(manager, morphemeId, fresh);
 
     return {
       definitionsWritten:
@@ -281,22 +264,16 @@ export class ClusterAffixSensesService {
   /** Inserts the new senses at their positions, with their occurrences. */
   private async writeNew(
     manager: EntityManager,
-    ids: {
-      affixId: string;
-      morphemeId: string;
-      wordAffixIds: ReadonlyMap<string, string>;
-    },
+    morphemeId: string,
     fresh: readonly DefinedCluster[],
   ): Promise<void> {
     if (fresh.length === 0) {
       return;
     }
 
-    const { affixId, morphemeId, wordAffixIds } = ids;
     const defined = fresh.map(({ definition }) => definition);
 
     await manager.query(NEW_SENSES_SQL, [
-      affixId,
       morphemeId,
       fresh.map(({ position }) => position),
       fresh.map(({ partsOfSpeech }) => partsOfSpeech.join(",")),
@@ -310,44 +287,11 @@ export class ClusterAffixSensesService {
     );
 
     await manager.query(NEW_MEMBERS_SQL, [
-      affixId,
-      members.map(
-        ({ wordMorphemeId }) => wordAffixIds.get(wordMorphemeId) ?? null,
-      ),
+      morphemeId,
       members.map(({ wordMorphemeId }) => wordMorphemeId),
       members.map(({ position }) => position),
       members.map(({ wordSenseId }) => wordSenseId),
     ]);
-  }
-
-  /** Gives each occurrence its legacy word affixes row; the row ids by word morpheme id. */
-  private async writeWordAffixes(
-    manager: EntityManager,
-    affixId: string,
-    occurrences: readonly MorphemeOccurrence[],
-  ): Promise<Map<string, string>> {
-    if (occurrences.length === 0) {
-      return new Map();
-    }
-
-    const rows = await manager.query<{ id: string; wordId: string }[]>(
-      LEGACY_WORD_AFFIXES_SQL,
-      [
-        affixId,
-        occurrences.map(({ wordId }) => wordId),
-        occurrences.map(({ stem }) => stem),
-        occurrences.map(({ stemWordId }) => stemWordId),
-      ],
-    );
-    const byWord = new Map(rows.map(({ id, wordId }) => [wordId, id]));
-
-    return new Map(
-      occurrences.flatMap(({ wordId, wordMorphemeId }) => {
-        const id = byWord.get(wordId);
-
-        return id === undefined ? [] : [[wordMorphemeId, id] as const];
-      }),
-    );
   }
 
   // 🌎 Public Methods
@@ -461,7 +405,7 @@ export class ClusterAffixSensesService {
 
   /**
    * Writes a plan in one transaction under a lock on the morpheme: the senses,
-   * their members, centroids and parts of speech, and the legacy affix rows.
+   * their members, centroids and parts of speech.
    * A skipped plan writes nothing. Definitions are keyed by cluster signature.
    */
   async writePlan(

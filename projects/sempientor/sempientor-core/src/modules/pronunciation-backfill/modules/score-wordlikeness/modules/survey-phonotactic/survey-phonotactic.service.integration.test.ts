@@ -144,8 +144,7 @@ describe(SurveyPhonotacticService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      `truncate table ingestion_checkpoints, pronunciations, senses, words,
-         phonotactic_segments, phonotactic_biphones, surveys cascade`,
+      `truncate table pronunciations, senses, words, phonotactic_segments, phonotactic_biphones, surveys cascade`,
     );
   });
 
@@ -191,7 +190,7 @@ describe(SurveyPhonotacticService, () => {
     expect(summary.sequencesAttested).toBeGreaterThan(0);
   });
 
-  it("writes only gap rows, never candidates, occupancies or coinage readings", async () => {
+  it("writes only gap rows, never coinages or their parts", async () => {
     expect.hasAssertions();
 
     await learnFixtures();
@@ -201,10 +200,8 @@ describe(SurveyPhonotacticService, () => {
     await expect(count("phonotactic_gaps")).resolves.toBe(
       summary.sequencesEnumerated,
     );
-    await expect(count("candidates")).resolves.toBe(0);
-    await expect(count("occupancies")).resolves.toBe(0);
-    await expect(count("coinage_readings")).resolves.toBe(0);
-    await expect(count("coinage_reading_parts")).resolves.toBe(0);
+    await expect(count("coinages")).resolves.toBe(0);
+    await expect(count("coinage_parts")).resolves.toBe(0);
   });
 
   it("records a legal sequence no word uses as a gap with its score", async () => {
@@ -490,10 +487,9 @@ describe(SurveyPhonotacticService, () => {
     );
     expect(meaning.embedGlosses).not.toHaveBeenCalled();
     await expect(
-      database.dataSource.query(
-        "select 1 from candidates where survey_id = $1 and form_verdict is not null",
-        [surveyId],
-      ),
+      database.dataSource.query("select 1 from coinages where survey_id = $1", [
+        surveyId,
+      ]),
     ).resolves.toStrictEqual([]);
   });
 });

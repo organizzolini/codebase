@@ -1,4 +1,5 @@
 // 📤 Exports
+export { AFFIX_KINDS as SEMPIENTOR_AFFIX_KINDS } from "./modules/cluster-affix-senses/cluster-affix-senses.constants";
 export { ClusterAffixSensesModule as SempientorClusterAffixSensesModule } from "./modules/cluster-affix-senses/cluster-affix-senses.module";
 export { ClusterAffixSensesService as SempientorClusterAffixSensesService } from "./modules/cluster-affix-senses/cluster-affix-senses.service";
 export type {
@@ -12,7 +13,6 @@ export type {
   AffixSenseProfile,
   ComposeCandidatesInput,
   ComposeCandidatesSummary,
-  SenseComposition,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.types";
 export { AssaySurveyModule as SempientorAssaySurveyModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.module";
 export { AssaySurveyService as SempientorAssaySurveyService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
@@ -114,20 +114,6 @@ export type {
   RankedCandidate,
   RankOptions,
 } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/rank-candidates/rank-candidates.types";
-export {
-  CandidateNotFoundError as SempientorCandidateNotFoundError,
-  CoinageConflictError as SempientorCoinageConflictError,
-  SemanticCellError as SempientorSemanticCellError,
-} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.constants";
-export { RecordCoinagesModule as SempientorRecordCoinagesModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.module";
-export { RecordCoinagesService as SempientorRecordCoinagesService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.service";
-export type {
-  ReadCoinageInput,
-  RecordCoinageInput,
-  RecordedCoinage,
-  RevisedCoinage,
-  Coinage as SempientorCoinage,
-} from "./modules/cluster-affix-senses/modules/compose-candidates/modules/record-coinages/record-coinages.types";
 export { RenderDictionaryModule as SempientorRenderDictionaryModule } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.module";
 export { RenderDictionaryService as SempientorRenderDictionaryService } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.service";
 export type { RenderedDictionary } from "./modules/cluster-affix-senses/modules/compose-candidates/modules/render-dictionary/render-dictionary.types";

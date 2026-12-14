@@ -28,7 +28,7 @@ export const PENDING_SENSES_AFTER_SQL = `
   with widths as (
     select wm.word_id, max(mf.word_count) as width
       from word_morphemes wm
-      join morpheme_forms mf on mf.id = wm.morpheme_id
+      join morphemes mf on mf.id = wm.morpheme_id
      group by wm.word_id)
   select s.id, s.gloss, w.lemma, w.part_of_speech as "partOfSpeech",
          coalesce(wd.width, 0)::int as width

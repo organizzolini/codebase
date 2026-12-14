@@ -30,9 +30,6 @@ export interface MorphemizeSummary {
   /** Lines that were not valid entries, skipped. */
   readonly malformed: number;
 
-  /** Morphemization rows upserted, one per reading. */
-  readonly morphemizationsWritten: number;
-
   /** Entries of another language, skipped. */
   readonly otherLanguage: number;
 
@@ -42,10 +39,13 @@ export interface MorphemizeSummary {
   /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
 
+  /** Splits upserted, one per reading. */
+  readonly splitsWritten: number;
+
   /** Entries no ingested word row matches, skipped. */
   readonly unmatched: number;
 
-  /** Words recorded as unmorphemized. */
+  /** Words with no decomposition, whose stated splits are removed. */
   readonly unmorphemized: number;
 }
 
@@ -64,12 +64,6 @@ export type ParsedMorphemizeLine =
   | { readonly kind: "malformed" }
   | { readonly kind: "other-language" }
   | { readonly kind: "word"; readonly word: MorphemizeWord };
-
-/** The affix or the morpheme a piece fills, never both. */
-export interface PartReference {
-  readonly affixId: null | string;
-  readonly rootId: null | string;
-}
 
 /** One morpheme as a template states it, in word order. */
 export interface Piece {
@@ -104,9 +98,4 @@ export interface WordSplit {
   readonly morphemeIds: string[];
   readonly split: number;
   readonly wordId: string;
-}
-
-/** A piece as written: its part, and the morpheme form it is also a form of. */
-export interface WrittenPiece extends PartReference {
-  readonly morphemeId: string;
 }
