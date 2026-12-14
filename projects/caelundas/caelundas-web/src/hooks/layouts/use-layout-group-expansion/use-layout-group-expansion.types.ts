@@ -2,7 +2,7 @@ import type { Dispatch } from "react";
 
 // 🏷️ Types
 /**
- * An Expand all, by the levels it opens and a serial that tells one ask from the next.
+ * An Expand all: its levels and a serial.
  */
 export interface ExpansionRequest {
   levels: readonly number[];
@@ -71,7 +71,7 @@ export interface LayoutGroupsState {
    */
   expanded: ReadonlySet<string>;
   /**
-   * The last Expand all asked for, which a layout that loads its groups as they open answers by reading the levels beneath; each ask is another serial.
+   * The last Expand all asked for; each ask has another serial.
    */
   expansion: ExpansionRequest | null;
   groupIds: readonly string[];

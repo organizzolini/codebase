@@ -3,8 +3,8 @@ import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { LayoutGroupsProvider } from "../../../components/layouts/layouts/components/layout-groups-provider/layout-groups-provider";
+import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { LayoutGroupsContext } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { useTableOpen } from "../../query/use-group-query/hooks/use-table-open/use-table-open";
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
@@ -71,7 +71,7 @@ function useLayout(
   loaded: null | readonly LoadedGroup[],
   sort?: readonly QuerySortLevel[],
 ): UseLayoutMetricGroupsResult {
-  const open = useTableOpen();
+  const open = useLayoutOpen();
   let levels = LEVELS.get(loaded);
 
   if (levels === undefined) {
@@ -90,7 +90,10 @@ describe(useLayoutMetricGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(
       () =>
-        useLayoutMetricGroups(EMPTY, { open: useTableOpen(), sort: undefined }),
+        useLayoutMetricGroups(EMPTY, {
+          open: useLayoutOpen(),
+          sort: undefined,
+        }),
       { wrapper },
     );
 

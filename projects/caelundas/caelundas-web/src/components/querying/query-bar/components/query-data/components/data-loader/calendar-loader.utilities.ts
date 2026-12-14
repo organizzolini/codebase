@@ -54,7 +54,6 @@ import type {
   CalendarEventRecord,
   DateSpan,
   EventsDataset,
-  GroupOrder,
 } from "./calendar-records.types";
 
 // 🌎 Public Functions
@@ -113,7 +112,7 @@ export async function loadCalendar(
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const grouping = resolveGrouping(search, facets);
-  const { events, following, groupOrder, page } = await readEvents(
+  const { events, following, page } = await readEvents(
     search,
     toQueries(search, { filter, grouping, read }),
     { grouping, visible },
@@ -140,7 +139,6 @@ export async function loadCalendar(
     filtered: filter !== null,
     following: following === null ? null : { ...following, settle },
     grouping,
-    groupOrder,
     groupsSettle: isGroupedLayout(search, grouping) ? settle : null,
     page,
     pageQuery: {
@@ -301,11 +299,10 @@ async function readEvents(
 ): Promise<{
   events: CalendarEventRecord[];
   following: null | Omit<FollowingPages, "settle">;
-  groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
   if (isGroupedLayout(search, context.grouping)) {
-    return { events: [], following: null, groupOrder: null, page: null };
+    return { events: [], following: null, page: null };
   }
 
   if (search.layout === "table") {
@@ -341,7 +338,6 @@ async function readEvents(
             next: read.next,
             query: flat,
           },
-    groupOrder: null,
     page: null,
   };
 }

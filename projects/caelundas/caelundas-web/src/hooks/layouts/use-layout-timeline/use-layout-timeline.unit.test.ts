@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useTableOpen } from "../../query/use-group-query/hooks/use-table-open/use-table-open";
+import { useLayoutOpen } from "../use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useLayoutTimeline } from "./use-layout-timeline";
 
@@ -36,7 +36,7 @@ describe(useLayoutTimeline, () => {
 
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+      useLayoutTimeline(OPTIONS, { groups: null, open: useLayoutOpen() }),
     );
 
     expect(result.current).toStrictEqual({
@@ -57,7 +57,7 @@ describe(useLayoutTimeline, () => {
 
   it("clusters the markers of one row and draws the one row of an ungrouped timeline", () => {
     const { result } = renderHook(() =>
-      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+      useLayoutTimeline(OPTIONS, { groups: null, open: useLayoutOpen() }),
     );
 
     expect(result.current.resources.map((row) => row.title)).toStrictEqual([
@@ -71,7 +71,7 @@ describe(useLayoutTimeline, () => {
     const { result } = renderHook(() =>
       useLayoutTimeline(
         { ...OPTIONS, scale: "day" },
-        { groups: null, open: useTableOpen() },
+        { groups: null, open: useLayoutOpen() },
       ),
     );
 
@@ -80,7 +80,7 @@ describe(useLayoutTimeline, () => {
 
   it("keeps what it gives across a rerender", () => {
     const { rerender, result } = renderHook(() =>
-      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+      useLayoutTimeline(OPTIONS, { groups: null, open: useLayoutOpen() }),
     );
     const first = result.current;
 
@@ -108,7 +108,7 @@ describe(useLayoutTimeline, () => {
       },
     );
     const { rerender, result } = renderHook(() =>
-      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+      useLayoutTimeline(OPTIONS, { groups: null, open: useLayoutOpen() }),
     );
 
     act(() => {
@@ -124,7 +124,7 @@ describe(useLayoutTimeline, () => {
 
   it("keeps its handlers across a rerender", () => {
     const { rerender, result } = renderHook(() =>
-      useLayoutTimeline(OPTIONS, { groups: null, open: useTableOpen() }),
+      useLayoutTimeline(OPTIONS, { groups: null, open: useLayoutOpen() }),
     );
     const first = result.current;
 

@@ -12,7 +12,7 @@ import { renderCalendarRoute } from "../../../../testing/render-route";
 vi.setConfig({ testTimeout: 30_000 });
 
 /**
- * The pills of a list of open events whose text holds a name, opening every closed group pill as the groups load, a level at a time.
+ * The pills of open events whose text holds a name, opening each closed group pill as groups load.
  */
 async function findPills(name: string): Promise<HTMLElement[]> {
   return waitFor(

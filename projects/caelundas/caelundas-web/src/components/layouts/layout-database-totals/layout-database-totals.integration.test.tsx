@@ -61,7 +61,7 @@ describe("totals layout", () => {
         { name: /2026/u },
         BUILDER_WAIT,
       );
-      const { eventGroups, eventPages, groupPages } = readServedApi().requests;
+      const { eventPages, groupPages } = readServedApi().requests;
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
@@ -69,7 +69,6 @@ describe("totals layout", () => {
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
       expect(groupPages[0]?.extras?.metrics).toContain("events");
       expect(eventPages).toHaveLength(0);
-      expect(eventGroups).toHaveLength(0);
     });
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {

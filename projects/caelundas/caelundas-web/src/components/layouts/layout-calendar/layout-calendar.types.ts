@@ -12,7 +12,7 @@ import type { CalendarEventRecord } from "../../querying/query-bar/components/qu
 // 🏷️ Types
 
 /**
- * The groups the calendar's cells draw, and what opens them: one open id opens its group in every day it appears on.
+ * The groups the cells draw, and what opens them on every day.
  */
 export interface CalendarGroupsValue {
   /**
@@ -68,7 +68,7 @@ export interface DayGroupsView extends Pick<
 }
 
 /**
- * The events of a level that fall in one group, and the key that names it; none when they have no key.
+ * A level's events in one group, and its key.
  */
 export interface KeyedBucket {
   events: CalendarEventRecord[];
@@ -76,7 +76,7 @@ export interface KeyedBucket {
 }
 
 /**
- * What groups loaded events by their own keys: the grouping, the fields that name it, and the colors.
+ * What groups loaded events by their keys: grouping, fields, colors.
  */
 export interface KeyedGroupsView extends Pick<
   CalendarGroupsValue,
@@ -86,7 +86,7 @@ export interface KeyedGroupsView extends Pick<
 }
 
 /**
- * A group, or the root, whose events a level splits: where its children go, and what names it.
+ * A group, or the root, whose events a level splits.
  */
 export interface KeyedParent {
   children: EventGroupNode[];

@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
-import { useTableSync } from "../../query/use-group-query/hooks/use-table-sync/use-table-sync";
-import { useMetricRead } from "../use-metric-read/use-metric-read";
+import { useMetricRead } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read";
 
 import { useChartMetrics } from "./hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
@@ -39,7 +39,7 @@ function useData(
   const { open, query, read } = useMetricRead({ ...options, metrics });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
-  useTableSync({ levels, onPageChange: options.onPageChange, open, query });
+  useLayoutSync({ levels, onPageChange: options.onPageChange, open, query });
 
   return { levels, metrics, open, read };
 }
@@ -174,7 +174,7 @@ describe(useLayoutDatabaseCharts, () => {
     async function refetchOver(
       read: Readonly<{
         loaded: readonly string[];
-        retried: string | undefined;
+        retried: string[];
       }>,
     ): Promise<ReturnType<typeof vi.fn>> {
       serveCalendarApi();
@@ -191,9 +191,7 @@ describe(useLayoutDatabaseCharts, () => {
               ...data.levels,
               expandAll,
               pages: new Map(read.loaded.map((id) => [id, {} as never])),
-              retry: vi
-                .fn<() => string | undefined>()
-                .mockReturnValue(read.retried),
+              retry: vi.fn<() => string[]>().mockReturnValue(read.retried),
             },
             open: {
               ...data.open,
@@ -217,7 +215,7 @@ describe(useLayoutDatabaseCharts, () => {
     it("reads the top level and each open level that has not loaded", async () => {
       expect.hasAssertions();
 
-      const expandAll = await refetchOver({ loaded: [], retried: undefined });
+      const expandAll = await refetchOver({ loaded: [], retried: [] });
 
       expect(expandAll.mock.calls).toStrictEqual([
         ["", 1],
@@ -230,7 +228,7 @@ describe(useLayoutDatabaseCharts, () => {
 
       const expandAll = await refetchOver({
         loaded: ["/0:2026"],
-        retried: undefined,
+        retried: [],
       });
 
       expect(expandAll.mock.calls).toStrictEqual([["", 1]]);
@@ -241,7 +239,7 @@ describe(useLayoutDatabaseCharts, () => {
 
       const expandAll = await refetchOver({
         loaded: [],
-        retried: "/0:2026",
+        retried: ["/0:2026"],
       });
 
       expect(expandAll.mock.calls).toStrictEqual([["", 1]]);

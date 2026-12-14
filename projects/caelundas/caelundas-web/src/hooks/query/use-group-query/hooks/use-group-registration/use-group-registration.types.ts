@@ -5,7 +5,7 @@ import type { GroupLevelsQuery } from "../../../../query-data/use-group-levels/u
 // 🏷️ Types
 
 /**
- * The groups loaded, the read they came from, and where to tell the state.
+ * The groups loaded, their read, and where to tell the state.
  */
 export interface UseGroupRegistrationProperties {
   /** Sends an action to the state of the open groups. */

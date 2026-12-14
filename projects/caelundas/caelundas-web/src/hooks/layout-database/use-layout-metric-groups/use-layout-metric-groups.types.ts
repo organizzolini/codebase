@@ -3,7 +3,7 @@ import type {
   MetricNode,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
-import type { UseTableOpenResult } from "../../query/use-group-query/hooks/use-table-open/use-table-open.types";
+import type { UseLayoutOpenResult } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 
 // 🏷️ Types
 
@@ -14,7 +14,7 @@ export interface UseLayoutMetricGroupsOptions {
   /**
    * The open groups, shared with the other layouts.
    */
-  open: Pick<UseTableOpenResult, "dispatch" | "state">;
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
   sort: readonly QuerySortLevel[] | undefined;
 }
 

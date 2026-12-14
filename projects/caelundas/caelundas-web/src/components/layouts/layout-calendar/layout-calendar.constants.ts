@@ -60,7 +60,7 @@ export const NO_FACETS: readonly FacetFieldsFragment[] = [];
 export const NO_GROUPING: readonly EventGroupLevelInput[] = [];
 
 /**
- * What the cells draw the groups from: nothing read and nothing open until the layout provides it.
+ * What the cells draw groups from; nothing until the layout provides it.
  */
 export const CalendarGroupsContext = createContext<CalendarGroupsValue>({
   colorOf: undefined,

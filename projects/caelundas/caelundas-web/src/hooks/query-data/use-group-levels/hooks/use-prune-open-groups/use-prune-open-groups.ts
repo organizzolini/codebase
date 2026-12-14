@@ -9,7 +9,7 @@ import type { UsePruneOpenGroupsResult } from "./use-prune-open-groups.types";
 // 🧩 Hook
 
 /**
- * Drops the open ids a loaded level no longer holds: a parent's page that shows every group it has names its children, and the ids beneath it that are not among them go. A level with pages unread keeps its ids, as they may be on a page not read.
+ * Drops the open ids a loaded level no longer holds; a level with unread pages keeps its ids, which may sit on those pages.
  */
 export function usePruneOpenGroups(
   held: Pick<UseGroupLevelStoreResult, "latest">,

@@ -5,7 +5,7 @@ import {
   COMPACT_TREE,
   TREE,
 } from "../../../../../components/layouts/layout-timeline/layout-timeline.constants";
-import { useTableOpen } from "../../../../query/use-group-query/hooks/use-table-open/use-table-open";
+import { useLayoutOpen } from "../../../use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useLayoutTimelineTree } from "./use-layout-timeline-tree";
 
@@ -24,7 +24,7 @@ describe(useLayoutTimelineTree, () => {
       useLayoutTimelineTree({
         compact: false,
         grouping: [],
-        open: useTableOpen(),
+        open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
       }),
@@ -48,7 +48,7 @@ describe(useLayoutTimelineTree, () => {
       useLayoutTimelineTree({
         compact: true,
         grouping: [],
-        open: useTableOpen(),
+        open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
       }),

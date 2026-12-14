@@ -6,7 +6,7 @@ import type { GanttColumn } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What the timeline lays out: the events of an ungrouped one, or the groups a grouped one has read so far.
+ * What the timeline lays out: events, or the groups read so far.
  */
 export interface TimelineLoaded {
   events: readonly CalendarEventRecord[];

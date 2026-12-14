@@ -9,7 +9,7 @@ import type { RefObject as ReferenceObject, UIEvent } from "react";
 // 🏷️ Types
 
 /**
- * What the table is given beside its properties: its columns, the levels of groups read for it, and its open groups.
+ * What the table is given: columns, group levels, open groups.
  */
 export interface UseLayoutDatabaseTableData extends UseTableRowsData {
   /**

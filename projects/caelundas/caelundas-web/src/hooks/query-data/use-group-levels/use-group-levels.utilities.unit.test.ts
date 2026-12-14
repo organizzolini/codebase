@@ -10,6 +10,7 @@ import {
   mergePages,
   readOpened,
   toError,
+  toGroupLevelsQuery,
   toLoadedGroups,
   toPages,
   toParents,
@@ -20,10 +21,10 @@ import type {
   GroupNodeRead,
   GroupPageRead,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 const EVENTS: EventPageRead = {
   events: [],
-  groupOrder: [],
   page: { count: 1, limit: 100, page: 1, total: 0 },
 };
 
@@ -300,6 +301,66 @@ describe("use-group-levels utilities", () => {
       expect(
         findMissing(emptyStore("k"), ["/0:a", "/0:a/1:x"], 2),
       ).toStrictEqual({ events: ["/0:a/1:x"], parents: ["/0:a"] });
+    });
+  });
+
+  describe(toGroupLevelsQuery, () => {
+    const base = {
+      columns: [
+        { id: "group", kind: "group", label: "Group" },
+        { id: "name", kind: "name", label: "Name" },
+      ] as const,
+      days: ["2026-03-01", "2026-03-31"] as const,
+      grouping: [{ field: "year" }],
+      isColored: false,
+      sort: undefined,
+    };
+
+    it("selects every tag when colors are on, and only the tags a column shows when they are off", () => {
+      const columns = [...base.columns];
+
+      expect(
+        toGroupLevelsQuery({ ...base, columns, isColored: true }).select,
+      ).toStrictEqual({ columns: ["name", "start", "end"] });
+      expect(
+        toGroupLevelsQuery({ ...base, columns, isColored: false }).select,
+      ).toStrictEqual({ columns: ["name", "start", "end"], tags: [] });
+    });
+
+    it("reads the days with the columns' ids as the extras, and the page of the top level", () => {
+      expect(
+        toGroupLevelsQuery({
+          ...base,
+          columns: [...base.columns],
+          page: { limit: 50, page: 2 },
+        }),
+      ).toMatchObject({
+        days: ["2026-03-01", "2026-03-31"],
+        disabled: false,
+        extras: { columns: ["group", "name"] },
+        page: 2,
+        pageSize: 50,
+      });
+    });
+
+    it("leaves out a metric sort, and a sort altogether when none is left", () => {
+      const sort: QuerySortLevel[] = [
+        { direction: "DESC", sortKey: "METRIC" } as unknown as QuerySortLevel,
+      ];
+
+      expect(
+        toGroupLevelsQuery({ ...base, columns: [...base.columns], sort }).sort,
+      ).toBeUndefined();
+    });
+
+    it("is disabled without a grouping", () => {
+      expect(
+        toGroupLevelsQuery({
+          ...base,
+          columns: [...base.columns],
+          grouping: [],
+        }).disabled,
+      ).toBe(true);
     });
   });
 });

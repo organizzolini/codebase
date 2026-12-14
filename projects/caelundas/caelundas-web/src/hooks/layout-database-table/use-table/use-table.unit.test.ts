@@ -1,8 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTableGroups } from "../use-table-groups/use-table-groups";
-
 import { useTable } from "./use-table";
 
 const ALL_MENUS = {
@@ -26,7 +24,6 @@ const {
   resolveColumns,
   toTableRows,
 } = renderHook(() => useTable()).result.current;
-const { keepListedGroups } = renderHook(() => useTableGroups()).result.current;
 
 function group(
   id: string,
@@ -382,38 +379,6 @@ describe(useTable, () => {
         groupId: "a1",
         remaining: 150,
       });
-    });
-  });
-
-  describe(keepListedGroups, () => {
-    const groups = [group("a", {}), group("b", {}), group("c", {})];
-
-    it("keeps every group when the API listed none", () => {
-      expect(keepListedGroups(groups, null)).toStrictEqual(groups);
-      expect(keepListedGroups(groups, undefined)).toStrictEqual(groups);
-    });
-
-    it("takes each kept group's count, at every level, from the API", () => {
-      const inner = { ...group("a1", {}), count: 1 };
-      const kept = keepListedGroups(
-        [{ ...group("a", { children: [inner] }), count: 1 }, group("b", {})],
-        [{ children: [{ count: 7, id: "a1" }], count: 9, id: "a" }],
-      );
-
-      expect(kept.map((node) => node.count)).toStrictEqual([9]);
-      expect(kept[0]?.children[0]?.count).toBe(7);
-    });
-
-    it("keeps nothing when the API listed an empty page", () => {
-      expect(keepListedGroups(groups, [])).toStrictEqual([]);
-    });
-
-    it("keeps only the groups the API put on the page, in the order built", () => {
-      expect(
-        keepListedGroups(groups, [{ id: "c" }, { id: "a" }]).map(
-          (node) => node.id,
-        ),
-      ).toStrictEqual(["a", "c"]);
     });
   });
 

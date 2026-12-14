@@ -63,10 +63,9 @@ describe("calendar layouts read their groups one level at a time", () => {
       0,
     );
 
-    const { eventGroups, eventPages, groupPages } = readServedApi().requests;
+    const { eventPages, groupPages } = readServedApi().requests;
 
     expect(eventPages).toHaveLength(0);
-    expect(eventGroups).toHaveLength(0);
     expect(groupPages).toHaveLength(1);
     expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
   });
@@ -170,10 +169,9 @@ describe("calendar layouts read their groups one level at a time", () => {
       ).toBeGreaterThan(0);
     }, BUILDER_WAIT);
 
-    const { eventGroups, eventPages } = readServedApi().requests;
+    const { eventPages } = readServedApi().requests;
 
     expect(eventPages.length).toBeGreaterThan(0);
-    expect(eventGroups).toHaveLength(0);
   });
 
   it("still draws a week's timed events in the hour grid with every group closed, each at its own time", async () => {

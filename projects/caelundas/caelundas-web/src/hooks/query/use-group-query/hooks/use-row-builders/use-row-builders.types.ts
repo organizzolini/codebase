@@ -1,8 +1,8 @@
-import type { UseTableGroupsResult } from "../../../../layout-database-table/use-table-groups/use-table-groups.types";
 import type { UseTableResult } from "../../../../layout-database-table/use-table/use-table.types";
 import type { UseLayoutGroupsStateResult } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state.types";
 import type { UseCalendarDaysResult } from "../../../../query-data/use-calendar-days/use-calendar-days.types";
 import type { UseEventColorsResult } from "../../../../query-data/use-event-colors/use-event-colors.types";
+import type { UseLevelIconsResult } from "../../../../query-data/use-level-icons/use-level-icons.types";
 
 // 🏷️ Types
 
@@ -15,9 +15,9 @@ export interface UseRowBuildersResult {
    */
   colorEvents: UseEventColorsResult["colorEvents"];
   /**
-   * The getLevelIcons of useTableGroups.
+   * The getLevelIcons of useLevelIcons.
    */
-  getLevelIcons: UseTableGroupsResult["getLevelIcons"];
+  getLevelIcons: UseLevelIconsResult["getLevelIcons"];
   /**
    * The getRangeDates of useCalendarDays.
    */

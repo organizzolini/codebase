@@ -1,9 +1,9 @@
 import { useChartMetrics } from "../../../hooks/layout-database/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "../../../hooks/layout-database/use-layout-database-charts/use-layout-database-charts";
-import { useMetricRead } from "../../../hooks/layout-database/use-metric-read/use-metric-read";
+import { useMetricRead } from "../../../hooks/layout-database/use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
-import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
-import { TimelineError } from "../layout-timeline/components/timeline-error/timeline-error";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
@@ -39,7 +39,7 @@ export function LayoutDatabaseCharts(
   } = useMetricRead({ ...properties, metrics });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
-  useTableSync({ levels, onPageChange, open: shared, query });
+  useLayoutSync({ levels, onPageChange, open: shared, query });
 
   const { charts, error, notice, open, readError, refetch, status, toggle } =
     useLayoutDatabaseCharts(properties, {
@@ -65,7 +65,7 @@ export function LayoutDatabaseCharts(
       data-testid="layout-database-charts"
     >
       {notice === undefined ? (
-        <TimelineError
+        <LayoutGroupsError
           error={readError}
           subject="charts"
         />

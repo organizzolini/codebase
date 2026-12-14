@@ -18,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the metrics of the whole set over the days shown and their change against the period before, and tells the toolbar how to step by days.
+ * Reads the whole set's metrics over the days shown, with their change against the period before, and tells the toolbar how to step.
  */
 export function useLayoutMetrics(
   options: Readonly<UseLayoutMetricsOptions>,

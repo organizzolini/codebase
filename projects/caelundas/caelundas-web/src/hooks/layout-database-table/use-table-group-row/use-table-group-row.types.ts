@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 // 🏷️ Types
 
 /**
- * What coloring a group reads of it: its id, tag, and the groups beneath it, none while unread.
+ * What coloring a group reads: id, tag, children.
  */
 export interface ColorableGroup {
   children: null | readonly ColorableGroup[];

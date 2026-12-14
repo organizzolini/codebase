@@ -12,14 +12,14 @@ import type {
 // 🧩 Hook
 
 /**
- * The notice of why a grouped table or timeline lists nothing, read as for any empty days once its top level answers with a total of none; null while it holds groups.
+ * The notice of why a grouped layout lists nothing, read as for any empty days once its top level has a total of none.
  */
 export function useGroupedEmptiness(
   settle: EmptinessContext | null,
 ): UseGroupedEmptinessResult {
   // 🪝 Hooks
   const [read, setRead] = useState<GroupedEmptiness | null>(null);
-  const [tablePage, setTablePage] = useState<null | PageData>(null);
+  const [topPage, setTopPage] = useState<null | PageData>(null);
   const [isCurrent, setIsCurrent] = useState(false);
   const [lastSettle, setLastSettle] = useState(settle);
 
@@ -30,11 +30,11 @@ export function useGroupedEmptiness(
     setIsCurrent(false);
   }
 
-  const isEmpty = isCurrent && tablePage?.total === 0;
+  const isEmpty = isCurrent && topPage?.total === 0;
 
   // 💪 Handlers
-  const onTablePageChange = (page: PageData): void => {
-    setTablePage(page);
+  const onTopPageChange = (page: PageData): void => {
+    setTopPage(page);
     setIsCurrent(true);
   };
 
@@ -62,7 +62,7 @@ export function useGroupedEmptiness(
       isEmpty && read !== null && read.settle === settle
         ? read.emptiness
         : null,
-    onTablePageChange,
-    tablePage,
+    onTopPageChange,
+    topPage,
   };
 }

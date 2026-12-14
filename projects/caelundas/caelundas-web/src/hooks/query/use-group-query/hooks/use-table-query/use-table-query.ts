@@ -1,5 +1,5 @@
+import { toGroupLevelsQuery } from "../../../../query-data/use-group-levels/use-group-levels.utilities";
 import { useRowBuilders } from "../use-row-builders/use-row-builders";
-import { toTableQuery } from "../use-table-rows/use-table-rows.utilities";
 
 import type { LayoutDatabaseTableProperties } from "../../../../../components/layouts/layout-database-table/layout-database-table";
 import type { TableColumn } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
@@ -29,7 +29,7 @@ export function useTableQuery(
 
   // 🎁 Result
   // The read is named by its value, so it needs no stable identity.
-  return toTableQuery({
+  return toGroupLevelsQuery({
     columns,
     days: [days.first, days.last],
     filter,

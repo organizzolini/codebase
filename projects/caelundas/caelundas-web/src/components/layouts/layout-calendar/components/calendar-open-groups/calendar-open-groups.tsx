@@ -40,7 +40,7 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as pills; an open one, as the layout's shared state holds it, is a tinted card, its header the pill, its events or subgroups nested beneath.
+ * Draws a day's groups as pills; an open one, by the layout's shared state, is a tinted card holding its events or subgroups.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,

@@ -111,7 +111,7 @@ export function useTimeline(): UseTimelineResult {
 // 🔏 Private Functions
 
 /**
- * Adds the group's own row under its parent, and a row beneath it with no name or count: where a leaf's events are drawn, or what a group not yet opened will open into.
+ * Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw.
  */
 function placeGroupRow(
   group: PendingGroup,

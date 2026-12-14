@@ -1,15 +1,15 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useKeptGroups } from "../../../hooks/layouts/use-layout-timeline/hooks/use-kept-groups/use-kept-groups";
-import { useTimelinePaging } from "../../../hooks/layouts/use-layout-timeline/hooks/use-timeline-paging/use-timeline-paging";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutTimeline } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline";
 import { toTimelineQuery } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
-import { useTableOpen } from "../../../hooks/query/use-group-query/hooks/use-table-open/use-table-open";
-import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
+import { useKeptGroups } from "../../../hooks/query-data/use-kept-groups/use-kept-groups";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { LayoutTimelineSkeleton } from "./components/layout-timeline-skeleton/layout-timeline-skeleton";
-import { TimelineError } from "./components/timeline-error/timeline-error";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import {
   DAY_VIEW_CLASS,
@@ -117,11 +117,11 @@ export function LayoutTimeline(
 
   // 🪝 Hooks
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the timeline.
-  const open = useTableOpen();
+  const open = useLayoutOpen();
   const query = toTimelineQuery({ anchor, filter, grouping, scale, sort });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
-  useTableSync({ levels, onPageChange, open, query });
-  useTimelinePaging({ ...levels, open: open.state.expanded });
+  useLayoutSync({ levels, onPageChange, open, query });
+  useLayoutPaging({ ...levels, open: open.state.expanded });
   // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
   const { groups: shown } = useKeptGroups(levels.groups);
   const timeline = useLayoutTimeline(
@@ -161,7 +161,10 @@ export function LayoutTimeline(
       data-testid="layout-timeline"
       style={timeline.treeStyle}
     >
-      <TimelineError error={levels.error} />
+      <LayoutGroupsError
+        error={levels.error}
+        subject="timeline"
+      />
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}

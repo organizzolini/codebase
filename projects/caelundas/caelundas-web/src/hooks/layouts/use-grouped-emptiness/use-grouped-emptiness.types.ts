@@ -15,13 +15,13 @@ export interface GroupedEmptiness {
 }
 
 /**
- * What a grouped table's empty top level gives: the notice, once read, and where the table's top level stands, with the way to hand that over.
+ * What an empty grouped top level gives: its notice and page state.
  */
 export interface UseGroupedEmptinessResult {
   /** Why the top level holds nothing; none while it holds groups, or on a layout without them. */
   emptiness: CalendarEmptiness | null;
   /** Hands over where the top level stands each time it is read. */
-  onTablePageChange: (page: PageData) => void;
+  onTopPageChange: (page: PageData) => void;
   /** Where the top level stands, once read. */
-  tablePage: null | PageData;
+  topPage: null | PageData;
 }

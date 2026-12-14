@@ -35,7 +35,6 @@ const B = "/0:b";
 
 const EVENTS: EventPageRead = {
   events: [],
-  groupOrder: [],
   page: { count: 1, limit: 100, page: 1, total: 0 },
 };
 

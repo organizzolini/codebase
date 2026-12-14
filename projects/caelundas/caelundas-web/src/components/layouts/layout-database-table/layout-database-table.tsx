@@ -1,11 +1,11 @@
 import { Table as TableRoot } from "@codebase/presentation";
 
 import { useLayoutDatabaseTable } from "../../../hooks/layout-database-table/use-layout-database-table/use-layout-database-table";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../../hooks/query/use-group-query/hooks/use-table-columns/use-table-columns";
-import { useTableOpen } from "../../../hooks/query/use-group-query/hooks/use-table-open/use-table-open";
 import { useTableQuery } from "../../../hooks/query/use-group-query/hooks/use-table-query/use-table-query";
-import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
 
 import { LayoutDatabaseTableSkeleton } from "./components/layout-database-table-skeleton/layout-database-table-skeleton";
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
@@ -96,10 +96,10 @@ export function LayoutDatabaseTable(
   // 🪝 Hooks
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
   const columns = useTableColumns(properties);
-  const open = useTableOpen();
+  const open = useLayoutOpen();
   const query = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
-  useTableSync({ levels, onPageChange, open, query });
+  useLayoutSync({ levels, onPageChange, open, query });
   const {
     bodyReference,
     headReference,

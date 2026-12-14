@@ -61,7 +61,7 @@ const TREE: readonly Share[] = [
 ];
 
 /**
- * The tree as the nodes the group pages answer, so the groups an open id names are found there as they are in the metrics' answers.
+ * The tree as the nodes the group pages answer, so an open id finds its group there as in the metrics' answers.
  */
 export function toMetricGroupNodes(
   parts: readonly Share[] = TREE,

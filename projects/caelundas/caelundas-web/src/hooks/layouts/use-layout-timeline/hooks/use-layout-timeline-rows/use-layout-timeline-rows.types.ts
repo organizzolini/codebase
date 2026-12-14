@@ -7,7 +7,7 @@ import type { GanttColumn } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What to lay out, and how rows color it: the events of an ungrouped timeline, or the groups a grouped one has read.
+ * What to lay out and color: events, or the groups read.
  */
 export interface UseLayoutTimelineRowsOptions {
   /**

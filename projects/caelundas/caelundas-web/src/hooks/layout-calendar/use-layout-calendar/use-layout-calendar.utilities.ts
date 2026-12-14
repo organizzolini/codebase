@@ -3,7 +3,7 @@ import {
   toDays,
 } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { toTableQuery } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.utilities";
+import { toGroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.utilities";
 
 import type { EventFilterQuery } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
@@ -14,7 +14,7 @@ import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-gro
 // 🌎 Public Functions
 
 /**
- * What the calendar's groups are read by: the days it reads around the ones it shows, as the loader's flat read has, the filter, grouping and sort, the events counted on each day, and pages as large as a calendar's. A calendar without a grouping reads nothing, as the week and the day do.
+ * What the calendar's groups are read by: the days read, the filter, grouping and sort, counted days, and calendar-sized pages. None without a grouping.
  */
 export function toCalendarQuery(
   options: Readonly<{
@@ -29,7 +29,7 @@ export function toCalendarQuery(
   const { read } = getLayoutDays(layout, anchor);
 
   return {
-    ...toTableQuery({
+    ...toGroupLevelsQuery({
       columns: [],
       days: toDays(read),
       filter,

@@ -180,7 +180,6 @@ describe(useTableRows, () => {
     it("lists the groups beneath an open group, depth first, and the events of an open leaf", () => {
       const events = {
         events: [record(0), record(1)],
-        groupOrder: [],
         page: { count: 1, limit: 100, page: 1, total: 2 },
       };
 
@@ -207,7 +206,6 @@ describe(useTableRows, () => {
     it("adds a row to show more groups under a level with pages left, and more events under a leaf", () => {
       const events = {
         events: [record(0)],
-        groupOrder: [],
         page: FIRST_OF_TWO,
       };
 

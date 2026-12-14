@@ -251,7 +251,7 @@ function registerLayoutGroups(
 }
 
 /**
- * The state after the table's data changed: every list starts over at the first page, and the open groups stay open, the link's too, as only pruning drops them.
+ * The state after the data changed: every list restarts at its first page, and open groups stay open, the link's too.
  */
 function resetLayoutGroups(
   state: LayoutGroupsState,

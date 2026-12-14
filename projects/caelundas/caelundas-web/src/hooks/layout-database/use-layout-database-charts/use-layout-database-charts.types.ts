@@ -8,7 +8,7 @@ import type {
   SortDirection,
 } from "../../../graphql/generated/operations";
 import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
-import type { UseMetricReadResult } from "../use-metric-read/use-metric-read.types";
+import type { UseMetricReadResult } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read.types";
 
 // 🏷️ Types
 

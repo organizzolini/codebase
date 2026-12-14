@@ -181,14 +181,13 @@ function IndexCalendar(
                       layout={layout}
                       page={
                         loaded.page ??
-                        (layout === "table" ? grouped.tablePage : null)
+                        (layout === "table" ? grouped.topPage : null)
                       }
                       views={loaded.views}
                     />
                   )}
                   firstPosition={loaded.firstPosition}
                   grouping={loaded.grouping}
-                  groupOrder={loaded.groupOrder}
                   lastDay={search["layout.end"]}
                   layout={layout}
                   metrics={layout === "table" ? undefined : selected}
@@ -196,7 +195,7 @@ function IndexCalendar(
                   onColumnsChange={selecting.onChange}
                   onDateChange={layoutHandlers.handleDateChange}
                   onDayOpen={layoutHandlers.handleDayOpen}
-                  onPageChange={grouped.onTablePageChange}
+                  onPageChange={grouped.onTopPageChange}
                   onRangeChange={(range) => {
                     layoutHandlers.handleRangeChange(layout, range);
                   }}

@@ -13,7 +13,7 @@ import type {
 // 🧩 Hook
 
 /**
- * The table's rows, with handlers to open, close and load more of a group: a grouped table lists the groups its levels read, an ungrouped one the events of its page.
+ * The table's rows, with handlers to open, close and load more of a group: grouped, the groups its levels read; ungrouped, its page's events.
  */
 export function useTableRows(
   options: UseTableRowsOptions,

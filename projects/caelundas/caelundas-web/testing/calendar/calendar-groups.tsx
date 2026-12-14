@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 const NO_FIELDS: readonly EventGroupField[] = [];
 const NO_GROUPING: readonly EventGroupLevelInput[] = [];
 
-/** The open groups a harness starts with, and how its pills are told apart. */
+/** The open groups a harness starts with, and its pill keys. */
 export interface CalendarGroupsHarnessProperties {
   children: ReactNode;
   /** The fields that name the groups of loaded events. */
@@ -105,7 +105,6 @@ export function createLoadedGroup(
         ? null
         : {
             events,
-            groupOrder: [],
             page: {
               count: events.length,
               limit: 500,

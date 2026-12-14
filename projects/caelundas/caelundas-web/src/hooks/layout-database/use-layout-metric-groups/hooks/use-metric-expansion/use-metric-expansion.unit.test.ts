@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTableOpen } from "../../../../query/use-group-query/hooks/use-table-open/use-table-open";
+import { useLayoutOpen } from "../../../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
@@ -38,7 +38,7 @@ const TREE: readonly MetricGroup[] = [
 function useExpansion(
   tree: readonly MetricGroup[],
 ): ReturnType<typeof useMetricExpansion> {
-  return useMetricExpansion(tree, useTableOpen());
+  return useMetricExpansion(tree, useLayoutOpen());
 }
 
 describe(useMetricExpansion, () => {

@@ -25,24 +25,24 @@ describe(useGroupLevelFailure, () => {
     const { result } = renderHook(() => useGroupLevelFailure({ latest }));
 
     act(() => {
-      result.current.fail("boom", "P", { kind: "page" });
+      result.current.fail("boom", ["P"], { kind: "page" });
     });
 
     expect(result.current.failure).toMatchObject({
       key: "k",
-      parent: "P",
+      parents: ["P"],
       read: { kind: "page" },
     });
 
     act(() => {
-      result.current.clear("k", "Q");
-      result.current.clear("other", "P");
+      result.current.clear("k", ["Q"]);
+      result.current.clear("other", ["P"]);
     });
 
     expect(result.current.failure).not.toBeNull();
 
     act(() => {
-      result.current.clear("k", "P");
+      result.current.clear("k", ["P"]);
     });
 
     expect(result.current.failure).toBeNull();
@@ -50,14 +50,14 @@ describe(useGroupLevelFailure, () => {
 
   it("retries a failed read of the kind it was", () => {
     const reads = {
-      expandAll: vi.fn<GroupLevelRetries["expandAll"]>(),
       loadMore: vi.fn<GroupLevelRetries["loadMore"]>(),
       loadMoreEvents: vi.fn<GroupLevelRetries["loadMoreEvents"]>(),
+      readParents: vi.fn<GroupLevelRetries["readParents"]>(),
     };
     const { result } = renderHook(() => useGroupLevelFailure({ latest }));
 
     act(() => {
-      result.current.fail("boom", "P", { kind: "events" });
+      result.current.fail("boom", ["P"], { kind: "events" });
     });
     act(() => {
       result.current.retry(new Set(["P"]), reads);
@@ -65,6 +65,27 @@ describe(useGroupLevelFailure, () => {
 
     expect(reads.loadMoreEvents).toHaveBeenCalledWith("P");
     expect(reads.loadMore).not.toHaveBeenCalled();
-    expect(reads.expandAll).not.toHaveBeenCalled();
+    expect(reads.readParents).not.toHaveBeenCalled();
+  });
+
+  it("ends a batch's failure only when an answer covers every parent of it", () => {
+    const { result } = renderHook(() => useGroupLevelFailure({ latest }));
+
+    act(() => {
+      result.current.fail("boom", ["a", "b"], {
+        depth: 1,
+        kind: "levels",
+        page: 1,
+      });
+      result.current.clear("k", ["a"]);
+    });
+
+    expect(result.current.failure).not.toBeNull();
+
+    act(() => {
+      result.current.clear("k", ["a", "b"]);
+    });
+
+    expect(result.current.failure).toBeNull();
   });
 });

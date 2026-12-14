@@ -8,6 +8,7 @@ import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-grou
  * What the loader reads with, and what it reads for.
  */
 export interface OpenGroupLoaderInput {
+  clear: UseGroupLevelActionsResult["clear"];
   fail: UseGroupLevelActionsResult["fail"];
   held: UseGroupLevelStoreResult;
   readers: GroupLevelReaders;

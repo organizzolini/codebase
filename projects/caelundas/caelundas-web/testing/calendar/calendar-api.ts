@@ -1,4 +1,3 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
 import {
@@ -6,10 +5,8 @@ import {
   FACETS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import {
   mockDatasetQuery,
-  mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
   mockGroupPagesQuery,
@@ -19,7 +16,6 @@ import {
   mockTagRootsQuery,
   mockViewsQuery,
 } from "../../src/graphql/generated/mocks";
-import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
 import {
   findMetrics,
@@ -31,6 +27,7 @@ import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 import { DERIVED_FACETS } from "./calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
 import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
+import { buildGroupTree } from "./calendar-group-tree";
 import { orderFixtureEvents } from "./calendar-sort";
 
 import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -38,8 +35,6 @@ import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
-  EventGroupsQuery,
-  EventGroupsQueryVariables,
   EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
@@ -64,7 +59,6 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     catalog: number;
-    eventGroups: EventGroupsQueryVariables[];
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
     groupPages: GroupPagesQueryVariables[];
@@ -99,11 +93,6 @@ export interface CalendarApiOptions {
    * period's groups are when compared.
    */
   emptyGroups?: boolean;
-  /**
-   * The order the API gives the groups under a sort: the groups' ids, a
-   * tree; none, so the groups stay as built, by default.
-   */
-  eventGroups?: EventGroupsQuery["eventGroups"];
   events?: readonly FixtureEvent[];
   /**
    * Answers the group pages with the groups the metrics' answers have, as the real API's groups are the same across its reads.
@@ -144,15 +133,6 @@ interface Appearance {
   parentId: null | string;
   path: string;
   rootId: string;
-}
-
-/**
- * A page's group with its count and the groups beneath.
- */
-interface PageGroup {
-  children: PageGroup[];
-  count: number;
-  id: string;
 }
 
 /**
@@ -238,7 +218,6 @@ export function serveCalendarApi(
     },
     requests: {
       catalog: 0,
-      eventGroups: [],
       eventPages: [],
       events: [],
       groupPages: [],
@@ -292,7 +271,6 @@ export function serveCalendarApi(
         if (variables.parent !== undefined && variables.parent !== null) {
           return {
             eventPage: {
-              groups: [],
               ...answerGroupEvents(
                 buildGroupTree(found, {
                   facets: findFacets(events, tree, roots, {
@@ -307,28 +285,16 @@ export function serveCalendarApi(
           };
         }
 
-        const flat = variables.page?.flat;
         const limit = variables.page?.limit ?? 100;
-        const number = variables.page?.page ?? 1;
-        const groups = findPageGroups(found, {
-          eventGroups: options.eventGroups,
-          facets: findFacets(events, tree, roots, {
-            filter: variables.filter,
-          }),
-          // A flat page counts events, and so reads no group tree.
-          levels: flat === true ? [] : (variables.grouping?.levels ?? []),
-        });
-        const rows = groups.length > 0 ? groups : found;
-        const count = Math.max(1, Math.ceil(rows.length / limit));
-        const place = Math.min(number, count);
+        const count = Math.max(1, Math.ceil(found.length / limit));
+        const place = Math.min(variables.page?.page ?? 1, count);
         const from = (place - 1) * limit;
 
         return {
           eventPage: {
-            groups: groups.slice(from, from + limit),
-            nodes: groups.length > 0 ? found : found.slice(from, from + limit),
+            nodes: found.slice(from, from + limit),
             pageInfo: { count, limit, page: place },
-            totalCount: rows.length,
+            totalCount: found.length,
           },
         };
       });
@@ -366,11 +332,6 @@ export function serveCalendarApi(
           ),
         };
       });
-    }),
-    mockEventGroupsQuery(async ({ variables }) => {
-      api.requests.eventGroups.push(variables);
-
-      return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
     }),
     mockMetricCatalogQuery(async () => {
       api.requests.catalog += 1;
@@ -433,47 +394,6 @@ export function serveCalendarApi(
   served = api;
 
   return api;
-}
-
-/**
- * The groups the events fall in at each level of a grouping, as the web builds them.
- */
-function buildGroupTree(
-  found: EventsQuery["events"],
-  context: Readonly<{
-    facets: TagRootsQuery["tagRoots"];
-    levels: readonly EventGroupLevelInput[];
-  }>,
-): EventGroupNode[] {
-  if (context.levels.length === 0) {
-    return [];
-  }
-
-  const records = found.map((event) => ({
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    groups: event.groups,
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    tags: event.tags,
-    timezone: event.timezone,
-  }));
-  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
-    .current;
-
-  return buildEventGroups(
-    records,
-    context.levels.map((level) => ({
-      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
-      field: level.field,
-      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
-      tags: [...(level.tags ?? [])],
-    })),
-    createEventGroupFields(context.facets),
-  );
 }
 
 /**
@@ -751,43 +671,6 @@ function findGroupKeys(
 
     return place === undefined ? [] : [asKey(id, place.path)];
   });
-}
-
-/**
- * The page's groups as the API counts them: its own tree, or the order a test fixes.
- */
-function findPageGroups(
-  found: EventsQuery["events"],
-  context: Readonly<{
-    eventGroups: EventGroupsQuery["eventGroups"] | undefined;
-    facets: TagRootsQuery["tagRoots"];
-    levels: readonly EventGroupLevelInput[];
-  }>,
-): PageGroup[] {
-  const built = buildGroupTree(found, context);
-
-  if (built.length === 0) {
-    return [];
-  }
-
-  const counts = new Map<string, number>();
-  const queue = [...built];
-
-  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
-    counts.set(node.id, node.count);
-    queue.push(...node.children);
-  }
-
-  const count = (group: {
-    children?: readonly { id: string }[] | undefined;
-    id: string;
-  }): PageGroup => ({
-    children: (group.children ?? []).map((child) => count(child)),
-    count: counts.get(group.id) ?? 0,
-    id: group.id,
-  });
-
-  return (context.eventGroups ?? built).map((group) => count(group));
 }
 
 /**

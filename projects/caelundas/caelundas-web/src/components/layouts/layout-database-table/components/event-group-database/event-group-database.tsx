@@ -30,7 +30,7 @@ export interface EventGroupDatabaseProperties {
 // 🧩 Component
 
 /**
- * Renders a group as a row with a cell per column: the group column holds its pill, the rest say how many distinct values the API counted.
+ * Renders a group as a row with a cell per column: its pill in the group column, the API's distinct-value count in the rest.
  */
 export function EventGroupDatabase(
   properties: Readonly<EventGroupDatabaseProperties>,

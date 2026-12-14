@@ -235,15 +235,11 @@ describe(loadCalendar, () => {
     ];
 
     it("reads no events and no group order for a timeline that is grouped, as its groups are read one level at a time by the timeline", async () => {
-      const api = serveCalendarApi({
-        eventGroups: [{ children: [], id: "/0:tag-venus" }],
-      });
+      const api = serveCalendarApi({});
       const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
       expect(api.requests.eventPages).toHaveLength(0);
-      expect(api.requests.eventGroups).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groupOrder).toBeNull();
       expect(data.following).toBeNull();
       // The timeline explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
@@ -255,22 +251,17 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
-      expect(api.requests.eventGroups).toHaveLength(0);
-      expect(data.groupOrder).toBeNull();
       expect(data.groupsSettle).toBeNull();
     });
 
     it("sends the link's sort with the table's page, which lists the events itself, with no group order", async () => {
       const api = serveCalendarApi({
-        eventGroups: [{ children: [], id: "/0:tag-venus" }],
         tags: [],
       });
-      const data = await loadCalendar({ ...SORTED, layout: "table" });
+      await loadCalendar({ ...SORTED, layout: "table" });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
       expect(api.requests.events).toHaveLength(0);
-      expect(api.requests.eventGroups).toHaveLength(0);
-      expect(data.groupOrder).toStrictEqual([]);
     });
 
     it("reads the table's page over the whole month of its date", async () => {
@@ -286,27 +277,19 @@ describe(loadCalendar, () => {
     it.each(["week", "day"] as const)(
       "sends the link's sort with the %s's events and asks for no order of its groups, which its all-day row reads a level at a time",
       async (layout) => {
-        const api = serveCalendarApi({
-          eventGroups: [{ children: [], id: "/0:tag-venus" }],
-        });
-        const data = await loadCalendar({ ...SORTED, layout });
+        const api = serveCalendarApi({});
+        await loadCalendar({ ...SORTED, layout });
 
         expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
-        expect(api.requests.eventGroups).toHaveLength(0);
-        expect(data.groupOrder).toBeNull();
       },
     );
 
     it("reads no events and no group order for a month that is grouped, as its groups are read one level at a time by the month", async () => {
-      const api = serveCalendarApi({
-        eventGroups: [{ children: [], id: "/0:tag-venus" }],
-      });
+      const api = serveCalendarApi({});
       const data = await loadCalendar({ ...SORTED, layout: "month" });
 
       expect(api.requests.eventPages).toHaveLength(0);
-      expect(api.requests.eventGroups).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groupOrder).toBeNull();
       expect(data.following).toBeNull();
       // The month explains an empty top level itself, from this context.
       expect(data.emptiness).toBeNull();
@@ -314,16 +297,13 @@ describe(loadCalendar, () => {
     });
 
     it("reads no events and no group order when the link names no layout, which opens on the grouped month", async () => {
-      const api = serveCalendarApi({
-        eventGroups: [{ children: [], id: "/0:tag-venus" }],
-      });
+      const api = serveCalendarApi({});
       const data = await loadCalendar({
         ...SORTED,
         layout: undefined,
       });
 
       expect(api.requests.eventPages).toHaveLength(0);
-      expect(api.requests.eventGroups).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
       expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
@@ -331,15 +311,11 @@ describe(loadCalendar, () => {
     it.each(["charts", "totals"] as const)(
       "reads no events and no group order for %s that are grouped, as their groups are read one level at a time",
       async (layout) => {
-        const api = serveCalendarApi({
-          eventGroups: [{ children: [], id: "/0:tag-venus" }],
-        });
+        const api = serveCalendarApi({});
         const data = await loadCalendar({ ...SORTED, layout });
 
         expect(api.requests.eventPages).toHaveLength(0);
-        expect(api.requests.eventGroups).toHaveLength(0);
         expect(data.events).toStrictEqual([]);
-        expect(data.groupOrder).toBeNull();
         expect(data.following).toBeNull();
         expect(data.emptiness).toBeNull();
         expect(data.groupsSettle).toMatchObject({ filtered: false });
@@ -366,6 +342,27 @@ describe(loadCalendar, () => {
       expect(data.groupsSettle).toBeNull();
     });
 
+    it.each([
+      undefined,
+      "charts",
+      "day",
+      "month",
+      "table",
+      "timeline",
+      "totals",
+      "week",
+    ] as const)(
+      "loads a grouped %s with no request the mock API lacks a handler for",
+      async (layout) => {
+        // The mock API fails a request it has no handler for, as a whole-tree read now is, so the load resolving proves none was sent.
+        serveCalendarApi();
+
+        await expect(
+          loadCalendar({ ...SORTED, layout }),
+        ).resolves.toMatchObject({ grouping: SORTED.group });
+      },
+    );
+
     it("asks for no order when the link holds no sort", async () => {
       const api = serveCalendarApi({ tags: [] });
       await loadCalendar({
@@ -375,7 +372,6 @@ describe(loadCalendar, () => {
       });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
-      expect(api.requests.eventGroups).toHaveLength(0);
     });
 
     it("asks for no order when the sort is by a metric alone, which the API does not order", async () => {
@@ -388,7 +384,6 @@ describe(loadCalendar, () => {
       });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
-      expect(api.requests.eventGroups).toHaveLength(0);
     });
 
     it("asks for no order when the sort has no levels", async () => {
@@ -397,14 +392,12 @@ describe(loadCalendar, () => {
       await loadCalendar({ ...SORTED, layout: "week", sort: [] });
 
       expect(api.requests.eventPages[0]?.sort).toStrictEqual([]);
-      expect(api.requests.eventGroups).toHaveLength(0);
     });
   });
 
   describe("the selection", () => {
     it("asks the table for the columns and tags it shows, and no group order is asked for", async () => {
       const api = serveCalendarApi({
-        eventGroups: [{ children: [], id: "/0:tag-venus" }],
         tags: [],
       });
 
@@ -422,7 +415,6 @@ describe(loadCalendar, () => {
         columns: ["name", "duration"],
         tags: ["tag:tag-body"],
       });
-      expect(api.requests.eventGroups).toHaveLength(0);
     });
 
     it("selects the default columns and no tag on a table whose link names none", async () => {

@@ -17,7 +17,7 @@ import type {
 // 🌎 Public Functions
 
 /**
- * Reads the groups beneath each parent, or the top level when none is, each opened `depth` levels. Every page comes back in one list, the levels a depth opened after the ones asked for.
+ * Reads the groups beneath each parent, or the top level when none, each opened `depth` levels; one list, the opened levels last.
  */
 export async function findGroupPages(
   query: EventsReadQuery,
@@ -79,7 +79,6 @@ function toEventsRead(node: GroupNodeAnswered): EventPageRead | null {
 
   return {
     events,
-    groupOrder: [],
     page: { ...eventPage.pageInfo, total: eventPage.totalCount },
   };
 }

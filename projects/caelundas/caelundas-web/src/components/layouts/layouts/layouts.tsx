@@ -32,10 +32,7 @@ import type {
   PageData,
   PageQuery,
 } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 import type { DayOpener } from "../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -92,10 +89,6 @@ export interface LayoutsProperties {
    */
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The order the API gave the groups of the calendar's cells under the sort; as built when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
-  /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
@@ -124,7 +117,7 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
-   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read; a grouped timeline, month, week, day, charts and totals report theirs for the notice of why nothing is listed.
+   * Reports the page strip's place among a grouped layout's top-level pages.
    */
   onPageChange?: ((page: PageData) => void) | undefined;
   /**
@@ -199,7 +192,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     facets,
     groupColors,
     grouping,
-    groupOrder: properties.groupOrder,
     sort,
   };
   const shared = {

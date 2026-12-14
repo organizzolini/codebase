@@ -64,7 +64,7 @@ export function useClusterInput(
 // 🔏 Private Functions
 
 /**
- * The groups of the first level an event falls in, from the keys the API gave it, or "No …" when it has none, as the table names it.
+ * The groups of the first level an event falls in, from its API keys, or "No …" when it has none.
  */
 function listGroups(
   event: CalendarEventRecord,

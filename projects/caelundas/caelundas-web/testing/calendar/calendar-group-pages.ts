@@ -29,7 +29,7 @@ interface AnsweredEvents {
 }
 
 /**
- * One group of a level as the API answers it, with the level or the events its depth opened.
+ * One group of a level as the API answers it.
  */
 interface AnsweredNode {
   childPage: AnsweredPage | null;
@@ -165,7 +165,7 @@ export function answerGroupPages(
 }
 
 /**
- * How many distinct values a group shows in each column: its count for the name, none for a position, the distinct times, lengths or tags beneath for the rest.
+ * How many distinct values a group shows in each column: its count for the name, none for a position, distinct values for the rest.
  */
 function countColumns(
   group: EventGroupNode,
@@ -285,7 +285,7 @@ function pageEvents(
 }
 
 /**
- * Where a page sits among the rows: the first row, the rows a page holds, and the page's info; a page past the last is the last.
+ * Where a page sits among the rows: the first row, its row count, and its info; a page past the last is the last.
  */
 function place(
   rows: number,

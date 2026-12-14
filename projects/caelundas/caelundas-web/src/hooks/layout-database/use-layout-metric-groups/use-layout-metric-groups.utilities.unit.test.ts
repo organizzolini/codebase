@@ -107,16 +107,14 @@ describe("use-layout-metric-groups utilities", () => {
   });
 
   describe(retryLevels, () => {
-    const levels = (
-      retried: string | undefined,
-    ): Parameters<typeof retryLevels>[0] => ({
+    const levels = (retried: string[]): Parameters<typeof retryLevels>[0] => ({
       expandAll: vi.fn<() => Promise<string[]>>().mockResolvedValue([]),
       pages: new Map([["/0:a", {} as never]]),
-      retry: vi.fn<() => string | undefined>().mockReturnValue(retried),
+      retry: vi.fn<() => string[]>().mockReturnValue(retried),
     });
 
     it("reads again what failed, then the levels not loaded, but not a loaded one", () => {
-      const held = levels(undefined);
+      const held = levels([]);
 
       retryLevels(held, new Set(["/0:a", "/0:b"]));
 
@@ -127,7 +125,7 @@ describe("use-layout-metric-groups utilities", () => {
     });
 
     it("does not read again the level the retry read", () => {
-      const held = levels("/0:b");
+      const held = levels(["/0:b"]);
 
       retryLevels(held, new Set(["/0:b"]));
 

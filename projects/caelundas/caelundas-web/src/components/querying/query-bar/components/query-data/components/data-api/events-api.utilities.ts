@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import {
   DatasetDocument,
-  EventGroupsDocument,
   EventPageDocument,
   TagRootsDocument,
   ViewsDocument,
@@ -52,7 +51,6 @@ import type { ResolvedView } from "../../../view-strip/components/views/views.ty
 import type {
   CalendarEventRecord,
   EventsDataset,
-  GroupOrder,
 } from "../data-loader/calendar-records.types";
 import type {
   EventPageRead,
@@ -80,22 +78,7 @@ export async function describeDataset(): Promise<EventsDataset | null> {
 }
 
 /**
- * Reads the ids of the groups of a grouping, in the order a sort gives them.
- */
-export async function findEventGroups(
-  query: EventsReadQuery,
-): Promise<GroupOrder[]> {
-  const { eventGroups } = await queryApi(EventGroupsDocument, {
-    filter: withDateRule(query.filter ?? null, query.days),
-    grouping: query.grouping ?? null,
-    sort: toSortLevelInputs(query.sort ?? []),
-  });
-
-  return eventGroups;
-}
-
-/**
- * Reads one page of events with its groups and place, once per query.
+ * Reads one page of events with its place, once per query.
  */
 export async function findEventPage(
   query: EventsReadQuery & { page: PageQuery; parent?: string },
@@ -128,7 +111,6 @@ export async function findEventPage(
 
   return {
     events,
-    groupOrder: eventPage.groups,
     page: { count, limit, page, total: eventPage.totalCount },
   };
 }

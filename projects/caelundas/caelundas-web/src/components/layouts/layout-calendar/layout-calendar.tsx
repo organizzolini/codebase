@@ -1,12 +1,12 @@
 import { useLayoutCalendarGroups } from "../../../hooks/layout-calendar/use-layout-calendar-groups/use-layout-calendar-groups";
 import { useLayoutCalendar } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar";
 import { toCalendarQuery } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
-import { useKeptGroups } from "../../../hooks/layouts/use-layout-timeline/hooks/use-kept-groups/use-kept-groups";
-import { useTimelinePaging } from "../../../hooks/layouts/use-layout-timeline/hooks/use-timeline-paging/use-timeline-paging";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
-import { useTableOpen } from "../../../hooks/query/use-group-query/hooks/use-table-open/use-table-open";
-import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
-import { TimelineError } from "../layout-timeline/components/timeline-error/timeline-error";
+import { useKeptGroups } from "../../../hooks/query-data/use-kept-groups/use-kept-groups";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
@@ -86,7 +86,7 @@ export interface LayoutCalendarProperties {
 // 🧩 Component
 
 /**
- * Renders the month, the week or the day in the vendored event calendar, under the toolbar it is handed. Its cells draw the groups, read a level at a time, as pills that open through the link's open groups.
+ * Renders the month, week or day in the vendored event calendar; its cells draw the groups, read a level at a time, as pills.
  */
 export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
@@ -110,11 +110,11 @@ export function LayoutCalendar(
 
   // 🪝 Hooks
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the calendar.
-  const open = useTableOpen();
+  const open = useLayoutOpen();
   const query = toCalendarQuery({ anchor, filter, grouping, layout, sort });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
-  useTableSync({ levels, onPageChange, open, query });
-  useTimelinePaging({ ...levels, open: open.state.expanded });
+  useLayoutSync({ levels, onPageChange, open, query });
+  useLayoutPaging({ ...levels, open: open.state.expanded });
   // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
   const { groups } = useKeptGroups(levels.groups);
   const shared = useLayoutCalendarGroups({
@@ -150,7 +150,7 @@ export function LayoutCalendar(
       data-testid="layout-calendar"
       style={{ display: "contents" }}
     >
-      <TimelineError
+      <LayoutGroupsError
         error={levels.error}
         subject="calendar"
       />

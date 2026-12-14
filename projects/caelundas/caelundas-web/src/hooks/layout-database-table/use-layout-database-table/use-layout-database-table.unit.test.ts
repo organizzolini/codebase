@@ -5,10 +5,10 @@ import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
+import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { INITIAL_LAYOUT_GROUPS } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../query/use-group-query/hooks/use-table-columns/use-table-columns";
-import { useTableOpen } from "../../query/use-group-query/hooks/use-table-open/use-table-open";
 import { useTableQuery } from "../../query/use-group-query/hooks/use-table-query/use-table-query";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
@@ -41,7 +41,7 @@ function useTable(
   properties: UseLayoutDatabaseTableOptions,
 ): ReturnType<typeof useLayoutDatabaseTable> {
   const columns = useTableColumns(properties);
-  const open = useTableOpen();
+  const open = useLayoutOpen();
   const query = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 

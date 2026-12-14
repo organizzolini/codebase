@@ -28,49 +28,63 @@ export function useGroupLevelFailure(
 
   // 💪 Handlers
   const fail = useCallback(
-    (reason: unknown, parent?: string, read?: FailedRead): void => {
+    (
+      reason: unknown,
+      parents: readonly string[] = [],
+      read?: FailedRead,
+    ): void => {
       setFailure({
         error: toError(reason),
         key: latest.current.key,
-        parent,
+        parents,
         read,
       });
     },
     [latest],
   );
 
-  // An answer ends only the failure of its own parent, and only while the query is the one asked.
-  const clear = useCallback((asked: string, parent: string): void => {
-    setFailure((kept) =>
-      kept?.key === asked && kept.parent === parent ? null : kept,
-    );
-  }, []);
+  // An answer ends a failure only for the query asked, and only when it covers every parent the failure names.
+  const clear = useCallback(
+    (asked: string, parents: readonly string[]): void => {
+      setFailure((kept) => {
+        if (kept?.key !== asked) {
+          return kept;
+        }
 
-  // A retry reads again what failed, unless its group has since been closed, and says which parent it read.
+        // A loop keeps the call stack flat; one parent the answer lacks keeps the failure.
+        for (const parent of kept.parents) {
+          if (!parents.includes(parent)) {
+            return kept;
+          }
+        }
+
+        return null;
+      });
+    },
+    [],
+  );
+
+  // A retry reads again what failed for the parents still open, in the one read it was, and names them.
   const retry = useCallback(
-    (
-      open: ReadonlySet<string>,
-      reads: GroupLevelRetries,
-    ): string | undefined => {
+    (open: ReadonlySet<string>, reads: GroupLevelRetries): string[] => {
       if (failure?.key !== latest.current.key) {
-        return undefined;
+        return [];
       }
 
-      const { parent, read } = failure;
+      const { read } = failure;
+      const parents = failure.parents.filter(
+        (parent) => parent === TOP_LEVEL || open.has(parent),
+      );
 
-      if (
-        parent === undefined ||
-        read === undefined ||
-        (parent !== TOP_LEVEL && !open.has(parent))
-      ) {
+      if (read === undefined || parents.length === 0) {
         setFailure(null);
 
-        return undefined;
+        return [];
       }
 
-      askAgain(read, parent, reads);
+      askAgain(read, parents, reads);
 
-      return parent;
+      return parents;
     },
     [failure, latest],
   );
@@ -88,14 +102,18 @@ export function useGroupLevelFailure(
  */
 function askAgain(
   read: FailedRead,
-  parent: string,
+  parents: readonly string[],
   reads: GroupLevelRetries,
 ): void {
   if (read.kind === "levels") {
-    void reads.expandAll(parent, read.depth);
-  } else if (read.kind === "page") {
-    void reads.loadMore(parent);
-  } else {
-    void reads.loadMoreEvents(parent);
+    void reads.readParents(parents, read.depth, read.page);
+
+    return;
+  }
+
+  for (const parent of parents) {
+    void (read.kind === "page"
+      ? reads.loadMore(parent)
+      : reads.loadMoreEvents(parent));
   }
 }

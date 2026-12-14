@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useTableOpen } from "../../../../../../query/use-group-query/hooks/use-table-open/use-table-open";
+import { useLayoutOpen } from "../../../../../use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 
 import { useTimelineGroups } from "./use-timeline-groups";
 
@@ -31,7 +31,7 @@ const ROWS: TimelineRows = {
 describe(useTimelineGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useTimelineGroups(ROWS, [], useTableOpen()),
+      useTimelineGroups(ROWS, [], useLayoutOpen()),
     );
 
     expect(result.current).toStrictEqual({
@@ -43,7 +43,7 @@ describe(useTimelineGroups, () => {
 
   it("opens no group at first, and follows the Gantt's toggles", () => {
     const { result } = renderHook(() =>
-      useTimelineGroups(ROWS, [], useTableOpen()),
+      useTimelineGroups(ROWS, [], useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
@@ -80,7 +80,7 @@ describe(useTimelineGroups, () => {
       ],
     };
     const { result } = renderHook(() =>
-      useTimelineGroups(nested, [], useTableOpen()),
+      useTimelineGroups(nested, [], useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([
@@ -98,7 +98,7 @@ describe(useTimelineGroups, () => {
       resources: [{ id: "all", title: "All events" }],
     };
     const { result } = renderHook(() =>
-      useTimelineGroups(flat, [], useTableOpen()),
+      useTimelineGroups(flat, [], useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
@@ -106,7 +106,7 @@ describe(useTimelineGroups, () => {
 
   it("keeps its change handler and labels across a rerender", () => {
     const { rerender, result } = renderHook(() =>
-      useTimelineGroups(ROWS, [], useTableOpen()),
+      useTimelineGroups(ROWS, [], useLayoutOpen()),
     );
     const first = result.current;
 

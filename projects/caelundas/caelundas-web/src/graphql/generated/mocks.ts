@@ -187,17 +187,6 @@ export type DatasetQuery = { dataset: { count: number, end: string, start: strin
 
 export type DatasetFieldsFragment = { count: number, end: string, start: string, timezone: string };
 
-export type EventGroupsQueryVariables = Exact<{
-  filter?: EventFilterGroupInput | null | undefined;
-  grouping?: EventGroupingInput | null | undefined;
-  sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
-}>;
-
-
-export type EventGroupsQuery = { eventGroups: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string }> }> }> }> }> };
-
-export type GroupOrderNodeFragment = { id: string };
-
 export type EventsQueryVariables = Exact<{
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
@@ -218,15 +207,13 @@ export type EventPageQueryVariables = Exact<{
 }>;
 
 
-export type EventPageQuery = { eventPage: { totalCount: number, pageInfo: { count: number, limit: number, page: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, nodes: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
+export type EventPageQuery = { eventPage: { totalCount: number, pageInfo: { count: number, limit: number, page: number }, nodes: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
 
 export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
 
 export type EventGroupKeyFieldsFragment = { key: string, label: string | null, rank: string | null, path: string | null };
 
 export type EventTagFieldsFragment = { depth: number, id: string, name: string, path: string };
-
-export type PageGroupNodeFragment = { id: string, count: number };
 
 export type PageInfoFieldsFragment = { count: number, limit: number, page: number };
 
@@ -337,28 +324,6 @@ export type ViewsQuery = { defaultView: { description: string, id: string, name:
 export const mockDatasetQuery = (resolver: GraphQLResponseResolver<DatasetQuery, DatasetQueryVariables>, options?: RequestHandlerOptions) =>
   graphql.query<DatasetQuery, DatasetQueryVariables>(
     'Dataset',
-    resolver,
-    options
-  )
-
-/**
- * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
- * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
- * @see https://mswjs.io/docs/basics/response-resolver
- * @example
- * mockEventGroupsQuery(
- *   ({ query, variables }) => {
- *     const { filter, grouping, sort } = variables;
- *     return HttpResponse.json({
- *       data: { eventGroups }
- *     })
- *   },
- *   requestOptions
- * )
- */
-export const mockEventGroupsQuery = (resolver: GraphQLResponseResolver<EventGroupsQuery, EventGroupsQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<EventGroupsQuery, EventGroupsQueryVariables>(
-    'EventGroups',
     resolver,
     options
   )

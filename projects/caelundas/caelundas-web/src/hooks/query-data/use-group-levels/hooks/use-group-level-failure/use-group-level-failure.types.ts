@@ -6,16 +6,16 @@ import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-grou
  * The read that failed, and what it asked.
  */
 export type FailedRead =
-  | { depth: number; kind: "levels" }
+  | { depth: number; kind: "levels"; page: number }
   | { kind: "events" | "page" };
 
 /**
- * A read that failed, the query it was of, and its group.
+ * A failed read: its query, parents and error.
  */
 export interface GroupLevelFailure {
   error: Error;
   key: string;
-  parent: string | undefined;
+  parents: readonly string[];
   read: FailedRead | undefined;
 }
 
@@ -23,9 +23,13 @@ export interface GroupLevelFailure {
  * The reads a retry may ask again.
  */
 export interface GroupLevelRetries {
-  expandAll: (parent: string, depth: number) => Promise<unknown>;
   loadMore: (parent: string) => Promise<void>;
   loadMoreEvents: (parent: string) => Promise<void>;
+  readParents: (
+    parents: readonly string[],
+    depth: number,
+    page: number,
+  ) => Promise<unknown>;
 }
 
 /**
@@ -37,18 +41,19 @@ export type UseGroupLevelFailureOptions = Pick<
 >;
 
 /**
- * The failure the levels hold and how it is noted, ended or retried.
+ * The failure the levels hold, and its noting, ending and retry.
  */
 export interface UseGroupLevelFailureResult {
-  /** Ends a parent's failure for the query asked. */
-  clear: (asked: string, parent: string) => void;
-  /** Notes that a read failed. */
-  fail: (reason: unknown, parent?: string, read?: FailedRead) => void;
+  /** Ends the failure the parents' answer covers, for the query asked. */
+  clear: (asked: string, parents: readonly string[]) => void;
+  /** Notes that a read of these parents failed. */
+  fail: (
+    reason: unknown,
+    parents?: readonly string[],
+    read?: FailedRead,
+  ) => void;
   /** The failure held, if any. */
   failure: GroupLevelFailure | null;
-  /** Reads again what failed; drops its failure if closed. */
-  retry: (
-    open: ReadonlySet<string>,
-    reads: GroupLevelRetries,
-  ) => string | undefined;
+  /** Reads again what failed, for the parents still open, and names them. */
+  retry: (open: ReadonlySet<string>, reads: GroupLevelRetries) => string[];
 }

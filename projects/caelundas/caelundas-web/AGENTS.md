@@ -117,7 +117,7 @@ src/
                                  # use-query-strip family they share
     filter-strip/, group-strip/  # The Filter and Group strips' own hooks
     query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
-                                 # use-calendar-days, use-event-groups (the one group tree), use-calendar-format
+                                 # use-calendar-days, use-group-levels (the one group tree), use-calendar-format
                                  # and the color hooks
     events/                      # The hooks under event drawing and its time labels
     layouts/                     # The routed page: use-layouts, use-calendar-viewport,
@@ -236,10 +236,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `layout.compare` asks for the period before. No group is ever hidden: the
-  table's and the timeline's trees are built from events, so a group exists
-  only if an event in the days shown has its key, and the metric layouts show
-  every group the API returns, empty ones too (a link still carrying the
+  `layout.compare` asks for the period before. No group is ever hidden: every layout
+  reads its groups from the API a level at a time, so a group
+  exists only if an event in the days shown has its key, while the metric layouts
+  also show groups the API returns with no event, empty ones too (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
   picks tags narrows the events through a real Filter rule instead (see below),
   never by pruning. Colors are shaped from the groups loaded; a total is the API's, never the visible groups' sum. The
@@ -353,18 +353,20 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
-  Every layout groups its events one way: `useEventGroups` builds the tree
-  (`buildEventGroups`), and an event falls in every group it has a key for, so a
-  pill's count is its group's distinct events and counts across pills can add up
-  to more than the events. With no grouping in the link the default is every tag
+  Every layout groups its events by the API's keys: the table, timeline and
+  metric layouts and the month's cells read group pages through `useGroupLevels`
+  a level at a time (see below), while an All day or All week bar and the
+  week and day's all-day row group the events they hold from each event's own
+  keys (`toKeyedGroups`), and an event falls in
+  every group it has a key for, so a pill's count is its group's distinct events
+  and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
   An event with no key at a level is drawn in a "No …" group, as the table does.
-  Every layout orders groups the same way: by the API's order under a Sort (the
-  table's page lists it, the timeline's group pages come in the API's order, and
-  the loader reads `eventGroups` for month, week and day, which the calendar
-  applies to each cell's tree by group id), and by tag rank
-  otherwise. `buildCalendarGroups` also colors a cell's tree: a group takes the
-  scheme's color for its key, else its events' most common color. Pills show the group's icon, name and count
+  Every layout orders groups the same way, the Sort in the link and then tag
+  rank: the API orders each level a group page returns, and the keyed bars and
+  all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
+  a whole group tree. A group takes the scheme's color for its
+  key (`groupColors`), else its events' most common color. Pills show the group's icon, name and count
   and open in place. The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
@@ -441,7 +443,18 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
-- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. The page's groups are the API's counted tree: `keepListedGroups` keeps its top-level groups, in its order and with its counts, which the headers and the Show more rows show; the events of each group are still gathered from the page's events. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.
+- The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. A grouped table reads its top level's page through `useGroupLevels`, which the page strip steps between; its headers and Show more rows show the API's counts, and an open group's children and events are read when it opens. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.
+- **Groups load one level at a time.** `useGroupLevels` (`src/hooks/query-data/use-group-levels/`)
+  reads the API's `eventGroupPages` for the top level and the children of each open group, keeps
+  each level by its parent id, and reads `eventPage` with a `parent` for an open leaf's events; it
+  sends no whole-tree request (`eventGroups` is gone from the web's operations). Nothing is open
+  at first: the open ids live in `LayoutGroupsContext`, written to the link's `open` and shared by every
+  layout (`useLayoutOpen`), and `useLayoutSync` registers the groups read, answers Expand all with one read of
+  every level beneath the top, and hands the top level's page to the page strip. A failed read is
+  kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
+  what is drawn. Each layout reads what it draws: the table's rows and the timeline's bars from the
+  groups and an open leaf's events, the month's pills from day counts, the week and day's hour grid
+  from the flat read of the days' events, and the charts and totals from the metrics extra.
 - The route reads its search from the location and reloads with
   `shouldReload: true`, rather than through loader dependencies, so a later
   load runs in the background and the page it replaces stays on screen.
@@ -462,7 +475,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
-  in its `groups`; `useEventGroups` builds the tree from them, for every layout. An event
+  in its `groups`, which the hour grid, the timeline's bars and the all-day row read; the groups themselves come from `useGroupLevels`. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
@@ -494,7 +507,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
   A grouped timeline reads its rows one level at a time through `useGroupLevels`
-  (the loader reads no flat page or group order for it): a closed group is its
+  (the loader reads no flat page for it): a closed group is its
   title and count with no bars, an open leaf's events come from its own
   `eventPage` and are read on page by page until every one is drawn.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
@@ -598,7 +611,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - **The period is a filter.** The web has no period input: every read sends the
   required date rule (`withDateRule`: path `date`, operator `between`, the first
   and last local day) first among the filter's top-level rules, so `events`,
-  `eventGroups`, `eventPage`, `tagRoots` and `metrics` take only a `filter`. The
+  `eventPage`, `eventGroupPages`, `tagRoots` and `metrics` take only a `filter`. The
   days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
   worked out here by `getLayoutDays`, a day wider either side. The date
   control beside the strip opens the date picker that sets them. A `date` rule in a

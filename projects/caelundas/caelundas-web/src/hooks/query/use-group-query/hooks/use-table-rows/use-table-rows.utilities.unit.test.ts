@@ -4,7 +4,6 @@ import {
   listLoadedGroups,
   toGroupNodes,
   toLevelRows,
-  toTableQuery,
 } from "./use-table-rows.utilities";
 
 import type {
@@ -12,7 +11,6 @@ import type {
   PageData,
 } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
 const ONE_OF_TWO: PageData = { count: 2, limit: 1, page: 1, total: 2 };
 
@@ -127,7 +125,6 @@ describe("use-table-rows utilities", () => {
       const leaf = group("leaf", {
         events: {
           events: [record("e1")],
-          groupOrder: [],
           page: ONE_OF_TWO,
         },
       });
@@ -160,63 +157,6 @@ describe("use-table-rows utilities", () => {
       });
 
       expect(rows.map((row) => row.id)).toContain("a|more");
-    });
-  });
-
-  describe(toTableQuery, () => {
-    const base = {
-      columns: [
-        { id: "group", kind: "group", label: "Group" },
-        { id: "name", kind: "name", label: "Name" },
-      ] as const,
-      days: ["2026-03-01", "2026-03-31"] as const,
-      grouping: [{ field: "year" }],
-      isColored: false,
-      sort: undefined,
-    };
-
-    it("selects every tag when colors are on, and only the tags a column shows when they are off", () => {
-      const columns = [...base.columns];
-
-      expect(
-        toTableQuery({ ...base, columns, isColored: true }).select,
-      ).toStrictEqual({ columns: ["name", "start", "end"] });
-      expect(
-        toTableQuery({ ...base, columns, isColored: false }).select,
-      ).toStrictEqual({ columns: ["name", "start", "end"], tags: [] });
-    });
-
-    it("reads the days with the columns' ids as the extras, and the page of the top level", () => {
-      expect(
-        toTableQuery({
-          ...base,
-          columns: [...base.columns],
-          page: { limit: 50, page: 2 },
-        }),
-      ).toMatchObject({
-        days: ["2026-03-01", "2026-03-31"],
-        disabled: false,
-        extras: { columns: ["group", "name"] },
-        page: 2,
-        pageSize: 50,
-      });
-    });
-
-    it("leaves out a metric sort, and a sort altogether when none is left", () => {
-      const sort: QuerySortLevel[] = [
-        { direction: "DESC", sortKey: "METRIC" } as unknown as QuerySortLevel,
-      ];
-
-      expect(
-        toTableQuery({ ...base, columns: [...base.columns], sort }).sort,
-      ).toBeUndefined();
-    });
-
-    it("is disabled without a grouping", () => {
-      expect(
-        toTableQuery({ ...base, columns: [...base.columns], grouping: [] })
-          .disabled,
-      ).toBe(true);
     });
   });
 });

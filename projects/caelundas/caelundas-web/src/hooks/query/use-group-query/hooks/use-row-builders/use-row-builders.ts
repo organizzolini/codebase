@@ -1,8 +1,8 @@
-import { useTableGroups } from "../../../../layout-database-table/use-table-groups/use-table-groups";
 import { useTable } from "../../../../layout-database-table/use-table/use-table";
 import { useLayoutGroupsState } from "../../../../layouts/use-layout-groups-state/use-layout-groups-state";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
 import { useEventColors } from "../../../../query-data/use-event-colors/use-event-colors";
+import { useLevelIcons } from "../../../../query-data/use-level-icons/use-level-icons";
 
 import type { UseRowBuildersResult } from "./use-row-builders.types";
 
@@ -15,7 +15,7 @@ export function useRowBuilders(): UseRowBuildersResult {
   // 🪝 Hooks
   const { getRangeDates } = useCalendarDays();
   const { reduceLayoutGroups } = useLayoutGroupsState();
-  const { getLevelIcons } = useTableGroups();
+  const { getLevelIcons } = useLevelIcons();
   const { toTableRows } = useTable();
   const { colorEvents } = useEventColors();
 

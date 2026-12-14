@@ -89,7 +89,7 @@ export function nameKeyless(
 }
 
 /**
- * The groups with events on a day, as the nodes the cells draw: each counts the events it has that day, and an open one holds its subgroups, or at the last level the events of the day it has read.
+ * The groups with events on a day, as the cells' nodes: each counts that day's events, and an open one holds its children.
  */
 export function toDayGroups(
   groups: readonly LoadedGroup[],
@@ -134,7 +134,7 @@ export function toDayGroups(
 }
 
 /**
- * Groups events by their own keys, a level at a time, as the groups of a table are: an event falls in every group it has a key for, and a level it has none for holds it under "No …".
+ * Groups events by their own keys, a level at a time: every keyed group holds an event, else "No …".
  */
 export function toKeyedGroups(
   events: readonly CalendarEventRecord[],
@@ -200,7 +200,7 @@ function addKeyed(
 }
 
 /**
- * The events of a parent that have a key at a level, each with the group it falls in; those with none last, under "No …".
+ * The events of a parent with a key at a level, each with its group; those with none last, under "No …".
  */
 function collectKeyed(
   events: readonly CalendarEventRecord[],
@@ -280,7 +280,7 @@ function countOnDay(group: LoadedGroup, day: string): number {
 }
 
 /**
- * Where a level splits a parent: under which path, and by which label; null when it cannot, as a scoped level under a group with no tag.
+ * Where a level splits a parent, by path and label; null when it cannot, as a scoped level under a group with no tag.
  */
 function getScope(
   current: EventGroupLevelInput | undefined,
@@ -404,7 +404,7 @@ function rankKeyed(key: EventGroupKeyFieldsFragment | null): string {
 }
 
 /**
- * Splits a parent's events into the groups of a level, adding them to the parent, and answers each as the parent of the next level; none when the level leaves the parent whole.
+ * Splits a parent's events into the groups of a level, adding them to the parent; none when the level leaves it whole.
  */
 function splitKeyed(
   parent: KeyedParent,

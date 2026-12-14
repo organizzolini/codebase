@@ -23,8 +23,8 @@ describe(useGroupedEmptiness, () => {
 
     expect(result.current).toStrictEqual({
       emptiness: null,
-      onTablePageChange: expect.any(Function),
-      tablePage: null,
+      onTopPageChange: expect.any(Function),
+      topPage: null,
     });
   });
 
@@ -34,7 +34,7 @@ describe(useGroupedEmptiness, () => {
     expect(result.current.emptiness).toBeNull();
 
     act(() => {
-      result.current.onTablePageChange(NONE);
+      result.current.onTopPageChange(NONE);
     });
 
     await waitFor(() => {
@@ -42,11 +42,11 @@ describe(useGroupedEmptiness, () => {
     });
 
     act(() => {
-      result.current.onTablePageChange(SOME);
+      result.current.onTopPageChange(SOME);
     });
 
     expect(result.current.emptiness).toBeNull();
-    expect(result.current.tablePage).toBe(SOME);
+    expect(result.current.topPage).toBe(SOME);
   });
 
   it("keeps the last page but names no empty days from a total read for an earlier load", async () => {
@@ -56,7 +56,7 @@ describe(useGroupedEmptiness, () => {
     );
 
     act(() => {
-      result.current.onTablePageChange(NONE);
+      result.current.onTopPageChange(NONE);
     });
 
     await waitFor(() => {
@@ -65,11 +65,11 @@ describe(useGroupedEmptiness, () => {
 
     rerender({ settle: { ...SETTLE } });
 
-    expect(result.current.tablePage).toBe(NONE);
+    expect(result.current.topPage).toBe(NONE);
     expect(result.current.emptiness).toBeNull();
 
     act(() => {
-      result.current.onTablePageChange(NONE);
+      result.current.onTopPageChange(NONE);
     });
 
     await waitFor(() => {
@@ -81,7 +81,7 @@ describe(useGroupedEmptiness, () => {
     const { result } = renderHook(() => useGroupedEmptiness(null));
 
     act(() => {
-      result.current.onTablePageChange(NONE);
+      result.current.onTopPageChange(NONE);
     });
 
     expect(result.current.emptiness).toBeNull();

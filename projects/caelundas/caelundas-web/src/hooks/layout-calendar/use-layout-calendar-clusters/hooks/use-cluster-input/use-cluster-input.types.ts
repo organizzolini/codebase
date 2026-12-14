@@ -7,7 +7,7 @@ import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.
 // 🏷️ Types
 
 /**
- * The events, their days and the grouping whose first level names the groups.
+ * The events, their days, and the grouping naming the groups.
  */
 export interface UseClusterInputOptions {
   /**

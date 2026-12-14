@@ -26,7 +26,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Loads the group tree one level at a time, keeping each level by its parent: the top level and each open group's children on load, one more level for each group opened after, and every level beneath a parent in one request on expand-all. A changed query reads again; open ids the loaded levels no longer hold are handed to `onOpenChange` without them.
+ * Loads the group tree a level at a time; a changed query reads again, and open ids no level holds go to `onOpenChange`.
  */
 export function useGroupLevels(
   query: GroupLevelsQuery,
@@ -46,7 +46,7 @@ export function useGroupLevels(
 
   // 💪 Handlers
   /**
-   * Keeps pages that arrived and drops the open ids they no longer hold.
+   * Keeps pages that arrived and drops open ids they no longer hold.
    */
   const readLevels = useCallback(
     async (
@@ -111,11 +111,11 @@ export function useGroupLevels(
     () => ({ readEvents, readLevels }),
     [readEvents, readLevels],
   );
-  const { error, expandAll, fail, loadMore, loadMoreEvents, retry } =
+  const { clear, error, expandAll, fail, loadMore, loadMoreEvents, retry } =
     useGroupLevelActions(held, readers);
 
   // ♻️ Lifecycle
-  useOpenGroupLoader({ fail, held, readers });
+  useOpenGroupLoader({ clear, fail, held, readers });
 
   // 🎁 Result
   return {

@@ -23,6 +23,7 @@ describe(useGroupLevelActions, () => {
     );
 
     expect(result.current).toStrictEqual({
+      clear: expect.any(Function),
       error: null,
       expandAll: expect.any(Function),
       fail: expect.any(Function),
@@ -127,8 +128,9 @@ describe(useGroupLevelActions, () => {
 
     const setup = (
       readers: GroupLevelReaders,
+      holder: Parameters<typeof useGroupLevelActions>[0] = held,
     ): RenderHookResult<UseGroupLevelActionsResult, unknown> =>
-      renderHook(() => useGroupLevelActions(held, readers));
+      renderHook(() => useGroupLevelActions(holder, readers));
 
     it("reads the next page of a level again, and clears the failure it left", async () => {
       const readLevels = vi
@@ -143,14 +145,14 @@ describe(useGroupLevelActions, () => {
 
       expect(result.current.error?.message).toBe("page failed");
 
-      let retried: string | undefined;
+      let retried: string[] = [];
 
       await act(async () => {
         retried = result.current.retry(new Set(["P"]));
         await Promise.resolve();
       });
 
-      expect(retried).toBe("P");
+      expect(retried).toStrictEqual(["P"]);
       expect(readLevels.mock.calls).toStrictEqual([
         [{ depth: 1, page: 2, parents: ["P"] }],
         [{ depth: 1, page: 2, parents: ["P"] }],
@@ -178,6 +180,29 @@ describe(useGroupLevelActions, () => {
         ["P", 2],
       ]);
       expect(result.current.error).toBeNull();
+    });
+
+    it("reads the first page again of a group whose events never loaded", async () => {
+      const readEvents = vi
+        .fn<GroupLevelReaders["readEvents"]>()
+        .mockRejectedValueOnce(new Error("events failed"))
+        .mockResolvedValueOnce();
+      const unread = {
+        ...held,
+        latest: {
+          current: {
+            key: "k",
+            store: { events: new Map(), levels: new Map() },
+          },
+        },
+      } as unknown as Parameters<typeof useGroupLevelActions>[0];
+      const { result } = setup({ readEvents, readLevels: vi.fn() }, unread);
+
+      await act(async () => {
+        await result.current.loadMoreEvents("P");
+      });
+
+      expect(readEvents.mock.calls).toStrictEqual([["P", 1]]);
     });
 
     it("reads the levels of a failed expansion again to the depth it asked", async () => {
@@ -211,13 +236,13 @@ describe(useGroupLevelActions, () => {
         await result.current.expandAll("P", 1);
       });
 
-      let retried: string | undefined = "unset";
+      let retried: string[] = ["unset"];
 
       act(() => {
         retried = result.current.retry(new Set());
       });
 
-      expect(retried).toBeUndefined();
+      expect(retried).toStrictEqual([]);
       expect(readLevels).toHaveBeenCalledTimes(1);
       expect(result.current.error).toBeNull();
     });
@@ -239,10 +264,62 @@ describe(useGroupLevelActions, () => {
       expect(result.current.error).toBeNull();
     });
 
+    it("reads a failed batch again for every parent in one request, and clears it", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockResolvedValueOnce([]);
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      act(() => {
+        result.current.fail(new Error("batch failed"), ["a", "b"], {
+          depth: 1,
+          kind: "levels",
+          page: 1,
+        });
+      });
+
+      let retried: string[] = [];
+
+      await act(async () => {
+        retried = result.current.retry(new Set(["a", "b"]));
+        await Promise.resolve();
+      });
+
+      expect(retried).toStrictEqual(["a", "b"]);
+      expect(readLevels.mock.calls).toStrictEqual([
+        [{ depth: 1, page: 1, parents: ["a", "b"] }],
+      ]);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("reads a failed top level again at the page it asked", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockResolvedValueOnce([]);
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      act(() => {
+        result.current.fail(new Error("top failed"), [""], {
+          depth: 1,
+          kind: "levels",
+          page: 3,
+        });
+      });
+      await act(async () => {
+        result.current.retry(new Set());
+        await Promise.resolve();
+      });
+
+      expect(readLevels.mock.calls).toStrictEqual([
+        [{ depth: 1, page: 3, parents: [] }],
+      ]);
+      expect(result.current.error).toBeNull();
+    });
+
     it("has nothing to retry without a failure", () => {
       const { result } = setup({ readEvents: vi.fn(), readLevels: vi.fn() });
 
-      expect(result.current.retry(new Set(["P"]))).toBeUndefined();
+      expect(result.current.retry(new Set(["P"]))).toStrictEqual([]);
     });
   });
 });

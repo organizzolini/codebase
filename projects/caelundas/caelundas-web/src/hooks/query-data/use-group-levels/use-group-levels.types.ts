@@ -22,7 +22,7 @@ export interface GroupLevelReaders {
 }
 
 /**
- * What the readers need of the latest render, kept in a ref so a read in flight sees the query and open ids of the moment it ends.
+ * What readers need of the latest render, kept in a ref.
  */
 export interface GroupLevelsLatest {
   key: string;
@@ -33,7 +33,7 @@ export interface GroupLevelsLatest {
 }
 
 /**
- * What one read of the group tree is keyed by: a change to any of it reads again.
+ * What one read of the group tree is keyed by.
  */
 export type GroupLevelsQuery = EventsReadQuery & {
   /** Reads nothing, for a layout that is not grouped. */
@@ -46,7 +46,7 @@ export type GroupLevelsQuery = EventsReadQuery & {
 };
 
 /**
- * Every answer kept for one query: each level by its parent's id, the empty id at the top, and each group's events by its id.
+ * Every answer kept for one query: levels by parent, events by group.
  */
 export interface GroupLevelsStore {
   events: ReadonlyMap<string, LoadedEvents>;
@@ -60,7 +60,7 @@ export interface GroupLevelsStore {
 export type LoadedEvents = NonNullable<LoadedGroup["events"]>;
 
 /**
- * The groups loaded beneath one parent, and where they sit among its pages.
+ * The groups loaded beneath a parent, and their pages.
  */
 export interface LoadedLevel {
   nodes: readonly GroupNodeRead[];
@@ -68,12 +68,12 @@ export interface LoadedLevel {
 }
 
 /**
- * The loaded group tree and what a layout needs to load more of it.
+ * The loaded group tree and what a layout needs to load more.
  */
 export interface UseGroupLevelsResult {
   /** The error of the last read that failed, cleared when the query changes. */
   error: Error | null;
-  /** Reads every level beneath a parent, the empty id for the top, down to the events of the last, in one request; resolves to the ids of the groups it opened. */
+  /** Reads every level beneath a parent at once; resolves to opened ids. */
   expandAll: (parent: string, depth: number) => Promise<string[]>;
   /** The top level with the levels loaded beneath it; null until the top level loads. */
   groups: LoadedGroup[] | null;
@@ -85,6 +85,6 @@ export interface UseGroupLevelsResult {
   loadMoreEvents: (parent: string) => Promise<void>;
   /** Where each loaded level sits among its pages, by its parent's id: the empty id is the top level. */
   pages: ReadonlyMap<string, PageData>;
-  /** Reads again what failed, or drops its failure if closed. */
-  retry: (open: ReadonlySet<string>) => string | undefined;
+  /** Reads again what failed for the parents still open, and names them. */
+  retry: (open: ReadonlySet<string>) => string[];
 }

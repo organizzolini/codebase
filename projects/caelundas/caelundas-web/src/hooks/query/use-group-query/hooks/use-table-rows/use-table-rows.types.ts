@@ -3,11 +3,11 @@
 import type { LayoutDatabaseTableProperties } from "../../../../../components/layouts/layout-database-table/layout-database-table";
 import type { TableRowModel } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { LoadedGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { UseLayoutOpenResult } from "../../../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { UseGroupLevelsResult } from "../../../../query-data/use-group-levels/use-group-levels.types";
-import type { UseTableOpenResult } from "../use-table-open/use-table-open.types";
 
 /**
- * What the walk of the loaded groups still has to place: a group at a depth, or a row already made.
+ * What the walk places: a group at a depth, or a row.
  */
 export type Pending =
   | { depth: number; group: LoadedGroup }
@@ -20,11 +20,11 @@ export interface UseTableRowsData {
   /** What the levels of groups read. */
   levels: UseGroupLevelsResult;
   /** The open groups and where to change them. */
-  open: Pick<UseTableOpenResult, "dispatch" | "state">;
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
 }
 
 /**
- * The events of an ungrouped table, and what its groups' events are colored by.
+ * The ungrouped table's events, and what its groups' events are colored by.
  */
 export type UseTableRowsOptions = Readonly<
   Pick<
@@ -42,7 +42,7 @@ export interface UseTableRowsResult {
    */
   levelIcons: readonly (string | undefined)[];
   /**
-   * Loads another page of a list, by its group's id and how many of it show: the groups beneath a group, or a group's events.
+   * Loads another page of a list by its group's id.
    */
   more: (listId: string, shown: number) => void;
   rows: TableRowModel[];

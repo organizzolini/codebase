@@ -93,7 +93,6 @@ function leaf(
     count: page?.total ?? events.length,
     events: {
       events: [...events],
-      groupOrder: [],
       page: page ?? { count: 1, limit: 100, page: 1, total: events.length },
     },
     hasChildren: false,

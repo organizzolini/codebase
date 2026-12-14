@@ -10,7 +10,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the cells what they share: the groups read, which of them are open, how to open them, and the fields that name the groups of loaded events.
+ * Gives the cells what they share: the groups read, which are open, how to open them, and the fields naming loaded events' groups.
  */
 export function useLayoutCalendarGroups(
   properties: Readonly<UseLayoutCalendarGroupsProperties>,

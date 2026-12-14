@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useKeptGroups } from "../../layouts/use-layout-timeline/hooks/use-kept-groups/use-kept-groups";
+import { useKeptGroups } from "../../query-data/use-kept-groups/use-kept-groups";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";

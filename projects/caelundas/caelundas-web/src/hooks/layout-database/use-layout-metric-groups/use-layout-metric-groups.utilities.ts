@@ -29,7 +29,7 @@ export function retryLevels(
   const retried = levels.retry(expanded);
 
   for (const parent of listUnreadLevels(expanded, levels.pages)) {
-    if (parent !== retried) {
+    if (!retried.includes(parent)) {
       void levels.expandAll(parent, 1);
     }
   }

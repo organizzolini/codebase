@@ -37,7 +37,7 @@ export interface CalendarMonthGridProperties {
 // 🧩 Component
 
 /**
- * Renders the month: an All month bar, a weekday header, then each week's bar over its day cells. The bars draw the loaded events that run through a whole week or month, and the cells the groups with events on each day.
+ * Renders the month: an All month bar, a weekday header, then each week's bar over its day cells, which draw that day's groups.
  */
 export function CalendarMonthGrid(
   properties: Readonly<CalendarMonthGridProperties>,

@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The month's calendar, what colors its groups, its bars' start, and where navigation is reported.
+ * The month's calendar, group colors, bars' start, and navigation report.
  */
 export interface LayoutCalendarMonthProperties {
   anchor: Date;

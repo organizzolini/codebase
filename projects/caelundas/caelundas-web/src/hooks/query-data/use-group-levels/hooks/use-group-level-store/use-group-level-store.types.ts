@@ -11,7 +11,7 @@ import type {
 // 🏷️ Types
 
 /**
- * What the group levels hold, and the ref that follows the latest render.
+ * What the group levels hold, and the ref following the latest render.
  */
 export interface UseGroupLevelStoreResult {
   /** The query as one string: what a read is keyed by. */

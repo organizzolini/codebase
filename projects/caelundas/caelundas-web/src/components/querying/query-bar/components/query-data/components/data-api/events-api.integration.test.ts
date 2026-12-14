@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { serveGraphqlApi } from "../../../../../../../../testing/graphql-api";
 import {
   mockDatasetQuery,
-  mockEventGroupsQuery,
   mockEventPageQuery,
   mockEventsQuery,
   mockMetricsQuery,
@@ -24,7 +23,6 @@ import { useEventsApi } from "../../../../../../../hooks/query-data/use-events-a
 
 import {
   describeDataset,
-  findEventGroups,
   findEventPage,
   findFacets,
   findViews,
@@ -226,7 +224,6 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              groups: [],
               nodes: [
                 {
                   durationMinutes: 0,
@@ -283,7 +280,6 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              groups: [],
               nodes: [
                 {
                   durationMinutes: null,
@@ -321,11 +317,10 @@ describe("events api", () => {
     expect(event).toMatchObject({ durationMinutes: 0, name: "" });
   });
 
-  it("asks for the events in the order of a sort, and for the order of their groups", async () => {
+  it("asks for the events in the order of a sort", async () => {
     expect.hasAssertions();
 
     let events: unknown;
-    let groups: unknown;
     serveGraphqlApi(
       mockEventPageQuery(({ variables }) => {
         events = variables;
@@ -333,7 +328,6 @@ describe("events api", () => {
         return HttpResponse.json({
           data: {
             eventPage: {
-              groups: [],
               nodes: [],
               pageInfo: { count: 0, limit: 10, page: 1 },
               totalCount: 0,
@@ -341,71 +335,24 @@ describe("events api", () => {
           },
         });
       }),
-      mockEventGroupsQuery(({ variables }) => {
-        groups = variables;
-
-        return HttpResponse.json({
-          data: {
-            eventGroups: [
-              {
-                children: [{ children: [], id: "/0:a/1:b" }],
-                id: "/0:a",
-              },
-            ],
-          },
-        });
-      }),
     );
-    const query = {
+
+    await findEventPage({
       days: DAYS,
       grouping: { levels: [{ field: "month" }] },
+      page: PAGE,
       sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
-    };
+    });
 
-    await findEventPage({ ...query, page: PAGE });
-    const order = await findEventGroups(query);
-    const asked = {
+    expect(events).toStrictEqual({
       filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
+      page: PAGE,
+      select: null,
       sort: [
         { metric: "name", sortDirection: "DESC", sortKey: "METRIC", tag: null },
       ],
-    };
-
-    expect({ events, groups }).toStrictEqual({
-      events: { ...asked, page: PAGE, select: null },
-      groups: asked,
     });
-    expect(order).toStrictEqual([
-      { children: [{ children: [], id: "/0:a/1:b" }], id: "/0:a" },
-    ]);
-  });
-
-  it("reads the group order with the date rule ahead of the caller's filter", async () => {
-    expect.hasAssertions();
-
-    const filters: unknown[] = [];
-    serveGraphqlApi(
-      mockEventGroupsQuery(({ variables }) => {
-        filters.push(variables.filter);
-
-        return HttpResponse.json({ data: { eventGroups: [] } });
-      }),
-    );
-    const rule = {
-      filterOperator: "CONTAINS" as const,
-      path: ["text"],
-      values: ["moon"],
-    };
-
-    await findEventGroups({
-      days: DAYS,
-      filter: { combinator: "AND", rules: [rule] },
-    });
-
-    expect(filters).toStrictEqual([
-      { combinator: "AND", rules: [...DATE_FILTER.rules, rule] },
-    ]);
   });
 
   it("reads the facets over the days, or over every event without them", async () => {

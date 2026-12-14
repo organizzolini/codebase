@@ -7,7 +7,7 @@ import type { UseGroupRegistrationProperties } from "./use-group-registration.ty
 // 🧩 Hook
 
 /**
- * Tells the open groups' state which groups are loaded: the first groups, or the same read again, add to what is open, and a read that differs starts it over.
+ * Tells the open groups' state which groups are loaded: the same read again adds to what is open; a different read starts over.
  */
 export function useGroupRegistration(
   properties: Readonly<UseGroupRegistrationProperties>,

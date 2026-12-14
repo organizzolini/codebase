@@ -9,19 +9,15 @@ import type {
   PageInfoFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../data-loader/calendar-records.types";
 
 // 🏷️ Types
 
 /**
- * One page answered: events, groups in order, and place.
+ * One page answered: events and place.
  */
 export interface EventPageRead {
   events: CalendarEventRecord[];
-  groupOrder: GroupOrder[];
   page: PageData;
 }
 
@@ -42,14 +38,14 @@ export interface EventsReadQuery {
 export type GroupExtras = EventGroupExtrasInput;
 
 /**
- * One group as the API answered it: the next level its depth opened, when it did.
+ * One group as the API answered, with the next level when opened.
  */
 export type GroupNodeAnswered = GroupPageNodeFieldsFragment & {
   childPage?: GroupPageAnswered | null;
 };
 
 /**
- * One group of a level as the API answered it; the next level is its own page.
+ * One group of a level as the API answered.
  */
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
@@ -67,7 +63,7 @@ export interface GroupNodeRead {
 }
 
 /**
- * One page of a level as the API answered it, with the levels its groups opened into.
+ * One page of a level as the API answered.
  */
 export interface GroupPageAnswered {
   nodes: GroupNodeAnswered[];
@@ -77,7 +73,7 @@ export interface GroupPageAnswered {
 }
 
 /**
- * One page of a level: the groups beneath a parent, the empty id at the top.
+ * One page of a level: the groups beneath a parent.
  */
 export interface GroupPageRead {
   nodes: GroupNodeRead[];
@@ -86,17 +82,21 @@ export interface GroupPageRead {
 }
 
 /**
- * What a read of group pages asks beyond the query: how deep to open, what to count, the page, and the parents.
+ * What a group-pages read asks beyond the query.
  */
 export interface GroupPagesOptions {
+  /** Levels to open beneath each parent. */
   depth: number;
+  /** What else to count or preview in each group. */
   extras?: GroupExtras | undefined;
+  /** The page of each level to read. */
   page: PageQuery;
+  /** The parents to read; none reads the top level. */
   parents: readonly string[];
 }
 
 /**
- * A group the tree holds: `children` is null until its level is loaded, and empty when it has none.
+ * A tree group: `children` is null until loaded.
  */
 export interface LoadedGroup {
   children: LoadedGroup[] | null;

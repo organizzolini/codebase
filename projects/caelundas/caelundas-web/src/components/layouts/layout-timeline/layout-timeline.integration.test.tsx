@@ -233,13 +233,12 @@ describe("calendar timeline", () => {
 
       await expect(findTimelineRows()).resolves.toStrictEqual(["20264"]);
 
-      const { eventGroups, eventPages, groupPages } = readServedApi().requests;
+      const { eventPages, groupPages } = readServedApi().requests;
 
       expect(
         screen.queryAllByRole("button", { name: /^Mercury/u }),
       ).toHaveLength(0);
       expect(eventPages).toHaveLength(0);
-      expect(eventGroups).toHaveLength(0);
       expect(groupPages).toHaveLength(1);
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
     });

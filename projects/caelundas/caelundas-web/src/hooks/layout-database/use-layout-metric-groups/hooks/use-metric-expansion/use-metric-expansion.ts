@@ -1,7 +1,7 @@
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
 import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { UseTableOpenResult } from "../../../../query/use-group-query/hooks/use-table-open/use-table-open.types";
+import type { UseLayoutOpenResult } from "../../../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook
@@ -11,7 +11,7 @@ import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
  */
 export function useMetricExpansion(
   tree: readonly MetricGroup[],
-  shared: Pick<UseTableOpenResult, "dispatch" | "state">,
+  shared: Pick<UseLayoutOpenResult, "dispatch" | "state">,
 ): UseMetricExpansionResult {
   // 🪝 Hooks
   const { findPickedGroup } = usePickedGroup();

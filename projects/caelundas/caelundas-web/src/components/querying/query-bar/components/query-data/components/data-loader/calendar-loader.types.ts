@@ -13,7 +13,6 @@ import type {
   CalendarEventRecord,
   DateSpan,
   EventsDataset,
-  GroupOrder,
 } from "./calendar-records.types";
 
 // 🏷️ Types
@@ -51,16 +50,11 @@ export interface CalendarData {
    */
   grouping: EventGroupLevelInput[];
   /**
-   * The order the API gives the groups of the ungrouped table's page; null on
-   * every other layout, whose groups arrive in their order a level at a time.
-   */
-  groupOrder: GroupOrder[] | null;
-  /**
    * What explains an empty top level of a grouped table, timeline or month, which the layout reports; null on every other layout.
    */
   groupsSettle: EmptinessContext | null;
   /**
-   * Where the ungrouped table's page sits among its pages; null on every other layout, and on a grouped table, whose groups report their own pages.
+   * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
   /**

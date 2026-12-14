@@ -94,7 +94,7 @@ describe("charts layout", () => {
       await renderCalendarRoute(levelsLink());
 
       const bar = await findBar("2026: 4");
-      const { eventGroups, eventPages, groupPages } = readServedApi().requests;
+      const { eventPages, groupPages } = readServedApi().requests;
 
       expect(bar.getAttribute("aria-expanded")).toBe("false");
       expect(
@@ -104,7 +104,6 @@ describe("charts layout", () => {
       expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
       expect(groupPages[0]?.extras?.metrics).toContain("events");
       expect(eventPages).toHaveLength(0);
-      expect(eventGroups).toHaveLength(0);
     });
 
     it("reads the subgroups of a bar when it opens, and draws them in its place", async () => {

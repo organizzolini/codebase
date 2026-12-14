@@ -33,7 +33,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button. Its groups are those of the all-day events loaded for the days, by their own keys; the timed ones are in the hour grid beneath.
+ * Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button; timed events are in the hour grid.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,

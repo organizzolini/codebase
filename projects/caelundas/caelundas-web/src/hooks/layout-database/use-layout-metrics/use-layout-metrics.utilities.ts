@@ -3,7 +3,7 @@ import {
   toEventGroupingInput,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { toGroupSort } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.utilities";
+import { toGroupSort } from "../../query-data/use-group-levels/use-group-levels.utilities";
 
 import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.types";
 import type {
