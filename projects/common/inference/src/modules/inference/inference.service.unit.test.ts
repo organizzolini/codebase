@@ -28,7 +28,7 @@ import type { ChatOpenRouter } from "@langchain/openrouter";
 
 type StructuredRunnable = Runnable<
   BaseLanguageModelInput,
-  { parsed: null | Record<string, unknown>; raw: BaseMessage }
+  { parsed: null | Record<string, unknown> | undefined; raw: BaseMessage }
 >;
 
 const stub = vi.hoisted(() => ({
@@ -244,6 +244,29 @@ describe(InferenceService, () => {
 
       await expect(pending).resolves.toMatchObject({
         output: { valid: false },
+      });
+      expect(structured.invoke).toHaveBeenCalledTimes(2);
+    });
+
+    it("treats a response with no parsed output as a failed attempt", async () => {
+      expect.hasAssertions();
+
+      structured.invoke
+        .mockResolvedValueOnce({
+          parsed: undefined,
+          raw: messageWithUsage("nope"),
+        })
+        .mockResolvedValueOnce({
+          parsed: { valid: true },
+          raw: messageWithUsage("{}"),
+        });
+      const pending = service.generateStructured("validator", schema, {
+        input: "prompt",
+      });
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(pending).resolves.toMatchObject({
+        output: { valid: true },
       });
       expect(structured.invoke).toHaveBeenCalledTimes(2);
     });

@@ -18,7 +18,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   attempt is still billed. Both retry up to six attempts with exponential
   backoff of one to ten seconds, as the Python `tenacity` loop did, but only
   transient failures: HTTP 429 and 5xx, network and timeout errors, an
-  unparsable structured response, and blank generated text. Any other failure
+  unparsable or empty structured response, and blank generated text. Any other failure
   (a rejected key, exhausted credit, a bad request) is thrown at once. The
   model is built with `maxRetries: 0` because LangChain's own caller retries
   429 and 5xx six times by default, which would nest inside this loop. Each

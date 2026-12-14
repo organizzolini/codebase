@@ -257,10 +257,10 @@ export class InferenceService {
     { input, signal }: StructuredRequest,
   ): Promise<InferenceResult<Output>> {
     // LangChain types `parsed` as always present, but its parser reports a
-    // miss as `null`, so the runnable is typed for what it really returns.
+    // miss as `null` or `undefined`, so the runnable is typed for what it really returns.
     const runnable: Runnable<
       BaseLanguageModelInput,
-      { parsed: null | Output; raw: BaseMessage }
+      { parsed: null | Output | undefined; raw: BaseMessage }
     > = this.model(tier).withStructuredOutput<Output>(schema, {
       includeRaw: true,
     });
@@ -273,7 +273,7 @@ export class InferenceService {
           signal: this.signalFor(signal),
         });
 
-        if (parsed === null) {
+        if (parsed === null || parsed === undefined) {
           throw new InferenceMissError(
             "The model response did not match the schema",
             this.usageOf(raw),
