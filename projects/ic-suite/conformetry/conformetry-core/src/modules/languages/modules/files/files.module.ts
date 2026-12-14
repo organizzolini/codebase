@@ -1,6 +1,6 @@
-import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
+import { InstanceDiscoveryModule } from "../../../instance-discovery/instance-discovery.module";
 import { DifferencesModule } from "../differences/differences.module";
 
 import { FilesService } from "./files.service";
@@ -14,7 +14,7 @@ import { FilesService } from "./files.service";
 @Module({
   controllers: [],
   exports: [FilesService],
-  imports: [ConfigurationModule, DifferencesModule],
+  imports: [InstanceDiscoveryModule, DifferencesModule],
   providers: [FilesService],
 })
 export class FilesModule {}

@@ -1,6 +1,6 @@
-import { RenderingModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
+import { RenderingModule } from "../../../rendering/rendering.module";
 import { ScoringModule } from "../scoring/scoring.module";
 
 import { TypescriptCommentsService } from "./typescript-comments.service";

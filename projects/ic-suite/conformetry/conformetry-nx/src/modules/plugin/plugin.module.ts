@@ -1,4 +1,8 @@
-import { GenerationModule, ValidationModule } from "@conformetry/core";
+import {
+  GenerationModule,
+  TemplateDiscoveryModule,
+  ValidationModule,
+} from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { ReportingModule } from "@conformetry/output";
 import { Module } from "@nestjs/common";
@@ -37,6 +41,7 @@ import { PluginService } from "./plugin.service";
     ProjectsModule,
     ReportingModule,
     ScopeModule,
+    TemplateDiscoveryModule,
     ValidationModule,
   ],
   imports: [
@@ -51,6 +56,7 @@ import { PluginService } from "./plugin.service";
     ProjectsModule,
     ReportingModule,
     ScopeModule,
+    TemplateDiscoveryModule,
     ValidationModule,
   ],
   providers: [PluginService],

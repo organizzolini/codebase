@@ -2,6 +2,23 @@
 export { GenerationModule } from "./modules/generation/generation.module";
 export { GenerationService } from "./modules/generation/generation.service";
 export type { FormatterAdapter } from "./modules/generation/generation.types";
+export { InstanceDiscoveryModule } from "./modules/instance-discovery/instance-discovery.module";
+export { InstanceDiscoveryService } from "./modules/instance-discovery/instance-discovery.service";
+export type {
+  FindInstancesArguments,
+  Instance,
+  InstanceFile,
+  MatchedInstance,
+  PreparedInstanceDocuments,
+  PrepareDocumentsArguments,
+  ResolvedInstances,
+  ResolveInventoryArguments,
+  TemplateMatch,
+  UnmatchedInstance,
+  UnmatchedReason,
+} from "./modules/instance-discovery/instance-discovery.types";
+export { InstanceGroupModule } from "./modules/instance-group/instance-group.module";
+export { InstanceGroupService } from "./modules/instance-group/instance-group.service";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
 export type { ResolveValidatorsArguments } from "./modules/languages/languages.types";
@@ -48,6 +65,13 @@ export { TypescriptNodesService } from "./modules/languages/modules/typescript/t
 export { TypescriptTreeService } from "./modules/languages/modules/typescript/typescript-tree.service";
 export { TypescriptModule } from "./modules/languages/modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/languages/modules/typescript/typescript.service";
+export { MissingSubstitutionError } from "./modules/rendering/rendering.constants";
+export { RenderingModule } from "./modules/rendering/rendering.module";
+export { RenderingService } from "./modules/rendering/rendering.service";
+export type { Substitutions } from "./modules/rendering/rendering.types";
+export { TemplateDiscoveryModule } from "./modules/template-discovery/template-discovery.module";
+export { TemplateDiscoveryService } from "./modules/template-discovery/template-discovery.service";
+export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
 export { RunnerModule } from "./modules/validation/modules/runner/runner.module";
 export { RunnerService } from "./modules/validation/modules/runner/runner.service";
 export type { RunLanguageValidatorArguments } from "./modules/validation/modules/runner/runner.types";

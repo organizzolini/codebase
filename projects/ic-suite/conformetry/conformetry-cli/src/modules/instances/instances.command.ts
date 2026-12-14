@@ -1,3 +1,4 @@
+import { InstanceDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { InventoryService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
@@ -34,6 +35,7 @@ export class InstancesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly inventoryService: InventoryService,
     private readonly logger: LoggerService,
   ) {
@@ -96,7 +98,7 @@ export class InstancesCommand extends CommandRunner {
         options.config,
       );
     const instances = this.inventoryService.shortenInstancePaths({
-      instances: this.configurationService.resolveInventoriedInstances({
+      instances: this.instanceDiscoveryService.resolveInventoriedInstances({
         configuration,
         ...(options.templates === undefined
           ? {}

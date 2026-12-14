@@ -829,9 +829,9 @@ importers:
       '@conformetry/cli':
         specifier: workspace:*
         version: link:projects/ic-suite/conformetry/conformetry-cli
-      '@conformetry/input':
+      '@conformetry/interface':
         specifier: workspace:*
-        version: link:projects/ic-suite/conformetry/conformetry-input
+        version: link:projects/ic-suite/conformetry/conformetry-interface
       '@conformetry/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/conformetry/conformetry-nx
@@ -4185,6 +4185,9 @@ importers:
       '@conformetry/input':
         specifier: workspace:*
         version: link:../conformetry-input
+      '@conformetry/interface':
+        specifier: workspace:*
+        version: link:../conformetry-interface
       '@conformetry/output':
         specifier: workspace:*
         version: link:../conformetry-output
@@ -4219,9 +4222,6 @@ importers:
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
-      '@conformetry/interface':
-        specifier: workspace:*
-        version: link:../conformetry-interface
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.1(vitest@5.1.2)
@@ -4249,9 +4249,6 @@ importers:
 
   projects/ic-suite/conformetry/conformetry-core:
     dependencies:
-      '@conformetry/input':
-        specifier: workspace:*
-        version: link:../conformetry-input
       '@conformetry/interface':
         specifier: workspace:*
         version: link:../conformetry-interface
@@ -4261,9 +4258,15 @@ importers:
       jsonc-parser:
         specifier: 'catalog:'
         version: 3.3.1
+      lodash:
+        specifier: 'catalog:'
+        version: 4.18.1
       mdast-util-to-string:
         specifier: 'catalog:'
         version: 4.0.0
+      mustache:
+        specifier: 'catalog:'
+        version: 4.2.0
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -4292,6 +4295,9 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
+      '@types/mustache':
+        specifier: 'catalog:'
+        version: 4.2.6
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -4310,6 +4316,9 @@ importers:
       '@conformetry/input':
         specifier: workspace:*
         version: link:../conformetry-input
+      '@conformetry/interface':
+        specifier: workspace:*
+        version: link:../conformetry-interface
       '@conformetry/nx':
         specifier: workspace:*
         version: link:../conformetry-nx
@@ -4362,9 +4371,6 @@ importers:
       lodash:
         specifier: 'catalog:'
         version: 4.18.1
-      mustache:
-        specifier: 'catalog:'
-        version: 4.2.0
       prompts:
         specifier: 'catalog:'
         version: 2.4.2
@@ -4390,9 +4396,6 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
-      '@types/mustache':
-        specifier: 'catalog:'
-        version: 4.2.6
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
@@ -4451,6 +4454,9 @@ importers:
       '@conformetry/input':
         specifier: workspace:*
         version: link:../conformetry-input
+      '@conformetry/interface':
+        specifier: workspace:*
+        version: link:../conformetry-interface
       '@conformetry/output':
         specifier: workspace:*
         version: link:../conformetry-output

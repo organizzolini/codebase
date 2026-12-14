@@ -1,6 +1,7 @@
-import { RenderingService } from "@conformetry/input";
 import { Inject, Injectable } from "@nestjs/common";
 import { toString } from "mdast-util-to-string";
+
+import { RenderingService } from "../../../rendering/rendering.service";
 
 import { SKIPPED_TYPES } from "./markdown.constants";
 

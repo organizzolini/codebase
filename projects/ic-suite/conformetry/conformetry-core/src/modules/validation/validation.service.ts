@@ -1,8 +1,8 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
+import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 import { LanguagesService } from "../languages/languages.service";
 import { FilesService } from "../languages/modules/files/files.service";
 
@@ -11,13 +11,13 @@ import { ValidationDeduplicationService } from "./validation-deduplication.servi
 import { ValidationFindingsService } from "./validation-findings.service";
 import { ValidationScoringService } from "./validation-scoring.service";
 
+import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type {
   InstanceFileResults,
   PlaceholderInference,
   RunValidationArguments,
   RunValidationResult,
 } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/input";
 import type { ConformetryLanguageValidator } from "@conformetry/interface";
 
 /**
@@ -30,7 +30,7 @@ export class ValidationService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly filesService: FilesService,
     private readonly languagesService: LanguagesService,
     private readonly runnerService: RunnerService,
@@ -54,7 +54,7 @@ export class ValidationService {
     instance: MatchedInstance;
     validators: ConformetryLanguageValidator[];
   }): InstanceFileResults {
-    const [prepared] = this.configurationService.prepareDocuments({
+    const [prepared] = this.instanceDiscoveryService.prepareDocuments({
       fileExtensions: this.readClaimedExtensions(args.validators),
       instances: [args.instance],
     });
@@ -101,7 +101,7 @@ export class ValidationService {
       return { instance: args.instance, missing: {} };
     }
 
-    const [prepared] = this.configurationService.prepareDocuments({
+    const [prepared] = this.instanceDiscoveryService.prepareDocuments({
       fileExtensions: this.readClaimedExtensions(args.validators),
       instances: [args.instance],
     });
@@ -176,10 +176,12 @@ export class ValidationService {
    * Unmatched instances are reported alongside content differences, not skipped.
    */
   public validate(args: RunValidationArguments): RunValidationResult {
-    const { matched, unmatched } = this.configurationService.matchInstances({
-      instances: args.instances,
-      templates: args.templates,
-    });
+    const { matched, unmatched } = this.instanceDiscoveryService.matchInstances(
+      {
+        instances: args.instances,
+        templates: args.templates,
+      },
+    );
     const validators = this.selectValidators({
       languageNames: args.languageNames,
       validators: this.languagesService.resolveValidators({

@@ -1,7 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -10,11 +9,15 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { InstanceDiscoveryModule } from "../../../instance-discovery/instance-discovery.module";
+import { InstanceDiscoveryService } from "../../../instance-discovery/instance-discovery.service";
+import { TemplateDiscoveryService } from "../../../template-discovery/template-discovery.service";
 import { DifferencesModule } from "../differences/differences.module";
 
 import { FilesService } from "./files.service";
 
-import type { MatchedInstance, TemplateDefinition } from "@conformetry/input";
+import type { MatchedInstance } from "../../../instance-discovery/instance-discovery.types";
+import type { TemplateDefinition } from "../../../template-discovery/template-discovery.types";
 
 /**
  * Writes a template with one root file and a nested folder holding two files.
@@ -54,13 +57,14 @@ async function createTemplatePath(templatesRoot: string): Promise<string> {
 
 describe(FilesService, () => {
   const readTemplatesRoot = useTemporaryDirectory("files-templates");
-  let configurationService: ConfigurationService;
+  let instanceDiscoveryService: InstanceDiscoveryService;
   let service: FilesService;
+  let templateDiscoveryService: TemplateDiscoveryService;
   let template: TemplateDefinition;
 
   /** Matches an instance path against the single `widget` template. */
   function matchInstance(instancePath: string): MatchedInstance[] {
-    const { matched } = configurationService.matchInstances({
+    const { matched } = instanceDiscoveryService.matchInstances({
       instances: [{ name: "my-widget", path: instancePath }],
       templates: [template],
     });
@@ -70,12 +74,17 @@ describe(FilesService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(FilesService, {
-      imports: [ConfigurationModule, DifferencesModule],
+      imports: [InstanceDiscoveryModule, DifferencesModule],
     });
 
     service = built.instance;
-    configurationService = await built.module.resolve(ConfigurationService);
-    template = configurationService.collectTemplate({
+    instanceDiscoveryService = await built.module.resolve(
+      InstanceDiscoveryService,
+    );
+    templateDiscoveryService = await built.module.resolve(
+      TemplateDiscoveryService,
+    );
+    template = templateDiscoveryService.collectTemplate({
       name: "widget",
       templatePath: await createTemplatePath(readTemplatesRoot()),
     });
@@ -83,7 +92,7 @@ describe(FilesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(FilesService, {
-      imports: [ConfigurationModule, DifferencesModule],
+      imports: [InstanceDiscoveryModule, DifferencesModule],
     });
 
     expect(instance).toBeInstanceOf(FilesService);
@@ -117,7 +126,7 @@ describe(FilesService, () => {
   });
 
   it("reports nothing when the matched template declares no files", () => {
-    const emptyTemplate = configurationService.collectTemplate({
+    const emptyTemplate = templateDiscoveryService.collectTemplate({
       name: "empty",
       templatePath: createTemporaryDirectory("files-empty-template"),
     });
@@ -161,7 +170,7 @@ describe(FilesService, () => {
   });
 
   it("reports a missing directory once however many files it holds", async () => {
-    const nestedTemplate = configurationService.collectTemplate({
+    const nestedTemplate = templateDiscoveryService.collectTemplate({
       name: "widget",
       templatePath: await createNestedTemplatePath(),
     });
@@ -174,7 +183,7 @@ describe(FilesService, () => {
       "utf8",
     );
 
-    const { matched } = configurationService.matchInstances({
+    const { matched } = instanceDiscoveryService.matchInstances({
       instances: [{ name: "my-widget", path: instancePath }],
       templates: [nestedTemplate],
     });

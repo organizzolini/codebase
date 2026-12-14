@@ -1,8 +1,8 @@
-import { RenderingService } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderingService } from "../../../rendering/rendering.service";
 import { DifferencesService } from "../differences/differences.service";
 import { JsonComparisonService } from "../json/json-comparison.service";
 import { MarkdownNodesService } from "../markdown/markdown-nodes.service";

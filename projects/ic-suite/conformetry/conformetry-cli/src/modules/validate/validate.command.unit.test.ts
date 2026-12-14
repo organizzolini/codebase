@@ -1,4 +1,8 @@
-import { ValidationService } from "@conformetry/core";
+import {
+  InstanceDiscoveryService,
+  TemplateDiscoveryService,
+  ValidationService,
+} from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,11 +14,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ValidateCommand } from "./validate.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type {
-  ConformetryConfiguration,
-  Instance,
-  TemplateDefinition,
-} from "@conformetry/input";
+import type { Instance, TemplateDefinition } from "@conformetry/core";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";
 
@@ -67,6 +68,8 @@ const TWO_TEMPLATES: ConformetryConfiguration = [
 describe(ValidateCommand, () => {
   let command: ValidateCommand;
   let configurationService: ConfigurationService;
+  let instanceDiscoveryService: InstanceDiscoveryService;
+  let templateDiscoveryService: TemplateDiscoveryService;
   let commandLogger: BuiltTestingModule<ValidateCommand>["logger"];
   let reportingService: ReportingService;
   let validationService: ValidationService;
@@ -75,11 +78,19 @@ describe(ValidateCommand, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [
+        ConfigurationService,
+        InstanceDiscoveryService,
+        ReportingService,
+        TemplateDiscoveryService,
+        ValidationService,
+      ],
     });
 
     command = built.instance;
     configurationService = built.mock(ConfigurationService);
+    instanceDiscoveryService = built.mock(InstanceDiscoveryService);
+    templateDiscoveryService = built.mock(TemplateDiscoveryService);
     commandLogger = built.logger;
     reportingService = built.mock(ReportingService);
     validationService = built.mock(ValidationService);
@@ -92,8 +103,10 @@ describe(ValidateCommand, () => {
     vi.mocked(
       configurationService.loadConformetryConfiguration,
     ).mockResolvedValue(CONFIGURATION);
-    vi.mocked(configurationService.findInstances).mockReturnValue([INSTANCE]);
-    vi.mocked(configurationService.collectTemplates).mockReturnValue([
+    vi.mocked(instanceDiscoveryService.findInstances).mockReturnValue([
+      INSTANCE,
+    ]);
+    vi.mocked(templateDiscoveryService.collectTemplates).mockReturnValue([
       TEMPLATE,
     ]);
     vi.mocked(validationService.validate).mockReturnValue({
@@ -108,14 +121,20 @@ describe(ValidateCommand, () => {
     // is tested there. Here every group is locatable unless a test says
     // otherwise, so these cases exercise the command's reaction rather than
     // restating the rule.
-    vi.mocked(configurationService.readWorkspaceGroups).mockImplementation(
+    vi.mocked(instanceDiscoveryService.readWorkspaceGroups).mockImplementation(
       (groups) => [...groups],
     );
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [
+        ConfigurationService,
+        InstanceDiscoveryService,
+        ReportingService,
+        TemplateDiscoveryService,
+        ValidationService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(ValidateCommand);
@@ -123,7 +142,13 @@ describe(ValidateCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [
+        ConfigurationService,
+        InstanceDiscoveryService,
+        ReportingService,
+        TemplateDiscoveryService,
+        ValidationService,
+      ],
     });
   });
 
@@ -131,7 +156,7 @@ describe(ValidateCommand, () => {
     it("validates the configured instances and reports the outcome", async () => {
       await command.run([], { config: CONFIGURATION_PATH });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ patterns: ["packages/*/src/modules/*"] }),
       );
       expect(validationService.validate).toHaveBeenCalledWith(
@@ -187,7 +212,7 @@ describe(ValidateCommand, () => {
         instances: ["tools/*"],
       });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ patterns: ["tools/*"] }),
       );
     });
@@ -211,7 +236,7 @@ describe(ValidateCommand, () => {
 
       await command.run([], { config: CONFIGURATION_PATH });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ substitutions: { type: "packages" } }),
       );
     });
@@ -230,7 +255,7 @@ describe(ValidateCommand, () => {
 
       await command.run([], { config: CONFIGURATION_PATH });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ patterns: [] }),
       );
     });
@@ -257,7 +282,7 @@ describe(ValidateCommand, () => {
 
       await command.run([], { config: CONFIGURATION_PATH });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ threshold: 0.75 }),
       );
     });
@@ -346,7 +371,7 @@ describe(ValidateCommand, () => {
   describe("template narrowing", () => {
     /** Answers each glob with the instance that configuration locates. */
     function locateInstancesByPattern(): void {
-      vi.mocked(configurationService.findInstances).mockImplementation(
+      vi.mocked(instanceDiscoveryService.findInstances).mockImplementation(
         (args) => {
           if (args.patterns.includes("packages/*/src/modules/*")) {
             return [INSTANCE];
@@ -370,7 +395,7 @@ describe(ValidateCommand, () => {
     // narrowing that matches nothing produces no findings, and an empty
     // findings list is what a clean report looks like.
     it("says nothing matched rather than reporting a vacuous pass", async () => {
-      vi.mocked(configurationService.findInstances).mockReturnValue([]);
+      vi.mocked(instanceDiscoveryService.findInstances).mockReturnValue([]);
 
       const output = captureOutput();
 
@@ -401,7 +426,9 @@ describe(ValidateCommand, () => {
         },
       ]);
 
-      vi.mocked(configurationService.readWorkspaceGroups).mockReturnValue([]);
+      vi.mocked(instanceDiscoveryService.readWorkspaceGroups).mockReturnValue(
+        [],
+      );
 
       const output = captureOutput();
 
@@ -430,14 +457,16 @@ describe(ValidateCommand, () => {
         },
       ]);
 
-      vi.mocked(configurationService.readWorkspaceGroups).mockReturnValue([]);
+      vi.mocked(instanceDiscoveryService.readWorkspaceGroups).mockReturnValue(
+        [],
+      );
 
       await command.run([], {
         config: CONFIGURATION_PATH,
         templates: ["widget"],
       });
 
-      expect(configurationService.findInstances).not.toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).not.toHaveBeenCalledWith(
         expect.objectContaining({ patterns: ["src/modules/*"] }),
       );
     });
@@ -459,7 +488,7 @@ describe(ValidateCommand, () => {
         templates: ["gadget"],
       });
 
-      expect(configurationService.collectTemplates).toHaveBeenCalledWith(
+      expect(templateDiscoveryService.collectTemplates).toHaveBeenCalledWith(
         expect.objectContaining({
           configuration: [TWO_TEMPLATES[1]],
         }),
@@ -482,7 +511,7 @@ describe(ValidateCommand, () => {
     // Neither flag overrides the other: each removes candidates from one side
     // before the pairing, so the run is their intersection.
     it("intersects an instance glob with the selected templates", async () => {
-      vi.mocked(configurationService.findInstances).mockImplementation(
+      vi.mocked(instanceDiscoveryService.findInstances).mockImplementation(
         (args) => {
           if (args.patterns.includes("tools/*")) {
             return [INSTANCE, GADGET_INSTANCE];
@@ -598,17 +627,19 @@ describe(ValidateCommand, () => {
     // Today's `--instances` behavior, which existing scripts rely on: the
     // globbed paths are measured against every template, not narrowed.
     it("leaves an instance glob alone when no template is named", async () => {
-      vi.mocked(configurationService.findInstances).mockReturnValue([INSTANCE]);
+      vi.mocked(instanceDiscoveryService.findInstances).mockReturnValue([
+        INSTANCE,
+      ]);
 
       await command.run([], {
         config: CONFIGURATION_PATH,
         instances: ["tools/*"],
       });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
+      expect(instanceDiscoveryService.findInstances).toHaveBeenCalledWith(
         expect.objectContaining({ patterns: ["tools/*"] }),
       );
-      expect(configurationService.collectTemplates).toHaveBeenCalledWith(
+      expect(templateDiscoveryService.collectTemplates).toHaveBeenCalledWith(
         expect.objectContaining({ configuration: TWO_TEMPLATES }),
       );
     });

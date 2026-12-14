@@ -1,4 +1,3 @@
-import { ConfigurationModule } from "@conformetry/input";
 import { describe, it } from "vitest";
 
 import {
@@ -6,6 +5,8 @@ import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
+
+import { RenderingModule } from "../rendering/rendering.module";
 
 import { GenerationModule } from "./generation.module";
 import { GenerationService } from "./generation.service";
@@ -17,6 +18,6 @@ describe(GenerationModule, () => {
   });
 
   it("imports the configuration layer", () => {
-    expectModuleImports(GenerationModule, ConfigurationModule);
+    expectModuleImports(GenerationModule, RenderingModule);
   });
 });

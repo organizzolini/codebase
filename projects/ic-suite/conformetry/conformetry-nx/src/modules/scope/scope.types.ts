@@ -3,7 +3,7 @@
 import type {
   ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
-} from "@conformetry/input";
+} from "@conformetry/interface";
 
 /** Configuration as this plugin reads it, so groups match Nx. */
 export type ConformetryNxConfiguration = ConformetryNxGeneratorDefinition[];

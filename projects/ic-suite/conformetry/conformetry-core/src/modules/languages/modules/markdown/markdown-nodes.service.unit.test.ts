@@ -1,7 +1,8 @@
-import { RenderingService } from "@conformetry/input";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { RenderingService } from "../../../rendering/rendering.service";
 
 import { MarkdownNodesService } from "./markdown-nodes.service";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ConformetryGeneratorInputDefinition } from "@conformetry/input";
+import type { ConformetryGeneratorInputDefinition } from "@conformetry/interface";
 import type { ConformetryNxConfiguration } from "@conformetry/nx";
 
 export const CONFORMETRY_PATTERNS = [

@@ -1,5 +1,6 @@
-import { RenderingService } from "@conformetry/input";
 import { Inject, Injectable } from "@nestjs/common";
+
+import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TEXT_VALIDATOR_DESCRIPTOR } from "./text.constants";
 

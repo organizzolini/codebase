@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as core from "./index.js";
 
 describe("conformetry-core index", () => {
-  it("exports the union of the folded analysis packages", () => {
+  it("exports the analysis, discovery, and rendering surface", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
         "DEFAULT_ERROR_WEIGHT",
@@ -14,6 +14,10 @@ describe("conformetry-core index", () => {
         "FilesService",
         "GenerationModule",
         "GenerationService",
+        "InstanceDiscoveryModule",
+        "InstanceDiscoveryService",
+        "InstanceGroupModule",
+        "InstanceGroupService",
         "JsonComparisonService",
         "JsonModule",
         "JsonService",
@@ -26,14 +30,19 @@ describe("conformetry-core index", () => {
         "MarkdownNodesService",
         "MarkdownService",
         "MarkdownTreeService",
+        "MissingSubstitutionError",
         "PERFECT_SCORE",
         "PythonBridgeService",
         "PythonModule",
         "PythonService",
+        "RenderingModule",
+        "RenderingService",
         "RunnerModule",
         "RunnerService",
         "ScoringModule",
         "ScoringService",
+        "TemplateDiscoveryModule",
+        "TemplateDiscoveryService",
         "TextModule",
         "TextService",
         "TypescriptCommentsService",

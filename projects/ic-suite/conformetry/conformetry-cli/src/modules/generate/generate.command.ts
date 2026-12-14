@@ -20,10 +20,8 @@ import {
 import { missingTemplateError } from "./generate.constants";
 
 import type { GenerateCommandOptions } from "./generate.types";
-import type {
-  ConformetryConfiguration,
-  JsonSchemaDefinition,
-} from "@conformetry/input";
+import type { JsonSchemaDefinition } from "@conformetry/input";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /**
  * Renders a conformetry template into a directory.

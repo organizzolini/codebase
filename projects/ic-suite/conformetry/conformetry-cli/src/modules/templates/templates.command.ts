@@ -1,3 +1,4 @@
+import { InstanceDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { InventoryService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
@@ -41,6 +42,7 @@ export class TemplatesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly inventoryService: InventoryService,
     private readonly logger: LoggerService,
   ) {
@@ -103,7 +105,7 @@ export class TemplatesCommand extends CommandRunner {
         options.config,
       );
     const templates = this.inventoryService.shortenTemplatePairings({
-      templates: this.configurationService.resolveInventoriedTemplates({
+      templates: this.instanceDiscoveryService.resolveInventoriedTemplates({
         configuration,
         ...(options.instances === undefined
           ? {}

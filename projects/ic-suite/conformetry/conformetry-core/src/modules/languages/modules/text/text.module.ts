@@ -1,5 +1,6 @@
-import { RenderingModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
+
+import { RenderingModule } from "../../../rendering/rendering.module";
 
 import { TextService } from "./text.service";
 

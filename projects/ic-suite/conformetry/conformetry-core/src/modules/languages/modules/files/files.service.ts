@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
+import { InstanceDiscoveryService } from "../../../instance-discovery/instance-discovery.service";
 import { DifferencesService } from "../differences/differences.service";
 
+import type { InstanceFile } from "../../../instance-discovery/instance-discovery.types";
 import type {
   CheckInstanceFilesArguments,
   FilesCheckResult,
   WeighedConformetryDifference,
 } from "./files.types";
-import type { InstanceFile } from "@conformetry/input";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -28,7 +28,7 @@ export class FilesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly errorsService: DifferencesService,
   ) {}
 
@@ -90,7 +90,7 @@ export class FilesService {
   public checkInstanceFiles(
     args: CheckInstanceFilesArguments,
   ): FilesCheckResult {
-    const expectedFiles = this.configurationService.resolveInstanceFiles(
+    const expectedFiles = this.instanceDiscoveryService.resolveInstanceFiles(
       args.instances,
     );
     const reportedDirectories = new Set<string>();

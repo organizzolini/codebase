@@ -6,7 +6,7 @@ import { ScoringService } from "../languages/modules/scoring/scoring.service";
 
 import { ValidationScoringService } from "./validation-scoring.service";
 
-import type { MatchedInstance } from "@conformetry/input";
+import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 const INSTANCE_PATH = "/w/packages/widgets/src/modules";

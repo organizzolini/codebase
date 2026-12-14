@@ -2,12 +2,12 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type { InstanceFileResults } from "./validation.types";
 import type {
-  TemplateDefinition,
   UnmatchedInstance,
   UnmatchedReason,
-} from "@conformetry/input";
+} from "../instance-discovery/instance-discovery.types";
+import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
+import type { InstanceFileResults } from "./validation.types";
 import type { ValidationFileResult } from "@conformetry/interface";
 
 /**

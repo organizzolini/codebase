@@ -3,9 +3,9 @@
 import type {
   Instance,
   MatchedInstance,
-  TemplateDefinition,
   UnmatchedInstance,
-} from "@conformetry/input";
+} from "../instance-discovery/instance-discovery.types";
+import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type {
   InstanceScore,
   ValidationFileResult,

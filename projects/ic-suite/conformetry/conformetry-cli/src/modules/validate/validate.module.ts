@@ -1,4 +1,8 @@
-import { ValidationModule } from "@conformetry/core";
+import {
+  InstanceDiscoveryModule,
+  TemplateDiscoveryModule,
+  ValidationModule,
+} from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { ReportingModule } from "@conformetry/output";
 import { Module } from "@nestjs/common";
@@ -15,8 +19,10 @@ import { ValidateCommand } from "./validate.command";
   exports: [ValidateCommand],
   imports: [
     ConfigurationModule,
+    InstanceDiscoveryModule,
     LoggerModule,
     ReportingModule,
+    TemplateDiscoveryModule,
     ValidationModule,
   ],
   providers: [ValidateCommand],

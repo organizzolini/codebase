@@ -6,11 +6,11 @@ import { ScoringService } from "../languages/modules/scoring/scoring.service";
 
 import { DEFAULT_THRESHOLD, SCORE_KEY_SEPARATOR } from "./validation.constants";
 
+import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type {
   ScoreInstanceArguments,
   ScoreInstancesArguments,
 } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/input";
 import type { InstanceScore } from "@conformetry/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

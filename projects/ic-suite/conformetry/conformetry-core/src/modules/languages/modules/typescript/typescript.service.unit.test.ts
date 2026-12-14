@@ -1,9 +1,9 @@
-import { RenderingService } from "@conformetry/input";
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
 import { TypescriptCommentsService } from "./typescript-comments.service";

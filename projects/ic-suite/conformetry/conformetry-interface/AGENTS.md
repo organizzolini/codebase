@@ -9,4 +9,4 @@ The service and module beside the types are the generator's unused placeholder, 
 
 ## Modules
 
-- `conformetry-interface/` — `conformetry-interface.types.ts` declares `ConformetryDifference`, `ConformetryLanguageValidator`, `FileSystemAdapter`, `GeneratorDefinition`, and the inventory types; `src/index.ts` re-exports them.
+- `conformetry-interface/` — `conformetry-interface.types.ts` declares `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `ConformetryDifference`, `ConformetryLanguageValidator`, `FileSystemAdapter`, `GeneratorDefinition`, and the inventory types; `src/index.ts` re-exports them.

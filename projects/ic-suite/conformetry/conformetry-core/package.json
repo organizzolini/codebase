@@ -4,11 +4,12 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@conformetry/input": "workspace:*",
     "@conformetry/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "jsonc-parser": "catalog:",
+    "lodash": "catalog:",
     "mdast-util-to-string": "catalog:",
+    "mustache": "catalog:",
     "reflect-metadata": "catalog:",
     "remark": "catalog:",
     "remark-gfm": "catalog:",
@@ -21,6 +22,7 @@
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/mustache": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"

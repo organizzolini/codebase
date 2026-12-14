@@ -1,15 +1,16 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
+import { RenderingService } from "../rendering/rendering.service";
+
+import type { Substitutions } from "../rendering/rendering.types";
 import type {
   FormatterAdapter,
   RunGeneratorArguments,
   RunGeneratorResult,
 } from "./generation.types";
-import type { Substitutions } from "@conformetry/input";
 import type {
   DirectoryEntry,
   FileSystemAdapter,
@@ -27,7 +28,7 @@ import type {
 export class GenerationService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly configurationService: ConfigurationService) {}
+  constructor(private readonly renderingService: RenderingService) {}
 
   // 🔐 Private Fields
 
@@ -73,7 +74,7 @@ export class GenerationService {
     inputs: Substitutions;
   }): Substitutions {
     return {
-      ...this.configurationService.buildNameSubstitutions(
+      ...this.renderingService.buildNameSubstitutions(
         args.inputs["name"] ?? args.definitionName,
       ),
       ...args.inputs,
@@ -113,7 +114,7 @@ export class GenerationService {
       const templatePath = path.join(args.templateDirectoryPath, entry.name);
       const instancePath = path.join(
         args.instanceDirectoryPath,
-        this.configurationService.renderPath({
+        this.renderingService.renderPath({
           subject: templatePath,
           substitutions: args.substitutions,
           templatePath: entry.name,
@@ -157,7 +158,7 @@ export class GenerationService {
 
     await args.filesystem.writeFile(
       args.instancePath,
-      this.configurationService.renderContent({
+      this.renderingService.renderContent({
         subject: args.templatePath,
         substitutions: args.substitutions,
         templateContent,

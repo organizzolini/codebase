@@ -754,6 +754,7 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:conformetry-interface",
+            "name:observability",
             "name:testing",
           ],
         },

@@ -4,7 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ValidationFindingsService } from "./validation-findings.service";
 
-import type { TemplateDefinition, UnmatchedInstance } from "@conformetry/input";
+import type { UnmatchedInstance } from "../instance-discovery/instance-discovery.types";
+import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 
 const TEMPLATES: TemplateDefinition[] = [
   {

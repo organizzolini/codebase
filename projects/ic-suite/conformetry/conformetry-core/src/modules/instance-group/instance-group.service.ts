@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import type { ConformetryInstanceGroup } from "./instance-group.types.js";
+import type { ConformetryInstanceGroup } from "@conformetry/interface";
 
 /**
  * Reads an instance group's own fields, for every host that resolves one.

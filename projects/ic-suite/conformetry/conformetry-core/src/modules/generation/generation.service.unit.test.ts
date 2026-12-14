@@ -1,11 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationModule } from "@conformetry/input";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { RenderingModule } from "../rendering/rendering.module";
 
 import { GenerationService } from "./generation.service";
 
@@ -76,7 +77,7 @@ describe(GenerationService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(GenerationService, {
-      imports: [ConfigurationModule],
+      imports: [RenderingModule],
     });
 
     service = built.instance;
@@ -84,7 +85,7 @@ describe(GenerationService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GenerationService, {
-      imports: [ConfigurationModule],
+      imports: [RenderingModule],
     });
 
     expect(instance).toBeInstanceOf(GenerationService);

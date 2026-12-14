@@ -3,9 +3,13 @@ export { ConformetryInterfaceModule } from "./modules/conformetry-interface/conf
 export { ConformetryInterfaceService } from "./modules/conformetry-interface/conformetry-interface.service";
 // 📤 Exports
 export type {
+  ConformetryConfiguration,
   ConformetryDifference,
   ConformetryDifferenceLanguage,
   ConformetryDifferenceType,
+  ConformetryGeneratorDefinition,
+  ConformetryGeneratorInputDefinition,
+  ConformetryInstanceGroup,
   ConformetryLanguageValidator,
   DirectoryEntry,
   DocumentValidationResult,

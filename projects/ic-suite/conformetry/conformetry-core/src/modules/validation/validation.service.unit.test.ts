@@ -1,6 +1,5 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/input";
 import { Test } from "@nestjs/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -12,11 +11,14 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
+import { TemplateDiscoveryService } from "../template-discovery/template-discovery.service";
+
 import { ValidationModule } from "./validation.module";
 import { ValidationService } from "./validation.service";
 
+import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type { RunValidationResult } from "./validation.types";
-import type { TemplateDefinition } from "@conformetry/input";
 
 /** Writes an instance directory, optionally dropping the markdown file. */
 function createInstance(args: {
@@ -83,11 +85,12 @@ describe(ValidationService, () => {
     });
 
     service = built.instance;
-    const configurationService =
-      await built.module.resolve(ConfigurationService);
+    const templateDiscoveryService = await built.module.resolve(
+      TemplateDiscoveryService,
+    );
 
     templates = [
-      configurationService.collectTemplate({
+      templateDiscoveryService.collectTemplate({
         name: "widget",
         templatePath: createTemplatePath(readTemplatesRoot()),
       }),
@@ -191,13 +194,15 @@ describe(ValidationService, () => {
       const { module } = await buildTestingModule(ValidationService, {
         imports: [ValidationModule],
       });
-      const configurationService = await module.resolve(ConfigurationService);
+      const templateDiscoveryService = await module.resolve(
+        TemplateDiscoveryService,
+      );
 
       const templatePath = readRouteTemplateRoot();
 
       writeFileTree(templatePath, ROUTE_TEMPLATE_FILES);
       routeTemplates = [
-        configurationService.collectTemplate({
+        templateDiscoveryService.collectTemplate({
           name: "route",
           templatePath,
         }),
@@ -272,16 +277,16 @@ describe(ValidationService, () => {
         ValidationService,
         { imports: [ValidationModule] },
       );
-      const real = await realModule.resolve(ConfigurationService);
+      const real = await realModule.resolve(InstanceDiscoveryService);
       const validateWith = async (
-        matchInstances: ConfigurationService["matchInstances"],
+        matchInstances: InstanceDiscoveryService["matchInstances"],
       ): Promise<RunValidationResult> => {
         // The override has to reach the collaborators `ValidationModule`
         // wires, which the builder's root-level providers cannot.
         const module = await Test.createTestingModule({
           imports: [ValidationModule],
         })
-          .overrideProvider(ConfigurationService)
+          .overrideProvider(InstanceDiscoveryService)
           .useValue({
             matchInstances,
             prepareDocuments: () => [],
@@ -382,18 +387,19 @@ describe(ValidationService, () => {
         ValidationService,
         { imports: [ValidationModule] },
       );
-      const realConfigurationService =
-        await realModule.resolve(ConfigurationService);
+      const realConfigurationService = await realModule.resolve(
+        InstanceDiscoveryService,
+      );
       // The override has to reach the collaborators `ValidationModule` wires,
       // which the builder's root-level providers cannot.
       const overriddenModule = await Test.createTestingModule({
         imports: [ValidationModule],
         providers: [ValidationService],
       })
-        .overrideProvider(ConfigurationService)
+        .overrideProvider(InstanceDiscoveryService)
         .useValue({
           matchInstances: (
-            args: Parameters<ConfigurationService["matchInstances"]>[0],
+            args: Parameters<InstanceDiscoveryService["matchInstances"]>[0],
           ) => realConfigurationService.matchInstances(args),
           // Always empty, unlike the real service, which returns one entry
           // per instance — this exercises the defensive fallback for a
@@ -401,7 +407,9 @@ describe(ValidationService, () => {
           // in practice.
           prepareDocuments: () => [],
           resolveInstanceFiles: (
-            args: Parameters<ConfigurationService["resolveInstanceFiles"]>[0],
+            args: Parameters<
+              InstanceDiscoveryService["resolveInstanceFiles"]
+            >[0],
           ) => realConfigurationService.resolveInstanceFiles(args),
         })
         .compile();

@@ -62,7 +62,7 @@ definitions. The smallest useful one names a template folder, the inputs it
 substitutes, and where its output already lives:
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/input";
+import { type ConformetryConfiguration } from "@conformetry/interface";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {

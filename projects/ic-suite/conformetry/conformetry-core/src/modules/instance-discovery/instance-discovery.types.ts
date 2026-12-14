@@ -1,9 +1,11 @@
 // 🏷️ Types
 
-import type { ConformetryConfiguration } from "../configuration/configuration.types.js";
 import type { Substitutions } from "../rendering/rendering.types";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types.js";
-import type { PreparedValidationDocument } from "@conformetry/interface";
+import type {
+  ConformetryConfiguration,
+  PreparedValidationDocument,
+} from "@conformetry/interface";
 
 /** Arguments for expanding instance globs into instances. */
 export interface FindInstancesArguments {

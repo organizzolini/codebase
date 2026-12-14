@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { InstanceDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { InventoryService } from "@conformetry/output";
 import { createMock } from "@golevelup/ts-vitest";
@@ -65,18 +66,20 @@ const written = (): string => output.join("\n");
 describe(InstancesCommand, () => {
   let command: InstancesCommand;
   let configurationService: DeepMocked<ConfigurationService>;
+  let instanceDiscoveryService: DeepMocked<InstanceDiscoveryService>;
   let commandLogger: BuiltTestingModule<InstancesCommand>["logger"];
 
   let readExitCode: ReturnType<typeof captureExitCode>;
 
   beforeAll(async () => {
     const built = await buildTestingModule(InstancesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
 
     command = built.instance;
     configurationService = built.mock(ConfigurationService);
+    instanceDiscoveryService = built.mock(InstanceDiscoveryService);
     commandLogger = built.logger;
   });
 
@@ -88,7 +91,7 @@ describe(InstancesCommand, () => {
     vi.spyOn(console, "info").mockImplementation((...data: unknown[]) => {
       output.push(data.map(String).join(" "));
     });
-    configurationService.resolveInventoriedInstances.mockReturnValue([
+    instanceDiscoveryService.resolveInventoriedInstances.mockReturnValue([
       GEARS,
       COGS,
     ]);
@@ -96,7 +99,7 @@ describe(InstancesCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(InstancesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
 
@@ -105,7 +108,7 @@ describe(InstancesCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(InstancesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
   });
@@ -137,7 +140,7 @@ describe(InstancesCommand, () => {
       });
 
       expect(
-        configurationService.resolveInventoriedInstances,
+        instanceDiscoveryService.resolveInventoriedInstances,
       ).toHaveBeenCalledWith(
         expect.objectContaining({ templateNames: ["nestjs-service-module"] }),
       );
@@ -152,6 +155,10 @@ describe(InstancesCommand, () => {
             provide: ConfigurationService,
             useValue: scopedConfigurationService,
           },
+          {
+            provide: InstanceDiscoveryService,
+            useValue: createMock<InstanceDiscoveryService>(),
+          },
         ],
       });
       const scoped = built.instance;
@@ -164,7 +171,7 @@ describe(InstancesCommand, () => {
     });
 
     it("says so when the configured globs find nothing", async () => {
-      configurationService.resolveInventoriedInstances.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedInstances.mockReturnValue([]);
 
       await command.run([], { config: CONFIGURATION_PATH });
 
@@ -172,7 +179,7 @@ describe(InstancesCommand, () => {
     });
 
     it("distinguishes an unmatched filter from an empty workspace", async () => {
-      configurationService.resolveInventoriedInstances.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedInstances.mockReturnValue([]);
 
       await command.run([], {
         config: CONFIGURATION_PATH,
@@ -227,7 +234,7 @@ describe(InstancesCommand, () => {
     });
 
     it("writes an empty collection when nothing is found", async () => {
-      configurationService.resolveInventoriedInstances.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedInstances.mockReturnValue([]);
 
       await command.run([], { config: CONFIGURATION_PATH, json: true });
 

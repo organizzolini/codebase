@@ -1,6 +1,6 @@
-import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
+import { InstanceDiscoveryModule } from "../instance-discovery/instance-discovery.module";
 import { LanguagesModule } from "../languages/languages.module";
 import { FilesModule } from "../languages/modules/files/files.module";
 import { ScoringModule } from "../languages/modules/scoring/scoring.module";
@@ -21,7 +21,7 @@ import { ValidationService } from "./validation.service";
 @Module({
   controllers: [],
   exports: [
-    ConfigurationModule,
+    InstanceDiscoveryModule,
     FilesModule,
     LanguagesModule,
     RunnerModule,
@@ -32,7 +32,7 @@ import { ValidationService } from "./validation.service";
     ValidationService,
   ],
   imports: [
-    ConfigurationModule,
+    InstanceDiscoveryModule,
     FilesModule,
     LanguagesModule,
     RunnerModule,

@@ -4,8 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ValidationDeduplicationService } from "./validation-deduplication.service";
 
+import type { MatchedInstance } from "../instance-discovery/instance-discovery.types";
 import type { InstanceFileResults } from "./validation.types";
-import type { MatchedInstance } from "@conformetry/input";
 
 const INSTANCE_FILE_PATH =
   "/w/packages/widgets/src/modules/logger/logger.service.ts";

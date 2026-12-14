@@ -1,4 +1,4 @@
-import type { ConformetryConfiguration } from "@conformetry/input";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /** Where this example's files sit, relative to the workspace root. */
 const EXAMPLE_PATH =

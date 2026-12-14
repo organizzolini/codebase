@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { InstanceDiscoveryService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { InventoryService } from "@conformetry/output";
 import { createMock } from "@golevelup/ts-vitest";
@@ -80,18 +81,20 @@ const written = (): string => output.join("\n");
 describe(TemplatesCommand, () => {
   let command: TemplatesCommand;
   let configurationService: DeepMocked<ConfigurationService>;
+  let instanceDiscoveryService: DeepMocked<InstanceDiscoveryService>;
   let commandLogger: BuiltTestingModule<TemplatesCommand>["logger"];
 
   let readExitCode: ReturnType<typeof captureExitCode>;
 
   beforeAll(async () => {
     const built = await buildTestingModule(TemplatesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
 
     command = built.instance;
     configurationService = built.mock(ConfigurationService);
+    instanceDiscoveryService = built.mock(InstanceDiscoveryService);
     commandLogger = built.logger;
   });
 
@@ -103,7 +106,7 @@ describe(TemplatesCommand, () => {
     vi.spyOn(console, "info").mockImplementation((...data: unknown[]) => {
       output.push(data.map(String).join(" "));
     });
-    configurationService.resolveInventoriedTemplates.mockReturnValue([
+    instanceDiscoveryService.resolveInventoriedTemplates.mockReturnValue([
       COMMAND_MODULE,
       SERVICE_MODULE,
     ]);
@@ -111,7 +114,7 @@ describe(TemplatesCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TemplatesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
 
@@ -120,7 +123,7 @@ describe(TemplatesCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(TemplatesCommand, {
-      mocks: [ConfigurationService],
+      mocks: [ConfigurationService, InstanceDiscoveryService],
       providers: [InventoryService],
     });
   });
@@ -192,7 +195,7 @@ describe(TemplatesCommand, () => {
       });
 
       expect(
-        configurationService.resolveInventoriedTemplates,
+        instanceDiscoveryService.resolveInventoriedTemplates,
       ).toHaveBeenCalledWith(
         expect.objectContaining({
           instancePatterns: ["packages/*", "tools/*"],
@@ -209,6 +212,10 @@ describe(TemplatesCommand, () => {
             provide: ConfigurationService,
             useValue: scopedConfigurationService,
           },
+          {
+            provide: InstanceDiscoveryService,
+            useValue: createMock<InstanceDiscoveryService>(),
+          },
         ],
       });
       const scoped = built.instance;
@@ -221,7 +228,7 @@ describe(TemplatesCommand, () => {
     });
 
     it("says so when the configuration declares no templates", async () => {
-      configurationService.resolveInventoriedTemplates.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedTemplates.mockReturnValue([]);
 
       await command.run([], { config: CONFIGURATION_PATH });
 
@@ -229,7 +236,7 @@ describe(TemplatesCommand, () => {
     });
 
     it("distinguishes an unexplained path from an empty configuration", async () => {
-      configurationService.resolveInventoriedTemplates.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedTemplates.mockReturnValue([]);
 
       await command.run([], {
         config: CONFIGURATION_PATH,
@@ -281,7 +288,7 @@ describe(TemplatesCommand, () => {
     });
 
     it("writes an empty collection when nothing is declared", async () => {
-      configurationService.resolveInventoriedTemplates.mockReturnValue([]);
+      instanceDiscoveryService.resolveInventoriedTemplates.mockReturnValue([]);
 
       await command.run([], { config: CONFIGURATION_PATH, json: true });
 

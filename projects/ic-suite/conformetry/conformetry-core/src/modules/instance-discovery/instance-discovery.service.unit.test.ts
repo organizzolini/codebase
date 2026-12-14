@@ -10,7 +10,7 @@ import { InstanceGroupService } from "../instance-group/instance-group.service";
 import { InstanceDiscoveryModule } from "./instance-discovery.module";
 import { InstanceDiscoveryService } from "./instance-discovery.service";
 
-import type { ConformetryConfiguration } from "../configuration/configuration.types";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /** The glob every generator below declares its instances with. */
 const INSTANCE_PATTERN = "packages/*/src/modules/*";

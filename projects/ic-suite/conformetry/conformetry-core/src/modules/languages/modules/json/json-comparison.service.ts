@@ -1,6 +1,6 @@
-import { RenderingService } from "@conformetry/input";
 import { Inject, Injectable } from "@nestjs/common";
 
+import { RenderingService } from "../../../rendering/rendering.service";
 import { ScoringService } from "../scoring/scoring.service";
 
 import type {

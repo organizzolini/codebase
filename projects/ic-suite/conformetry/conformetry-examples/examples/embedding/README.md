@@ -50,8 +50,8 @@ Six services do the work:
 | ------- | ------- | -------------------- |
 | `ConfigurationService` | `@conformetry/input` | `loadConformetryConfiguration(path)` |
 | `GenerationService` | `@conformetry/core` | `runGenerator({ configurationDirectoryPath, definition, inputs, instancePath })` |
-| `InstanceDiscoveryService` | `@conformetry/input` | `findInstances({ patterns, workingDirectory })` |
-| `TemplateDiscoveryService` | `@conformetry/input` | `collectTemplates({ configuration, workingDirectory })` |
+| `InstanceDiscoveryService` | `@conformetry/core` | `findInstances({ patterns, workingDirectory })` |
+| `TemplateDiscoveryService` | `@conformetry/core` | `collectTemplates({ configuration, workingDirectory })` |
 | `ValidationService` | `@conformetry/core` | `validate({ instances, templates })` |
 | `ReportingService` | `@conformetry/output` | `formatReport({ fileResults, scores, workingDirectory })` |
 

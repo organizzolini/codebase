@@ -1,4 +1,8 @@
-import { ValidationService } from "@conformetry/core";
+import {
+  InstanceDiscoveryService,
+  TemplateDiscoveryService,
+  ValidationService,
+} from "@conformetry/core";
 import {
   ALL_TEMPLATES_SELECTION,
   ConfigurationService,
@@ -15,13 +19,12 @@ import {
 } from "../../conformetry-cli.constants.js";
 
 import type { ValidateCommandOptions } from "./validate.types.js";
-import type { RunValidationResult } from "@conformetry/core";
+import type { Instance, RunValidationResult } from "@conformetry/core";
 import type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
-  Instance,
-} from "@conformetry/input";
+} from "@conformetry/interface";
 
 /**
  * Validates instances against their conformetry templates.
@@ -41,7 +44,9 @@ export class ValidateCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly reportingService: ReportingService,
+    private readonly templateDiscoveryService: TemplateDiscoveryService,
     private readonly validationService: ValidationService,
     private readonly logger: LoggerService,
   ) {
@@ -87,10 +92,10 @@ export class ValidateCommand extends CommandRunner {
   }): Instance[] {
     // Tag-scoped groups are dropped rather than expanded: their globs are read
     // inside each project their tags select, and this host resolves no tags.
-    return this.configurationService
+    return this.instanceDiscoveryService
       .readWorkspaceGroups(args.groups)
       .flatMap((group) => {
-        return this.configurationService.findInstances({
+        return this.instanceDiscoveryService.findInstances({
           ...(group.exclude === undefined ? {} : { exclude: group.exclude }),
           // A group may name only labels, which this host has nothing to match
           // them against — it locates instances by glob alone.
@@ -137,7 +142,7 @@ export class ValidateCommand extends CommandRunner {
       .filter((template) => {
         return (
           template.instances.length > 0 &&
-          this.configurationService.readWorkspaceGroups(template.instances)
+          this.instanceDiscoveryService.readWorkspaceGroups(template.instances)
             .length === 0
         );
       })
@@ -374,7 +379,7 @@ export class ValidateCommand extends CommandRunner {
       ...(options.languages === undefined
         ? {}
         : { languageNames: options.languages }),
-      templates: this.configurationService.collectTemplates({
+      templates: this.templateDiscoveryService.collectTemplates({
         configuration: selectedTemplates ?? configuration,
         workingDirectory,
       }),

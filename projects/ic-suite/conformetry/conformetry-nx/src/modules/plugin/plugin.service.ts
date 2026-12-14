@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { GenerationService, ValidationService } from "@conformetry/core";
+import {
+  GenerationService,
+  TemplateDiscoveryService,
+  ValidationService,
+} from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
 import { ReportingService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
@@ -39,8 +43,11 @@ import type {
   RunValidationArguments,
   RunValidationResult,
 } from "./plugin.types";
-import type { GeneratorDefinition } from "@conformetry/core";
-import type { Instance, TemplateDefinition } from "@conformetry/input";
+import type {
+  GeneratorDefinition,
+  Instance,
+  TemplateDefinition,
+} from "@conformetry/core";
 
 /**
  * The plugin's whole surface: infer targets, generate, validate.
@@ -63,6 +70,7 @@ export class PluginService {
     private readonly pathsService: PathsService,
     private readonly projectsService: ProjectsService,
     private readonly reportingService: ReportingService,
+    private readonly templateDiscoveryService: TemplateDiscoveryService,
     private readonly validationService: ValidationService,
     private readonly logger: LoggerService,
   ) {
@@ -284,7 +292,7 @@ export class PluginService {
       );
 
     return configuration.map((generator) => {
-      return this.configurationService.collectTemplate({
+      return this.templateDiscoveryService.collectTemplate({
         name: generator.name,
         templatePath: path.resolve(args.workspaceRoot, generator.templatePath),
         threshold: generator.threshold,

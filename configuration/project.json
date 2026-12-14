@@ -6,7 +6,7 @@
     "!codometer-input",
     "!coinagerie-input",
     "!coinagerie-languages",
-    "!conformetry-input",
+    "!conformetry-interface",
     "!conformetry-nx",
     "!observability",
     "!persistence",

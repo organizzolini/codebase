@@ -8,7 +8,6 @@ import { TemplateDiscoveryService } from "../template-discovery/template-discove
 import { InstanceDiscoveryLocatingService } from "./instance-discovery-locating.service";
 import { InstanceDiscoveryMatchingService } from "./instance-discovery-matching.service";
 
-import type { ConformetryInstanceGroup } from "../instance-group/instance-group.types.js";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types.js";
 import type {
   FindInstancesArguments,
@@ -21,6 +20,7 @@ import type {
   ResolveInventoryArguments,
 } from "./instance-discovery.types.js";
 import type {
+  ConformetryInstanceGroup,
   InventoriedInstance,
   InventoriedPairing,
   InventoriedTemplate,

@@ -333,7 +333,7 @@ A single `conformetry.config.ts` declares every generator: the template folder
 it renders, the inputs it takes, and the paths its output already occupies.
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/input";
+import { type ConformetryConfiguration } from "@conformetry/interface";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {
@@ -463,7 +463,7 @@ graph — and every other package declares exactly which siblings it may import.
 | Package                                                        | Role                                                                                                                                                                                                                                          |
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`@conformetry/interface`](../conformetry-interface/README.md) | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                                                                                                |
-| [`@conformetry/input`](../conformetry-input/README.md)         | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                                                                                                |
+| [`@conformetry/input`](../conformetry-input/README.md)         | Config loading, flags, prompts, input resolution, and schema validation                                                                                                                                                                       |
 | [`@conformetry/core`](../conformetry-core/README.md)           | Template generation, language comparison, and validation orchestration. Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
 | [`@conformetry/output`](../conformetry-output/README.md)       | Every render target: the validation report and the template and instance inventory                                                                                                                                                            |
 

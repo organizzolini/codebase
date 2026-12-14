@@ -13,7 +13,8 @@ import { PathsService } from "./paths.service";
 
 import type { InstancesService } from "../instances/instances.service";
 import type { ScopeService } from "../scope/scope.service";
-import type { ConfigurationService, Instance } from "@conformetry/input";
+import type { Instance, InstanceGroupService } from "@conformetry/core";
+import type { ConfigurationService } from "@conformetry/input";
 import type { Tree } from "@nx/devkit";
 
 /**
@@ -473,6 +474,7 @@ describe(PathsService, () => {
             .mockResolvedValue(instances),
         }),
         createMock<ConfigurationService>(),
+        createMock<InstanceGroupService>(),
         createMock<ScopeService>(),
       );
     }

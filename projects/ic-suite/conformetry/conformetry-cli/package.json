@@ -9,6 +9,7 @@
   "dependencies": {
     "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
+    "@conformetry/interface": "workspace:*",
     "@conformetry/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
@@ -23,7 +24,6 @@
   "devDependencies": {
     "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
-    "@conformetry/interface": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
