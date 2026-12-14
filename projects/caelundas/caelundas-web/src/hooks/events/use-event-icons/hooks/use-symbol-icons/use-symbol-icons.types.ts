@@ -9,9 +9,9 @@ export interface SymbolIcon {
 }
 
 /**
- * What symbol files gives.
+ * What symbol icons gives.
  */
-export interface UseSymbolFilesResult {
+export interface UseSymbolIconsResult {
   /**
    * Files drawing a symbol at an index, and its character count.
    */

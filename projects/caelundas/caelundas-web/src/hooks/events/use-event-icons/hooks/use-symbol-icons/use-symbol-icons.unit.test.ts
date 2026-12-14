@@ -1,15 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useSymbolFiles } from "./use-symbol-files";
+import { useSymbolIcons } from "./use-symbol-icons";
 
 const { findSymbolFiles, readSymbol, toIcons } = renderHook(() =>
-  useSymbolFiles(),
+  useSymbolIcons(),
 ).result.current;
 
-describe(useSymbolFiles, () => {
+describe(useSymbolIcons, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useSymbolFiles());
+    const { result } = renderHook(() => useSymbolIcons());
 
     expect(result.current).toStrictEqual({
       findSymbolFiles: expect.anything(),
@@ -19,7 +19,7 @@ describe(useSymbolFiles, () => {
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useSymbolFiles());
+    const { rerender, result } = renderHook(() => useSymbolIcons());
     const first = result.current;
 
     rerender();

@@ -6,7 +6,7 @@ import { usePageReaders } from "./hooks/use-page-readers/use-page-readers";
 import { NOTHING_FOLLOWED } from "./use-event-pages.constants";
 
 import type {
-  CalendarPagesSource,
+  EventPagesSource,
   FollowedPages,
   SettledEmptiness,
   UseEventPagesResult,
@@ -15,7 +15,7 @@ import type {
 // 🧩 Hook
 
 /** Adds every page read after the load to its events, one at a time; a failed page throws to the error view. */
-export function useEventPages<TSource extends CalendarPagesSource>(
+export function useEventPages<TSource extends EventPagesSource>(
   loaded: TSource,
 ): UseEventPagesResult<TSource> {
   const { events: first, following } = loaded;
