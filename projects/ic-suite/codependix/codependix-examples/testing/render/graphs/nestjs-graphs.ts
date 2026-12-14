@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { moduleGraphService, nestjsProjectService } from "../builders";
 import { fence } from "../document";
-import { resolveExample } from "../reading-order";
+import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {

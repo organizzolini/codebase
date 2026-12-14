@@ -12,7 +12,8 @@ import { buildNxDocuments } from "./graphs/nx-graphs";
 import { buildPathQueriesDocuments } from "./graphs/path-queries";
 import { buildPythonDocuments } from "./graphs/python-imports";
 import { buildTypescriptDocuments } from "./graphs/typescript-imports";
-import { EXAMPLE_ORDER, EXAMPLES_DIRECTORY } from "./reading-order";
+import { EXAMPLES_DIRECTORY } from "./paths";
+import { EXAMPLE_ORDER } from "./reading-order";
 
 import type { ExampleDocument, ExampleRunMode } from "./render.types";
 

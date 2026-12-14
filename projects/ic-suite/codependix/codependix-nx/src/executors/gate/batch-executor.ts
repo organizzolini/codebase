@@ -11,14 +11,14 @@ import type {
   RunGateBatchTask,
 } from "../../modules/batch/batch.types";
 import type { GateService } from "../../modules/gate/gate.service";
-import type { GateExecutorOptions } from "./executor";
+import type { GateOptions } from "../../modules/gate/gate.types";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
 /** The four arguments Nx passes a batch executor, in order. */
 type GateBatchExecutorArguments = [
   taskGraph: TaskGraph,
-  options: Record<string, GateExecutorOptions>,
-  overrides: GateExecutorOptions,
+  options: Record<string, GateOptions>,
+  overrides: GateOptions,
   context: ExecutorContext,
 ];
 
@@ -87,7 +87,7 @@ function resolveTask(args: {
   cached: boolean;
   gateService: GateService;
   id: string;
-  options: GateExecutorOptions;
+  options: GateOptions;
   project: string;
   workspaceRoot: string;
 }): ResolvedTask {

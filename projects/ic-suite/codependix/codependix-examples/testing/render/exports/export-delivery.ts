@@ -12,7 +12,6 @@ import {
 } from "../builders";
 import { fence, fenceJson, table } from "../document";
 import { buildJsonExports } from "../graphs/graph-levels";
-import { buildExampleAnchor } from "../reading-order";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
@@ -40,7 +39,14 @@ const SAMPLE_JSON_PATH = "codependix-nx-graph.json";
 /** The four export targets, in the order the example walks them. */
 const EXPORT_TARGETS = ["none", "json", "markdown", "both"] as const;
 
+/** Anchor-name prefix; examples must never print real `codependix-*` names. */
+const EXAMPLE_ANCHOR_PREFIX = "example";
+
 // 🔑 Public Constants
+
+/** Builds an anchor name no real codependix run will ever claim. */
+export const buildExampleAnchor = (suffix: string): string =>
+  `${EXAMPLE_ANCHOR_PREFIX}-${suffix}`;
 
 /** The graph every export-target example delivers, so only the target varies. */
 export const SAMPLE_DIAGRAM = [

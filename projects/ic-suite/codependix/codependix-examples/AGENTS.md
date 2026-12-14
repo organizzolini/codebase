@@ -158,7 +158,7 @@ regression the `examples` check exists to catch.
 | File                                                               | What it is                                                                  |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | [README.md](README.md)                                             | The human guide, and the reasoning behind the layout                        |
-| [testing/render/reading-order.ts](testing/render/reading-order.ts) | Every example, in reading order, with its emoji and where it lives          |
+| [testing/render/reading-order.ts](testing/render/reading-order.ts) | Every example, in reading order, and its emoji                              |
 | [testing/render/run.ts](testing/render/run.ts)                     | Collects every built document, puts it in that order, and delivers it       |
 | [testing/render/builders.ts](testing/render/builders.ts)           | The codependix services the examples render through                         |
 | [testing/render/document.ts](testing/render/document.ts)           | Markdown rendering, `## Run it`/`## Next`, and check/write delivery         |

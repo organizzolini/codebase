@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { getConfigurationService } from "../builders";
 import { fence, fenceJson, table } from "../document";
-import { resolveExample } from "../reading-order";
+import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {

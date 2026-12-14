@@ -174,7 +174,7 @@ never run over input that exists precisely to look malformed.
 examples/<group>/<example>/README.md # The rendered guide, and any JSON export it commits
 examples/<group>/<example>/<subject> # The code being graphed — nested, and scoped out of the linters
 testing/render-examples.ts           # The `examples` target: regenerates or checks every guide above
-testing/render/                      # One module per example, plus the reading order, emoji and paths
+testing/render/                      # One module per example, plus the reading order and emoji
 testing/examples.integration.test.ts # Asserts every claim those guides make
 testing/graphs.integration.test.ts   # Asserts the graphs the guides are rendered from
 ```

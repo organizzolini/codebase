@@ -12,7 +12,7 @@ import {
 import gateBatchExecutor from "./batch-executor";
 import gateExecutor from "./executor";
 
-import type { GateExecutorOptions } from "./executor";
+import type { GateOptions } from "../../modules/gate/gate.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
@@ -120,7 +120,7 @@ describe("gate executor against a fixture workspace", () => {
 
   /** Runs the real executor, collecting everything the command line printed. */
   async function runGate(args: {
-    options?: GateExecutorOptions;
+    options?: GateOptions;
     projectName: string;
   }): Promise<{ success: boolean }> {
     return await gateExecutor(

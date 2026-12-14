@@ -18,7 +18,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * limit passes, so this gate is green the day it arrives and each number is a
  * starting point to ratchet down from rather than a target to grow into.
  *
- * Five direct callees at the widest — ordinary fan-out rather than a closed
+ * Four direct callees at the widest — ordinary fan-out rather than a closed
  * enumeration, so the next helper anybody extracts here is what moves the
  * number.
  *
@@ -28,7 +28,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   limits: {
-    maximumCallableBreadth: 5,
+    maximumCallableBreadth: 4,
     maximumCallableDepth: 7,
   },
 };
