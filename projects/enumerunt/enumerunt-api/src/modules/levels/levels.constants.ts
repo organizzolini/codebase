@@ -1,0 +1,21 @@
+import type { BitmapTables } from "@codebase/persistence";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
+/** Enumerunt's tables and columns, as the bitmap query service names them. */
+export const BITMAP_TABLES: BitmapTables = {
+  filters: {
+    bitmap: "numbers",
+    count: "count",
+    group: "group_id",
+    slug: "slug",
+    table: "filters",
+  },
+  groups: { id: "id", slug: "slug", table: "groups" },
+  members: { key: "value", table: "numbers" },
+};
+
+/** The sort slug that orders headings by their count. */
+export const COUNT_SORT = "count";

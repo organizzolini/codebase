@@ -4,10 +4,15 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
+import { EnumeruntDatabaseModule } from "@codebase/enumerunt-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./enumerunt-api.constants";
+import { CatalogModule } from "./modules/catalog/catalog.module";
 import { CorsModule } from "./modules/cors/cors.module";
+import { LevelsModule } from "./modules/levels/levels.module";
+import { NumberModule } from "./modules/number/number.module";
+import { NumbersModule } from "./modules/numbers/numbers.module";
 
 /**
  * Root NestJS application module for the EnumeruntApi GraphQL API.
@@ -27,8 +32,13 @@ import { CorsModule } from "./modules/cors/cors.module";
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
       sortSchema: true,
     }),
+    EnumeruntDatabaseModule,
+    CatalogModule,
     CorsModule,
+    LevelsModule,
     LoggerModule,
+    NumberModule,
+    NumbersModule,
   ],
 })
 export class EnumeruntApiModule {}

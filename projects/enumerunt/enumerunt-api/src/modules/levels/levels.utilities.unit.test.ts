@@ -1,0 +1,256 @@
+import { GraphQLError } from "graphql";
+import { describe, expect, it } from "vitest";
+import { ZodError } from "zod";
+
+import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
+
+import {
+  filterNodeOf,
+  guarded,
+  notFound,
+  toBitmapRequest,
+} from "./levels.utilities";
+
+import type { GraphQLData, QueryInput } from "@codebase/interface";
+
+const PAGE = { page: 3, size: 10 };
+
+const requestOf = (
+  query: Partial<GraphQLData<QueryInput>>,
+): ReturnType<typeof toBitmapRequest> =>
+  toBitmapRequest({ pagination: PAGE, ...query });
+
+const settled = async <Value>(value: Value): Promise<Value> =>
+  new Promise((resolve) => {
+    resolve(value);
+  });
+
+const failed = async (error: Error): Promise<never> =>
+  new Promise((_resolve, reject) => {
+    reject(error);
+  });
+
+const codeOf = async (work: () => Promise<unknown>): Promise<unknown> => {
+  try {
+    await work();
+  } catch (error) {
+    return error instanceof GraphQLError ? error.extensions["code"] : error;
+  }
+
+  return undefined;
+};
+
+describe("enumerunt-api query mapping", () => {
+  describe(toBitmapRequest, () => {
+    it("turns the page into a limit and an offset", () => {
+      expect(requestOf({}).position.page).toStrictEqual({
+        limit: 10,
+        offset: 20,
+      });
+    });
+
+    it("splits group/filter leaves of the path and the tree", () => {
+      const { position, query } = requestOf({
+        filtering: {
+          root: {
+            and: [
+              { filter: "primality/prime" },
+              { not: { or: [{ filter: "abundance/abundant" }] } },
+            ],
+          },
+        },
+        grouping: { levels: ["primality", "abundance"] },
+        path: ["primality/prime"],
+      });
+
+      expect(query.levels).toStrictEqual(["primality", "abundance"]);
+      expect(position.path).toStrictEqual([
+        { group: "primality", slug: "prime" },
+      ]);
+      expect(query.filter).toStrictEqual({
+        and: [
+          { filter: { group: "primality", slug: "prime" } },
+          {
+            not: {
+              or: [{ filter: { group: "abundance", slug: "abundant" } }],
+            },
+          },
+        ],
+      });
+    });
+
+    it("keys a range leaf by its field's column and drops open bounds", () => {
+      const { query } = requestOf({
+        filtering: { root: { range: { field: "divisor-sum", start: 10 } } },
+      });
+
+      expect(query.filter).toStrictEqual({
+        range: { column: "divisor_sum", start: 10 },
+      });
+    });
+
+    it("keeps a closed range's both bounds", () => {
+      expect(
+        requestOf({
+          filtering: {
+            root: { range: { end: 20, field: "divisor-sum", start: 10 } },
+          },
+        }).query.filter,
+      ).toStrictEqual({
+        range: { column: "divisor_sum", end: 20, start: 10 },
+      });
+    });
+
+    it("keys a range leaf with only an upper bound", () => {
+      expect(
+        requestOf({
+          filtering: { root: { range: { end: 4, field: "divisor-sum" } } },
+        }).query.filter,
+      ).toStrictEqual({ range: { column: "divisor_sum", end: 4 } });
+    });
+
+    it("names an unknown range field NOT_FOUND", () => {
+      expect(() =>
+        requestOf({
+          filtering: { root: { range: { end: 4, field: "no-such-field" } } },
+        }),
+      ).toThrow(/no-such-field/);
+    });
+
+    it("orders headings by count in the level's direction", () => {
+      const { position, query } = requestOf({
+        sorting: { levels: [{ direction: "descending", slug: "count" }] },
+      });
+
+      expect(query.sort).toStrictEqual({ descending: true });
+      expect(position.sort).toStrictEqual({});
+    });
+
+    it("orders members by the first field named", () => {
+      const { position, query } = requestOf({
+        sorting: {
+          levels: [
+            { direction: "ascending", slug: "count" },
+            { direction: "descending", slug: "aliquot-sum" },
+            { direction: "ascending", slug: "divisor-sum" },
+          ],
+        },
+      });
+
+      expect(position.sort).toStrictEqual({
+        column: "aliquot_sum",
+        descending: true,
+      });
+      expect(query.sort).toStrictEqual({ descending: false });
+    });
+
+    it("orders by value ascending when nothing is sorted", () => {
+      const { position, query } = requestOf({});
+
+      expect(position.sort).toStrictEqual({});
+      expect(query.sort).toStrictEqual({});
+    });
+
+    it("names an unknown sort slug NOT_FOUND", () => {
+      expect(() =>
+        requestOf({
+          sorting: {
+            levels: [{ direction: "ascending", slug: "no-such-sort" }],
+          },
+        }),
+      ).toThrow(/no-such-sort/);
+    });
+
+    it("applies a view and lets each explicit strip override it, strip by strip", () => {
+      const viewed = requestOf({ viewing: { view: "aliquot-fates" } });
+      const overridden = requestOf({
+        grouping: { levels: ["primality"] },
+        viewing: { view: "aliquot-fates" },
+      });
+
+      expect(viewed.query.levels).toStrictEqual([
+        "aliquot-fate",
+        "aliquot-length-value",
+      ]);
+      expect(overridden.query.levels).toStrictEqual(["primality"]);
+    });
+
+    it("keeps the view's sorting when only the grouping is overridden", () => {
+      const { query } = requestOf({
+        grouping: { levels: ["primality"] },
+        viewing: { view: "perfect-family" },
+      });
+
+      expect(query.sort).toStrictEqual({ descending: true });
+    });
+
+    it("names an unknown view NOT_FOUND", () => {
+      expect(() => requestOf({ viewing: { view: "no-such-view" } })).toThrow(
+        /no-such-view/,
+      );
+    });
+
+    it("hands the selection through, or none when it is absent", () => {
+      expect(requestOf({}).selecting).toBeUndefined();
+      expect(
+        requestOf({ selecting: { fields: ["divisor-sum"], tags: ["prime"] } })
+          .selecting,
+      ).toStrictEqual({ fields: ["divisor-sum"], tags: ["prime"] });
+    });
+
+    it("validates the query with the shared schema first", () => {
+      expect(() => requestOf({ pagination: { page: 0, size: 10 } })).toThrow(
+        ZodError,
+      );
+    });
+  });
+
+  describe(guarded, () => {
+    it("returns what the work returns", async () => {
+      await expect(guarded(async () => settled(7))).resolves.toBe(7);
+    });
+
+    it("maps an unknown slug to NOT_FOUND naming it", async () => {
+      const error = await guarded(async () =>
+        failed(new UnknownSlugError("abc")),
+      ).catch((error_: unknown) => error_);
+
+      expect(error).toBeInstanceOf(GraphQLError);
+      expect((error as GraphQLError).message).toContain("abc");
+      expect((error as GraphQLError).extensions["code"]).toBe("NOT_FOUND");
+    });
+
+    it.each([
+      ["an identifier", new BitmapIdentifierError("Bad Name")],
+      ["a range", new RangeError("A page number must be positive")],
+      ["a schema", new ZodError([])],
+    ])("maps %s error to BAD_USER_INPUT", async (_what, error) => {
+      await expect(
+        codeOf(async () => guarded(async () => failed(error))),
+      ).resolves.toBe("BAD_USER_INPUT");
+    });
+
+    it("passes any other error through", async () => {
+      const failure = new Error("boom");
+
+      await expect(guarded(async () => failed(failure))).rejects.toBe(failure);
+    });
+  });
+
+  describe(filterNodeOf, () => {
+    it("rejects a node that sets nothing as BAD_USER_INPUT", async () => {
+      await expect(
+        codeOf(async () => guarded(async () => settled(filterNodeOf({})))),
+      ).resolves.toBe("BAD_USER_INPUT");
+    });
+  });
+
+  describe(notFound, () => {
+    it("names the slug under NOT_FOUND", () => {
+      const error = notFound("xyz");
+
+      expect(error.message).toContain("xyz");
+      expect(error.extensions["code"]).toBe("NOT_FOUND");
+    });
+  });
+});
