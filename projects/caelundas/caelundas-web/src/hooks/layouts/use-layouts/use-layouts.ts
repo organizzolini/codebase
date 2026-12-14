@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { PHONE_LAYOUT_CLASS_NAME } from "../../../components/layouts/layouts/layouts.constants";
 
 import type { EventsDataset } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { CreateDatePicker } from "../use-calendar-toolbar-filters/use-calendar-toolbar-filters.types";
+import type { CreateDatePicker } from "../use-toolbar-filters/use-toolbar-filters.types";
 import type { UseLayoutsResult } from "./use-layouts.types";
 
 // 🧩 Hook

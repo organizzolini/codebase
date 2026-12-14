@@ -14,7 +14,7 @@ import {
   GROUPS_CACHE,
   PAGES_CACHE,
 } from "../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/hooks/layout-database/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
+import { METRICS_CACHE } from "../src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
 
 import { installViewport } from "./viewport";
 

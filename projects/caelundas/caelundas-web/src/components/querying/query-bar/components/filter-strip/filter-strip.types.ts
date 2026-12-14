@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { CalendarDatePickerBinding } from "../../../../page/calendar-date-picker/calendar-date-picker.types";
 
 /**

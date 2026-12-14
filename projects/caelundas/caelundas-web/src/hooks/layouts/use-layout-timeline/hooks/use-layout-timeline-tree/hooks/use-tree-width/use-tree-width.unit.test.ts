@@ -90,6 +90,18 @@ describe(useTreeWidth, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTreeWidth());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getMaximumNameWidth).toBe(first.getMaximumNameWidth);
+    expect(result.current.measureTreePanel).toBe(first.measureTreePanel);
+    expect(result.current.measureTreeWidths).toBe(first.measureTreeWidths);
+    expect(result.current.toTreePaneStyle).toBe(first.toTreePaneStyle);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTreeWidth());
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useCatalogStatus } from "../../../../../hooks/layout-database/use-catalog-status/use-catalog-status";
+import { useCatalogStatus } from "../../../../../hooks/metrics/use-catalog-status/use-catalog-status";
 
 import {
   EMPTY_CATALOG,

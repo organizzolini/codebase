@@ -31,6 +31,15 @@ describe(useEventLabel, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useEventLabel());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getEventLabel).toBe(first.getEventLabel);
+  });
+
   describe(getEventLabel, () => {
     it("splits the symbols from the name by the description, which repeats it", () => {
       expect(

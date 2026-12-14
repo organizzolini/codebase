@@ -1,7 +1,17 @@
 // 🏷️ Types
 
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { CalendarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 /**
  * Days: `from` included, `through` excluded, both `YYYY-MM-DD` in `timeZone`.
@@ -50,6 +60,40 @@ export interface TableColumn {
    * For a tag column, the path whose tags the cells name, a root's name or a tag's whole path.
    */
   prefix?: string;
+}
+
+/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
+export interface TableLayoutProperties {
+  anchor: Date;
+  /**
+   * The columns to show, as the link names them; the defaults when absent.
+   */
+  columns?: readonly string[] | undefined;
+  events: readonly CalendarEventRecord[];
+  facets: readonly FacetFieldsFragment[];
+  /**
+   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
+  /**
+   * Colors by tag key for the group pills; none when colors are off.
+   */
+  groupColors?: ReadonlyMap<string, string> | undefined;
+  grouping: readonly EventGroupLevelInput[];
+  /**
+   * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
+  /**
+   * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
+   */
+  lastDay?: string | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
+  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  sort?: readonly QuerySortLevel[] | undefined;
+  timeZone: string;
 }
 
 /**

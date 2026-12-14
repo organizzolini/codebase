@@ -1,5 +1,5 @@
-import { useMetricCompact } from "../../../../../hooks/layout-database/use-metric-compact/use-metric-compact";
-import { useMetricValues } from "../../../../../hooks/layout-database/use-metric-values/use-metric-values";
+import { useMetricCompact } from "../../../../../hooks/metrics/use-metric-compact/use-metric-compact";
+import { useMetricValues } from "../../../../../hooks/metrics/use-metric-values/use-metric-values";
 
 import { DIRECTION_ARROWS, DIRECTION_WORDS } from "./totals-change.constants";
 

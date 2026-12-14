@@ -4,1033 +4,1220 @@
 
 Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Each frame shows what it takes, what it returns, and what its documentation says.
 
-| Measure                  | Value |
-| ------------------------ | ----- |
-| Callables                | 1862  |
-| Files                    | 783   |
-| Calls traced             | 1635  |
-| Call stacks              | 334   |
-| Deepest stack            | 6     |
-| Stacks through recursion | 0     |
-| Unfollowable calls       | 778   |
+| Measure | Value |
+| --- | --- |
+| Callables | 1993 |
+| Files | 903 |
+| Calls traced | 1838 |
+| Call stacks | 275 |
+| Deepest stack | 6 |
+| Stacks through recursion | 1 |
+| Unfollowable calls | 816 |
 
 ### Limits
 
 What this project is judged against, as declared in its own `callidescope.config.ts`.
 
-| Limit                    | Value |
-| ------------------------ | ----- |
-| `maximumCallableDepth`   | 6     |
-| `maximumCallableBreadth` | 8     |
+| Limit | Value |
+| --- | --- |
+| `maximumCallableDepth` | 6 |
+| `maximumCallableBreadth` | 8 |
 
 ### Call stacks (depth)
 
 **1. `IndexPage`** — depth ≥ 6 · declared
 
 ```text
-🚀 IndexPage(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:130]
+🚀 IndexPage(): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:270]
    ↳ Renders the landing page's heading.
-  └─> useCalendarPages(…): UseCalendarPagesResult<TSource> [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:23]
+  └─> useEventPages(…): UseEventPagesResult<TSource> [projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:18]
      ↳ Adds every page read after the load to its events, one at a time; a failed page throws to the error view.
-    └─> useEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:45]
-      └─> readFollowingPages(…): Promise<void> [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:145]
-         ↳ Reads the pages left in turn, never past the last, reporting each page's events; stops once stale.
-        └─> findEventPage(query: EventsReadQuery & { page: PageQuery; }): Promise<EventPageRead> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:77]
+    └─> usePageReaders(): UsePageReadersResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.ts:18]
+       ↳ Gives page readers functions.
+      └─> useCallback(…)(…): Promise<void> [projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.ts:47]
+        └─> findEventPage(query: EventsReadQuery & { page: PageQuery; }): Promise<EventPageRead> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:100]
            ↳ Reads one page of events with its groups and place, once per query.
-          └─> getKeptPage(key: string): Promise<EventPageQuery> | undefined [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:185]
+          └─> getKeptPage(key: string): Promise<EventPageQuery> | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:337]
              ↳ The page read kept for a query, if any.
 ```
 
-**2. `Charts`** — depth ≥ 6 · orphan-root
+**2. `modelOf`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Charts(properties: Readonly<ChartsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/charts/charts.tsx:28]
-   ↳ Renders a bar chart per metric: a bar per group shown, stacked by subgroup where the metric adds up.
-  └─> useMetricLayout(options: Readonly<UseMetricLayoutOptions>): UseMetricLayoutResult [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:20]
-     ↳ Everything a metric layout needs: sorted metrics, the groups shown, the table's open groups, and the toolbar's…
-    └─> useMetricHelpers(): UseMetricHelpersResult [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-helpers/use-metric-helpers.ts:11]
-       ↳ Gives the metric helpers functions.
-      └─> useMetricTree(): UseMetricTreeResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:20]
-         ↳ Gives the metric tree functions.
-        └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-           ↳ Gives the metric values functions.
-          └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-             ↳ Gives the duration span functions.
+🚀 modelOf(row: QueryMenuRow): QueryMenuRowModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:112]
+  └─> toRowModel(tools: ModelTools, facts: TreeFacts, row: QueryMenuRow): QueryMenuRowModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:312]
+     ↳ What one row draws beyond its name: its control, its count and its ellipsis.
+    └─> toControl(…): QueryMenuRowControl | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:233]
+       ↳ The control at a row's head: a parent's own box, a pick's box or radio, or none.
+      └─> toPickedState(…): "checked" | "indeterminate" | "unchecked" [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:292]
+         ↳ Checked when the item is picked, indeterminate when only some of the rows beneath a branch are, else unchecked.
+        └─> listLeafValues(node: CascaderNode): string[] (cycle) [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:144]
+           ↳ The leaves beneath a node, or the node itself when it holds none.
+          └─> flatMap(…)(this: undefined, child: CascaderNode<unknown>): string[] (cycle) [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:149]
 ```
 
-**3. `Totals`** — depth ≥ 6 · orphan-root
+**3. `EventMenuContent`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Totals(properties: Readonly<TotalsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/totals/totals.tsx:29]
-   ↳ Renders a card for each metric with its total and change against the period before, and the groups it breaks down into.
-  └─> useMetricLayout(options: Readonly<UseMetricLayoutOptions>): UseMetricLayoutResult [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:20]
-     ↳ Everything a metric layout needs: sorted metrics, the groups shown, the table's open groups, and the toolbar's…
-    └─> useMetricHelpers(): UseMetricHelpersResult [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-helpers/use-metric-helpers.ts:11]
-       ↳ Gives the metric helpers functions.
-      └─> useMetricTree(): UseMetricTreeResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:20]
-         ↳ Gives the metric tree functions.
-        └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-           ↳ Gives the metric values functions.
-          └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-             ↳ Gives the duration span functions.
+🚀 EventMenuContent(properties: Readonly<EventMenuContentProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-content/event-menu-content.tsx:31]
+   ↳ Renders an event's menu of Group by, Sort by and Filter by, built when it opens.
+  └─> useEventQueryFilter(): UseEventQueryFilterResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:27]
+     ↳ Builds an event's Filter by choices from its tags and timings, and says which tags can be filtered.
+    └─> useTimingPicks(): UseTimingPicksResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:20]
+       ↳ Lists the timing rules an event can be filtered to: days, start weekday and hour, duration.
+      └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+         ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+        └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+           ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+          └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
 ```
 
 <details>
-<summary>331 more call stacks</summary>
+<summary>272 more call stacks</summary>
 
-**4. `TableColumnHeads`** — depth ≥ 6 · orphan-root
+**4. `CalendarAllDayIcons`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 TableColumnHeads(properties: Readonly<TableColumnHeadsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-column-heads/table-column-heads.tsx:29]
-   ↳ Renders the header row: each column's name as a pill with a menu to sort, move, or deselect it.
-  └─> useTableColumnHeads(): UseTableColumnHeadsResult [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:20]
-     ↳ Gives what a table's column heads read and write of its sorts, and the actions of each header's menu.
-    └─> useCallback(…)(column: TableColumn, context: Readonly<HeaderActionContext>): HeaderActions [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:28]
-      └─> createHeaderActions(…): HeaderActions [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:103]
-         ↳ What a header's menu does: sort, move, and deselect the column, each left out when it cannot apply.
-        └─> createSortActions(column: TableColumn, context: Readonly<HeaderActionContext>): HeaderActions [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:117]
-           ↳ The column's sort actions, each left out when it cannot apply.
-          └─> getColumnSort(column: TableColumn): SortTarget | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:146]
-             ↳ The sort a column orders by: name, start, end, duration or its tag; none for a column that cannot sort.
+🚀 CalendarAllDayIcons(properties: Readonly<CalendarAllDayIconsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:37]
+   ↳ Draws a day's groups as icon pills that fit, plus a "+N" popover for the rest.
+  └─> useLayoutCalendarFittingCount(…): UseLayoutCalendarFittingCountResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count.ts:18]
+     ↳ Counts the `data-fit-item` pills of a row that fit its width before a "+N" button.
+    └─> useAllDay(): UseAllDayResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day.ts:16]
+       ↳ Decides how many pills fit the all-day row, its next mode, each day's groups as pills or cards, and its label.
+      └─> useWeekNumber(): UseWeekNumberResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:16]
+         ↳ Gives the week number function.
+        └─> useCallback(…)(sunday: string): number [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:25]
+          └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:26]
+             ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**5. `Table`** — depth ≥ 6 · orphan-root
+**5. `LayoutCalendar`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Table(properties: Readonly<TableProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/table.tsx:76]
+🚀 LayoutCalendar(properties: Readonly<LayoutCalendarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/layout-calendar.tsx:25]
+   ↳ Renders the month, the week or the day in the vendored event calendar, under the toolbar it is handed.
+  └─> useLayoutCalendar(properties: Readonly<UseLayoutCalendarProperties>): UseLayoutCalendarResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.ts:25]
+     ↳ Gives what the month, week and day layouts share, and picks by scale what differs: the frame, events and merging.
+    └─> useEventCalendarEvents(): UseEventCalendarEventsResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.ts:16]
+       ↳ Gives how the events a layout draws become the event calendar's: none for the month, and a block's long event behind…
+      └─> useCalendarLoader(): UseCalendarLoaderResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-loader/use-calendar-loader.ts:15]
+         ↳ Maps a database event to the calendar's model, giving instants one minute.
+        └─> useEventLabel(): UseEventLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:17]
+           ↳ Splits an event's name into symbols and English words, starting where its note says.
+          └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:22]
+```
+
+**6. `LayoutDatabaseCharts`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 LayoutDatabaseCharts(properties: Readonly<LayoutDatabaseChartsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/layout-database-charts.tsx:29]
+   ↳ Renders a bar chart per metric: a bar per group shown, stacked by subgroup where the metric adds up.
+  └─> useChartParts(): UseChartPartsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.ts:12]
+     ↳ Gathers what the charts layout draws from: bars, group colors, sorts, notice, compact values and metric list.
+    └─> useMetricCompact(): UseMetricCompactResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-compact/use-metric-compact.ts:15]
+       ↳ Writes a metric's number in little room: durations as three abbreviated units, anything else in full.
+      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22]
+         ↳ Reads and writes metric values and changes: a value as text, and how it moved from the previous period.
+        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20]
+           ↳ Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
+          └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:27]
+```
+
+**7. `EventGroupDatabaseTotals`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 EventGroupDatabaseTotals(properties: Readonly<EventGroupDatabaseTotalsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/event-group-database-totals.tsx:43]
+   ↳ Renders a group as a nested card: swatch, name, compact value, share and change; a button when it has subgroups.
+  └─> useTotalsSubtotal(): UseTotalsSubtotalResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-totals-subtotal/use-totals-subtotal.ts:16]
+     ↳ Reads a group's number for a metric, the previous period's, and its share of the whole.
+    └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts:22]
+       ↳ Pairs each total with its metric, and finds each group's value, color and share of the whole.
+      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22]
+         ↳ Reads and writes metric values and changes: a value as text, and how it moved from the previous period.
+        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20]
+           ↳ Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
+          └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:27]
+```
+
+**8. `LayoutDatabaseTotals`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 LayoutDatabaseTotals(properties: Readonly<LayoutDatabaseTotalsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-totals/layout-database-totals.tsx:28]
+   ↳ Renders a card for each metric with its total and change against the period before, and the groups it breaks down into.
+  └─> useLayoutMetrics(options: Readonly<UseLayoutMetricsOptions>): UseLayoutMetricsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:24]
+     ↳ Reads the metrics of the days shown and their change against the period before, and tells the toolbar how to step by…
+    └─> useTableNavigation(options: Readonly<UseTableNavigationOptions>): UseTableNavigationResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:18]
+       ↳ Tells the toolbar how to step by the days the layout lists, each time they change.
+      └─> useCalendarRange(): UseCalendarRangeResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15]
+         ↳ Gives the first and last day of the range a layout shows.
+        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21]
+          └─> getRangeDays(anchor: Date, lastDay?: string): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:87]
+             ↳ The days a range layout shows: the anchor through the last day, up to a year, else the anchor's month.
+```
+
+**9. `LayoutDatabaseTable`** — depth ≥ 6 · orphan-root
+
+```text
+🚀 LayoutDatabaseTable(properties: Readonly<LayoutDatabaseTableProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/layout-database-table.tsx:30]
    ↳ Renders the events as a table, a row each with the columns picked, nested under groups that open and close.
-  └─> useTableRows(options: Readonly<UseTableRowsOptions>): UseTableRowsResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows.ts:28]
+  └─> useTableRows(options: Readonly<UseTableRowsOptions>): UseTableRowsResult [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-table-rows/use-table-rows.ts:27]
      ↳ The table's rows, grouped and sorted, with handlers to open, close and load more of a group.
-    └─> useRowBuilders(): UseRowBuildersResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-row-builders/use-row-builders.ts:14]
-       ↳ Gives the row builders functions.
-      └─> useTableGroupsState(): UseTableGroupsStateResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:16]
-         ↳ Gives the table groups state functions.
-        └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-           ↳ Gives the table functions.
-          └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-             ↳ Gives the calendar days functions.
+    └─> useRowBuilders(): UseRowBuildersResult [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-row-builders/use-row-builders.ts:14]
+       ↳ Gathers the helpers that build table rows from query groups: group ids, levels, icons, ranges, ordering and reset key.
+      └─> useCalendarRange(): UseCalendarRangeResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15]
+         ↳ Gives the first and last day of the range a layout shows.
+        └─> useCallback(…)(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21]
+          └─> getRangeDays(anchor: Date, lastDay?: string): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:87]
+             ↳ The days a range layout shows: the anchor through the last day, up to a year, else the anchor's month.
 ```
 
-**6. `QueryCascader`** — depth ≥ 6 · orphan-root
+**10. `EventMenuItems`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 QueryCascader(properties: Readonly<QueryCascaderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-cascader/query-cascader.tsx:91]
-   ↳ Renders the nested, searchable list that the View, Group, Sort and Filter menus pick from, drawn inline in whatever…
-  └─> useScrollExpandedToTop(): UseScrollExpandedToTopResult [projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:17]
-     ↳ Scrolls a branch to the top of its list when it opens, so its first children show.
-    └─> useEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:26]
-      └─> watchExpansion(root: HTMLElement): () => void [projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:92]
-         ↳ Scrolls each branch that opens to the top of its list, unless a search is typed; returns the stop.
-        └─> anonymous(records: MutationRecord[]): void [projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:93]
-          └─> findOpened(records: MutationRecord[]): HTMLElement | undefined [projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:41]
-             ↳ The first element whose branch was closed and is now open, if any.
-```
-
-**7. `EventQueryContent`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 EventQueryContent(properties: Readonly<EventQueryContentProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/event-query-content/event-query-content.tsx:31]
-   ↳ Renders an event's menu of Group by, Sort by and Filter by, built when it opens.
-  └─> useEventQueryGroup(): UseEventQueryGroupResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:31]
-     ↳ Gives the Group by choices of an event: its tags and periods, each appending or moving a level.
-    └─> useGroupStripChange(): UseGroupStripChangeResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:18]
-       ↳ Gives how ticked values and list clicks change a grouping, and what tells its levels apart.
-      └─> useCallback(…)(…): EventGroupLevel[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:26]
-        └─> resolveEventGrouping(grouping: EventGrouping, fields: readonly EventGroupField[]): EventGroupLevel[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124]
-           ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-          └─> resolveLevel(level: EventGroupLevel, field: EventGroupField): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:227]
-             ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
-```
-
-**8. `EventQueryItems`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 EventQueryItems(properties: Readonly<EventQueryItemsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/event-query-items/event-query-items.tsx:28]
+🚀 EventMenuItems(properties: Readonly<EventMenuItemsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-items/event-menu-items.tsx:29]
    ↳ Renders the choices of an event's menu, Group by, Sort by and Filter by, for a menu whose box something else draws.
-  └─> useEventQueryGroup(): UseEventQueryGroupResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:31]
-     ↳ Gives the Group by choices of an event: its tags and periods, each appending or moving a level.
-    └─> useGroupStripChange(): UseGroupStripChangeResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:18]
-       ↳ Gives how ticked values and list clicks change a grouping, and what tells its levels apart.
-      └─> useCallback(…)(…): EventGroupLevel[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:26]
-        └─> resolveEventGrouping(grouping: EventGrouping, fields: readonly EventGroupField[]): EventGroupLevel[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124]
-           ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-          └─> resolveLevel(level: EventGroupLevel, field: EventGroupField): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:227]
-             ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
+  └─> useEventQueryFilter(): UseEventQueryFilterResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:27]
+     ↳ Builds an event's Filter by choices from its tags and timings, and says which tags can be filtered.
+    └─> useTimingPicks(): UseTimingPicksResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:20]
+       ↳ Lists the timing rules an event can be filtered to: days, start weekday and hour, duration.
+      └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+         ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+        └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+           ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+          └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
 ```
 
-**9. `Timeline`** — depth ≥ 6 · orphan-root
+**11. `LayoutTimeline`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Timeline(properties: Readonly<TimelineProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/timeline/timeline.tsx:91]
+🚀 LayoutTimeline(properties: Readonly<LayoutTimelineProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/layout-timeline.tsx:84]
    ↳ Renders the events as a Gantt timeline: a row per group, instants as circles, spans as true-length bars, and clustered…
-  └─> useTimeline(): UseTimelineResult [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:43]
-     ↳ Gives what the timeline draws: its rows and bars, the count column, and the visible-rows watch.
-    └─> useCallback(…)(…): TimelineRows [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:54]
-      └─> buildEventGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:32]
-         ↳ Groups events into a tree, a level each; an event falls in every group it has a key for.
-        └─> describeLevel(…): LevelContext [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:158]
-           ↳ What describes a level's groups: its field, the name of what it splits, and where in a tag root's tree its parent sits.
-          └─> nameLevel(…): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:228]
-             ↳ The name a level's "No …" group uses: its parent tag's, its field's, or the field's id; the default's over every root's…
+  └─> useLayoutTimelineRows(options: Readonly<UseLayoutTimelineRowsOptions>): UseLayoutTimelineRowsResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows.ts:17]
+     ↳ Lays the events out as the timeline's rows, bars and count column, made anew only when the events or their grouping…
+    └─> useRowLayout(): UseRowLayoutResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.ts:35]
+       ↳ Gives what the timeline draws: its rows and bars, and the count column.
+      └─> useTableGroupRow(): UseTableGroupRowResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-group-row/use-table-group-row.ts:19]
+         ↳ Places each group row's color, name tint, header height, indent and sticky top.
+        └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:11]
+           ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
+          └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:17]
 ```
 
-**10. `Week`** — depth ≥ 6 · orphan-root
+**12. `Layouts`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 Week(properties: Readonly<WeekProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/week.tsx:70]
-   ↳ Renders every layout but the timeline in the vendored event calendar, under the toolbar it is handed; the month is…
-  └─> useCalendarClusters(properties: Readonly<UseCalendarClustersProperties>): UseCalendarClustersResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts:24]
-     ↳ Marks long events' ends, merges a group's concurrent events into blocks, and holds open blocks.
-    └─> useClusterParts(): UseClusterPartsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-parts/use-cluster-parts.ts:14]
-       ↳ Gives the cluster parts functions.
-      └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-         ↳ Gives the calendar groups functions.
-        └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-           ↳ Gives the group of functions.
-          └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-             ↳ Gives the event group labels functions.
-```
-
-**11. `EventsCalendar`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 EventsCalendar(properties: Readonly<EventsCalendarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/events-calendar.tsx:147]
+🚀 Layouts(properties: Readonly<LayoutsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts/layouts.tsx:146]
    ↳ Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the…
-  └─> useCalendarColorings(): UseCalendarColoringsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings.ts:13]
-     ↳ Gives the calendar colorings functions.
-    └─> useCalendarColorSchemes(): UseCalendarColorSchemesResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/use-calendar-color-schemes.ts:27]
-       ↳ Gives the color scheme of a grouping: first-level tags take palette colors, deeper tags derive from them.
-      └─> usePaintTags(): UsePaintTagsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:21]
-         ↳ Gives the paint tags functions.
-        └─> usePaintRoots(): UsePaintRootsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:26]
-           ↳ Gives the paint roots functions.
-          └─> useCalendarColorDerive(): UseCalendarColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-derive/use-calendar-color-derive.ts:9]
-             ↳ Gives the calendar color derive functions.
+  └─> useToolbarNavigation(…): UseToolbarNavigationResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts:19]
+     ↳ Holds the toolbar's navigation in one place above every layout, so switching layouts keeps the focus on its layout…
+    └─> useCallback(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts:32]
+      └─> getLayoutDays(…): LayoutDays [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:54]
+         ↳ The layout's days as UTC midnights, and the period read around them. With no layout, both width defaults are covered.
+        └─> getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:147]
+           ↳ The timeline's axis days at a scale, from Sunday for weeks.
+          └─> shiftDays(date: Date, days: number): Date [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:130]
+             ↳ An instant a number of whole days later, or earlier for a negative one.
 ```
 
-**12. `CalendarDisplayMenu`** — depth ≥ 6 · orphan-root
+**13. `QueryStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 CalendarDisplayMenu(properties: Readonly<CalendarDisplayMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-display-menu/calendar-display-menu.tsx:39]
-   ↳ Renders the Display button, opening a searchable Cascader of how the calendar looks, joined to a chip naming the…
-  └─> useCalendarDisplay(timeZone: string): UseCalendarDisplayResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/use-calendar-display.ts:11]
-     ↳ How the calendar looks as the link sets it, the skyfield's settings, and handlers writing changes back to the link.
-    └─> useLayoutParameters(timeZone: string): UseLayoutParametersResult [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/use-layout-parameters.ts:15]
-       ↳ Composes the layout, date and display hooks and reads the layout's keys once for the whole page.
-      └─> useLayout(): UseLayoutResult [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:13]
-         ↳ Writes the changes of the layout, its days and its scale; a day opens as a new history entry, the comparison replaces…
-        └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
-           ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-          └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-             ↳ Gives the calendar days functions.
-```
-
-**13. `LayoutStrip`** — depth 6 · orphan-root
-
-```text
-🚀 LayoutStrip(properties: Readonly<LayoutStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/layout-strip/layout-strip.tsx:38]
-   ↳ Renders the Layout button, opening a searchable Cascader of the layouts, joined to a chip naming the one shown.
-  └─> useLayoutStrip(properties: Readonly<UseLayoutStripProperties>): UseLayoutStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:36]
-     ↳ Reads the layout and the timeline's scale from the link, and writes a layout or scale picked in the Layout strip.
-    └─> useLayoutParameters(timeZone: string): UseLayoutParametersResult [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/use-layout-parameters.ts:15]
-       ↳ Composes the layout, date and display hooks and reads the layout's keys once for the whole page.
-      └─> useLayout(): UseLayoutResult [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:13]
-         ↳ Writes the changes of the layout, its days and its scale; a day opens as a new history entry, the comparison replaces…
-        └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
-           ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-          └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-             ↳ Gives the calendar days functions.
-```
-
-**14. `FilterTagEditor`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 FilterTagEditor(properties: Readonly<FilterTagEditorProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/filter-tag-editor/filter-tag-editor.tsx:25]
-   ↳ Renders the shared filter tree scoped to one tag field.
-  └─> useFilterCascader(): UseFilterCascaderResult [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:39]
-     ↳ Gives what the Filter list offers and ticks, and the filter its ticks write.
-    └─> useCallback(…)(fields: readonly EventFilterField[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:49]
-      └─> createFilterItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:79]
-         ↳ The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
-        └─> listPickFields(fields: readonly EventFilterField[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:127]
-           ↳ The fields a list can filter by: those that pick among a set of values.
-          └─> filter(…)(field: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:131]
-```
-
-**15. `QueryStripBase`** — depth ≥ 6 · orphan-root
-
-```text
-🚀 QueryStripBase(properties: Readonly<QueryStripBaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.tsx:51]
-   ↳ Renders a strip: its button joined to wrapping chips, or once folded their count.
-  └─> useStripLines(isDrawn?: boolean): UseStripLinesResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:19]
+🚀 QueryStrip(properties: Readonly<QueryStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip.tsx:49]
+   ↳ Renders a strip: its opener joined to wrapping facets, or once folded their count.
+  └─> useStripLines(isDrawn?: boolean): UseStripLinesResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:19]
      ↳ Marks which items of the strip begin and end a line as it wraps; pass false while the strip is not drawn.
-    └─> useLayoutEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:28]
-      └─> update(): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:35]
-        └─> markStripLines(root: HTMLElement): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:99]
+    └─> useLayoutEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:28]
+      └─> update(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:35]
+        └─> markStripLines(root: HTMLElement): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:99]
            ↳ Flags the items that open and close a line, measuring until the flags settle.
-          └─> getItems(root: HTMLElement): HTMLElement[] [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:76]
+          └─> getItems(root: HTMLElement): HTMLElement[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:76]
              ↳ The strip's items in document order.
 ```
 
-**16. `FilterCascader`** — depth ≥ 6 · orphan-root
+**14. `DisplayStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 FilterCascader(properties: Readonly<FilterCascaderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-cascader/components/filter-cascader/filter-cascader.tsx:40]
-   ↳ Renders the searchable tree of attributes to filter by, each expanding to its values; every ticked value narrows the…
-  └─> useFilterCascader(): UseFilterCascaderResult [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:39]
-     ↳ Gives what the Filter list offers and ticks, and the filter its ticks write.
-    └─> useCallback(…)(fields: readonly EventFilterField[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:49]
-      └─> createFilterItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:79]
-         ↳ The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
-        └─> listPickFields(fields: readonly EventFilterField[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:127]
-           ↳ The fields a list can filter by: those that pick among a set of values.
-          └─> filter(…)(field: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:131]
+🚀 DisplayStrip(properties: Readonly<DisplayStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/display-strip/display-strip.tsx:18]
+   ↳ Renders the Display button, opening a searchable tree of how the calendar looks, with one facet naming the symbols…
+  └─> useDisplayStrip(properties: Readonly<UseDisplayStripProperties>): UseDisplayStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:37]
+     ↳ Gives the Display strip's model, written to the link.
+    └─> useDisplaySky(): UseDisplaySkyResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:27]
+       ↳ Gives the Skyfield's branch of the Display menu: its switches, figures and each setting as a slider or color picker,…
+      └─> useSkyfieldSettings(): UseSkyfieldSettingsResult [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.ts:14]
+         ↳ The skyfield's settings as the link sets them, and how to change the link; controls and link never disagree.
+        └─> useSkyfieldOverrides(): UseSkyfieldOverridesResult [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:23]
+           ↳ Gives a reader of the backdrop's settings from the link; a key that does not parse falls back to its default.
+          └─> useConstellationName(): UseConstellationNameResult [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-constellation-name/use-constellation-name.ts:8]
+             ↳ Gives how a constellation's name is written in a link, so `Ursa Major` is `ursa_major`.
 ```
 
-**17. `GroupFacetButtons`** — depth ≥ 6 · orphan-root
+**15. `FilterStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 GroupFacetButtons(properties: Readonly<GroupFacetButtonsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:56]
-   ↳ Renders the grouping as one chip per run, or as the one Tags chip when the link names none.
-  └─> useGroupStripReplace(): UseGroupStripReplaceResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:23]
-     ↳ Gives what the Group menu does when its list changes: a box press edits levels, a chip replaces its run.
-    └─> useGroupStripChange(): UseGroupStripChangeResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:18]
-       ↳ Gives how ticked values and list clicks change a grouping, and what tells its levels apart.
-      └─> useCallback(…)(…): EventGroupLevel[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:26]
-        └─> resolveEventGrouping(grouping: EventGrouping, fields: readonly EventGroupField[]): EventGroupLevel[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124]
-           ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-          └─> resolveLevel(level: EventGroupLevel, field: EventGroupField): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:227]
-             ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
+🚀 FilterStrip(properties: Readonly<FilterStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/filter-strip.tsx:34]
+   ↳ Renders the Filter button, opening a tree of values to tick, with one facet per rule.
+  └─> useFilterStrip(options: Readonly<UseFilterStripOptions>): UseFilterStripResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:21]
+     ↳ Gives the Filter strip's model: its tree of values to tick and one facet for each rule, finished or not.
+    └─> useFilterCascader(): UseFilterCascaderResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:44]
+       ↳ Gives what the Filter list offers and ticks, and the filter its ticks write.
+      └─> useCallback(…)(fields: readonly EventFilterField[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:54]
+        └─> createFilterItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:82]
+           ↳ The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
+          └─> listPickFields(fields: readonly EventFilterField[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:194]
+             ↳ The fields a list can filter by: those that pick among a set of values.
 ```
 
-**18. `GroupStrip`** — depth ≥ 6 · orphan-root
+**16. `GroupStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 GroupStrip(properties: Readonly<GroupStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/group-strip.tsx:45]
-   ↳ Renders the Group button, opening a searchable list to group by, joined to one chip per level.
-  └─> useGroupStripReplace(): UseGroupStripReplaceResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:23]
-     ↳ Gives what the Group menu does when its list changes: a box press edits levels, a chip replaces its run.
-    └─> useGroupStripChange(): UseGroupStripChangeResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:18]
-       ↳ Gives how ticked values and list clicks change a grouping, and what tells its levels apart.
-      └─> useCallback(…)(…): EventGroupLevel[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:26]
-        └─> resolveEventGrouping(grouping: EventGrouping, fields: readonly EventGroupField[]): EventGroupLevel[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124]
-           ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-          └─> resolveLevel(level: EventGroupLevel, field: EventGroupField): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:227]
-             ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
+🚀 GroupStrip(properties: Readonly<GroupStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/group-strip.tsx:28]
+   ↳ Renders the Group button, opening a searchable list to group by, with one facet per run of levels.
+  └─> useGroupStrip(properties: Readonly<UseGroupStripProperties>): UseGroupStripResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:30]
+     ↳ Gives the Group strip's model: its title, tree and one facet for each run of levels, over the link's grouping and the…
+    └─> useGroupQuery(…): UseGroupQueryResult [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:27]
+       ↳ Reads the link's grouping and writes its changes, mirroring the tags a level picks as filter rules in the same entry.
+      └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:41]
+        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:42]
+           ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
+          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:152]
+             ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
 ```
 
-**19. `PageStrip`** — depth ≥ 6 · orphan-root
+**17. `LayoutStrip`** — depth 6 · orphan-root
 
 ```text
-🚀 PageStrip(properties: Readonly<PageStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/page-strip.tsx:36]
-   ↳ Renders the Page button, the range of rows shown, and buttons to step between pages.
-  └─> useStripLines(isDrawn?: boolean): UseStripLinesResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:19]
-     ↳ Marks which items of the strip begin and end a line as it wraps; pass false while the strip is not drawn.
-    └─> useLayoutEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:28]
-      └─> update(): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:35]
-        └─> markStripLines(root: HTMLElement): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:99]
-           ↳ Flags the items that open and close a line, measuring until the flags settle.
-          └─> getItems(root: HTMLElement): HTMLElement[] [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:76]
-             ↳ The strip's items in document order.
+🚀 LayoutStrip(properties: Readonly<LayoutStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/layout-strip/layout-strip.tsx:18]
+   ↳ Renders the Layout button, opening a searchable tree of the layouts, with one facet naming the one shown.
+  └─> useLayoutStrip(properties: Readonly<UseLayoutStripProperties>): UseLayoutStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:43]
+     ↳ Gives the Layout strip's model: the layouts nested under Calendar, Timeline and Database, and the one shown, written to…
+    └─> map(…)(group: UseLayoutGroup): CascaderNode<unknown> [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:59]
+      └─> toGroupNode(group: Readonly<UseLayoutGroup>): CascaderNode [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:126]
+         ↳ A branch of the menu, its layouts or scales beneath it.
+        └─> map(…)(…): CascaderNode<unknown> [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:129]
+          └─> toLayoutNode(name: LayoutName): CascaderNode [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:154]
+             ↳ A layout as a row of the menu.
 ```
 
-**20. `MetricSelectStrip`** — depth ≥ 6 · orphan-root
+**18. `SelectStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 MetricSelectStrip(properties: Readonly<MetricSelectStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/components/metric-select-strip/metric-select-strip.tsx:33]
-   ↳ Renders the Select button, opening a searchable list of metrics to measure, with a chip per metric; one always stays.
-  └─> useMetricSelectStrip(…): UseMetricSelectStripResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:19]
-     ↳ Resolves the metrics a layout measures from the link and the catalog, and writes the picks, moves and removals of the…
-    └─> useSelecting(facets?: readonly FacetFieldsFragment[]): UseSelectingResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:19]
-       ↳ Reads the selected columns and metrics from the link and writes their changes.
-      └─> useSearchChange(): UseSearchChangeResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:28]
-         ↳ Gives the writers that turn a change into the link's next search.
-        └─> useGroupRules(): UseGroupRulesResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:29]
-           ↳ Gives the group rules functions.
-          └─> useEventQueryFilterRules(): UseEventQueryFilterRulesResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:14]
-             ↳ Gives the event query filter rules functions.
+🚀 SelectStrip(properties: Readonly<SelectStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-strip.tsx:24]
+   ↳ Renders the Select button, opening a searchable list of the table's columns or the charts' metrics, with one facet for…
+  └─> useSelectStrip(properties: Readonly<UseSelectStripProperties>): UseSelectStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/use-select-strip.ts:21]
+     ↳ Gives the Select strip's model: the table's columns or the chart layouts' metrics, by layout.
+    └─> useFacetTree(properties: Readonly<UseFacetTreeProperties>): UseFacetTreeResult [projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:49]
+       ↳ Builds the option tree of a menu from the facets, listing the roots and tags the generated flag of its capability…
+      └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:55]
+        └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:42]
+           ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
+          └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:152]
+             ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
 ```
 
-**21. `SelectStrip`** — depth ≥ 6 · orphan-root
+**19. `SortStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 SelectStrip(properties: Readonly<SelectStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-strip.tsx:27]
-   ↳ Renders the Select button, opening a searchable list of columns to show in the table, with one chip per column and its…
-  └─> useSelectStrip(facets?: readonly FacetFieldsFragment[]): UseSelectStripResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:29]
-     ↳ Resolves the table's columns from the link and the facets, and writes the moves, removals and picks made in the Select…
-    └─> useSelectParts(): UseSelectPartsResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/hooks/use-select-parts/use-select-parts.ts:13]
-       ↳ Gives the select parts functions.
-      └─> useGroupStrip(): UseGroupStripResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:37]
-         ↳ Gives what the Group strip reads and writes of a grouping, its menu's rows and its layout's rows.
-        └─> useCallback(…)(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:53]
-          └─> listOfferedValues(…): OfferedValue[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities.ts:91]
-             ↳ The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
+🚀 SortStrip(properties: Readonly<SortStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/sort-strip.tsx:23]
+   ↳ Renders the Sort button, opening a searchable list to order groups by, with one facet per sort.
+  └─> useSortStrip(properties: Readonly<UseSortStripProperties>): UseSortStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:27]
+     ↳ Gives the Sort strip's model: its title, tree and one facet for each sort, over the link's sorts and the layout's…
+    └─> useSortLevels(): UseSortLevelsResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:32]
+       ↳ Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's facet, and the sorts a…
+      └─> useMetricOptions(): UseMetricOptionsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:18]
+         ↳ Offers the picker's metrics, and resolves the metrics a layout shows.
+        └─> useCallback(…)(catalog: Readonly<MetricCatalog>, layout?: LayoutName): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:50]
+          └─> filter(…)(metric: MetricFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:55]
 ```
 
-**22. `ViewStrip`** — depth ≥ 6 · orphan-root
+**20. `ViewStrip`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 ViewStrip(properties: Readonly<ViewStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/view-strip/view-strip.tsx:38]
-   ↳ Renders the View button, opening a searchable list of views, joined to a chip naming the one the link matches, else…
-  └─> useViewStrip(properties: Readonly<UseViewStripProperties>): UseViewStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:46]
+🚀 ViewStrip(properties: Readonly<ViewStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/view-strip/view-strip.tsx:23]
+   ↳ Renders the View button, opening a searchable list of views, with one facet naming the view the link matches, else…
+  └─> useViewStrip(properties: Readonly<UseViewStripProperties>): UseViewStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:52]
      ↳ Resolves the views the facets offer, names the one the link matches, else Custom, and writes a view picked to the link.
-    └─> resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:406]
+    └─> resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:432]
        ↳ The views the data can show, in menu order, leaving out any whose tags it lacks.
-      └─> resolveRules(…): EventFilterNode[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:358]
+      └─> resolveRules(…): EventFilterNode[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:384]
          ↳ The filter nodes the definition's tags resolve to, one for each root that has some.
-        └─> resolveReferenceNode(…): EventFilterNode | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:309]
+        └─> resolveReferenceNode(…): EventFilterNode | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:335]
            ↳ The node a root's tags resolve to: paths as "or" rules, exceptions in an "and"; none when no path is in the data.
-          └─> listTagIds(facet: FacetFieldsFragment, paths: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:205]
+          └─> listTagIds(facet: FacetFieldsFragment, paths: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:231]
              ↳ The ids of the tags a root has at the paths, leaving out any it lacks.
 ```
 
-**23. `shouldReload`** — depth 6 · orphan-root
+**21. `loader`** — depth ≥ 6 · orphan-root
 
 ```text
-🚀 shouldReload(…): boolean [projects/caelundas/caelundas-web/src/routes/index.tsx:63]
-  └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:12]
-     ↳ The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips…
-    └─> readCalendarSearch(search: Readonly<Record<string, unknown>>): CalendarSearch [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:27]
-       ↳ Reads the calendar's own search parameters, leaving out the backdrop's, so a sky change does not re-render the page.
-      └─> readQueryParameters(search: Readonly<Record<string, unknown>>): QueryParameters [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-read.utilities.ts:26]
-         ↳ Reads the query strips' parameters; a value that does not parse falls back to its default, so a stale link still opens.
-        └─> parseFoldedStrips(value: unknown): FoldableStrip[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:10]
-           ↳ The strips a link lists as folded, as one comma-separated value or a list, in the strips' order; unknown names are…
-          └─> map(…)(name: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:12]
+🚀 loader(…): Promise<CalendarData> [projects/caelundas/caelundas-web/src/routes/index.tsx:79]
+  └─> loadCalendar(search: CalendarSearch): Promise<CalendarData> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:108]
+     ↳ Reads the events in the view's period, plus a buffer, that pass the filter. Reads are cached by period and filter.
+    └─> resolveDays(search: CalendarSearch): { anchor: Date; read: DateSpan; visible: DateSpan; } [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:358]
+       ↳ The day the search anchors on, today without one, and the days the view shows around it, with the buffer read beyond it.
+      └─> getLayoutDays(…): LayoutDays [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:54]
+         ↳ The layout's days as UTC midnights, and the period read around them. With no layout, both width defaults are covered.
+        └─> getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:147]
+           ↳ The timeline's axis days at a scale, from Sunday for weeks.
+          └─> shiftDays(date: Date, days: number): Date [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:130]
+             ↳ An instant a number of whole days later, or earlier for a negative one.
 ```
 
-**24. `loader`** — depth ≥ 6 · orphan-root
+**22. `readSkyfieldOverrides`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 loader(…): Promise<{ firstPosition: number | undefined; unoffered: Partial<QueryParameters> | undefined; anchor: Date; dataset: EventsDataset | null; ... 9 more ...; views: ResolvedView[]; }> [projects/caelundas/caelundas-web/src/routes/index.tsx:68]
-  └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:12]
-     ↳ The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips…
-    └─> readCalendarSearch(search: Readonly<Record<string, unknown>>): CalendarSearch [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:27]
-       ↳ Reads the calendar's own search parameters, leaving out the backdrop's, so a sky change does not re-render the page.
-      └─> readQueryParameters(search: Readonly<Record<string, unknown>>): QueryParameters [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-read.utilities.ts:26]
-         ↳ Reads the query strips' parameters; a value that does not parse falls back to its default, so a stale link still opens.
-        └─> parseFoldedStrips(value: unknown): FoldableStrip[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:10]
-           ↳ The strips a link lists as folded, as one comma-separated value or a list, in the strips' order; unknown names are…
-          └─> map(…)(name: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:12]
-```
-
-**25. `readSkyfieldOverrides`** — depth ≥ 5 · orphan-root
-
-```text
-🚀 readSkyfieldOverrides(search: Readonly<Record<string, unknown>>): SkyfieldOverrides [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:30]
-  └─> readStrokes(…): Pick<SkyfieldOverrides, "eclipticColor" | "eclipticOpacity" | "eclipticWidth" | "lineColor" | "lineOpacity" | "lineWidth" | "rejectedKeys"> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:217]
+🚀 readSkyfieldOverrides(search: Readonly<Record<string, unknown>>): SkyfieldOverrides [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:30]
+  └─> readStrokes(…): Pick<SkyfieldOverrides, "eclipticColor" | "eclipticOpacity" | "eclipticWidth" | "lineColor" | "lineOpacity" | "lineWidth" | "rejectedKeys"> [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:217]
      ↳ Reads how the figures and the ecliptic are stroked, naming every key the link gives a value it cannot read.
-    └─> readStroke(…): { color: string; opacity: number; rejected: string[]; width: number; } [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:183]
+    └─> readStroke(…): { color: string; opacity: number; rejected: string[]; width: number; } [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:183]
        ↳ Reads one stroke from the link: `<prefix>Color`, `Opacity` and `Width`, clamped; an unreadable key falls back and is…
-      └─> normalizeHexadecimalColor(value: unknown, fallback: string): string [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:136]
+      └─> normalizeHexadecimalColor(value: unknown, fallback: string): string [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:136]
          ↳ Reads a three or six digit hexadecimal color as lowercase `#rrggbb`, or the fallback; a number is never read.
-        └─> from(…)(digit: string): string [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:144]
+        └─> from(…)(digit: string): string [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:144]
 ```
 
-**26. `SkyfieldBackdropMount`** — depth ≥ 5 · orphan-root
+**23. `SkyfieldBackdropMount`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 SkyfieldBackdropMount(properties: Readonly<SkyfieldBackdropMountProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/skyfield-backdrop/skyfield-backdrop-mount.tsx:23]
    ↳ Renders the skyfield the link asks for behind the page; draws nothing until the sky is built in the browser.
-  └─> useSkyfield(): UseSkyfieldResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:40]
+  └─> useSkyfield(): UseSkyfieldResult [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:40]
      ↳ Asks the API for the skyfield behind the page as an SVG, keeping the last one until the next arrives.
-    └─> useWindowSize(): UseWindowSizeResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-window-size/use-window-size.ts:12]
+    └─> useWindowSize(): UseWindowSizeResult [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-window-size/use-window-size.ts:12]
        ↳ The window's size, read after mount and again once a resize has settled.
-      └─> useEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-window-size/use-window-size.ts:21]
-        └─> measure(): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-window-size/use-window-size.ts:23]
+      └─> useEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-window-size/use-window-size.ts:21]
+        └─> measure(): void [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-window-size/use-window-size.ts:23]
 ```
 
-**27. `toDateSearch`** — depth ≥ 5 · orphan-root
+**24. `MetricCatalogProvider`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:47]
+🚀 MetricCatalogProvider(properties: Readonly<MetricCatalogProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:28]
+   ↳ Reads the API's metric catalog once and passes it, its status and a retry to every component beneath, so none threads…
+  └─> useCatalogStatus(): UseCatalogStatusResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/use-catalog-status.ts:23]
+     ↳ Reads and forgets the kept metric catalog, asks the API for it, and tells how the read stands.
+    └─> useBuildMetricCatalog(): UseBuildMetricCatalogResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts:17]
+       ↳ Gives the builder of the metric catalog.
+      └─> useCallback(…)(answer: Readonly<MetricCatalogQuery["metricCatalog"]>): MetricCatalog [projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts:27]
+        └─> filter(…)(slug: string): boolean [projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts:37]
+```
+
+**25. `LayoutGroupsProvider`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 LayoutGroupsProvider(properties: Readonly<LayoutGroupsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layout-groups-provider/layout-groups-provider.tsx:19]
+   ↳ Holds the table's closed groups and pages, so the table and the toolbar's strips agree.
+  └─> useLayoutGroupExpansion(): UseLayoutGroupExpansionResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.ts:17]
+     ↳ Gives the page's shared open and loaded groups with what changes them; a layout's own state when no provider holds them.
+    └─> useLayoutGroupsState(): UseLayoutGroupsStateResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.ts:19]
+       ↳ Reduces the shared group state: toggles, collapse actions and id comparison, unchanged when nothing changes.
+      └─> useGroupsRegistry(): UseGroupsRegistryResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.ts:14]
+         ↳ Gives the state once a layout shows its groups or the table's data changes, and compares id lists.
+        └─> useCallback(…)(left: readonly string[], right: readonly string[]): boolean [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.ts:20]
+```
+
+**26. `toDateSearch`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 toDateSearch(layout: LayoutName, range: DateRangeValue): DateSearch [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:48]
    ↳ The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
-  └─> fitScale(range: DateRangeValue): TimelineScale [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:115]
+  └─> fitScale(range: DateRangeValue): TimelineScale [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:117]
      ↳ The smallest timeline scale whose span, opened on a range's first day, holds it all.
-    └─> getLayoutDays(…): LayoutDays [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:37]
+    └─> getLayoutDays(…): LayoutDays [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:54]
        ↳ The layout's days as UTC midnights, and the period read around them. With no layout, both width defaults are covered.
-      └─> getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:130]
+      └─> getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:147]
          ↳ The timeline's axis days at a scale, from Sunday for weeks.
-        └─> shiftDays(date: Date, days: number): Date [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:113]
+        └─> shiftDays(date: Date, days: number): Date [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:130]
            ↳ An instant a number of whole days later, or earlier for a negative one.
 ```
 
-**28. `reduceTableGroups`** — depth ≥ 5 · orphan-root
+**27. `handleKeyDown`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 reduceTableGroups(state: TableGroupsState, action: TableGroupsAction): TableGroupsState [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:26]
-   ↳ The shared state after a change, the same state when nothing changes, so nothing draws again.
-  └─> reduceGroupActions(…): TableGroupsState [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:54]
-     ↳ The state after a change to which groups are open, or to which groups there are.
-    └─> setLevelsExpanded(…): TableGroupsState [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:253]
-       ↳ The state after the groups at some levels are all closed or all opened, the other levels left as they are.
-      └─> keepPickedGroups(…): readonly PickedGroup[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:160]
-         ↳ The groups opened by name that are still open, with one more when it is open.
-        └─> filter(…)(group: PickedGroup): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:166]
+🚀 handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:77]
+  └─> pressKey(kind: "open" | "press", value: string): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:103]
+    └─> pressRow(…)(): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:109]
+      └─> toggleBranch(value: string): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:74]
+        └─> setOpen(…)(previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:75]
 ```
 
-**29. `TotalsSubtotal`** — depth ≥ 5 · orphan-root
+**28. `CalendarToolbar`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 TotalsSubtotal(properties: Readonly<TotalsSubtotalProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-subtotal/totals-subtotal.tsx:41]
-   ↳ Renders a group as a nested card: swatch, name, compact value, share and change; a button when it has subgroups.
-  └─> useTotalsSubtotal(): UseTotalsSubtotalResult [projects/caelundas/caelundas-web/src/hooks/params/use-totals-subtotal/use-totals-subtotal.ts:14]
-     ↳ Gives the totals subtotal functions.
-    └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/params/use-totals/use-totals.ts:20]
-       ↳ Gives the totals functions.
-      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-         ↳ Gives the metric values functions.
-        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-           ↳ Gives the duration span functions.
+🚀 CalendarToolbar(properties: Readonly<CalendarToolbarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-toolbar/calendar-toolbar.tsx:25]
+   ↳ Renders the toolbar's controls on one line, wrapping when cramped.
+  └─> useToolbarSticky(isEnabled: boolean): UseToolbarStickyResult [projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:12]
+     ↳ Pins one strip's height of the toolbar to the top, clipping the layout beneath at its edge.
+    └─> useLayoutEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:25]
+      └─> anonymous(): void [projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:50]
+        └─> measure(): void [projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:35]
 ```
 
-**30. `CalendarGroupCard`** — depth ≥ 5 · orphan-root
+**29. `VirtualList`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 CalendarGroupCard(properties: Readonly<CalendarGroupCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-group-card.tsx:29]
-   ↳ Draws a group as its chip; open, the chip is the header of a card and its events or subgroups nest beneath.
-  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:20]
-     ↳ Gives the open groups functions.
-    └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-       ↳ Gives the calendar groups functions.
-      └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-         ↳ Gives the group of functions.
-        └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-           ↳ Gives the event group labels functions.
+🚀 VirtualList<Row>(properties: Readonly<VirtualListProperties<Row>>): ReactNode [projects/caelundas/caelundas-web/src/components/layout-states/virtual-list/virtual-list.tsx:41]
+   ↳ Renders a vertical list drawing only the rows in view plus a few on each side, with a spacer keeping the scrollbar true.
+  └─> useVirtualList(…): UseVirtualListResult<Row> [projects/caelundas/caelundas-web/src/hooks/page/use-virtual-list/use-virtual-list.ts:15]
+     ↳ Gives the virtual list the rows in view, their tops, and the handler for its scrolling.
+    └─> useViewportSize(viewport: HTMLElement | null): UseViewportSizeResult [projects/caelundas/caelundas-web/src/hooks/page/use-viewport-size/use-viewport-size.ts:15]
+       ↳ Gives the size of an element, as often as it changes; a phone's screen of rows until it is measured.
+      └─> useEffect(…)(): () => void [projects/caelundas/caelundas-web/src/hooks/page/use-viewport-size/use-viewport-size.ts:29]
+        └─> anonymous(entries: ResizeObserverEntry[]): void [projects/caelundas/caelundas-web/src/hooks/page/use-viewport-size/use-viewport-size.ts:30]
 ```
 
-**31. `CalendarOpenGroups`** — depth ≥ 5 · orphan-root
+**30. `EventOverflowList`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 CalendarOpenGroups(properties: Readonly<CalendarOpenGroupsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.tsx:63]
-   ↳ Draws a day's groups as chips; an open one is a tinted card, its header the chip, its events or subgroups nested…
-  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:20]
-     ↳ Gives the open groups functions.
-    └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-       ↳ Gives the calendar groups functions.
-      └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-         ↳ Gives the group of functions.
-        └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-           ↳ Gives the event group labels functions.
+🚀 EventOverflowList(properties: Readonly<EventOverflowListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-overflow-list/event-overflow-list.tsx:31]
+   ↳ Renders a month cell's "+N more" day as a list drawing only the rows on screen.
+  └─> useOverflowRows(): UseOverflowRowsResult [projects/caelundas/caelundas-web/src/hooks/events/use-overflow-rows/use-overflow-rows.ts:19]
+     ↳ Gives a busy day's rows: the day's events in order, with each row's key and height.
+    └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+       ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+      └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+         ↳ Writes zoned midnights and tells a whole month.
+        └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**32. `CalendarAllDayIcons`** — depth ≥ 5 · orphan-root
+**31. `CalendarAllDayControl`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 CalendarAllDayIcons(properties: Readonly<CalendarAllDayIconsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:40]
-   ↳ Draws a day's groups as icon chips that fit, plus a "+N" popover for the rest.
-  └─> useFittingCount(reference: ReferenceObject<HTMLElement | null>, itemCount: number): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count.ts:16]
-     ↳ Counts the `data-fit-item` chips of a row that fit its width before a "+N" button.
-    └─> useAllDay(): UseAllDayResult [projects/caelundas/caelundas-web/src/hooks/layout/use-all-day/use-all-day.ts:15]
-       ↳ Gives the all day functions.
-      └─> useMonth(): UseMonthResult [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:20]
-         ↳ Gives the month functions.
-        └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-           ↳ Gives the calendar days functions.
+🚀 CalendarAllDayControl(properties: Readonly<CalendarAllDayControlProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-control.tsx:50]
+   ↳ An "All day" button: a click steps to the next state, a right click lists all three.
+  └─> useAllDay(): UseAllDayResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day.ts:16]
+     ↳ Decides how many pills fit the all-day row, its next mode, each day's groups as pills or cards, and its label.
+    └─> useWeekNumber(): UseWeekNumberResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:16]
+       ↳ Gives the week number function.
+      └─> useCallback(…)(sunday: string): number [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:25]
+        └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:26]
+           ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**33. `CalendarBlockSpans`** — depth ≥ 5 · orphan-root
+**32. `CalendarAllDay`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 CalendarBlockSpans(properties: Readonly<CalendarBlockSpansProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-block-spans.tsx:43]
-   ↳ Draws events as a time grid: cards at their start and length, in lanes where they overlap.
-  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:20]
-     ↳ Gives the open groups functions.
-    └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-       ↳ Gives the calendar groups functions.
-      └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-         ↳ Gives the group of functions.
-        └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-           ↳ Gives the event group labels functions.
+🚀 CalendarAllDay(properties: Readonly<CalendarAllDayProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.tsx:41]
+   ↳ Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button.
+  └─> useAllDay(): UseAllDayResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day.ts:16]
+     ↳ Decides how many pills fit the all-day row, its next mode, each day's groups as pills or cards, and its label.
+    └─> useWeekNumber(): UseWeekNumberResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:16]
+       ↳ Gives the week number function.
+      └─> useCallback(…)(sunday: string): number [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:25]
+        └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:26]
+           ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
 ```
 
-**34. `CalendarGroupBlock`** — depth ≥ 5 · orphan-root
+**33. `CalendarMonthGrid`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 CalendarGroupBlock(properties: Readonly<CalendarGroupBlockProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-group-block.tsx:39]
-   ↳ Draws a group's events that run together: its chip and, open, a card per event or subgroup.
-  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:20]
-     ↳ Gives the open groups functions.
-    └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-       ↳ Gives the calendar groups functions.
-      └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-         ↳ Gives the group of functions.
-        └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-           ↳ Gives the event group labels functions.
+🚀 CalendarMonthGrid(properties: Readonly<CalendarMonthGridProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-grid/calendar-month-grid.tsx:44]
+   ↳ Renders the month: an All month bar, a weekday header, then each week's bar over its day cells.
+  └─> useMonth(): UseMonthResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/use-month.ts:20]
+     ↳ Gives the month's Sunday-to-Saturday weeks and files each event under the days it runs through.
+    └─> useMonthFiles(): UseMonthFilesResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/hooks/use-month-files/use-month-files.ts:14]
+       ↳ Gives month files functions.
+      └─> useCallback(…)(…): { from: string; through: string; } [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/hooks/use-month-files/use-month-files.ts:104]
+        └─> formatCalendarDate(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:38]
+           ↳ Writes the zone's calendar day for an instant as `YYYY-MM-DD`, the search parameter's form.
 ```
 
-**35. `MetricCatalogProvider`** — depth ≥ 5 · orphan-root
+**34. `ChartBarTooltip`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 MetricCatalogProvider(properties: Readonly<MetricCatalogProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:28]
-   ↳ Reads the API's metric catalog once and passes it, its status and a retry to every component beneath, so none threads…
-  └─> useCatalogStatus(): UseCatalogStatusResult [projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:21]
-     ↳ Gives the catalog status functions.
-    └─> useCallback(…)(): Promise<MetricCatalogQuery["metricCatalog"]> [projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:30]
-      └─> catch(…)(): void [projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:42]
-        └─> forgetMetricCatalog(): void [projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:72]
-           ↳ Forgets the catalog kept, so the next read asks the API again.
+🚀 ChartBarTooltip(properties: Readonly<ChartBarTooltipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx:27]
+   ↳ Renders the hovered group's label and change, then the first pieces of its bar with their values and shares, and the…
+  └─> useCharts(): UseChartsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/use-charts.ts:16]
+     ↳ Builds each chart's bars, series, paint and notice, and cycles its metric sort.
+    └─> useChartColors(): UseChartColorsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.ts:14]
+       ↳ Colors every metric group by id: a tag's own color, else a shade near its parent's.
+      └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:11]
+         ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
+        └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:17]
 ```
 
-**36. `createFields`** — depth 5 · orphan-root
+**35. `ChartPlot`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 createFields(facets: readonly FacetFieldsFragment[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:57]
-   ↳ Builds the filter fields, a tag's chip noting its other parents.
-  └─> createEventFilterFields(…): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:74]
-     ↳ Builds the filter fields: one per tag root in the facets, then the derived fields; a root named like one of those is…
-    └─> toTagField(…): EventFilterField [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:177]
-       ↳ Builds the field for one tag root.
-      └─> isNumericFacet(facet: FacetFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:111]
-         ↳ Whether every tag beneath a root ends in a number, such as "Harmonic 6", so the root reads as a number to compare.
-        └─> every(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:112]
+🚀 ChartPlot(properties: Readonly<ChartPlotProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:44]
+   ↳ Renders a column for each group, stacked by its subgroups where the metric adds up, with the previous period's beside…
+  └─> useCharts(): UseChartsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/use-charts.ts:16]
+     ↳ Builds each chart's bars, series, paint and notice, and cycles its metric sort.
+    └─> useChartColors(): UseChartColorsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.ts:14]
+       ↳ Colors every metric group by id: a tag's own color, else a shade near its parent's.
+      └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:11]
+         ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
+        └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:17]
 ```
 
-**37. `FilterFieldButton`** — depth ≥ 5 · orphan-root
+**36. `TotalsChange`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 FilterFieldButton(properties: Readonly<FilterFieldButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:39]
-   ↳ Renders a rule's field name as a button listing fields; the date range's name is plain.
-  └─> useFilterFieldChip(): UseFilterFieldChipResult [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:21]
-     ↳ Gives a filter chip what it needs to switch its rule to another field: the fields it offers, its operator, and the…
-    └─> useGroupStrip(): UseGroupStripResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:37]
-       ↳ Gives what the Group strip reads and writes of a grouping, its menu's rows and its layout's rows.
-      └─> useCallback(…)(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:53]
-        └─> listOfferedValues(…): OfferedValue[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities.ts:91]
-           ↳ The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
+🚀 TotalsChange(properties: Readonly<TotalsChangeProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/components/totals-change/totals-change.tsx:28]
+   ↳ Renders how a metric moved against the previous period: an arrow, the signed percent, and the previous value; nothing…
+  └─> useMetricCompact(): UseMetricCompactResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-compact/use-metric-compact.ts:15]
+     ↳ Writes a metric's number in little room: durations as three abbreviated units, anything else in full.
+    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22]
+       ↳ Reads and writes metric values and changes: a value as text, and how it moved from the previous period.
+      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20]
+         ↳ Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
+        └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**38. `FilterFacetButtons`** — depth ≥ 5 · orphan-root
+**37. `TotalsGroupList`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 FilterFacetButtons(properties: Readonly<FilterFacetButtonsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:50]
-   ↳ Renders a rule as a chip whose field name opens the list of fields, one picked, which replaces the rule's field.
-  └─> useFilterFieldChip(): UseFilterFieldChipResult [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:21]
-     ↳ Gives a filter chip what it needs to switch its rule to another field: the fields it offers, its operator, and the…
-    └─> useGroupStrip(): UseGroupStripResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:37]
-       ↳ Gives what the Group strip reads and writes of a grouping, its menu's rows and its layout's rows.
-      └─> useCallback(…)(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:53]
-        └─> listOfferedValues(…): OfferedValue[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities.ts:91]
-           ↳ The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
+🚀 TotalsGroupList(properties: Readonly<TotalsGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-database-totals/components/totals-group-list/totals-group-list.tsx:40]
+   ↳ Renders groups as cards that open into their subgroups' cards.
+  └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts:22]
+     ↳ Pairs each total with its metric, and finds each group's value, color and share of the whole.
+    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22]
+       ↳ Reads and writes metric values and changes: a value as text, and how it moved from the previous period.
+      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20]
+         ↳ Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
+        └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**39. `FilterStrip`** — depth ≥ 5 · orphan-root
+**38. `EventDatabaseTotals`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 FilterStrip(properties: Readonly<FilterStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/filter-strip.tsx:52]
-   ↳ Renders the active filters as chips and the Filters button; edits show at once and only query-changing ones are written…
-  └─> useFiltering(…): UseFilteringResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:19]
-     ↳ Reads the link's filter and holds the tree edited, so only a link change replaces it; writes replace the history entry.
-    └─> useSearchChange(): UseSearchChangeResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:28]
-       ↳ Gives the writers that turn a change into the link's next search.
-      └─> useGroupRules(): UseGroupRulesResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:29]
-         ↳ Gives the group rules functions.
-        └─> useEventQueryFilterRules(): UseEventQueryFilterRulesResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:14]
-           ↳ Gives the event query filter rules functions.
+🚀 EventDatabaseTotals(properties: Readonly<EventDatabaseTotalsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-database-totals/event-database-totals.tsx:42]
+   ↳ Renders a metric's total, change and meter, holding a nested card per group's subtotal.
+  └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts:22]
+     ↳ Pairs each total with its metric, and finds each group's value, color and share of the whole.
+    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22]
+       ↳ Reads and writes metric values and changes: a value as text, and how it moved from the previous period.
+      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20]
+         ↳ Writes a duration in minutes as its largest units, such as `8 years, 11 months` or `3 h 20 min`.
+        └─> useCallback(…)(minutes: number, options?: Readonly<DurationSpanOptions> | undefined): string [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:27]
 ```
 
-**40. `listSortNames`** — depth 5 · orphan-root
+**39. `TableColumnHeads`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 listSortNames(…): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:150]
-   ↳ The names the sorts' chips show, in order; the default sort's is its own.
-  └─> labelSortChip(…): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:135]
-     ↳ The name a sort's chip shows: a metric's label, else the sort's.
-    └─> findSortMetric(…): MetricFieldsFragment | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:46]
-       ↳ The metric a metric sort orders by, or nothing when the catalog lacks it.
-      └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8]
-         ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
-        └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
-           ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
+🚀 TableColumnHeads(properties: Readonly<TableColumnHeadsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-column-heads/table-column-heads.tsx:27]
+   ↳ Renders the header row: each column's name as a pill with a menu to sort, move, or deselect it.
+  └─> useTableColumnHeads(): UseTableColumnHeadsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:22]
+     ↳ Gives what a table's column heads read and write of its sorts, and the actions of each header's menu.
+    └─> useSortColumns(): UseSortColumnsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:18]
+       ↳ Reads and writes the sorts a table's columns order by, and gives each column's sort actions.
+      └─> useCallback(…)(…): QuerySortLevel[] | undefined [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:53]
+        └─> filter(…)(entry: QuerySortLevel): boolean [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:61]
 ```
 
-**41. `SortBaseButton`** — depth ≥ 5 · orphan-root
+**40. `omitDraftRules`** — depth 5 · orphan-root
 
 ```text
-🚀 SortBaseButton(properties: Readonly<SortBaseButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/components/sort-base-button/sort-base-button.tsx:32]
-   ↳ Opens the tree for editing all sorts.
-  └─> useSortStrip(): UseSortStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:32]
-     ↳ Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's chip, and the sorts a…
-    └─> useSortParts(): UseSortPartsResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-parts/use-sort-parts.ts:12]
-       ↳ Gives the sort parts functions.
-      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-         ↳ Gives the metric values functions.
-        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-           ↳ Gives the duration span functions.
+🚀 omitDraftRules(group: EventFilterQuery): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:71]
+   ↳ The tree with every unfinished rule left out, and every group they empty; the root stays, empty or not.
+  └─> omitDrafts(nodes: readonly EventFilterNode[]): EventFilterNode[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:78]
+     ↳ The nodes that apply: finished rules, and groups that still hold one.
+    └─> toEventFilterInput(node: EventFilterNode | undefined): EventFilterGroupInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:202]
+       ↳ Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers…
+      └─> toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:469]
+         ↳ Writes one rule, or answers `null` while it is not finished: a range needs both its ends.
+        └─> toRuleValues(value: EventFilterValue | undefined): string[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:496]
+           ↳ Writes the values a rule holds as text, dropping the empty ones.
 ```
 
-**42. `SortFacetButton`** — depth ≥ 5 · orphan-root
+**41. `search`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 SortFacetButton(properties: Readonly<SortFacetButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/components/sort-facet-button/sort-facet-button.tsx:30]
-   ↳ Edits one sort, or applies a branch action to the full sort list.
-  └─> useSortStrip(): UseSortStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:32]
-     ↳ Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's chip, and the sorts a…
-    └─> useSortParts(): UseSortPartsResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-parts/use-sort-parts.ts:12]
-       ↳ Gives the sort parts functions.
-      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-         ↳ Gives the metric values functions.
-        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-           ↳ Gives the duration span functions.
+🚀 search(…): { page: undefined; filter?: EventFilterQuery | undefined; fold?: string | undefined; group?: readonly EventGroupLevelInput[] | undefined; limit?: number | undefined; "select.columns"?: readonly string[] | undefined; "select.metrics"?: readonly string[] | undefined; sort?: readonly UrlSort[] | undefined; } [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:76]
+  └─> toFilterSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:232]
+     ↳ The link after a filter change: the filter, and the group levels whose owned rule it edited or removed.
+    └─> syncGrouping(…): readonly EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:175]
+       ↳ The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
+      └─> listOwnedValues(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:138]
+         ↳ The values of every rule the Group facet owns among a filter's top-level rules, by root field.
+        └─> readOwnedField(node: Readonly<EventFilterNode>): string | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:161]
+           ↳ The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
 ```
 
-**43. `SortStrip`** — depth ≥ 5 · orphan-root
+**42. `search`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 SortStrip(properties: Readonly<SortStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/sort-strip.tsx:34]
-   ↳ Renders the Sort button, opening a searchable list to order groups by, with one chip per sort.
-  └─> useSortStrip(): UseSortStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:32]
-     ↳ Gives how the sort strip reads and writes its sorts: the choices a layout offers, each sort's chip, and the sorts a…
-    └─> useSortParts(): UseSortPartsResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-parts/use-sort-parts.ts:12]
-       ↳ Gives the sort parts functions.
-      └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-         ↳ Gives the metric values functions.
-        └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-           ↳ Gives the duration span functions.
+🚀 search(…): { filter: undefined; page: undefined; fold?: string | undefined; group?: readonly EventGroupLevelInput[] | undefined; limit?: number | undefined; "select.columns"?: readonly string[] | undefined; "select.metrics"?: readonly string[] | undefined; sort?: readonly UrlSort[] | undefined; } [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:90]
+  └─> toFilterSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:232]
+     ↳ The link after a filter change: the filter, and the group levels whose owned rule it edited or removed.
+    └─> syncGrouping(…): readonly EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:175]
+       ↳ The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
+      └─> listOwnedValues(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:138]
+         ↳ The values of every rule the Group facet owns among a filter's top-level rules, by root field.
+        └─> readOwnedField(node: Readonly<EventFilterNode>): string | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:161]
+           ↳ The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
 ```
 
-**44. `QueryBar`** — depth ≥ 5 · orphan-root
+**43. `createValueSegment`** — depth ≥ 5 · orphan-root
 
 ```text
-🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/query-bar.tsx:48]
-   ↳ Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then…
-  └─> useFolding(): UseFoldingResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/use-folding.ts:13]
-     ↳ Reads the folded strips from the link and writes them in place, so folding does not fill the history.
-    └─> useSearchChange(): UseSearchChangeResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:28]
-       ↳ Gives the writers that turn a change into the link's next search.
-      └─> useGroupRules(): UseGroupRulesResult [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:29]
-         ↳ Gives the group rules functions.
-        └─> useEventQueryFilterRules(): UseEventQueryFilterRulesResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:14]
-           ↳ Gives the event query filter rules functions.
+🚀 createValueSegment(…): QueryFacetSegmentModel | undefined [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:112]
+  └─> createSegment(…): QueryFacetSegmentModel [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:77]
+    └─> describeValue(…): { icon?: EventFilterOption["icon"]; label: string; title: string; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:135]
+       ↳ What a rule's value says on its button, and in full.
+      └─> findIcon(…): React.ReactNode [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:162]
+         ↳ The icon of the one option a button names; a pick of several or a range has none.
+        └─> find(…)(option: EventFilterOption): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:168]
 ```
 
-**45. `toGlyphParts`** — depth 4 · orphan-root
+**44. `listSortNames`** — depth 5 · orphan-root
 
 ```text
-🚀 toGlyphParts(glyphs: string, name?: string): GlyphPart[] [projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:148]
-   ↳ Splits an event's symbols into icons, one per symbol in order, and text for what has no icon.
-  └─> appendSymbol(parts: GlyphPart[], chars: readonly string[], index: number): number [projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:39]
-     ↳ Adds the symbol at an index to the parts, as its icons or as text, and answers how many characters it took.
-    └─> readSymbol(…): { icons: { file: string; url: string; }[]; length: number; } | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:120]
-       ↳ Reads the symbol at an index: its icons and character count, or `undefined` when it has no icon among the files.
-      └─> findSymbolFiles(…): { files: readonly (string | undefined)[]; length: number; } [projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:75]
-         ↳ The files a symbol at an index is drawn with, and how many characters it takes.
+🚀 listSortNames(…): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:166]
+   ↳ The names the sorts' facets show, in order; the default sort's is its own.
+  └─> labelSortFacet(…): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:151]
+     ↳ The name a sort's facet shows: a metric's label, else the sort's.
+    └─> labelSort(sort: QuerySortLevel, fields: readonly EventGroupField[]): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:123]
+       ↳ The name a sort's facet shows: its key's, or for a tag its root's, then the tag when it is not the root's own.
+      └─> labelKey(key: null | QuerySortKey | undefined): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:112]
+         ↳ The name of a sort option, or the key itself when it is not one.
+        └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:114]
 ```
 
-**46. `TagLead`** — depth 4 · orphan-root
+**45. `dropUnofferedTags`** — depth 5 · orphan-root
+
+```text
+🚀 dropUnofferedTags(…): Partial<QueryParameters> | undefined [projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:123]
+   ↳ What the link changes to drop the tags a menu leaves out; nothing when none is named.
+  └─> cleanFilter(…): EventFilterGroup | undefined [projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:65]
+     ↳ The filter without the unoffered tags its rules pick, a rule left with none dropped; the same filter when none was left…
+    └─> keepNodes(…): EventFilterNode[] [projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:204]
+       ↳ The nodes without unoffered picks; a rule or group left empty goes.
+      └─> keepRule(…): EventFilterRule | undefined [projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:250]
+         ↳ A rule without the unoffered tags it picks, or nothing when it had picks and none are left.
+        └─> keepPicks(…): readonly Pick[] [projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:232]
+           ↳ The picks without the unoffered ones; the same list when none was left out.
+```
+
+**46. `IndexCalendar`** — depth ≥ 5 · orphan-root
+
+```text
+🚀 IndexCalendar(…): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:94]
+   ↳ Renders the calendar, with the query operations that read and write the link.
+  └─> useGroupQuery(…): UseGroupQueryResult [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:27]
+     ↳ Reads the link's grouping and writes its changes, mirroring the tags a level picks as filter rules in the same entry.
+    └─> useMemo(…)(): EventGroupField[] [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:41]
+      └─> createEventGroupFields(facets: readonly FacetFieldsFragment[]): EventGroupField[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:42]
+         ↳ The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each…
+        └─> describeRoot(facet: FacetFieldsFragment): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:152]
+           ↳ What a tag root means: its note from the tag data, or one derived from its name for a root with none.
+```
+
+**47. `SkeletonToolbar`** — depth 4 · orphan-root
+
+```text
+🚀 SkeletonToolbar(properties: Readonly<SkeletonToolbarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:25]
+   ↳ Draws the toolbar's facets, wrapped into the rows it holds: six on a phone, three or four on a tablet or wider by…
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**48. `SkeletonChartCard`** — depth 4 · orphan-root
+
+```text
+🚀 SkeletonChartCard(properties: Readonly<SkeletonChartCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:24]
+   ↳ Draws a chart: its icon, name and sort button, a note, and a plot of ruled columns of varied height with axis labels.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**49. `SkeletonTotalCard`** — depth 4 · orphan-root
+
+```text
+🚀 SkeletonTotalCard(properties: Readonly<SkeletonTotalCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:23]
+   ↳ Draws a Totals card: its icon and name, a large value, a note, and a bordered subtotal for each group with a share bar.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**50. `LayoutSkeleton`** — depth 4 · orphan-root
+
+```text
+🚀 LayoutSkeleton(properties: Readonly<LayoutSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/layout-skeleton.tsx:35]
+   ↳ Renders the grid of blocks a metric layout shows while it loads: the Charts' chart cards or the Totals' cards.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**51. `SkeletonColumns`** — depth 4 · orphan-root
+
+```text
+🚀 SkeletonColumns(properties: Readonly<SkeletonColumnsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/skeleton-columns/skeleton-columns.tsx:25]
+   ↳ Draws a column for each day: its head, an all-day bar, and events down ruled hours, beside a gutter of hour labels.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**52. `LayoutDatabaseTableSkeleton`** — depth 4 · orphan-root
+
+```text
+🚀 LayoutDatabaseTableSkeleton(properties: Readonly<LayoutDatabaseTableSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:29]
+   ↳ Draws column heads, then group rows with count pills and event rows with name and time pills.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**53. `LayoutTimelineSkeleton`** — depth 4 · orphan-root
+
+```text
+🚀 LayoutTimelineSkeleton(properties: Readonly<LayoutTimelineSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:28]
+   ↳ Draws the timeline's list of groups with their counts beside a time scale and a bar on each row.
+  └─> useListKeys(prefix: string, count: number): UseListKeysResult [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10]
+     ↳ Names the items of a list that never reorders, so each can be a key.
+    └─> useMemo(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15]
+      └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:16]
+```
+
+**54. `getPickerRange`** — depth 4 · orphan-root
+
+```text
+🚀 getPickerRange(…): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:248]
+   ↳ The days a layout shows now, which the picker opens on: the month layout's own month, not its leading and trailing days.
+  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223]
+     ↳ The span of a mode that holds a day, moved a number of spans along.
+    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204]
+       ↳ The days from the first of a span's months to the day before the month after the last.
+      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:383]
+         ↳ A UTC instant as its `YYYY-MM-DD` day.
+```
+
+**55. `getRangeMode`** — depth 4 · orphan-root
+
+```text
+🚀 getRangeMode(range: DateRangeValue): DatePickerMode [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:273]
+   ↳ The finest mode whose span the range is, or the day mode for a range that is none of them.
+  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223]
+     ↳ The span of a mode that holds a day, moved a number of spans along.
+    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204]
+       ↳ The days from the first of a span's months to the day before the month after the last.
+      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:383]
+         ↳ A UTC instant as its `YYYY-MM-DD` day.
+```
+
+**56. `listPeriodCells`** — depth 4 · orphan-root
+
+```text
+🚀 listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:311]
+   ↳ The cells of the month, half-year or year grid at a cursor: the year, or the first year of twelve.
+  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223]
+     ↳ The span of a mode that holds a day, moved a number of spans along.
+    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204]
+       ↳ The days from the first of a span's months to the day before the month after the last.
+      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:383]
+         ↳ A UTC instant as its `YYYY-MM-DD` day.
+```
+
+**57. `listWeekCells`** — depth 4 · orphan-root
+
+```text
+🚀 listWeekCells(cursor: string): PeriodCell[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:340]
+   ↳ The weeks, Sunday to Saturday, that touch the month a cursor opens: one pill each.
+  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223]
+     ↳ The span of a mode that holds a day, moved a number of spans along.
+    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204]
+       ↳ The days from the first of a span's months to the day before the month after the last.
+      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:383]
+         ↳ A UTC instant as its `YYYY-MM-DD` day.
+```
+
+**58. `shiftMonthCursor`** — depth 4 · orphan-root
+
+```text
+🚀 shiftMonthCursor(cursor: string, direction: -1 | 1): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:376]
+   ↳ Where the arrows move the week grid's cursor: a month.
+  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223]
+     ↳ The span of a mode that holds a day, moved a number of spans along.
+    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204]
+       ↳ The days from the first of a span's months to the day before the month after the last.
+      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:383]
+         ↳ A UTC instant as its `YYYY-MM-DD` day.
+```
+
+**59. `EventGlyphs`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventGlyphs(properties: Readonly<EventGlyphsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-glyphs/event-glyphs.tsx:24]
+   ↳ Draws an event's symbols as icons, one per symbol in order; a symbol with no icon is drawn as written.
+  └─> useEventIcons(): UseEventIconsResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:18]
+     ↳ Splits an event's symbols into icons, one per symbol in order, and text for what has no icon.
+    └─> useSymbolFiles(): UseSymbolFilesResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:22]
+       ↳ Finds the icon files a symbol is drawn with, and the icons they make.
+      └─> useCallback(…)(…): { files: readonly (string | undefined)[]; length: number; } [projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:27]
+```
+
+**60. `TagLead`** — depth 4 · orphan-root
 
 ```text
 🚀 TagLead(properties: Readonly<TagLeadProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/tags/tag-lead/tag-lead.tsx:31]
    ↳ Renders the symbol that leads a name: its glyph or emoji by the calendar's setting, else its icon, else the generic tag…
-  └─> useTagLead(icon: string | undefined, label: string): UseTagLeadResult [projects/caelundas/caelundas-web/src/hooks/tags/use-tag-lead/use-tag-lead.ts:16]
+  └─> useTagLead(icon: string | undefined, label: string): UseTagLeadResult [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/use-tag-lead.ts:17]
      ↳ Gives what leads a name: its symbol, else the icon its name implies, else its icon, else the generic tag icon.
-    └─> useIconName(name: string | undefined): UseIconNameResult [projects/caelundas/caelundas-web/src/hooks/tags/use-icon-name/use-icon-name.ts:10]
+    └─> useIconName(name: string | undefined): UseIconNameResult [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name.ts:10]
        ↳ Finds the lucide icon of a name, when lucide has one.
-      └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/tags/use-icon-name/use-icon-name.ts:14]
+      └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name.ts:14]
 ```
 
-**47. `isDayShown`** — depth 4 · orphan-root
+**61. `createPickModel`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 isDayShown(…): boolean [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:113]
-   ↳ Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day it opens on.
-  └─> getLayoutDays(…): LayoutDays [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:37]
-     ↳ The layout's days as UTC midnights, and the period read around them. With no layout, both width defaults are covered.
-    └─> getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:130]
-       ↳ The timeline's axis days at a scale, from Sunday for weeks.
-      └─> shiftDays(date: Date, days: number): Date [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:113]
-         ↳ An instant a number of whole days later, or earlier for a negative one.
-```
-
-**48. `getPickerRange`** — depth 4 · orphan-root
-
-```text
-🚀 getPickerRange(…): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:246]
-   ↳ The days a layout shows now, which the picker opens on: the month layout's own month, not its leading and trailing days.
-  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:221]
-     ↳ The span of a mode that holds a day, moved a number of spans along.
-    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:202]
-       ↳ The days from the first of a span's months to the day before the month after the last.
-      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:366]
-         ↳ A UTC instant as its `YYYY-MM-DD` day.
-```
-
-**49. `listPeriodCells`** — depth 4 · orphan-root
-
-```text
-🚀 listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:294]
-   ↳ The cells of the month, half-year or year grid at a cursor: the year, or the first year of twelve.
-  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:221]
-     ↳ The span of a mode that holds a day, moved a number of spans along.
-    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:202]
-       ↳ The days from the first of a span's months to the day before the month after the last.
-      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:366]
-         ↳ A UTC instant as its `YYYY-MM-DD` day.
-```
-
-**50. `listWeekCells`** — depth 4 · orphan-root
-
-```text
-🚀 listWeekCells(cursor: string): PeriodCell[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:323]
-   ↳ The weeks, Sunday to Saturday, that touch the month a cursor opens: one chip each.
-  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:221]
-     ↳ The span of a mode that holds a day, moved a number of spans along.
-    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:202]
-       ↳ The days from the first of a span's months to the day before the month after the last.
-      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:366]
-         ↳ A UTC instant as its `YYYY-MM-DD` day.
-```
-
-**51. `shiftMonthCursor`** — depth 4 · orphan-root
-
-```text
-🚀 shiftMonthCursor(cursor: string, direction: -1 | 1): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:359]
-   ↳ Where the arrows move the week grid's cursor: a month.
-  └─> getPeriod(mode: DatePickerMode, day: string, offset?: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:221]
-     ↳ The span of a mode that holds a day, moved a number of spans along.
-    └─> getMonthSpan(day: string, months: number, offset: number): DateRangeValue [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:202]
-       ↳ The days from the first of a span's months to the day before the month after the last.
-      └─> toDay(instant: number): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:366]
-         ↳ A UTC instant as its `YYYY-MM-DD` day.
-```
-
-**52. `getMetricOptions`** — depth 4 · orphan-root
-
-```text
-🚀 getMetricOptions(catalog: Readonly<MetricCatalog>, layout?: LayoutName): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:188]
-   ↳ The picker's nested choices: the catalog's metrics under Counts, Durations, Share of time and Times, each with its icon…
-  └─> filter(…)(metric: MetricFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:196]
-    └─> isOffered(metric: Readonly<MetricFieldsFragment>, layout?: LayoutName): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:224]
-       ↳ Whether the picker offers a metric on a layout: the Charts leave out the dates.
-      └─> isInstantMetric(metric: Readonly<MetricFieldsFragment> | undefined): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:215]
-         ↳ Whether a metric is a date, not a duration or a count, so a chart's axis cannot scale it.
-```
-
-**53. `cycleMetricSort`** — depth 4 · orphan-root
-
-```text
-🚀 cycleMetricSort(…): GroupSort[] | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:163]
-   ↳ The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
-  └─> findMetricSortDirection(…): "asc" | "desc" | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:216]
-     ↳ The way a metric's sort orders the groups; none when no sort is by it.
-    └─> find(…)(sort: GroupSort): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:220]
-      └─> isMetricSort(sort: GroupSort, metric: string): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:258]
-         ↳ Whether a sort orders the groups by a metric.
-```
-
-**54. `ChartBarTooltip`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 ChartBarTooltip(properties: Readonly<ChartBarTooltipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx:26]
-   ↳ Renders the hovered group's label and change, then the first pieces of its bar with their values and shares, and the…
-  └─> useCharts(): UseChartsResult [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:35]
-     ↳ Gives the charts functions.
-    └─> useChartColors(): UseChartColorsResult [projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:12]
-       ↳ Gives the chart colors functions.
-      └─> useCalendarColorDerive(): UseCalendarColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-derive/use-calendar-color-derive.ts:9]
-         ↳ Gives the calendar color derive functions.
-```
-
-**55. `ChartPlot`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 ChartPlot(properties: Readonly<ChartPlotProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:43]
-   ↳ Renders a column for each group, stacked by its subgroups where the metric adds up, with the previous period's beside…
-  └─> useCharts(): UseChartsResult [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:35]
-     ↳ Gives the charts functions.
-    └─> useChartColors(): UseChartColorsResult [projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:12]
-       ↳ Gives the chart colors functions.
-      └─> useCalendarColorDerive(): UseCalendarColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-derive/use-calendar-color-derive.ts:9]
-         ↳ Gives the calendar color derive functions.
-```
-
-**56. `TotalsChange`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 TotalsChange(properties: Readonly<TotalsChangeProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-change/totals-change.tsx:28]
-   ↳ Renders how a metric moved against the previous period: an arrow, the signed percent, and the previous value; nothing…
-  └─> useMetricCompact(): UseMetricCompactResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-compact/use-metric-compact.ts:13]
-     ↳ Gives the metric compact functions.
-    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-       ↳ Gives the metric values functions.
-      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-         ↳ Gives the duration span functions.
-```
-
-**57. `TotalsGroupList`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 TotalsGroupList(properties: Readonly<TotalsGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-group-list/totals-group-list.tsx:39]
-   ↳ Renders groups as cards that open into their subgroups' cards.
-  └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/params/use-totals/use-totals.ts:20]
-     ↳ Gives the totals functions.
-    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-       ↳ Gives the metric values functions.
-      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-         ↳ Gives the duration span functions.
-```
-
-**58. `TotalsCard`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 TotalsCard(properties: Readonly<TotalsCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-card/totals-card.tsx:39]
-   ↳ Renders a metric's total, change and meter, holding a nested card per group's subtotal.
-  └─> useTotals(): UseTotalsResult [projects/caelundas/caelundas-web/src/hooks/params/use-totals/use-totals.ts:20]
-     ↳ Gives the totals functions.
-    └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-       ↳ Gives the metric values functions.
-      └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-         ↳ Gives the duration span functions.
-```
-
-**59. `clipUnderStickyStack`** — depth 4 · orphan-root
-
-```text
-🚀 clipUnderStickyStack(container: HTMLElement | null): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:36]
-   ↳ Applies the plan to a scroll container's rows: each clipped, pushed, and its divider hidden.
-  └─> planStickyRows(rows: readonly StickyRow[], containerTop: number): StickyPlan[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:160]
-     ↳ How each row shows under the sticky stack: pushed out, cut away, or whole, covered dividers hidden.
-    └─> getBoundaries(rows: readonly StickyRow[]): number[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:74]
-       ↳ Where each group's section ends: the top of the next group no deeper than it, or none.
-      └─> map(…)(): number [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:76]
-```
-
-**60. `TableGroupRow`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 TableGroupRow(properties: Readonly<TableGroupRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-group-row/table-group-row.tsx:35]
-   ↳ Renders a group as a row with a cell per column: the group column holds its pill, the rest count distinct values.
-  └─> useTableGroups(): UseTableGroupsResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:17]
-     ↳ Gives the table groups functions.
-    └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-       ↳ Gives the table functions.
-      └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-         ↳ Gives the calendar days functions.
-```
-
-**61. `anonymous`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:133]
-  └─> clearColumnSort(sort: readonly GroupSort[], column: TableColumn): GroupSort[] | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:50]
-     ↳ The sorts without the column's, or nothing when none are left.
-    └─> filter(…)(entry: GroupSort): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:58]
-      └─> isSameTarget(sort: GroupSort, target: SortTarget): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:182]
-         ↳ Whether a sort orders by the target.
-```
-
-**62. `onSort`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 onSort(direction: "asc" | "desc"): void [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:137]
-  └─> setColumnSort(…): GroupSort[] [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:189]
-     ↳ The sorts with the column's put first in a direction, replacing its earlier entry.
-    └─> filter(…)(entry: GroupSort): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:202]
-      └─> isSameTarget(sort: GroupSort, target: SortTarget): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:182]
-         ↳ Whether a sort orders by the target.
-```
-
-**63. `createTimelineLayout`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 createTimelineLayout(…): TimelineLayout [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:28]
-   ↳ Lays one row's bars out as the timeline draws them: markers that would overlap gathered into counts, then bars moved…
-  └─> packTimelineLanes(…): TimelineLayout [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:113]
-     ↳ Moves a row's overlapping bars into lanes beneath it, so nothing draws over anything; each extra lane gets an untitled…
-    └─> assignLanes(…): { bars: GanttEvent<TimelineBar>[]; count: number; } [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:86]
-       ↳ Puts each bar, in start order, in the first lane free by then, and says how many lanes that took.
-      └─> toSorted(…)(left: GanttEvent<TimelineBar>, right: GanttEvent<TimelineBar>): number [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:95]
-```
-
-**64. `dropHiddenSorts`** — depth 4 · orphan-root
-
-```text
-🚀 dropHiddenSorts(…): readonly GroupSort[] | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:40]
-   ↳ The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none…
-  └─> isSortOfColumn(…): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:91]
-     ↳ Whether a sort needs no column, or the one it orders by is among those offered.
-    └─> some(…)(root: EventGroupField): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:105]
-      └─> some(…)(node: GroupNodeOption): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:106]
-```
-
-**65. `closeParentOnLeft`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 closeParentOnLeft(…): void [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:28]
-   ↳ Left closes an open row, else moves to and closes its parent; a closed top-level row is left alone. Captured first.
-  └─> findLeftTarget(…): { parent: string; steps: number; } | undefined [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:80]
-     ↳ What Left does on a row: close it when open, else its parent and the rows up; none at the top.
-    └─> listDrawnRows(…): { branch: boolean; parent: string | undefined; value: string; }[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:105]
-       ↳ The tree's drawn rows, each with its parent and whether rows lie beneath; open branches only.
-      └─> map(…)(…): { node: CascaderNode<unknown>; parent: undefined; } [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:115]
-```
-
-**66. `withNodeMenus`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 withNodeMenus(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:95]
-   ↳ The rows with a count and node menu at every branch given a verb or boxed parents, else unchanged.
-  └─> listBranchRelations(…): Map<string, Record<NodeRelation, string[]>> [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:141]
-     ↳ Each branch's rows that can be picked: its children, every one beneath it, and those with none beneath them.
-    └─> listValues(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:194]
-       ↳ The values of the rows that satisfy a test, a tag taken once.
-      └─> uniqueByTag(values: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:292]
-         ↳ The row values with a tag that sits beneath several parents taken once.
-```
-
-**67. `createPickModel`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 createPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:55]
+🚀 createPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:55]
    ↳ How a multi-pick list settles picks: branch boxes pick or clear their rows and show their state; a pick reads as all…
-  └─> listBranchTargets(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:125]
+  └─> listBranchTargets(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:125]
      ↳ Each branch above rows that can be picked, with those rows: those that can be picked and hold none that can be…
-    └─> listPostOrder(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:155]
+    └─> listPostOrder(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:155]
        ↳ Every node of the trees, each after the nodes beneath it.
-      └─> map(…)(…): { node: CascaderNode<unknown>; visited: boolean; } [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:157]
+      └─> map(…)(…): { node: CascaderNode<unknown>; visited: boolean; } [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:157]
 ```
 
-**68. `settle`** — depth ≥ 4 · orphan-root
+**62. `settle`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 settle(next: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:82]
-  └─> settleFullBranches(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:202]
+🚀 settle(next: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:82]
+  └─> settleFullBranches(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:202]
      ↳ The values to keep after a change: full branches go back out, and a cleared one takes its rows.
-    └─> listPostOrder(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:155]
+    └─> listPostOrder(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:155]
        ↳ Every node of the trees, each after the nodes beneath it.
-      └─> map(…)(…): { node: CascaderNode<unknown>; visited: boolean; } [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:157]
+      └─> map(…)(…): { node: CascaderNode<unknown>; visited: boolean; } [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:157]
 ```
 
-**69. `replaceSortAt`** — depth 4 · orphan-root
+**63. `listRows`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 replaceSortAt(sorts: readonly GroupSort[], index: number, picked: string): GroupSort[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:223]
+🚀 listRows(…): QueryMenuRow[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:92]
+   ↳ The rows to draw: open branches' rows as a tree, or every kept match flat while searching.
+  └─> listMatchRows(…): QueryMenuRow[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:50]
+     ↳ The rows of each kept match of a search, flat; a name found beneath two branches names its branch.
+    └─> matchesQuery(node: CascaderNode, query: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:148]
+       ↳ Whether an item's name, note or keywords hold every word of the search.
+      └─> every(…)(word: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:157]
+```
+
+**64. `pressRow`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 pressRow(row: QueryMenuRow, toggleOpen: () => void): void [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:113]
+  └─> pickRow(…): void [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:181]
+     ↳ Picks a row: several tick it on or off, one replaces the pick.
+    └─> toggleValue(value: readonly string[], one: string): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:274]
+       ↳ The values with one added, or taken away when it is there.
+      └─> filter(…)(entry: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:276]
+```
+
+**65. `QueryMenuTree`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 QueryMenuTree(properties: Readonly<QueryMenuTreeProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:46]
+   ↳ Renders a searchable tree of options, opened and closed by a caret or the keys, picked by a press or Enter.
+  └─> useQueryMenuTree(): UseQueryMenuTreeResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:28]
+     ↳ Gives how a menu's tree finds, keeps, opens, picks and draws its rows, and what a press or a key does.
+    └─> useQueryMenuPress(): UseQueryMenuPressResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:18]
+       ↳ Gives what a list does when a pick changes, and how its rows, picks and settings are read.
+      └─> useQueryMenuItems(): UseQueryMenuItemsResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:9]
+         ↳ Gives how a cascader's rows are found, kept, opened and drawn.
+```
+
+**66. `dropHiddenSorts`** — depth 4 · orphan-root
+
+```text
+🚀 dropHiddenSorts(…): readonly QuerySortLevel[] | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:39]
+   ↳ The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none…
+  └─> isSortOfColumn(…): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:69]
+     ↳ Whether a sort needs no column, or the one it orders by is among those offered.
+    └─> some(…)(root: EventGroupField): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:85]
+      └─> some(…)(node: GroupNodeOption): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:86]
+```
+
+**67. `replaceSortAt`** — depth 4 · orphan-root
+
+```text
+🚀 replaceSortAt(…): QuerySortLevel[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:255]
    ↳ The sorts after the one at an index is replaced by a picked value, keeping its place and direction.
-  └─> parseSortToken(token: string): GroupSort | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:178]
+  └─> parseSortToken(token: string): QuerySortLevel | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:210]
      ↳ The sort a ticked value names, ascending, or nothing for a stale value.
-    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8]
+    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:11]
        ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
-      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
+      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:30]
          ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
 ```
 
-**70. `toSorts`** — depth 4 · orphan-root
+**68. `toSorts`** — depth 4 · orphan-root
 
 ```text
-🚀 toSorts(…): GroupSort[] | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:338]
+🚀 toSorts(next: readonly string[], previous: readonly QuerySortLevel[]): QuerySortLevel[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:365]
    ↳ The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending;…
-  └─> parseSortToken(token: string): GroupSort | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:178]
+  └─> parseSortToken(token: string): QuerySortLevel | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:210]
      ↳ The sort a ticked value names, ascending, or nothing for a stale value.
-    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8]
+    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:11]
        ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
-      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
+      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:30]
          ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
 ```
 
-**71. `CalendarClusterDialog`** — depth ≥ 4 · orphan-root
+**69. `EventMenuSubmenu`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 CalendarClusterDialog(properties: Readonly<CalendarClusterDialogProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/calendar-cluster-dialog/calendar-cluster-dialog.tsx:41]
+🚀 EventMenuSubmenu(properties: Readonly<EventMenuSubmenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:37]
+   ↳ Renders one submenu of the event menu, its tags then its timings; with nothing to offer it renders nothing.
+  └─> useEventMenuSubmenu(): UseEventMenuSubmenuResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-menu-submenu/use-event-menu-submenu.ts:20]
+     ↳ Gives the event submenu's tag tree, tag change diffing, and timing item renderer.
+    └─> useEventTagChanges(): UseEventTagChangesResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-menu-submenu/hooks/use-event-tag-changes/use-event-tag-changes.ts:11]
+       ↳ Gives the diff of a tag picker's selection against an event menu's rows.
+      └─> useCallback(…)(…): { checked: boolean; id: string; }[] [projects/caelundas/caelundas-web/src/hooks/events/use-event-menu-submenu/hooks/use-event-tag-changes/use-event-tag-changes.ts:18]
+```
+
+**70. `TagPills`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TagPills(properties: Readonly<TagPillsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/tags/tag-pills/tag-pills.tsx:23]
+   ↳ Draws each tag as a pill tinted in its tree's color, with its path from the root as the title.
+  └─> usePill(): UsePillResult [projects/caelundas/caelundas-web/src/hooks/controls/use-pill/use-pill.ts:20]
+     ↳ Gives the properties that set a pill to draw a group or a tag.
+    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+       ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+      └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
+```
+
+**71. `EventCard`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventCard(properties: Readonly<EventCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-card/event-card.tsx:25]
+   ↳ Renders an event's hover card: its symbols, English name, when it is, and tags as pills, laid out by the card it sits…
+  └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+     ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+    └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+       ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
+```
+
+**72. `EventCalendarBlock`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventCalendarBlock(properties: Readonly<EventCalendarBlockProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-calendar/components/event-calendar-block/event-calendar-block.tsx:29]
+   ↳ Draws one event as a card at its own start, with its times and its right-click menu.
+  └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+     ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+    └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+       ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
+```
+
+**73. `EventCalendarList`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventCalendarList(properties: Readonly<EventCalendarListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-calendar/components/event-calendar-list/event-calendar-list.tsx:29]
+   ↳ Draws an event as a row of its time, its pill and the hover card, under a right click menu.
+  └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+     ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+    └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+       ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
+```
+
+**74. `CalendarBlockSpans`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 CalendarBlockSpans(properties: Readonly<CalendarBlockSpansProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-block/components/calendar-block-spans/calendar-block-spans.tsx:34]
+   ↳ Draws events as a time grid: cards at their start and length, in lanes where they overlap.
+  └─> useGroupBlock(): UseGroupBlockResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-group-block/use-group-block.ts:20]
+     ↳ Places a group block's subgroup spans as a time grid: each span's range, percent position and lane.
+    └─> useBlockSpans(): UseBlockSpansResult [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-group-block/hooks/use-block-spans/use-block-spans.ts:17]
+       ↳ Gives the spans of subgroups, and the style that places a span in its block.
+      └─> useCallback(…)(groups: readonly EventGroupNode[]): GroupSpan[] [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-group-block/hooks/use-block-spans/use-block-spans.ts:27]
+```
+
+**75. `EventGroupCalendarBlock`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventGroupCalendarBlock(properties: Readonly<EventGroupCalendarBlockProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-block/event-group-calendar-block.tsx:39]
+   ↳ Draws a group's events that run together: its pill and, open, a card per event or subgroup.
+  └─> usePill(): UsePillResult [projects/caelundas/caelundas-web/src/hooks/controls/use-pill/use-pill.ts:20]
+     ↳ Gives the properties that set a pill to draw a group or a tag.
+    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+       ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+      └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
+```
+
+**76. `EventGroupCalendarCard`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventGroupCalendarCard(properties: Readonly<EventGroupCalendarCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-card/event-group-calendar-card.tsx:30]
+   ↳ Draws a group as its pill; open, the pill is the header of a card and its events or subgroups nest beneath.
+  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:16]
+     ↳ Decides which group cards start open, how a card is classed and tinted, and how opening toggles.
+    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+       ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+      └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
+```
+
+**77. `TimeLabelMenu`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TimeLabelMenu(properties: Readonly<TimeLabelMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/time-labels/time-label-menu/time-label-menu.tsx:44]
+   ↳ A right-click menu on its children: the levels they open, the current one left out.
+  └─> useTimeLabelLevels(): UseTimeLabelLevelsResult [projects/caelundas/caelundas-web/src/hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.ts:16]
+     ↳ Gives the levels a time label's menu opens, the current one marked.
+    └─> useCallback(…)(current: TimeLabelLevel): TimeLabelLevelItem[] [projects/caelundas/caelundas-web/src/hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.ts:21]
+      └─> map(…)(…): { Icon: LucideIcon; isCurrent: boolean; label: string; level: "month" | "week" | "day"; } [projects/caelundas/caelundas-web/src/hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.ts:22]
+```
+
+**78. `EventRow`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventRow(properties: Readonly<EventRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-row/event-row.tsx:34]
+   ↳ Renders one event as a list row: time, color, symbols, name, then its duration and tags as pills.
+  └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+     ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+    └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+       ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
+```
+
+**79. `CalendarOpenGroups`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 CalendarOpenGroups(properties: Readonly<CalendarOpenGroupsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:53]
+   ↳ Draws a day's groups as pills; an open one is a tinted card, its header the pill, its events or subgroups nested…
+  └─> useOpenGroups(): UseOpenGroupsResult [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:16]
+     ↳ Decides which group cards start open, how a card is classed and tinted, and how opening toggles.
+    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+       ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+      └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
+```
+
+**80. `CalendarMonthCell`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 CalendarMonthCell(properties: Readonly<CalendarMonthCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-cell/calendar-month-cell.tsx:47]
+   ↳ Renders a day cell: its number, which alone opens its week, and its events as groups that open in place.
+  └─> useEventFormat(): UseEventFormatResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19]
+     ↳ Writes event times, ranges, spans and durations, day headings, and the full description screen readers get.
+    └─> useEventStamps(): UseEventStampsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10]
+       ↳ Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:19]
+```
+
+**81. `LayoutDatabaseMetrics`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 LayoutDatabaseMetrics(properties: Readonly<LayoutDatabaseMetricsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.tsx:38]
+   ↳ Renders the Charts or the Totals, the one the layout names, over the same days, filter, grouping and metrics, once the…
+  └─> useMetricOptions(): UseMetricOptionsResult [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:18]
+     ↳ Offers the picker's metrics, and resolves the metrics a layout shows.
+    └─> useCallback(…)(catalog: Readonly<MetricCatalog>, layout?: LayoutName): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:50]
+      └─> filter(…)(metric: MetricFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:55]
+```
+
+**82. `TableTagCell`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TableTagCell(properties: Readonly<TableTagCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-tag-cell/table-tag-cell.tsx:23]
+   ↳ Renders the tags an event has beneath a path, each as an opaque pill of its icon or symbol and its name.
+  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+     ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
+```
+
+**83. `EventDatabase`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventDatabase(properties: Readonly<EventDatabaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-database/event-database.tsx:30]
+   ↳ Renders an event as a table row, a cell for each column, the first indented beneath its groups.
+  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+     ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
+```
+
+**84. `EventGroupDatabase`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventGroupDatabase(properties: Readonly<EventGroupDatabaseProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-group-database/event-group-database.tsx:38]
+   ↳ Renders a group as a row with a cell per column: the group column holds its pill, the rest count distinct values.
+  └─> useTableGroups(): UseTableGroupsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:18]
+     ↳ Counts each group's distinct column values, lists its ids, levels and first path, and keeps the groups the API listed.
+    └─> useTableCells(): UseTableCellsResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-cells/use-table-cells.ts:17]
+       ↳ Gives what the table writes in a cell: its times and tags, and which columns lead or show a time.
+      └─> useCallback(…)(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-cells/use-table-cells.ts:22]
+```
+
+**85. `TableMoreRow`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TableMoreRow(properties: Readonly<TableMoreRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-more-row/table-more-row.tsx:26]
+   ↳ Renders a row, all of it one button, that loads a list's next page when pressed.
+  └─> useTableGroupRow(): UseTableGroupRowResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-group-row/use-table-group-row.ts:19]
+     ↳ Places each group row's color, name tint, header height, indent and sticky top.
+    └─> useColorDerive(): UseColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:11]
+       ↳ Derives a child's color from its parent's, spreading hue across siblings, and reads `#rrggbb` or oklch colors.
+      └─> useCallback(…)(…): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:17]
+```
+
+**86. `TableHeaderCell`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TableHeaderCell(properties: Readonly<TableHeaderCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-header-cell/table-header-cell.tsx:44]
+   ↳ Renders a column's name as a pill with its sort arrow and a menu to sort, move, or deselect it.
+  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+     ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
+```
+
+**87. `TableSizer`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TableSizer(properties: Readonly<TableSizerProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-sizer/table-sizer.tsx:21]
+   ↳ Renders an unseen row that gives a fixed-layout table its column widths, so two tables line up.
+  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+     ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
+```
+
+**88. `TableHeadStrip`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 TableHeadStrip(properties: Readonly<TableHeadStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-head-strip/table-head-strip.tsx:28]
+   ↳ Renders the column heads above the scroll container, so rows never pass behind them; the body's scroll moves it…
+  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20]
+     ↳ Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
+```
+
+**89. `EventGroupTimeline`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventGroupTimeline(properties: Readonly<EventGroupTimelineProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/event-groups/event-group-timeline/event-group-timeline.tsx:45]
+   ↳ Renders a timeline row's name, led by its own symbol and tinted with its group's color; a lane with no name stays blank.
+  └─> useEventGroupTimeline(): UseEventGroupTimelineResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-group-timeline/use-event-group-timeline.ts:15]
+     ↳ Draws a group row's caret and its name pill's class and tint.
+    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+       ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+      └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
+```
+
+**90. `EventClusterDialog`** — depth ≥ 4 · orphan-root
+
+```text
+🚀 EventClusterDialog(properties: Readonly<EventClusterDialogProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-cluster-dialog/event-cluster-dialog.tsx:41]
    ↳ Renders the events a cluster stands for, in order of start, as a list that draws only the rows on screen.
   └─> useClusterRows(): UseClusterRowsResult [projects/caelundas/caelundas-web/src/hooks/events/use-cluster-rows/use-cluster-rows.ts:13]
      ↳ Gives a cluster list's row key and height, each row one event's.
@@ -1039,583 +1226,369 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> useCallback(…)(tags: readonly EventTagFieldsFragment[], width: number): number [projects/caelundas/caelundas-web/src/hooks/events/use-event-row-height/use-event-row-height.ts:28]
 ```
 
-**72. `groupCalendarEvents`** — depth ≥ 4 · orphan-root
+**91. `toggle`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 groupCalendarEvents(…): CalendarEventGroup[] [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:45]
-   ↳ Splits events into groups of the first grouping level, in tag order, the group with no key last.
-  └─> collectBuckets(…): CalendarGroupBucket[] [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:81]
-     ↳ Gathers the events of each group, the groups in the order of their tags and the group of events with none last.
-    └─> getPrimaryKey(…): EventGroupKeyFieldsFragment | undefined [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:223]
-       ↳ The key an event is grouped under: by default that of its first root in order, a default root before any other.
-      └─> getRootPlace(…): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:271]
-         ↳ A key's root's place in the order of roots, past every root when it has none.
-```
-
-**73. `CalendarOverflowList`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 CalendarOverflowList(properties: Readonly<CalendarOverflowListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/calendar-overflow-list/calendar-overflow-list.tsx:31]
-   ↳ Renders a month cell's "+N more" day as a list drawing only the rows on screen.
-  └─> useOverflowRows(): UseOverflowRowsResult [projects/caelundas/caelundas-web/src/hooks/events/use-overflow-rows/use-overflow-rows.ts:17]
-     ↳ Gives a busy day's rows: the day's events in order, with each row's key and height.
-    └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-       ↳ Gives the table functions.
-      └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-         ↳ Gives the calendar days functions.
-```
-
-**74. `indexMonthEvents`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 indexMonthEvents(…): MonthIndex [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:30]
-   ↳ Files each event under the days it runs through, setting apart whole-month and whole-week events.
-  └─> fileByWeek(…): void [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:115]
-     ↳ Files an event week by week: under the week when it fills it, else under its days.
-    └─> fileDays(…): void [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:137]
-       ↳ Files an event under each day of a week it runs through.
-      └─> append(…): void [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:88]
-         ↳ Lists an event under a key.
-```
-
-**75. `CalendarAllDayControl`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 CalendarAllDayControl(properties: Readonly<CalendarAllDayControlProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-control.tsx:50]
-   ↳ An "All day" button: a click steps to the next state, a right click lists all three.
-  └─> useAllDay(): UseAllDayResult [projects/caelundas/caelundas-web/src/hooks/layout/use-all-day/use-all-day.ts:15]
-     ↳ Gives the all day functions.
-    └─> useMonth(): UseMonthResult [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:20]
-       ↳ Gives the month functions.
-      └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-         ↳ Gives the calendar days functions.
-```
-
-**76. `CalendarAllDay`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 CalendarAllDay(properties: Readonly<CalendarAllDayProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day.tsx:41]
-   ↳ Renders the all-day row as Icon chips, Name chips or open Cards, beside its one button.
-  └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-     ↳ Gives the calendar groups functions.
-    └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-       ↳ Gives the group of functions.
-      └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-         ↳ Gives the event group labels functions.
-```
-
-**77. `CalendarMonthBand`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 CalendarMonthBand(properties: Readonly<CalendarMonthBandProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/month/components/calendar-month-band/calendar-month-band.tsx:51]
-   ↳ A bar of the groups of events running through every day of its span, with the shared state button.
-  └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-     ↳ Gives the calendar groups functions.
-    └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-       ↳ Gives the group of functions.
-      └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-         ↳ Gives the event group labels functions.
-```
-
-**78. `CalendarMonthCell`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 CalendarMonthCell(properties: Readonly<CalendarMonthCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/month/components/calendar-month-cell/calendar-month-cell.tsx:44]
-   ↳ Renders a day cell: its number, which alone opens its week, and its events as groups that open in place.
-  └─> useCalendarGroups(): UseCalendarGroupsResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32]
-     ↳ Gives the calendar groups functions.
-    └─> useGroupOf(): UseGroupOfResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20]
-       ↳ Gives the group of functions.
-      └─> useEventGroupLabels(): UseEventGroupLabelsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-labels/use-event-group-labels.ts:10]
-         ↳ Gives the event group labels functions.
-```
-
-**79. `TableGroupsProvider`** — depth 4 · orphan-root
-
-```text
-🚀 TableGroupsProvider(properties: Readonly<TableGroupsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-groups-provider/table-groups-provider.tsx:25]
-   ↳ Holds the table's closed groups and pages, so the table and the toolbar's strips agree.
-  └─> useTableGroupsState(): UseTableGroupsStateResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:16]
-     ↳ Gives the table groups state functions.
-    └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-       ↳ Gives the table functions.
-      └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-         ↳ Gives the calendar days functions.
-```
-
-**80. `toggle`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 toggle(…): string[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:29]
-  └─> toggleFigure(…): string[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:162]
+🚀 toggle(…): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:29]
+  └─> toggleFigure(…): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:162]
      ↳ Shows or hides one constellation's figure among those chosen, renaming the choice tersely: `all`, the zodiac plus…
-    └─> isZodiacWhole(shown: ReadonlySet<string>, listing: readonly ConstellationListing[]): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:67]
+    └─> isZodiacWhole(shown: ReadonlySet<string>, listing: readonly ConstellationListing[]): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:67]
        ↳ Whether every figure of the zodiac is among those shown.
-      └─> filter(…)(constellation: ConstellationListing): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:71]
+      └─> filter(…)(constellation: ConstellationListing): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:71]
 ```
 
-**81. `createSkyItems`** — depth 4 · orphan-root
+**92. `createEventFilterFields`** — depth 4 · orphan-root
 
 ```text
-🚀 createSkyItems(listing: readonly ConstellationListing[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:135]
-   ↳ The Sky's options: whether it shows, which figures, and each setting as a few values to pick.
-  └─> createSettingsBranch(…): CascaderNode<unknown> [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:107]
-     ↳ A branch of settings: each number and color a few values to pick, after any leaves of its own.
-    └─> createSliderItem(control: SkySliderControl): CascaderNode [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:202]
-       ↳ A numeric setting as a branch of the values it offers.
-      └─> createStepItems(control: SkySliderControl): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:213]
-         ↳ The values a numeric setting offers: evenly spaced from its least to its most, to its step.
+🚀 createEventFilterFields(facets: readonly FacetFieldsFragment[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:55]
+   ↳ Builds the filter fields: one per tag root in the facets, then the derived fields; a root named like one of those is…
+  └─> toTagField(facet: FacetFieldsFragment): EventFilterField [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:98]
+     ↳ Builds the field for one tag root.
+    └─> isNumericFacet(facet: FacetFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:91]
+       ↳ Whether every tag beneath a root ends in a number, such as "Harmonic 6", so the root reads as a number to compare.
+      └─> every(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:92]
 ```
 
-**82. `toFilterSearch`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 toFilterSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:82]
-   ↳ The link after a filter change: the filter, and the group levels whose owned rule it edited or removed.
-  └─> syncGroupingFromFilter(…): EventGrouping [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:55]
-     ↳ The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
-    └─> listOwnedValues(filter: Readonly<EventFilterQuery>): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:36]
-       ↳ The values of every rule the Group facet owns among a filter's top-level rules, by root field.
-      └─> readOwnedField(node: Readonly<EventFilterNode>): string | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:170]
-         ↳ The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
-```
-
-**83. `countActiveEventFilterRules`** — depth 4 · orphan-root
-
-```text
-🚀 countActiveEventFilterRules(node: EventFilterNode): number [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:34]
-   ↳ Counts the rules in a tree that are finished, which are the ones the query applies, however deeply they are nested.
-  └─> toEventFilterInput(node: EventFilterNode | undefined): EventFilterGroupInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:22]
-     ↳ Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers…
-    └─> toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:112]
-       ↳ Writes one rule, or answers `null` while it is not finished: a range needs both its ends.
-      └─> toRuleValues(value: EventFilterValue | undefined): string[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:136]
-         ↳ Writes the values a rule holds as text, dropping the empty ones.
-```
-
-**84. `deriveFilterStrip`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 deriveFilterStrip(…): FilterStripDerivation [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:37]
-  └─> hasChipsAfterHead(isFolded: boolean, activeCount: number, drawn: readonly FilterRule[]): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:87]
-     ↳ Whether chips follow the strip's head: every active one drawn, or once folded only the required ones.
-    └─> some(…)(rule: FilterRule<unknown>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:97]
-      └─> isRequiredFilterRule(rule: Readonly<FilterRule>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:104]
-         ↳ Whether a rule's chip stays drawn when the strip folds: the date range, which every view reads.
-```
-
-**85. `handleQueryChange`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 handleQueryChange(next: EventFilterQuery): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:55]
-  └─> toEventFilterInput(node: EventFilterNode | undefined): EventFilterGroupInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:22]
-     ↳ Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers…
-    └─> toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:112]
-       ↳ Writes one rule, or answers `null` while it is not finished: a range needs both its ends.
-      └─> toRuleValues(value: EventFilterValue | undefined): string[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:136]
-         ↳ Writes the values a rule holds as text, dropping the empty ones.
-```
-
-**86. `PickedGroupChips`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 PickedGroupChips(properties: Readonly<PickedGroupChipsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips.tsx:27]
-   ↳ Renders a chip for each group opened by clicking it in a chart or list, in its color, whose Remove closes it again.
-  └─> useGroupStrip(): UseGroupStripResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:37]
-     ↳ Gives what the Group strip reads and writes of a grouping, its menu's rows and its layout's rows.
-    └─> useCallback(…)(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:53]
-      └─> listOfferedValues(…): OfferedValue[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities.ts:91]
-         ↳ The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
-```
-
-**87. `handlePick`** — depth ≥ 4 · orphan-root
-
-```text
-🚀 handlePick(next: readonly string[]): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:37]
-  └─> toMetricList(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:71]
-     ↳ The metrics after a list click: ticked ones keep their place, newly ticked ones follow; one always stays, so the last…
-    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8]
-       ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
-      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
-         ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
-```
-
-**88. `getSortChipIcon`** — depth 4 · orphan-root
-
-```text
-🚀 getSortChipIcon(…): ReactNode [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:58]
-   ↳ The symbol that leads a sort's chip: a metric's own icon, else the sort's.
-  └─> findSortMetric(…): MetricFieldsFragment | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:46]
-     ↳ The metric a metric sort orders by, or nothing when the catalog lacks it.
-    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8]
-       ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
-      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
-         ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
-```
-
-**89. `TagIcon`** — depth 3 · orphan-root
-
-```text
-🚀 TagIcon(properties: Readonly<TagIconProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/tags/tag-icon/tag-icon.tsx:22]
-   ↳ Draws a tag's lucide icon by its slug, or nothing when lucide has no icon of that name.
-  └─> useIconName(name: string | undefined): UseIconNameResult [projects/caelundas/caelundas-web/src/hooks/tags/use-icon-name/use-icon-name.ts:10]
-     ↳ Finds the lucide icon of a name, when lucide has one.
-    └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/tags/use-icon-name/use-icon-name.ts:14]
-```
-
-**90. `readConstants`** — depth 3 · orphan-root
-
-```text
-🚀 readConstants(…): Promise<{ dataset: EventsDataset | null; defaultFilter: EventFilterQuery | undefined; views: ResolvedView[]; }> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:235]
-   ↳ Reads the dataset and the views, with the default one's filter, which the API resolved against the data.
-  └─> describeDataset(): Promise<EventsDataset | null> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:46]
-     ↳ Reads the span and zone of the whole dataset, or nothing when it is empty.
-    └─> queryApi(…): Promise<TResult> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:136]
-       ↳ Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports.
-```
-
-**91. `SkeletonToolbar`** — depth 3 · orphan-root
-
-```text
-🚀 SkeletonToolbar(properties: Readonly<SkeletonToolbarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:25]
-   ↳ Draws the toolbar's chips, wrapped into the rows it holds: six on a phone, three or four on a tablet or wider by layout.
-  └─> listKeys(prefix: string, count: number): string[] [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.utilities.ts:6]
-     ↳ Names the items of a list that never reorders, so each can be a key.
-    └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.utilities.ts:9]
-```
-
-**92. `SkeletonColumns`** — depth 3 · orphan-root
-
-```text
-🚀 SkeletonColumns(properties: Readonly<SkeletonColumnsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-columns/skeleton-columns.tsx:25]
-   ↳ Draws a column for each day: its head, an all-day bar, and events down ruled hours, beside a gutter of hour labels.
-  └─> listKeys(prefix: string, count: number): string[] [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.utilities.ts:6]
-     ↳ Names the items of a list that never reorders, so each can be a key.
-    └─> from(…)(_: unknown, index: number): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.utilities.ts:9]
-```
-
-**93. `SkeletonMonth`** — depth 3 · orphan-root
-
-```text
-🚀 SkeletonMonth(properties: Readonly<SkeletonMonthProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.tsx:23]
-   ↳ Draws the month's weekday heads over six weeks of ruled days, each holding event bars and a day number.
-  └─> map(…)(…): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.tsx:53]
-    └─> map(…)({ key, width }: { key: string; width: string; }): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.tsx:59]
-```
-
-**94. `DatePickerFooter`** — depth ≥ 3 · orphan-root
+**93. `DatePickerFooter`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatePickerFooter(properties: Readonly<DatePickerFooterProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-footer/date-picker-footer.tsx:28]
    ↳ Renders the range as text with its day count, a hint, and a Go to today button.
-  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
+  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37]
      ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**95. `DatePickerModes`** — depth ≥ 3 · orphan-root
+**94. `DatePickerModes`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatePickerModes(properties: Readonly<DatePickerModesProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-modes/date-picker-modes.tsx:30]
    ↳ Renders the strip of modes, from Day to Year, that sets how a click picks days.
-  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
+  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37]
      ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**96. `DatePickerPeriods`** — depth ≥ 3 · orphan-root
+**95. `DatePickerPeriods`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatePickerPeriods(properties: Readonly<DatePickerPeriodsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-periods/date-picker-periods.tsx:31]
    ↳ Renders a grid of months, half-years or years, with arrows between years; a cell picks its span.
-  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
+  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37]
      ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**97. `DatePickerWeeks`** — depth ≥ 3 · orphan-root
+**96. `DatePickerWeeks`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatePickerWeeks(properties: Readonly<DatePickerWeeksProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.tsx:28]
-   ↳ Renders a chip for each week touching a month, such as Nov 22 – 28, with arrows between months; a chip picks its week.
-  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
+   ↳ Renders a pill for each week touching a month, such as Nov 22 – 28, with arrows between months; a pill picks its week.
+  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37]
      ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**98. `DatePickerPanel`** — depth ≥ 3 · orphan-root
+**97. `DatePickerPanel`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 DatePickerPanel(properties: Readonly<DatePickerPanelProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:41]
-   ↳ Renders mode chips over the calendar, week chips or grid of its mode; every pick applies at once.
-  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36]
+   ↳ Renders mode pills over the calendar, week pills or grid of its mode; every pick applies at once.
+  └─> useCalendarDatePicker(): UseCalendarDatePickerResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37]
      ↳ Gives the date picker's periods, grids, labels and links: what a range, a layout and a mode say.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13]
+       ↳ Writes zoned midnights and tells a whole month.
+      └─> useCallback(…)(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:18]
 ```
 
-**99. `createRowColors`** — depth ≥ 3 · orphan-root
+**98. `countActiveEventFilterRules`** — depth 4 · orphan-root
 
 ```text
-🚀 createRowColors(…): ReadonlyMap<string, string> | undefined [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:70]
-   ↳ The node colors of the top groups among rows, or none when colors are off.
-  └─> createNodeColors(…): ReadonlyMap<string, string> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:31]
-     ↳ Colors every group by its node id: a tag's own color from the legend, else a shade near its parent group's.
-    └─> paint(…): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:37]
+🚀 countActiveEventFilterRules(node: EventFilterNode): number [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:40]
+   ↳ Counts the rules in a tree that are finished, which are the ones the query applies, however deeply they are nested.
+  └─> toEventFilterInput(node: EventFilterNode | undefined): EventFilterGroupInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:202]
+     ↳ Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers…
+    └─> toRuleInput(rule: EventFilterRule): EventFilterRuleInput | null [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:469]
+       ↳ Writes one rule, or answers `null` while it is not finished: a range needs both its ends.
+      └─> toRuleValues(value: EventFilterValue | undefined): string[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:496]
+         ↳ Writes the values a rule holds as text, dropping the empty ones.
 ```
 
-**100. `paintTags`** — depth ≥ 3 · orphan-root
+**99. `setOperator`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 paintTags(…): LevelPainter [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:31]
-   ↳ Gives each tag a level colors a palette color, and the tags beneath it near that one.
-  └─> pickTops(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:143]
-     ↳ The tags a level gives a palette color: those it picks, else the children of its parent, else those at its depth.
-    └─> pickTopsAtDepth(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:163]
-       ↳ The tags a depth beneath the root holds.
+🚀 setOperator(…): EventFilterGroup [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:187]
+   ↳ The tree with a rule on another operator; its value stays only for an operator that takes the same kind.
+  └─> rewrite(…)(…): { operator: string; value: EventFilterValue | undefined; id: string; negated?: boolean; path: string[]; type: "rule"; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:196]
+    └─> getArity(field: Readonly<EventFilterField>, operator: string): string [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:63]
+       ↳ The kind of value an operator takes: none, one, a list, or a range.
+      └─> find(…)(candidate: EventFilterOperator): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:65]
 ```
 
-**101. `paintValues`** — depth ≥ 3 · orphan-root
+**100. `createFilterFacets`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 paintValues(field: EventGroupField, index: number): LevelPainter [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:30]
-   ↳ Colors a derived field by value, reading the keys at the level's index.
-  └─> listValues(field: EventGroupField): ColorLegendEntry[] [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:59]
-     ↳ The values of a derived field known ahead, each with the next color: weekdays and hours; periods have too many to list.
-    └─> pickColor(position: number): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:118]
-       ↳ The color at a position in the palette, which starts over after its last.
+🚀 createFilterFacets(…): QueryFacetModel[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:140]
+  └─> createRuleFacets(…): QueryFacetModel[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:87]
+    └─> filter(…)(candidate: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:92]
+      └─> isOwnedField(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:222]
+         ↳ Whether the date range facet owns a field: the date itself and the Weekday in its menu.
 ```
 
-**102. `colorOf`** — depth 3 · orphan-root
+**101. `handleKeyDown`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 colorOf(event: CalendarEventRecord): string | null [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:34]
-  └─> hashColor(key: string): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:103]
-     ↳ The color of a key from its own text, for a value with no place in a legend.
-    └─> pickColor(position: number): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:118]
-       ↳ The color at a position in the palette, which starts over after its last.
+🚀 handleKeyDown(event: KeyboardEvent<HTMLInputElement>): void [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:43]
+  └─> handleApply(): void [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:31]
+    └─> map(…)(text: string): string | number | null [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:32]
+      └─> toValue(…): string | number | null [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:80]
+         ↳ What an input's text means: a number within the bounds for a number input, else the text; nothing for a blank.
 ```
 
-**103. `compare`** — depth ≥ 3 · orphan-root
+**102. `FilterValueEditor`** — depth 4 · orphan-root
 
 ```text
-🚀 compare(left: MetricGroup, right: MetricGroup): number [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:39]
-  └─> compareMetricGroups(sort: GroupSort, pair: readonly [MetricGroup, MetricGroup]): number [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:69]
-     ↳ How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.
-    └─> getSortMetric(sort: GroupSort): string | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:177]
-       ↳ The metric a sort measures: its own, or the event count or first start; none for a name or order.
+🚀 FilterValueEditor(properties: Readonly<FilterValueEditorProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-value-editor/filter-value-editor.tsx:46]
+   ↳ Renders the input or inputs that set a rule's value; Enter or Apply writes it.
+  └─> useFilterValueEditor(options: Readonly<UseFilterValueEditorOptions>): UseFilterValueEditorResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:15]
+     ↳ Gives the text of a rule's inputs and what typing and applying do: a number input writes a number, a blank nothing.
+    └─> useState(…)(): string[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:21]
+      └─> readTexts(value: EventFilterValue | undefined, count: 1 | 2): string[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:61]
+         ↳ The text of each input a value fills.
 ```
 
-**104. `getCellText`** — depth ≥ 3 · orphan-root
+**103. `onValueChange`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 getCellText(record: CalendarEventRecord, column: TableColumn, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:93]
-   ↳ What a column's cell shows for an event: its name, a time, or the tags it has beneath the column's tag.
-  └─> getTagCellText(record: CalendarEventRecord, prefix: string): string [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:325]
-     ↳ The names of the tags an event has at or beneath a path, a tag beneath it by its path past the prefix.
-    └─> getTagCellEntries(record: CalendarEventRecord, prefix: string): TagCellEntry[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:303]
-       ↳ The tags an event has beneath a path, each once, with their ids and paths past it.
+🚀 onValueChange([picked]: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:61]
+  └─> toChange(picked: string, layout: LayoutName): LayoutQueryChange | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:98]
+     ↳ What a pick writes: a layout, or a timeline scale with the timeline shown first; nothing otherwise.
+    └─> parseLayoutName(value: unknown): LayoutName | undefined [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:30]
+       ↳ Reads a value as a layout, or nothing; an old link may spell it in capitals.
+      └─> toLowerText(value: unknown): unknown [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:44]
+         ↳ A text in lowercase, any other value as it is.
 ```
 
-**105. `resolveColumns`** — depth 3 · orphan-root
+**104. `PageStrip`** — depth 4 · orphan-root
 
 ```text
-🚀 resolveColumns(…): TableColumn[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:357]
-   ↳ The columns a link's ids name, in order; unknown ids are left out and none means the defaults.
-  └─> findColumn(id: string, fields: readonly EventGroupField[]): TableColumn | undefined [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:207]
-     ↳ The column an id names: a base column, a tag root, or a tag with tags beneath it.
-    └─> find(…)(column: TableColumn): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:211]
+🚀 PageStrip(properties: Readonly<PageStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/page-strip.tsx:35]
+   ↳ Renders the Page button, then arrows around the rows shown, all opening the page sizes and pages.
+  └─> usePageStrip(properties: Readonly<UsePageStripProperties>): UsePageStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:24]
+     ↳ Gives the Page strip's model: the list of pages and the sizes, the range shown and the steps between pages, written to…
+    └─> listPages(page: PageData): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:116]
+       ↳ A row for each page, with the rows it covers at its right.
+      └─> getPageRange(page: number, limit: number, total: number): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:96]
+         ↳ The rows a page covers in the whole list, such as "26–50"; the last page ends where the list does.
 ```
 
-**106. `toTableRows`** — depth 3 · orphan-root
+**105. `search`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 toTableRows(…): TableRowModel[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:395]
-   ↳ The table's rows, depth first: each group, then what is open beneath it, a page of each group's events.
-  └─> appendEvents(…): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:165]
-     ↳ Adds a list's first events as rows up to its limit, then a row to show more.
-    └─> getListLimit(listId: string, count: number, limits: ReadonlyMap<string, number>): number [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:278]
-       ↳ How many events a list shows: all of the table's own page, a group's loaded pages.
+🚀 search(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:50]
+  └─> toColumnsSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:71]
+     ↳ The link after a column change: a column no longer shown keeps no sort, and the first page returns.
+    └─> toUrlSorts(levels: readonly QuerySortLevel[] | undefined): undefined | UrlSort[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:363]
+       ↳ The link's sorts for sort levels; a missing direction is ascending.
+      └─> toUrlSort(level: QuerySortLevel): UrlSort [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:383]
+         ↳ The link's sort for a level.
 ```
 
-**107. `buildChartBars`** — depth ≥ 3 · orphan-root
+**106. `onValueChange`** — depth ≥ 4 · orphan-root
 
 ```text
-🚀 buildChartBars(…): ChartBar[] [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:46]
-   ↳ The bars of one metric's chart, a bar for each group shown, stacked by subgroups where the metric adds up.
-  └─> findWhole(rows: readonly MetricNode[], metric: Readonly<MetricFieldsFragment>): number [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:84]
-     ↳ The whole the shares are taken of: the sum of the groups' values where the metric adds up, else none.
-    └─> readGroupValue(…): { previous: null | number; value: null | number; } [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:100]
-       ↳ A group's number for a metric, and the previous period's.
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:88]
+  └─> toMetricList(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:106]
+     ↳ The metrics after a list click: ticked ones keep their place, newly ticked ones follow; one always stays, so the last…
+    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:11]
+       ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
+      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:30]
+         ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
 ```
 
-**108. `isMonochrome`** — depth 3 · orphan-root
+**107. `onReset`** — depth 4 · orphan-root
 
 ```text
-🚀 isMonochrome(bars: readonly ChartBar[]): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:265]
-   ↳ Whether no bar nor piece has a color, as when colors are off, so they are drawn black with white borders.
-  └─> every(…)(bar: ChartBar): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:267]
-    └─> every(…)(segment: ChartSegment): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:269]
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:41]
+  └─> onChange(next: readonly QuerySortLevel[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:29]
+    └─> toUrlSorts(levels: readonly QuerySortLevel[] | undefined): undefined | UrlSort[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:363]
+       ↳ The link's sorts for sort levels; a missing direction is ascending.
+      └─> toUrlSort(level: QuerySortLevel): UrlSort [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:383]
+         ↳ The link's sort for a level.
 ```
 
-**109. `buildChartAxis`** — depth 3 · orphan-root
+**108. `getSortFacetIcon`** — depth 4 · orphan-root
 
 ```text
-🚀 buildChartAxis(metric: Readonly<MetricFieldsFragment>, maximum: number): ChartAxis [projects/caelundas/caelundas-web/src/hooks/params/use-charts-axis/use-charts-axis.ts:40]
-   ↳ A value axis: a share's whole; for a duration, whole ticks in the unit its biggest value calls for; else to the biggest…
-  └─> pickDurationUnit(minutes: number): DurationUnit [projects/caelundas/caelundas-web/src/hooks/params/use-charts-axis/use-charts-axis.ts:104]
-     ↳ The largest unit the value holds at least twice over, else the smallest.
-    └─> findLast(…)(unit: DurationUnit): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts-axis/use-charts-axis.ts:106]
+🚀 getSortFacetIcon(…): ReactNode [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:61]
+   ↳ The symbol that leads a sort's facet: a metric's own icon, else the sort's.
+  └─> findSortMetric(…): MetricFieldsFragment | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:49]
+     ↳ The metric a metric sort orders by, or nothing when the catalog lacks it.
+    └─> parseMetrics(value: unknown): string[] | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:11]
+       ↳ Reads a link's metrics, a slug or a list: old names become slugs; non-slugs and repeats are dropped.
+      └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:30]
+         ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
 ```
 
-**110. `Metrics`** — depth ≥ 3 · orphan-root
+**109. `OutsideDataset`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 Metrics(properties: Readonly<MetricsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.tsx:38]
-   ↳ Renders the Charts or the Totals, the one the layout names, over the same days, filter, grouping and metrics, once the…
-  └─> useMetricValues(): UseMetricValuesResult [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34]
-     ↳ Gives the metric values functions.
-    └─> useDurationSpan(): UseDurationSpanResult [projects/caelundas/caelundas-web/src/hooks/params/use-duration-span/use-duration-span.ts:18]
-       ↳ Gives the duration span functions.
+🚀 OutsideDataset(properties: Readonly<OutsideDatasetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layout-states/layout-empty/outside-dataset.tsx:34]
+   ↳ Names the dates the data covers and offers to jump to the nearest of them.
+  └─> useOutsideDataset(timeZone: string): UseOutsideDatasetResult [projects/caelundas/caelundas-web/src/hooks/page/use-outside-dataset/use-outside-dataset.ts:10]
+     ↳ Gives the outside dataset the dates it names, in the data's own time zone.
+    └─> useCallback(…)(date: Date): string [projects/caelundas/caelundas-web/src/hooks/page/use-outside-dataset/use-outside-dataset.ts:20]
 ```
 
-**111. `getGroupCounts`** — depth ≥ 3 · orphan-root
+**110. `LayoutCalendarSkeleton`** — depth 3 · orphan-root
 
 ```text
-🚀 getGroupCounts(…): number[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:55]
-   ↳ How many distinct values a group's row says for each column, in the columns' order.
-  └─> countGroupValues(node: EventGroupNode, column: TableColumn, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:27]
-     ↳ How many distinct values a column has among a group's events: its own count for the name column, none for the group…
-    └─> addCellValues(…): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:72]
-       ↳ Adds what one event shows in a column to a set: its start or end time, or the tags beneath a tag column's path.
+🚀 LayoutCalendarSkeleton(properties: Readonly<LayoutCalendarSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:23]
+   ↳ Draws the month's weekday heads over six weeks of ruled days, each holding event bars and a day number.
+  └─> map(…)(…): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:53]
+    └─> map(…)({ key, width }: { key: string; width: string; }): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:59]
 ```
 
-**112. `listGroupIds`** — depth 3 · orphan-root
+**111. `LayoutsSkeleton`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 listGroupIds(groups: readonly EventGroupNode[]): string[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:204]
-   ↳ The id of every group of the tree, at every level, sorted.
-  └─> listGroupEntries(groups: readonly EventGroupNode[]): { id: string; level: number; }[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:185]
-     ↳ Every group's id and level, sorted by id.
-    └─> toSorted(…)(…): 0 | 1 | -1 [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:196]
+🚀 LayoutsSkeleton(properties: Readonly<LayoutsSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layouts-skeleton/layouts-skeleton.tsx:30]
+   ↳ Renders the shape of the layout the page opens on, shown while the events load.
+  └─> useWideViewport(): UseWideViewportResult [projects/caelundas/caelundas-web/src/hooks/layouts/use-wide-viewport/use-wide-viewport.ts:12]
+     ↳ Gives whether the page is as wide as a tablet, and how to watch it cross that width.
+    └─> useCallback(…)(): boolean [projects/caelundas/caelundas-web/src/hooks/layouts/use-wide-viewport/use-wide-viewport.ts:22]
 ```
 
-**113. `listGroupLevels`** — depth 3 · orphan-root
+**112. `TagIcon`** — depth 3 · orphan-root
 
 ```text
-🚀 listGroupLevels(groups: readonly EventGroupNode[]): number[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:211]
-   ↳ The level of every group of the tree, in the order of their sorted ids.
-  └─> listGroupEntries(groups: readonly EventGroupNode[]): { id: string; level: number; }[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:185]
-     ↳ Every group's id and level, sorted by id.
-    └─> toSorted(…)(…): 0 | 1 | -1 [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:196]
+🚀 TagIcon(properties: Readonly<TagIconProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/tags/tag-icon/tag-icon.tsx:22]
+   ↳ Draws a tag's lucide icon by its slug, or nothing when lucide has no icon of that name.
+  └─> useIconName(name: string | undefined): UseIconNameResult [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name.ts:10]
+     ↳ Finds the lucide icon of a name, when lucide has one.
+    └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name.ts:14]
 ```
 
-**114. `TableTagCell`** — depth ≥ 3 · orphan-root
+**113. `findLeftTarget`** — depth 3 · orphan-root
 
 ```text
-🚀 TableTagCell(properties: Readonly<TableTagCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-tag-cell/table-tag-cell.tsx:23]
-   ↳ Renders the tags an event has beneath a path, each as an opaque pill of its icon or symbol and its name.
-  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-     ↳ Gives the table functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+🚀 findLeftTarget(…): { parent: string; steps: number; } | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-keys/use-query-menu-keys.ts:27]
+   ↳ What Left does on a row: close it when open, else its parent and the rows up; none at the top.
+  └─> listDrawnRows(…): { branch: boolean; parent: string | undefined; value: string; }[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-keys/use-query-menu-keys.ts:52]
+     ↳ The tree's drawn rows, each with its parent and whether rows lie beneath; open branches only.
+    └─> map(…)(…): { node: CascaderNode<unknown>; parent: undefined; } [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-keys/use-query-menu-keys.ts:62]
 ```
 
-**115. `TableEventRow`** — depth ≥ 3 · orphan-root
+**114. `listBranchRelations`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TableEventRow(properties: Readonly<TableEventRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-event-row/table-event-row.tsx:27]
-   ↳ Renders an event as a table row, a cell for each column, the first indented beneath its groups.
-  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-     ↳ Gives the table functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+🚀 listBranchRelations(…): Map<string, Record<NodeRelation, string[]>> [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:31]
+   ↳ Each branch's rows that can be picked: its children, every one beneath it, and those with none beneath them.
+  └─> listValues(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:84]
+     ↳ The values of the rows that satisfy a test, a tag taken once.
+    └─> uniqueByTag(values: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:135]
+       ↳ The row values with a tag that sits beneath several parents taken once.
 ```
 
-**116. `TableMoreRow`** — depth ≥ 3 · orphan-root
+**115. `handleValueChange`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TableMoreRow(properties: Readonly<TableMoreRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-more-row/table-more-row.tsx:26]
-   ↳ Renders a row, all of it one button, that loads a list's next page when pressed.
-  └─> useTableGroupRow(): UseTableGroupRowResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:20]
-     ↳ Gives the table group row functions.
-    └─> useCalendarColorDerive(): UseCalendarColorDeriveResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-derive/use-calendar-color-derive.ts:9]
-       ↳ Gives the calendar color derive functions.
+🚀 handleValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:44]
+  └─> keepPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:151]
+     ↳ The picks with each earlier pick of a parent put back: a parent's own box is the only way to change it.
+    └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:162]
 ```
 
-**117. `TableHeaderCell`** — depth ≥ 3 · orphan-root
+**116. `keepParentPicks`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TableHeaderCell(properties: Readonly<TableHeaderCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-header-cell/table-header-cell.tsx:43]
-   ↳ Renders a column's name as a pill with its sort arrow and a menu to sort, move, or deselect it.
-  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-     ↳ Gives the table functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+🚀 keepParentPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:60]
+  └─> keepPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:151]
+     ↳ The picks with each earlier pick of a parent put back: a parent's own box is the only way to change it.
+    └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:162]
 ```
 
-**118. `TableSizer`** — depth ≥ 3 · orphan-root
+**117. `toPickModel`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TableSizer(properties: Readonly<TableSizerProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-sizer/table-sizer.tsx:21]
-   ↳ Renders an unseen row that gives a fixed-layout table its column widths, so two tables line up.
-  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-     ↳ Gives the table functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+🚀 toPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:66]
+  └─> buildPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:89]
+     ↳ How the list reads and settles picks: a branch box as its own tag or its leaves, or plain.
+    └─> createTagPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:132]
+       ↳ How a multi-pick list settles picks when a branch box is its own tag: a press ticks only that row; disabled branches…
 ```
 
-**119. `TableHeadStrip`** — depth ≥ 3 · orphan-root
+**118. `readKey`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TableHeadStrip(properties: Readonly<TableHeadStripProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-head-strip/table-head-strip.tsx:30]
-   ↳ Renders the column heads above the scroll container, so rows never pass behind them; the body's scroll moves it…
-  └─> useTable(): UseTableResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36]
-     ↳ Gives the table functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
+🚀 readKey(…): QueryMenuKeyAction | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:44]
+  └─> pickKeyAction(…): QueryMenuKeyAction | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:155]
+     ↳ What a key does: moves the highlight, presses, opens or closes a row.
+    └─> find(…)(entry: QueryMenuRow): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:172]
 ```
 
-**120. `clusterTimelineBars`** — depth 3 · orphan-root
+**119. `listOf`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 clusterTimelineBars(…): GanttEvent<TimelineBar>[] [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-clusters/use-timeline-clusters.ts:85]
-   ↳ Gathers markers that would overlap into bars counting them; a run starting within one marker's width of the first…
-  └─> clusterRow(…): GanttEvent<TimelineBar>[] [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-clusters/use-timeline-clusters.ts:39]
-     ↳ Gathers one row's markers into runs, each starting within one marker's width of its first, and draws each run as one…
-    └─> toSorted(…)(left: GanttEvent<TimelineBar>, right: GanttEvent<TimelineBar>): number [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-clusters/use-timeline-clusters.ts:46]
+🚀 listOf<Item>(item: z.ZodType<Item>): ReturnType<typeof forgiving<Item[]>> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:185]
+   ↳ A key holding one item or a list of them, read as a list; none when it holds none.
+  └─> forgiving(…): z.ZodOptional<z.ZodPipe<z.ZodUnknown, z.ZodTransform<Output | undefined, unknown>>> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:173]
+     ↳ A key read with a parser: what does not parse is forgotten, so a stale link still opens.
+    └─> transform(…)(value: unknown): Output | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:178]
 ```
 
-**121. `formatEventWhen`** — depth 3 · orphan-root
+**120. `forgiving(…)`** — depth 3 · orphan-root
 
 ```text
-🚀 formatEventWhen(event: CalendarEventRecord): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:147]
-   ↳ Writes when an event is in its own zone: an instant's day and time, or its span and duration.
-  └─> formatEventSpan(start: Date, end: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:105]
-     ↳ Writes an event's start and end in a zone, adding years when it crosses one.
-    └─> readYear(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:158]
-       ↳ Reads the calendar year of an instant in a zone.
+🚀 forgiving(…)(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:231]
+  └─> parseFoldedStrips(value: unknown): FoldableStrip[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:318]
+     ↳ The strips a link lists as folded in one comma-separated value, in the strips' order; unknown names, and any other…
+    └─> map(…)(name: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:320]
 ```
 
-**122. `TagChips`** — depth ≥ 3 · orphan-root
+**121. `map(…)`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TagChips(properties: Readonly<TagChipsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/chip/components/tag-chips/tag-chips.tsx:23]
-   ↳ Draws each tag as a pill tinted in its tree's color, with its path from the root as the title.
-  └─> useChip(): UseChipResult [projects/caelundas/caelundas-web/src/hooks/controls/use-chip/use-chip.ts:20]
-     ↳ Gives the properties that set a chip to draw a group or a tag.
-    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/params/use-name-tint/use-name-tint.ts:11]
-       ↳ Gives the name tint functions.
+🚀 map(…)(…): ["skyfield.ecliptic" | "skyfield" | "skyfield.altBottom" | "skyfield.bottom" | "skyfield.constellations" | "skyfield.debug" | "skyfield.eclipticColor" | "skyfield.eclipticOpacity" | ... 11 more ... | "skyfield.vFov", z.ZodOptional<...>] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:260]
+  └─> forgiving(…): z.ZodOptional<z.ZodPipe<z.ZodUnknown, z.ZodTransform<Output | undefined, unknown>>> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:173]
+     ↳ A key read with a parser: what does not parse is forgotten, so a stale link still opens.
+    └─> transform(…)(value: unknown): Output | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:178]
 ```
 
-**123. `togglePick`** — depth 3 · orphan-root
+**122. `buildEventGroups`** — depth 3 · orphan-root
 
 ```text
-🚀 togglePick(…): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:176]
+🚀 buildEventGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:54]
+   ↳ Groups events into a tree, a level each; an event falls in every group it has a key for.
+  └─> describeLevel(…): LevelContext [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:178]
+     ↳ What describes a level's groups: its field, the name of what it splits, and where in a tag root's tree its parent sits.
+    └─> nameLevel(…): string [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:248]
+       ↳ The name a level's "No …" group uses: its parent tag's, its field's, or the field's id; the default's over every root's…
+```
+
+**123. `colorEventGroups`** — depth 3 · orphan-root
+
+```text
+🚀 colorEventGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts:20]
+   ↳ Copies a tree with each group colored, a level at a time.
+  └─> getGroupColor(…): string | undefined [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts:73]
+     ↳ A group's color: its key's in the scheme, else the one most of its events share.
+    └─> getDominantColor(events: readonly CalendarEventRecord[]): string | undefined [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts:47]
+       ↳ The events' most common color, first met on ties; none if uncolored.
+```
+
+**124. `togglePick`** — depth 3 · orphan-root
+
+```text
+🚀 togglePick(…): EventFilterGroup [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:176]
    ↳ The filter with a pick added, or removed when on: values join the field's rule.
   └─> findTarget(…): EventFilterRule | undefined [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:69]
      ↳ The rule the pick joins: the field's, if its operator is the pick's or the pick holds one value.
@@ -1623,7 +1596,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The top-level rule on a field, if there is one that is not negated.
 ```
 
-**124. `listEventTags`** — depth 3 · orphan-root
+**125. `listEventTags`** — depth 3 · orphan-root
 
 ```text
 🚀 listEventTags(…): EventQueryTag[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:162]
@@ -1634,51 +1607,61 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Where a tag sits among a field's values, by id and path; -1 when it is not there.
 ```
 
-**125. `summarizeTags`** — depth 3 · orphan-root
+**126. `summarizeTags`** — depth 3 · orphan-root
 
 ```text
 🚀 summarizeTags(…): TagSummary [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:277]
-   ↳ What a chip says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
+   ↳ What a facet says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
   └─> labelRows(…): string [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:95]
-     ↳ What a chip says of several tags: parents by name, then leaves by name or count and plural.
+     ↳ What a facet says of several tags: parents by name, then leaves by name or count and plural.
     └─> splitRows(…): { leaves: FacetValueFieldsFragment[]; parents: string[]; } [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:247]
        ↳ The rows split into leaves and the names of the parents picked; a parent beneath another picked is left to the tooltip.
 ```
 
-**126. `toGrouping`** — depth 3 · orphan-root
+**127. `toGroupingChange`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 toGrouping(…): EventGroupLevel[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:144]
-   ↳ The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the…
-  └─> resolveEventGrouping(grouping: EventGrouping, fields: readonly EventGroupField[]): EventGroupLevel[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124]
+🚀 toGroupingChange(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:21]
+  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:252]
      ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
-    └─> resolveLevel(level: EventGroupLevel, field: EventGroupField): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:227]
+    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:384]
        ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
 ```
 
-**127. `getCollapseHandlers`** — depth ≥ 3 · orphan-root
+**128. `toGrouping`** — depth 3 · orphan-root
 
 ```text
-🚀 getCollapseHandlers(…): { onCollapseAll: (() => void) | undefined; onExpandAll: (() => void) | undefined; } [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:200]
-   ↳ What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline.
-  └─> hasGroupRows(layout: LayoutName): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:239]
+🚀 toGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:137]
+   ↳ The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the…
+  └─> resolveEventGrouping(…): EventGroupLevelInput[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:252]
+     ↳ Keeps the levels that make sense: a field the data has, repeating only straight after itself one tag deeper.
+    └─> resolveLevel(…): ResolvedGroupLevel | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:384]
+       ↳ Brings a level within its field: a derived field takes no parent, a tag field a parent it has.
+```
+
+**129. `getCollapseHandlers`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 getCollapseHandlers(…): { onCollapseAll: (() => void) | undefined; onExpandAll: (() => void) | undefined; } [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:94]
+   ↳ What a facet's menu offers for its run's levels: collapse all, expand all, in the table and timeline.
+  └─> hasGroupRows(layout: LayoutName): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:133]
      ↳ Whether a layout has groups of rows to open and close: the table, the timeline and the metric layouts.
-    └─> isMetricLayout(layout: LayoutName | undefined): layout is MetricLayoutName [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/layout-names.utilities.ts:18]
+    └─> isMetricLayout(layout: LayoutName | undefined): layout is MetricLayoutName [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:18]
        ↳ Whether a layout measures the events, drawing metrics and not the events.
 ```
 
-**128. `getGroupHint`** — depth 3 · orphan-root
+**130. `getGroupHint`** — depth 3 · orphan-root
 
 ```text
-🚀 getGroupHint(layout: LayoutName): string | undefined [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:232]
+🚀 getGroupHint(layout: LayoutName): string | undefined [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:126]
    ↳ What the strip says where the first group only colors: the month, week and day have no rows to section.
-  └─> hasGroupRows(layout: LayoutName): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:239]
+  └─> hasGroupRows(layout: LayoutName): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:133]
      ↳ Whether a layout has groups of rows to open and close: the table, the timeline and the metric layouts.
-    └─> isMetricLayout(layout: LayoutName | undefined): layout is MetricLayoutName [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/layout-names.utilities.ts:18]
+    └─> isMetricLayout(layout: LayoutName | undefined): layout is MetricLayoutName [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:18]
        ↳ Whether a layout measures the events, drawing metrics and not the events.
 ```
 
-**129. `describe`** — depth ≥ 3 · orphan-root
+**131. `describe`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 describe(…): { checked: boolean; count: { picked: number; total: number; } | undefined; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:90]
@@ -1687,1071 +1670,486 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:139]
 ```
 
-**130. `restrictFilterFields`** — depth 3 · orphan-root
+**132. `onReverse`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 restrictFilterFields(…): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:126]
-   ↳ The filter fields that fit a selected column: tag roots and the derived fields of Name, Start and End.
-  └─> isTagSelected(…): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:113]
-     ↳ Whether a tag root or a tag of it is among the selected columns.
-    └─> some(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:119]
-```
-
-**131. `onToggle`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onToggle(): void [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:277]
-  └─> toggleParentBox(node: CascaderNode, context: Readonly<ParentContext>): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:224]
-     ↳ The picks after a press on a parent's box: the parent itself ticked or cleared; a parent that is no pick changes…
-    └─> filter(…)(row: string): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:236]
-```
-
-**132. `handleValueChange`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:50]
-  └─> keepPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:231]
-     ↳ The picks with each earlier pick of a parent put back: a parent's own box is the only way to change it.
-    └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:242]
-```
-
-**133. `keepParentPicks`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 keepParentPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:66]
-  └─> keepPicks(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:231]
-     ↳ The picks with each earlier pick of a parent put back: a parent's own box is the only way to change it.
-    └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:242]
-```
-
-**134. `toPickModel`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 toPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:72]
-  └─> buildPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:103]
-     ↳ How the list reads and settles picks: a branch box as its own tag or its leaves, or plain.
-    └─> createTagPickModel(…): PickModel [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:212]
-       ↳ How a multi-pick list settles picks when a branch box is its own tag: a press ticks only that row; disabled branches…
-```
-
-**135. `onReverse`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onReverse(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:294]
-  └─> flipSortAt(sorts: readonly GroupSort[], index: number): GroupSort[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:167]
+🚀 onReverse(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:326]
+  └─> flipSortAt(sorts: readonly QuerySortLevel[], index: number): QuerySortLevel[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:162]
      ↳ The same sorts with the one at an index turned the other way round.
-    └─> map(…)(sort: GroupSort, position: number): GroupSort [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:168]
+    └─> map(…)(sort: QuerySortLevel, position: number): QuerySortLevel [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:166]
 ```
 
-**136. `toSortValue`** — depth 3 · orphan-root
+**133. `toSortValue`** — depth 3 · orphan-root
 
 ```text
-🚀 toSortValue(sorts: readonly GroupSort[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:373]
+🚀 toSortValue(sorts: readonly QuerySortLevel[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:400]
    ↳ The values ticked for sorts: one for each.
-  └─> map(…)(sort: GroupSort): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:374]
-    └─> toSortToken(sort: GroupSort): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:362]
+  └─> map(…)(sort: QuerySortLevel): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:401]
+    └─> toSortToken(sort: QuerySortLevel): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:387]
        ↳ A sort's token in the list: its key, or the tag a tag sort ranks by after a prefix.
 ```
 
-**137. `QueryMenuOptionSubmenu`** — depth ≥ 3 · orphan-root
+**134. `EventPill`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 QueryMenuOptionSubmenu(properties: Readonly<QueryMenuOptionSubmenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:37]
-   ↳ Renders one submenu of the event menu, its tags then its timings; with nothing to offer it renders nothing.
-  └─> useMenuClick(): UseMenuClickResult [projects/caelundas/caelundas-web/src/hooks/events/use-menu-click/use-menu-click.ts:11]
-     ↳ Gives the handler that keeps a click in a menu from reaching the event it opened on.
-    └─> useCallback(…)(event: MouseEvent): void [projects/caelundas/caelundas-web/src/hooks/events/use-menu-click/use-menu-click.ts:17]
+🚀 EventPill(properties: Readonly<EventPillProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/pill/components/event-pill/event-pill.tsx:31]
+   ↳ Draws an event as its glyphs; a screen reader gets the name and description in full.
+  └─> useEventLabel(): UseEventLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:17]
+     ↳ Splits an event's name into symbols and English words, starting where its note says.
+    └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:22]
 ```
 
-**138. `VirtualList`** — depth ≥ 3 · orphan-root
+**135. `TimeLabel`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 VirtualList<Row>(properties: Readonly<VirtualListProperties<Row>>): ReactNode [projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:49]
-   ↳ Renders a vertical list drawing only the rows in view plus a few on each side, with a spacer keeping the scrollbar true.
-  └─> useMemo(…)(): number[] [projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:70]
-    └─> map(…)(row: Row): number [projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:70]
+🚀 TimeLabel(properties: Readonly<TimeLabelProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/time-labels/time-label/time-label.tsx:47]
+   ↳ A period's label: a button opening the layout beside it, and a menu of the levels it opens on a right click.
+  └─> useTimeLabel(properties: Readonly<UseTimeLabelProperties>): UseTimeLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-time-label/use-time-label.ts:16]
+     ↳ Gives a time label what a click and its menu open through its opener.
+    └─> useCallback(…)(target: TimeLabelLevel): void [projects/caelundas/caelundas-web/src/hooks/events/use-time-label/use-time-label.ts:28]
 ```
 
-**139. `TimelineRowLabel`** — depth ≥ 3 · orphan-root
+**136. `CalendarGroupList`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 TimelineRowLabel(properties: Readonly<TimelineRowLabelProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/timeline/components/timeline-row-label/timeline-row-label.tsx:45]
-   ↳ Renders a timeline row's name, led by its own symbol and tinted with its group's color; a lane with no name stays blank.
-  └─> useRowLabel(): UseRowLabelResult [projects/caelundas/caelundas-web/src/hooks/skyfield/use-row-label/use-row-label.ts:15]
-     ↳ Gives the row label functions.
-    └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/params/use-name-tint/use-name-tint.ts:11]
-       ↳ Gives the name tint functions.
+🚀 CalendarGroupList(properties: Readonly<CalendarGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-group-list/calendar-group-list.tsx:33]
+   ↳ Lists a group's events as outlined pills that fill in and wrap, every one of them.
+  └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13]
+     ↳ Gives a colored event's name tint, as the calendar's pills draw it.
+    └─> useCallback(…)(color: null | string, percent?: number): CSSProperties | undefined [projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:18]
 ```
 
-**140. `onCollapsedGroupsChange`** — depth ≥ 3 · orphan-root
+**137. `onToggle`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 onCollapsedGroupsChange(ids: string[]): void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:89]
-  └─> getToggledIds(before: readonly string[], after: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:143]
-     ↳ The ids in one list and not the other, which a toggle of the rows changed.
-    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:151]
+🚀 onToggle(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:91]
+  └─> openGroup(id: string): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:52]
+    └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:53]
 ```
 
-**141. `measureTreePanel`** — depth 3 · orphan-root
+**138. `onToggle`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 measureTreePanel(…): TreePanelBase [projects/caelundas/caelundas-web/src/hooks/skyfield/use-tree-width/use-tree-width.ts:82]
-   ↳ The tree panel's set widths, its names column fitted to the rows showing.
-  └─> measureTreeWidths(…): TreeWidths [projects/caelundas/caelundas-web/src/hooks/skyfield/use-tree-width/use-tree-width.ts:98]
-     ↳ The widths that fit the widest of the rows showing, clamped to the limits and snapped up to a step.
-    └─> map(…)(resource: GanttResource): { depth: number; resource: GanttResource; } [projects/caelundas/caelundas-web/src/hooks/skyfield/use-tree-width/use-tree-width.ts:104]
+🚀 onToggle(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:121]
+  └─> openGroup(id: string): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:52]
+    └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:53]
 ```
 
-**142. `watchVisibleRows`** — depth 3 · orphan-root
+**139. `CalendarMonthBand`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 watchVisibleRows(…): () => void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:22]
-   ↳ Reports visible rows once a frame at most, now and on each scroll or resize, until the returned cleanup runs.
-  └─> attach(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:44]
-    └─> schedule(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:40]
+🚀 CalendarMonthBand(properties: Readonly<CalendarMonthBandProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-band/calendar-month-band.tsx:51]
+   ↳ A bar of the groups of events running through every day of its span, with the shared state button.
+  └─> useEventGroups(): UseEventGroupsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/use-event-groups.ts:20]
+     ↳ Gives a group tree: its building from events, ordered as the API listed its groups, and colored for the calendar.
+    └─> useBuildEventGroups(): UseBuildEventGroupsResult [projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:36]
+       ↳ Gives the function that groups events into a tree, a level each.
 ```
 
-**143. `measure`** — depth ≥ 3 · orphan-root
+**140. `TableNameCell`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 measure(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:28]
-  └─> readRowBoxes(viewport: HTMLElement): TimelineRowBox[] [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:92]
-     ↳ The timeline body's rows in order, each with its height as laid out.
-    └─> map(…)(row: HTMLElement): { height: number; id: string; } [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:94]
+🚀 TableNameCell(properties: Readonly<TableNameCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-name-cell/table-name-cell.tsx:25]
+   ↳ Renders an event's name, led by its symbols as icons or as emojis, whichever the calendar's setting says.
+  └─> useEventLabel(): UseEventLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:17]
+     ↳ Splits an event's name into symbols and English words, starting where its note says.
+    └─> useCallback(…)(event: CalendarEventRecord): EventLabel [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:22]
 ```
 
-**144. `getOpenBlockMinutes`** — depth 3 · orphan-root
+**141. `readConstants`** — depth 3 · orphan-root
 
 ```text
-🚀 getOpenBlockMinutes(members: readonly Span[], extraHeaders?: number): number [projects/caelundas/caelundas-web/src/hooks/layout/use-group-block/use-group-block.ts:55]
-   ↳ The minutes an open block needs: its header and the room its events take laid out in lanes, never past the cap.
-  └─> placeSpans<T extends Span>(items: readonly T[], minimumMinutes: number): SpanLayout<T> [projects/caelundas/caelundas-web/src/hooks/layout/use-group-block/use-group-block.ts:142]
-     ↳ Lays spans out as a time grid: at their start and length, in lanes where they overlap.
-    └─> toSorted(…)(left: T, right: T): number [projects/caelundas/caelundas-web/src/hooks/layout/use-group-block/use-group-block.ts:147]
+🚀 readConstants(…): Promise<{ dataset: EventsDataset | null; defaultFilter: EventFilterQuery | undefined; views: ResolvedView[]; }> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:238]
+   ↳ Reads the dataset and the views, with the default one's filter, which the API resolved against the data.
+  └─> describeDataset(): Promise<EventsDataset | null> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:69]
+     ↳ Reads the span and zone of the whole dataset, or nothing when it is empty.
+    └─> queryApi(…): Promise<TResult> [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:172]
+       ↳ Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports.
 ```
 
-**145. `addEdgeBlocks`** — depth ≥ 3 · orphan-root
+**142. `onFold`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 addEdgeBlocks(…): EdgeBlocks [projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:33]
-   ↳ Adds a block for each long event's start day, from its start to midnight, and its end day, from midnight to its end.
-  └─> getEventBlocks(…): CalendarEventRecord[] [projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:55]
-     ↳ The blocks one long event gets on the days shown.
-    └─> getMillisecondOfDay(date: Date, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:126]
-       ↳ The milliseconds from the zone's midnight to an instant.
+🚀 onFold(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:59]
+  └─> write(next: boolean): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:49]
+    └─> filter(…)(other: "select" | "filter" | "sort" | "group"): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:51]
 ```
 
-**146. `anonymous`** — depth ≥ 3 · orphan-root
+**143. `onUnfold`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 anonymous(…): { id: string; key: null; label: string; } | { id: string; key: string; label: string; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:44]
-  └─> getPrimaryKey(…): EventGroupKeyFieldsFragment | undefined [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:93]
-     ↳ The key an event is grouped under: by default that of its first root in order, a default root before any other.
-    └─> getRootPlace(…): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:126]
-       ↳ A key's root's place in the order of roots, past every root when it has none.
+🚀 onUnfold(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:62]
+  └─> write(next: boolean): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:49]
+    └─> filter(…)(other: "select" | "filter" | "sort" | "group"): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:51]
 ```
 
-**147. `orderByAggregates`** — depth ≥ 3 · orphan-root
+**144. `select`** — depth 3 · orphan-root
 
 ```text
-🚀 orderByAggregates(…): CalendarEventGroup[] [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:22]
-   ↳ Orders the groups by the aggregate sorts, later ones breaking ties; groups that tie keep their order.
-  └─> toSorted(…)(left: CalendarEventGroup, right: CalendarEventGroup): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:37]
-    └─> measureGroup(group: CalendarEventGroup, key: string): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:59]
-       ↳ A group's number under a count or first sort: its events, or when its first starts.
+🚀 select(…): ("select" | "filter" | "sort" | "group")[] [projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:20]
+  └─> parseFoldedStrips(value: unknown): FoldableStrip[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:318]
+     ↳ The strips a link lists as folded in one comma-separated value, in the strips' order; unknown names, and any other…
+    └─> map(…)(name: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:320]
 ```
 
-**148. `clusterEvents`** — depth ≥ 3 · orphan-root
+**145. `search`** — depth 3 · orphan-root
 
 ```text
-🚀 clusterEvents(…): ClusteredEvents [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:33]
-   ↳ Merges one group's events that start close together in a day into a counted stand-in; long events stay.
-  └─> collectRuns(…): { kept: CalendarEventRecord[]; runs: Map<string, { events: CalendarEventRecord[]; group: CalendarGroupReference; }>; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:63]
-     ↳ Sorts the events into the runs of one group and day, apart from those that stay as they are.
-    └─> toSorted(…)(left: CalendarEventRecord, right: CalendarEventRecord): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:86]
-```
-
-**149. `onToggle`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onToggle(): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:94]
-  └─> openGroup(id: string): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:55]
-    └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:56]
-```
-
-**150. `onToggle`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onToggle(): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:124]
-  └─> openGroup(id: string): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:55]
-    └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:56]
-```
-
-**151. `WeekEvent`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 WeekEvent(properties: Readonly<WeekEventProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/week-event/week-event.tsx:40]
-   ↳ Draws an hour-view event: a group block as its chip and, open, its events, else its chip, marked when a long event's…
-  └─> useWeekEdges(): UseWeekEdgesResult [projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:23]
-     ↳ Gives the week edges functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
-```
-
-**152. `Month`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 Month(properties: Readonly<MonthProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:43]
-   ↳ Renders the month: an All month bar, a weekday header, then each week's bar over its day cells.
-  └─> useMonth(): UseMonthResult [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:20]
-     ↳ Gives the month functions.
-    └─> useCalendarDays(): UseCalendarDaysResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:22]
-       ↳ Gives the calendar days functions.
-```
-
-**153. `handleAllDayModeChange`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleAllDayModeChange(mode: "expanded" | "contracted" | "grouped"): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:26]
-  └─> toAllDayChange(mode: AllDayMode): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:43]
-     ↳ The link change for the all-day row: the groups stand for none.
-    └─> toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day.utilities.ts:19]
-       ↳ Writes a state as the link's value: the groups are the default, so none.
-```
-
-**154. `search`** — depth 3 · orphan-root
-
-```text
-🚀 search(…): { skyfield?: SkySearchValue | undefined; "skyfield.altBottom"?: SkySearchValue | undefined; "skyfield.bottom"?: SkySearchValue | undefined; ... 16 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } [projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:25]
-  └─> omitOldSkyKeys(search: Partial<SkyfieldParameters>): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:42]
+🚀 search(…): { skyfield?: SkySearchValue | undefined; "skyfield.altBottom"?: SkySearchValue | undefined; "skyfield.bottom"?: SkySearchValue | undefined; ... 16 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:25]
+  └─> omitOldSkyKeys(search: Partial<SkyfieldParameters>): Partial<SkyfieldParameters> [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:42]
      ↳ A link without the old `sky` spelling of the skyfield keys, so a write leaves only the new.
-    └─> filter(…)([key]: [string, SkySearchValue | undefined]): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:47]
+    └─> filter(…)([key]: [string, SkySearchValue | undefined]): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:47]
 ```
 
-**155. `applySkyLeaf`** — depth ≥ 3 · orphan-root
+**146. `onPick`** — depth 3 · orphan-root
 
 ```text
-🚀 applySkyLeaf(…): void [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:50]
-  └─> applySkyLeaf(…): void [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:63]
-     ↳ Writes a pick from the Sky's options: one figure shown or hidden, one setting set, or the sky put back to its default.
-    └─> find(…)(candidate: SkySliderControl): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:89]
+🚀 onPick(leaf: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:44]
+  └─> pickLeaf(leaf: string, tools: SkyTools): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:109]
+     ↳ Writes a pick of a Skyfield row to the link.
+    └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:113]
 ```
 
-**156. `toSkyValue`** — depth ≥ 3 · orphan-root
+**147. `onValueChange`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 toSkyValue(…): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:54]
-  └─> toSkyValue(…): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:278]
-     ↳ What to tick for the sky: its switches, the figures drawn, each setting's nearest value and each color it is set to.
-    └─> findNearestStep(control: SkySliderControl, value: number): number [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:262]
-       ↳ The step a setting is nearest, which is the one the list ticks.
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:99]
+  └─> findToggled(previous: readonly string[], next: readonly string[]): string | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:137]
+     ↳ The one row a press added to or took from what was ticked, an added one first, as a radio swaps.
+    └─> find(…)(leaf: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:142]
 ```
 
-**157. `createDisplayItems`** — depth ≥ 3 · orphan-root
+**148. `QueryFacetEllipsis`** — depth 3 · orphan-root
 
 ```text
-🚀 createDisplayItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:49]
-   ↳ The nested choices: each part of how the calendar looks, with its own icon.
-  └─> map(…)(…): { icon: React.ReactNode; label: string; radio: true; value: string; } [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:57]
-    └─> toIcon(icon: LucideIcon): CascaderNode["icon"] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:173]
-       ↳ An icon as the element a node draws.
+🚀 QueryFacetEllipsis(properties: Readonly<QueryFacetEllipsisProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-ellipsis/query-facet-ellipsis.tsx:32]
+   ↳ Renders the ellipsis button at a facet's right, opening a menu of what the facet can do.
+  └─> useQueryFacetEllipsis(…): UseQueryFacetEllipsisResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-facet-ellipsis/use-query-facet-ellipsis.ts:25]
+     ↳ Lists a facet ellipsis's options from its capabilities: some only with a handler, the rest disabled without one.
+    └─> filter(…)(option: QueryFacetEllipsisOptionModel): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-facet-ellipsis/use-query-facet-ellipsis.ts:62]
 ```
 
-**158. `toDisplayValue`** — depth ≥ 3 · orphan-root
+**149. `QueryStripFacet`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 toDisplayValue(choices: DisplayChoices): string[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:93]
-   ↳ What to tick in the list for the choices the link makes.
-  └─> describeConstellations(words: readonly string[]): string [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:121]
-     ↳ Names a choice of figures as the list offers it, or custom when it is none of them.
-    └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:124]
-```
-
-**159. `handleValueChange`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:56]
-  └─> applyLayoutLeaf(…): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:87]
-     ↳ Writes a layout choice to the link: a layout sets the layout, and a scale sets the timeline's, showing the timeline…
-    └─> parseLayoutName(value: unknown): LayoutName | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/layout-names.utilities.ts:30]
-       ↳ Reads a value as a layout, or nothing.
-```
-
-**160. `applyGroupRules`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 applyGroupRules(…): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:43]
-   ↳ The filter with a rule per Group-picked tag root: updated, dropped or added; unchanged when nothing changes.
-  └─> listGroupPicks(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:129]
-     ↳ The tags each tag root's Group level picks, by root field; no level that picks none or spans every root.
-    └─> isPickingLevel(level: Readonly<EventGroupLevel>, known: ReadonlySet<string>): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:95]
-       ↳ Whether a level picks tags of one tag root the data has.
-```
-
-**161. `onFold`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onFold(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:63]
-  └─> write(next: boolean): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:51]
-    └─> toFoldSearch(strips: readonly FoldableStrip[]): string | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:23]
-       ↳ The link's value for the folded strips; none when none are folded.
-```
-
-**162. `onUnfold`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 onUnfold(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:66]
-  └─> write(next: boolean): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:51]
-    └─> toFoldSearch(strips: readonly FoldableStrip[]): string | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:23]
-       ↳ The link's value for the folded strips; none when none are folded.
-```
-
-**163. `renderValue`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 renderValue(context: FilterValueDisplayContext<EventFilterValue, unknown>): ReactNode [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:207]
-  └─> renderTagValue(…): ReactNode [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:118]
-     ↳ What a tag rule's chip shows: one tag with its icon, and a link mark if it has several parents, else a count.
-    └─> rootTagDisplay(field: EventFilterField, value: unknown): { icon: ReactNode; label: string; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:159]
-       ↳ Show a root's name and icon when its own ID is picked.
-```
-
-**164. `toFilterQuery`** — depth 3 · orphan-root
-
-```text
-🚀 toFilterQuery(…): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:191]
-   ↳ The filter ticked values mean: one rule per field with picks, all must hold, after the rules the list does not edit.
-  └─> listPickFields(fields: readonly EventFilterField[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:127]
-     ↳ The fields a list can filter by: those that pick among a set of values.
-    └─> filter(…)(field: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:131]
-```
-
-**165. `toFilterValue`** — depth 3 · orphan-root
-
-```text
-🚀 toFilterValue(fields: readonly EventFilterField[], query: EventFilterQuery): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:239]
-   ↳ What to tick for a filter: each value its rules pick, every row of a tag under several parents.
-  └─> listPickFields(fields: readonly EventFilterField[]): EventFilterField[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:127]
-     ↳ The fields a list can filter by: those that pick among a set of values.
-    └─> filter(…)(field: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:131]
-```
-
-**166. `FilterBaseButton`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 FilterBaseButton(properties: Readonly<FilterBaseButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-base-button/filter-base-button.tsx:36]
-   ↳ Opens the filter tree and closes it before opening the date picker.
-  └─> useFilterStrip(): UseFilterStripResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:29]
-     ↳ Gives how the filter strip draws: its chips and fold, the Filters button, the Date item's opener, and which chips stay.
-    └─> useQueryStripBase(): UseQueryStripBaseResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:16]
-       ↳ Gives how the query strips fold: each strip's fold, the count text, whether a strip is attached and the fold it draws.
-```
-
-**167. `FilterChipRow`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 FilterChipRow(properties: Readonly<FilterChipRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-chip-row.tsx:28]
-   ↳ Draws one chip per rule of the tree, nested ones included, in a row that wraps; it leaves out the Add filter button.
-  └─> useFilterStrip(): UseFilterStripResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:29]
-     ↳ Gives how the filter strip draws: its chips and fold, the Filters button, the Date item's opener, and which chips stay.
-    └─> useQueryStripBase(): UseQueryStripBaseResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:16]
-       ↳ Gives how the query strips fold: each strip's fold, the count text, whether a strip is attached and the fold it draws.
-```
-
-**168. `handleColumnsPick`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleColumnsPick(next: readonly string[]): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:57]
-  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:120]
-     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
-    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:124]
-```
-
-**169. `handleOnly`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleOnly(id: string): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:63]
-  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:120]
-     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
-    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:124]
-```
-
-**170. `handleRemove`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 handleRemove(index: number): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:66]
-  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:120]
-     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
-    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:124]
-```
-
-**171. `SelectFacetButton`** — depth ≥ 3 · orphan-root
-
-```text
-🚀 SelectFacetButton(properties: Readonly<SelectFacetButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-facet-button.tsx:27]
-   ↳ Renders one Select facet and its menu.
-  └─> useQueryStripFacet(): UseQueryStripFacetResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:17]
-     ↳ Gives the menus a chip opens: a one-row chip's list with its row picked, and a several-tag chip's with its tags ticked.
-    └─> useQueryCascader(): UseQueryCascaderResult [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:12]
+🚀 QueryStripFacet(properties: Readonly<QueryStripFacetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-strip-facet/query-strip-facet.tsx:37]
+   ↳ Renders a facet's model: its button and segments, each with its tree, and its ellipsis.
+  └─> useQueryStripFacet(): UseQueryStripFacetResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:24]
+     ↳ Gives the menus a facet opens: a one-row facet's list with its row picked, and a several-tag facet's with its tags…
+    └─> useQueryMenuItems(): UseQueryMenuItemsResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:9]
        ↳ Gives how a cascader's rows are found, kept, opened and drawn.
 ```
 
-**172. `TagIconsProvider`** — depth 3 · orphan-root
+**150. `toFilterQuery`** — depth 3 · orphan-root
+
+```text
+🚀 toFilterQuery(…): EventFilterGroup [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:303]
+   ↳ The filter ticked values mean: one rule per field with picks, all must hold, after the rules the list does not edit.
+  └─> keepRules(…): EventFilterRule[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:141]
+     ↳ The rules the list does not edit: not a pick field's own, nor an added field's whose box is clear.
+    └─> some(…)(field: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:153]
+```
+
+**151. `toFilterValue`** — depth 3 · orphan-root
+
+```text
+🚀 toFilterValue(fields: readonly EventFilterField[], query: EventFilterQuery): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:331]
+   ↳ What to tick for a filter: each value its rules pick, every row of a tag under several parents.
+  └─> toPickedValues(field: EventFilterField, picked: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:390]
+     ↳ The rows to tick for a field's picked tags: every row of each, a bare value for one no row lists.
+    └─> toRowValue(field: EventFilterField, option: EventFilterOption): string [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:416]
+       ↳ One row's value: the field and tag ids, plus the path for a tag under several parents.
+```
+
+**152. `canMoveRule`** — depth 3 · orphan-root
+
+```text
+🚀 canMoveRule(query: EventFilterQuery, id: string, step: -1 | 1): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:49]
+   ↳ Whether a top-level rule has a neighbor to swap places with, the date range, which stays first, not counting.
+  └─> listMovableSlots(query: EventFilterQuery): number[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:80]
+     ↳ The places of the top-level nodes a rule may swap with: all but the date range.
+    └─> isRequiredRule(rule: Readonly<EventFilterRule>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:73]
+       ↳ Whether a rule must stay: the date range.
+```
+
+**153. `moveRule`** — depth 3 · orphan-root
+
+```text
+🚀 moveRule(query: EventFilterQuery, id: string, step: -1 | 1): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:121]
+   ↳ The tree with a top-level rule swapped with its neighbor before or after it; unchanged when it has none.
+  └─> listMovableSlots(query: EventFilterQuery): number[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:80]
+     ↳ The places of the top-level nodes a rule may swap with: all but the date range.
+    └─> isRequiredRule(rule: Readonly<EventFilterRule>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:73]
+       ↳ Whether a rule must stay: the date range.
+```
+
+**154. `handleChange`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 handleChange(index: number, text: string): void [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:26]
+  └─> setTexts(…)(previous: string[]): string[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:27]
+    └─> map(…)(entry: string, at: number): string [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:28]
+```
+
+**155. `applyGroupRules`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 applyGroupRules(…): EventFilterGroup [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:38]
+   ↳ The filter with a rule per Group-picked tag root: updated, dropped or added; unchanged when nothing changes.
+  └─> listGroupPicks(…): Map<string, string[]> [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:124]
+     ↳ The tags each tag root's Group level picks, by root field; no level that picks none or spans every root.
+    └─> isPickingLevel(level: Readonly<EventGroupLevelInput>, known: ReadonlySet<string>): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:90]
+       ↳ Whether a level picks tags of one tag root the data has.
+```
+
+**156. `pick`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 pick(next: readonly string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:55]
+  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:162]
+     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
+    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:166]
+```
+
+**157. `anonymous`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:79]
+  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:162]
+     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
+    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:166]
+```
+
+**158. `onRemove`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 onRemove(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:82]
+  └─> toColumnIds(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:162]
+     ↳ The columns after a list click: columns still ticked keep their place, newly ticked ones follow; none means the…
+    └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:166]
+```
+
+**159. `TagIconsProvider`** — depth 3 · orphan-root
 
 ```text
 🚀 TagIconsProvider(properties: Readonly<TagIconsProviderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/tags/tag-icons-provider/tag-icons-provider.tsx:21]
    ↳ Passes each tag's icon, read once from the facets, to every pill beneath it, so no view threads them through.
-  └─> useTagIcons(facets: readonly FacetFieldsFragment[]): UseTagIconsResult [projects/caelundas/caelundas-web/src/hooks/tags/use-tag-icons/use-tag-icons.ts:11]
+  └─> useTagIcons(facets: readonly FacetFieldsFragment[]): UseTagIconsResult [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-icons/use-tag-icons.ts:11]
      ↳ Maps each root and tag with an icon, by its id, across the facets.
-    └─> useMemo(…)(): Map<string, string> [projects/caelundas/caelundas-web/src/hooks/tags/use-tag-icons/use-tag-icons.ts:15]
+    └─> useMemo(…)(): Map<string, string> [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-icons/use-tag-icons.ts:15]
 ```
 
-**173. `select`** — depth ≥ 2 · orphan-root
+**160. `handleAllDayModeChange`** — depth ≥ 3 · orphan-root
 
 ```text
-🚀 select(…): SkyfieldDrawing [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:49]
-  └─> toSkyfieldDrawing(overrides: SkyfieldOverrides): SkyfieldDrawing [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:212]
+🚀 handleAllDayModeChange(mode: "expanded" | "contracted" | "grouped"): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:26]
+  └─> toAllDayChange(mode: AllDayMode): Partial<DisplayQueryValue> [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:43]
+     ↳ The link change for the all-day row: the groups stand for none.
+    └─> toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.utilities.ts:19]
+       ↳ Writes a state as the link's value: the groups are the default, so none.
+```
+
+**161. `shouldReload`** — depth 3 · orphan-root
+
+```text
+🚀 shouldReload(…): boolean [projects/caelundas/caelundas-web/src/routes/index.tsx:74]
+  └─> getCalendarReloadKey(search: Readonly<Record<string, unknown>>): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:159]
+     ↳ The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips…
+    └─> readCalendarSearch(search: Readonly<Record<string, unknown>>): CalendarSearch [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:243]
+       ↳ Reads the calendar's own search parameters, leaving out the backdrop's, so a sky change does not re-render the page.
+```
+
+**162. `IndexEmptiness`** — depth ≥ 3 · orphan-root
+
+```text
+🚀 IndexEmptiness(…): ReactNode [projects/caelundas/caelundas-web/src/routes/index.tsx:206]
+   ↳ Renders the notice of why the window holds no events, with the ways out of it.
+  └─> useFilterQuery(options?: Readonly<UseFilterQueryOptions>): UseFilterQueryResult [projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:31]
+     ↳ Reads the link's filter and writes its finished rules in place, moving group levels; rules still being built stay here.
+    └─> useEventQueryFilterRules(): UseEventQueryFilterRulesResult [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:14]
+       ↳ Decides whether a menu pick is on, toggles its rule in the filter, and scopes the menu's rules.
+```
+
+**163. `select`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 select(…): SkyfieldDrawing [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:49]
+  └─> toSkyfieldDrawing(overrides: SkyfieldOverrides): SkyfieldDrawing [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:212]
      ↳ The link's settings but its opacities, which the page applies, so an opacity change leaves the sky as it is.
 ```
 
-**174. `flatMap(…)`** — depth 2 · orphan-root
+**164. `day`** — depth 2 · orphan-root
 
 ```text
-🚀 flatMap(…)(…): { description: string; edge: "start" | "end"; icon: string; id: string; label: string; period: DerivedPeriodId; periodLabel: string; }[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:113]
-  └─> map(…)(…): { description: string; edge: "start" | "end"; icon: string; id: string; label: string; period: DerivedPeriodId; periodLabel: string; } [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:114]
+🚀 day(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:26]
+  └─> formatShortDay(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:13]
+     ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**175. `transform(…)`** — depth 2 · orphan-root
+**165. `week`** — depth 2 · orphan-root
 
 ```text
-🚀 transform(…)(metric: unknown): string | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/use-query-parameters.constants.ts:86]
-  └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:27]
-     ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
+🚀 week(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:36]
+  └─> formatShortDay(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:13]
+     ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
 ```
 
-**176. `OutsideDataset`** — depth 2 · orphan-root
+**166. `retry`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 OutsideDataset(properties: Readonly<OutsideDatasetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-empty/outside-dataset.tsx:32]
-   ↳ Names the dates the data covers and offers to jump to the nearest of them.
-  └─> format(date: Date): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-empty/outside-dataset.tsx:40]
+🚀 retry(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:49]
+  └─> setAttempt(…)(count: number): number [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:52]
 ```
 
-**177. `EventGlyphs`** — depth ≥ 2 · orphan-root
+**167. `map(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 EventGlyphs(properties: Readonly<EventGlyphsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/event-glyphs/event-glyphs.tsx:24]
-   ↳ Draws an event's symbols as icons, one per symbol in order; a symbol with no icon is drawn as written.
-  └─> useCalendarIcons(): UseCalendarIconsResult [projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:20]
-     ↳ Gives the calendar icons functions.
+🚀 map(…)(…): { bars: { key: string; width: string; }[]; id: string; } [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.constants.ts:30]
+  └─> map(…)(width: string, position: number): { key: string; width: string; } [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.constants.ts:32]
 ```
 
-**178. `subscribeToViewport`** — depth 2 · orphan-root
+**168. `parseTimelineScale`** — depth 2 · orphan-root
 
 ```text
-🚀 subscribeToViewport(onChange: () => void): () => void [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-viewport/use-calendar-viewport.ts:50]
-   ↳ Calls back whenever the page crosses the tablet width, and returns how to stop, in the shape `useSyncExternalStore`…
-  └─> subscribeToQuery(query: string, onChange: () => void): () => void [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-viewport/use-calendar-viewport.ts:36]
-     ↳ Watches a media query, returning how to stop.
+🚀 parseTimelineScale(value: unknown): TimelineScale | undefined [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:37]
+   ↳ Reads a value as a timeline scale, or nothing when it names none.
+  └─> toLowerText(value: unknown): unknown [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:44]
+     ↳ A text in lowercase, any other value as it is.
 ```
 
-**179. `map(…)`** — depth 2 · orphan-root
+**169. `countRangeDays`** — depth 2 · orphan-root
 
 ```text
-🚀 map(…)(…): { bars: { key: string; width: string; }[]; id: string; } [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.constants.ts:27]
-  └─> map(…)(width: string, position: number): { key: string; width: string; } [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.constants.ts:29]
-```
-
-**180. `SkeletonTable`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonTable(properties: Readonly<SkeletonTableProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-table/skeleton-table.tsx:28]
-   ↳ Draws column heads, then group rows with count pills and event rows with name and time pills.
-  └─> map(…)(…): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-table/skeleton-table.tsx:55]
-```
-
-**181. `SkeletonTimeline`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonTimeline(properties: Readonly<SkeletonTimelineProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.tsx:27]
-   ↳ Draws the timeline's list of groups with their counts beside a time scale and a bar on each row.
-  └─> map(…)({ depth, id, width }: SkeletonTimelineRow): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.tsx:53]
-```
-
-**182. `SkeletonChartCard`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonChartCard(properties: Readonly<SkeletonChartCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:22]
-   ↳ Draws a chart: its icon, name and sort button, a note, and a plot of ruled columns of varied height with axis labels.
-  └─> map(…)(key: string): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:53]
-```
-
-**183. `SkeletonBars`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonBars(properties: Readonly<SkeletonBarsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-bars.tsx:28]
-   ↳ Draws the Charts' grid of chart cards, two across a wide page and one on a narrow one.
-  └─> map(…)(columns: readonly number[], index: number): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-bars.tsx:54]
-```
-
-**184. `SkeletonTotalCard`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonTotalCard(properties: Readonly<SkeletonTotalCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:24]
-   ↳ Draws a Totals card: its icon and name, a large value, a note, and a bordered subtotal for each group with a share bar.
-  └─> map(…)(…): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:53]
-```
-
-**185. `SkeletonCards`** — depth 2 · orphan-root
-
-```text
-🚀 SkeletonCards(properties: Readonly<SkeletonCardsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-cards.tsx:24]
-   ↳ Draws the Totals' grid of cards, in as many columns as the page is wide enough for.
-  └─> map(…)(key: string): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-cards.tsx:50]
-```
-
-**186. `CalendarSkeleton`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarSkeleton(properties: Readonly<CalendarSkeletonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.tsx:29]
-   ↳ Renders the shape of the layout the page opens on, shown while the events load.
-  └─> useCalendarViewport(): UseCalendarViewportResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-viewport/use-calendar-viewport.ts:10]
-     ↳ Gives the calendar viewport functions.
-```
-
-**187. `getRangeDates`** — depth 2 · orphan-root
-
-```text
-🚀 getRangeDates(anchor: Date, lastDay?: string): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:64]
-   ↳ The first and last day, as `YYYY-MM-DD`, a range layout shows.
-  └─> getRangeDays(anchor: Date, lastDay?: string): DateSpan [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:70]
-     ↳ The days a range layout shows: the anchor through the last day, up to a year, else the anchor's month.
-```
-
-**188. `getZonedMidnight`** — depth 2 · orphan-root
-
-```text
-🚀 getZonedMidnight(day: string, timeZone: string): Date [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:79]
-   ↳ The instant a `YYYY-MM-DD` day begins in a zone, which is its own midnight and not UTC's.
-  └─> getZoneOffset(at: number, timeZone: string): number [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:91]
-     ↳ How many milliseconds the zone's clock is ahead of UTC at an instant.
-```
-
-**189. `shiftDayRange`** — depth 2 · orphan-root
-
-```text
-🚀 shiftDayRange(…): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:147]
-   ↳ The span a step lands on: the next or previous month, else the same number of days on or back.
-  └─> isWholeMonth(first: string, last: string): boolean [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:134]
-     ↳ Whether a span of days, as `YYYY-MM-DD`, is one whole calendar month.
-```
-
-**190. `toTodayRange`** — depth 2 · orphan-root
-
-```text
-🚀 toTodayRange(…): { first: string; last: string; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:180]
-   ↳ The span that holds today: the month of it for a whole month, else the same number of days from today.
-  └─> isWholeMonth(first: string, last: string): boolean [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:134]
-     ↳ Whether a span of days, as `YYYY-MM-DD`, is one whole calendar month.
-```
-
-**191. `countRangeDays`** — depth 2 · orphan-root
-
-```text
-🚀 countRangeDays(range: DateRangeValue): number [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:95]
+🚀 countRangeDays(range: DateRangeValue): number [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:97]
    ↳ How many days a range holds, both ends included.
-  └─> toUtc(day: string): number [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:392]
+  └─> toUtc(day: string): number [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:409]
      ↳ A `YYYY-MM-DD` day as a UTC midnight.
 ```
 
-**192. `resolveMode`** — depth 2 · orphan-root
+**170. `resolveMode`** — depth 2 · orphan-root
 
 ```text
-🚀 resolveMode(mode: DatePickerMode, layout: LayoutName): DatePickerMode [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:339]
+🚀 resolveMode(mode: DatePickerMode, layout: LayoutName): DatePickerMode [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:356]
    ↳ The mode a layout keeps: the one asked for, or the smallest it offers.
-  └─> listOfferedModes(layout: LayoutName): DatePickerMode[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:278]
+  └─> listOfferedModes(layout: LayoutName): DatePickerMode[] [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:295]
      ↳ The modes a layout can show: none finer than the unit it draws.
 ```
 
-**193. `handleDayClick`** — depth ≥ 2 · orphan-root
+**171. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 handleDayClick(date: Date): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:78]
-  └─> handleCommit(next: DateRangeValue): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:73]
+🚀 flatMap(…)(…): { description: string; edge: "end" | "start"; icon: string; id: string; label: string; period: DerivedPeriodId; periodLabel: string; }[] [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:113]
+  └─> map(…)(…): { description: string; edge: "end" | "start"; icon: string; id: string; label: string; period: DerivedPeriodId; periodLabel: string; } [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:114]
 ```
 
-**194. `anonymous`** — depth ≥ 2 · orphan-root
+**172. `countPicked`** — depth 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:147]
-  └─> handleCommit(next: DateRangeValue): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:73]
-```
-
-**195. `createGroupColors`** — depth 2 · orphan-root
-
-```text
-🚀 createGroupColors(legend: readonly ColorLegendEntry[]): ReadonlyMap<string, string> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:118]
-   ↳ The colors of a legend by tag key, so a group finds its own.
-  └─> map(…)(entry: ColorLegendEntry): [string, string] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:121]
-```
-
-**196. `readDepth`** — depth 2 · orphan-root
-
-```text
-🚀 readDepth(item: FilterOption): number [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:59]
-   ↳ Reads how deep a tag option sits, 0 for one with no depth.
-  └─> readData(item: FilterOption): TagOptionData | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:39]
-     ↳ Reads what a tag option carries beyond its label, or nothing for an option of another kind.
-```
-
-**197. `readName`** — depth 2 · orphan-root
-
-```text
-🚀 readName(item: FilterOption): string [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:73]
-   ↳ Reads the name a tag's row shows: its own, or its label for an option that carries none.
-  └─> readData(item: FilterOption): TagOptionData | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:39]
-     ↳ Reads what a tag option carries beyond its label, or nothing for an option of another kind.
-```
-
-**198. `getEventColor`** — depth 2 · orphan-root
-
-```text
-🚀 getEventColor(event: CalendarEventRecord): null | string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-colors/use-calendar-colors.ts:48]
-   ↳ The color of an event's kind: that of its kind's rule, or none when it has no kind.
-  └─> getEventKind(event: CalendarEventRecord): EventColorRule | null [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-colors/use-calendar-colors.ts:56]
-     ↳ The kind of an event: the most specific rule any of its tags falls under, or none when no rule does.
-```
-
-**199. `paintRoots`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 paintRoots(…): LevelPainter [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:36]
-   ↳ Gives each tag root a palette color, its tags near it; an event takes its first root's. Only the roots' level paints.
-  └─> pickColor(position: number): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:196]
-     ↳ The color at a position in the palette, which starts over after its last.
-```
-
-**200. `colorOf`** — depth 2 · orphan-root
-
-```text
-🚀 colorOf(event: CalendarEventRecord): string | null [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:84]
-  └─> findRootColor(…): string | null [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:170]
-     ↳ The color of the first root an event has a tag of, from its deepest tag there.
-```
-
-**201. `week`** — depth 2 · orphan-root
-
-```text
-🚀 week(key: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants.ts:30]
-  └─> formatCalendarDay(day: string): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-format/calendar-format.utilities.ts:6]
-     ↳ Writes a `YYYY-MM-DD` day in full, such as "Wednesday, March 4, 2026".
-```
-
-**202. `CalendarToolbar`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarToolbar(properties: Readonly<CalendarToolbarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/page/calendar-toolbar/calendar-toolbar.tsx:42]
-   ↳ Renders the toolbar's controls on one line, wrapping when cramped; a phone's date selector takes its own row.
-  └─> useCalendarToolbar(): UseCalendarToolbarResult [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-toolbar/use-calendar-toolbar.ts:9]
-     ↳ Gives whether a slot the page handed the toolbar holds anything to draw.
-```
-
-**203. `formatMetricChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 formatMetricChange(…): MetricChange [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:44]
-   ↳ How a metric moved from the previous period: the change in its units, its percent, and its direction; nothing without a…
-  └─> toChangePercent(delta: number, previous: number): null | number [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:272]
-     ↳ A change as a percent of the previous value, to one decimal; none when the previous was none.
-```
-
-**204. `formatMetricValue`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 formatMetricValue(…): string [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:76]
-   ↳ A metric's number as text, by its unit: separated counts, a span of time, a percent, or a date and time in the zone.
-  └─> formatInstant(epochMilliseconds: number, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:170]
-     ↳ An instant as a date and time in a zone.
-```
-
-**205. `resolveMetrics`** — depth 2 · orphan-root
-
-```text
-🚀 resolveMetrics(…): readonly string[] [projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:257]
-   ↳ The metrics a layout shows: the link's that the catalog knows, else the layout's defaults; none until the catalog loads.
-  └─> isMetricLayout(layout: LayoutName | undefined): layout is MetricLayoutName [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/layout-names.utilities.ts:18]
-     ↳ Whether a layout measures the events, drawing metrics and not the events.
-```
-
-**206. `sortMetricGroups`** — depth 2 · orphan-root
-
-```text
-🚀 sortMetricGroups(…): readonly MetricGroup[] [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:31]
-   ↳ The tree with every level ordered by the sorts, the first sort first; the same tree when there are none.
-  └─> map(…)(…): { id: string; isPreview: boolean; key: string | null; label: string; level: number; rank: string | null; path: string | null; values: Array<{ metric: string; previous: number | null; value: number | null; }>; children?: readonly MetricGroup[]; } [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:50]
-```
-
-**207. `describeMetricGroups`** — depth 2 · orphan-root
-
-```text
-🚀 describeMetricGroups(groups: readonly MetricGroup[]): MetricTreeIds [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:111]
-   ↳ The sorted ids of every group, each one's level, and the first path: what the table's shared state is told.
-  └─> toSorted(…)(…): 0 | 1 | -1 [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:132]
-```
-
-**208. `flattenMetricGroups`** — depth 2 · orphan-root
-
-```text
-🚀 flattenMetricGroups(groups: readonly MetricGroup[], expanded: ReadonlySet<string>): MetricNode[] [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:146]
-   ↳ The groups the tree shows with some open: each open group gives way to its subgroups, and the rest show themselves, in…
-  └─> map(…)(group: MetricGroup): { ancestors: never[]; group: MetricGroup; } [projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:152]
-```
-
-**209. `next`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 next(): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:63]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:58]
-```
-
-**210. `prev`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 prev(): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:66]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:58]
-```
-
-**211. `today`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 today(): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:70]
-  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:58]
-```
-
-**212. `getDayRange`** — depth 2 · orphan-root
-
-```text
-🚀 getDayRange(from: string, timeZone: string, lastDay?: string): DayRange [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:267]
-   ↳ The range of days from one day through another, one day when no last day is given.
-  └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:25]
-     ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
-```
-
-**213. `getTableWidth`** — depth 2 · orphan-root
-
-```text
-🚀 getTableWidth(columns: readonly TableColumn[]): string [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:291]
-   ↳ The width of the table, the whole of its room or the columns' widths together if more.
-  └─> reduce(…)(sum: number, column: TableColumn): number [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:293]
-```
-
-**214. `open`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 open(parent: string, id: string, color?: string): void [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:45]
-  └─> toPickedGroup(…): PickedGroup | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:78]
-     ↳ A tree's group by id, named for the Group strip in a color; none when absent.
-```
-
-**215. `toggle`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 toggle(id: string, color?: string): void [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:52]
-  └─> toPickedGroup(…): PickedGroup | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:78]
-     ↳ A tree's group by id, named for the Group strip in a color; none when absent.
-```
-
-**216. `findMetricCatalog`** — depth 2 · orphan-root
-
-```text
-🚀 findMetricCatalog(): Promise<MetricCatalogQuery["metricCatalog"]> [projects/caelundas/caelundas-web/src/hooks/tags/use-events-api/use-events-api.ts:37]
-   ↳ Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
-  └─> queryApi(…): Promise<TResult> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:136]
-     ↳ Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports.
-```
-
-**217. `findMetrics`** — depth 2 · orphan-root
-
-```text
-🚀 findMetrics(input: MetricsInput): Promise<MetricsData> [projects/caelundas/caelundas-web/src/hooks/tags/use-events-api/use-events-api.ts:48]
-   ↳ Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
-  └─> queryApi(…): Promise<TResult> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:136]
-     ↳ Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports.
-```
-
-**218. `refetch`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 refetch(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:55]
-  └─> forgetMetrics(key: string): void [projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:100]
-     ↳ Forgets the answer kept for an input, so the next read asks the API again.
-```
-
-**219. `colorMetricGroups`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 colorMetricGroups(…): ReadonlyMap<string, string> | undefined [projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:22]
-   ↳ Colors every group by its id: a tag's own color by its key, else a shade near its parent's; none when colors are off.
-  └─> map(…)(…): { count: number; depth: number; group: MetricGroup; index: number; parent: undefined; } [projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:32]
-```
-
-**220. `limitTooltipRows`** — depth 2 · orphan-root
-
-```text
-🚀 limitTooltipRows(…): { hidden: number; shown: Row[]; } [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:276]
-   ↳ The first rows of a tooltip's list, the previous period's among them, and how many were left out.
-  └─> filter(…)(row: Row, index: number): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:281]
-```
-
-**221. `listChartSeries`** — depth 2 · orphan-root
-
-```text
-🚀 listChartSeries(bars: readonly ChartBar[]): number[] [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:290]
-   ↳ A chart's stacked series, one per stack position, so they stay few however many groups show.
-  └─> from(…)(_value: unknown, position: number): number [projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:297]
-```
-
-**222. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:135]
-  └─> handleClick(index: number, position?: number): void [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:68]
-```
-
-**223. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:155]
-  └─> handleClick(index: number, position?: number): void [projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:68]
-```
-
-**224. `MetricChart`** — depth 2 · orphan-root
-
-```text
-🚀 MetricChart(properties: Readonly<MetricChartProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/charts/components/metric-chart/metric-chart.tsx:33]
-   ↳ Renders a metric's chart: its icon, name and sort button, a column per group, and the groups as buttons.
-  └─> map(…)(bar: ChartBar): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/charts/components/metric-chart/metric-chart.tsx:85]
-```
-
-**225. `keepListedGroups`** — depth 2 · orphan-root
-
-```text
-🚀 keepListedGroups(…): EventGroupNode[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:149]
-   ↳ The groups the API listed on the page, each with the API's count; one its list lacks belongs to another page.
-  └─> indexListedCounts(listed: readonly GroupOrder[]): Map<string, number | undefined> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:131]
-     ↳ Every group the API listed, at every level, by id, with the count it gave.
-```
-
-**226. `TableNameCell`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 TableNameCell(properties: Readonly<TableNameCellProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-name-cell/table-name-cell.tsx:25]
-   ↳ Renders an event's name, led by its symbols as icons or as emojis, whichever the calendar's setting says.
-  └─> useEventLabel(): UseEventLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:16]
-     ↳ Gives the event label functions.
-```
-
-**227. `TableBodyRows`** — depth 2 · orphan-root
-
-```text
-🚀 TableBodyRows(properties: Readonly<TableBodyRowsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-body-rows/table-body-rows.tsx:31]
-   ↳ Renders each row as a group, a button that loads more, or an event.
-  └─> map(…)(row: TableRowModel): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/table/components/table-body-rows/table-body-rows.tsx:58]
-```
-
-**228. `moveListItem`** — depth 2 · orphan-root
-
-```text
-🚀 moveListItem<Item>(list: readonly Item[], index: number, step: -1 | 1): Item[] [projects/caelundas/caelundas-web/src/hooks/controls/use-chip-menu/use-chip-menu.ts:31]
-   ↳ The list with the item at an index moved one place left or right; unchanged when the move would leave it.
-  └─> filter(…)(_: Item, position: number): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-chip-menu/use-chip-menu.ts:43]
-```
-
-**229. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:94]
-  └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:95]
-```
-
-**230. `getSortDirection`** — depth 2 · orphan-root
-
-```text
-🚀 getSortDirection(sort: readonly GroupSort[], column: TableColumn): "asc" | "desc" | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:165]
-   ↳ The direction the column is the primary sort in, or nothing when another sort leads.
-  └─> getColumnSort(column: TableColumn): SortTarget | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:146]
-     ↳ The sort a column orders by: name, start, end, duration or its tag; none for a column that cannot sort.
-```
-
-**231. `describeEvent`** — depth 2 · orphan-root
-
-```text
-🚀 describeEvent(event: CalendarEventRecord): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:43]
-   ↳ Spells out an event's tag paths and its duration, for the screen readers an event's short label leaves them out for.
-  └─> map(…)(tag: EventTagFieldsFragment): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:44]
-```
-
-**232. `formatEventRange`** — depth 2 · orphan-root
-
-```text
-🚀 formatEventRange(event: Readonly<{ end: Date; start: Date; }>, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:91]
-   ↳ Writes the times an event runs between, such as "10:20 AM – 11:05 AM"; an instant is its time alone.
-  └─> formatEventTime(date: Date, timeZone: string): string [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:134]
-     ↳ Writes the time of day an instant falls on in a zone, such as "10:20 AM"; plain space, not narrow.
-```
-
-**233. `day`** — depth 2 · orphan-root
-
-```text
-🚀 day(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:26]
-  └─> formatShortDay(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:13]
-     ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
-```
-
-**234. `week`** — depth 2 · orphan-root
-
-```text
-🚀 week(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:36]
-  └─> formatShortDay(day: string): string [projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:13]
-     ↳ Writes a `YYYY-MM-DD` day at noon UTC as a short date.
-```
-
-**235. `listTimingPicks`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 listTimingPicks(…): { detail: string; icon: string; id: string; label: string; pick: EventQueryPick; }[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:32]
-   ↳ The timing rules an event can be filtered to: days, start weekday and hour, duration.
-  └─> range(day: string): EventQueryPick [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:44]
-```
-
-**236. `describe`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:62]
-  └─> toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:121]
-     ↳ The rule that adds the tag to its root's values.
-```
-
-**237. `isTagFilterable`** — depth 2 · orphan-root
-
-```text
-🚀 isTagFilterable(tag: Readonly<EventQueryTag>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:108]
-   ↳ Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
-  └─> every(…)(candidate: FacetValueFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:112]
-```
-
-**238. `listChildTags`** — depth 2 · orphan-root
-
-```text
-🚀 listChildTags(field: Pick<EventGroupField, "values">, parent?: string): string[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:129]
-   ↳ The ids of the tags directly beneath a tag, or beneath the root when none is given.
-  └─> listParentRows(…): { depth: number; prefix: string; }[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:193]
-     ↳ The depths and path prefixes of a parent's child rows; a tag under several parents has a row each.
-```
-
-**239. `isPickedRow`** — depth 2 · orphan-root
-
-```text
-🚀 isPickedRow(node: Readonly<CascaderNode>): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:119]
-   ↳ Whether a row is a pick: a tag or derived period, not the Tags row or a folder.
-  └─> isOfferedRow(node: Readonly<CascaderNode>): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:112]
-     ↳ Whether a row can be ticked: any but a folder, which only opens its tags.
-```
-
-**240. `toTaggedIds`** — depth 2 · orphan-root
-
-```text
-🚀 toTaggedIds(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:266]
-   ↳ The tag ids a click leaves ticked, a tag under several parents being one tag.
-  └─> toTagId(value: string): string [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:294]
-     ↳ The tag id a row's value holds.
-```
-
-**241. `labelGroupLevel`** — depth 2 · orphan-root
-
-```text
-🚀 labelGroupLevel(level: EventGroupLevel, fields: readonly EventGroupField[]): string [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:244]
-   ↳ The name a level's chip shows: its field's label, then the tag whose children it groups by when that is not the root's…
-  └─> find(…)(candidate: EventGroupField): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:248]
-```
-
-**242. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:71]
-  └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:82]
-```
-
-**243. `findAncestorValues`** — depth 2 · orphan-root
-
-```text
-🚀 findAncestorValues(items: readonly CascaderNode[], picked: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:39]
-   ↳ The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
-  └─> map(…)(node: CascaderNode<unknown>): { node: CascaderNode<unknown>; path: never[]; } [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:46]
-```
-
-**244. `keepHiddenValues`** — depth 2 · orphan-root
-
-```text
-🚀 keepHiddenValues(…): string[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:86]
-   ↳ The values after a change, with the earlier ones the list does not offer kept.
-  └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:99]
-```
-
-**245. `resolveExpansion`** — depth 2 · orphan-root
-
-```text
-🚀 resolveExpansion(…): CascaderExpansion [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:115]
-   ↳ The expansion props: always controlled by the owner's state so Left can close a branch.
-  └─> toExpansion(…): CascaderExpansion [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:151]
-     ↳ The cascader's expansion props, leaving out the ones not given.
-```
-
-**246. `toRows`** — depth 2 · orphan-root
-
-```text
-🚀 toRows(items: readonly CascaderNode[], radio: boolean | undefined): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:188]
-   ↳ The rows a list draws: the items, as round radios when it picks one.
-  └─> toRadioItems(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:168]
-     ↳ The rows marked to draw round radios, every branch beneath them too.
-```
-
-**247. `countPicked`** — depth 2 · orphan-root
-
-```text
-🚀 countPicked(tags: readonly string[], value: readonly string[]): number [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:46]
+🚀 countPicked(tags: readonly string[], value: readonly string[]): number [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:41]
    ↳ How many of some tags are in the picks.
-  └─> filter(…)(tag: string): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:50]
+  └─> filter(…)(tag: string): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:45]
 ```
 
-**248. `toCountBadge`** — depth 2 · orphan-root
+**173. `toggleNodeValues`** — depth 2 · orphan-root
 
 ```text
-🚀 toCountBadge(picked: number, total: number): ReactNode [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:78]
-   ↳ The chip right of a tag counting the tags beneath it that are picked over all of them; none when none are.
-  └─> toCountText(picked: number, total: number): string | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:97]
-     ↳ The count chip's text: the tags picked beneath a tag over all of them, or nothing when none is.
-```
-
-**249. `toggleNodeValues`** — depth 2 · orphan-root
-
-```text
-🚀 toggleNodeValues(value: readonly string[], tags: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:104]
+🚀 toggleNodeValues(value: readonly string[], tags: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:79]
    ↳ The picks after a menu item is pressed: its tags all cleared when all were picked, else all added.
-  └─> toNodeState(value: readonly string[], tags: readonly string[]): NodeState [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:123]
+  └─> toNodeState(value: readonly string[], tags: readonly string[]): NodeState [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:98]
      ↳ How many of a menu item's tags are picked: all, some or none.
 ```
 
-**250. `toNodeStates`** — depth 2 · orphan-root
+**174. `toNodeStates`** — depth 2 · orphan-root
 
 ```text
-🚀 toNodeStates(…): Record<NodeRelation, NodeState> [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:145]
+🚀 toNodeStates(…): Record<NodeRelation, NodeState> [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:120]
    ↳ The state of each menu item, from the tags each takes and the picks.
-  └─> toNodeState(value: readonly string[], tags: readonly string[]): NodeState [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:123]
+  └─> toNodeState(value: readonly string[], tags: readonly string[]): NodeState [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:98]
      ↳ How many of a menu item's tags are picked: all, some or none.
 ```
 
-**251. `StateBox`** — depth 2 · orphan-root
+**175. `findAncestorValues`** — depth 2 · orphan-root
+
+```text
+🚀 findAncestorValues(items: readonly CascaderNode[], picked: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:33]
+   ↳ The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
+  └─> map(…)(node: CascaderNode<unknown>): { node: CascaderNode<unknown>; path: never[]; } [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:40]
+```
+
+**176. `keepHiddenValues`** — depth 2 · orphan-root
+
+```text
+🚀 keepHiddenValues(…): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:80]
+   ↳ The values after a change, with the earlier ones the list does not offer kept.
+  └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:93]
+```
+
+**177. `toggleParentBox`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 toggleParentBox(node: CascaderNode, context: Readonly<ParentContext>): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:114]
+   ↳ The picks after a press on a parent's box: the parent itself ticked or cleared; a parent that is no pick changes…
+  └─> filter(…)(row: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:126]
+```
+
+**178. `findNextRow`** — depth 2 · orphan-root
+
+```text
+🚀 findNextRow(…): string | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:30]
+   ↳ The value of the row a step from the highlighted one, skipping disabled rows; the first or last when none is…
+  └─> filter(…)(row: QueryMenuRow): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:35]
+```
+
+**179. `toggleOpen`** — depth 2 · orphan-root
+
+```text
+🚀 toggleOpen(open: readonly string[], value: string): string[] [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:163]
+   ↳ The open branches after one opens or closes.
+  └─> filter(…)(entry: string): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:165]
+```
+
+**180. `createTreeModel`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 createTreeModel(…): QueryMenuTreeModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:40]
+  └─> buildTreeModel(…): QueryMenuTreeModel [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:67]
+     ↳ What each row draws and what a press does, from the tree's picks.
+```
+
+**181. `isPick`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 isPick(node: CascaderNode<unknown>): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:84]
+  └─> canPick(selectable: PickModel["selectable"], node: CascaderNode): boolean [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:130]
+     ↳ Whether a row can be picked by pressing it, as the list is told.
+```
+
+**182. `QueryMenuOptionButtonGroup`** — depth 2 · orphan-root
+
+```text
+🚀 QueryMenuOptionButtonGroup(properties: Readonly<QueryMenuOptionButtonGroupProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-option-button-group/query-menu-option-button-group.tsx:25]
+   ↳ Renders a menu option as a row of buttons, one per choice, the picked one filled.
+  └─> map(…)(option: QueryMenuOptionChoice): React.JSX.Element [projects/caelundas/caelundas-web/src/components/controls/query-menu-option-button-group/query-menu-option-button-group.tsx:47]
+```
+
+**183. `onChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 onChange(next: number | readonly number[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider.ts:27]
+  └─> toStep(…): number [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider.ts:49]
+     ↳ The step of the range nearest a number, to the decimals of the step, so 0.1 times 3 reads 0.3.
+```
+
+**184. `QueryOptionSlider`** — depth 2 · orphan-root
+
+```text
+🚀 QueryOptionSlider(properties: Readonly<QueryOptionSliderProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option-input/components/query-option-slider/query-option-slider.tsx:22]
+   ↳ Draws a number option as a slider with a readout, written as it is dragged.
+  └─> useQueryMenuSlider(input: Readonly<QueryMenuSliderInput>): UseQueryMenuSliderResult [projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider.ts:11]
+     ↳ Gives a slider row's number, held while dragged, and writes each step of its declared range as it is reached.
+```
+
+**185. `StateBox`** — depth 2 · orphan-root
 
 ```text
 🚀 StateBox(properties: Readonly<StateBoxProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/state-box/state-box.tsx:28]
@@ -2760,1422 +2158,1480 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Gives the box's classes: its shape, round for a radio, and its fill, solid unless empty.
 ```
 
-**252. `NodeMenu`** — depth ≥ 2 · orphan-root
+**186. `QueryOptionEllipsisButton`** — depth 2 · orphan-root
 
 ```text
-🚀 NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/node-menu/node-menu.tsx:49]
-   ↳ Renders an ellipsis button at a tag's right, opening a menu to group, sort or filter by its children, descendants or…
-  └─> useNodeMenu(): UseNodeMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:17]
+🚀 QueryOptionEllipsisButton(properties: Readonly<QueryOptionEllipsisButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-button/query-option-ellipsis-button.tsx:31]
+   ↳ Renders the ellipsis button at a row's right, which keeps its presses from reaching the row.
+  └─> useNodeMenu(): UseNodeMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:13]
      ↳ Gives a tag's menu its pick counts, item states and labels, and the press handlers that keep it from the row beneath.
 ```
 
-**253. `handleClick`** — depth ≥ 2 · orphan-root
+**187. `QueryOptionEllipsisMenu`** — depth 2 · orphan-root
 
 ```text
-🚀 handleClick(event: MouseEvent): void [projects/caelundas/caelundas-web/src/components/controls/node-menu/node-menu.tsx:68]
-  └─> setOpen(…)(previous: boolean): boolean [projects/caelundas/caelundas-web/src/components/controls/node-menu/node-menu.tsx:74]
+🚀 QueryOptionEllipsisMenu(properties: Readonly<QueryOptionEllipsisMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-menu/query-option-ellipsis-menu.tsx:20]
+   ↳ Renders the dropdown that lists a row's items, keeping its presses and keys from reaching the row.
+  └─> useNodeMenu(): UseNodeMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:13]
+     ↳ Gives a tag's menu its pick counts, item states and labels, and the press handlers that keep it from the row beneath.
 ```
 
-**254. `ParentBox`** — depth ≥ 2 · orphan-root
+**188. `QueryOptionEllipsisOption`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 ParentBox(properties: Readonly<ParentBoxProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-cascader/components/parent-box/parent-box.tsx:36]
-   ↳ Renders the box at a parent row's head: its own pick, grayed when none; pressing never opens the row.
-  └─> useParentBox(): UseParentBoxResult [projects/caelundas/caelundas-web/src/hooks/cascader/use-parent-box/use-parent-box.ts:14]
-     ↳ Gives what a parent row's box says, how it is classed, and how it keeps its keys.
+🚀 QueryOptionEllipsisOption(properties: Readonly<QueryOptionEllipsisOptionProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-option/query-option-ellipsis-option.tsx:35]
+   ↳ Renders one item of a row's menu: its icon, its box and what it does with the tags beneath.
+  └─> useNodeMenu(): UseNodeMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:13]
+     ↳ Gives a tag's menu its pick counts, item states and labels, and the press handlers that keep it from the row beneath.
 ```
 
-**255. `toRowItems`** — depth ≥ 2 · orphan-root
+**189. `QueryOptionEllipsis`** — depth 2 · orphan-root
 
 ```text
-🚀 toRowItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:76]
-  └─> buildRowItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:146]
-     ↳ The rows of a multi-pick list: radios for one pick, parent boxes, counts and menus as configured.
+🚀 QueryOptionEllipsis(properties: Readonly<QueryOptionEllipsisProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis/query-option-ellipsis.tsx:38]
+   ↳ Renders the ellipsis at a branch row's right, opening a menu to act on its children, descendants or leaves.
+  └─> useNodeMenu(): UseNodeMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:13]
+     ↳ Gives a tag's menu its pick counts, item states and labels, and the press handlers that keep it from the row beneath.
 ```
 
-**256. `toSharedProperties`** — depth ≥ 2 · orphan-root
+**190. `handleClick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 toSharedProperties(context: Parameters<typeof buildSharedProperties>[1]): SharedProperties [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:81]
-  └─> buildSharedProperties(…): SharedProperties [projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:181]
-     ↳ The properties every cascader of the list shares: its expansion, its search and its fixed settings.
+🚀 handleClick(event: MouseEvent): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis/query-option-ellipsis.tsx:52]
+  └─> setOpen(…)(previous: boolean): boolean [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis/query-option-ellipsis.tsx:58]
 ```
 
-**257. `ChipMenu`** — depth ≥ 2 · orphan-root
+**191. `QueryMenuList`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/chip/components/chip-menu/chip-menu.tsx:51]
-   ↳ Renders an ellipsis button opening a menu to reverse, move, keep only, fold or remove a chip, and collapse or expand…
-  └─> useChipMenu(): UseChipMenuResult [projects/caelundas/caelundas-web/src/hooks/controls/use-chip-menu/use-chip-menu.ts:13]
-     ↳ Gives a chip's menu what it needs to move a list item one place and to name its Reverse item.
+🚀 QueryMenuList(properties: Readonly<QueryMenuListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:34]
+   ↳ Renders a tree's rows in a scrolling list, keeping the highlighted row in view.
+  └─> useEffect(…)(): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:56]
 ```
 
-**258. `StripChip`** — depth 2 · orphan-root
+**192. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 StripChip(properties: Readonly<StripChipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/chip/components/strip-chip/strip-chip.tsx:50]
-   ↳ Renders a strip chip as its name, opening the tags beneath it, with an ellipsis menu to reverse, move, keep only or…
-  └─> useStripChip(label: string, direction: "asc" | "desc" | undefined): UseStripChipResult [projects/caelundas/caelundas-web/src/hooks/controls/use-strip-chip/use-strip-chip.ts:10]
-     ↳ Names a sorted chip's direction: its arrow, button label and the direction Reverse turns to.
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:88]
+  └─> pressRow(…)(): void [projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:89]
 ```
 
-**259. `createMetricSortItems`** — depth 2 · orphan-root
+**193. `transform(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 createMetricSortItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:157]
-   ↳ The choices the metric layouts offer: the tag order, the name, then each metric measured, which orders the groups by…
-  └─> addMetricItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:110]
-     ↳ Adds a row for each metric slug the catalog has, which orders the groups by its value.
+🚀 transform(…)(metric: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:122]
+  └─> toMetricSlug(value: unknown): string | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:30]
+     ↳ A metric's slug as a link wrote it: a slug, or an old name taken for its slug; nothing for anything else.
 ```
 
-**260. `anonymous`** — depth ≥ 2 · orphan-root
+**194. `forgiving(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:287]
-  └─> filter(…)(_: GroupSort, position: number): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:291]
+🚀 forgiving(…)(value: unknown): "c" | "e" | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:210]
+  └─> toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.utilities.ts:19]
+     ↳ Writes a state as the link's value: the groups are the default, so none.
 ```
 
-**261. `anonymous`** — depth ≥ 2 · orphan-root
+**195. `forgiving(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:105]
-  └─> find(…)(item: EventQueryItem): boolean [projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:107]
-```
-
-**262. `CalendarEventRow`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarEventRow(properties: Readonly<CalendarEventRowProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/calendar-event-row/calendar-event-row.tsx:34]
-   ↳ Renders one event as a list row: time, color, symbols, name, then its duration and tags as pills.
-  └─> useCalendarFormat(): UseCalendarFormatResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:15]
-     ↳ Gives the calendar format functions.
-```
-
-**263. `getVirtualWindow`** — depth 2 · orphan-root
-
-```text
-🚀 getVirtualWindow(input: VirtualWindowInput): VirtualWindow [projects/caelundas/caelundas-web/src/hooks/events/use-virtual-window/use-virtual-window.ts:71]
-   ↳ Picks the rows shown for a scroll position, plus overscan on each side, found by binary search over the offsets.
-  └─> findFirstRowEndingAfter(offsets: readonly number[], pixel: number): number [projects/caelundas/caelundas-web/src/hooks/events/use-virtual-window/use-virtual-window.ts:31]
-     ↳ The first row whose bottom edge lies below a pixel, or the row count when none does.
-```
-
-**264. `handleScroll`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleScroll(event: UIEvent<HTMLDivElement>): void [projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:86]
-  └─> setAnswered(…)(): (() => void) | undefined [projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:98]
-```
-
-**265. `handleEventClick`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleEventClick(occurrence: GanttOccurrence<TimelineBar>): void [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog.ts:57]
-  └─> describeBar(bar: TimelineBar | undefined): OpenedBar | undefined [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog.ts:28]
-     ↳ What opens when a marker is clicked: the events it holds, titled by their count, or by the name of the one event.
-```
-
-**266. `CalendarEventCard`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarEventCard(properties: Readonly<CalendarEventCardProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/events/calendar-event-card/calendar-event-card.tsx:25]
-   ↳ Renders an event's hover card: its symbols, English name, when it is, and tags as pills, laid out by the card it sits…
-  └─> useCalendarFormat(): UseCalendarFormatResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:15]
-     ↳ Gives the calendar format functions.
-```
-
-**267. `EventChip`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 EventChip(properties: Readonly<EventChipProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/chip/components/event-chip/event-chip.tsx:36]
-   ↳ Draws an event as its glyphs, with a tooltip of its name; a screen reader gets the name and description in full.
-  └─> useEventLabel(): UseEventLabelResult [projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:16]
-     ↳ Gives the event label functions.
-```
-
-**268. `getVisibleTimelineRows`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 getVisibleTimelineRows(…): ReadonlySet<string> | null [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:27]
-   ↳ Ids of rows on screen plus a few beyond each edge; `null` until laid out, when every row counts as visible.
-  └─> map(…)(row: TimelineRowBox): number [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:36]
-```
-
-**269. `isSameRowSet`** — depth 2 · orphan-root
-
-```text
-🚀 isSameRowSet(left: null | ReadonlySet<string>, right: null | ReadonlySet<string>): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:57]
-   ↳ Whether two sets of visible rows hold the same ids, so a scroll that reveals no new row draws nothing again.
-  └─> every(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:65]
-```
-
-**270. `windowTimelineBars`** — depth 2 · orphan-root
-
-```text
-🚀 windowTimelineBars(…): GanttEvent<TimelineBar>[] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:71]
-   ↳ Bars of the visible rows only, or every bar while all rows count as visible.
-  └─> filter(…)(bar: GanttEvent<TimelineBar>): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:79]
-```
-
-**271. `toUngroupedRows`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 toUngroupedRows(events: readonly CalendarEventRecord[]): TimelineRows [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-ungrouped-rows/use-ungrouped-rows.ts:28]
-   ↳ Every event on the one row an ungrouped timeline has.
-  └─> toGanttEvent(…): GanttEvent<TimelineBar> [projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-ungrouped-rows/use-ungrouped-rows.ts:58]
-     ↳ One event drawn in one row: read-only, colored as the data colors it, and carrying its record for the bar to render.
-```
-
-**272. `TimelineNavigation`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 TimelineNavigation(properties: Readonly<TimelineNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/timeline/components/timeline-navigation/timeline-navigation.tsx:24]
-   ↳ Reports the timeline's own navigation, which only a child of the Gantt can read, to the toolbar above it, and draws…
-  └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/timeline/components/timeline-navigation/timeline-navigation.tsx:40]
-```
-
-**273. `toGroupSort`** — depth 2 · orphan-root
-
-```text
-🚀 toGroupSort(…): CellGroupOrdering [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:295]
-   ↳ What a sort asks of a cell's groups: whether the API ordered the events, and the sorts that measure a group.
-  └─> some(…)(level: GroupSort): boolean [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:313]
-```
-
-**274. `CalendarDayLink`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarDayLink(properties: Readonly<CalendarDayLinkProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-day-link/calendar-day-link.tsx:55]
-   ↳ A day's heading: a button opening the layout below it, and a menu of the day, week and month on a right click.
-  └─> useDayLevels(): UseDayLevelsResult [projects/caelundas/caelundas-web/src/hooks/page/use-day-levels/use-day-levels.ts:12]
-     ↳ Gives the day levels functions.
-```
-
-**275. `getMonthGrid`** — depth 2 · orphan-root
-
-```text
-🚀 getMonthGrid(anchor: Date): MonthGrid [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:155]
-   ↳ The weeks a month draws: from the Sunday on or before its first day to the Saturday on or after its last.
-  └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:25]
-     ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
-```
-
-**276. `getWeekNumber`** — depth 2 · orphan-root
-
-```text
-🚀 getWeekNumber(sunday: string): number [projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:182]
-   ↳ The ISO number of the week a Sunday begins, the one of its Thursday.
-  └─> addCalendarDays(day: string, count: number): string [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:25]
-     ↳ The calendar day a number of days after a `YYYY-MM-DD` one, or before it for a negative number.
-```
-
-**277. `getSubGroups`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 getSubGroups(…): SubGroups [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:42]
-   ↳ The groups nested in a group: the next level that splits its events by a key; none for the default grouping.
-  └─> some(…)(candidate: CalendarEventGroup): boolean [projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:67]
-```
-
-**278. `CalendarGroupList`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarGroupList(properties: Readonly<CalendarGroupListProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.tsx:35]
-   ↳ Lists a group's events as outlined pills that fill in and wrap, every one of them.
-  └─> useNameTint(): UseNameTintResult [projects/caelundas/caelundas-web/src/hooks/params/use-name-tint/use-name-tint.ts:11]
-     ↳ Gives the name tint functions.
-```
-
-**279. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.tsx:126]
-  └─> setToggled(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.tsx:127]
-```
-
-**280. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(value: unknown): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-control.tsx:105]
-  └─> find(…)(candidate: "expanded" | "contracted" | "grouped"): boolean [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-control.tsx:107]
-```
-
-**281. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:143]
-  └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:144]
-```
-
-**282. `CalendarBlockEvent`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 CalendarBlockEvent(properties: Readonly<CalendarBlockEventProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-block-event.tsx:27]
-   ↳ Draws one event as a card at its own start, with its times and its right-click menu.
-  └─> useCalendarFormat(): UseCalendarFormatResult [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:15]
-     ↳ Gives the calendar format functions.
-```
-
-**283. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(next: AllDayMode): void [projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:88]
-  └─> setBarModes(…)(…): Map<string, "expanded" | "contracted" | "grouped"> [projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:89]
-```
-
-**284. `WeekNavigation`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 WeekNavigation(properties: Readonly<WeekNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/week/week-navigation.tsx:24]
-   ↳ Reports the event calendar's own navigation, which only a child of the calendar can read, to the toolbar above it, and…
-  └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/week/week-navigation.tsx:40]
-```
-
-**285. `retry`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 retry(): void [projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:49]
-  └─> setAttempt(…)(count: number): number [projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:52]
-```
-
-**286. `write`** — depth 2 · orphan-root
-
-```text
-🚀 write(change: Readonly<LayoutChange>, replace?: boolean): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout-writer/use-layout-writer.ts:18]
-  └─> mergeLayoutSearch(change: Readonly<LayoutChange>): (previous: LayoutChange) => LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout-writer/use-layout-writer.ts:33]
-     ↳ A navigation's search updater: the link as it was, with a layout change written over it.
-```
-
-**287. `handleDateChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleDateChange(date: Date): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:35]
-  └─> toDateChange(date: Date, zone: string): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:24]
-     ↳ The link change for a new day, read in the data's zone; a new day is a new list, so its pages start over.
-```
-
-**288. `handleColorsChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleColorsChange(enabled: boolean): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:29]
-  └─> toColorsChange(enabled: boolean): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:50]
-     ↳ The link change for the colors: on is the default, so it leaves the key out.
-```
-
-**289. `handleSymbolsChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleSymbolsChange(symbols: CalendarSymbols): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:32]
-  └─> toSymbolsChange(symbols: CalendarSymbols): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:57]
-     ↳ The link change for the symbols: the icons stand for none.
-```
-
-**290. `handleCompareChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleCompareChange(enabled: boolean): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:26]
-  └─> toCompareChange(enabled: boolean): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:50]
-     ↳ The link change for the comparison: on is written, off leaves it out.
-```
-
-**291. `handleDayOpen`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleDayOpen(layout: DayLevel, day: string): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:30]
-  └─> toDayOpenChange(layout: LayoutName, day: string): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:57]
-     ↳ The link change for opening the layout below a day: its day, with the range's end and pages left behind.
-```
-
-**292. `handleLayoutChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleLayoutChange(…): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:33]
-  └─> toLayoutChange(layout: LayoutName): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:70]
-     ↳ The link change for a layout: the range's end stays behind with it.
-```
-
-**293. `handleScaleChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleScaleChange(scale: "month" | "week" | "day" | "year"): void [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:39]
-  └─> toScaleChange(scale: TimelineScale): LayoutChange [projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:82]
-     ↳ The link change for the timeline's scale.
-```
-
-**294. `listShown`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 listShown(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:24]
-  └─> listShownFigures(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:82]
-     ↳ The names of the constellations a choice of figures draws.
-```
-
-**295. `toResetChange`** — depth 2 · orphan-root
-
-```text
-🚀 toResetChange(): SkySearchChange [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:196]
-   ↳ The change the Default button makes: every key the menu sets, removed.
-  └─> map(…)(key: keyof SkyfieldParameters): [keyof SkyfieldParameters, undefined] [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:197]
-```
-
-**296. `toSkyParameterChange`** — depth 2 · orphan-root
-
-```text
-🚀 toSkyParameterChange(key: SkyParameterKey, value: number | string): SkySearchChange [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:204]
-   ↳ The change that writes one setting, or removes it when it is set back to its default, so a link names only what differs.
-  └─> isDefault(key: SkyParameterKey, value: number | string): boolean [projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:56]
-     ↳ Whether a value is its key's default, a color in any case.
-```
-
-**297. `applyDisplayLeaf`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 applyDisplayLeaf(leaf: string, context: Parameters<typeof writeDisplayLeaf>[2]): void [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:39]
-  └─> writeDisplayLeaf(…): void [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:180]
-     ↳ Writes a choice to the link: a switch flips, and one of several is set, so clearing the one set changes nothing.
-```
-
-**298. `findToggledLeaf`** — depth 2 · orphan-root
-
-```text
-🚀 findToggledLeaf(previous: readonly string[], next: readonly string[]): string | undefined [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:153]
-   ↳ The one choice a click added to or took from what was ticked.
-  └─> filter(…)(leaf: string): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:158]
-```
-
-**299. `constellations`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 constellations(): void [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:212]
-  └─> find(…)(…): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:214]
-```
-
-**300. `handleValueChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/page/calendar-display-menu/calendar-display-menu.tsx:71]
-  └─> applyLeaf(leaf: string): void [projects/caelundas/caelundas-web/src/components/page/calendar-display-menu/calendar-display-menu.tsx:64]
-```
-
-**301. `handleExpandedChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleExpandedChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:63]
-  └─> toForcedBranches(layout: LayoutName): string[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:135]
-     ↳ The branches that stay open whatever is closed: the timeline while it is the layout.
-```
-
-**302. `handleFoldChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleFoldChange(next: string | undefined): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/use-folding.ts:28]
-  └─> toFoldChange(fold: string | undefined): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/use-folding.ts:39]
-     ↳ The link change for the folded strips: none folded leaves the key out.
-```
-
-**303. `describeAlsoUnder`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 describeAlsoUnder(item: FilterOption): AlsoUnder | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:24]
-   ↳ A short "also Benefic" and a title of full paths for a tag under several parents; none otherwise.
-  └─> map(…)(path: string): string [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:32]
-```
-
-**304. `handleChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/controls/filter-tag-editor/filter-tag-editor.tsx:69]
-  └─> map(…)(item: string): string [projects/caelundas/caelundas-web/src/components/controls/filter-tag-editor/filter-tag-editor.tsx:73]
-```
-
-**305. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(event: React.ChangeEvent<HTMLInputElement, HTMLInputElement>): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:76]
-  └─> handleChange(index: 0 | 1, day: string): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:42]
-```
-
-**306. `anonymous`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 anonymous(event: React.ChangeEvent<HTMLInputElement, HTMLInputElement>): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:88]
-  └─> handleChange(index: 0 | 1, day: string): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:42]
-```
-
-**307. `isSameEventFilter`** — depth 2 · orphan-root
-
-```text
-🚀 isSameEventFilter(…): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:52]
-   ↳ Whether two filter trees hold the same content in any key order: a link is parsed into new objects on every navigation.
-  └─> normalizeEventFilter(group: LooseEventFilterGroup): EventFilterQuery [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities.ts:10]
+🚀 forgiving(…)(value: unknown): EventFilterGroup | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:226]
+  └─> normalizeEventFilter(group: LooseEventFilterGroup): EventFilterQuery [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:292]
      ↳ Rebuilds a filter tree with keys in one fixed order and no unset `negated`, so equal trees write equal JSON.
 ```
 
-**308. `handleTreeViewSelect`** — depth ≥ 2 · orphan-root
+**196. `forgiving(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 handleTreeViewSelect(next: EventFilterQuery): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:65]
-  └─> handleFilterChange(next: EventFilterQuery): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:46]
+🚀 forgiving(…)(…): { field: string; depth?: number | undefined; parent?: string | undefined; tags?: string[] | undefined; }[] | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:233]
+  └─> flatMap(…)(…): never[] | { field: string; depth?: number | undefined; parent?: string | undefined; tags?: string[] | undefined; } [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:237]
 ```
 
-**309. `search`** — depth ≥ 2 · orphan-root
+**197. `preprocess(…)`** — depth 2 · orphan-root
 
 ```text
-🚀 search(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:50]
-  └─> toColumnsSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:69]
-     ↳ The link after a column change: a column no longer shown keeps no sort, and the first page returns.
+🚀 preprocess(…)(search: unknown): unknown [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:282]
+  └─> withOldSkyKeys(search: unknown): unknown [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:395]
+     ↳ The search with each old `sky` key's value under its `skyfield` key, unless that already holds one.
 ```
 
-**310. `handleMetricsChange`** — depth ≥ 2 · orphan-root
+**198. `readDepth`** — depth 2 · orphan-root
 
 ```text
-🚀 handleMetricsChange(next: readonly string[] | undefined): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:54]
-  └─> toMetricsChange(metrics: readonly string[] | undefined): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:94]
-     ↳ The link change for the metrics: none are the layout's defaults, so an empty list is dropped.
+🚀 readDepth(item: EventFilterOption): number [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:59]
+   ↳ Reads how deep a tag option sits, 0 for one with no depth.
+  └─> readData(item: EventFilterOption): TagOptionData | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:39]
+     ↳ Reads what a tag option carries beyond its label, or nothing for an option of another kind.
 ```
 
-**311. `StripFoldButton`** — depth ≥ 2 · orphan-root
+**199. `readName`** — depth 2 · orphan-root
 
 ```text
-🚀 StripFoldButton(properties: Readonly<StripFoldButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/components/strip-fold-button/strip-fold-button.tsx:32]
+🚀 readName(item: EventFilterOption): string [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:73]
+   ↳ Reads the name a tag's row shows: its own, or its label for an option that carries none.
+  └─> readData(item: EventFilterOption): TagOptionData | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:39]
+     ↳ Reads what a tag option carries beyond its label, or nothing for an option of another kind.
+```
+
+**200. `week`** — depth 2 · orphan-root
+
+```text
+🚀 week(key: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants.ts:30]
+  └─> formatCalendarDay(day: string): string [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-format/calendar-format.utilities.ts:6]
+     ↳ Writes a `YYYY-MM-DD` day in full, such as "Wednesday, March 4, 2026".
+```
+
+**201. `colorOf`** — depth 2 · orphan-root
+
+```text
+🚀 colorOf(event: CalendarEventRecord): string | null [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:102]
+  └─> some(…)({ key }: EventGroupKeyFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:106]
+```
+
+**202. `listTimingPicks`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 listTimingPicks(…): { detail: string; icon: string; id: string; label: string; pick: EventQueryPick; }[] [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:32]
+   ↳ The timing rules an event can be filtered to: days, start weekday and hour, duration.
+  └─> range(day: string): EventQueryPick [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:44]
+```
+
+**203. `describe`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 describe(…): { checked: boolean; id: string; onSelect: () => void; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:62]
+  └─> toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:121]
+     ↳ The rule that adds the tag to its root's values.
+```
+
+**204. `isTagFilterable`** — depth 2 · orphan-root
+
+```text
+🚀 isTagFilterable(tag: Readonly<EventQueryTag>): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:108]
+   ↳ Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
+  └─> every(…)(candidate: FacetValueFieldsFragment): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:112]
+```
+
+**205. `listChildTags`** — depth 2 · orphan-root
+
+```text
+🚀 listChildTags(field: Pick<EventGroupField, "values">, parent?: null | string): string[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:129]
+   ↳ The ids of the tags directly beneath a tag, or beneath the root when none is given.
+  └─> listParentRows(…): { depth: number; prefix: string; }[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:193]
+     ↳ The depths and path prefixes of a parent's child rows; a tag under several parents has a row each.
+```
+
+**206. `labelGroupLevel`** — depth 2 · orphan-root
+
+```text
+🚀 labelGroupLevel(level: EventGroupLevelInput, fields: readonly EventGroupField[]): string [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:138]
+   ↳ The name a level's facet shows: its field's label, then the tag whose children it groups by when that is not the root's…
+  └─> find(…)(candidate: EventGroupField): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:142]
+```
+
+**207. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:71]
+  └─> filter(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:82]
+```
+
+**208. `moveListItem`** — depth 2 · orphan-root
+
+```text
+🚀 moveListItem<Item>(list: readonly Item[], index: number, step: -1 | 1): Item[] [projects/caelundas/caelundas-web/src/hooks/controls/use-facet-menu/use-facet-menu.ts:32]
+   ↳ The list with the item at an index moved one place left or right; unchanged when the move would leave it.
+  └─> filter(…)(_: Item, position: number): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-facet-menu/use-facet-menu.ts:44]
+```
+
+**209. `isPickedRow`** — depth 2 · orphan-root
+
+```text
+🚀 isPickedRow(node: Readonly<CascaderNode>): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:47]
+   ↳ Whether a row is a pick: a tag or derived period, not the Tags row or a folder.
+  └─> isOfferedRow(node: Readonly<CascaderNode>): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:40]
+     ↳ Whether a row can be ticked: any but a folder, which only opens its tags.
+```
+
+**210. `toTaggedIds`** — depth 2 · orphan-root
+
+```text
+🚀 toTaggedIds(next: readonly string[], previous: readonly string[]): string[] [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:113]
+   ↳ The tag ids a click leaves ticked, a tag under several parents being one tag.
+  └─> toTagId(value: string): string [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:141]
+     ↳ The tag id a row's value holds.
+```
+
+**211. `createMetricSortItems`** — depth 2 · orphan-root
+
+```text
+🚀 createMetricSortItems(…): CascaderNode<unknown>[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:150]
+   ↳ The choices the metric layouts offer: the tag order, then the name and each metric measured beneath Metrics.
+  └─> nestMetrics(items: readonly CascaderNode[]): CascaderNode[] [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:180]
+     ↳ Moves every key but the tag order beneath a Metrics row, which only opens.
+```
+
+**212. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:319]
+  └─> filter(…)(_: QuerySortLevel, position: number): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:323]
+```
+
+**213. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(next: string[]): void [projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:104]
+  └─> find(…)(item: EventQueryItem): boolean [projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:106]
+```
+
+**214. `onToggle`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 onToggle(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:101]
+  └─> setToggled(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:102]
+```
+
+**215. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(value: unknown): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-control.tsx:105]
+  └─> find(…)(candidate: "expanded" | "contracted" | "grouped"): boolean [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-control.tsx:107]
+```
+
+**216. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:138]
+  └─> setOpen(…)(previous: ReadonlySet<string>): Set<string> [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:139]
+```
+
+**217. `WeekNavigation`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 WeekNavigation(properties: Readonly<WeekNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/week-navigation/week-navigation.tsx:24]
+   ↳ Reports the event calendar's own navigation, which only a child of the calendar can read, to the toolbar above it, and…
+  └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/week-navigation/week-navigation.tsx:40]
+```
+
+**218. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(next: AllDayMode): void [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month-bands/use-month-bands.ts:31]
+  └─> setBarModes(…)(…): Map<string, "expanded" | "contracted" | "grouped"> [projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month-bands/use-month-bands.ts:32]
+```
+
+**219. `next`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 next(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:94]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+```
+
+**220. `prev`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 prev(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:97]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+```
+
+**221. `today`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 today(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:101]
+  └─> apply(range: { first: string; last: string; }): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:89]
+```
+
+**222. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:136]
+  └─> handleClick(index: number, position?: number): void [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:69]
+```
+
+**223. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(_data: unknown, index: number): void [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:156]
+  └─> handleClick(index: number, position?: number): void [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:69]
+```
+
+**224. `MetricChart`** — depth 2 · orphan-root
+
+```text
+🚀 MetricChart(properties: Readonly<MetricChartProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/metric-chart/metric-chart.tsx:38]
+   ↳ Renders a metric's chart: its icon, name and sort button, a column per group, and the groups as buttons.
+  └─> map(…)(bar: ChartBar): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/metric-chart/metric-chart.tsx:94]
+```
+
+**225. `TableBodyRows`** — depth 2 · orphan-root
+
+```text
+🚀 TableBodyRows(properties: Readonly<TableBodyRowsProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-body-rows/table-body-rows.tsx:34]
+   ↳ Renders each row as a group, a button that loads more, or an event.
+  └─> map(…)(row: TableRowModel): React.JSX.Element [projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-body-rows/table-body-rows.tsx:61]
+```
+
+**226. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:63]
+  └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:64]
+```
+
+**227. `TimelineNavigation`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 TimelineNavigation(properties: Readonly<TimelineNavigationProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:24]
+   ↳ Reports the timeline's own navigation, which only a child of the Gantt can read, to the toolbar above it, and draws…
+  └─> useLayoutEffect(…)(): void [projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:40]
+```
+
+**228. `search`** — depth 2 · orphan-root
+
+```text
+🚀 search(…): { fold: string | undefined; layout?: "table" | "day" | "month" | "week" | "timeline" | "charts" | "totals" | undefined; "layout.ad"?: "c" | "e" | undefined | undefined; "layout.colors"?: false | undefined | undefined; ... 31 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } [projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:31]
+  └─> toFoldSearch(strips: readonly FoldableStrip[]): string | undefined [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:331]
+     ↳ The link's value for the folded strips; none when none are folded.
+```
+
+**229. `onReset`** — depth 2 · orphan-root
+
+```text
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:34]
+  └─> onChange(strips: readonly ("select" | "filter" | "sort" | "group")[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:27]
+```
+
+**230. `select`** — depth 2 · orphan-root
+
+```text
+🚀 select(…): DisplayQueryValue [projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:20]
+  └─> toDisplayValue(parameters: DisplayQueryValue): DisplayQueryValue [projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:57]
+     ↳ The display keys a parsed link names, none being absent rather than undefined.
+```
+
+**231. `onReset`** — depth 2 · orphan-root
+
+```text
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:33]
+  └─> onChange(change: Partial<DisplayQueryValue>): void [projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:27]
+```
+
+**232. `select`** — depth 2 · orphan-root
+
+```text
+🚀 select(…): LayoutQueryValue [projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:21]
+  └─> toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue [projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:61]
+     ↳ The layout keys a parsed link names, none being absent rather than undefined.
+```
+
+**233. `onReset`** — depth 2 · orphan-root
+
+```text
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:34]
+  └─> onChange(change: LayoutQueryChange, replace?: boolean): void [projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:28]
+```
+
+**234. `listShown`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 listShown(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:24]
+  └─> listShownFigures(…): Set<string> [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:82]
+     ↳ The names of the constellations a choice of figures draws.
+```
+
+**235. `toResetChange`** — depth 2 · orphan-root
+
+```text
+🚀 toResetChange(): SkySearchChange [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:196]
+   ↳ The change the Default button makes: every key the menu sets, removed.
+  └─> map(…)(key: keyof SkyfieldParameters): [keyof SkyfieldParameters, undefined] [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:197]
+```
+
+**236. `toSkyParameterChange`** — depth 2 · orphan-root
+
+```text
+🚀 toSkyParameterChange(key: SkyParameterKey, value: number | string): SkySearchChange [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:204]
+   ↳ The change that writes one setting, or removes it when it is set back to its default, so a link names only what differs.
+  └─> isDefault(key: SkyParameterKey, value: number | string): boolean [projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:56]
+     ↳ Whether a value is its key's default, a color in any case.
+```
+
+**237. `QueryFacetButton`** — depth 2 · orphan-root
+
+```text
+🚀 QueryFacetButton(properties: Readonly<QueryFacetButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-button/query-facet-button.tsx:39]
+   ↳ Renders a facet as a button of its swatch, icon, label and direction arrow.
+  └─> useQueryFacet(label: string, direction: SortDirection | undefined): UseQueryFacetResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-facet/use-query-facet.ts:11]
+     ↳ Names a facet button's direction: its arrow, label and the direction Reverse turns to; nothing for a facet with none.
+```
+
+**238. `createFacetMenu`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 createFacetMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:31]
+  └─> toFacetMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:58]
+     ↳ The menu of a one-row facet: the whole list, its row picked, the newly picked row handed on.
+```
+
+**239. `createTagsMenu`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 createTagsMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:35]
+  └─> toTagsMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:148]
+     ↳ The menu of a several-tag facet: the whole list, its tags ticked, a box press handed on.
+```
+
+**240. `onValueChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:72]
+  └─> find(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:74]
+```
+
+**241. `QueryFacet`** — depth 2 · orphan-root
+
+```text
+🚀 QueryFacet(properties: Readonly<QueryFacetProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/query-facet.tsx:41]
+   ↳ Renders one facet as its button and segments joined to an optional ellipsis, each opening its menu.
+  └─> map(…)(segment: QueryFacetSegmentProperties): React.JSX.Element [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/query-facet.tsx:71]
+```
+
+**242. `QueryFacetFoldedButton`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 QueryFacetFoldedButton(properties: Readonly<QueryFacetFoldedButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-folded-button/query-facet-folded-button.tsx:30]
    ↳ Renders the second button of a folded strip, counting the facets folded away, which unfolds the strip when pressed.
-  └─> useQueryStripBase(): UseQueryStripBaseResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:16]
+  └─> useQueryStrip(): UseQueryStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:14]
      ↳ Gives how the query strips fold: each strip's fold, the count text, whether a strip is attached and the fold it draws.
 ```
 
-**312. `findRuleOperator`** — depth ≥ 2 · orphan-root
+**243. `QueryStripView`** — depth 2 · orphan-root
 
 ```text
-🚀 findRuleOperator(…): FilterOperator | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:68]
-   ↳ The operator a rule holds, among those its field offers; none for a field the schema lacks.
-  └─> find(…)(candidate: FilterOperator): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:75]
+🚀 QueryStripView(properties: Readonly<QueryStripViewProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:43]
+   ↳ Renders a strip's model: the opener with its tree, then each facet with its tree and ellipsis.
+  └─> toOpenChange(key: string): (open: boolean) => void [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:69]
 ```
 
-**313. `moveRuleField`** — depth 2 · orphan-root
+**244. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 moveRuleField(…): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:98]
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:61]
+  └─> setOpenKey(…)(current: string | undefined): string | undefined [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:65]
+```
+
+**245. `anonymous`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 anonymous(open: boolean): void [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:69]
+  └─> setOpenKey(…)(current: string | undefined): string | undefined [projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:70]
+```
+
+**246. `moveRuleField`** — depth 2 · orphan-root
+
+```text
+🚀 moveRuleField(…): EventFilterGroup [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-facet/use-filter-field-facet.ts:85]
    ↳ Moves a rule to another field with that field's operator and no values; no field is filtered twice.
-  └─> listRules(nodes: readonly EventFilterNode[]): EventFilterRule[] [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:81]
+  └─> listRules(nodes: readonly EventFilterNode[]): EventFilterRule[] [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-facet/use-filter-field-facet.ts:68]
      ↳ Every rule of a tree, nested ones included.
 ```
 
-**314. `createFacetMenu`** — depth ≥ 2 · orphan-root
+**247. `handleDayClick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 createFacetMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:24]
-  └─> toFacetMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:44]
-     ↳ The menu of a one-row chip: the whole list, its row picked, the newly picked row handed on.
+🚀 handleDayClick(date: Date): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:81]
+  └─> handleCommit(next: DateRangeValue): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:76]
 ```
 
-**315. `createTagsMenu`** — depth ≥ 2 · orphan-root
+**248. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 createTagsMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:28]
-  └─> toTagsMenu(…): FacetMenu [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:76]
-     ↳ The menu of a several-tag chip: the whole list, its tags ticked, a box press handed on.
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:150]
+  └─> handleCommit(next: DateRangeValue): void [projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:76]
 ```
 
-**316. `onValueChange`** — depth ≥ 2 · orphan-root
+**249. `isSameEventFilter`** — depth 2 · orphan-root
 
 ```text
-🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:58]
-  └─> find(…)(value: string): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:60]
+🚀 isSameEventFilter(…): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:58]
+   ↳ Whether two filter trees hold the same content in any key order: a link is parsed into new objects on every navigation.
+  └─> normalizeEventFilter(group: LooseEventFilterGroup): EventFilterQuery [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:292]
+     ↳ Rebuilds a filter tree with keys in one fixed order and no unset `negated`, so equal trees write equal JSON.
 ```
 
-**317. `onPick`** — depth ≥ 2 · orphan-root
+**250. `removeRule`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:61]
-  └─> find(…)(candidate: EventFilterField): boolean [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:62]
+🚀 removeRule(query: EventFilterQuery, id: string): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:148]
+   ↳ The tree without the rule, and the groups that leaves empty.
+  └─> rewrite(…)(): undefined [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:149]
 ```
 
-**318. `anonymous`** — depth ≥ 2 · orphan-root
+**251. `setValue`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:128]
-  └─> focus(segment: "menu" | "operator" | "value"): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:78]
+🚀 setValue(query: EventFilterQuery, id: string, value: EventFilterValue): EventFilterQuery [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:210]
+   ↳ The tree with a rule's value replaced.
+  └─> rewrite(…)(…): { value: EventFilterValue; id: string; negated?: boolean; operator: string; path: string[]; type: "rule"; } [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:217]
 ```
 
-**319. `anonymous`** — depth ≥ 2 · orphan-root
+**252. `createWeekdayMenu`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:135]
-  └─> focus(segment: "menu" | "operator" | "value"): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:78]
+🚀 createWeekdayMenu(context: Readonly<FilterWeekdayContext>): QueryMenuModel | undefined [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-date-range/use-filter-date-range.ts:30]
+  └─> find(…)(candidate: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-date-range/use-filter-date-range.ts:35]
 ```
 
-**320. `anonymous`** — depth ≥ 2 · orphan-root
+**253. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:146]
-  └─> focus(segment: "menu" | "operator" | "value"): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:78]
+🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:72]
+  └─> find(…)(candidate: EventFilterField): boolean [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:74]
 ```
 
-**321. `listPickedGroups`** — depth 2 · orphan-root
+**254. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 listPickedGroups(state: Pick<TableGroupsState, "groupIds" | "picked">): PickedGroup[] [projects/caelundas/caelundas-web/src/hooks/controls/use-picked-group-chips/use-picked-group-chips.ts:30]
-   ↳ The groups opened by name that the layout still holds, in the order they were opened.
-  └─> filter(…)(group: PickedGroup): boolean [projects/caelundas/caelundas-web/src/hooks/controls/use-picked-group-chips/use-picked-group-chips.ts:33]
+🚀 onValueChange(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:63]
+  └─> map(…)(item: string): string [projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:66]
 ```
 
-**322. `GroupBaseButton`** — depth 2 · orphan-root
+**255. `search`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 GroupBaseButton(properties: Readonly<GroupBaseButtonProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-base-button/group-base-button.tsx:32]
-   ↳ Opens the grouping tree.
-  └─> useGroupStripItems(): UseGroupStripItemsResult [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:29]
-     ↳ Gives the leaves the Group menu strings together into its rows, and reads what its rows hold.
+🚀 search(…): { page: undefined; filter?: EventFilterQuery | undefined; fold?: string | undefined; group?: readonly EventGroupLevelInput[] | undefined; limit?: number | undefined; "select.columns"?: readonly string[] | undefined; "select.metrics"?: readonly string[] | undefined; sort?: readonly UrlSort[] | undefined; } [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:49]
+  └─> toGroupSearch(…): QueryParameters [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:79]
+     ↳ The link after a grouping change: the grouping, none being the default, and the filter with the rules its tags own.
 ```
 
-**323. `onPick`** — depth ≥ 2 · orphan-root
+**256. `onReset`** — depth 2 · orphan-root
 
 ```text
-🚀 onPick(next: string[]): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:96]
-  └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:98]
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:59]
+  └─> onChange(next: readonly EventGroupLevelInput[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:46]
 ```
 
-**324. `anonymous`** — depth ≥ 2 · orphan-root
+**257. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:165]
-  └─> filter(…)(_other: GroupRun, at: number): boolean [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:167]
+🚀 onPick(next: string[]): void [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:74]
+  └─> filter(…)(id: string): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:76]
 ```
 
-**325. `handlePageChange`** — depth ≥ 2 · orphan-root
+**258. `onRemove`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 handlePageChange(next: number): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:31]
-  └─> toPageChange(page: number): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:53]
-     ↳ The link change for a page: the first is the default, so the link leaves it out.
+🚀 onRemove(): void [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:216]
+  └─> filter(…)(_other: GroupRun, at: number): boolean [projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:217]
 ```
 
-**326. `handlePageSizeChange`** — depth ≥ 2 · orphan-root
+**259. `search`** — depth 2 · orphan-root
 
 ```text
-🚀 handlePageSizeChange(next: number): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:37]
-  └─> toPageSizeChange(size: number): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:60]
-     ↳ The link change for a page size: a new size starts over at the first page.
+🚀 search(…): { page: number | undefined; layout?: "table" | "day" | "month" | "week" | "timeline" | "charts" | "totals" | undefined; "layout.ad"?: "c" | "e" | undefined | undefined; "layout.colors"?: false | undefined | undefined; ... 31 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } | { ...; } [projects/caelundas/caelundas-web/src/hooks/query/use-page-query/use-page-query.ts:25]
+  └─> toLinkedPage(page: number): number | undefined [projects/caelundas/caelundas-web/src/hooks/query/use-page-query/use-page-query.ts:61]
+     ↳ The page as the link holds it: the first is the default, so it is left out.
 ```
 
-**327. `PageMenu`** — depth ≥ 2 · orphan-root
+**260. `onReset`** — depth 2 · orphan-root
 
 ```text
-🚀 PageMenu(properties: Readonly<PageMenuProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/components/page-menu/page-menu.tsx:24]
-   ↳ Renders what the Page button opens: the page sizes, then a button per page with the rows it covers.
-  └─> usePageStrip(): UsePageStripResult [projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:9]
-     ↳ Gives the page strip's range texts: the rows a page covers, and the rows the page shows.
+🚀 onReset(): void [projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:56]
+  └─> onChange(next: readonly string[]): void [projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:45]
 ```
 
-**328. `handleRemove`** — depth ≥ 2 · orphan-root
+**261. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 handleRemove(index: number): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:46]
-  └─> filter(…)(_entry: string, at: number): boolean [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:47]
+🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:101]
+  └─> map(…)(id: string): string [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:103]
 ```
 
-**329. `handleColumnReplace`** — depth ≥ 2 · orphan-root
+**262. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 handleColumnReplace(currentId: string, picked: string): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:52]
-  └─> map(…)(id: string): string [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:54]
+🚀 anonymous(): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:70]
+  └─> filter(…)(_entry: string, at: number): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:71]
 ```
 
-**330. `handleSortChange`** — depth ≥ 2 · orphan-root
+**263. `pathSort`** — depth 2 · orphan-root
 
 ```text
-🚀 handleSortChange(next: readonly GroupSort[] | undefined): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-sorting/use-sorting.ts:32]
-  └─> toSortChange(sort: readonly GroupSort[] | undefined): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-sorting/use-sorting.ts:47]
-     ↳ The link change for a sort: none is the default, and the first page returns.
-```
-
-**331. `pathSort`** — depth 2 · orphan-root
-
-```text
-🚀 pathSort(sort: GroupSort, fields: readonly EventGroupField[]): string | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:175]
+🚀 pathSort(sort: QuerySortLevel, fields: readonly EventGroupField[]): string | undefined [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:191]
    ↳ The whole name of a tag sort, for its tooltip: its root, then the tag; none for any other sort or a root's own.
-  └─> find(…)(candidate: GroupNodeOption): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:180]
+  └─> find(…)(candidate: GroupNodeOption): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:196]
 ```
 
-**332. `handleViewSelect`** — depth ≥ 2 · orphan-root
+**264. `onValueChange`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 handleViewSelect(selection: ViewSelection): void [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-viewing/use-viewing.ts:27]
-  └─> toViewChange({ filter, group, sort, }: Readonly<ViewSelection>): Partial<QueryParameters> [projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-viewing/use-viewing.ts:41]
-     ↳ The link change for a view: its filter, group and sort, from the first page.
-```
-
-**333. `handleValueChange`** — depth ≥ 2 · orphan-root
-
-```text
-🚀 handleValueChange([picked]: readonly string[]): boolean [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:72]
-  └─> getViewSelection(views: readonly ViewMatch[], id: string | undefined): undefined | ViewSelection [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:191]
+🚀 onValueChange([picked]: string[]): void [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:86]
+  └─> getViewSelection(views: readonly ViewMatch[], id: string | undefined): undefined | ViewSelection [projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:217]
      ↳ What a view writes to the link, or nothing for a view the data lacks.
 ```
 
-**334. `report`** — depth ≥ 2 · orphan-root
+**265. `QueryBar`** — depth ≥ 2 · orphan-root
 
 ```text
-🚀 report(more: CalendarEventRecord[]): void [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:51]
-  └─> setFollowed(…)(…): { events: CalendarEventRecord[]; following: FollowingPages; } [projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:52]
+🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/querying/query-bar/query-bar.tsx:42]
+   ↳ Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then…
+  └─> useFoldQuery(): UseFoldQueryResult [projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:15]
+     ↳ Reads the folded strips from the link and writes them in place, so folding does not fill the history.
+```
+
+**266. `report`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 report(more: CalendarEventRecord[]): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:46]
+  └─> setFollowed(…)(…): { events: CalendarEventRecord[]; following: FollowingPages; } [projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:47]
+```
+
+**267. `handleDateChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleDateChange(date: Date): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:35]
+  └─> toDateChange(date: Date, zone: string): LayoutQueryChange [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:24]
+     ↳ The link change for a new day, read in the data's zone; a new day is a new list, so its pages start over.
+```
+
+**268. `handleColorsChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleColorsChange(enabled: boolean): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:29]
+  └─> toColorsChange(enabled: boolean): Partial<DisplayQueryValue> [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:50]
+     ↳ The link change for the colors: on is the default, so it leaves the key out.
+```
+
+**269. `handleSymbolsChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleSymbolsChange(symbols: CalendarSymbols): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:32]
+  └─> toSymbolsChange(symbols: CalendarSymbols): Partial<DisplayQueryValue> [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:57]
+     ↳ The link change for the symbols: the icons stand for none.
+```
+
+**270. `handleCompareChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleCompareChange(enabled: boolean): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:27]
+  └─> toCompareChange(enabled: boolean): LayoutQueryChange [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:55]
+     ↳ The link change for the comparison: on is written, off leaves it out.
+```
+
+**271. `handleDayOpen`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleDayOpen(…): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:31]
+  └─> toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:62]
+     ↳ The link change for opening the layout below a day: its day, with the range's end and pages left behind.
+```
+
+**272. `handleLayoutChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleLayoutChange(…): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:38]
+  └─> toLayoutChange(layout: LayoutName): LayoutQueryChange [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:75]
+     ↳ The link change for a layout: the range's end stays behind with it, and the scale with any layout but the timeline.
+```
+
+**273. `handleScaleChange`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 handleScaleChange(scale: "day" | "month" | "week" | "year"): void [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:44]
+  └─> toScaleChange(scale: TimelineScale): LayoutQueryChange [projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:88]
+     ↳ The link change for the timeline's scale.
+```
+
+**274. `useFilterTagEditor`** — depth 2 · orphan-root
+
+```text
+🚀 useFilterTagEditor(): UseFilterTagEditorResult [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:14]
+   ↳ Describes where else a tag under several parents sits.
+  └─> useTagOption(): UseTagOptionResult [projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:14]
+     ↳ Reads what a tag option carries beyond its label: its depth, name, other parents, and whether it is a folder.
+```
+
+**275. `describeAlsoUnder`** — depth ≥ 2 · orphan-root
+
+```text
+🚀 describeAlsoUnder(item: EventFilterOption): AlsoUnder | undefined [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:24]
+   ↳ A short "also Benefic" and a title of full paths for a tag under several parents; none otherwise.
+  └─> map(…)(path: string): string [projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:32]
 ```
 
 </details>
 
 ### Breadth
 
-| Callable              | Breadth | Calls directly                                                                                                                                           | Location                                                                                                   |
-| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `useSkyfield`         | 8       | `useConstellationName`, `useSkyfieldOverrides`, `useWindowSize`, `useSyncExternalStore(…)`, `useMemo(…)`, `useEffect(…)`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:40`                      |
-| `readQueryParameters` | 8       | `normalizeEventFilter`, `toFoldSearch`, `parseFoldedStrips`, `parseGrouping`, `parsePositiveInteger`, `parseColumns`, `parseMetrics`, `parseSorts`       | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-read.utilities.ts:26` |
-| `useMetricLayout`     | 8       | `useMetricHelpers`, `useMemo(…)`, `useMetrics`, `useMemo(…)`, `useMemo(…)`, `useMetricExpansion`, `useMetricGroupRows`, `useEffect(…)`                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:20`              |
+| Callable | Breadth | Calls directly | Location |
+| --- | --- | --- | --- |
+| `useSkyfield` | 8 | `useConstellationName`, `useSkyfieldOverrides`, `useWindowSize`, `useSyncExternalStore(…)`, `useMemo(…)`, `useEffect(…)`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:40` |
+| `createEventGroupFields` | 8 | `describeRoot`, `findDerivedRoot`, `toMenus`, `createRootIcon`, `map(…)`, `listGroupNodes`, `createTagOptions`, `listOfferedValues` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:42` |
+| `useTable` | 8 | `useCalendarDays`, `useDurationSpan`, `useTableCells`, `useTableColumns`, `useTableCellText`, `useCallback(…)`, `useCallback(…)`, `useTableRowList` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/use-table.ts:20` |
 
 <details>
-<summary>741 more callables</summary>
+<summary>757 more callables</summary>
 
-| Callable                        | Breadth | Calls directly                                                                                                                                     | Location                                                                                                                                                           |
-| ------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Table`                         | 8       | `useTableGroupRow`, `useTableSticky`, `useTable`, `useMemo(…)`, `useTableRows`, `useMemo(…)`, `useLayoutEffect(…)`, `useEffect(…)`                 | `projects/caelundas/caelundas-web/src/components/layouts/table/table.tsx:76`                                                                                       |
-| `useTimelineGroups`             | 8       | `useTableGroupsState`, `useTableGroups`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `map(…)`, `useMemo(…)`, `useEffect(…)`                          | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:30`                                          |
-| `Timeline`                      | 8       | `useTimelineLanes`, `useTimeline`, `useBarDialog`, `useMemo(…)`, `useTimelineGroups`, `useMemo(…)`, `useVisibleBars`, `useTimelineTree`            | `projects/caelundas/caelundas-web/src/components/layouts/timeline/timeline.tsx:91`                                                                                 |
-| `useGroupStripRuns`             | 8       | `useEventGroupTags`, `useGroupStrip`, `useChipMenu`, `usePickedGroupChips`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:25`                                                           |
-| `GroupFacetButtons`             | 8       | `useQueryStripFacet`, `useEventGroupFields`, `useGroupStripItems`, `useGroupStripReplace`, `useGroupStripRuns`, `map(…)`, `toMenu`, `map(…)`       | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:56`              |
-| `useViewStrip`                  | 8       | `resolveViews`, `useFiltering`, `useSorting`, `useGrouping`, `useViewing`, `findActiveViewId`, `toLinkedSelection`, `deriveViewStrip`              | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:46`                                                                       |
-| `useQueryParameters`            | 8       | `useUnofferedRewrite`, `useFiltering`, `useFolding`, `useGrouping`, `usePaging`, `useSelecting`, `useSorting`, `useViewing`                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/use-query-parameters.ts:22`                                                                |
-| `createEventGroupFields`        | 7       | `describeRoot`, `createRootIcon`, `map(…)`, `listGroupNodes`, `createTagOptions`, `listOfferedValues`, `map(…)`                                    | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:34`        |
-| `loadCalendar`                  | 7       | `resolveDays`, `readBasics`, `toEventFilterInput`, `resolveGrouping`, `readEvents`, `toQueries`, `describeLoadedEmptiness`                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:105`                             |
-| `readEvents`                    | 7       | `toDays`, `findEventPage`, `toGroupQuery`, `readCached(…)`, `readCached`, `isMetricLayout`, `readUntilShown`                                       | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:262`                             |
-| `useTableRows`                  | 7       | `useRowBuilders`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useEffect(…)`                                             | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows.ts:28`                              |
-| `togglePick`                    | 7       | `scopeFilter`, `findTarget`, `isPickOn`, `nextValue`, `createRuleId`, `replaceRule`, `isRemoved`                                                   | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:176`                                         |
-| `summarizeTags`                 | 7       | `pickShortestRows`, `map(…)`, `includeRoot`, `findCommonPath`, `find(…)`, `find(…)`, `labelRows`                                                   | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:277`                                                          |
-| `useEventQueryGroup`            | 7       | `useEventQueryTags`, `useEventQueryMenu`, `useEventGroupFields`, `useEventGroupTags`, `useGroupStripChange`, `useGroupStrip`, `useCallback(…)`     | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:31`                                                         |
-| `useSortStrip`                  | 7       | `useSortParts`, `useGroupStrip`, `useSelectStripScope`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`                     | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:32`                                                                       |
-| `CalendarAllDayIcons`           | 7       | `useAllDay`, `useChip`, `useState(…)`, `useFittingCount`, `map(…)`, `map(…)`, `map(…)`                                                             | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:40`                                           |
-| `CalendarBlockSpans`            | 7       | `useEventOutline`, `useOpenGroups`, `useNameTint`, `useGroupBlock`, `useChip`, `map(…)`, `map(…)`                                                  | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-block-spans.tsx:43`                                         |
-| `Month`                         | 7       | `useCalendarDays`, `useMonth`, `useMemo(…)`, `useMemo(…)`, `getBarMode`, `setBarMode`, `map(…)`                                                    | `projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:43`                                                                                       |
-| `Week`                          | 7       | `useCalendarGroups`, `useEventsCalendar`, `useMemo(…)`, `useMemo(…)`, `useCalendarClusters`, `useCalendarGridRenderers`, `useLayoutNames`          | `projects/caelundas/caelundas-web/src/components/layouts/week/week.tsx:70`                                                                                         |
-| `EventsCalendar`                | 7       | `useCalendarColorings`, `useCalendarDatePicker`, `useCalendarNavigation`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `isMetricLayout`               | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/events-calendar.tsx:147`                                                                 |
-| `GroupStrip`                    | 7       | `useGrouping`, `useEventGroupFields`, `useGroupStrip`, `useGroupStripRuns`, `useGroupStripReplace`, `useMemo(…)`, `useMemo(…)`                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/group-strip.tsx:45`                                                     |
-| `SortStrip`                     | 7       | `useMetricCatalog`, `useSortStrip`, `useSortLabels`, `useSorting`, `useSelecting`, `useMemo(…)`, `map(…)`                                          | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/sort-strip.tsx:34`                                                       |
-| `IndexPage`                     | 7       | `useIndexParts`, `useCalendarPages`, `useLayoutParameters`, `useQueryParameters`, `useMemo(…)`, `useMemo(…)`, `parseAllDayMode`                    | `projects/caelundas/caelundas-web/src/routes/index.tsx:130`                                                                                                        |
-| `readStroke`                    | 6       | `isHexadecimalColor`, `isFiniteNumber`, `normalizeHexadecimalColor`, `clampNumber`, `map(…)`, `filter(…)`                                          | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:183`                                      |
-| `findEventPage`                 | 6       | `getKeptPage`, `queryApi`, `withDateRule`, `keepPage`, `forgetFailedPage`, `toEventRecord`                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:77`                                        |
-| `useCalendarColorSchemes`       | 6       | `usePaintValues`, `usePaintTags`, `usePaintRoots`, `useCalendarColors`, `useTagOption`, `useCallback(…)`                                           | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/use-calendar-color-schemes.ts:27`                                                  |
-| `useMetrics`                    | 6       | `useCalendarDays`, `useEventsApi`, `withDateRule`, `toEventFilterInput`, `toEventGroupingInput`, `useEffect(…)`                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:31`                                                          |
-| `splitParent`                   | 6       | `scopeLevel`, `collectGroups`, `listLevelKeys`, `formatDerivedKey`, `describeGroup`, `toGroupNodes`                                                | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:314`          |
-| `labelRows`                     | 6       | `splitRows`, `listLeafIds`, `findCommonPath`, `find(…)`, `countTags`, `pluralize`                                                                  | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:95`                                                           |
-| `QueryMenuOptionSubmenu`        | 6       | `useMenuClick`, `useQueryMenuOptionSubmenu`, `filter(…)`, `flatMap(…)`, `flatMap(…)`, `map(…)`                                                     | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:37`                    |
-| `useCalendarClusters`           | 6       | `useClusterParts`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useCallback(…)`                                                        | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts:24`                          |
-| `CalendarAllDay`                | 6       | `useCalendarDays`, `useCalendarGroups`, `useAllDay`, `useMemo(…)`, `map(…)`, `map(…)`                                                              | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day.tsx:41`                                                 |
-| `useCalendarGridRenderers`      | 6       | `useCalendarDays`, `useCalendarFormat`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`                                     | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers.ts:25`                                                |
-| `FilterStrip`                   | 6       | `useFiltering`, `useSelecting`, `useEventFilterFields`, `useFilterStrip`, `useSelectStripScope`, `useMemo(…)`                                      | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/filter-strip.tsx:52`                                                   |
-| `useGroupStripReplace`          | 6       | `useEventGroupFields`, `useGroupStripChange`, `useGroupStrip`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)`                            | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:23`                                                     |
-| `useMetricSelectStrip`          | 6       | `useMetricValues`, `useMetricCatalog`, `useChipMenu`, `useSelecting`, `map(…)`, `toMetricValue`                                                    | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:19`                               |
-| `useSelectStrip`                | 6       | `useSelectParts`, `useSelecting`, `useMemo(…)`, `useCallback(…)`, `useMemo(…)`, `map(…)`                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:29`                                             |
-| `loader`                        | 6       | `getCalendarReloadKey`, `validateCalendarSearch`, `loadCalendar`, `getFirstPosition`, `dropUnofferedTags`, `createEventGroupFields`                | `projects/caelundas/caelundas-web/src/routes/index.tsx:68`                                                                                                         |
-| `readSkyfieldOverrides`         | 5       | `normalizeHexadecimalColor`, `readNumber`, `readConstellationNames`, `readStrokes`, `clampNumber`                                                  | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:30`                                       |
-| `readLayoutParameters`          | 5       | `parseLayoutName`, `toAllDaySearch`, `parseAllDayMode`, `parseTimelineScale`, `parseCalendarSymbols`                                               | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/use-layout-parameters.utilities.ts:17`                                                    |
-| `SkeletonColumns`               | 5       | `listKeys`, `map(…)`, `map(…)`, `map(…)`, `map(…)`                                                                                                 | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-columns/skeleton-columns.tsx:25`        |
-| `Charts`                        | 5       | `useChartParts`, `useMetricCatalog`, `useMemo(…)`, `useMetricLayout`, `useMemo(…)`                                                                 | `projects/caelundas/caelundas-web/src/components/layouts/charts/charts.tsx:28`                                                                                     |
-| `useRowBuilders`                | 5       | `useCalendarDays`, `useTableGroupsState`, `useTableGroups`, `useTable`, `useEventGroupTree`                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-row-builders/use-row-builders.ts:14`                          |
-| `TableColumnHeads`              | 5       | `useTable`, `useTableColumnHeads`, `map(…)`, `filter(…)`, `map(…)`                                                                                 | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-column-heads/table-column-heads.tsx:29`                                            |
-| `listBranchRelations`           | 5       | `listOffered`, `listValues(…)`, `listValues`, `listValues(…)`, `listValues(…)`                                                                     | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:141`                    |
-| `QueryCascader`                 | 5       | `useScrollExpandedToTop`, `useQueryCascader`, `useQueryCascaderKeys`, `useQueryCascaderPress`, `useState(…)`                                       | `projects/caelundas/caelundas-web/src/components/controls/query-cascader/query-cascader.tsx:91`                                                                    |
-| `useEventQuerySort`             | 5       | `useEventQueryTags`, `useEventQueryMenu`, `useCalendarFormat`, `useSortStrip`, `useCallback(…)`                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:29`                                                           |
-| `useTimeline`                   | 5       | `useUngroupedRows`, `useTableGroupRow`, `useEventLabel`, `useEventGroupTree`, `useCallback(…)`                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:43`                                                                                |
-| `useCallback(…)`                | 5       | `buildEventGroups`, `createEventGroupFields`, `toPending`, `placeGroupRows`, `toLeafBars`                                                          | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:54`                                                                                |
-| `useClusterParts`               | 5       | `useCalendarGroups`, `useWeekEdges`, `useGroupBlock`, `useWeekEvents`, `useClusterEvents`                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-parts/use-cluster-parts.ts:14`      |
-| `useOverflowRows`               | 5       | `useTable`, `useEventRowHeight`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`                                                              | `projects/caelundas/caelundas-web/src/hooks/events/use-overflow-rows/use-overflow-rows.ts:17`                                                                      |
-| `useLayoutStrip`                | 5       | `useLayoutParameters`, `useCalendarDisplayMenu`, `createLayoutItems`, `useMemo(…)`, `useMemo(…)`                                                   | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:36`                                                                   |
-| `toTagField`                    | 5       | `isNumericFacet`, `describeRoot`, `createRootIcon`, `createTagOptions`, `listOfferedValues`                                                        | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:177`                                                   |
-| `useFilterCascader`             | 5       | `useEventFilterFields`, `useGroupStrip`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)`                                                  | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:39`                                                                |
-| `FilterTagEditor`               | 5       | `useFilterCascader`, `useQueryCascader`, `useGroupStripItems`, `filter(…)`, `map(…)`                                                               | `projects/caelundas/caelundas-web/src/components/controls/filter-tag-editor/filter-tag-editor.tsx:25`                                                              |
-| `markStripLines`                | 5       | `getItems`, `setFlags`, `map(…)`, `map(…)`, `getLineFlags`                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:99`                             |
-| `FilterCascader`                | 5       | `useQueryCascader`, `useGroupStripItems`, `useFilterCascader`, `useMemo(…)`, `useMemo(…)`                                                          | `projects/caelundas/caelundas-web/src/components/controls/query-cascader/components/filter-cascader/filter-cascader.tsx:40`                                        |
-| `moveRuleField`                 | 5       | `listRules`, `find(…)`, `filter(…)`, `rewriteRules`, `map(…)`                                                                                      | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:98`                                                            |
-| `FilterFieldButton`             | 5       | `useFilterFieldChip`, `useQueryStripFacet`, `useMemo(…)`, `useMemo(…)`, `map(…)`                                                                   | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:39`            |
-| `dropUnofferedTags`             | 5       | `cleanFilter`, `listUnoffered`, `cleanGrouping`, `cleanColumns`, `cleanSorts`                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:101`                                                       |
-| `getLayoutDays`                 | 4       | `joinSpans`, `getTimelineDays`, `getVisibleDays`, `shiftDays`                                                                                      | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:37`                                  |
-| `toEventSelectInput`            | 4       | `getSelectedColumnIds`, `map(…)`, `filter(…)`, `filter(…)`                                                                                         | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-strip-scope.utilities.ts:24`                                    |
-| `toQueries`                     | 4       | `toDays`, `toQueriedGrouping`, `toQueriedSort`, `toQueriedSelect`                                                                                  | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:453`                             |
-| `SkeletonChartCard`             | 4       | `map(…)`, `map(…)`, `map(…)`, `map(…)`                                                                                                             | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:22`  |
-| `DatePickerPanel`               | 4       | `useCalendarDays`, `useCalendarDatePicker`, `useState(…)`, `useState(…)`                                                                           | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:41`                                  |
-| `useCalendarColorings`          | 4       | `useTableGroupRow`, `useCalendarColors`, `useEventsCalendar`, `useCalendarColorSchemes`                                                            | `projects/caelundas/caelundas-web/src/hooks/calendar/use-events-calendar/hooks/use-calendar-colorings/use-calendar-colorings.ts:13`                                |
-| `toTableRows`                   | 4       | `appendEvents`, `toSorted(…)`, `map(…)`, `map(…)`                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:395`                                                                                   |
-| `reduceGroupActions`            | 4       | `setLevelsExpanded`, `keepPickedGroups`, `registerTableGroups`, `resetTableGroups`                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:54`                                                          |
-| `useEffect(…)`                  | 4       | `parseMetricsKey`, `rememberMetrics`, `then(…)`, `then(…)`                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:61`                                                          |
-| `ChartPlot`                     | 4       | `useChartsAxis`, `useCharts`, `some(…)`, `map(…)`                                                                                                  | `projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:43`                                                           |
-| `Totals`                        | 4       | `useTotals`, `useMetricCatalog`, `useMetricLayout`, `map(…)`                                                                                       | `projects/caelundas/caelundas-web/src/components/layouts/totals/totals.tsx:29`                                                                                     |
-| `planStickyRows`                | 4       | `getBoundaries`, `map(…)`, `map(…)`, `map(…)`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:160`                                                                     |
-| `TableGroupRow`                 | 4       | `useTableGroups`, `useTableGroupRow`, `useMemo(…)`, `map(…)`                                                                                       | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-group-row/table-group-row.tsx:35`                                                  |
-| `clusterRow`                    | 4       | `toSorted(…)`, `collectRun`, `toCluster`, `previewEvents`                                                                                          | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-clusters/use-timeline-clusters.ts:39`                                                              |
-| `isPickOn`                      | 4       | `findRule`, `scopeFilter`, `toTexts`, `every(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:84`                                          |
-| `useEventQueryFilter`           | 4       | `useTimingPicks`, `useEventQueryMenu`, `useEventQueryTags`, `useEventQueryFilterRules`                                                             | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:27`                                                      |
-| `useCallback(…)`                | 4       | `resolveEventGrouping`, `placeLevels`, `wantLevels`, `every(…)`                                                                                    | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:26`                                                       |
-| `useGroupStrip`                 | 4       | `useEventGroupTags`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)`                                                                      | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:37`                                                                     |
-| `toSortItems`                   | 4       | `createKeyItems`, `filter(…)`, `find(…)`, `prefixTagItem`                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:303`                                                                      |
-| `EventQueryContent`             | 4       | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort`                                                                   | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/event-query-content/event-query-content.tsx:31`                                |
-| `VirtualList`                   | 4       | `useVirtualWindow`, `useMemo(…)`, `useEffect(…)`, `map(…)`                                                                                         | `projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:49`                                                                          |
-| `EventQueryItems`               | 4       | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort`                                                                   | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/event-query-items/event-query-items.tsx:28`                                    |
-| `useVisibleBars`                | 4       | `useTimelineWindow`, `useVisibleRows`, `useMemo(…)`, `useEffect(…)`                                                                                | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-bars/use-visible-bars.ts:14`                                                     |
-| `getEventBlocks`                | 4       | `getMillisecondOfDay`, `createBlock`, `getStartEdge`, `getEndEdge`                                                                                 | `projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:55`                                                                            |
-| `CalendarGroupList`             | 4       | `useNameTint`, `useCalendarFormat`, `useEventOutline`, `map(…)`                                                                                    | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.tsx:35`    |
-| `createDisplayItems`            | 4       | `describeItems`, `map(…)`, `toIcon`, `isMetricLayout`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:49`                                                        |
-| `applyGroupRules`               | 4       | `listGroupPicks`, `rewriteNodes`, `createOwnedId`, `isSameValues`                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:43`                       |
-| `toFilterQuery`                 | 4       | `listPickFields`, `some(…)`, `map(…)`, `filter(…)`                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:191`                                                               |
-| `useCallback(…)`                | 4       | `resolveEventGrouping`, `spliceRun`, `map(…)`, `every(…)`                                                                                          | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:34`                                                     |
-| `useCallback(…)`                | 4       | `find(…)`, `map(…)`, `findRunNodes`, `collectRunTags`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:49`                                                           |
-| `useCallback(…)`                | 4       | `find(…)`, `map(…)`, `findRunNodes`, `collectRunTags`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:97`                                                           |
-| `PageMenu`                      | 4       | `usePageStrip`, `map(…)`, `map(…)`, `from(…)`                                                                                                      | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/components/page-menu/page-menu.tsx:24`                                   |
-| `useSelectParts`                | 4       | `useTable`, `useChipMenu`, `useGroupStrip`, `useGroupStripItems`                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/hooks/use-select-parts/use-select-parts.ts:13`                      |
-| `QueryBar`                      | 4       | `useFolding`, `useQueryStripBase`, `useMemo(…)`, `isMetricLayout`                                                                                  | `projects/caelundas/caelundas-web/src/components/querying/query-bar/query-bar.tsx:48`                                                                              |
-| `useCalendarPages`              | 4       | `useMemo(…)`, `useEffect(…)`, `useEffect(…)`, `pickEmptiness`                                                                                      | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:23`                                       |
-| `toEventFilterInput`            | 3       | `toRuleInput`, `pushWritten`, `joinInputs`                                                                                                         | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:22`      |
-| `useEffect(…)`                  | 3       | `catch(…)`, `then(…)`, `queryApi`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:78`                                                                              |
-| `toGlyphParts`                  | 3       | `toCharacters`, `readNamedIcon`, `appendSymbol`                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:148`                                                                   |
-| `describeEmptiness`             | 3       | `hasShown`, `findEventPage`, `toDays`                                                                                                              | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:65`                              |
-| `readBasics`                    | 3       | `readCached(…)`, `readCached`, `toDays`                                                                                                            | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:181`                             |
-| `readConstants`                 | 3       | `describeDataset`, `findViews`, `toView`                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:235`                             |
-| `resolveGrouping`               | 3       | `createEventGroupFields`, `resolveEventGrouping`, `getDefaultGrouping`                                                                             | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:372`                             |
-| `SkeletonTimeline`              | 3       | `map(…)`, `map(…)`, `map(…)`                                                                                                                       | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.tsx:27`      |
-| `CalendarSkeleton`              | 3       | `useCalendarViewport`, `useSkeletonWidth`, `useLayoutNames`                                                                                        | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.tsx:29`                                   |
-| `fitScale`                      | 3       | `parseCalendarDate`, `getLayoutDays`, `toUtc`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:115`                                                         |
-| `getPeriod`                     | 3       | `addCalendarDays`, `toUtc`, `getMonthSpan`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:221`                                                         |
-| `getPickerRange`                | 3       | `toDay`, `getPeriod`, `getLayoutDays`                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:246`                                                         |
-| `listWeekCells`                 | 3       | `getPeriod`, `formatWeekLabel`, `addCalendarDays`                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:323`                                                         |
-| `DatePickerModes`               | 3       | `useCalendarDatePicker`, `filter(…)`, `map(…)`                                                                                                     | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-modes/date-picker-modes.tsx:30`                                  |
-| `DatePickerPeriods`             | 3       | `useCalendarDatePicker`, `useState(…)`, `map(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-periods/date-picker-periods.tsx:31`                              |
-| `DatePickerWeeks`               | 3       | `useCalendarDatePicker`, `useState(…)`, `map(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.tsx:28`                                  |
-| `useCalendarNavigation`         | 3       | `useCalendarDays`, `useMemo(…)`, `useCallback(…)`                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-navigation/use-calendar-navigation.ts:16`                                                        |
-| `paintRoots`                    | 3       | `pickColor`, `buildTagTree`, `paintNode`                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:36`                                       |
-| `formatMetricChange`            | 3       | `toChangePercent`, `formatChangePercent`, `formatDelta`                                                                                            | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:44`                                                                      |
-| `resolveMetrics`                | 3       | `isMetricLayout`, `filter(…)`, `listChartMetrics`                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:257`                                                                     |
-| `describeMetricGroups`          | 3       | `toSorted(…)`, `map(…)`, `map(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:111`                                                                         |
-| `getCellText`                   | 3       | `getTagCellText`, `formatEventDuration`, `formatCellTime`                                                                                          | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:93`                                                                                    |
-| `useMetricExpansion`            | 3       | `useMetricTree`, `useTableGroupsState`, `useEffect(…)`                                                                                             | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:23`                                        |
-| `buildChartBars`                | 3       | `findWhole`, `readGroupValue`, `toSegments`                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:46`                                                                                    |
-| `cycleMetricSort`               | 3       | `findMetricSortDirection`, `map(…)`, `filter(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:163`                                                                                   |
-| `useChartParts`                 | 3       | `useMetricCompact`, `useMetricValues`, `useCharts`                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-parts/use-chart-parts.ts:12`                                                         |
-| `buildChartAxis`                | 3       | `pickDurationUnit`, `pickTickStep`, `from(…)`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-charts-axis/use-charts-axis.ts:40`                                                                          |
-| `TotalsSubtotal`                | 3       | `useMetricCompact`, `useMetricValues`, `useTotalsSubtotal`                                                                                         | `projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-subtotal/totals-subtotal.tsx:41`                                                 |
-| `buildEventGroups`              | 3       | `describeLevel`, `splitParent`, `promoteGroups`                                                                                                    | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:32`           |
-| `describeLevel`                 | 3       | `nameLevel`, `onlyLevel`, `skipLevel`                                                                                                              | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities.ts:158`          |
-| `TableTagCell`                  | 3       | `useTable`, `useChip`, `map(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-tag-cell/table-tag-cell.tsx:23`                                                    |
-| `TableEventRow`                 | 3       | `useTable`, `useEventIndent`, `map(…)`                                                                                                             | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-event-row/table-event-row.tsx:27`                                                  |
-| `useClusterRows`                | 3       | `useEventRowHeight`, `useCallback(…)`, `useCallback(…)`                                                                                            | `projects/caelundas/caelundas-web/src/hooks/events/use-cluster-rows/use-cluster-rows.ts:13`                                                                        |
-| `formatEventWhen`               | 3       | `formatEventStamp`, `formatEventSpan`, `formatDuration`                                                                                            | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:147`                                                               |
-| `TagChips`                      | 3       | `useCalendarTagColors`, `useChip`, `map(…)`                                                                                                        | `projects/caelundas/caelundas-web/src/components/controls/chip/components/tag-chips/tag-chips.tsx:23`                                                              |
-| `listEventTags`                 | 3       | `collectFieldTagIds`, `toQueryTag`, `nestZodiacDimensions`                                                                                         | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:162`                                                         |
-| `useTimingPicks`                | 3       | `useCalendarDays`, `useCalendarFormat`, `useEventQueryMenu`                                                                                        | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:20`                                     |
-| `toGrouping`                    | 3       | `resolveEventGrouping`, `placeLevels`, `wantLevels`                                                                                                | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:144`                                                      |
-| `labelGroupLevel`               | 3       | `find(…)`, `find(…)`, `nameTags`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:244`                                                                    |
-| `dropHiddenSorts`               | 3       | `restrictSortKeys`, `restrictGroupFields`, `isSortOfColumn`                                                                                        | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:40`                                                       |
-| `restrictFilterFields`          | 3       | `isTagSelected`, `map(…)`, `isDerivedFieldSelected`                                                                                                | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:126`                                                      |
-| `useSortParts`                  | 3       | `useMetricValues`, `useChipMenu`, `useGroupStripItems`                                                                                             | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-parts/use-sort-parts.ts:12`                                                  |
-| `closeParentOnLeft`             | 3       | `findLeftTarget`, `findIndex(…)`, `filter(…)`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:28`                                                        |
-| `createPickModel`               | 3       | `listBranchTargets`, `flatMap(…)`, `findFullBranches`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:55`                       |
-| `findFullBranches`              | 3       | `listPostOrder`, `coverOf`, `toState`                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:98`                       |
-| `settleBranchPress`             | 3       | `flatMap(…)`, `filter(…)`, `filter(…)`                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:179`                      |
-| `settleFullBranches`            | 3       | `listPostOrder`, `every(…)`, `filter(…)`                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:202`                      |
-| `useQueryCascaderPress`         | 3       | `useQueryCascader`, `useQueryCascaderPicks`, `useQueryCascaderParent`                                                                              | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:24`                                                      |
-| `anonymous`                     | 3       | `findOpened`, `isSearching`, `scrollRowToTop`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:93`                                                      |
-| `useCallback(…)`                | 3       | `isMetricLayout`, `addMetricItems`, `createKeyItems`                                                                                               | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:49`                                                                       |
-| `toSorts`                       | 3       | `filter(…)`, `map(…)`, `parseSortToken`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:338`                                                                      |
-| `CalendarEventCard`             | 3       | `useCalendarFormat`, `useEventLabel`, `useCardGlyphs`                                                                                              | `projects/caelundas/caelundas-web/src/components/events/calendar-event-card/calendar-event-card.tsx:25`                                                            |
-| `measureTreeWidths`             | 3       | `map(…)`, `measureRow`, `map(…)`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-tree-width/use-tree-width.ts:98`                                                                          |
-| `useTimelineTree`               | 3       | `useTreeWidth`, `useMemo(…)`, `useMemo(…)`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/use-timeline-tree.ts:14`                                                                      |
-| `placeSpans`                    | 3       | `toSorted(…)`, `closeCluster`, `placeInLane`                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-group-block/use-group-block.ts:142`                                                                         |
-| `useCalendarGroups`             | 3       | `useGroupOf`, `useGroupOrdering`, `useEventGroupOrder`                                                                                             | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:32`                                                                |
-| `collectBuckets`                | 3       | `isDefaultGrouping`, `getPrimaryKey`, `createBucket`                                                                                               | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:81`                                                                |
-| `clusterEvents`                 | 3       | `collectRuns`, `mergeRuns`, `toSorted(…)`                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:33`    |
-| `collectRuns`                   | 3       | `toSorted(…)`, `placeEvent`, `getRunDay`                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:63`    |
-| `CalendarDayLink`               | 3       | `useDayLevels`, `map(…)`, `filter(…)`                                                                                                              | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-day-link/calendar-day-link.tsx:55`                                   |
-| `CalendarOverflowList`          | 3       | `useOverflowRows`, `useMemo(…)`, `formatCalendarDay`                                                                                               | `projects/caelundas/caelundas-web/src/components/events/calendar-overflow-list/calendar-overflow-list.tsx:31`                                                      |
-| `indexMonthEvents`              | 3       | `getEventDays`, `fileByWeek`, `clampDays`                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:30`                                                                                      |
-| `useOpenGroups`                 | 3       | `useNameTint`, `useCalendarGroups`, `useEventOutline`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:20`                                                                          |
-| `CalendarOpenGroups`            | 3       | `useOpenGroups`, `useState(…)`, `map(…)`                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.tsx:63`  |
-| `CalendarAllDayControl`         | 3       | `useAllDay`, `map(…)`, `map(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-control.tsx:50`                                         |
-| `CalendarBlockEvent`            | 3       | `useCalendarFormat`, `useEventOutline`, `useNameTint`                                                                                              | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-block-event.tsx:27`                                         |
-| `CalendarGroupBlock`            | 3       | `useCalendarGroups`, `useOpenGroups`, `useChip`                                                                                                    | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-group-block/calendar-group-block.tsx:39`                                         |
-| `CalendarMonthCell`             | 3       | `useCalendarFormat`, `useCalendarGroups`, `useMemo(…)`                                                                                             | `projects/caelundas/caelundas-web/src/components/layouts/month/components/calendar-month-cell/calendar-month-cell.tsx:44`                                          |
-| `map(…)`                        | 3       | `getBarMode`, `setBarMode`, `map(…)`                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:117`                                                                                      |
-| `useCatalogStatus`              | 3       | `useEventsApi`, `useCallback(…)`, `useCallback(…)`                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:21`                                                                    |
-| `MetricCatalogProvider`         | 3       | `useCatalogStatus`, `useMemo(…)`, `useEffect(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:28`                                |
-| `useLayoutParameters`           | 3       | `useDateFiltering`, `useDisplaying`, `useLayout`                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/use-layout-parameters.ts:15`                                                              |
-| `toggleFigure`                  | 3       | `listShownFigures`, `isZodiacWhole`, `nameEach`                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:162`                                        |
-| `rewriteNodes`                  | 3       | `readOwnedField`, `isSameValues`, `readValues`                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:187`                      |
-| `createFilterItems`             | 3       | `listPickFields`, `nestOptions`, `toFieldNode`                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:79`                                                                |
-| `toFilterValue`                 | 3       | `find(…)`, `listPickFields`, `toPickedValues`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:239`                                                               |
-| `useFiltering`                  | 3       | `useSearchChange`, `useEventFilterTree`, `getDefaultFilter`                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:19`                                                   |
-| `useSelecting`                  | 3       | `useSearchChange`, `useSelectStripScope`, `useMemo(…)`                                                                                             | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:19`                                                   |
-| `FilterChipRow`                 | 3       | `useFilterStrip`, `filter(…)`, `map(…)`                                                                                                            | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-chip-row.tsx:28`                |
-| `FilterFacetButtons`            | 3       | `useFilterStrip`, `find(…)`, `useFilterFieldChip`                                                                                                  | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:50`           |
-| `useCallback(…)`                | 3       | `find(…)`, `collectRunTags`, `findRunNodes`                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:36`                                                           |
-| `PickedGroupChips`              | 3       | `usePickedGroupChips`, `useGroupStrip`, `map(…)`                                                                                                   | `projects/caelundas/caelundas-web/src/components/controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips.tsx:27`                      |
-| `useMemo(…)`                    | 3       | `createEventGroupFields`, `getDefaultGrouping`, `resolveEventGrouping`                                                                             | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/group-strip.tsx:61`                                                     |
-| `PageStrip`                     | 3       | `useStripLines`, `usePaging`, `usePageStrip`                                                                                                       | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/page-strip.tsx:36`                                                       |
-| `toMetricList`                  | 3       | `parseMetrics`, `filter(…)`, `filter(…)`                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:71`                               |
-| `MetricSelectStrip`             | 3       | `useMetricSelectStrip`, `flatMap(…)`, `flatMap(…)`                                                                                                 | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/components/metric-select-strip/metric-select-strip.tsx:33`             |
-| `createColumnItems`             | 3       | `map(…)`, `filter(…)`, `filter(…)`                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:96`                                             |
-| `SelectStrip`                   | 3       | `useSelectStrip`, `map(…)`, `map(…)`                                                                                                               | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-strip.tsx:27`                                                   |
-| `SortFacetButton`               | 3       | `useQueryStripFacet`, `useSortLabels`, `useSortStrip`                                                                                              | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/components/sort-facet-button/sort-facet-button.tsx:30`                   |
-| `resolveViews`                  | 3       | `resolveRules`, `resolveGroup`, `resolveSort`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:406`                                                                      |
-| `useEffect(…)`                  | 3       | `catch(…)`, `then(…)`, `readFollowingPages`                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:45`                                       |
-| `useEffect(…)`                  | 3       | `catch(…)`, `then(…)`, `describeEmptiness`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:90`                                       |
-| `useIndexParts`                 | 3       | `useCalendarViewport`, `useEventsCalendar`, `useLayoutNames`                                                                                       | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-viewport/hooks/use-index-parts/use-index-parts.ts:12`                                            |
-| `readConstellationNames`        | 2       | `filter(…)`, `map(…)`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:153`                                      |
-| `findEventGroups`               | 2       | `queryApi`, `withDateRule`                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:62`                                        |
-| `findFacets`                    | 2       | `queryApi`, `withDateRule`                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:114`                                       |
-| `useEffect(…)`                  | 2       | `describeSkyfieldProblems`, `findUnknownConstellationNames`                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:113`                                                                             |
-| `describeSkyfieldProblems`      | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:138`                                                                             |
-| `SkyfieldBackdropMount`         | 2       | `useSkyfield`, `useSkyfieldOpacity`                                                                                                                | `projects/caelundas/caelundas-web/src/components/page/skyfield-backdrop/skyfield-backdrop-mount.tsx:23`                                                            |
-| `parseFoldedStrips`             | 2       | `map(…)`, `filter(…)`                                                                                                                              | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.utilities.ts:10`                                  |
-| `readCalendarSearch`            | 2       | `readLayoutParameters`, `readQueryParameters`                                                                                                      | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:27`                                                         |
-| `validateCalendarSearch`        | 2       | `readCalendarSearch`, `readSkyfieldParameters`                                                                                                     | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:36`                                                         |
-| `getVisibleDays`                | 2       | `shiftDays`, `getRangeDays`                                                                                                                        | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:161`                                 |
-| `useTagLead`                    | 2       | `useTagGlyph`, `useIconName`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/tags/use-tag-lead/use-tag-lead.ts:16`                                                                                  |
-| `appendSymbol`                  | 2       | `readSymbol`, `appendText`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:39`                                                                    |
-| `readSymbol`                    | 2       | `findSymbolFiles`, `toIcons`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:120`                                                                   |
-| `EventGlyphs`                   | 2       | `useCalendarIcons`, `map(…)`                                                                                                                       | `projects/caelundas/caelundas-web/src/components/events/event-glyphs/event-glyphs.tsx:24`                                                                          |
-| `TagLead`                       | 2       | `useTagLead`, `useLeadMode`                                                                                                                        | `projects/caelundas/caelundas-web/src/components/tags/tag-lead/tag-lead.tsx:31`                                                                                    |
-| `resolveEventGrouping`          | 2       | `resolveLevel`, `isAllowed`                                                                                                                        | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:124`       |
-| `describeLoadedEmptiness`       | 2       | `isMetricLayout`, `describeEmptiness`                                                                                                              | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:147`                             |
-| `readCached(…)`                 | 2       | `findFacets`, `toDays`                                                                                                                             | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:188`                             |
-| `readUntilShown`                | 2       | `hasShown`, `findEventPage`                                                                                                                        | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:323`                             |
-| `resolveDays`                   | 2       | `parseCalendarDate`, `getLayoutDays`                                                                                                               | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:352`                             |
-| `toQueriedGrouping`             | 2       | `isMetricLayout`, `toEventGroupingInput`                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:409`                             |
-| `SkeletonToolbar`               | 2       | `listKeys`, `map(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:25`        |
-| `map(…)`                        | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-columns/skeleton-columns.tsx:89`        |
-| `SkeletonMonth`                 | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.tsx:23`            |
-| `SkeletonTable`                 | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-table/skeleton-table.tsx:28`            |
-| `getRangeDates`                 | 2       | `getRangeDays`, `shiftDays`                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:64`                                                                    |
-| `shiftDayRange`                 | 2       | `isWholeMonth`, `addCalendarDays`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:147`                                                                   |
-| `toTodayRange`                  | 2       | `isWholeMonth`, `addCalendarDays`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:180`                                                                   |
-| `toDateSearch`                  | 2       | `isMetricLayout`, `fitScale`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:47`                                                          |
-| `listPeriodCells`               | 2       | `getPeriod`, `describeCell`                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:294`                                                         |
-| `useTableGroupRow`              | 2       | `useCalendarColorDerive`, `useNameTint`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:20`                                                                |
-| `paintTags`                     | 2       | `buildTagTree`, `pickTops`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:31`                                         |
-| `pickTops`                      | 2       | `pickTopsAtDepth`, `findChildIds`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:143`                                        |
-| `colorOf`                       | 2       | `some(…)`, `hashColor`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:34`                                     |
-| `useCallback(…)`                | 2       | `find(…)`, `map(…)`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/use-calendar-color-schemes.ts:39`                                                  |
-| `getMetricOptions`              | 2       | `filter(…)`, `map(…)`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:188`                                                                     |
-| `useMetricTree`                 | 2       | `useEventGroupOrder`, `useMetricValues`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:20`                                                                          |
-| `sortMetricGroups`              | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:31`                                                                          |
-| `compareMetricGroups`           | 2       | `getSortMetric`, `readValue`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:69`                                                                          |
-| `flattenMetricGroups`           | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:146`                                                                         |
-| `useTable`                      | 2       | `useCalendarDays`, `useDurationSpan`                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:36`                                                                                    |
-| `findColumn`                    | 2       | `find(…)`, `find(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:207`                                                                                   |
-| `resolveColumns`                | 2       | `findColumn`, `some(…)`                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:357`                                                                                   |
-| `resetTableGroups`              | 2       | `areSameIds`, `hasSameMembers`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:219`                                                         |
-| `useMetricGroupRows`            | 2       | `useMetricTree`, `useMemo(…)`                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.ts:13`                                      |
-| `useMetricHelpers`              | 2       | `useMetricTree`, `useTable`                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-helpers/use-metric-helpers.ts:11`                                            |
-| `refetch`                       | 2       | `forgetMetrics`, `setAttempt(…)`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:55`                                                          |
-| `keepShownTotals`               | 2       | `every(…)`, `filter(…)`                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:118`                                                                     |
-| `useMetricCompact`              | 2       | `useMetricValues`, `useDurationSpan`                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-compact/use-metric-compact.ts:13`                                                                    |
-| `colorMetricGroups`             | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:22`                                                       |
-| `useCharts`                     | 2       | `useChartColors`, `useMetricValues`                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:35`                                                                                    |
-| `toSegments`                    | 2       | `listParts`, `formatShare`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:112`                                                                                   |
-| `ChartBarTooltip`               | 2       | `useCharts`, `find(…)`                                                                                                                             | `projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx:26`                                             |
-| `TotalsChange`                  | 2       | `useMetricCompact`, `useMetricValues`                                                                                                              | `projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-change/totals-change.tsx:28`                                                     |
-| `useTotalsSubtotal`             | 2       | `useMetricValues`, `useTotals`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-totals-subtotal/use-totals-subtotal.ts:14`                                                                  |
-| `TotalsCard`                    | 2       | `useMetricValues`, `useTotals`                                                                                                                     | `projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-card/totals-card.tsx:39`                                                         |
-| `Metrics`                       | 2       | `useMetricValues`, `useMetricCatalog`                                                                                                              | `projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.tsx:38`                                                                                   |
-| `keepListedGroups`              | 2       | `indexListedCounts`, `filter(…)`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:149`                                                                     |
-| `listGroupIds`                  | 2       | `map(…)`, `listGroupEntries`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:204`                                                                     |
-| `listGroupLevels`               | 2       | `map(…)`, `listGroupEntries`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:211`                                                                     |
-| `clipUnderStickyStack`          | 2       | `map(…)`, `planStickyRows`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:36`                                                                      |
-| `map(…)`                        | 2       | `getRowPlan`, `getStuckPlan`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:173`                                                                     |
-| `TableNameCell`                 | 2       | `useEventLabel`, `useNameTint`                                                                                                                     | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-name-cell/table-name-cell.tsx:25`                                                  |
-| `useTableColumnHeads`           | 2       | `useChipMenu`, `useCallback(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:20`                                                            |
-| `clearColumnSort`               | 2       | `getColumnSort`, `filter(…)`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:50`                                                            |
-| `createHeaderActions`           | 2       | `createColumnActions`, `createSortActions`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:103`                                                           |
-| `createSortActions`             | 2       | `getColumnSort`, `isSameTarget`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:117`                                                           |
-| `getSortDirection`              | 2       | `getColumnSort`, `isSameTarget`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:165`                                                           |
-| `setColumnSort`                 | 2       | `getColumnSort`, `filter(…)`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:189`                                                           |
-| `TableHeaderCell`               | 2       | `useTable`, `map(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-header-cell/table-header-cell.tsx:43`                                              |
-| `TableSizer`                    | 2       | `useTable`, `map(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-sizer/table-sizer.tsx:21`                                                          |
-| `assignLanes`                   | 2       | `toSorted(…)`, `findIndex(…)`                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:86`                                                                    |
-| `packTimelineLanes`             | 2       | `assignLanes`, `addLaneRows`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:113`                                                                   |
-| `describeEvent`                 | 2       | `map(…)`, `formatDuration`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:43`                                                                |
-| `formatEventSpan`               | 2       | `readYear`, `formatEventStamp`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:105`                                                               |
-| `nextValue`                     | 2       | `filter(…)`, `toTexts`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:116`                                         |
-| `week`                          | 2       | `formatShortDay`, `addCalendarDays`                                                                                                                | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:36`                                                         |
-| `collectFieldTagIds`            | 2       | `findValueIndex`, `addTagsAbove`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:95`                                                          |
-| `nestZodiacDimensions`          | 2       | `splitTagBlocks`, `deepenTags`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:207`                                                         |
-| `useGroupStripChange`           | 2       | `useEventGroupFields`, `useCallback(…)`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:18`                                                       |
-| `placeLevels`                   | 2       | `levelKey`, `lastOfField`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:115`                                                      |
-| `useCallback(…)`                | 2       | `listOfferedValues`, `attachEdgeRows`                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:53`                                                                     |
-| `getCollapseHandlers`           | 2       | `hasGroupRows`, `isMetricLayout`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:200`                                                                    |
-| `describe`                      | 2       | `countTag`, `select`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:90`                                                         |
-| `findLeftTarget`                | 2       | `listDrawnRows`, `findIndex(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:80`                                                        |
-| `toggleNodeValues`              | 2       | `toNodeState`, `filter(…)`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:104`                                                                           |
-| `NodeMenu`                      | 2       | `useNodeMenu`, `map(…)`                                                                                                                            | `projects/caelundas/caelundas-web/src/components/controls/node-menu/node-menu.tsx:49`                                                                              |
-| `ParentBox`                     | 2       | `useParentBox`, `useNodeMenu`                                                                                                                      | `projects/caelundas/caelundas-web/src/components/controls/query-cascader/components/parent-box/parent-box.tsx:36`                                                  |
-| `withNodeMenus`                 | 2       | `toNodeMenuItems`, `listBranchRelations`                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:95`                     |
-| `toParentRow`                   | 2       | `toParentItems`, `toBoxState`                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:264`                    |
-| `settle`                        | 2       | `settleBranchPress`, `settleFullBranches`                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:82`                       |
-| `createMetricSortItems`         | 2       | `addMetricItems`, `createKeyItems`                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:157`                                                                      |
-| `parseSortToken`                | 2       | `parseMetrics`, `find(…)`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:178`                                                                      |
-| `replaceSortAt`                 | 2       | `parseSortToken`, `toSortToken`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:223`                                                                      |
-| `useQueryMenuOptionSubmenu`     | 2       | `useNodeMenu`, `useCallback(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/events/use-query-menu-option-submenu/use-query-menu-option-submenu.ts:18`                                              |
-| `map(…)`                        | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:95`                    |
-| `CalendarEventRow`              | 2       | `useCalendarFormat`, `useEventLabel`                                                                                                               | `projects/caelundas/caelundas-web/src/components/events/calendar-event-row/calendar-event-row.tsx:34`                                                              |
-| `useMemo(…)`                    | 2       | `createRowLabelRenderer(…)`, `createRowLabelRenderer`                                                                                              | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:72`                                          |
-| `getToggledIds`                 | 2       | `filter(…)`, `filter(…)`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:143`                                         |
-| `measureTreePanel`              | 2       | `measureTreeWidths`, `getMaximumNameWidth`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-tree-width/use-tree-width.ts:82`                                                                          |
-| `getVisibleTimelineRows`        | 2       | `map(…)`, `map(…)`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:27`                                                                |
-| `measure`                       | 2       | `readRowBoxes`, `readViewport`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:28`                                                     |
-| `toLeafBars`                    | 2       | `addEventsRow`, `toGanttEvent`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:111`                                                                               |
-| `getPrimaryKey`                 | 2       | `getRootPlace`, `findDeepestKey`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:93`                                                    |
-| `groupCalendarEvents`           | 2       | `collectBuckets`, `getDominantColor`                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:45`                                                                |
-| `getPrimaryKey`                 | 2       | `getRootPlace`, `findDeepestKey`                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:223`                                                               |
-| `mergeRuns`                     | 2       | `splitRuns`, `createStandIn`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:175`   |
-| `fileByWeek`                    | 2       | `append`, `fileDays`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:115`                                                                                     |
-| `CalendarGroupCard`             | 2       | `useOpenGroups`, `useChip`                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-group-card.tsx:29`   |
-| `useFittingCount`               | 2       | `useAllDay`, `useLayoutEffect(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count.ts:16`                                  |
-| `CalendarMonthBand`             | 2       | `useCalendarGroups`, `useMemo(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/components/layouts/month/components/calendar-month-band/calendar-month-band.tsx:51`                                          |
-| `buildMetricCatalog`            | 2       | `filter(…)`, `filter(…)`                                                                                                                           | `projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.utilities.ts:14`                       |
-| `useEffect(…)`                  | 2       | `then(…)`, `then(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:62`                                |
-| `TableGroupsProvider`           | 2       | `useTableGroupsState`, `useMemo(…)`                                                                                                                | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-groups-provider/table-groups-provider.tsx:25`                                      |
-| `useDateFiltering`              | 2       | `useCalendarDays`, `useLayoutWriter`                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:12`                                        |
-| `useLayout`                     | 2       | `useLayoutWriter`, `useCalendarDatePicker`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:13`                                                        |
-| `useSkyfieldSettings`           | 2       | `useSkyfieldOverrides`, `useSkyfieldParameters`                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.ts:14`                                         |
-| `useCalendarDisplay`            | 2       | `useLayoutParameters`, `useSkyfieldSettings`                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/use-calendar-display.ts:11`                                                              |
-| `isZodiacWhole`                 | 2       | `filter(…)`, `every(…)`                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:67`                                         |
-| `applySkyLeaf`                  | 2       | `find(…)`, `find(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:63`                          |
-| `createSettingsBranch`          | 2       | `createSliderItem`, `createSwatchItems`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:107`                         |
-| `createSkyItems`                | 2       | `createSliderItem`, `createSettingsBranch`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:135`                         |
-| `useCalendarDisplayMenu`        | 2       | `useCalendarDisplaySky`, `useSkyfieldControls`                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:31`                                                        |
-| `toDisplayValue`                | 2       | `isMetricLayout`, `describeConstellations`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:93`                                                        |
-| `findToggledLeaf`               | 2       | `filter(…)`, `filter(…)`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:153`                                                       |
-| `CalendarDisplayMenu`           | 2       | `useCalendarDisplay`, `useCalendarDisplayMenu`                                                                                                     | `projects/caelundas/caelundas-web/src/components/page/calendar-display-menu/calendar-display-menu.tsx:39`                                                          |
-| `handleExpandedChange`          | 2       | `toForcedBranches`, `filter(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:63`                                                                   |
-| `applyLayoutLeaf`               | 2       | `parseLayoutName`, `find(…)`                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:87`                                                                   |
-| `useSearchChange`               | 2       | `useGroupRules`, `useEventQueryFilterRules`                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:28`                                           |
-| `listOwnedValues`               | 2       | `readOwnedField`, `readValues`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:36`                                           |
-| `syncGroupingFromFilter`        | 2       | `listOwnedValues`, `syncLevel`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:55`                                           |
-| `write`                         | 2       | `toFoldSearch`, `filter(…)`                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:51`                                                           |
-| `nestOptions`                   | 2       | `toCascaderNode`, `toRowValue`                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:138`                                                               |
-| `handleChange`                  | 2       | `map(…)`, `filter(…)`                                                                                                                              | `projects/caelundas/caelundas-web/src/components/controls/filter-tag-editor/filter-tag-editor.tsx:69`                                                              |
-| `useFilterStrip`                | 2       | `useQueryStripBase`, `useEventFilterTree`                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:29`                                                                  |
-| `deriveFilterStrip`             | 2       | `listFoldedFilterNames`, `hasChipsAfterHead`                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:37`                                                                  |
-| `listFoldedFilterNames`         | 2       | `isRequiredFilterRule`, `find(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:111`                                                                 |
-| `handleQueryChange`             | 2       | `toEventFilterInput`, `handleFilterChange`                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:55`                                                   |
-| `useLayoutEffect(…)`            | 2       | `getBoxElement`, `update`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:28`                             |
-| `QueryStripBase`                | 2       | `useStripLines`, `useQueryStripBase`                                                                                                               | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/query-strip-base.tsx:51`                                           |
-| `useFilterFieldChip`            | 2       | `useGroupStrip`, `useCallback(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:21`                                                            |
-| `spliceRun`                     | 2       | `withJoined`, `withoutAllMoved`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:114`                                                    |
-| `useGrouping`                   | 2       | `useSearchChange`, `useMemo(…)`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/use-grouping.ts:19`                                                     |
-| `map(…)`                        | 2       | `toMenu`, `toMove`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:146`             |
-| `useMemo(…)`                    | 2       | `createEventGroupFields`, `createColumnItems`                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:35`                                             |
-| `handleRemove`                  | 2       | `toColumnIds`, `filter(…)`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:66`                                             |
-| `toColumnIds`                   | 2       | `filter(…)`, `filter(…)`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:120`                                            |
-| `getSortChipIcon`               | 2       | `getSortIcon`, `findSortMetric`                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:58`                                                |
-| `getSortIcon`                   | 2       | `find(…)`, `find(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:77`                                                |
-| `labelSort`                     | 2       | `find(…)`, `find(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:107`                                               |
-| `labelSortChip`                 | 2       | `labelSort`, `findSortMetric`                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:135`                                               |
-| `SortBaseButton`                | 2       | `useQueryCascader`, `useSortStrip`                                                                                                                 | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/components/sort-base-button/sort-base-button.tsx:32`                     |
-| `resolveGroup`                  | 2       | `resolvePickedTags`, `resolveReference`                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:235`                                                                      |
-| `resolvePickedTags`             | 2       | `findRoot`, `findTag`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:264`                                                                      |
-| `resolveReference`              | 2       | `findRoot`, `findTag`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:285`                                                                      |
-| `resolveReferenceNode`          | 2       | `listTagIds`, `toTagRule`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:309`                                                                      |
-| `resolveRules`                  | 2       | `findRoot`, `resolveReferenceNode`                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:358`                                                                      |
-| `cleanFilter`                   | 2       | `keepNodes`, `isSame`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:43`                                                        |
-| `cleanGrouping`                 | 2       | `keepLevel`, `isSame`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:59`                                                        |
-| `cleanSorts`                    | 2       | `isUnofferedSort`, `isSame`                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:79`                                                        |
-| `keepNodes`                     | 2       | `isSame`, `keepRule`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:184`                                                       |
-| `useUnofferedRewrite`           | 2       | `useSearchChange`, `useEffect(…)`                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-unoffered-rewrite/use-unoffered-rewrite.ts:14`                                   |
-| `useSkyfieldOverrides`          | 1       | `useConstellationName`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:23`                                       |
-| `clampNumber`                   | 1       | `isFiniteNumber`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:108`                                      |
-| `normalizeHexadecimalColor`     | 1       | `from(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:136`                                      |
-| `readStrokes`                   | 1       | `readStroke`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:217`                                      |
-| `useSkyfieldOpacity`            | 1       | `useSkyfieldOverrides`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity.ts:10`                                           |
-| `toRuleInput`                   | 1       | `toRuleValues`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities.ts:112`     |
-| `describeDataset`               | 1       | `queryApi`                                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:46`                                        |
-| `findViews`                     | 1       | `queryApi`                                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts:128`                                       |
-| `useWindowSize`                 | 1       | `useEffect(…)`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-window-size/use-window-size.ts:12`                                                     |
-| `useEffect(…)`                  | 1       | `measure`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-window-size/use-window-size.ts:21`                                                     |
-| `select`                        | 1       | `toSkyfieldDrawing`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:49`                                                                              |
-| `useMemo(…)`                    | 1       | `toSkyfieldInput`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:66`                                                                              |
-| `useEffect(…)`                  | 1       | `isFieldOfViewCut`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:100`                                                                             |
-| `findUnknownConstellationNames` | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/use-skyfield.ts:156`                                                                             |
-| `parseMetrics`                  | 1       | `toMetricSlug`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/layouts/metrics/metrics.utilities.ts:8`                                                                           |
-| `flatMap(…)`                    | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:113`             |
-| `transform(…)`                  | 1       | `toMetricSlug`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/use-query-parameters.constants.ts:86`                                                      |
-| `parseGrouping`                 | 1       | `flatMap(…)`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-read.utilities.ts:59`                                                         |
-| `readSkyfieldParameters`        | 1       | `parseSkyValue`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.utilities.ts:16`                                                |
-| `getCalendarReloadKey`          | 1       | `readCalendarSearch`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/calendar-search.utilities.ts:12`                                                         |
-| `parseCalendarDate`             | 1       | `anchorDay`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:100`                                 |
-| `getTimelineDays`               | 1       | `shiftDays`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts:130`                                 |
-| `OutsideDataset`                | 1       | `format`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-empty/outside-dataset.tsx:32`                                        |
-| `useIconName`                   | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/tags/use-icon-name/use-icon-name.ts:10`                                                                                |
-| `TagIcon`                       | 1       | `useIconName`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/tags/tag-icon/tag-icon.tsx:22`                                                                                    |
-| `readNamedIcon`                 | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/events/use-calendar-icons/use-calendar-icons.ts:102`                                                                   |
-| `getDefaultGrouping`            | 1       | `readOptionDepth`                                                                                                                                  | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities.ts:88`        |
-| `toEventGroupingInput`          | 1       | `toLevelInput`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities.ts:12`         |
-| `toView`                        | 1       | `toGroup`                                                                                                                                          | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/view-strip/components/views/views.utilities.ts:17`                                  |
-| `readCached`                    | 1       | `catch(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:201`                             |
-| `readCached(…)`                 | 1       | `findEventGroups`                                                                                                                                  | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:296`                             |
-| `toQueriedSelect`               | 1       | `toEventSelectInput`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:428`                             |
-| `toQueriedSort`                 | 1       | `toEventSortInput`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities.ts:442`                             |
-| `subscribeToViewport`           | 1       | `subscribeToQuery`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-viewport/use-calendar-viewport.ts:50`                                                            |
-| `listKeys`                      | 1       | `from(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton.utilities.ts:6`                           |
-| `map(…)`                        | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.constants.ts:27`   |
-| `map(…)`                        | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-month/skeleton-month.tsx:53`            |
-| `SkeletonBars`                  | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-bars.tsx:28`                                       |
-| `SkeletonTotalCard`             | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:24`  |
-| `SkeletonCards`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-skeleton/skeleton-cards.tsx:24`                                      |
-| `getZonedMidnight`              | 1       | `getZoneOffset`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:79`                                                                    |
-| `isDayShown`                    | 1       | `getLayoutDays`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-days/use-calendar-days.ts:113`                                                                   |
-| `useCalendarDatePicker`         | 1       | `useCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:36`                                                          |
-| `countRangeDays`                | 1       | `toUtc`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:95`                                                          |
-| `getMonthSpan`                  | 1       | `toDay`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:202`                                                         |
-| `resolveMode`                   | 1       | `listOfferedModes`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:339`                                                         |
-| `shiftMonthCursor`              | 1       | `getPeriod`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:359`                                                         |
-| `DatePickerFooter`              | 1       | `useCalendarDatePicker`                                                                                                                            | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-footer/date-picker-footer.tsx:28`                                |
-| `handleDayClick`                | 1       | `handleCommit`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:78`                                  |
-| `anonymous`                     | 1       | `handleCommit`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:147`                                 |
-| `createNodeColors`              | 1       | `paint`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:31`                                                                |
-| `createRowColors`               | 1       | `createNodeColors`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:70`                                                                |
-| `createGroupColors`             | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-group-row/use-table-group-row.ts:118`                                                               |
-| `readDepth`                     | 1       | `readData`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:59`                                                                          |
-| `readName`                      | 1       | `readData`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:73`                                                                          |
-| `getEventColor`                 | 1       | `getEventKind`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-colors/use-calendar-colors.ts:48`                                                                |
-| `usePaintRoots`                 | 1       | `useCalendarColorDerive`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:26`                                       |
-| `colorOf`                       | 1       | `findRootColor`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-roots/use-paint-roots.ts:84`                                       |
-| `usePaintTags`                  | 1       | `usePaintRoots`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:21`                                         |
-| `week`                          | 1       | `formatCalendarDay`                                                                                                                                | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants.ts:30`       |
-| `usePaintValues`                | 1       | `useEventGroupLabels`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:20`                                     |
-| `paintValues`                   | 1       | `listValues`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:30`                                     |
-| `listValues`                    | 1       | `pickColor`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:59`                                     |
-| `hashColor`                     | 1       | `pickColor`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-color-schemes/hooks/use-paint-values/use-paint-values.ts:103`                                    |
-| `CalendarToolbar`               | 1       | `useCalendarToolbar`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/page/calendar-toolbar/calendar-toolbar.tsx:42`                                                                    |
-| `useMetricValues`               | 1       | `useDurationSpan`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:34`                                                                      |
-| `formatMetricValue`             | 1       | `formatInstant`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:76`                                                                      |
-| `filter(…)`                     | 1       | `isOffered`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:196`                                                                     |
-| `map(…)`                        | 1       | `toMetricItem`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:201`                                                                     |
-| `isOffered`                     | 1       | `isInstantMetric`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-values/use-metric-values.ts:224`                                                                     |
-| `compare`                       | 1       | `compareMetricGroups`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/params/use-metric-tree/use-metric-tree.ts:39`                                                                          |
-| `next`                          | 1       | `apply`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:63`                                                                                    |
-| `prev`                          | 1       | `apply`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:66`                                                                                    |
-| `today`                         | 1       | `apply`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:70`                                                                                    |
-| `appendEvents`                  | 1       | `getListLimit`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:165`                                                                                   |
-| `getDayRange`                   | 1       | `addCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:267`                                                                                   |
-| `getTableWidth`                 | 1       | `reduce(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:291`                                                                                   |
-| `getTagCellText`                | 1       | `getTagCellEntries`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table/use-table.ts:325`                                                                                   |
-| `useTableGroupsState`           | 1       | `useTable`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:16`                                                          |
-| `reduceTableGroups`             | 1       | `reduceGroupActions`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:26`                                                          |
-| `areSameIds`                    | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:117`                                                         |
-| `hasSameMembers`                | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:150`                                                         |
-| `keepPickedGroups`              | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:160`                                                         |
-| `registerTableGroups`           | 1       | `areSameIds`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:177`                                                         |
-| `setLevelsExpanded`             | 1       | `keepPickedGroups`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups-state/use-table-groups-state.ts:253`                                                         |
-| `open`                          | 1       | `toPickedGroup`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:45`                                        |
-| `toggle`                        | 1       | `toPickedGroup`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts:52`                                        |
-| `findMetricCatalog`             | 1       | `queryApi`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/tags/use-events-api/use-events-api.ts:37`                                                                              |
-| `findMetrics`                   | 1       | `queryApi`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/tags/use-events-api/use-events-api.ts:48`                                                                              |
-| `then(…)`                       | 1       | `toError`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:74`                                                          |
-| `rememberMetrics`               | 1       | `catch(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/hooks/use-metrics/use-metrics.ts:114`                                                         |
-| `useMemo(…)`                    | 1       | `addSortMetrics`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:37`                                                                      |
-| `useMemo(…)`                    | 1       | `keepShownTotals`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-metric-layout/use-metric-layout.ts:47`                                                                      |
-| `useChartColors`                | 1       | `useCalendarColorDerive`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/hooks/use-chart-colors/use-chart-colors.ts:12`                                                       |
-| `findWhole`                     | 1       | `readGroupValue`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:84`                                                                                    |
-| `map(…)`                        | 1       | `isMetricSort`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:176`                                                                                   |
-| `filter(…)`                     | 1       | `isMetricSort`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:181`                                                                                   |
-| `findMetricSortDirection`       | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:216`                                                                                   |
-| `find(…)`                       | 1       | `isMetricSort`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:220`                                                                                   |
-| `isMonochrome`                  | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:265`                                                                                   |
-| `every(…)`                      | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:267`                                                                                   |
-| `limitTooltipRows`              | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:276`                                                                                   |
-| `listChartSeries`               | 1       | `from(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/params/use-charts/use-charts.ts:290`                                                                                   |
-| `pickDurationUnit`              | 1       | `findLast(…)`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-charts-axis/use-charts-axis.ts:104`                                                                         |
-| `anonymous`                     | 1       | `handleClick`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:135`                                                          |
-| `anonymous`                     | 1       | `handleClick`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/layouts/charts/components/chart-plot/chart-plot.tsx:155`                                                          |
-| `MetricChart`                   | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/layouts/charts/components/metric-chart/metric-chart.tsx:33`                                                       |
-| `useTotals`                     | 1       | `useMetricValues`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-totals/use-totals.ts:20`                                                                                    |
-| `TotalsGroupList`               | 1       | `useTotals`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/layouts/totals/components/totals-group-list/totals-group-list.tsx:39`                                             |
-| `useTableGroups`                | 1       | `useTable`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:17`                                                                      |
-| `countGroupValues`              | 1       | `addCellValues`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:27`                                                                      |
-| `getGroupCounts`                | 1       | `countGroupValues`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:55`                                                                      |
-| `listGroupEntries`              | 1       | `toSorted(…)`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-groups/use-table-groups.ts:185`                                                                     |
-| `useMemo(…)`                    | 1       | `buildEventGroups`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows.ts:62`                              |
-| `useMemo(…)`                    | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/hooks/use-table-rows/use-table-rows.ts:72`                              |
-| `getBoundaries`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:74`                                                                      |
-| `map(…)`                        | 1       | `getPush`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:165`                                                                     |
-| `map(…)`                        | 1       | `getVisibleBottom`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-table-sticky/use-table-sticky.ts:168`                                                                     |
-| `useChip`                       | 1       | `useNameTint`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/controls/use-chip/use-chip.ts:20`                                                                                      |
-| `TableMoreRow`                  | 1       | `useTableGroupRow`                                                                                                                                 | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-more-row/table-more-row.tsx:26`                                                    |
-| `TableBodyRows`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-body-rows/table-body-rows.tsx:31`                                                  |
-| `moveListItem`                  | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/controls/use-chip-menu/use-chip-menu.ts:31`                                                                            |
-| `useCallback(…)`                | 1       | `createHeaderActions`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:28`                                                            |
-| `filter(…)`                     | 1       | `isSameTarget`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:58`                                                            |
-| `anonymous`                     | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:94`                                                            |
-| `anonymous`                     | 1       | `clearColumnSort`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:133`                                                           |
-| `onSort`                        | 1       | `setColumnSort`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:137`                                                           |
-| `filter(…)`                     | 1       | `isSameTarget`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-table-column-heads/use-table-column-heads.ts:202`                                                           |
-| `TableHeadStrip`                | 1       | `useTable`                                                                                                                                         | `projects/caelundas/caelundas-web/src/components/layouts/table/components/table-head-strip/table-head-strip.tsx:30`                                                |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/components/layouts/table/table.tsx:101`                                                                                      |
-| `clusterTimelineBars`           | 1       | `clusterRow`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-clusters/use-timeline-clusters.ts:85`                                                              |
-| `useTimelineLanes`              | 1       | `useTimelineClusters`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:18`                                                                    |
-| `createTimelineLayout`          | 1       | `packTimelineLanes`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-lanes/use-timeline-lanes.ts:28`                                                                    |
-| `useEventRowHeight`             | 1       | `useCallback(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/events/use-event-row-height/use-event-row-height.ts:21`                                                                |
-| `formatEventRange`              | 1       | `formatEventTime`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-format/use-calendar-format.ts:91`                                                                |
-| `useMenuClick`                  | 1       | `useCallback(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/events/use-menu-click/use-menu-click.ts:11`                                                                            |
-| `createRuleId`                  | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:32`                                          |
-| `findTarget`                    | 1       | `findRule`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:69`                                          |
-| `day`                           | 1       | `formatShortDay`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/event-query-menu.constants.ts:26`                                                         |
-| `useEventQueryMenu`             | 1       | `useCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:26`                                                          |
-| `toQueryTag`                    | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:266`                                                         |
-| `useEventQueryTags`             | 1       | `useEventQueryMenu`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-tags/use-event-query-tags.ts:15`                                                          |
-| `listTimingPicks`               | 1       | `range`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:32`                                     |
-| `describe`                      | 1       | `toTagPick`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:62`                                                      |
-| `isTagFilterable`               | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:108`                                                     |
-| `listChildTags`                 | 1       | `listParentRows`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:129`                                                          |
-| `every(…)`                      | 1       | `levelKey`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:43`                                                       |
-| `wantLevels`                    | 1       | `pickTags`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:158`                                                      |
-| `isPickedRow`                   | 1       | `isOfferedRow`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:119`                                                        |
-| `toTaggedIds`                   | 1       | `toTagId`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:266`                                                        |
-| `useCallback(…)`                | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:98`                                                                     |
-| `getGroupHint`                  | 1       | `hasGroupRows`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:232`                                                                    |
-| `hasGroupRows`                  | 1       | `isMetricLayout`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:239`                                                                    |
-| `useCallback(…)`                | 1       | `select`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:44`                                                         |
-| `anonymous`                     | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:71`                                                         |
-| `countTag`                      | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:129`                                                        |
-| `isSortOfColumn`                | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:91`                                                       |
-| `some(…)`                       | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:105`                                                      |
-| `isTagSelected`                 | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:113`                                                      |
-| `restrictGroupFields`           | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:156`                                                      |
-| `listDrawnRows`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-keys/use-query-cascader-keys.ts:105`                                                       |
-| `findAncestorValues`            | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:39`                                                                  |
-| `keepHiddenValues`              | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:86`                                                                  |
-| `resolveExpansion`              | 1       | `toExpansion`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:115`                                                                 |
-| `toRows`                        | 1       | `toRadioItems`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader/use-query-cascader.ts:188`                                                                 |
-| `countPicked`                   | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:46`                                                                            |
-| `toCountBadge`                  | 1       | `toCountText`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:78`                                                                            |
-| `toNodeStates`                  | 1       | `toNodeState`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:145`                                                                           |
-| `StateBox`                      | 1       | `useStateBox`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/controls/state-box/state-box.tsx:28`                                                                              |
-| `handleClick`                   | 1       | `setOpen(…)`                                                                                                                                       | `projects/caelundas/caelundas-web/src/components/controls/node-menu/node-menu.tsx:68`                                                                              |
-| `useQueryCascaderParent`        | 1       | `useNodeMenu`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:21`                     |
-| `listValues`                    | 1       | `uniqueByTag`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:194`                    |
-| `toggleParentBox`               | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:224`                    |
-| `toParentItems`                 | 1       | `toParentRow`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:245`                    |
-| `onToggle`                      | 1       | `toggleParentBox`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-parent/use-query-cascader-parent.ts:277`                    |
-| `listBranchTargets`             | 1       | `listPostOrder`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:125`                      |
-| `listPostOrder`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/hooks/use-query-cascader-picks/use-query-cascader-picks.ts:155`                      |
-| `handleValueChange`             | 1       | `keepPicks`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:50`                                                      |
-| `keepParentPicks`               | 1       | `keepPicks`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:66`                                                      |
-| `toPickModel`                   | 1       | `buildPickModel`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:72`                                                      |
-| `toRowItems`                    | 1       | `buildRowItems`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:76`                                                      |
-| `toSharedProperties`            | 1       | `buildSharedProperties`                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:81`                                                      |
-| `buildPickModel`                | 1       | `createTagPickModel`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:103`                                                     |
-| `keepPicks`                     | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-query-cascader-press/use-query-cascader-press.ts:231`                                                     |
-| `useScrollExpandedToTop`        | 1       | `useEffect(…)`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:17`                                                      |
-| `useEffect(…)`                  | 1       | `watchExpansion`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:26`                                                      |
-| `watchExpansion`                | 1       | `anonymous`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/tags/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts:92`                                                      |
-| `ChipMenu`                      | 1       | `useChipMenu`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/controls/chip/components/chip-menu/chip-menu.tsx:51`                                                              |
-| `StripChip`                     | 1       | `useStripChip`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/controls/chip/components/strip-chip/strip-chip.tsx:50`                                                            |
-| `useCallback(…)`                | 1       | `toSortItems`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:43`                                                                       |
-| `useCallback(…)`                | 1       | `toSortChipActions`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:79`                                                                       |
-| `flipSortAt`                    | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:167`                                                                      |
-| `anonymous`                     | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:287`                                                                      |
-| `onReverse`                     | 1       | `flipSortAt`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:294`                                                                      |
-| `filter(…)`                     | 1       | `toSortToken`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:342`                                                                      |
-| `map(…)`                        | 1       | `toSortToken`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:343`                                                                      |
-| `toSortValue`                   | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:373`                                                                      |
-| `map(…)`                        | 1       | `toSortToken`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:374`                                                                      |
-| `useCallback(…)`                | 1       | `listTimingChoices`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:40`                                                           |
-| `listTimingChoices`             | 1       | `describeTiming`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:117`                                                          |
-| `anonymous`                     | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/components/events/event-query-menu/components/query-menu-option-submenu/query-menu-option-submenu.tsx:105`                   |
-| `getVirtualWindow`              | 1       | `findFirstRowEndingAfter`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/events/use-virtual-window/use-virtual-window.ts:71`                                                                    |
-| `useMemo(…)`                    | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:70`                                                                          |
-| `handleScroll`                  | 1       | `setAnswered(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:86`                                                                          |
-| `useEffect(…)`                  | 1       | `anonymous`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/events/virtual-list/virtual-list.tsx:106`                                                                         |
-| `CalendarClusterDialog`         | 1       | `useClusterRows`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/events/calendar-cluster-dialog/calendar-cluster-dialog.tsx:41`                                                    |
-| `useBarDialog`                  | 1       | `useEventLabel`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog.ts:15`                                                    |
-| `handleEventClick`              | 1       | `describeBar`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog.ts:57`                                                    |
-| `useRowLabel`                   | 1       | `useNameTint`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-row-label/use-row-label.ts:15`                                                                            |
-| `TimelineRowLabel`              | 1       | `useRowLabel`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/layouts/timeline/components/timeline-row-label/timeline-row-label.tsx:45`                                         |
-| `useMemo(…)`                    | 1       | `listTimelineGroups`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:42`                                          |
-| `useMemo(…)`                    | 1       | `getCollapsedIds`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:67`                                          |
-| `onCollapsedGroupsChange`       | 1       | `getToggledIds`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:89`                                          |
-| `getCollapsedIds`               | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts:133`                                         |
-| `EventChip`                     | 1       | `useEventLabel`                                                                                                                                    | `projects/caelundas/caelundas-web/src/components/controls/chip/components/event-chip/event-chip.tsx:36`                                                            |
-| `useTimelineWindow`             | 1       | `useVirtualWindow`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:17`                                                                |
-| `isSameRowSet`                  | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:57`                                                                |
-| `windowTimelineBars`            | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-timeline-window/use-timeline-window.ts:71`                                                                |
-| `useVisibleRows`                | 1       | `useTimelineWindow`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:12`                                                     |
-| `watchVisibleRows`              | 1       | `attach`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:22`                                                     |
-| `attach`                        | 1       | `schedule`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:44`                                                     |
-| `readRowBoxes`                  | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-rows/use-visible-rows.ts:92`                                                     |
-| `useEffect(…)`                  | 1       | `watchVisibleRows(…)`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-bars/use-visible-bars.ts:43`                                                     |
-| `watchVisibleRows(…)`           | 1       | `setMeasured(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-visible-bars/use-visible-bars.ts:46`                                                     |
-| `useUngroupedRows`              | 1       | `useEventLabel`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-ungrouped-rows/use-ungrouped-rows.ts:18`                                                 |
-| `toUngroupedRows`               | 1       | `toGanttEvent`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/hooks/use-ungrouped-rows/use-ungrouped-rows.ts:28`                                                 |
-| `placeGroupRows`                | 1       | `toTimelineGroup`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:150`                                                                               |
-| `toPending`                     | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/layout/use-timeline/use-timeline.ts:226`                                                                               |
-| `TimelineNavigation`            | 1       | `useLayoutEffect(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/timeline/components/timeline-navigation/timeline-navigation.tsx:24`                                       |
-| `getOpenBlockMinutes`           | 1       | `placeSpans`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/layout/use-group-block/use-group-block.ts:55`                                                                          |
-| `useWeekEdges`                  | 1       | `useCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:23`                                                                            |
-| `addEdgeBlocks`                 | 1       | `getEventBlocks`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-week-edges/use-week-edges.ts:33`                                                                            |
-| `useCalendarEvents`             | 1       | `useEventLabel`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-events/use-calendar-events.ts:13`                                                                |
-| `useWeekEvents`                 | 1       | `useCalendarEvents`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-week-events/use-week-events.ts:14`                                                                        |
-| `useGroupOf`                    | 1       | `useEventGroupLabels`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:20`                                                    |
-| `anonymous`                     | 1       | `getPrimaryKey`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-of/use-group-of.ts:44`                                                    |
-| `useGroupOrdering`              | 1       | `useEventGroupOrder`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:12`                                        |
-| `orderByAggregates`             | 1       | `toSorted(…)`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:22`                                        |
-| `toSorted(…)`                   | 1       | `measureGroup`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/hooks/use-group-ordering/use-group-ordering.ts:37`                                        |
-| `createBucket`                  | 1       | `getRootPlace`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:160`                                                               |
-| `toGroupSort`                   | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-groups/use-calendar-groups.ts:295`                                                               |
-| `useClusterEvents`              | 1       | `useCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:22`    |
-| `useMemo(…)`                    | 1       | `getLayoutDays`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts:50`                          |
-| `useCallback(…)`                | 1       | `setExpanded(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts:128`                         |
-| `setExpanded(…)`                | 1       | `toggleCluster`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts:130`                         |
-| `useMonth`                      | 1       | `useCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:20`                                                                                      |
-| `fileDays`                      | 1       | `append`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:137`                                                                                     |
-| `getMonthGrid`                  | 1       | `addCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:155`                                                                                     |
-| `getWeekNumber`                 | 1       | `addCalendarDays`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-month/use-month.ts:182`                                                                                     |
-| `useAllDay`                     | 1       | `useMonth`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/layout/use-all-day/use-all-day.ts:15`                                                                                  |
-| `getSubGroups`                  | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:42`                                                                          |
-| `anonymous`                     | 1       | `setToggled(…)`                                                                                                                                    | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.tsx:126` |
-| `anonymous`                     | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-control.tsx:105`                                        |
-| `useLayoutEffect(…)`            | 1       | `measure`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count.ts:29`                                  |
-| `openGroup`                     | 1       | `setOpen(…)`                                                                                                                                       | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:55`                                           |
-| `onToggle`                      | 1       | `openGroup`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:94`                                           |
-| `onToggle`                      | 1       | `openGroup`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:124`                                          |
-| `anonymous`                     | 1       | `setOpen(…)`                                                                                                                                       | `projects/caelundas/caelundas-web/src/components/layouts/week/components/calendar-all-day/calendar-all-day-icons.tsx:143`                                          |
-| `WeekEvent`                     | 1       | `useWeekEdges`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/layouts/week/components/week-event/week-event.tsx:40`                                                             |
-| `anonymous`                     | 1       | `setBarModes(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/layouts/month/month.tsx:88`                                                                                       |
-| `WeekNavigation`                | 1       | `useLayoutEffect(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/layouts/week/week-navigation.tsx:24`                                                                              |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/components/calendar/events-calendar/events-calendar.tsx:183`                                                                 |
-| `useCallback(…)`                | 1       | `catch(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:30`                                                                    |
-| `catch(…)`                      | 1       | `forgetMetricCatalog`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:42`                                                                    |
-| `useCallback(…)`                | 1       | `buildMetricCatalog`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/params/use-catalog-status/use-catalog-status.ts:51`                                                                    |
-| `retry`                         | 1       | `setAttempt(…)`                                                                                                                                    | `projects/caelundas/caelundas-web/src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:49`                                |
-| `write`                         | 1       | `mergeLayoutSearch`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout-writer/use-layout-writer.ts:18`                                          |
-| `handleDateChange`              | 1       | `toDateChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:35`                                        |
-| `useDisplaying`                 | 1       | `useLayoutWriter`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:14`                                                |
-| `handleAllDayModeChange`        | 1       | `toAllDayChange`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:26`                                                |
-| `handleColorsChange`            | 1       | `toColorsChange`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:29`                                                |
-| `handleSymbolsChange`           | 1       | `toSymbolsChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:32`                                                |
-| `toAllDayChange`                | 1       | `toAllDaySearch`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-displaying/use-displaying.ts:43`                                                |
-| `handleCompareChange`           | 1       | `toCompareChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:26`                                                        |
-| `handleDayOpen`                 | 1       | `toDayOpenChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:30`                                                        |
-| `handleLayoutChange`            | 1       | `toLayoutChange`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:33`                                                        |
-| `handleScaleChange`             | 1       | `toScaleChange`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/layout/use-layout-parameters/hooks/use-layout/use-layout.ts:39`                                                        |
-| `useSkyfieldParameters`         | 1       | `useCallback(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:14`                                                          |
-| `search`                        | 1       | `omitOldSkyKeys`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:25`                                                          |
-| `omitOldSkyKeys`                | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-skyfield-parameters/use-skyfield-parameters.ts:42`                                                          |
-| `useSkyfieldControls`           | 1       | `useConstellationName`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:17`                                         |
-| `listShown`                     | 1       | `listShownFigures`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:24`                                         |
-| `toggle`                        | 1       | `toggleFigure`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:29`                                         |
-| `toResetChange`                 | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:196`                                        |
-| `toSkyParameterChange`          | 1       | `isDefault`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/skyfield/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:204`                                        |
-| `useCalendarDisplaySky`         | 1       | `useSkyfieldControls`                                                                                                                              | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:38`                          |
-| `applySkyLeaf`                  | 1       | `applySkyLeaf`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:50`                          |
-| `toSkyValue`                    | 1       | `toSkyValue`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:54`                          |
-| `createSliderItem`              | 1       | `createStepItems`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:202`                         |
-| `toSkyValue`                    | 1       | `findNearestStep`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/hooks/use-calendar-display-sky/use-calendar-display-sky.ts:278`                         |
-| `applyDisplayLeaf`              | 1       | `writeDisplayLeaf`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:39`                                                        |
-| `map(…)`                        | 1       | `toIcon`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:57`                                                        |
-| `describeConstellations`        | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:121`                                                       |
-| `constellations`                | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-display-menu/use-calendar-display-menu.ts:212`                                                       |
-| `handleValueChange`             | 1       | `applyLeaf`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/page/calendar-display-menu/calendar-display-menu.tsx:71`                                                          |
-| `useMemo(…)`                    | 1       | `toLayoutValue`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:49`                                                                   |
-| `useMemo(…)`                    | 1       | `toOpenBranches`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:51`                                                                   |
-| `handleValueChange`             | 1       | `applyLayoutLeaf`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:56`                                                                   |
-| `createLayoutItems`             | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:121`                                                                  |
-| `map(…)`                        | 1       | `toLayoutItem`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:122`                                                                  |
-| `toLayoutItem`                  | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:142`                                                                  |
-| `toOpenBranches`                | 1       | `toForcedBranches`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:176`                                                                  |
-| `LayoutStrip`                   | 1       | `useLayoutStrip`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/layout-strip/layout-strip.tsx:38`                                                   |
-| `useGroupRules`                 | 1       | `useEventQueryFilterRules`                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:29`                       |
-| `listGroupPicks`                | 1       | `isPickingLevel`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/hooks/use-group-rules/use-group-rules.ts:129`                      |
-| `toFilterSearch`                | 1       | `syncGroupingFromFilter`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:82`                                           |
-| `syncLevel`                     | 1       | `isSameValues`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-search-change/use-search-change.ts:200`                                          |
-| `useFolding`                    | 1       | `useSearchChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/use-folding.ts:13`                                                       |
-| `handleFoldChange`              | 1       | `toFoldChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/use-folding.ts:28`                                                       |
-| `onFold`                        | 1       | `write`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:63`                                                           |
-| `onUnfold`                      | 1       | `write`                                                                                                                                            | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-base/use-query-strip-base.ts:66`                                                           |
-| `useFilterTagEditor`            | 1       | `useTagOption`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:14`                                                            |
-| `describeAlsoUnder`             | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:24`                                                            |
-| `useEventFilterFields`          | 1       | `useFilterTagEditor`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:47`                                                    |
-| `createFields`                  | 1       | `createEventFilterFields`                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:57`                                                    |
-| `createEventFilterFields`       | 1       | `toTagField`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:74`                                                    |
-| `isNumericFacet`                | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:111`                                                   |
-| `renderTagValue`                | 1       | `rootTagDisplay`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:118`                                                   |
-| `renderValue`                   | 1       | `renderTagValue`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:207`                                                   |
-| `useCallback(…)`                | 1       | `createFilterItems`                                                                                                                                | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:49`                                                                |
-| `listPickFields`                | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:127`                                                               |
-| `toPickedValues`                | 1       | `toRowValue`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/cascader/use-filter-cascader/use-filter-cascader.ts:263`                                                               |
-| `anonymous`                     | 1       | `handleChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:76`   |
-| `anonymous`                     | 1       | `handleChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-date-range-editor/filter-date-range-editor.tsx:88`   |
-| `countActiveEventFilterRules`   | 1       | `toEventFilterInput`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:34`                                                        |
-| `isSameEventFilter`             | 1       | `normalizeEventFilter`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:52`                                                        |
-| `hasChipsAfterHead`             | 1       | `some(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:87`                                                                  |
-| `some(…)`                       | 1       | `isRequiredFilterRule`                                                                                                                             | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:97`                                                                  |
-| `handleTreeViewSelect`          | 1       | `handleFilterChange`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:65`                                                   |
-| `getDefaultFilter`              | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-filtering/use-filtering.ts:87`                                                   |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:36`                                                   |
-| `search`                        | 1       | `toColumnsSearch`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:50`                                                   |
-| `handleMetricsChange`           | 1       | `toMetricsChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-selecting/use-selecting.ts:54`                                                   |
-| `useStripLines`                 | 1       | `useLayoutEffect(…)`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:19`                             |
-| `update`                        | 1       | `markStripLines`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.ts:35`                             |
-| `StripFoldButton`               | 1       | `useQueryStripBase`                                                                                                                                | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-strip-base/components/strip-fold-button/strip-fold-button.tsx:32`             |
-| `FilterBaseButton`              | 1       | `useFilterStrip`                                                                                                                                   | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-base-button/filter-base-button.tsx:36`               |
-| `findRuleOperator`              | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-chip/use-filter-field-chip.ts:68`                                                            |
-| `useQueryStripFacet`            | 1       | `useQueryCascader`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:17`                                                         |
-| `createFacetMenu`               | 1       | `toFacetMenu`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:24`                                                         |
-| `createTagsMenu`                | 1       | `toTagsMenu`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:28`                                                         |
-| `onValueChange`                 | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:58`                                                         |
-| `useMemo(…)`                    | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:48`            |
-| `onPick`                        | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-field-button.tsx:61`            |
-| `anonymous`                     | 1       | `focus`                                                                                                                                            | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:128`          |
-| `anonymous`                     | 1       | `focus`                                                                                                                                            | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:135`          |
-| `anonymous`                     | 1       | `focus`                                                                                                                                            | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-facet-buttons/filter-facet-buttons.tsx:146`          |
-| `listPickedGroups`              | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/controls/use-picked-group-chips/use-picked-group-chips.ts:30`                                                          |
-| `findRunNodes`                  | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:148`                                                          |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-grouping/use-grouping.ts:32`                                                     |
-| `GroupBaseButton`               | 1       | `useGroupStripItems`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-base-button/group-base-button.tsx:32`                  |
-| `onPick`                        | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:96`              |
-| `anonymous`                     | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/group-facet-buttons/group-facet-buttons.tsx:165`             |
-| `usePaging`                     | 1       | `useSearchChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:13`                                                         |
-| `handlePageChange`              | 1       | `toPageChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:31`                                                         |
-| `handlePageSizeChange`          | 1       | `toPageSizeChange`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-paging/use-paging.ts:37`                                                         |
-| `handlePick`                    | 1       | `toMetricList`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:37`                               |
-| `handleRemove`                  | 1       | `filter(…)`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:46`                               |
-| `toMetricValue`                 | 1       | `every(…)`                                                                                                                                         | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-metric-select-strip/use-metric-select-strip.ts:86`                               |
-| `handleColumnReplace`           | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:52`                                             |
-| `handleColumnsPick`             | 1       | `toColumnIds`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:57`                                             |
-| `handleOnly`                    | 1       | `toColumnIds`                                                                                                                                      | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-select-strip/use-select-strip.ts:63`                                             |
-| `SelectFacetButton`             | 1       | `useQueryStripFacet`                                                                                                                               | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-facet-button.tsx:27`                                            |
-| `useSorting`                    | 1       | `useSearchChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-sorting/use-sorting.ts:14`                                                       |
-| `handleSortChange`              | 1       | `toSortChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-sorting/use-sorting.ts:32`                                                       |
-| `findSortMetric`                | 1       | `parseMetrics`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:46`                                                |
-| `listSortNames`                 | 1       | `labelSortChip`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:150`                                               |
-| `pathSort`                      | 1       | `find(…)`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:175`                                               |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/sort-strip.tsx:45`                                                       |
-| `useViewing`                    | 1       | `useSearchChange`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-viewing/use-viewing.ts:14`                                                       |
-| `handleViewSelect`              | 1       | `toViewChange`                                                                                                                                     | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/hooks/use-viewing/use-viewing.ts:27`                                                       |
-| `handleValueChange`             | 1       | `getViewSelection`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:72`                                                                       |
-| `deriveViewStrip`               | 1       | `listViewChoices`                                                                                                                                  | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:98`                                                                       |
-| `findActiveViewId`              | 1       | `toEventFilterInput`                                                                                                                               | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:132`                                                                      |
-| `listViewChoices`               | 1       | `map(…)`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:225`                                                                      |
-| `resolveSort`                   | 1       | `resolveReference`                                                                                                                                 | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:384`                                                                      |
-| `ViewStrip`                     | 1       | `useViewStrip`                                                                                                                                     | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/view-strip/view-strip.tsx:38`                                                       |
-| `useMemo(…)`                    | 1       | `parseFoldedStrips`                                                                                                                                | `projects/caelundas/caelundas-web/src/components/querying/query-bar/query-bar.tsx:64`                                                                              |
-| `useTagIcons`                   | 1       | `useMemo(…)`                                                                                                                                       | `projects/caelundas/caelundas-web/src/hooks/tags/use-tag-icons/use-tag-icons.ts:11`                                                                                |
-| `TagIconsProvider`              | 1       | `useTagIcons`                                                                                                                                      | `projects/caelundas/caelundas-web/src/components/tags/tag-icons-provider/tag-icons-provider.tsx:21`                                                                |
-| `report`                        | 1       | `setFollowed(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:51`                                       |
-| `then(…)`                       | 1       | `setFollowed(…)`                                                                                                                                   | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:61`                                       |
-| `catch(…)`                      | 1       | `toError`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:70`                                       |
-| `catch(…)`                      | 1       | `toError`                                                                                                                                          | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:100`                                      |
-| `readFollowingPages`            | 1       | `findEventPage`                                                                                                                                    | `projects/caelundas/caelundas-web/src/hooks/calendar/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages.ts:145`                                      |
-| `cleanColumns`                  | 1       | `isSame`                                                                                                                                           | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:21`                                                        |
-| `keepLevel`                     | 1       | `keepPicks`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:157`                                                       |
-| `keepRule`                      | 1       | `keepPicks`                                                                                                                                        | `projects/caelundas/caelundas-web/src/hooks/params/use-query-parameters/query-params-flags.utilities.ts:230`                                                       |
-| `shouldReload`                  | 1       | `getCalendarReloadKey`                                                                                                                             | `projects/caelundas/caelundas-web/src/routes/index.tsx:63`                                                                                                         |
-| `useMemo(…)`                    | 1       | `parseCalendarDate`                                                                                                                                | `projects/caelundas/caelundas-web/src/routes/index.tsx:155`                                                                                                        |
-| `useMemo(…)`                    | 1       | `createEventGroupFields`                                                                                                                           | `projects/caelundas/caelundas-web/src/routes/index.tsx:157`                                                                                                        |
+| Callable | Breadth | Calls directly | Location |
+| --- | --- | --- | --- |
+| `useLayoutCalendar` | 8 | `useEventCalendarEvents`, `useCellGroupOrdering`, `useLayoutCalendarScale`, `useLayoutCalendarClusters`, `useCalendarGridRenderers`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/use-layout-calendar.ts:25` |
+| `useLayoutMetrics` | 8 | `useTableNavigation`, `useMetricTree`, `useMetricsRead`, `useMetrics`, `withDateRule`, `toEventFilterInput`, `toEventGroupingInput`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:24` |
+| `createRuleFacets` | 8 | `filter(…)`, `find(…)`, `toUnknownFacet`, `toOperationSegment`, `createValueSegment(…)`, `createEllipsis`, `isOwnedField`, `createFieldMenu` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:87` |
+| `buildTree` | 8 | `listOfferedValues`, `pickCandidates`, `nestTagItems`, `dropListedRows`, `toTagItemRows`, `describeTagItems`, `toFieldItem`, `attachEdgeRows` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:131` |
+| `useGroupStrip` | 8 | `useGroupQuery`, `useFacetTree`, `useEventGroupFields`, `useQueryStripFacet`, `useGroupStripReplace`, `useGroupStripRuns`, `readGrouping`, `useGroupFacets` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:30` |
+| `useSelectColumns` | 8 | `useTable`, `useSelectParts`, `useQueryStripFacet`, `useMemo(…)`, `useCallback(…)`, `useMemo(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:30` |
+| `useSortStrip` | 8 | `useMetricCatalog`, `useSortLevels`, `useQueryStripFacet`, `useSortQuery`, `useSelectQuery`, `useFacetTree`, `useMemo(…)`, `useSortFacets` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/use-sort-strip.ts:27` |
+| `useViewStrip` | 8 | `resolveViews`, `useFilterQuery`, `useSortQuery`, `useGroupQuery`, `useViewQuery`, `findActiveViewId`, `toLinkedSelection`, `deriveViewStrip` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:52` |
+| `findEventPage` | 7 | `getKeptPage`, `queryApi`, `withDateRule`, `toSortLevelInputs`, `keepPage`, `forgetFailedPage`, `toEventRecord` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:100` |
+| `useColorSchemes` | 7 | `usePaintValues`, `usePaintNode`, `usePaintTags`, `usePaintTagRoots`, `useEventColors`, `useTagOption`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/use-color-schemes.ts:26` |
+| `useLayoutCalendarClusters` | 7 | `useWeekEdges`, `useClusterEvents`, `useGroupBlock`, `getLayoutDays`, `useClusterInput`, `useMemo(…)`, `useOpenBlocks` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/use-layout-calendar-clusters.ts:22` |
+| `useEventFormat` | 7 | `useEventStamps`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:19` |
+| `togglePick` | 7 | `scopeFilter`, `findTarget`, `isPickOn`, `nextValue`, `createRuleId`, `replaceRule`, `isRemoved` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:176` |
+| `summarizeTags` | 7 | `pickShortestRows`, `map(…)`, `includeRoot`, `findCommonPath`, `find(…)`, `find(…)`, `labelRows` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:277` |
+| `useEventQueryGroup` | 7 | `useEventQueryTags`, `useEventQueryMenu`, `useEventGroupFields`, `useEventGroupTags`, `useGroupStripChange`, `useGroupLevels`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:31` |
+| `useSortLevels` | 7 | `useSortParts`, `useMetricOptions`, `useSelectStripScope`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:32` |
+| `CalendarAllDayIcons` | 7 | `useAllDay`, `usePill`, `useState(…)`, `useLayoutCalendarFittingCount`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:37` |
+| `CalendarMonthGrid` | 7 | `useCalendarDays`, `useMonth`, `useWeekNumber`, `useMemo(…)`, `useMemo(…)`, `useMonthBands`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-grid/calendar-month-grid.tsx:44` |
+| `useChartDrawing` | 7 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.ts:24` |
+| `LayoutDatabaseCharts` | 7 | `useChartParts`, `useMetricCatalog`, `useMemo(…)`, `useLayoutMetrics`, `useLayoutMetricGroups`, `useLayoutDatabaseCharts`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/layout-database-charts.tsx:29` |
+| `useLayoutDatabaseTable` | 7 | `useTableGroupRow`, `useTableSticky`, `useTable`, `useTableNavigation`, `useMemo(…)`, `useMemo(…)`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/use-layout-database-table.ts:25` |
+| `useTableRows` | 7 | `useRowBuilders`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-table-rows/use-table-rows.ts:27` |
+| `useRowLayout` | 7 | `useTableGroupRow`, `useEventLabel`, `useEventGroups`, `useGanttEvents`, `useUngroupedRows`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-row-layout/use-row-layout.ts:35` |
+| `loadCalendar` | 7 | `resolveDays`, `readBasics`, `toEventFilterInput`, `resolveGrouping`, `readEvents`, `toQueries`, `describeLoadedEmptiness` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:108` |
+| `readEvents` | 7 | `toDays`, `findEventPage`, `toGroupQuery`, `readCached(…)`, `readCached`, `isMetricLayout`, `readUntilShown` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:265` |
+| `useDisplaySky` | 7 | `useSkyfieldSettings`, `useSkyfieldControls`, `toSliderInput`, `toBranch`, `toNode`, `toFigures`, `listTicked` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:27` |
+| `createFilterItems` | 7 | `listPickFields`, `toCascaderNode`, `toRowValue`, `nestOptions`, `toFieldNode`, `toAddNodes`, `listAddFields` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:82` |
+| `useGroupStripRuns` | 7 | `useEventGroupTags`, `useGroupLevels`, `useFacetMenu`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:22` |
+| `IndexCalendar` | 7 | `useFilterQuery`, `useGroupQuery`, `useSelectQuery`, `useSortQuery`, `useMemo(…)`, `useMemo(…)`, `parseAllDayMode` | `projects/caelundas/caelundas-web/src/routes/index.tsx:94` |
+| `readStroke` | 6 | `isHexadecimalColor`, `isFiniteNumber`, `normalizeHexadecimalColor`, `clampNumber`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:183` |
+| `useCatalogStatus` | 6 | `useBuildMetricCatalog`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/use-catalog-status.ts:23` |
+| `useEventIcons` | 6 | `useSymbolFiles`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:18` |
+| `splitParent` | 6 | `scopeLevel`, `collectGroups`, `listLevelKeys`, `formatDerivedKey`, `describeGroup`, `toGroupNodes` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:334` |
+| `labelRows` | 6 | `splitRows`, `listLeafIds`, `findCommonPath`, `find(…)`, `countTags`, `pluralize` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:95` |
+| `useMetricOptions` | 6 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:18` |
+| `EventMenuSubmenu` | 6 | `useMenuClick`, `useEventMenuSubmenu`, `filter(…)`, `flatMap(…)`, `flatMap(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:37` |
+| `CalendarBlockSpans` | 6 | `useEventOutline`, `useNameTint`, `useGroupBlock`, `usePill`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-block/components/calendar-block-spans/calendar-block-spans.tsx:34` |
+| `useOpenGroups` | 6 | `useNameTint`, `useEventOutline`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/use-open-groups.ts:16` |
+| `useOverflowRows` | 6 | `useTable`, `useEventRowHeight`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-overflow-rows/use-overflow-rows.ts:19` |
+| `useVirtualList` | 6 | `useVirtualWindow`, `useViewportSize`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-virtual-list/use-virtual-list.ts:15` |
+| `CalendarAllDay` | 6 | `useCalendarDays`, `useEventGroups`, `useAllDay`, `useMemo(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day.tsx:41` |
+| `useCalendarGridRenderers` | 6 | `useCalendarDays`, `useEventFormat`, `useWeekEdges`, `useGridSections`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.ts:24` |
+| `useCharts` | 6 | `useChartColors`, `useMetricValues`, `useChartSegments`, `useChartBars`, `useChartDrawing`, `useChartState` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/use-charts.ts:16` |
+| `useMetricTree` | 6 | `useEventGroupOrder`, `useMetricValues`, `useMetricCompare`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:21` |
+| `useLayoutMetricGroups` | 6 | `useMetricTree`, `useLayoutGroupExpansion`, `useMemo(…)`, `useMemo(…)`, `useMetricExpansion`, `useMetricGroupRows` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/use-layout-metric-groups.ts:20` |
+| `useTableNavigation` | 6 | `useCalendarDays`, `useCalendarRange`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:18` |
+| `useTableGroupRow` | 6 | `useColorDerive`, `useNameTint`, `useGroupGeometry`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-group-row/use-table-group-row.ts:19` |
+| `useTableGroups` | 6 | `useTableCells`, `useGroupListing`, `useGroupKeeping`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/use-table-groups.ts:18` |
+| `useGanttGroups` | 6 | `useLayoutGroupsState`, `useTableGroups`, `useGroupLists`, `useCollapsedGroups`, `useRowLabels`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-gantt-groups/use-gantt-groups.ts:22` |
+| `useDisplayStrip` | 6 | `useDisplayQuery`, `useLayoutQuery`, `useDisplaySky`, `isMetricLayout`, `map(…)`, `toNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:37` |
+| `useGroupStripReplace` | 6 | `useEventGroupFields`, `useGroupStripChange`, `useGroupLevels`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:23` |
+| `useGroupFacets` | 6 | `useGroupStripItems`, `useGroupLevels`, `map(…)`, `toMenu`, `createRunActions`, `createOpenerMenu` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:36` |
+| `useLayoutParameters` | 6 | `useLayoutQuery`, `useDisplayQuery`, `useDateFiltering`, `useDisplaying`, `useLayout`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/use-layout-parameters.ts:17` |
+| `IndexPage` | 6 | `useIndexParts`, `useEventPages`, `useUnofferedTags`, `useLayoutParameters`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/routes/index.tsx:270` |
+| `readSkyfieldOverrides` | 5 | `normalizeHexadecimalColor`, `readNumber`, `readConstellationNames`, `readStrokes`, `clampNumber` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:30` |
+| `SkeletonChartCard` | 5 | `useListKeys`, `map(…)`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx:24` |
+| `SkeletonColumns` | 5 | `useListKeys`, `map(…)`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/skeleton-columns/skeleton-columns.tsx:25` |
+| `listBranchRelations` | 5 | `listOffered`, `listValues(…)`, `listValues`, `listValues(…)`, `listValues(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:31` |
+| `useQueryMenuTree` | 5 | `useNodeMenu`, `useQueryMenuItems`, `useQueryMenuKeys`, `useQueryMenuPress`, `useQueryMenuRows` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:28` |
+| `usePaintValues` | 5 | `useEventGroupLabels`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:22` |
+| `useGroupColorings` | 5 | `useEventColors`, `useColorSchemes`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-group-colorings/use-group-colorings.ts:17` |
+| `useGroupBlock` | 5 | `useBlockSpans`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-group-block/use-group-block.ts:20` |
+| `useWeekEdges` | 5 | `useEdgeSpans`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-edges/use-week-edges.ts:24` |
+| `useEventQuerySort` | 5 | `useEventQueryTags`, `useEventQueryMenu`, `useEventFormat`, `useSortLevels`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:30` |
+| `useTableCells` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-cells/use-table-cells.ts:17` |
+| `useTableColumns` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/hooks/use-table-columns/use-table-columns.ts:20` |
+| `useAllDay` | 5 | `useAllDayGroups`, `useWeekNumber`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day.ts:16` |
+| `useMonthFiles` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/hooks/use-month-files/use-month-files.ts:14` |
+| `useMetricValues` | 5 | `useDurationSpan`, `useMetricFormats`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/use-metric-values.ts:22` |
+| `useMetricExpansion` | 5 | `usePickedGroup`, `useMemo(…)`, `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/use-metric-expansion.ts:18` |
+| `useChartsAxis` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.ts:24` |
+| `useTotals` | 5 | `useMetricValues`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/hooks/use-totals/use-totals.ts:22` |
+| `useRowBuilders` | 5 | `useCalendarRange`, `useLayoutGroupsState`, `useTableGroups`, `useTable`, `useEventGroups` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-row-builders/use-row-builders.ts:14` |
+| `useSortColumns` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:18` |
+| `useTableColumnHeads` | 5 | `useFacetMenu`, `useSortColumns`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:22` |
+| `TableColumnHeads` | 5 | `useTable`, `useTableColumnHeads`, `map(…)`, `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-column-heads/table-column-heads.tsx:27` |
+| `useTreeWidth` | 5 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.ts:30` |
+| `useLayoutTimelineBarDialog` | 5 | `useEventLabel`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.ts:19` |
+| `useBarClustering` | 5 | `useClusterRun`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-bar-clustering/use-bar-clustering.ts:22` |
+| `useLayoutTimeline` | 5 | `useLayoutTimelineScale`, `useLayoutTimelineClusters`, `useLayoutTimelineLanes`, `useLayoutTimelineWindow`, `useLayoutTimelineBarDialog` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/use-layout-timeline.ts:17` |
+| `Layouts` | 5 | `useToolbarNavigation`, `useLayouts`, `useToolbarFilters`, `useGroupColorings`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/layouts/layouts/layouts.tsx:146` |
+| `markStripLines` | 5 | `getItems`, `setFlags`, `map(…)`, `map(…)`, `getLineFlags` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:99` |
+| `toTagField` | 5 | `isNumericFacet`, `describeRoot`, `createRootIcon`, `createTagOptions`, `listOfferedValues` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:98` |
+| `useFilterCascader` | 5 | `useEventFilterFields`, `useGroupLevels`, `useGroupStripItems`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:44` |
+| `toFilterQuery` | 5 | `listPickFields`, `listAddFields`, `keepRules`, `toPickedRules`, `toDraftRules` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:303` |
+| `toFilterValue` | 5 | `find(…)`, `listPickFields`, `toPickedValues`, `listAddFields`, `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:331` |
+| `moveRuleField` | 5 | `listRules`, `find(…)`, `filter(…)`, `rewriteRules`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-facet/use-filter-field-facet.ts:85` |
+| `DatePickerPanel` | 5 | `useCalendarDays`, `useCalendarDatePicker`, `useState(…)`, `useState(…)`, `useState(…)` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:41` |
+| `useFilterValue` | 5 | `useQueryMenuItems`, `useGroupStripItems`, `useEventGroupTags`, `useFilterRules`, `useEventFilterTree` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:29` |
+| `useFilterStrip` | 5 | `useFilterScope`, `useFilterCascader`, `useFilterOpener`, `useFilterValue`, `useFilterFacets` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/use-filter-strip.ts:21` |
+| `useCallback(…)` | 5 | `find(…)`, `map(…)`, `findRunNodes`, `collectRunTags`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:84` |
+| `useSelectMetrics` | 5 | `useMetricOptions`, `useMetricCatalog`, `useFacetMenu`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:25` |
+| `useSelectStrip` | 5 | `useFacetTree`, `useSelectQuery`, `isMetricLayout`, `useSelectColumns`, `useSelectMetrics` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/use-select-strip.ts:21` |
+| `dropUnofferedTags` | 5 | `cleanFilter`, `listUnoffered`, `cleanGrouping`, `cleanColumns`, `cleanSorts` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:123` |
+| `toEventSelectInput` | 4 | `getSelectedColumnIds`, `map(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:254` |
+| `getLayoutDays` | 4 | `joinSpans`, `getTimelineDays`, `getVisibleDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:54` |
+| `useGroupsExpansion` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-expansion/use-groups-expansion.ts:15` |
+| `useGroupsRegistry` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/hooks/use-groups-registry/use-groups-registry.ts:14` |
+| `useLayoutGroupsState` | 4 | `useGroupsRegistry`, `useGroupsExpansion`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-groups-state/use-layout-groups-state.ts:19` |
+| `LayoutTimelineSkeleton` | 4 | `useListKeys`, `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/layout-timeline-skeleton/layout-timeline-skeleton.tsx:28` |
+| `useToolbarNavigation` | 4 | `useCalendarDays`, `useCallback(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts:19` |
+| `usePaintTagRoots` | 4 | `useTagTree`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-tag-roots/use-paint-tag-roots.ts:24` |
+| `useClusterEvents` | 4 | `useMergeRuns`, `useCollectRuns`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:25` |
+| `useEventGroups` | 4 | `useBuildEventGroups`, `useColorEventGroups`, `useOrderEventGroups`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/use-event-groups.ts:20` |
+| `useClusterInput` | 4 | `useEventGroups`, `useMemo(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-cluster-input/use-cluster-input.ts:17` |
+| `isPickOn` | 4 | `findRule`, `scopeFilter`, `toTexts`, `every(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:84` |
+| `useEventQueryFilter` | 4 | `useTimingPicks`, `useEventQueryMenu`, `useEventQueryTags`, `useEventQueryFilterRules` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:27` |
+| `toGroupingChange` | 4 | `resolveEventGrouping`, `placeLevels`, `wantLevels`, `every(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:21` |
+| `useCallback(…)` | 4 | `isMetricLayout`, `nestMetrics`, `addMetricItems`, `createKeyItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:48` |
+| `toSortItems` | 4 | `createKeyItems`, `nestMetrics`, `find(…)`, `prefixTagItem` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:335` |
+| `useEventMenuSubmenu` | 4 | `useNodeMenu`, `useEventTagChanges`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-menu-submenu/use-event-menu-submenu.ts:20` |
+| `EventMenuContent` | 4 | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-content/event-menu-content.tsx:31` |
+| `useMonthBands` | 4 | `useState(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month-bands/use-month-bands.ts:11` |
+| `useMetricFormats` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-metric-formats/use-metric-formats.ts:16` |
+| `useChartState` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts:15` |
+| `useMetricCompare` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/hooks/use-metric-compare/use-metric-compare.ts:19` |
+| `ChartPlot` | 4 | `useChartsAxis`, `useCharts`, `some(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:44` |
+| `EventGroupDatabaseTotals` | 4 | `useMetricCompact`, `useMetricValues`, `useTotalsSubtotal`, `useOpenGroups` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/event-group-database-totals.tsx:43` |
+| `LayoutDatabaseTotals` | 4 | `useLayoutMetrics`, `useLayoutMetricGroups`, `useLayoutDatabaseTotals`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-totals/layout-database-totals.tsx:28` |
+| `useStickyPlan` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:19` |
+| `useGroupKeeping` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-group-keeping/use-group-keeping.ts:17` |
+| `useGroupListing` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-groups/hooks/use-group-listing/use-group-listing.ts:11` |
+| `EventGroupDatabase` | 4 | `useTableGroups`, `useTableGroupRow`, `useMemo(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-group-database/event-group-database.tsx:38` |
+| `EventMenuItems` | 4 | `useEventQueryFilter`, `useMenuClick`, `useEventQueryGroup`, `useEventQuerySort` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-items/event-menu-items.tsx:29` |
+| `useGanttEvents` | 4 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-gantt-events/use-gantt-events.ts:19` |
+| `useWindowRows` | 4 | `useVirtualWindow`, `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.ts:20` |
+| `useLayoutTimelineWindow` | 4 | `useWindowRows`, `useVisibleRows`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.ts:14` |
+| `toQueries` | 4 | `toDays`, `toQueriedGrouping`, `toQueriedSort`, `toQueriedSelect` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:468` |
+| `useFilterFacets` | 4 | `useFilterFieldFacet`, `useQueryStripFacet`, `useFilterRules`, `useFilterDateRange` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:37` |
+| `useFilterOpener` | 4 | `useQueryMenuItems`, `useGroupStripItems`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-opener/use-filter-opener.ts:19` |
+| `useFilterScope` | 4 | `useEventFilterFields`, `useFilterQuery`, `getDefaultFilter`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-scope/use-filter-scope.ts:20` |
+| `useMemo(…)` | 4 | `buildTree`, `listFields`, `getSelectedColumnIds`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:56` |
+| `applyGroupRules` | 4 | `listGroupPicks`, `rewriteNodes`, `createOwnedId`, `isSameValues` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:38` |
+| `useCallback(…)` | 4 | `resolveEventGrouping`, `spliceRun`, `map(…)`, `every(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:34` |
+| `useCallback(…)` | 4 | `find(…)`, `map(…)`, `findRunNodes`, `collectRunTags` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:45` |
+| `usePageStrip` | 4 | `usePageQuery`, `listPages`, `getShownRange`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:24` |
+| `useEventPages` | 4 | `usePageReaders`, `useMemo(…)`, `useEffect(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:18` |
+| `findEventGroups` | 3 | `queryApi`, `withDateRule`, `toSortLevelInputs` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:85` |
+| `toEventFilterInput` | 3 | `toRuleInput`, `pushWritten`, `joinInputs` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:202` |
+| `useEffect(…)` | 3 | `catch(…)`, `then(…)`, `queryApi` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:78` |
+| `MetricCatalogProvider` | 3 | `useCatalogStatus`, `useMemo(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:28` |
+| `LayoutSkeleton` | 3 | `useListKeys`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/layout-skeleton.tsx:35` |
+| `LayoutDatabaseTableSkeleton` | 3 | `useListKeys`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/layout-database-table-skeleton/layout-database-table-skeleton.tsx:29` |
+| `LayoutsSkeleton` | 3 | `useWideViewport`, `useSkeletonWidth`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layouts-skeleton/layouts-skeleton.tsx:30` |
+| `useLayouts` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layouts/use-layouts.ts:14` |
+| `useCalendarDays` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-days/use-calendar-days.ts:13` |
+| `fitScale` | 3 | `parseCalendarDate`, `getLayoutDays`, `toUtc` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:117` |
+| `getPeriod` | 3 | `addCalendarDays`, `toUtc`, `getMonthSpan` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:223` |
+| `getPickerRange` | 3 | `toDay`, `getPeriod`, `getLayoutDays` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:248` |
+| `listWeekCells` | 3 | `getPeriod`, `formatWeekLabel`, `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:340` |
+| `useSymbolFiles` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/hooks/use-symbol-files/use-symbol-files.ts:22` |
+| `createPickModel` | 3 | `listBranchTargets`, `flatMap(…)`, `findFullBranches` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:55` |
+| `findFullBranches` | 3 | `listPostOrder`, `coverOf`, `toState` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:98` |
+| `settleBranchPress` | 3 | `flatMap(…)`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:179` |
+| `settleFullBranches` | 3 | `listPostOrder`, `every(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:202` |
+| `useQueryMenuPress` | 3 | `useQueryMenuItems`, `useQueryMenuPicks`, `useQueryMenuParent` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:18` |
+| `listMatchRows` | 3 | `map(…)`, `matchesQuery`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:50` |
+| `toPickedState` | 3 | `toPicked`, `some(…)`, `listLeafValues` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:292` |
+| `toRowModel` | 3 | `toControl`, `toTrailingText`, `toPicked` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:312` |
+| `pressKey` | 3 | `find(…)`, `toggleBranch`, `pressRow(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:103` |
+| `useEventColors` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-colors/use-event-colors.ts:14` |
+| `useTagTops` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-tag-tops/use-tag-tops.ts:13` |
+| `usePaintTags` | 3 | `useTagTops`, `useTagTree`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-tags/use-paint-tags.ts:21` |
+| `useLayoutEffect(…)` | 3 | `anonymous`, `measure`, `clip` | `projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:25` |
+| `useEdgeSpans` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-edges/hooks/use-edge-spans/use-edge-spans.ts:18` |
+| `useCollectRuns` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-cluster-events/hooks/use-collect-runs/use-collect-runs.ts:19` |
+| `useMergeRuns` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-cluster-events/hooks/use-merge-runs/use-merge-runs.ts:19` |
+| `buildEventGroups` | 3 | `describeLevel`, `splitParent`, `promoteGroups` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:54` |
+| `describeLevel` | 3 | `nameLevel`, `onlyLevel`, `skipLevel` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups.ts:178` |
+| `useOpenBlocks` | 3 | `useCallback(…)`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-open-blocks/use-open-blocks.ts:23` |
+| `useEventStamps` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/hooks/use-event-stamps/use-event-stamps.ts:10` |
+| `listEventTags` | 3 | `collectFieldTagIds`, `toQueryTag`, `nestZodiacDimensions` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:162` |
+| `useTimingPicks` | 3 | `useCalendarDays`, `useEventFormat`, `useEventQueryMenu` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:20` |
+| `toGrouping` | 3 | `resolveEventGrouping`, `placeLevels`, `wantLevels` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:137` |
+| `labelGroupLevel` | 3 | `find(…)`, `find(…)`, `nameTags` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:138` |
+| `dropHiddenSorts` | 3 | `restrictSortKeys`, `restrictGroupFields`, `isSortOfColumn` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:39` |
+| `createMetricSortItems` | 3 | `nestMetrics`, `addMetricItems`, `createKeyItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:150` |
+| `toSorts` | 3 | `filter(…)`, `map(…)`, `parseSortToken` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:365` |
+| `TagPills` | 3 | `useTagColors`, `usePill`, `map(…)` | `projects/caelundas/caelundas-web/src/components/tags/tag-pills/tag-pills.tsx:23` |
+| `EventCard` | 3 | `useEventFormat`, `useEventLabel`, `useCardGlyphs` | `projects/caelundas/caelundas-web/src/components/events/event-card/event-card.tsx:25` |
+| `EventCalendarBlock` | 3 | `useEventFormat`, `useEventOutline`, `useNameTint` | `projects/caelundas/caelundas-web/src/components/events/event-calendar/components/event-calendar-block/event-calendar-block.tsx:29` |
+| `TimeLabelMenu` | 3 | `useTimeLabelLevels`, `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/time-labels/time-label-menu/time-label-menu.tsx:44` |
+| `useTableRowList` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/hooks/use-table-row-list/use-table-row-list.ts:25` |
+| `EventOverflowList` | 3 | `useOverflowRows`, `useMemo(…)`, `formatCalendarDay` | `projects/caelundas/caelundas-web/src/components/events/event-overflow-list/event-overflow-list.tsx:31` |
+| `CalendarGroupList` | 3 | `useNameTint`, `useEventOutline`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-group-list/calendar-group-list.tsx:33` |
+| `CalendarOpenGroups` | 3 | `useOpenGroups`, `useState(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:53` |
+| `CalendarAllDayControl` | 3 | `useAllDay`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-control.tsx:50` |
+| `useGridSections` | 3 | `useCalendarDays`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-calendar-grid-renderers/hooks/use-grid-sections/use-grid-sections.ts:19` |
+| `useLayoutCalendarScale` | 3 | `useLayoutCalendarMonth`, `useLayoutCalendarWeek`, `useLayoutCalendarDay` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-layout-calendar-scale/use-layout-calendar-scale.ts:15` |
+| `useMonth` | 3 | `useMonthFiles`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/use-month.ts:20` |
+| `CalendarMonthCell` | 3 | `useEventFormat`, `useEventGroups`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-cell/calendar-month-cell.tsx:47` |
+| `useChartBars` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-bars/use-chart-bars.ts:22` |
+| `useChartSegments` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-segments/use-chart-segments.ts:24` |
+| `useMetricCompact` | 3 | `useMetricValues`, `useDurationSpan`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-compact/use-metric-compact.ts:15` |
+| `useChartParts` | 3 | `useMetricCompact`, `useMetricOptions`, `useCharts` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts.ts:12` |
+| `useLayoutDatabaseCharts` | 3 | `useMetricCatalog`, `useMemo(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-charts/use-layout-database-charts.ts:17` |
+| `useCallback(…)` | 3 | `toSorted(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:37` |
+| `useMetrics` | 3 | `useCallback(…)`, `useCallback(…)`, `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:22` |
+| `useTotalsSubtotal` | 3 | `useMetricValues`, `useTotals`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-totals-subtotal/use-totals-subtotal.ts:16` |
+| `EventDatabaseTotals` | 3 | `useMetricValues`, `useTotals`, `useOpenGroups` | `projects/caelundas/caelundas-web/src/components/events/event-database-totals/event-database-totals.tsx:42` |
+| `useGroupGeometry` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-group-row/hooks/use-group-geometry/use-group-geometry.ts:15` |
+| `useCallback(…)` | 3 | `map(…)`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:82` |
+| `useTableSticky` | 3 | `useStickyShapes`, `useStickyPlan`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.ts:16` |
+| `TableTagCell` | 3 | `useTable`, `usePill`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-tag-cell/table-tag-cell.tsx:23` |
+| `EventDatabase` | 3 | `useTable`, `useEventIndent`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/event-database/event-database.tsx:30` |
+| `LayoutDatabaseTable` | 3 | `useMemo(…)`, `useTableRows`, `useLayoutDatabaseTable` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/layout-database-table.tsx:30` |
+| `useLayoutTimelineRows` | 3 | `useRowLayout`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows.ts:17` |
+| `useCollapsedGroups` | 3 | `useMemo(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-collapsed-groups/use-collapsed-groups.ts:12` |
+| `useGroupLists` | 3 | `useCallback(…)`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-group-lists/use-group-lists.ts:15` |
+| `useEventGroupTimeline` | 3 | `useNameTint`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-group-timeline/use-event-group-timeline.ts:15` |
+| `useRowLabels` | 3 | `map(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-row-labels/use-row-labels.ts:17` |
+| `useTreePanelFit` | 3 | `useTreeWidth`, `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-panel-fit/use-tree-panel-fit.ts:14` |
+| `useClusterRows` | 3 | `useEventRowHeight`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-cluster-rows/use-cluster-rows.ts:13` |
+| `useClusterRun` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-cluster-run/use-cluster-run.ts:15` |
+| `useLanePacking` | 3 | `useCallback(…)`, `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/hooks/use-lane-packing/use-lane-packing.ts:13` |
+| `LayoutTimeline` | 3 | `useLayoutTimelineRows`, `useLayoutTimeline`, `useLayoutTimelineTree` | `projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/layout-timeline.tsx:84` |
+| `describeEmptiness` | 3 | `hasShown`, `findEventPage`, `toDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:68` |
+| `readBasics` | 3 | `readCached(…)`, `readCached`, `toDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:184` |
+| `readConstants` | 3 | `describeDataset`, `findViews`, `toView` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:238` |
+| `resolveGrouping` | 3 | `createEventGroupFields`, `resolveEventGrouping`, `getDefaultGrouping` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:378` |
+| `toggleFigure` | 3 | `listShownFigures`, `isZodiacWhole`, `nameEach` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:162` |
+| `toBranch` | 3 | `toOptionNode`, `toOptionInput`, `toNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:151` |
+| `DatePickerModes` | 3 | `useCalendarDatePicker`, `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-modes/date-picker-modes.tsx:30` |
+| `DatePickerPeriods` | 3 | `useCalendarDatePicker`, `useState(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-periods/date-picker-periods.tsx:31` |
+| `DatePickerWeeks` | 3 | `useCalendarDatePicker`, `useState(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.tsx:28` |
+| `createWeekdayMenu` | 3 | `find(…)`, `find(…)`, `createValueMenu(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-date-range/use-filter-date-range.ts:30` |
+| `createSegment` | 3 | `describeValue`, `toKind`, `createMenu` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:77` |
+| `describeValue` | 3 | `find(…)`, `findIcon`, `labelValue` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:135` |
+| `rewriteNodes` | 3 | `readOwnedField`, `isSameValues`, `readValues` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:182` |
+| `useCallback(…)` | 3 | `find(…)`, `collectRunTags`, `findRunNodes` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:32` |
+| `useLayoutStrip` | 3 | `useLayoutQuery`, `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:43` |
+| `toChange` | 3 | `parseLayoutName`, `toLayoutChange`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:98` |
+| `toMetricList` | 3 | `parseMetrics`, `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:106` |
+| `resolveViews` | 3 | `resolveRules`, `resolveGroup`, `resolveSort` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:432` |
+| `QueryBar` | 3 | `useFoldQuery`, `useQueryStrip`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/query-bar.tsx:42` |
+| `usePageReaders` | 3 | `useCallback(…)`, `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.ts:18` |
+| `useEffect(…)` | 3 | `catch(…)`, `then(…)`, `describeEmptiness` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:85` |
+| `useIndexParts` | 3 | `useWideViewport`, `useLayouts`, `useLayoutNames` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts.ts:12` |
+| `loader` | 3 | `getCalendarReloadKey`, `loadCalendar`, `validateCalendarSearch` | `projects/caelundas/caelundas-web/src/routes/index.tsx:79` |
+| `readConstellationNames` | 2 | `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:153` |
+| `findFacets` | 2 | `queryApi`, `withDateRule` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:139` |
+| `useEffect(…)` | 2 | `describeSkyfieldProblems`, `findUnknownConstellationNames` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:113` |
+| `describeSkyfieldProblems` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:138` |
+| `SkyfieldBackdropMount` | 2 | `useSkyfield`, `useSkyfieldOpacity` | `projects/caelundas/caelundas-web/src/components/page/skyfield-backdrop/skyfield-backdrop-mount.tsx:23` |
+| `getVisibleDays` | 2 | `shiftDays`, `getRangeDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:178` |
+| `week` | 2 | `formatShortDay`, `addCalendarDays` | `projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:36` |
+| `useCallback(…)` | 2 | `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts:27` |
+| `useEffect(…)` | 2 | `then(…)`, `then(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:62` |
+| `useLayoutGroupExpansion` | 2 | `useLayoutGroupsState`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.ts:17` |
+| `useWideViewport` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-wide-viewport/use-wide-viewport.ts:12` |
+| `SkeletonToolbar` | 2 | `useListKeys`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layouts-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx:25` |
+| `SkeletonTotalCard` | 2 | `useListKeys`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layout-states/layout-skeleton/components/skeleton-total-card/skeleton-total-card.tsx:23` |
+| `LayoutCalendarSkeleton` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:23` |
+| `map(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/skeleton-columns/skeleton-columns.tsx:90` |
+| `toDateSearch` | 2 | `isMetricLayout`, `fitScale` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:48` |
+| `listPeriodCells` | 2 | `getPeriod`, `describeCell` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:311` |
+| `useTagLead` | 2 | `useTagGlyph`, `useIconName` | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/use-tag-lead.ts:17` |
+| `EventGlyphs` | 2 | `useEventIcons`, `map(…)` | `projects/caelundas/caelundas-web/src/components/events/event-glyphs/event-glyphs.tsx:24` |
+| `TagLead` | 2 | `useTagLead`, `useLeadMode` | `projects/caelundas/caelundas-web/src/components/tags/tag-lead/tag-lead.tsx:31` |
+| `toggleNodeValues` | 2 | `toNodeState`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:79` |
+| `findLeftTarget` | 2 | `listDrawnRows`, `findIndex(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-keys/use-query-menu-keys.ts:27` |
+| `settle` | 2 | `settleBranchPress`, `settleFullBranches` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:82` |
+| `findNextRow` | 2 | `filter(…)`, `findIndex(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:30` |
+| `listRows` | 2 | `listTreeRows`, `listMatchRows` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:92` |
+| `matchesQuery` | 2 | `every(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:148` |
+| `pickKeyAction` | 2 | `find(…)`, `pickRowKey` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:155` |
+| `QueryOptionEllipsisOption` | 2 | `useNodeMenu`, `find(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-option/query-option-ellipsis-option.tsx:35` |
+| `QueryOptionEllipsis` | 2 | `useNodeMenu`, `map(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis/query-option-ellipsis.tsx:38` |
+| `QueryMenuList` | 2 | `useEffect(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:34` |
+| `QueryMenuTree` | 2 | `useQueryMenuTree`, `useState(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:46` |
+| `handleKeyDown` | 2 | `setOpen(…)`, `pressKey` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:77` |
+| `listOf` | 2 | `forgiving(…)`, `forgiving` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:185` |
+| `forgiving(…)` | 2 | `toAllDaySearch`, `parseAllDayMode` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:210` |
+| `forgiving(…)` | 2 | `toFoldSearch`, `parseFoldedStrips` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:231` |
+| `map(…)` | 2 | `forgiving(…)`, `forgiving` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:260` |
+| `parseFoldedStrips` | 2 | `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:318` |
+| `resolveEventGrouping` | 2 | `resolveLevel`, `isAllowed` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:252` |
+| `useColorDerive` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-derive/use-color-derive.ts:11` |
+| `usePaintNode` | 2 | `useColorDerive`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-node/use-paint-node.ts:17` |
+| `useCallback(…)` | 2 | `find(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/use-color-schemes.ts:39` |
+| `anonymous` | 2 | `measure`, `clip` | `projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:50` |
+| `useBlockSpans` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-group-block/hooks/use-block-spans/use-block-spans.ts:17` |
+| `useCallback(…)` | 2 | `toSorted(…)`, `toSorted(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-cluster-events/use-cluster-events.ts:79` |
+| `nextValue` | 2 | `filter(…)`, `toTexts` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:116` |
+| `collectFieldTagIds` | 2 | `findValueIndex`, `addTagsAbove` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:95` |
+| `nestZodiacDimensions` | 2 | `splitTagBlocks`, `deepenTags` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:207` |
+| `placeLevels` | 2 | `levelKey`, `lastOfField` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:108` |
+| `useGroupLevels` | 2 | `useEventGroupTags`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:27` |
+| `getCollapseHandlers` | 2 | `hasGroupRows`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:94` |
+| `describe` | 2 | `countTag`, `select` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:90` |
+| `useCallback(…)` | 2 | `filter(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:50` |
+| `useCallback(…)` | 2 | `isMetricLayout`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-options/use-metric-options.ts:99` |
+| `useSortParts` | 2 | `useFacetMenu`, `useGroupStripItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-parts/use-sort-parts.ts:11` |
+| `parseSortToken` | 2 | `parseMetrics`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:210` |
+| `replaceSortAt` | 2 | `parseSortToken`, `toSortToken` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:255` |
+| `map(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:95` |
+| `EventGroupCalendarBlock` | 2 | `useEventGroups`, `usePill` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-block/event-group-calendar-block.tsx:39` |
+| `EventGroupCalendarCard` | 2 | `useOpenGroups`, `usePill` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-calendar/components/event-group-calendar-card/event-group-calendar-card.tsx:30` |
+| `useTimeLabel` | 2 | `useCallback(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-time-label/use-time-label.ts:16` |
+| `useTableCellText` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table/hooks/use-table-cell-text/use-table-cell-text.ts:17` |
+| `useVirtualWindow` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-virtual-window/use-virtual-window.ts:14` |
+| `VirtualList` | 2 | `useVirtualList`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layout-states/virtual-list/virtual-list.tsx:41` |
+| `EventRow` | 2 | `useEventFormat`, `useEventLabel` | `projects/caelundas/caelundas-web/src/components/events/event-row/event-row.tsx:34` |
+| `useAllDayGroups` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/hooks/use-all-day-groups/use-all-day-groups.ts:13` |
+| `useLayoutCalendarFittingCount` | 2 | `useAllDay`, `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count.ts:18` |
+| `useCellGroupOrdering` | 2 | `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-cell-group-ordering/use-cell-group-ordering.ts:15` |
+| `useCalendarLoader` | 2 | `useEventLabel`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-loader/use-calendar-loader.ts:15` |
+| `useEventCalendarEvents` | 2 | `useCalendarLoader`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-event-calendar-events/use-event-calendar-events.ts:16` |
+| `CalendarMonthBand` | 2 | `useEventGroups`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-band/calendar-month-band.tsx:51` |
+| `useChartColors` | 2 | `useColorDerive`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.ts:14` |
+| `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-colors/use-chart-colors.ts:21` |
+| `useCallback(…)` | 2 | `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts:41` |
+| `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:75` |
+| `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-tree/use-metric-tree.ts:111` |
+| `useCallback(…)` | 2 | `getRangeDays`, `shiftDays` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:21` |
+| `useMetricsRead` | 2 | `useCalendarRange`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics-read/use-metrics-read.ts:16` |
+| `useEffect(…)` | 2 | `then(…)`, `then(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:54` |
+| `ChartBarTooltip` | 2 | `useCharts`, `find(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx:27` |
+| `useLayoutDatabaseTotals` | 2 | `useTotals`, `useMetricCatalog` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-database-totals/use-layout-database-totals.ts:15` |
+| `TotalsChange` | 2 | `useMetricCompact`, `useMetricValues` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-database-totals/components/totals-change/totals-change.tsx:28` |
+| `LayoutDatabaseMetrics` | 2 | `useMetricOptions`, `useMetricCatalog` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.tsx:38` |
+| `useStickyShapes` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-shapes/use-sticky-shapes.ts:16` |
+| `TableNameCell` | 2 | `useEventLabel`, `useNameTint` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-name-cell/table-name-cell.tsx:25` |
+| `TableHeaderCell` | 2 | `useTable`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-header-cell/table-header-cell.tsx:44` |
+| `TableSizer` | 2 | `useTable`, `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-sizer/table-sizer.tsx:21` |
+| `useUngroupedRows` | 2 | `useEventLabel`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/hooks/use-ungrouped-rows/use-ungrouped-rows.ts:20` |
+| `useCallback(…)` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.ts:67` |
+| `useLayoutTimelineTree` | 2 | `useGanttGroups`, `useTreePanelFit` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree.ts:19` |
+| `useViewportReaders` | 2 | `useCallback(…)`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-viewport-readers/use-viewport-readers.ts:11` |
+| `useVisibleRows` | 2 | `useViewportReaders`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-visible-rows/use-visible-rows.ts:14` |
+| `describeLoadedEmptiness` | 2 | `isMetricLayout`, `describeEmptiness` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:150` |
+| `readCached(…)` | 2 | `findFacets`, `toDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:191` |
+| `readUntilShown` | 2 | `hasShown`, `findEventPage` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:329` |
+| `resolveDays` | 2 | `parseCalendarDate`, `getLayoutDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:358` |
+| `toGroupQuery` | 2 | `toEventGroupingInput`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:401` |
+| `toQueriedGrouping` | 2 | `isMetricLayout`, `toEventGroupingInput` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:419` |
+| `isZodiacWhole` | 2 | `filter(…)`, `every(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:67` |
+| `useSkyfieldSettings` | 2 | `useSkyfieldOverrides`, `useSkyfieldParameters` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.ts:14` |
+| `onValueChange` | 2 | `findToggled`, `toggle` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:99` |
+| `findToggled` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/use-display-strip.ts:137` |
+| `useQueryFacetEllipsis` | 2 | `filter(…)`, `toOption` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-facet-ellipsis/use-query-facet-ellipsis.ts:25` |
+| `QueryFacetEllipsis` | 2 | `useQueryFacetEllipsis`, `map(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-ellipsis/query-facet-ellipsis.tsx:32` |
+| `QueryStripFacet` | 2 | `useQueryStripFacet`, `createPanel(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-strip-facet/query-strip-facet.tsx:37` |
+| `useLayoutEffect(…)` | 2 | `getBoxElement`, `update` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:28` |
+| `QueryStrip` | 2 | `useStripLines`, `useQueryStrip` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip.tsx:49` |
+| `QueryStripView` | 2 | `toOpenChange`, `toMenu` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:43` |
+| `keepRules` | 2 | `some(…)`, `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:141` |
+| `toPickedRules` | 2 | `map(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:361` |
+| `useFilterFieldFacet` | 2 | `useGroupLevels`, `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-field-facet/use-filter-field-facet.ts:21` |
+| `canMoveRule` | 2 | `listMovableSlots`, `findIndex(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:49` |
+| `getArity` | 2 | `find(…)`, `listOperators` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:63` |
+| `moveRule` | 2 | `listMovableSlots`, `findIndex(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:121` |
+| `removeRule` | 2 | `rewrite(…)`, `rewrite` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:148` |
+| `setOperator` | 2 | `rewrite(…)`, `rewrite` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:187` |
+| `setValue` | 2 | `rewrite(…)`, `rewrite` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:210` |
+| `useFilterDateRange` | 2 | `useFilterRules`, `useEventFilterTree` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-date-range/use-filter-date-range.ts:22` |
+| `toOperationSegment` | 2 | `createOperatorItems`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:244` |
+| `useFilterQuery` | 2 | `useEventQueryFilterRules`, `useEventFilterTree` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:31` |
+| `syncGrouping` | 2 | `listOwnedValues`, `syncLevel` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:175` |
+| `handleApply` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:31` |
+| `FilterValueEditor` | 2 | `useFilterValueEditor`, `map(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/components/filter-value-editor/filter-value-editor.tsx:46` |
+| `useFacetTree` | 2 | `useMemo(…)`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:49` |
+| `useGroupQuery` | 2 | `useGroupRules`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:27` |
+| `spliceRun` | 2 | `withJoined`, `withoutAllMoved` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-replace/use-group-strip-replace.ts:114` |
+| `readGrouping` | 2 | `getDefaultGrouping`, `resolveEventGrouping` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/use-group-strip.ts:80` |
+| `toGroupNode` | 2 | `map(…)`, `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:126` |
+| `useSelectQuery` | 2 | `useSelectStripScope`, `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:25` |
+| `toColumnsSearch` | 2 | `toUrlSorts`, `toSortLevels` | `projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:71` |
+| `useSelectParts` | 2 | `useFacetMenu`, `useGroupStripItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-parts/use-select-parts.ts:14` |
+| `onRemove` | 2 | `toColumnIds`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:82` |
+| `toColumnIds` | 2 | `filter(…)`, `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:162` |
+| `SelectStrip` | 2 | `useSelectStrip`, `isMetricLayout` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/select-strip/select-strip.tsx:24` |
+| `getSortFacetIcon` | 2 | `getSortIcon`, `findSortMetric` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:61` |
+| `getSortIcon` | 2 | `find(…)`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:80` |
+| `labelSort` | 2 | `labelKey`, `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:123` |
+| `labelSortFacet` | 2 | `labelSort`, `findSortMetric` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:151` |
+| `resolveGroup` | 2 | `resolvePickedTags`, `resolveReference` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:261` |
+| `resolvePickedTags` | 2 | `findRoot`, `findTag` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:290` |
+| `resolveReference` | 2 | `findRoot`, `findTag` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:311` |
+| `resolveReferenceNode` | 2 | `listTagIds`, `toTagRule` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:335` |
+| `resolveRules` | 2 | `findRoot`, `resolveReferenceNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:384` |
+| `useEffect(…)` | 2 | `catch(…)`, `then(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:40` |
+| `useDateFiltering` | 2 | `useCalendarDays`, `useLayoutQuery` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:12` |
+| `useLayout` | 2 | `useLayoutQuery`, `useCalendarDatePicker` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:14` |
+| `cleanFilter` | 2 | `keepNodes`, `isSame` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:65` |
+| `cleanGrouping` | 2 | `keepLevel`, `isSame` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:81` |
+| `cleanSorts` | 2 | `isUnofferedSort`, `isSame` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:101` |
+| `keepNodes` | 2 | `isSame`, `keepRule` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:204` |
+| `useSkyfieldOverrides` | 1 | `useConstellationName` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:23` |
+| `clampNumber` | 1 | `isFiniteNumber` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:108` |
+| `normalizeHexadecimalColor` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:136` |
+| `readStrokes` | 1 | `readStroke` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-overrides/use-skyfield-overrides.ts:217` |
+| `useSkyfieldOpacity` | 1 | `useSkyfieldOverrides` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-opacity/use-skyfield-opacity.ts:10` |
+| `describeDataset` | 1 | `queryApi` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:69` |
+| `findViews` | 1 | `queryApi` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:153` |
+| `toEventGroupingInput` | 1 | `toLevelInput` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:234` |
+| `toView` | 1 | `toGroup` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:271` |
+| `toRuleInput` | 1 | `toRuleValues` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-api/events-api.utilities.ts:469` |
+| `useWindowSize` | 1 | `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-window-size/use-window-size.ts:12` |
+| `useEffect(…)` | 1 | `measure` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-window-size/use-window-size.ts:21` |
+| `select` | 1 | `toSkyfieldDrawing` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:49` |
+| `useMemo(…)` | 1 | `toSkyfieldInput` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:66` |
+| `useEffect(…)` | 1 | `isFieldOfViewCut` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:100` |
+| `findUnknownConstellationNames` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/use-skyfield.ts:156` |
+| `parseCalendarDate` | 1 | `anchorDay` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:117` |
+| `getTimelineDays` | 1 | `shiftDays` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts:147` |
+| `day` | 1 | `formatShortDay` | `projects/caelundas/caelundas-web/src/components/events/event-menu/event-menu.constants.ts:26` |
+| `useOutsideDataset` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-outside-dataset/use-outside-dataset.ts:10` |
+| `OutsideDataset` | 1 | `useOutsideDataset` | `projects/caelundas/caelundas-web/src/components/layout-states/layout-empty/outside-dataset.tsx:34` |
+| `useBuildMetricCatalog` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog.ts:17` |
+| `useCallback(…)` | 1 | `queryApi` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/use-catalog-status.ts:46` |
+| `useCallback(…)` | 1 | `catch(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-catalog-status/use-catalog-status.ts:56` |
+| `retry` | 1 | `setAttempt(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx:49` |
+| `LayoutGroupsProvider` | 1 | `useLayoutGroupExpansion` | `projects/caelundas/caelundas-web/src/components/layouts/layouts/components/layout-groups-provider/layout-groups-provider.tsx:19` |
+| `useSkeletonWidth` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-skeleton-width/use-skeleton-width.ts:10` |
+| `useListKeys` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:10` |
+| `useMemo(…)` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-list-keys/use-list-keys.ts:15` |
+| `map(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.constants.ts:30` |
+| `map(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-skeleton/layout-calendar-skeleton.tsx:53` |
+| `parseLayoutName` | 1 | `toLowerText` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:30` |
+| `parseTimelineScale` | 1 | `toLowerText` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/layout-names.utilities.ts:37` |
+| `useCalendarDatePicker` | 1 | `useCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:37` |
+| `countRangeDays` | 1 | `toUtc` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:97` |
+| `getMonthSpan` | 1 | `toDay` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:204` |
+| `getRangeMode` | 1 | `getPeriod` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:273` |
+| `resolveMode` | 1 | `listOfferedModes` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:356` |
+| `shiftMonthCursor` | 1 | `getPeriod` | `projects/caelundas/caelundas-web/src/hooks/page/use-calendar-date-picker/use-calendar-date-picker.ts:376` |
+| `useToolbarFilters` | 1 | `useCalendarDatePicker` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-filters/use-toolbar-filters.ts:13` |
+| `useCallback(…)` | 1 | `getLayoutDays` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.ts:32` |
+| `useIconName` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-lead/hooks/use-icon-name/use-icon-name.ts:10` |
+| `TagIcon` | 1 | `useIconName` | `projects/caelundas/caelundas-web/src/components/tags/tag-icon/tag-icon.tsx:22` |
+| `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-icons/use-event-icons.ts:53` |
+| `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants.ts:113` |
+| `parseMetrics` | 1 | `toMetricSlug` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-metrics/layout-database-metrics.utilities.ts:11` |
+| `countPicked` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:41` |
+| `toNodeStates` | 1 | `toNodeState` | `projects/caelundas/caelundas-web/src/hooks/controls/use-node-menu/use-node-menu.ts:120` |
+| `findAncestorValues` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:33` |
+| `keepHiddenValues` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-items/use-query-menu-items.ts:80` |
+| `listDrawnRows` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-keys/use-query-menu-keys.ts:52` |
+| `listValues` | 1 | `uniqueByTag` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:84` |
+| `toggleParentBox` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-parent/use-query-menu-parent.ts:114` |
+| `listBranchTargets` | 1 | `listPostOrder` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:125` |
+| `listPostOrder` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/hooks/use-query-menu-picks/use-query-menu-picks.ts:155` |
+| `handleValueChange` | 1 | `keepPicks` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:44` |
+| `keepParentPicks` | 1 | `keepPicks` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:60` |
+| `toPickModel` | 1 | `buildPickModel` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:66` |
+| `buildPickModel` | 1 | `createTagPickModel` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:89` |
+| `keepPicks` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-press/use-query-menu-press.ts:151` |
+| `map(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:70` |
+| `listTreeRows` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:108` |
+| `toggleOpen` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-rows/use-query-menu-rows.ts:163` |
+| `createTreeModel` | 1 | `buildTreeModel` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:40` |
+| `readKey` | 1 | `pickKeyAction` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:44` |
+| `isPick` | 1 | `canPick` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:84` |
+| `modelOf` | 1 | `toRowModel` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:112` |
+| `pressRow` | 1 | `pickRow` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:113` |
+| `listLeafValues` | 1 | `flatMap(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:144` |
+| `flatMap(…)` | 1 | `listLeafValues` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:149` |
+| `pickRow` | 1 | `toggleValue` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:181` |
+| `toControl` | 1 | `toPickedState` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:233` |
+| `toggleValue` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/use-query-menu-tree.ts:274` |
+| `QueryMenuOptionButtonGroup` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-option-button-group/query-menu-option-button-group.tsx:25` |
+| `onChange` | 1 | `toStep` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-query-menu-slider/use-query-menu-slider.ts:27` |
+| `QueryOptionSlider` | 1 | `useQueryMenuSlider` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option-input/components/query-option-slider/query-option-slider.tsx:22` |
+| `StateBox` | 1 | `useStateBox` | `projects/caelundas/caelundas-web/src/components/controls/state-box/state-box.tsx:28` |
+| `QueryOptionEllipsisButton` | 1 | `useNodeMenu` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-button/query-option-ellipsis-button.tsx:31` |
+| `QueryOptionEllipsisMenu` | 1 | `useNodeMenu` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis-menu/query-option-ellipsis-menu.tsx:20` |
+| `handleClick` | 1 | `setOpen(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-option/components/query-option-ellipsis/query-option-ellipsis.tsx:52` |
+| `anonymous` | 1 | `pressRow(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/components/query-menu-list/query-menu-list.tsx:88` |
+| `toggleBranch` | 1 | `setOpen(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:74` |
+| `setOpen(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:95` |
+| `pressRow(…)` | 1 | `toggleBranch` | `projects/caelundas/caelundas-web/src/components/controls/query-menu-tree/query-menu-tree.tsx:109` |
+| `transform(…)` | 1 | `toMetricSlug` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:122` |
+| `forgiving` | 1 | `transform(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:173` |
+| `forgiving(…)` | 1 | `normalizeEventFilter` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:226` |
+| `forgiving(…)` | 1 | `flatMap(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:233` |
+| `preprocess(…)` | 1 | `withOldSkyKeys` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:282` |
+| `toUrlSorts` | 1 | `toUrlSort` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts:363` |
+| `getCalendarReloadKey` | 1 | `readCalendarSearch` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:159` |
+| `getDefaultGrouping` | 1 | `readOptionDepth` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities.ts:174` |
+| `readDepth` | 1 | `readData` | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:59` |
+| `readName` | 1 | `readData` | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-option/use-tag-option.ts:73` |
+| `useTagTree` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-tag-tree/use-tag-tree.ts:12` |
+| `week` | 1 | `formatCalendarDay` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants.ts:30` |
+| `colorOf` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-color-schemes/hooks/use-paint-values/use-paint-values.ts:102` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-group-colorings/use-group-colorings.ts:28` |
+| `useMemo(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-group-colorings/use-group-colorings.ts:32` |
+| `useToolbarSticky` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-toolbar-sticky/use-toolbar-sticky.ts:12` |
+| `CalendarToolbar` | 1 | `useToolbarSticky` | `projects/caelundas/caelundas-web/src/components/page/calendar-toolbar/calendar-toolbar.tsx:25` |
+| `useCallback(…)` | 1 | `formatCalendarDate` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-edges/use-week-edges.ts:56` |
+| `colorEventGroups` | 1 | `getGroupColor` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts:20` |
+| `getGroupColor` | 1 | `getDominantColor` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-groups/hooks/use-color-event-groups/use-color-event-groups.ts:73` |
+| `useCallback(…)` | 1 | `setExpanded(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-clusters/hooks/use-open-blocks/use-open-blocks.ts:67` |
+| `useNameTint` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-name-tint/use-name-tint.ts:13` |
+| `usePill` | 1 | `useNameTint` | `projects/caelundas/caelundas-web/src/hooks/controls/use-pill/use-pill.ts:20` |
+| `useEventOutline` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-open-groups/hooks/use-event-outline/use-event-outline.ts:11` |
+| `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-event-format/use-event-format.ts:56` |
+| `useEventLabel` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-label/use-event-label.ts:17` |
+| `useMenuClick` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-menu-click/use-menu-click.ts:11` |
+| `createRuleId` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:32` |
+| `findTarget` | 1 | `findRule` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter-rules/use-event-query-filter-rules.ts:69` |
+| `useEventQueryMenu` | 1 | `useCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:26` |
+| `toQueryTag` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-menu/use-event-query-menu.ts:266` |
+| `useEventQueryTags` | 1 | `useEventQueryMenu` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-tags/use-event-query-tags.ts:15` |
+| `listTimingPicks` | 1 | `range` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/hooks/use-timing-picks/use-timing-picks.ts:32` |
+| `describe` | 1 | `toTagPick` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:62` |
+| `isTagFilterable` | 1 | `every(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-query-filter/use-event-query-filter.ts:108` |
+| `listChildTags` | 1 | `listParentRows` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-group-tags/use-event-group-tags.ts:129` |
+| `useGroupStripChange` | 1 | `useEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:14` |
+| `every(…)` | 1 | `levelKey` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:38` |
+| `wantLevels` | 1 | `pickTags` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-change/use-group-strip-change.ts:151` |
+| `getGroupHint` | 1 | `hasGroupRows` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:126` |
+| `hasGroupRows` | 1 | `isMetricLayout` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-levels/use-group-levels.ts:133` |
+| `useCallback(…)` | 1 | `select` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:44` |
+| `anonymous` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:71` |
+| `countTag` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-event-query-group/use-event-query-group.ts:129` |
+| `isSortOfColumn` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:69` |
+| `some(…)` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:85` |
+| `restrictGroupFields` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip-scope/use-select-strip-scope.ts:93` |
+| `moveListItem` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-facet-menu/use-facet-menu.ts:32` |
+| `isPickedRow` | 1 | `isOfferedRow` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:47` |
+| `toTaggedIds` | 1 | `toTagId` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-items/use-group-strip-items.ts:113` |
+| `useCallback(…)` | 1 | `toSortItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:42` |
+| `useCallback(…)` | 1 | `toSortFacetActions` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:72` |
+| `flipSortAt` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:162` |
+| `anonymous` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:319` |
+| `onReverse` | 1 | `flipSortAt` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:326` |
+| `filter(…)` | 1 | `toSortToken` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:369` |
+| `map(…)` | 1 | `toSortToken` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:370` |
+| `toSortValue` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:400` |
+| `map(…)` | 1 | `toSortToken` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-levels/use-sort-levels.ts:401` |
+| `useCallback(…)` | 1 | `listTimingChoices` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:41` |
+| `listTimingChoices` | 1 | `describeTiming` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-event-query-sort/use-event-query-sort.ts:123` |
+| `useEventTagChanges` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-menu-submenu/hooks/use-event-tag-changes/use-event-tag-changes.ts:11` |
+| `anonymous` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/events/event-menu/components/event-menu-submenu/event-menu-submenu.tsx:104` |
+| `EventPill` | 1 | `useEventLabel` | `projects/caelundas/caelundas-web/src/components/controls/pill/components/event-pill/event-pill.tsx:31` |
+| `EventCalendarList` | 1 | `useEventFormat` | `projects/caelundas/caelundas-web/src/components/events/event-calendar/components/event-calendar-list/event-calendar-list.tsx:29` |
+| `useTimeLabelLevels` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.ts:16` |
+| `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-time-label/hooks/use-time-label-levels/use-time-label-levels.ts:21` |
+| `TimeLabel` | 1 | `useTimeLabel` | `projects/caelundas/caelundas-web/src/components/time-labels/time-label/time-label.tsx:47` |
+| `useDurationSpan` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-metric-values/hooks/use-duration-span/use-duration-span.ts:20` |
+| `useEventRowHeight` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/events/use-event-row-height/use-event-row-height.ts:21` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/events/use-overflow-rows/use-overflow-rows.ts:27` |
+| `useViewportSize` | 1 | `useEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-viewport-size/use-viewport-size.ts:15` |
+| `useEffect(…)` | 1 | `anonymous` | `projects/caelundas/caelundas-web/src/hooks/page/use-viewport-size/use-viewport-size.ts:29` |
+| `useMemo(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-virtual-list/use-virtual-list.ts:27` |
+| `useCallback(…)` | 1 | `setAnswered(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-virtual-list/use-virtual-list.ts:48` |
+| `useWeekNumber` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:16` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-week-number/use-week-number.ts:25` |
+| `onToggle` | 1 | `setToggled(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-open-groups/calendar-open-groups.tsx:101` |
+| `anonymous` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-control.tsx:105` |
+| `useLayoutEffect(…)` | 1 | `measure` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count.ts:31` |
+| `openGroup` | 1 | `setOpen(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:52` |
+| `onToggle` | 1 | `openGroup` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:91` |
+| `onToggle` | 1 | `openGroup` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:121` |
+| `anonymous` | 1 | `setOpen(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/calendar-all-day/calendar-all-day-icons.tsx:138` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-layout-calendar/hooks/use-cell-group-ordering/use-cell-group-ordering.ts:23` |
+| `WeekNavigation` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/week-navigation/week-navigation.tsx:24` |
+| `anonymous` | 1 | `setBarModes(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month-bands/use-month-bands.ts:31` |
+| `useCallback(…)` | 1 | `formatCalendarDate` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/hooks/use-month-files/use-month-files.ts:104` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-calendar/use-month/use-month.ts:30` |
+| `map(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/components/layout-calendar-month/components/calendar-month-grid/calendar-month-grid.tsx:106` |
+| `LayoutCalendar` | 1 | `useLayoutCalendar` | `projects/caelundas/caelundas-web/src/components/layouts/layout-calendar/layout-calendar.tsx:25` |
+| `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.ts:77` |
+| `useCallback(…)` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-drawing/use-chart-drawing.ts:91` |
+| `useCallback(…)` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-chart-state/use-chart-state.ts:28` |
+| `usePickedGroup` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-expansion/hooks/use-picked-group/use-picked-group.ts:11` |
+| `useMetricGroupRows` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metric-groups/hooks/use-metric-group-rows/use-metric-group-rows.ts:12` |
+| `useCalendarRange` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/query-data/use-calendar-range/use-calendar-range.ts:15` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:31` |
+| `useCallback(…)` | 1 | `addCalendarDays` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:65` |
+| `next` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:94` |
+| `prev` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:97` |
+| `today` | 1 | `apply` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-navigation/use-table-navigation.ts:101` |
+| `useCallback(…)` | 1 | `queryApi` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:35` |
+| `useCallback(…)` | 1 | `setAttempt(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.ts:46` |
+| `useMemo(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-layout-metrics/use-layout-metrics.ts:47` |
+| `useCallback(…)` | 1 | `findLast(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.ts:30` |
+| `useCallback(…)` | 1 | `from(…)` | `projects/caelundas/caelundas-web/src/hooks/metrics/use-charts/hooks/use-charts-axis/use-charts-axis.ts:55` |
+| `anonymous` | 1 | `handleClick` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:136` |
+| `anonymous` | 1 | `handleClick` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/chart-plot/chart-plot.tsx:156` |
+| `MetricChart` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-charts/components/metric-chart/metric-chart.tsx:38` |
+| `TotalsGroupList` | 1 | `useTotals` | `projects/caelundas/caelundas-web/src/components/events/event-database-totals/components/totals-group-list/totals-group-list.tsx:40` |
+| `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/hooks/use-sticky-plan/use-sticky-plan.ts:27` |
+| `useCallback(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-layout-database-table/hooks/use-table-sticky/use-table-sticky.ts:24` |
+| `useMemo(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-table-rows/use-table-rows.ts:72` |
+| `useEventIndent` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-event-indent/use-event-indent.ts:12` |
+| `TableMoreRow` | 1 | `useTableGroupRow` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-more-row/table-more-row.tsx:26` |
+| `TableBodyRows` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-body-rows/table-body-rows.tsx:34` |
+| `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:53` |
+| `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/hooks/use-sort-columns/use-sort-columns.ts:70` |
+| `anonymous` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/layout-database-table/use-table-column-heads/use-table-column-heads.ts:63` |
+| `TableHeadStrip` | 1 | `useTable` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/components/table-head-strip/table-head-strip.tsx:28` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/components/layouts/layout-database-table/layout-database-table.tsx:38` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows.ts:24` |
+| `EventGroupTimeline` | 1 | `useEventGroupTimeline` | `projects/caelundas/caelundas-web/src/components/event-groups/event-group-timeline/event-group-timeline.tsx:45` |
+| `EventClusterDialog` | 1 | `useClusterRows` | `projects/caelundas/caelundas-web/src/components/events/event-cluster-dialog/event-cluster-dialog.tsx:41` |
+| `useCallback(…)` | 1 | `toSorted(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-clusters/hooks/use-bar-clustering/use-bar-clustering.ts:38` |
+| `useLayoutTimelineClusters` | 1 | `useBarClustering` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-clusters/use-layout-timeline-clusters.ts:13` |
+| `useMemo(…)` | 1 | `toSorted(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/hooks/use-lane-packing/use-lane-packing.ts:91` |
+| `useLayoutTimelineLanes` | 1 | `useLanePacking` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-lanes/use-layout-timeline-lanes.ts:16` |
+| `useLayoutTimelineScale` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-scale/use-layout-timeline-scale.ts:16` |
+| `useCallback(…)` | 1 | `attach` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-visible-rows/use-visible-rows.ts:27` |
+| `useCallback(…)` | 1 | `every(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.ts:67` |
+| `useCallback(…)` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/hooks/use-window-rows/use-window-rows.ts:84` |
+| `useEffect(…)` | 1 | `watchVisibleRows(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.ts:46` |
+| `watchVisibleRows(…)` | 1 | `setMeasured(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-window/use-layout-timeline-window.ts:49` |
+| `TimelineNavigation` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/components/layouts/layout-timeline/components/timeline-navigation/timeline-navigation.tsx:24` |
+| `readCached` | 1 | `catch(…)` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:204` |
+| `readCached(…)` | 1 | `findEventGroups` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:302` |
+| `toQueriedSelect` | 1 | `toEventSelectInput` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:438` |
+| `toQueriedSort` | 1 | `toSortLevels` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities.ts:452` |
+| `write` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:49` |
+| `onFold` | 1 | `write` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:59` |
+| `onUnfold` | 1 | `write` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/use-query-strip.ts:62` |
+| `select` | 1 | `parseFoldedStrips` | `projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:20` |
+| `search` | 1 | `toFoldSearch` | `projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:31` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-fold-query/use-fold-query.ts:34` |
+| `select` | 1 | `toDisplayValue` | `projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:20` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-display-query/use-display-query.ts:33` |
+| `select` | 1 | `toLayoutValue` | `projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:21` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-layout-query/use-layout-query.ts:34` |
+| `useSkyfieldControls` | 1 | `useConstellationName` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:17` |
+| `listShown` | 1 | `listShownFigures` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:24` |
+| `toggle` | 1 | `toggleFigure` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:29` |
+| `toResetChange` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:196` |
+| `toSkyParameterChange` | 1 | `isDefault` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield/hooks/use-skyfield-controls/use-skyfield-controls.ts:204` |
+| `useSkyfieldParameters` | 1 | `useCallback(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:14` |
+| `search` | 1 | `omitOldSkyKeys` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:25` |
+| `omitOldSkyKeys` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/page/use-skyfield-parameters/use-skyfield-parameters.ts:42` |
+| `onPick` | 1 | `pickLeaf` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:44` |
+| `describeFigures` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:72` |
+| `listTicked` | 1 | `describeFigures` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:83` |
+| `pickLeaf` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:109` |
+| `toFigures` | 1 | `toNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:169` |
+| `toOptionInput` | 1 | `toSliderInput` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:218` |
+| `toOptionNode` | 1 | `toNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-display-strip/hooks/use-display-sky/use-display-sky.ts:243` |
+| `QueryFacetButton` | 1 | `useQueryFacet` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-button/query-facet-button.tsx:39` |
+| `useQueryStripFacet` | 1 | `useQueryMenuItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:24` |
+| `createFacetMenu` | 1 | `toFacetMenu` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:31` |
+| `createTagsMenu` | 1 | `toTagsMenu` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:35` |
+| `onValueChange` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip-facet/use-query-strip-facet.ts:72` |
+| `QueryFacet` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/query-facet.tsx:41` |
+| `useStripLines` | 1 | `useLayoutEffect(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:19` |
+| `update` | 1 | `markStripLines` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-query-strip/hooks/use-strip-lines/use-strip-lines.ts:35` |
+| `QueryFacetFoldedButton` | 1 | `useQueryStrip` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/components/query-facet/components/query-facet-folded-button/query-facet-folded-button.tsx:30` |
+| `onValueChange` | 1 | `setOpenKey(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:61` |
+| `anonymous` | 1 | `setOpenKey(…)` | `projects/caelundas/caelundas-web/src/components/controls/query-strip/query-strip-view.tsx:69` |
+| `DisplayStrip` | 1 | `useDisplayStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/display-strip/display-strip.tsx:18` |
+| `createEventFilterFields` | 1 | `toTagField` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:55` |
+| `isNumericFacet` | 1 | `every(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-fields/use-event-filter-fields.ts:91` |
+| `useCallback(…)` | 1 | `createFilterItems` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:54` |
+| `toDraftRules` | 1 | `some(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:278` |
+| `toPickedValues` | 1 | `toRowValue` | `projects/caelundas/caelundas-web/src/hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.ts:390` |
+| `DatePickerFooter` | 1 | `useCalendarDatePicker` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-footer/date-picker-footer.tsx:28` |
+| `handleDayClick` | 1 | `handleCommit` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:81` |
+| `anonymous` | 1 | `handleCommit` | `projects/caelundas/caelundas-web/src/components/page/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx:150` |
+| `countActiveEventFilterRules` | 1 | `toEventFilterInput` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:40` |
+| `isSameEventFilter` | 1 | `normalizeEventFilter` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:58` |
+| `omitDraftRules` | 1 | `omitDrafts` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:71` |
+| `omitDrafts` | 1 | `toEventFilterInput` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-event-filter-tree/use-event-filter-tree.ts:78` |
+| `listMovableSlots` | 1 | `isRequiredRule` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:80` |
+| `rewrite(…)` | 1 | `getArity` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-rules/use-filter-rules.ts:196` |
+| `createFieldMenu` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:58` |
+| `onPick` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:72` |
+| `filter(…)` | 1 | `isOwnedField` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:92` |
+| `createFilterFacets` | 1 | `createRuleFacets` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:140` |
+| `createEllipsis` | 1 | `toMove` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-facets/use-filter-facets.ts:169` |
+| `useMemo(…)` | 1 | `withoutWeekday` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-opener/use-filter-opener.ts:31` |
+| `search` | 1 | `toFilterSearch` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:76` |
+| `search` | 1 | `toFilterSearch` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:90` |
+| `listOwnedValues` | 1 | `readOwnedField` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:138` |
+| `syncLevel` | 1 | `isSameValues` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:206` |
+| `toFilterSearch` | 1 | `syncGrouping` | `projects/caelundas/caelundas-web/src/hooks/query/use-filter-query/use-filter-query.ts:232` |
+| `getDefaultFilter` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-scope/use-filter-scope.ts:50` |
+| `useFilterValueEditor` | 1 | `useState(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:15` |
+| `useState(…)` | 1 | `readTexts` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:21` |
+| `handleChange` | 1 | `setTexts(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:26` |
+| `setTexts(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:27` |
+| `map(…)` | 1 | `toValue` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:32` |
+| `handleKeyDown` | 1 | `handleApply` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-value-editor/use-filter-value-editor.ts:43` |
+| `createMenu` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:44` |
+| `onValueChange` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:63` |
+| `createValueSegment` | 1 | `createSegment` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:112` |
+| `findIcon` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/filter-strip/use-filter-strip/hooks/use-filter-value/use-filter-value.ts:162` |
+| `FilterStrip` | 1 | `useFilterStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/filter-strip/filter-strip.tsx:34` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:55` |
+| `listFields` | 1 | `isSelected` | `projects/caelundas/caelundas-web/src/hooks/query/use-facet-tree/use-facet-tree.ts:242` |
+| `useGroupRules` | 1 | `useEventQueryFilterRules` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:24` |
+| `listGroupPicks` | 1 | `isPickingLevel` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/hooks/use-group-rules/use-group-rules.ts:124` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:41` |
+| `search` | 1 | `toGroupSearch` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:49` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-group-query/use-group-query.ts:59` |
+| `findRunNodes` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip-runs/use-group-strip-runs.ts:138` |
+| `onPick` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:74` |
+| `onRemove` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/group-strip/use-group-strip/hooks/use-group-facets/use-group-facets.ts:216` |
+| `GroupStrip` | 1 | `useGroupStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/group-strip/group-strip.tsx:28` |
+| `map(…)` | 1 | `toGroupNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:59` |
+| `onValueChange` | 1 | `toChange` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:61` |
+| `map(…)` | 1 | `toLayoutNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:129` |
+| `map(…)` | 1 | `toScaleNode` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-layout-strip/use-layout-strip.ts:130` |
+| `LayoutStrip` | 1 | `useLayoutStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/layout-strip/layout-strip.tsx:18` |
+| `search` | 1 | `toLinkedPage` | `projects/caelundas/caelundas-web/src/hooks/query/use-page-query/use-page-query.ts:25` |
+| `listPages` | 1 | `getPageRange` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-page-strip/use-page-strip.ts:116` |
+| `PageStrip` | 1 | `usePageStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/page-strip/page-strip.tsx:35` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:39` |
+| `search` | 1 | `toColumnsSearch` | `projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:50` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-select-query/use-select-query.ts:56` |
+| `useMemo(…)` | 1 | `createColumnItems` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:41` |
+| `pick` | 1 | `toColumnIds` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:55` |
+| `anonymous` | 1 | `toColumnIds` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:79` |
+| `onPick` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:101` |
+| `createColumnItems` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-columns/use-select-columns.ts:147` |
+| `anonymous` | 1 | `filter(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:70` |
+| `onValueChange` | 1 | `toMetricList` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:88` |
+| `useSortQuery` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:16` |
+| `useMemo(…)` | 1 | `toSortLevels` | `projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:26` |
+| `onChange` | 1 | `toUrlSorts` | `projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:29` |
+| `onReset` | 1 | `onChange` | `projects/caelundas/caelundas-web/src/hooks/query/use-sort-query/use-sort-query.ts:41` |
+| `findSortMetric` | 1 | `parseMetrics` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:49` |
+| `labelKey` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:112` |
+| `listSortNames` | 1 | `labelSortFacet` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:166` |
+| `pathSort` | 1 | `find(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-labels/use-sort-labels.ts:191` |
+| `useSortFacets` | 1 | `useSortLabels` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-sort-strip/hooks/use-sort-facets/use-sort-facets.ts:21` |
+| `SortStrip` | 1 | `useSortStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/sort-strip/sort-strip.tsx:23` |
+| `onValueChange` | 1 | `getViewSelection` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:86` |
+| `deriveViewStrip` | 1 | `listViewChoices` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:124` |
+| `findActiveViewId` | 1 | `toEventFilterInput` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:158` |
+| `listViewChoices` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:251` |
+| `resolveSort` | 1 | `resolveReference` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:410` |
+| `toLinkedSelection` | 1 | `toUrlSorts` | `projects/caelundas/caelundas-web/src/hooks/query-strip/use-view-strip/use-view-strip.ts:463` |
+| `ViewStrip` | 1 | `useViewStrip` | `projects/caelundas/caelundas-web/src/components/querying/query-bar/components/view-strip/view-strip.tsx:23` |
+| `useTagIcons` | 1 | `useMemo(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-tag-icons/use-tag-icons.ts:11` |
+| `TagIconsProvider` | 1 | `useTagIcons` | `projects/caelundas/caelundas-web/src/components/tags/tag-icons-provider/tag-icons-provider.tsx:21` |
+| `useCallback(…)` | 1 | `findEventPage` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/hooks/use-page-readers/use-page-readers.ts:47` |
+| `report` | 1 | `setFollowed(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:46` |
+| `then(…)` | 1 | `setFollowed(…)` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-event-pages/use-event-pages.ts:56` |
+| `handleDateChange` | 1 | `toDateChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-date-filtering/use-date-filtering.ts:35` |
+| `useDisplaying` | 1 | `useDisplayQuery` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:14` |
+| `handleAllDayModeChange` | 1 | `toAllDayChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:26` |
+| `handleColorsChange` | 1 | `toColorsChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:29` |
+| `handleSymbolsChange` | 1 | `toSymbolsChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:32` |
+| `toAllDayChange` | 1 | `toAllDaySearch` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-displaying/use-displaying.ts:43` |
+| `handleCompareChange` | 1 | `toCompareChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:27` |
+| `handleDayOpen` | 1 | `toDayOpenChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:31` |
+| `handleLayoutChange` | 1 | `toLayoutChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:38` |
+| `handleScaleChange` | 1 | `toScaleChange` | `projects/caelundas/caelundas-web/src/hooks/layouts/use-layout-parameters/hooks/use-layout/use-layout.ts:44` |
+| `cleanColumns` | 1 | `isSame` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:43` |
+| `keepLevel` | 1 | `keepPicks` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:177` |
+| `keepRule` | 1 | `keepPicks` | `projects/caelundas/caelundas-web/src/hooks/page/use-unoffered-tags/use-unoffered-tags.ts:250` |
+| `shouldReload` | 1 | `getCalendarReloadKey` | `projects/caelundas/caelundas-web/src/routes/index.tsx:74` |
+| `useMemo(…)` | 1 | `parseCalendarDate` | `projects/caelundas/caelundas-web/src/routes/index.tsx:114` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/routes/index.tsx:116` |
+| `IndexEmptiness` | 1 | `useFilterQuery` | `projects/caelundas/caelundas-web/src/routes/index.tsx:206` |
+| `useMemo(…)` | 1 | `createEventGroupFields` | `projects/caelundas/caelundas-web/src/routes/index.tsx:299` |
+| `useFilterTagEditor` | 1 | `useTagOption` | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:14` |
+| `describeAlsoUnder` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/hooks/controls/use-filter-tag-editor/use-filter-tag-editor.ts:24` |
 
 </details>
 <!-- callidescope:end -->

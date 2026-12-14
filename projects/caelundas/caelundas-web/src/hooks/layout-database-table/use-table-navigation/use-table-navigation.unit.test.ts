@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useTableNavigation } from "./use-table-navigation";
 
 import type { DateRangeValue } from "../../../components/page/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarNavigation } from "../../layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { CalendarNavigation } from "../../layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseTableNavigationOptions } from "./use-table-navigation.types";
 
 function createOptions(): UseTableNavigationOptions {
@@ -97,6 +97,23 @@ describe(useTableNavigation, () => {
       ]);
     });
 
+    it("steps a whole month across a year boundary", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = navigate({
+        anchor: new Date("2026-01-10T12:00:00.000Z"),
+        onRangeChange,
+        timeZone: "UTC",
+      });
+
+      stepped.next();
+      stepped.prev();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-02-01", to: "2026-02-28" }],
+        [{ from: "2025-12-01", to: "2025-12-31" }],
+      ]);
+    });
+
     it("steps a range by its own length", () => {
       const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
       const stepped = navigate({
@@ -129,6 +146,41 @@ describe(useTableNavigation, () => {
       expect(onRangeChange.mock.calls).toStrictEqual([
         [{ from: "2026-06-01", to: "2026-06-30" }],
         [{ from: "2026-06-15", to: "2026-06-24" }],
+      ]);
+    });
+
+    it("steps a range that crosses a daylight saving change by its own length", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = navigate({
+        anchor: new Date("2026-03-04T12:00:00.000Z"),
+        lastDay: "2026-03-10",
+        onRangeChange,
+        timeZone: "America/New_York",
+      });
+
+      stepped.next();
+      stepped.prev();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-03-11", to: "2026-03-17" }],
+        [{ from: "2026-02-25", to: "2026-03-03" }],
+      ]);
+    });
+
+    it("goes to a range of the same length from today across a daylight saving change", () => {
+      vi.useFakeTimers({ now: new Date("2026-03-08T12:00:00.000Z") });
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+
+      navigate({
+        anchor: new Date("2026-03-01T12:00:00.000Z"),
+        lastDay: "2026-03-07",
+        onRangeChange,
+        timeZone: "America/New_York",
+      }).today();
+      vi.useRealTimers();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-03-08", to: "2026-03-14" }],
       ]);
     });
 

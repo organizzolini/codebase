@@ -1,12 +1,10 @@
 import { useCallback } from "react";
 
-import {
-  GROUP_ROW_HEIGHT_REM,
-  INDENT_REM,
-} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { useNameTint } from "../../events/use-name-tint/use-name-tint";
 import { GROUP_TINT_PERCENT } from "../../events/use-name-tint/use-name-tint.constants";
-import { useCalendarColorDerive } from "../../query-data/use-calendar-color-derive/use-calendar-color-derive";
+import { useColorDerive } from "../../query-data/use-color-derive/use-color-derive";
+
+import { useGroupGeometry } from "./hooks/use-group-geometry/use-group-geometry";
 
 import type { TableRowModel } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -20,12 +18,11 @@ import type { CSSProperties } from "react";
  */
 export function useTableGroupRow(): UseTableGroupRowResult {
   // 🪝 Hooks
-  const { deriveChildColor, readOklch } = useCalendarColorDerive();
+  const { deriveChildColor, readOklch } = useColorDerive();
   const { getNameTint } = useNameTint();
+  const { getGroupHeight, getGroupIndent, getGroupTop } = useGroupGeometry();
 
   // 🏗 Setup
-
-  // 💪 Handlers
   /**
    * Colors groups by node id: the legend's color, else a parent's shade.
    */
@@ -109,6 +106,8 @@ export function useTableGroupRow(): UseTableGroupRowResult {
     [getNameTint],
   );
 
+  // 💪 Handlers
+
   // ♻️ Lifecycle
 
   // 🎁 Result
@@ -120,27 +119,4 @@ export function useTableGroupRow(): UseTableGroupRowResult {
     getGroupTint,
     getGroupTop,
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * The height every group header has, as a CSS length, so the offsets of the nested ones are exact.
- */
-function getGroupHeight(): string {
-  return `${String(GROUP_ROW_HEIGHT_REM)}rem`;
-}
-
-/**
- * How far in from the left a group's button sits, as a CSS length.
- */
-function getGroupIndent(depth: number): string {
-  return `${String(depth * INDENT_REM)}rem`;
-}
-
-/**
- * Where a group's header sticks, as a CSS length: below the headers it is nested in.
- */
-function getGroupTop(depth: number): string {
-  return `${String(depth * GROUP_ROW_HEIGHT_REM)}rem`;
 }

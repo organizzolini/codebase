@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { createEventGroupFields } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
-import { useTimeline } from "./hooks/use-timeline/use-timeline";
+import { useRowLayout } from "./hooks/use-row-layout/use-row-layout";
 
 import type {
   UseLayoutTimelineRowsOptions,
@@ -20,7 +20,7 @@ export function useLayoutTimelineRows(
   const { events, facets, groupColors, grouping, groupOrder } = options;
 
   // 🪝 Hooks
-  const { toCountColumns, toTimelineRows } = useTimeline();
+  const { toCountColumns, toTimelineRows } = useRowLayout();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const { columns, rows } = useMemo(() => {
     const laid = toTimelineRows(events, grouping, {
