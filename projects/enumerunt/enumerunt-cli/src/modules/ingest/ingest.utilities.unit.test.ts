@@ -148,10 +148,8 @@ describe("ingest utilities", () => {
       ]);
     });
 
-    it("keeps the quasi-aliquot edge of 1 to -1 and skips its aliquot edge of 0", () => {
-      expect(aliquotEdgesOf(1n)).toStrictEqual([
-        { kind: "quasi-aliquot", source: "1", target: "-1" },
-      ]);
+    it("gives 1 no edge, since its aliquot sum is 0 and its quasi sum is -1", () => {
+      expect(aliquotEdgesOf(1n)).toStrictEqual([]);
     });
   });
 

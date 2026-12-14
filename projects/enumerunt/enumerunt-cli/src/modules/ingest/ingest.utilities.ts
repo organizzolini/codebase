@@ -38,8 +38,8 @@ import type {
 // 🌎 Public Functions
 
 /**
- * The next term of each sequence kind, unless it is 0: s(1) = 0 and q(p) = 0
- * end their sequences, so there is no edge to write.
+ * The next term of each sequence kind, unless it is 0 or less: s(1) = 0 and
+ * q(p) = 0 end their sequences, and q(1) = -1 has no term to link to.
  */
 export function aliquotEdgesOf(n: bigint): EdgeRow[] {
   const aliquot = aliquotSum(n);
@@ -49,7 +49,7 @@ export function aliquotEdgesOf(n: bigint): EdgeRow[] {
   ];
 
   return targets
-    .filter(([, target]) => target !== 0n)
+    .filter(([, target]) => target > 0n)
     .map(([kind, target]) => ({
       kind,
       source: n.toString(),
