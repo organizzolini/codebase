@@ -67,7 +67,7 @@ export class Morpheme extends PostgresqlUpdatableEntity {
   word?: Relation<Word>;
 
   @Column("bigint", {
-    comment: "How many distinct words split on the morpheme",
+    comment: "How many splits name the morpheme",
     default: 0,
     transformer: COUNT_TRANSFORMER,
   })
@@ -103,7 +103,7 @@ export class MorphemePartOfSpeech extends PostgresqlUpdatableEntity {
   partOfSpeech!: string;
 
   @Column("bigint", {
-    comment: "How many distinct words of the part of speech split on it",
+    comment: "How many splits of words of the part of speech name it",
     default: 0,
     transformer: COUNT_TRANSFORMER,
   })
@@ -141,7 +141,7 @@ export class WordMorpheme extends PostgresqlUpdatableEntity {
   position!: number;
 
   @Column("smallint", {
-    comment: "Zero-based ordinal of the split among the word's splits",
+    comment: "One-based ordinal of the split among the word's splits",
   })
   split!: number;
 

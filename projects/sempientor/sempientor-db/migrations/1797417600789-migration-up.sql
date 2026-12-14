@@ -26,7 +26,7 @@ comment on column morpheme_forms.form is 'The spelling of the morpheme, without 
 comment on column morpheme_forms.in_wiktionary is 'Whether Wiktionary has an entry or etymology part naming it';
 comment on column morpheme_forms.kind is 'The kind of position the morpheme occupies in a word';
 comment on column morpheme_forms."language" is 'The language code of the morpheme, such as en';
-comment on column morpheme_forms.word_count is 'How many distinct words split on the morpheme';
+comment on column morpheme_forms.word_count is 'How many splits name the morpheme';
 comment on column morpheme_forms.word_id is 'The word spelled as the morpheme, null if it is not a word';
 create index morpheme_forms_word_id on morpheme_forms (word_id);
 comment on table morpheme_forms is 'A morpheme: a form in a language, of one kind of position';
@@ -49,7 +49,7 @@ comment on column morpheme_speech_parts.updated_at is 'Timestamp when the record
 comment on column morpheme_speech_parts.updated_by is 'Identifier of the user or process that last updated the record';
 comment on column morpheme_speech_parts.morpheme_id is 'The morpheme the words split on';
 comment on column morpheme_speech_parts.part_of_speech is 'The part of speech of the words counted';
-comment on column morpheme_speech_parts.word_count is 'How many distinct words of the part of speech split on it';
+comment on column morpheme_speech_parts.word_count is 'How many splits of words of the part of speech name it';
 
 comment on table morpheme_speech_parts is 'How many words split on a morpheme, per part of speech';
 create table word_morphemes (
@@ -74,7 +74,7 @@ comment on column word_morphemes.updated_by is 'Identifier of the user or proces
 comment on column word_morphemes.in_wiktionary is 'Whether Wiktionary''s etymology lists this split';
 comment on column word_morphemes.morpheme_id is 'The morpheme at this place in the split';
 comment on column word_morphemes."position" is 'Zero-based place of the morpheme in word order';
-comment on column word_morphemes.split is 'Zero-based ordinal of the split among the word''s splits';
+comment on column word_morphemes.split is 'One-based ordinal of the split among the word''s splits';
 comment on column word_morphemes.word_id is 'The word that is split';
 create index word_morphemes_morpheme_id on word_morphemes (morpheme_id);
 comment on table word_morphemes is 'One morpheme of one split of a word, in word order';

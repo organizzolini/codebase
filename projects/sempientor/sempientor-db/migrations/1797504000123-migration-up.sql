@@ -1,3 +1,5 @@
+delete from morpheme_sense_members; delete from morpheme_senses;
+
 set local lock_timeout
 = '10s'; set local statement_timeout
 = '5min';
@@ -61,7 +63,7 @@ comment on column morphemes.form is 'The spelling of the morpheme, without hyphe
 comment on column morphemes.in_wiktionary is 'Whether Wiktionary has an entry or etymology part naming it';
 comment on column morphemes.kind is 'The kind of position the morpheme occupies in a word';
 comment on column morphemes."language" is 'The language code of the morpheme, such as en';
-comment on column morphemes.word_count is 'How many distinct words split on the morpheme';
+comment on column morphemes.word_count is 'How many splits name the morpheme';
 comment on column morphemes.word_id is 'The word spelled as the morpheme, null if it is not a word';
 create index morphemes_word_id on morphemes (word_id);
 comment on table morphemes is 'A morpheme: a form in a language, of one kind of position';

@@ -144,4 +144,23 @@ describe("sempientor migrations", () => {
 
     await expect(pendingQueries()).resolves.toStrictEqual([]);
   });
+
+  it("clears induced senses that predate the morpheme column rather than failing on them", async () => {
+    await revert();
+    await database.dataSource.query(
+      `with a as (
+         insert into affixes (form, kind) values ('un', 'prefix') returning id)
+       insert into morpheme_senses (affix_id, position)
+       select id, 0 from a`,
+    );
+
+    await reapply();
+
+    const counts: { members: string; senses: string }[] =
+      await database.dataSource.query(
+        "select (select count(*) from morpheme_senses) as senses, (select count(*) from morpheme_sense_members) as members",
+      );
+
+    expect(counts).toStrictEqual([{ members: "0", senses: "0" }]);
+  });
 });
