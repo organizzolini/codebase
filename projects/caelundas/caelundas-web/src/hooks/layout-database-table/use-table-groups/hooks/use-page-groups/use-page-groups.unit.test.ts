@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useGroupKeeping } from "./use-group-keeping";
+import { usePageGroups } from "./use-page-groups";
 
 import type { EventGroupNode } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
@@ -18,20 +18,18 @@ function group(id: string): EventGroupNode {
   };
 }
 
-describe(useGroupKeeping, () => {
+describe(usePageGroups, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupKeeping());
+    const { result } = renderHook(() => usePageGroups());
 
     expect(result.current).toStrictEqual({
-      getLevelIcons: expect.any(Function),
       indexListedCounts: expect.any(Function),
       keepListedGroups: expect.any(Function),
-      toResetKey: expect.any(Function),
     });
   });
 
   it("keeps its functions across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGroupKeeping());
+    const { rerender, result } = renderHook(() => usePageGroups());
     const first = result.current;
 
     rerender();
@@ -40,7 +38,7 @@ describe(useGroupKeeping, () => {
   });
 
   it("keeps only the groups listed, with the count listed", () => {
-    const { result } = renderHook(() => useGroupKeeping());
+    const { result } = renderHook(() => usePageGroups());
     const kept = result.current.keepListedGroups(
       [group("a"), group("b")],
       [{ count: 7, id: "a" }],
@@ -50,7 +48,7 @@ describe(useGroupKeeping, () => {
   });
 
   it("indexes the counts of every level", () => {
-    const { result } = renderHook(() => useGroupKeeping());
+    const { result } = renderHook(() => usePageGroups());
 
     expect(
       result.current.indexListedCounts([
@@ -62,12 +60,5 @@ describe(useGroupKeeping, () => {
         ["b", 2],
       ]),
     );
-  });
-
-  it("names no icon for a field that is not derived", () => {
-    const { result } = renderHook(() => useGroupKeeping());
-
-    expect(result.current.getLevelIcons("")).toStrictEqual([]);
-    expect(result.current.getLevelIcons("nowhere")).toStrictEqual([undefined]);
   });
 });

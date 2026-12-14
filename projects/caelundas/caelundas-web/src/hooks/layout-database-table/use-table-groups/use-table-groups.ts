@@ -2,8 +2,10 @@ import { useCallback } from "react";
 
 import { useTableCells } from "../use-table-cells/use-table-cells";
 
-import { useGroupKeeping } from "./hooks/use-group-keeping/use-group-keeping";
-import { useGroupListing } from "./hooks/use-group-listing/use-group-listing";
+import { useGroupTreeLists } from "./hooks/use-group-tree-lists/use-group-tree-lists";
+import { useLevelIcons } from "./hooks/use-level-icons/use-level-icons";
+import { usePageGroups } from "./hooks/use-page-groups/use-page-groups";
+import { useTableResetKey } from "./hooks/use-table-reset-key/use-table-reset-key";
 
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupNode } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -19,8 +21,10 @@ export function useTableGroups(): UseTableGroupsResult {
   // 🪝 Hooks
   const { formatCellTime, getTagCellEntries, isPositionColumn } =
     useTableCells();
-  const { listFirstPath, listGroupIds, listGroupLevels } = useGroupListing();
-  const { getLevelIcons, keepListedGroups, toResetKey } = useGroupKeeping();
+  const { listFirstPath, listGroupIds, listGroupLevels } = useGroupTreeLists();
+  const { getLevelIcons } = useLevelIcons();
+  const { keepListedGroups } = usePageGroups();
+  const { toResetKey } = useTableResetKey();
 
   // 🏗 Setup
   /**
