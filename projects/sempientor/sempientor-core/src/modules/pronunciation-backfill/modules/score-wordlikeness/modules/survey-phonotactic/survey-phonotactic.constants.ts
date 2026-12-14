@@ -10,7 +10,7 @@ import { surveyKind } from "@codebase/sempientor-db";
 /** The kind a phonotactic survey is stored under. */
 export const PHONOTACTIC_SURVEY_KIND = surveyKind.morphological;
 
-/** Gap candidates kept by default, highest score first. */
+/** Gap forms kept by default, highest score first. */
 export const PHONOTACTIC_DEFAULT_LIMIT = 10_000;
 
 /** What a phonotactic survey is told; each field defaults. */
