@@ -17,9 +17,6 @@ import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 
 // 🔑 Public Constants
 
-/** Injection token for the wait between a grammar's attempts. */
-export const AFFIRMATION_RETRY_DELAY = Symbol("AFFIRMATION_RETRY_DELAY");
-
 /** Attempts per grammar, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
@@ -31,6 +28,10 @@ export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 
 /** Rewrite rounds a thread runs, each followed by a distinctness check. */
 export const AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS = 3;
+
+/** Supersteps a thread may take, with headroom: one check per rewrite round, plus the final check. */
+export const AFFIRMATION_RECURSION_LIMIT =
+  16 + 2 * AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS;
 
 /** The wait after the first failed attempt, in milliseconds. */
 export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;

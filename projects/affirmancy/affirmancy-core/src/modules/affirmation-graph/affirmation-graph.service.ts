@@ -21,20 +21,13 @@ import {
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_CONCURRENCY,
   AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
+  AFFIRMATION_RECURSION_LIMIT,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
-import {
-  assignFacets,
-  clashRewriteInputs,
-  facetsOfGrammar,
-  outcomesInGrammarOrder,
-  recursionLimitFor,
-  toIdentifiedGrammar,
-  toKnownRepeats,
-} from "./affirmation-graph.utilities";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
+import type { Facet, PromptGrammarValue } from "../prompt/prompt.types";
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
@@ -44,8 +37,13 @@ import type {
 import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
+  GrammarOutcome,
   IdentifiedGrammar,
+  IndexedGrammarOutcome,
+  KnownRepeat,
+  StoredAffirmation,
 } from "./affirmation-graph.types";
+import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 import type {
   ClashRewriteInput,
   GrammarBranchInput,
@@ -80,6 +78,26 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
+  private assignFacets(
+    facets: readonly Facet[],
+    grammarCount: number,
+    linesPerGrammar: number,
+  ): Facet[][] {
+    if (facets.length === 0) {
+      throw new Error("There are no facets to assign");
+    }
+
+    const cycled = Array.from(
+      { length: grammarCount * linesPerGrammar },
+      (_line, line) => line % facets.length,
+    ).flatMap((position) => facets.slice(position, position + 1));
+
+    return Array.from({ length: grammarCount }, (_grammar, grammar) =>
+      cycled.slice(grammar * linesPerGrammar, (grammar + 1) * linesPerGrammar),
+    );
+  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -122,13 +140,74 @@ export class AffirmationGraphService {
     });
 
     return rows.map((row) =>
-      toIdentifiedGrammar(
+      this.toIdentifiedGrammar(
         row,
         examples
           .filter(({ parent }) => parent.id === row.id)
           .map(({ text }) => text),
       ),
     );
+  }
+
+  /** Lists outcomes in grammar order, whichever branch finished first, without their positions. */
+  private outcomesInGrammarOrder(
+    outcomes: readonly IndexedGrammarOutcome[],
+  ): GrammarOutcome[] {
+    return outcomes
+      .toSorted((first, second) => first.grammarIndex - second.grammarIndex)
+      .map(({ attempts, exhausted, grammarId, keptCount, rejectedCount }) => ({
+        attempts,
+        exhausted,
+        grammarId,
+        keptCount,
+        rejectedCount,
+      }));
+  }
+
+  /** Keeps the name and rule of an axis value, so the saved state holds no row. */
+  private toGrammarValue(
+    value: null | PromptGrammarValue | undefined,
+  ): null | PromptGrammarValue | undefined {
+    return value === null || value === undefined
+      ? value
+      : { name: value.name, note: value.note };
+  }
+
+  /** Picks what the prompts read from a grammar's row and adds its example sentences. */
+  private toIdentifiedGrammar(
+    grammar: Grammar,
+    examples: readonly string[],
+  ): IdentifiedGrammar {
+    return {
+      aspect: this.toGrammarValue(grammar.aspect),
+      deixis: this.toGrammarValue(grammar.deixis),
+      emoji: grammar.emoji,
+      examples,
+      form: this.toGrammarValue(grammar.form),
+      id: grammar.id,
+      mood: this.toGrammarValue(grammar.mood),
+      name: grammar.name,
+      note: grammar.note,
+      number: this.toGrammarValue(grammar.number),
+      person: this.toGrammarValue(grammar.person),
+      polarity: this.toGrammarValue(grammar.polarity),
+      tense: this.toGrammarValue(grammar.tense),
+      voice: this.toGrammarValue(grammar.voice),
+    };
+  }
+
+  /** Maps each clashing group to the final texts of its lines, in member order; an id with no stored line is skipped. */
+  private toKnownRepeats(
+    groups: readonly ClashGroup[],
+    storedAffirmations: readonly StoredAffirmation[],
+  ): KnownRepeat[] {
+    return groups.map(({ memberIds }) => ({
+      texts: memberIds.flatMap((id) => {
+        const line = storedAffirmations.find((stored) => stored.id === id);
+
+        return line === undefined ? [] : [line.text];
+      }),
+    }));
   }
 
   /** Calls the model for text and keeps the call. */
@@ -196,6 +275,20 @@ export class AffirmationGraphService {
       sourceAnalysis: result.text,
       tokenUsage: result.call.usage,
     };
+  }
+
+  /** The facets one grammar gets, from `grammarFacets` at its position. */
+  facetsOfGrammar(
+    state: AffirmationGraphState,
+    grammarIndex: number,
+  ): readonly Facet[] {
+    const facets = state.grammarFacets.at(grammarIndex);
+
+    if (facets === undefined) {
+      throw new Error(`There are no facets at position ${grammarIndex}`);
+    }
+
+    return facets;
   }
 
   /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
@@ -274,7 +367,7 @@ export class AffirmationGraphService {
               new Send(nodes.writeGrammar, {
                 document: state.document,
                 documentAnalysis: state.documentAnalysis,
-                facets: facetsOfGrammar(state, grammarIndex),
+                facets: this.facetsOfGrammar(state, grammarIndex),
                 grammar,
                 grammarIndex,
                 subject: state.subject,
@@ -291,9 +384,9 @@ export class AffirmationGraphService {
         (state) =>
           state.clashGroups.length > 0 &&
           state.distinctnessRounds <= AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS
-            ? clashRewriteInputs(state).map(
-                (input) => new Send(nodes.rewriteClashes, input),
-              )
+            ? this.distinctness
+                .clashRewriteInputs(state)
+                .map((input) => new Send(nodes.rewriteClashes, input))
             : END,
         [nodes.rewriteClashes, END],
       )
@@ -305,21 +398,21 @@ export class AffirmationGraphService {
         {
           ...configuration,
           maxConcurrency: AFFIRMATION_MAXIMUM_CONCURRENCY,
-          recursionLimit: recursionLimitFor(),
+          recursionLimit: AFFIRMATION_RECURSION_LIMIT,
         },
       ),
     );
 
     return {
       distinctness: {
-        knownRepeats: toKnownRepeats(
+        knownRepeats: this.toKnownRepeats(
           state.knownRepeats,
           state.storedAffirmations,
         ),
         rewrittenCount: state.rewrittenCount,
         rounds: state.distinctnessRounds,
       },
-      outcomes: outcomesInGrammarOrder(state.outcomes),
+      outcomes: this.outcomesInGrammarOrder(state.outcomes),
       threadId,
       tokenUsage: state.tokenUsage,
       validationFailures: state.validationFailures,
@@ -344,7 +437,7 @@ export class AffirmationGraphService {
 
     return {
       facets: result.output.facets,
-      grammarFacets: assignFacets(
+      grammarFacets: this.assignFacets(
         result.output.facets,
         state.grammars.length,
         AFFIRMATIONS_PER_GRAMMAR,

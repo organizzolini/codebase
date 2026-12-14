@@ -189,14 +189,15 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
 - Structured output goes through `InferenceService.generateStructured` with
   `generatedAffirmationsSchema` and `validationResultSchema`. LangChain renders the
   schema's input side, so the trailing-period transform is no obstacle, and no
-  lenient (`json5`) parsing is needed. `cleanAffirmationText` then applies the
+  lenient (`json5`) parsing is needed. `GrammarBranchService` then applies the
   Python pipeline's trim (leading symbols, trailing punctuation except `!` and `?`).
 - Retry: the Python pipeline never retried on a rejection (its `tenacity` loop wrapped
   each model call, which `InferenceService` still does). Here a grammar's
   `write_grammar` node repeats generate and both validators until it has 3
   kept affirmations (see "Kept count"), at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
-  (tenacity's `wait_exponential(min=1, max=10)`). The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
-  sleep provided by `GrammarBranchModule` and `DistinctnessModule`, replaced in tests so they never sleep.
+  (tenacity's `wait_exponential(min=1, max=10)`). The wait is `RetryDelayService.wait`, a real timer that
+  tests replace with a mock so they never sleep (fake timers cannot stand in for it in the graph integration test: the
+  database driver's own timers share the clock).
   The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
   they are not fed back into the prompt: a retry asks again only for the facets
   whose lines did not pass (see "Kept count").
@@ -223,7 +224,7 @@ written`).
   `GrammarOutcome`; the thread still completes. Only an error (a model that
   fails past `InferenceService`'s own retries, a missing source) fails the thread.
 - LangGraph's default recursion limit is 25 steps, so `run` sets one with
-  `recursionLimitFor` (22 today, see "Facets, parallel branches and distinctness").
+  `AFFIRMATION_RECURSION_LIMIT` (22 today, see "Facets, parallel branches and distinctness").
 - `grammarIds` limits the thread to some `grammars`; absent, it
   writes for all of them, in id order. An empty list, an id that matches no
   grammar (the error names it), or a database with no grammar at all
@@ -233,7 +234,7 @@ written`).
 
 - `write_facets` (analytical tier, `writtenFacetsSchema`) asks for up to `linesWanted` facets
   (3 per grammar), each one an image or idea the brief names, never an invented one, because
-  the subject validator rejects lines written for invented facets. `assignFacets` hands them to the grammars round-robin:
+  the subject validator rejects lines written for invented facets. `AffirmationGraphService.writeFacets` hands them to the grammars round-robin:
   line `i` of the run gets facet `i % facets.length`, so a subject with fewer facets than
   lines reuses them. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
@@ -257,7 +258,7 @@ written`).
   loop as `writeGrammar`, but asks the creative tier for a replacement with its own prompt
   (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
   to 6 attempts; a call that throws is recorded as `Rewrite of 'text' failed: message` and keeps the line.
-  Each rewrite of a round is assigned its own facet (`reserveRewriteFacets`: the least used,
+  Each rewrite of a round is assigned its own facet (`DistinctnessService.clashRewriteInputs`: the least used,
   counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one.
   A passing text updates the row in place and the line's text in state, and the rewrite
   names its facet (`facetName`), which tags the line again when it matches a known facet, so the "Facet usage
@@ -267,7 +268,7 @@ written`).
   `knownRepeats` (the groups of the check that ends the loop, or none). `rewrittenCount` sums the
   lines the rewrites changed over every round, so the summary can report it.
 - Concurrency: `AFFIRMATION_MAXIMUM_CONCURRENCY` (4) is the invoke `maxConcurrency`, which caps both
-  fan-outs, the grammar branches and the rewrites. The recursion limit is `recursionLimitFor()`, a fixed
+  fan-outs, the grammar branches and the rewrites. The recursion limit is `AFFIRMATION_RECURSION_LIMIT`, a fixed
   22 (16 plus two per allowed round), not one per grammar.
 
 ## Source extraction

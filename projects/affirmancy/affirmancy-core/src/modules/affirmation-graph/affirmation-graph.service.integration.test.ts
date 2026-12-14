@@ -39,17 +39,14 @@ import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 import { ThreadsService } from "../threads/threads.service";
 
-import {
-  AFFIRMATION_RETRY_DELAY,
-  AFFIRMATIONS_PER_GRAMMAR,
-} from "./affirmation-graph.constants";
+import { AFFIRMATIONS_PER_GRAMMAR } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
+import { RetryDelayService } from "./modules/retry-delay/retry-delay.service";
 
 import type { ResearchSource } from "../research/research.types";
-import type { RetryDelay } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -105,7 +102,7 @@ let history: ThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: AffirmationGraphService;
-const retryDelay = vi.fn<RetryDelay>();
+const retryDelay = vi.fn<RetryDelayService["wait"]>();
 let headSubject: SubjectReference;
 let grammarIds: string[];
 
@@ -249,9 +246,9 @@ function verdict(
   return { output: { reason, valid }, usage: VALIDATION_USAGE };
 }
 
-/** The waits between attempts, in the order they were asked for. */
-function waitedMilliseconds(): number[] {
-  return retryDelay.mock.calls.map(([milliseconds]) => milliseconds);
+/** The number of failed attempts at each wait between attempts, in the order they were asked for. */
+function waitedAfterAttempts(): number[] {
+  return retryDelay.mock.calls.map(([failedAttempts]) => failedAttempts);
 }
 
 let rewriteNumber = 0;
@@ -357,10 +354,7 @@ describe(AffirmationGraphService, () => {
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
-        {
-          provide: AFFIRMATION_RETRY_DELAY,
-          useValue: retryDelay,
-        },
+        { provide: RetryDelayService, useValue: { wait: retryDelay } },
       ],
     });
     service = database.module.get(AffirmationGraphService);
@@ -454,7 +448,7 @@ describe(AffirmationGraphService, () => {
         outputTokens: 3 * 340 + 120 + 6 * 20 + 90,
         totalTokens: 3 * 1540 + 920 + 6 * 220 + 590,
       });
-      expect(waitedMilliseconds()).toStrictEqual([]);
+      expect(waitedAfterAttempts()).toStrictEqual([]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
         { rank: 1, text: "I begin anew" },
@@ -610,7 +604,7 @@ describe(AffirmationGraphService, () => {
       expect(result.validationFailures[0]).toMatch(
         /^\[.+\] 'I was strong': The verb is in the past tense$/,
       );
-      expect(waitedMilliseconds()).toStrictEqual([1000]);
+      expect(waitedAfterAttempts()).toStrictEqual([1]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
         { rank: 1, text: "I am strong" },
@@ -686,7 +680,7 @@ describe(AffirmationGraphService, () => {
       expect(result.validationFailures[0]).toMatch(
         /^\[.+\] no affirmations were written$/,
       );
-      expect(waitedMilliseconds()).toStrictEqual([1000]);
+      expect(waitedAfterAttempts()).toStrictEqual([1]);
     });
 
     it("retries for the shortfall when the model writes fewer than are wanted", async () => {
@@ -772,9 +766,7 @@ describe(AffirmationGraphService, () => {
         },
       ]);
       expect(result.validationFailures).toHaveLength(18);
-      expect(waitedMilliseconds()).toStrictEqual([
-        1000, 2000, 4000, 8000, 10_000,
-      ]);
+      expect(waitedAfterAttempts()).toStrictEqual([1, 2, 3, 4, 5]);
       // No line was stored, so the distinctness judge is skipped.
       expect(inference.generateStructured).toHaveBeenCalledTimes(43);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(

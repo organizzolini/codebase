@@ -1,20 +1,17 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { GenerationService } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PromptService } from "../../../prompt/prompt.service";
-import { AFFIRMATION_RETRY_DELAY } from "../../affirmation-graph.constants";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
+import { RetryDelayService } from "../retry-delay/retry-delay.service";
 
 import { GrammarBranchService } from "./grammar-branch.service";
 
-import type {
-  CandidateReview,
-  RetryDelay,
-} from "../../affirmation-graph.types";
+import type { CandidateReview } from "../../affirmation-graph.types";
 import type {
   ClashRewriteInput,
   GrammarBranchInput,
@@ -141,11 +138,13 @@ function rewriteReview(text: string, passed: boolean): CandidateReview {
 describe(GrammarBranchService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService, InferenceService],
-      providers: [
-        PromptService,
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
+      mocks: [
+        CandidateReviewService,
+        GenerationService,
+        RetryDelayService,
+        InferenceService,
       ],
+      providers: [PromptService],
     });
 
     expect(instance).toBeInstanceOf(GrammarBranchService);
@@ -161,11 +160,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -231,11 +229,10 @@ describe(GrammarBranchService, () => {
         usage: USAGE,
       });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -288,11 +285,10 @@ describe(GrammarBranchService, () => {
         usage: USAGE,
       });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -329,11 +325,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -365,23 +360,20 @@ describe(GrammarBranchService, () => {
     expect(inference.generateStructured).toHaveBeenCalledTimes(6);
   });
 
-  it("waits between attempts, doubling from one second", async () => {
+  it("waits after each failed attempt, with the number of attempts so far", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
-    const retryDelay = vi.fn<(milliseconds: number) => Promise<void>>();
 
-    retryDelay.mockResolvedValue(undefined);
     inference.generateStructured.mockResolvedValue({
       output: { affirmations: ["I am strong"] },
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
       ],
     });
 
@@ -395,8 +387,8 @@ describe(GrammarBranchService, () => {
     await instance.writeGrammar(branchInput());
 
     expect(
-      retryDelay.mock.calls.map(([milliseconds]) => milliseconds),
-    ).toStrictEqual([1000, 2000, 4000, 8000, 10_000]);
+      mock(RetryDelayService).wait.mock.calls.map(([attempts]) => attempts),
+    ).toStrictEqual([1, 2, 3, 4, 5]);
   });
 
   it("hands the caller's signal to the model and its reviews, and starts no attempt after an abort", async () => {
@@ -404,7 +396,6 @@ describe(GrammarBranchService, () => {
 
     const controller = new AbortController();
     const inference = createMock<InferenceService>();
-    const retryDelay = vi.fn<RetryDelay>();
 
     inference.generateStructured.mockImplementation(async () => {
       await Promise.resolve();
@@ -416,11 +407,10 @@ describe(GrammarBranchService, () => {
       };
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
       ],
     });
 
@@ -440,7 +430,7 @@ describe(GrammarBranchService, () => {
     expect(mock(CandidateReviewService).reviewCandidate).toHaveBeenCalledWith(
       expect.objectContaining({ signal: controller.signal }),
     );
-    expect(retryDelay).not.toHaveBeenCalled();
+    expect(mock(RetryDelayService).wait).not.toHaveBeenCalled();
   });
 
   it("updates the line in place and returns it with its id, grammar, rank and facet", async () => {
@@ -453,11 +443,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -493,11 +482,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -522,11 +510,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -551,11 +538,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -588,18 +574,16 @@ describe(GrammarBranchService, () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
-    const retryDelay = vi.fn<RetryDelay>();
 
     inference.generateStructured.mockResolvedValue({
       output: { affirmation: "I hold the sea", facetName: "Tide" },
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
       ],
     });
 
@@ -614,14 +598,13 @@ describe(GrammarBranchService, () => {
     expect(update.storedAffirmations).toStrictEqual([]);
     expect(update.rewrittenCount).toBe(0);
     expect(update.validationFailures).toHaveLength(6);
-    expect(retryDelay).toHaveBeenCalledTimes(5);
+    expect(mock(RetryDelayService).wait).toHaveBeenCalledTimes(5);
   });
 
   it("tries again after a rejection and keeps the first rewrite that passes", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
-    const retryDelay = vi.fn<RetryDelay>();
 
     inference.generateStructured
       .mockResolvedValueOnce({
@@ -633,11 +616,10 @@ describe(GrammarBranchService, () => {
         usage: USAGE,
       });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
       ],
     });
 
@@ -654,7 +636,7 @@ describe(GrammarBranchService, () => {
       "line-2",
       "I rest in the tide",
     );
-    expect(retryDelay).toHaveBeenCalledTimes(1);
+    expect(mock(RetryDelayService).wait).toHaveBeenCalledTimes(1);
     expect(update.rewrittenCount).toBe(1);
     expect(update.tokenUsage).toStrictEqual({
       inputTokens: 200,
@@ -673,11 +655,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -693,7 +674,6 @@ describe(GrammarBranchService, () => {
 
     const controller = new AbortController();
     const inference = createMock<InferenceService>();
-    const retryDelay = vi.fn<RetryDelay>();
 
     inference.generateStructured.mockImplementation(async () => {
       await Promise.resolve();
@@ -705,11 +685,10 @@ describe(GrammarBranchService, () => {
       };
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: retryDelay },
       ],
     });
 
@@ -726,7 +705,7 @@ describe(GrammarBranchService, () => {
     expect(mock(CandidateReviewService).reviewCandidate).toHaveBeenCalledWith(
       expect.objectContaining({ signal: controller.signal }),
     );
-    expect(retryDelay).not.toHaveBeenCalled();
+    expect(mock(RetryDelayService).wait).not.toHaveBeenCalled();
   });
 
   it("keeps the line and records the failure when the rewrite call throws", async () => {
@@ -741,11 +720,10 @@ describe(GrammarBranchService, () => {
       })
       .mockRejectedValueOnce(new Error("the model timed out"));
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -781,11 +759,10 @@ describe(GrammarBranchService, () => {
       throw new Error("the model timed out");
     });
     const { instance } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -804,11 +781,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -834,11 +810,10 @@ describe(GrammarBranchService, () => {
       usage: USAGE,
     });
     const { instance, mock } = await buildTestingModule(GrammarBranchService, {
-      mocks: [CandidateReviewService, GenerationService],
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
       providers: [
         PromptService,
         { provide: InferenceService, useValue: inference },
-        { provide: AFFIRMATION_RETRY_DELAY, useValue: vi.fn<RetryDelay>() },
       ],
     });
 
@@ -851,5 +826,200 @@ describe(GrammarBranchService, () => {
     expect(
       JSON.stringify(inference.generateStructured.mock.calls.at(0)?.at(2)),
     ).toContain("i1");
+  });
+
+  it("cleans each written text of leading symbols and trailing punctuation, keeping ! and ? and every script", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: {
+        affirmations: [
+          "✨ I begin anew.",
+          "- I welcome the day!",
+          "  אלף, I am 1 with the 'Fool'",
+        ],
+      },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue(["a", "b", "c"]);
+
+    await instance.writeGrammar(branchInput());
+
+    expect(
+      mock(CandidateReviewService).reviewCandidate.mock.calls.map(
+        ([{ text }]) => text,
+      ),
+    ).toStrictEqual([
+      "I begin anew",
+      "I welcome the day!",
+      "אלף, I am 1 with the 'Fool",
+    ]);
+  });
+
+  it("keeps a question mark and drops other trailing punctuation", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmations: ["Do I trust the path?..", "I am 1", "I am 2"] },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue(["a", "b", "c"]);
+
+    await instance.writeGrammar(branchInput());
+
+    expect(
+      mock(CandidateReviewService).reviewCandidate.mock.calls[0]?.[0].text,
+    ).toBe("Do I trust the path?");
+  });
+
+  it("records how many of the wanted affirmations an attempt wrote", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({ output: { affirmations: [] }, usage: USAGE })
+      .mockResolvedValue({
+        output: { affirmations: ["I am strong"] },
+        usage: USAGE,
+      });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue(["a", "b", "c"]);
+
+    const update = await instance.writeGrammar(branchInput());
+
+    expect(update.validationFailures).toStrictEqual([
+      "[1 One] no affirmations were written",
+      "[1 One] 1 of 3 wanted affirmations were written",
+      "[1 One] 1 of 2 wanted affirmations were written",
+    ]);
+  });
+
+  it("reports no token usage when the run has already aborted", async () => {
+    expect.hasAssertions();
+
+    const controller = new AbortController();
+
+    controller.abort(new Error("run failed"));
+    const { instance } = await buildTestingModule(GrammarBranchService, {
+      mocks: [
+        CandidateReviewService,
+        GenerationService,
+        RetryDelayService,
+        InferenceService,
+      ],
+      providers: [PromptService],
+    });
+
+    const update = await instance.writeGrammar(
+      branchInput({ signal: controller.signal }),
+    );
+
+    expect(update.tokenUsage).toStrictEqual({
+      inputTokens: 0,
+      outputTokens: 0,
+      totalTokens: 0,
+    });
+  });
+
+  it("fails when the store returns more ids than there are texts", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmations: ["I am strong", "I am calm", "I am free"] },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
+
+    await expect(instance.writeGrammar(branchInput())).rejects.toThrow(
+      "There is no text for the stored affirmation d",
+    );
+  });
+
+  it("records the text of a rewrite call that throws something that is not an error", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockRejectedValue("the model timed out");
+    const { instance } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    const update = await instance.rewriteLine(rewriteInput());
+
+    expect(update.validationFailures).toStrictEqual([
+      "Rewrite of 'I hold the sea again' failed: the model timed out",
+    ]);
   });
 });

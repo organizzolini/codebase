@@ -83,9 +83,6 @@ export interface KnownRepeat {
   readonly texts: readonly string[];
 }
 
-/** Waits the given time; injected so tests do not sleep. */
-export type RetryDelay = (milliseconds: number) => Promise<void>;
-
 /** A validator's answer as the thread keeps it. */
 export interface ReviewVerdict {
   readonly reason: null | string;

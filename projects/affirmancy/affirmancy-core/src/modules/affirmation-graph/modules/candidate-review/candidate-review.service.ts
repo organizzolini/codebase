@@ -4,8 +4,9 @@ import { InferenceService } from "@codebase/inference";
 
 import { validationResultSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
-import { describeValidationFailure } from "../../affirmation-graph.utilities";
+import { describeGrammar } from "../../../prompt/prompt.utilities";
 
+import type { PromptGrammar } from "../../../prompt/prompt.types";
 import type {
   CandidateReview,
   ValidationCriterion,
@@ -28,6 +29,15 @@ export class CandidateReviewService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** A rejection as the state keeps it: `[grammar] 'text': reason`. */
+  private describeValidationFailure(
+    grammar: PromptGrammar,
+    text: string,
+    reason: null | string | undefined,
+  ): string {
+    return `[${describeGrammar(grammar).name}] '${text}': ${reason ?? "no reason given"}`;
+  }
 
   /** Asks the validator tier whether one affirmation meets one criterion. */
   private async validate(
@@ -81,7 +91,7 @@ export class CandidateReviewService {
       failures: verdicts
         .filter((verdict) => !verdict.valid)
         .map((verdict) =>
-          describeValidationFailure(
+          this.describeValidationFailure(
             request.grammar,
             request.text,
             verdict.reason,

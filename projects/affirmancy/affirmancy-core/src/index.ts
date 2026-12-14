@@ -8,7 +8,6 @@ export {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
 } from "./modules/affirmation-graph/affirmation-graph.constants";
 export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
 export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
@@ -18,7 +17,6 @@ export type {
   AffirmationReview,
   GrammarOutcome,
   IdentifiedGrammar,
-  RetryDelay,
   ReviewVerdict,
   ValidationCriterion,
 } from "./modules/affirmation-graph/affirmation-graph.types";

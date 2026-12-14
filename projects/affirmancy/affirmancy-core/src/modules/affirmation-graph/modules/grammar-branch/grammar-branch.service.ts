@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { GenerationService } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
@@ -8,24 +8,15 @@ import {
   rewrittenAffirmationSchema,
 } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
-import {
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
-} from "../../affirmation-graph.constants";
-import {
-  cleanAffirmationText,
-  describeMissingAffirmations,
-  retryDelayMilliseconds,
-  sumTokenUsage,
-  toStoredAffirmations,
-} from "../../affirmation-graph.utilities";
+import { describeGrammar } from "../../../prompt/prompt.utilities";
+import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
+import { AFFIRMATION_MAXIMUM_ATTEMPTS } from "../../affirmation-graph.constants";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
+import { RetryDelayService } from "../retry-delay/retry-delay.service";
 
-import { pendingFacets } from "./grammar-branch.utilities";
-
+import type { Facet, PromptGrammar } from "../../../prompt/prompt.types";
 import type {
   CandidateReview,
-  RetryDelay,
   StoredAffirmation,
 } from "../../affirmation-graph.types";
 import type {
@@ -40,6 +31,7 @@ import type {
   WriteLoopResult,
   WrittenAffirmation,
 } from "./grammar-branch.types";
+import type { TokenUsage } from "@codebase/inference";
 
 /** Writes one grammar's affirmations, or rewrites one clashing line, with one loop: generate, validate, retry, then store the kept texts. */
 @Injectable()
@@ -51,8 +43,7 @@ export class GrammarBranchService {
     private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
-    @Inject(AFFIRMATION_RETRY_DELAY)
-    private readonly retryDelay: RetryDelay,
+    private readonly retryDelay: RetryDelayService,
   ) {}
 
   // 🔐 Private Fields
@@ -60,6 +51,26 @@ export class GrammarBranchService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Trims a written affirmation as the Python pipeline did: leading symbols go, and so does trailing punctuation except `!` and `?`. */
+  private cleanAffirmationText(text: string): string {
+    return text
+      .replaceAll(/^[^\p{L}\p{N}_\s]+|[^\p{L}\p{N}_\s!?]+$/gu, "")
+      .trim();
+  }
+
+  /** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
+  private describeMissingAffirmations(
+    grammar: PromptGrammar,
+    written: number,
+    wanted: number,
+  ): string {
+    const name = describeGrammar(grammar).name;
+
+    return written === 0
+      ? `[${name}] no affirmations were written`
+      : `[${name}] ${written} of ${wanted} wanted affirmations were written`;
+  }
 
   /** Asks the creative tier for one affirmation per pending facet and ties each answer to the facet it was requested for. */
   private async generateCandidates(
@@ -80,7 +91,7 @@ export class GrammarBranchService {
 
     // The facet is fixed by position before a text that cleans to nothing is dropped, so the drop leaves a shortfall.
     const candidates = pending.flatMap(({ facet, index }, position) => {
-      const text = cleanAffirmationText(
+      const text = this.cleanAffirmationText(
         result.output.affirmations.at(position) ?? "",
       );
 
@@ -122,7 +133,7 @@ export class GrammarBranchService {
       rewrittenAffirmationSchema,
       { input: messages, signal: input.signal },
     );
-    const text = cleanAffirmationText(result.output.affirmation);
+    const text = this.cleanAffirmationText(result.output.affirmation);
 
     return {
       call: {
@@ -139,6 +150,18 @@ export class GrammarBranchService {
           : [{ facetIndex: 0, facetName: result.output.facetName, text }],
       usage: result.usage,
     };
+  }
+
+  /** The facets no kept line was written for yet, with their positions, in the grammar's facet order. */
+  private pendingFacets(
+    facets: readonly Facet[],
+    kept: readonly WrittenAffirmation[],
+  ): PendingFacet[] {
+    const covered = new Set(kept.map(({ facetIndex }) => facetIndex));
+
+    return facets.flatMap((facet, index) =>
+      covered.has(index) ? [] : [{ facet, index }],
+    );
   }
 
   /** Has both validators judge each candidate, in order. */
@@ -185,11 +208,54 @@ export class GrammarBranchService {
       { grammarId: input.grammar.id, texts },
     );
 
-    return toStoredAffirmations({
+    return this.toStoredAffirmations({
       facetNames: ordered.map(({ facetName }) => facetName),
       grammarId: input.grammar.id,
       ids,
       texts,
+    });
+  }
+
+  /** Adds up token counts. */
+  private sumTokenUsage(usages: readonly TokenUsage[]): TokenUsage {
+    return usages.reduce<TokenUsage>(
+      (total, usage) => ({
+        inputTokens: total.inputTokens + usage.inputTokens,
+        outputTokens: total.outputTokens + usage.outputTokens,
+        totalTokens: total.totalTokens + usage.totalTokens,
+      }),
+      NO_TOKEN_USAGE,
+    );
+  }
+
+  /** Pairs the row ids a store returned, in insert order, with their texts, ranks and facet names. */
+  private toStoredAffirmations({
+    facetNames,
+    grammarId,
+    ids,
+    texts,
+  }: {
+    readonly facetNames: readonly string[];
+    readonly grammarId: string;
+    readonly ids: readonly string[];
+    readonly texts: readonly string[];
+  }): StoredAffirmation[] {
+    return ids.map((id, index) => {
+      const text = texts.at(index);
+
+      if (text === undefined) {
+        throw new Error(`There is no text for the stored affirmation ${id}`);
+      }
+
+      const facetName = facetNames.at(index);
+
+      return {
+        grammarId,
+        id,
+        rank: index + 1,
+        text,
+        ...(facetName === undefined ? {} : { facetName }),
+      };
     });
   }
 
@@ -213,7 +279,7 @@ export class GrammarBranchService {
     const shortfall =
       generated.candidates.length < wanted
         ? [
-            describeMissingAffirmations(
+            this.describeMissingAffirmations(
               loop.context.grammar,
               generated.candidates.length,
               wanted,
@@ -244,7 +310,7 @@ export class GrammarBranchService {
       loop.wanted(kept) > 0
     ) {
       if (attempts.length > 0) {
-        await this.retryDelay(retryDelayMilliseconds(attempts.length));
+        await this.retryDelay.wait(attempts.length);
       }
 
       try {
@@ -305,7 +371,7 @@ export class GrammarBranchService {
                 ...(facetName === undefined ? {} : { facetName }),
               },
             ],
-      tokenUsage: sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
+      tokenUsage: this.sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
       validationFailures: [
         ...attempts.flatMap(({ failures }) => failures),
         ...(failure === undefined ? [] : [failure]),
@@ -318,8 +384,11 @@ export class GrammarBranchService {
     const { attempts, kept } = await this.writeUntilDone({
       context: input,
       generate: async (passed) =>
-        this.generateCandidates(input, pendingFacets(input.facets, passed)),
-      wanted: (passed) => pendingFacets(input.facets, passed).length,
+        this.generateCandidates(
+          input,
+          this.pendingFacets(input.facets, passed),
+        ),
+      wanted: (passed) => this.pendingFacets(input.facets, passed).length,
     });
     const storedAffirmations = await this.storeKept(input, kept);
 
@@ -328,7 +397,7 @@ export class GrammarBranchService {
       outcomes: [
         {
           attempts: attempts.length,
-          exhausted: pendingFacets(input.facets, kept).length > 0,
+          exhausted: this.pendingFacets(input.facets, kept).length > 0,
           grammarId: input.grammar.id,
           grammarIndex: input.grammarIndex,
           keptCount: kept.length,
@@ -340,7 +409,7 @@ export class GrammarBranchService {
       ],
       reviews: attempts.flatMap(({ reviews }) => reviews),
       storedAffirmations,
-      tokenUsage: sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
+      tokenUsage: this.sumTokenUsage(attempts.flatMap(({ usages }) => usages)),
       validationFailures: attempts.flatMap(({ failures }) => failures),
     };
   }

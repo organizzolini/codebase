@@ -127,4 +127,37 @@ describe(CandidateReviewService, () => {
       inference.generateStructured.mock.calls.map((call) => call[2].signal),
     ).toStrictEqual([controller.signal, controller.signal]);
   });
+
+  it("names the grammar, the text and the reason of a rejection, or says no reason was given", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured
+      .mockResolvedValueOnce({
+        output: { reason: "wrong tense", valid: false },
+        usage: USAGE,
+      })
+      .mockResolvedValueOnce({ output: { valid: false }, usage: USAGE });
+    const { instance } = await buildTestingModule(CandidateReviewService, {
+      mocks: [],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    const review = await instance.reviewCandidate({
+      attempt: 1,
+      document: "THE DOCUMENT",
+      grammar: { ...GRAMMAR, emoji: "⭐", name: "Present Indicative" },
+      subject: { name: "Head", typeName: "Color" },
+      text: "I am",
+    });
+
+    expect(review.failures).toStrictEqual([
+      "[⭐ Present Indicative] 'I am': wrong tense",
+      "[⭐ Present Indicative] 'I am': no reason given",
+    ]);
+  });
 });

@@ -8,6 +8,10 @@ import { PromptService } from "../../../prompt/prompt.service";
 import { DistinctnessService } from "./distinctness.service";
 
 import type { AffirmationGraphState } from "../../affirmation-graph-node.types";
+import type {
+  IdentifiedGrammar,
+  StoredAffirmation,
+} from "../../affirmation-graph.types";
 
 const moduleOptions = {
   mocks: [InferenceService],
@@ -43,6 +47,16 @@ function distinctnessState(
     validationFailures: [],
     ...overrides,
   };
+}
+
+/** A stored line of the given grammar with the given id, rank and text. */
+function stored(
+  id: string,
+  grammarId: string,
+  rank: number,
+  text: string,
+): StoredAffirmation {
+  return { grammarId, id, rank, text };
 }
 
 describe(DistinctnessService, () => {
@@ -320,5 +334,426 @@ describe(DistinctnessService, () => {
     expect(update.knownRepeats).toStrictEqual([
       expect.objectContaining({ keeperId: "a", memberIds: ["a", "b"] }),
     ]);
+  });
+
+  describe("the duplicate check", () => {
+    /** The groups the duplicate check finds in the lines, with a judge that finds none. */
+    async function groupsOf(
+      storedAffirmations: StoredAffirmation[],
+      grammars: IdentifiedGrammar[] = [],
+    ): Promise<unknown> {
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockResolvedValueOnce({
+        output: { groups: [] },
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      });
+
+      const update = await instance.checkDistinctness(
+        distinctnessState({ grammars, storedAffirmations }),
+      );
+
+      return update.clashGroups;
+    }
+
+    it('groups the repeated "We trust the unknown together" lines (two ids, keeper the earlier one)', async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "We trust the unknown together"),
+          stored("b", "two", 1, "We trust the unknown together"),
+        ]),
+      ).resolves.toStrictEqual([
+        { keeperId: "a", memberIds: ["a", "b"], reason: "the same text" },
+      ]);
+    });
+
+    it('groups lines with the same content words ("I trust the unknown" and "I will trust the unknown")', async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "I trust the unknown"),
+          stored("b", "one", 2, "I will trust the unknown"),
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("groups lines that only differ by grammar words, which the unfiltered overlap would miss", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "Shown the way"),
+          stored("b", "one", 2, "I will have been shown the way"),
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it('keeps "I trust the unknown" and "I fear the unknown" apart, since they share one content word of three', async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "I trust the unknown"),
+          stored("b", "one", 2, "I fear the unknown"),
+        ]),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("groups two lines that share exactly the overlap threshold, three content words of five", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "Ember tide stone river"),
+          stored("b", "one", 2, "Ember tide stone ocean"),
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("puts three lines in one group when the first matches the second and the second the third, but the first not the third", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "Ember tide stone river"),
+          stored("b", "one", 2, "Tide stone river harbor"),
+          stored("c", "one", 3, "Stone river harbor lantern"),
+        ]),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b", "c"],
+          reason: "overlapping content words",
+        },
+      ]);
+    });
+
+    it("leaves distinct lines alone (the dog, the cliff, the white rose)", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        groupsOf([
+          stored("a", "one", 1, "The dog guards the gate"),
+          stored("b", "one", 2, "The cliff holds the wind"),
+          stored("c", "one", 3, "The white rose opens slowly"),
+        ]),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("keeps the line of the earlier grammar, then the lower rank, as the keeper", async () => {
+      expect.hasAssertions();
+
+      const grammars = [
+        { emoji: "1", examples: [], id: "two", name: "Two", note: "" },
+        { emoji: "2", examples: [], id: "one", name: "One", note: "" },
+      ];
+
+      await expect(
+        groupsOf(
+          [
+            stored("a", "one", 2, "I hold the sea"),
+            stored("b", "two", 2, "I hold the sea"),
+            stored("c", "one", 1, "I hold the sea"),
+            stored("d", "two", 1, "I hold the sea"),
+          ],
+          grammars,
+        ),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "d",
+          memberIds: ["d", "b", "c", "a"],
+          reason: "the same text",
+        },
+      ]);
+    });
+  });
+
+  describe("merging the judge's groups", () => {
+    /** The groups checking the lines gives, when the judge answers with the given groups. */
+    async function mergedGroups(
+      storedAffirmations: StoredAffirmation[],
+      judged: {
+        affirmationLabels: number[];
+        keeperLabel: number;
+        reason: string;
+      }[],
+    ): Promise<unknown> {
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockResolvedValueOnce({
+        output: { groups: judged },
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      });
+
+      const update = await instance.checkDistinctness(
+        distinctnessState({ storedAffirmations }),
+      );
+
+      return update.clashGroups;
+    }
+
+    const lines = [
+      stored("a", "one", 1, "first of all"),
+      stored("b", "one", 2, "second to none"),
+      stored("c", "one", 3, "third time lucky"),
+      stored("d", "one", 4, "fourth wall breaks"),
+    ];
+
+    it("ignores unknown ids and groups of one and fixes a keeper outside its group", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        mergedGroups(lines, [
+          { affirmationLabels: [1, 2, 99], keeperLabel: 4, reason: "r1" },
+          { affirmationLabels: [3, 98], keeperLabel: 3, reason: "r2" },
+        ]),
+      ).resolves.toStrictEqual([
+        { keeperId: "a", memberIds: ["a", "b"], reason: "r1" },
+      ]);
+    });
+
+    it("merges a judged group and a deterministic group that share a line", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        mergedGroups(
+          [
+            stored("a", "one", 1, "I hold the sea"),
+            stored("b", "one", 2, "I hold the sea"),
+            stored("c", "one", 3, "a tide that asks nothing"),
+          ],
+          [{ affirmationLabels: [2, 3], keeperLabel: 2, reason: "same core" }],
+        ),
+      ).resolves.toStrictEqual([
+        {
+          keeperId: "a",
+          memberIds: ["a", "b", "c"],
+          reason: "the same text; same core",
+        },
+      ]);
+    });
+  });
+
+  describe("clashRewriteInputs", () => {
+    it("gives every rewrite of a round a different least-used facet", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+      const inputs = instance.clashRewriteInputs(
+        distinctnessState({
+          clashGroups: [
+            { keeperId: "a", memberIds: ["a", "b", "c"], reason: "same" },
+          ],
+          facets: [
+            { imagery: "i0", lesson: "l0", name: "Ember" },
+            { imagery: "i1", lesson: "l1", name: "Tide" },
+            { imagery: "i2", lesson: "l2", name: "Stone" },
+          ],
+          grammars: [
+            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+          ],
+          storedAffirmations: [
+            { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
+            { ...stored("b", "one", 2, "I glow on"), facetName: "Ember" },
+            { ...stored("c", "one", 3, "I glow still"), facetName: "Tide" },
+          ],
+        }),
+      );
+
+      expect(
+        inputs.map(({ assignedFacetName }) => assignedFacetName),
+      ).toStrictEqual(["Stone", "Tide"]);
+      expect(inputs.map(({ avoid }) => avoid)).toStrictEqual([
+        ["I glow", "I glow still"],
+        ["I glow", "I glow on"],
+      ]);
+    });
+
+    it("counts tagged lines per facet, and skips untagged ones", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+      const [input] = instance.clashRewriteInputs(
+        distinctnessState({
+          clashGroups: [
+            { keeperId: "a", memberIds: ["a", "d"], reason: "same" },
+          ],
+          facets: [
+            { imagery: "i0", lesson: "l0", name: "Ember" },
+            { imagery: "i1", lesson: "l1", name: "Tide" },
+            { imagery: "i2", lesson: "l2", name: "Stone" },
+          ],
+          grammars: [
+            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+          ],
+          storedAffirmations: [
+            { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
+            { ...stored("b", "one", 2, "I glow again"), facetName: "Ember" },
+            { ...stored("c", "one", 3, "I rise"), facetName: "Tide" },
+            stored("d", "one", 4, "I wait with no facet"),
+          ],
+        }),
+      );
+
+      expect(input?.facetUsage).toStrictEqual([
+        { count: 2, facetName: "Ember" },
+        { count: 1, facetName: "Tide" },
+        { count: 0, facetName: "Stone" },
+      ]);
+    });
+
+    it("gives no facet when there are none", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+      const inputs = instance.clashRewriteInputs(
+        distinctnessState({
+          clashGroups: [
+            { keeperId: "a", memberIds: ["a", "b", "c"], reason: "same" },
+          ],
+          grammars: [
+            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+          ],
+          storedAffirmations: [
+            stored("a", "one", 1, "I glow"),
+            stored("b", "one", 2, "I glow on"),
+            stored("c", "one", 3, "I glow still"),
+          ],
+        }),
+      );
+
+      expect(
+        inputs.map(({ assignedFacetName }) => assignedFacetName),
+      ).toStrictEqual([undefined, undefined]);
+    });
+
+    it("fails for a clash group that names a line with no stored affirmation", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      expect(() =>
+        instance.clashRewriteInputs(
+          distinctnessState({
+            clashGroups: [
+              { keeperId: "a", memberIds: ["a", "gone"], reason: "same" },
+            ],
+            grammars: [
+              { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+            ],
+            storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
+          }),
+        ),
+      ).toThrow("There is no stored affirmation with the id gone");
+    });
+  });
+
+  it("records the text of a judge failure that is not an error", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      DistinctnessService,
+      moduleOptions,
+    );
+
+    mock(InferenceService).generateStructured.mockRejectedValueOnce(
+      "fetch failed",
+    );
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({
+        storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
+      }),
+    );
+
+    expect(update.validationFailures).toStrictEqual([
+      "Distinctness judge failed: fetch failed",
+    ]);
+  });
+
+  it("keeps lines apart that have no content words at all", async () => {
+    expect.hasAssertions();
+
+    const { instance, mock } = await buildTestingModule(
+      DistinctnessService,
+      moduleOptions,
+    );
+
+    mock(InferenceService).generateStructured.mockResolvedValueOnce({
+      output: { groups: [] },
+      usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+    });
+
+    const update = await instance.checkDistinctness(
+      distinctnessState({
+        storedAffirmations: [
+          stored("a", "one", 1, "I am"),
+          stored("b", "one", 2, "You are"),
+        ],
+      }),
+    );
+
+    expect(update.clashGroups).toStrictEqual([]);
+  });
+
+  it("asks a rewrite to avoid nothing for a group member with no stored text", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(
+      DistinctnessService,
+      moduleOptions,
+    );
+    const [input] = instance.clashRewriteInputs(
+      distinctnessState({
+        clashGroups: [
+          { keeperId: "gone", memberIds: ["gone", "a"], reason: "same" },
+        ],
+        grammars: [
+          { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+        ],
+        storedAffirmations: [stored("a", "one", 1, "I hold the sea")],
+      }),
+    );
+
+    expect(input?.avoid).toStrictEqual([""]);
   });
 });
