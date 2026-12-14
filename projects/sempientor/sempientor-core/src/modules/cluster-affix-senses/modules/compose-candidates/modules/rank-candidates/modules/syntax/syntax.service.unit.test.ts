@@ -155,7 +155,9 @@ function candidate(
     },
     form,
     meaning: null,
-    occupants: [],
+    occupants: attested
+      ? [{ partOfSpeech: "adjective", wordId: `w-${form}` }]
+      : [],
     parts: [
       {
         appliedSenseId: null,

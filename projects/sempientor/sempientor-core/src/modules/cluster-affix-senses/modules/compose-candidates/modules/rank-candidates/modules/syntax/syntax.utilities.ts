@@ -1,6 +1,7 @@
 import { DailyQuotaExhaustedError } from "@codebase/inference";
 
 import { BREAKS_SPELLING } from "../../../../compose-candidates.constants";
+import { isPlainExistingWord } from "../../../../compose-candidates.utilities";
 import { escapeMarkdown } from "../../../render-dictionary/render-dictionary.utilities";
 
 import {
@@ -385,14 +386,12 @@ function inOrder<Item extends object>(
 
 /** Whether a result stays out: its reading breaks spelling, or it is an existing word with no new sense and the dictionary is not asked for. */
 function isHidden(
-  { candidate, reading }: SyntaxRanked,
+  { reading }: SyntaxRanked,
   includeDictionary: boolean,
 ): boolean {
   return (
     reading.breaksSpelling ||
-    (!includeDictionary &&
-      !reading.newSense &&
-      (candidate.flags.attested || reading.wordId !== null))
+    (!includeDictionary && isPlainExistingWord(reading))
   );
 }
 

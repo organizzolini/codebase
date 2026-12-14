@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { SHOWN_BY_DEFAULT_SQL } from "../../compose-candidates.constants";
+
 // 🔐 Private Constants
 
 /** A uuid, which the database stores as the key of a row. */
@@ -76,8 +78,7 @@ export const EXPORT_READINGS_SQL = `
        and (r.meaning_verdict is not null or $2)
        and (r.meaning_verdict is null or r.meaning_verdict = 'passed')
        and (r.review_decision is null or $5)
-       and not r.breaks_spelling
-       and (r.word_id is null or r.new_sense))
+       and ${SHOWN_BY_DEFAULT_SQL})
   select e.*, count(*) over()::int as total
     from evidence e
    order by e.score desc, e.form, e.id

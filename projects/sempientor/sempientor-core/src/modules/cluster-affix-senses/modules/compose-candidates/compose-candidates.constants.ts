@@ -16,6 +16,11 @@ export const BATCH_SIZE = 1000;
 /** A letter three times in a row, which English spelling does not write. */
 export const BREAKS_SPELLING = /(.)\1\1/u;
 
+// The default review's filter over a reading aliased r: not breaking spelling, and not a
+// plain existing word (isPlainExistingWord is its TypeScript form; a test pins they agree).
+/** The SQL condition a reading must meet to be shown by default. */
+export const SHOWN_BY_DEFAULT_SQL = `not r.breaks_spelling and (r.word_id is null or r.new_sense)`;
+
 /** The most affixes a form may carry, whatever a run asks. */
 export const DEPTH_LIMIT = 4;
 

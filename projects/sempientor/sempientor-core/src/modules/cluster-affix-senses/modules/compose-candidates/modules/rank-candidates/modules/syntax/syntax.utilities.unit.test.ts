@@ -335,7 +335,7 @@ describe("syntax utilities", () => {
   describe(selectShown, () => {
     const request = { includeDictionary: false, limit: 5 };
 
-    it("hides a reading that breaks spelling and an existing word, which a new sense or the dictionary keeps", () => {
+    it("hides a reading that breaks spelling or is a plain existing word, which a new sense or the dictionary keeps; a corpus-only form is not an existing word", () => {
       const entries = [
         ranked({ form: "a" }, { breaksSpelling: true }),
         ranked({
@@ -350,6 +350,7 @@ describe("syntax utilities", () => {
         shown.map(({ candidate }) => candidate.form);
 
       expect(forms(selectShown(entries, request).shown)).toStrictEqual([
+        "b",
         "d",
         "e",
       ]);

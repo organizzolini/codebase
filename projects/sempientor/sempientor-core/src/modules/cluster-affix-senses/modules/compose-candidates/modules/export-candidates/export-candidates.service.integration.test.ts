@@ -14,6 +14,8 @@ import {
   seedWord,
 } from "../../../../../../../testing/coinage-readings";
 
+import { isPlainExistingWord } from "../../compose-candidates.utilities";
+
 import { SurveyNotFoundError } from "./export-candidates.constants";
 import { ExportCandidatesModule } from "./export-candidates.module";
 import { ExportCandidatesService } from "./export-candidates.service";
@@ -205,5 +207,50 @@ describe(ExportCandidatesService, () => {
     expect(text).toContain("- Meaning verdict: passed");
     expect(text).toContain("- Decision: approved");
     expect(text).toContain("- Definition: not happy");
+  });
+
+  it("shows exactly the readings the shared rule keeps, for every flag combination", async () => {
+    expect.hasAssertions();
+
+    const wordId = await seedWord(database.dataSource, "unhappy");
+    const readings = [false, true].flatMap((breaksSpelling) =>
+      [null, wordId].flatMap((existing) =>
+        [false, true].map((newSense) => ({
+          breaksSpelling,
+          existing,
+          newSense,
+        })),
+      ),
+    );
+
+    for (const [index, reading] of readings.entries()) {
+      await seedReading(database.dataSource, {
+        breaksSpelling: reading.breaksSpelling,
+        form: `form${String.fromCodePoint(97 + index)}`,
+        meaningVerdict: "passed",
+        newSense: reading.newSense,
+        parts: [{ morphemeId: unPrefix }, { morphemeId: happy }],
+        surveyId,
+        wordId: reading.existing,
+      });
+    }
+
+    const kept = readings
+      .map((reading, index) => ({
+        form: `form${String.fromCodePoint(97 + index)}`,
+        reading,
+      }))
+      .filter(
+        ({ reading }) =>
+          !reading.breaksSpelling &&
+          !isPlainExistingWord({
+            newSense: reading.newSense,
+            wordId: reading.existing,
+          }),
+      )
+      .map(({ form }) => form);
+
+    await expect(exportedForms()).resolves.toStrictEqual(kept);
+    expect(kept.length).toBeGreaterThan(0);
   });
 });
