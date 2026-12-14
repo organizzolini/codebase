@@ -281,33 +281,6 @@
     "component-file": {
       "name": "^([a-z0-9-]+(.(constants|schemas|types|utilities))?(.(unit|integration).test)?.(ts|tsx)|[a-z0-9-]+.worker.ts)$"
     },
-    "component-root-folder": {
-      "children": [
-        {
-          "children": [
-            {
-              "ruleId": "component-folder"
-            }
-          ],
-          "name": "components"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "hook-folder"
-            }
-          ],
-          "name": "hooks"
-        },
-        {
-          "ruleId": "component-file"
-        },
-        {
-          "ruleId": "component-folder"
-        }
-      ],
-      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
-    },
     "component-folder": {
       "children": [
         {
@@ -637,14 +610,6 @@
       ],
       "name": "^use-[a-z0-9-]+$"
     },
-    "hook-group-folder": {
-      "children": [
-        {
-          "ruleId": "hook-folder"
-        }
-      ],
-      "name": "^(?!use-)[a-z0-9-]+$"
-    },
     "infrastructure-project": {
       "children": [
         {
@@ -822,7 +787,7 @@
             {
               "children": [
                 {
-                  "ruleId": "component-root-folder"
+                  "ruleId": "component-folder"
                 }
               ],
               "name": "components"
@@ -867,9 +832,6 @@
               "children": [
                 {
                   "ruleId": "hook-folder"
-                },
-                {
-                  "ruleId": "hook-group-folder"
                 }
               ],
               "name": "hooks"

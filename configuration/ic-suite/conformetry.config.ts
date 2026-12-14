@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { ConformetryGeneratorInputDefinition } from "@conformetry/configuration";
 import type { ConformetryNxConfiguration } from "@conformetry/nx";
 
-// A topic folder or an old-style nest would score as a unit under the nested
-// patterns, so every nested pattern sits behind this tag, which a project gains
-// when it adopts the layout. Both go with the topic-folder shape.
+// Every nested pattern sits behind this tag, which marks a project whose units
+// conform to the nested templates. A project without it still holds units that
+// predate them, so the tag is a per-project switch, not a guard on topic folders.
 
-/** Opts a project into the nested layout. */
+/** Opts a project into validating its nested units. */
 const NESTED_LAYOUT_TAG = "layout:nested";
 
 /** Names the unit a new one nests in. */
@@ -422,18 +422,13 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   // test is `.integration.test.tsx` and `index.tsx` fits only its own template.
   {
     description:
-      "A React component folder — the component and its unit test — under src/components of an existing React application, directly, in a topic folder, or in a parent component",
+      "A React component folder — the component and its unit test — under src/components of an existing React application, directly, or in a parent component",
     inputs: defineInputs({
       name: z.string().describe("Component name in kebab-case"),
       parent: PARENT_INPUT,
       project: z.string().describe("Parent project name in kebab-case"),
     }),
     instances: [
-      {
-        // A topic folder's component folder, not a nested layout's files, `components`, or `hooks`.
-        patterns: ["src/components/*/!(components|hooks|*.*)"],
-        tags: ["framework:react", "type:application"],
-      },
       {
         patterns: ["src/components/*", "src/components/**/components/*"],
         tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
@@ -456,13 +451,6 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     instances: [
       {
         patterns: [
-          "src/components/*/*/!(*.test).tsx",
-          "src/components/*/*/*.unit.test.tsx",
-        ],
-        tags: ["framework:react", "type:application"],
-      },
-      {
-        patterns: [
           "src/components/*/!(*.test).tsx",
           "src/components/*/*.unit.test.tsx",
           "src/components/**/components/*/!(*.test).tsx",
@@ -477,7 +465,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly, in one grouping folder (src/hooks/<group>/), or in a parent hook",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly or in a parent hook",
     inputs: defineInputs({
       name: z
         .string()
@@ -491,15 +479,9 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         // The glob with a `*` comes first: generation reads the scope folder
         // from the static segments before the first one.
         patterns: [
-          "src/hooks/*/use-+([a-z0-9-])",
-          "src/hooks/use-+([a-z0-9-])",
-        ],
-        tags: ["framework:react", "type:application"],
-      },
-      {
-        patterns: [
           "src/hooks/**/hooks/use-+([a-z0-9-])",
           "src/components/**/hooks/use-+([a-z0-9-])",
+          "src/hooks/use-+([a-z0-9-])",
         ],
         tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
       },
@@ -524,15 +506,9 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     instances: [
       {
         patterns: [
-          "src/hooks/*/use-+([a-z0-9-]).ts",
-          "src/hooks/*/*/use-+([a-z0-9-]).ts",
-        ],
-        tags: ["framework:react", "type:application"],
-      },
-      {
-        patterns: [
           "src/hooks/**/hooks/*/use-+([a-z0-9-]).ts",
           "src/components/**/hooks/*/use-+([a-z0-9-]).ts",
+          "src/hooks/*/use-+([a-z0-9-]).ts",
         ],
         tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
       },
