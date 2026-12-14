@@ -1,11 +1,16 @@
 import { useMemo } from "react";
 
+import { useKeptGroups } from "../../layouts/use-layout-timeline/hooks/use-kept-groups/use-kept-groups";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
+import {
+  toMetricGroups,
+  toMetricSort,
+} from "./use-layout-metric-groups.utilities";
 
-import type { MetricsData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type {
   UseLayoutMetricGroupsOptions,
   UseLayoutMetricGroupsResult,
@@ -14,33 +19,24 @@ import type {
 // 🧩 Hook
 
 /**
- * Sorts the groups of the metrics, and gives the ones shown now: the open ones give way to their subgroups.
+ * Gives the groups read as a sorted metrics tree, which are open, and those shown now; the last read stays meanwhile.
  */
 export function useLayoutMetricGroups(
-  metrics: MetricsData | undefined,
+  levels: UseGroupLevelsResult,
   options: Readonly<UseLayoutMetricGroupsOptions>,
 ): UseLayoutMetricGroupsResult {
-  const { rootsUntilTouched = false, sort } = options;
+  const { open: shared, sort } = options;
 
   // 🪝 Hooks
-  const { describeMetricGroups, flattenMetricGroups, sortMetricGroups } =
-    useMetricTree();
+  const { groups: loaded } = useKeptGroups(levels.groups);
+  const { flattenMetricGroups, sortMetricGroups } = useMetricTree();
   // Every group the API returns, empty ones too: none is ever left out.
-  const colorGroups = useMemo(
-    () => sortMetricGroups(metrics?.groups ?? [], sort),
-    [metrics, sort, sortMetricGroups],
+  const groups = useMemo(
+    () => sortMetricGroups(toMetricGroups(loaded ?? []), toMetricSort(sort)),
+    [loaded, sort, sortMetricGroups],
   );
-  const data = useMemo(
-    () =>
-      metrics === undefined ? undefined : { ...metrics, groups: colorGroups },
-    [colorGroups, metrics],
-  );
-  const { expanded, open, toggle } = useMetricExpansion(
-    data,
-    rootsUntilTouched,
-    describeMetricGroups,
-  );
-  const { rows } = useMetricGroupRows(data, expanded, flattenMetricGroups);
+  const { expanded, open, toggle } = useMetricExpansion(groups, shared);
+  const { rows } = useMetricGroupRows(groups, expanded, flattenMetricGroups);
 
   // 🏗 Setup
 
@@ -49,5 +45,5 @@ export function useLayoutMetricGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { colorGroups, data, expanded, open, rows, toggle };
+  return { expanded, groups, hasLoaded: loaded !== null, open, rows, toggle };
 }

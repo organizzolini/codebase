@@ -85,4 +85,6 @@ export interface UseGroupLevelsResult {
   loadMoreEvents: (parent: string) => Promise<void>;
   /** Where each loaded level sits among its pages, by its parent's id: the empty id is the top level. */
   pages: ReadonlyMap<string, PageData>;
+  /** Reads again what failed, or drops its failure if closed. */
+  retry: (open: ReadonlySet<string>) => string | undefined;
 }

@@ -36,7 +36,7 @@ function findPieces(): Element[] {
 }
 
 /**
- * The names of the bars the chart lists for a keyboard, such as `Alpha: 6`.
+ * The names of the bars the chart lists for a keyboard, such as `2026: 4`.
  */
 function readBars(): string[] {
   return within(screen.getByTestId("metric-chart"))
@@ -44,7 +44,9 @@ function readBars(): string[] {
     .map((bar) => bar.textContent);
 }
 
-async function renderChartWithStrip(): Promise<void> {
+async function renderChartWithStrip(
+  grouping: EventGroupLevelInput[] = GROUPING,
+): Promise<void> {
   serveCalendarApi();
   await renderWithSearch(
     <LayoutGroupsProvider>
@@ -56,14 +58,14 @@ async function renderChartWithStrip(): Promise<void> {
         anchor={new Date("2026-03-01T12:00:00.000Z")}
         compare={false}
         filter={undefined}
-        grouping={GROUPING}
+        grouping={grouping}
         metrics={["events"]}
         onNavigationChange={vi.fn<() => void>()}
         sort={undefined}
         timeZone="America/New_York"
       />
     </LayoutGroupsProvider>,
-    { group: GROUPING },
+    { group: grouping },
   );
 }
 
@@ -76,58 +78,44 @@ describe("charts segments", () => {
     vi.restoreAllMocks();
   });
 
-  it("opens the stack of the piece clicked into its own bars", async () => {
+  it("opens the bar of the piece clicked into its own bars, the groups read beneath it", async () => {
     await renderChartWithStrip();
 
     await waitFor(() => {
-      expect(readBars()).toStrictEqual(["Alpha: 6", "Beta: 4"]);
+      expect(readBars()).toStrictEqual(["2026: 4"]);
     });
+
+    // A closed group with no previews to stack by is drawn as one piece.
     await waitFor(() => {
-      expect(findPieces()).toHaveLength(4);
+      expect(findPieces()).toHaveLength(1);
     });
 
-    // Alpha's bar is stacked by One and Two; One has pieces of its own.
-    const [one] = findPieces();
+    const [piece] = findPieces();
 
-    if (one === undefined) {
+    if (piece === undefined) {
       throw new Error("No piece drawn");
     }
 
-    fireEvent.click(one);
+    fireEvent.click(piece);
 
-    // One is replaced by its own bars, and the rest are its siblings and the other roots, as they were.
+    // The year is replaced by the months read beneath it.
     await waitFor(() => {
-      expect(readBars()).toStrictEqual([
-        "Deep: 3",
-        "More: 1",
-        "Two: 2",
-        "Beta: 4",
-      ]);
+      expect(readBars()).toContain("March 2026: 3");
     });
 
+    expect(readBars()).not.toContain("2026: 4");
     // The Group strip draws no button for the group opened.
-    expect(screen.queryByRole("button", { name: "One options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "2026 options" })).toBeNull();
   });
 
-  it("opens the bar itself when the piece clicked has no subgroups", async () => {
-    await renderChartWithStrip();
+  it("stacks a closed tag group's bar by the child tags the API previews", async () => {
+    await renderChartWithStrip([{ field: "tag:tag-aspect" }]);
 
     await waitFor(() => {
-      expect(findPieces()).toHaveLength(4);
+      expect(readBars()).toStrictEqual(["Simple: 1", "No Aspect: 3"]);
     });
-
-    const two = findPieces()[2];
-
-    if (two === undefined) {
-      throw new Error("No piece drawn");
-    }
-
-    fireEvent.click(two);
-
     await waitFor(() => {
-      expect(readBars()).toStrictEqual(["One: 4", "Two: 2", "Beta: 4"]);
+      expect(findPieces().length).toBeGreaterThan(readBars().length);
     });
-
-    expect(screen.queryByRole("button", { name: "Alpha options" })).toBeNull();
   });
 });

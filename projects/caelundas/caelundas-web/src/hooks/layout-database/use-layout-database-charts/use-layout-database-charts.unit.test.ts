@@ -3,10 +3,17 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
+import { useTableSync } from "../../query/use-group-query/hooks/use-table-sync/use-table-sync";
+import { useMetricRead } from "../use-metric-read/use-metric-read";
 
+import { useChartMetrics } from "./hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
 
-import type { UseLayoutDatabaseChartsOptions } from "./use-layout-database-charts.types";
+import type {
+  UseLayoutDatabaseChartsData,
+  UseLayoutDatabaseChartsOptions,
+} from "./use-layout-database-charts.types";
 
 function createOptions(
   change: Partial<UseLayoutDatabaseChartsOptions> = {},
@@ -15,13 +22,32 @@ function createOptions(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:body" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events", "unique-names"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
     ...change,
   };
+}
+
+/** What the layout's component reads and hands down, in its order. */
+function useData(
+  options: UseLayoutDatabaseChartsOptions,
+): UseLayoutDatabaseChartsData {
+  const { metrics } = useChartMetrics(options.metrics);
+  const { open, query, read } = useMetricRead({ ...options, metrics });
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+
+  useTableSync({ levels, onPageChange: options.onPageChange, open, query });
+
+  return { levels, metrics, open, read };
+}
+
+function withData(
+  options: UseLayoutDatabaseChartsOptions,
+): [UseLayoutDatabaseChartsOptions, UseLayoutDatabaseChartsData] {
+  return [options, useData(options)];
 }
 
 describe(useLayoutDatabaseCharts, () => {
@@ -31,15 +57,19 @@ describe(useLayoutDatabaseCharts, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseCharts(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseCharts(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     expect(result.current).toStrictEqual({
       charts: expect.any(Array) as unknown[],
       error: undefined,
       notice: "loading",
       open: expect.any(Function) as () => void,
+      readError: null,
       refetch: expect.any(Function) as () => void,
       status: "loading",
       toggle: expect.any(Function) as () => void,
@@ -56,46 +86,51 @@ describe(useLayoutDatabaseCharts, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseCharts(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseCharts(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.notice).toBeUndefined();
     });
 
-    expect(result.current.notice).toBeUndefined();
     expect(
       result.current.charts.map((chart) => chart.metric.slug),
     ).toStrictEqual(["events", "unique-names"]);
     expect(
       result.current.charts[0]?.bars.map((bar) => bar.label),
-    ).toStrictEqual(["Alpha", "Beta"]);
+    ).toStrictEqual(["2026"]);
   });
 
-  it("replaces a bar with its subgroups once the group is toggled", async () => {
+  it("draws a bar closed, then replaces it with the subgroups read once the group is toggled", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseCharts(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseCharts(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.charts[0]?.bars).toHaveLength(1);
     });
 
     act(() => {
-      result.current.toggle("/0:beta");
+      result.current.toggle("/0:2026");
     });
 
-    expect(result.current.charts[0]?.bars.map((bar) => bar.id)).toStrictEqual([
-      "/0:alpha",
-      "/0:beta/1:one",
-      "/0:beta/1:two",
-    ]);
+    await waitFor(() => {
+      expect(result.current.charts[0]?.bars.map((bar) => bar.id)).toContain(
+        "/0:2026/1:2026-03",
+      );
+    });
   });
 
   it("cycles a metric's sort only when the layout can change the sorts", async () => {
@@ -105,12 +140,13 @@ describe(useLayoutDatabaseCharts, () => {
 
     const onSortChange = vi.fn<() => void>();
     const { result } = renderHook(
-      () => useLayoutDatabaseCharts(createOptions({ onSortChange })),
+      () =>
+        useLayoutDatabaseCharts(...withData(createOptions({ onSortChange }))),
       { wrapper: MetricCatalogFixture },
     );
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.charts[0]?.bars).toHaveLength(1);
     });
 
     result.current.charts[0]?.onSort?.();
@@ -119,14 +155,96 @@ describe(useLayoutDatabaseCharts, () => {
       expect.objectContaining({ sortDirection: "ASC" }),
     ]);
 
-    const without = renderHook(() => useLayoutDatabaseCharts(createOptions()), {
-      wrapper: MetricCatalogFixture,
-    });
+    const without = renderHook(
+      () => useLayoutDatabaseCharts(...withData(createOptions())),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
-      expect(without.result.current.status).toBe("ready");
+      expect(without.result.current.charts[0]?.bars).toHaveLength(1);
     });
 
     expect(without.result.current.charts[0]?.onSort).toBeUndefined();
+  });
+
+  describe("retrying", () => {
+    /** Retries the layout over levels that read as given, giving the levels it read. */
+    async function refetchOver(
+      read: Readonly<{
+        loaded: readonly string[];
+        retried: string | undefined;
+      }>,
+    ): Promise<ReturnType<typeof vi.fn>> {
+      serveCalendarApi();
+
+      const options = createOptions();
+      const expandAll = vi.fn<() => Promise<string[]>>().mockResolvedValue([]);
+      const { result } = renderHook(
+        () => {
+          const data = useData(options);
+
+          return useLayoutDatabaseCharts(options, {
+            ...data,
+            levels: {
+              ...data.levels,
+              expandAll,
+              pages: new Map(read.loaded.map((id) => [id, {} as never])),
+              retry: vi
+                .fn<() => string | undefined>()
+                .mockReturnValue(read.retried),
+            },
+            open: {
+              ...data.open,
+              state: { ...data.open.state, expanded: new Set(["/0:2026"]) },
+            },
+          });
+        },
+        { wrapper: MetricCatalogFixture },
+      );
+
+      act(() => {
+        result.current.refetch();
+      });
+      await waitFor(() => {
+        expect(result.current.status).toBe("ready");
+      });
+
+      return expandAll;
+    }
+
+    it("reads the top level and each open level that has not loaded", async () => {
+      expect.hasAssertions();
+
+      const expandAll = await refetchOver({ loaded: [], retried: undefined });
+
+      expect(expandAll.mock.calls).toStrictEqual([
+        ["", 1],
+        ["/0:2026", 1],
+      ]);
+    });
+
+    it("does not read an open level that has loaded again", async () => {
+      expect.hasAssertions();
+
+      const expandAll = await refetchOver({
+        loaded: ["/0:2026"],
+        retried: undefined,
+      });
+
+      expect(expandAll.mock.calls).toStrictEqual([["", 1]]);
+    });
+
+    it("does not read again the level the retry of the failed read read", async () => {
+      expect.hasAssertions();
+
+      const expandAll = await refetchOver({
+        loaded: [],
+        retried: "/0:2026",
+      });
+
+      expect(expandAll.mock.calls).toStrictEqual([["", 1]]);
+    });
   });
 });

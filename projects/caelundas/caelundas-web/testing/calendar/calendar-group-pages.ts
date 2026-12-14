@@ -1,9 +1,18 @@
+import { readPreviousShare, toValues } from "../metrics/calendar-metrics";
+
 import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventPageQueryVariables,
   EventsQuery,
   GroupPagesQueryVariables,
 } from "../../src/graphql/generated/operations";
+
+/**
+ * The child tags a tag group's events carry, each with its events.
+ */
+export type PreviewReader = (
+  group: EventGroupNode,
+) => { key: string; label: string; path: string; share: number }[];
 
 /**
  * An event the API answers with.
@@ -33,8 +42,10 @@ interface AnsweredNode {
   key: null | string;
   label: string;
   level: number;
-  previews: null;
-  values: null;
+  previews: AnsweredPreview[] | null;
+  values:
+    | null
+    | { metric: string; previous: null | number; value: null | number }[];
 }
 
 /**
@@ -45,6 +56,20 @@ interface AnsweredPage {
   pageInfo: { count: number; limit: number; page: number };
   parent: null | string;
   totalCount: number;
+}
+
+/**
+ * A child tag of a tag group, as previewed.
+ */
+interface AnsweredPreview {
+  id: string;
+  isPreview: true;
+  key: string;
+  label: string;
+  level: number;
+  path: null | string;
+  rank: null | string;
+  values: NonNullable<AnsweredNode["values"]>;
 }
 
 /**
@@ -70,10 +95,13 @@ export function answerGroupPages(
   tree: readonly EventGroupNode[],
   events: readonly AnsweredEvent[],
   variables: GroupPagesQueryVariables,
+  readPreviews: PreviewReader = () => [],
 ): AnsweredPage[] {
   const index = indexGroups(tree);
   const columns = [variables.extras?.columns ?? []].flat();
   const isCountingDays = variables.extras?.days === true;
+  const isComparing = variables.extras?.compareToPrevious === true;
+  const metrics = [variables.extras?.metrics ?? []].flat();
   const page = variables.page ?? {};
   const depth = variables.depth ?? 1;
   const toPage = (
@@ -105,8 +133,22 @@ export function answerGroupPages(
           key: group.key,
           label: group.label,
           level: group.level,
-          previews: null,
-          values: null,
+          previews:
+            metrics.length === 0
+              ? null
+              : toPreviews(readPreviews(group), group, {
+                  compare: isComparing,
+                  metrics,
+                }),
+          // The metrics asked are measured over the group's own events, as the real API's are.
+          values:
+            metrics.length === 0
+              ? null
+              : toValues(metrics, {
+                  compare: isComparing,
+                  previousShare: readPreviousShare(group.id),
+                  share: group.count,
+                }),
         };
       });
 
@@ -265,4 +307,31 @@ function place(
     info: { count, limit, page: number },
     limit,
   };
+}
+
+/**
+ * A group's child tags as previews, measured as the group is; none without.
+ */
+function toPreviews(
+  tags: ReturnType<PreviewReader>,
+  group: EventGroupNode,
+  options: Readonly<{ compare: boolean; metrics: readonly string[] }>,
+): AnsweredPreview[] | null {
+  if (tags.length === 0) {
+    return null;
+  }
+
+  return tags.map((tag) => ({
+    id: `${group.id}/${String(group.level + 1)}:${tag.key}`,
+    isPreview: true,
+    key: tag.key,
+    label: tag.label,
+    level: group.level + 1,
+    path: tag.path,
+    rank: tag.path,
+    values: toValues(options.metrics, {
+      compare: options.compare,
+      share: tag.share,
+    }),
+  }));
 }

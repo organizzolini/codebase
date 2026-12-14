@@ -3,22 +3,40 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { MetricCatalogFixture } from "../../../../testing/metrics/metric-catalog";
+import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
+import { useTableSync } from "../../query/use-group-query/hooks/use-table-sync/use-table-sync";
+import { useMetricRead } from "../use-metric-read/use-metric-read";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { UseLayoutDatabaseTotalsOptions } from "./use-layout-database-totals.types";
+import type {
+  UseLayoutDatabaseTotalsData,
+  UseLayoutDatabaseTotalsOptions,
+} from "./use-layout-database-totals.types";
 
 function createOptions(): UseLayoutDatabaseTotalsOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
   };
+}
+
+/** What the layout's component reads and hands down, in its order. */
+function useData(
+  options: UseLayoutDatabaseTotalsOptions,
+): UseLayoutDatabaseTotalsData {
+  const { open, query, read } = useMetricRead(options);
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+
+  useTableSync({ levels, onPageChange: options.onPageChange, open, query });
+
+  return { levels, open, read };
 }
 
 describe(useLayoutDatabaseTotals, () => {
@@ -28,15 +46,21 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseTotals(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     expect(result.current).toStrictEqual({
       cards: [],
       data: undefined,
       error: undefined,
       expanded: new Set<string>(),
+      groups: [],
+      isLoading: true,
+      readError: null,
       refetch: expect.any(Function) as () => void,
       status: "loading",
       toggle: expect.any(Function) as () => void,
@@ -53,19 +77,25 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseTotals(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
       expect(result.current.cards).toHaveLength(1);
     });
 
     expect(result.current.cards[0]?.metric.slug).toBe("events");
-    expect(result.current.data?.groups.map((group) => group.id)).toStrictEqual([
-      "/0:alpha",
-      "/0:beta",
-    ]);
+
+    await waitFor(() => {
+      expect(result.current.groups.map((group) => group.id)).toStrictEqual([
+        "/0:2026",
+      ]);
+    });
+
     expect(result.current.expanded.size).toBe(0);
   });
 
@@ -75,18 +105,25 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayoutDatabaseTotals(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseTotals(options, useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
-      expect(result.current.status).toBe("ready");
+      expect(result.current.groups).toHaveLength(1);
     });
 
     act(() => {
-      result.current.toggle("/0:beta");
+      result.current.toggle("/0:2026");
     });
 
-    expect([...result.current.expanded]).toStrictEqual(["/0:beta"]);
+    expect([...result.current.expanded]).toStrictEqual(["/0:2026"]);
+
+    await waitFor(() => {
+      expect(result.current.groups[0]?.children?.length).toBeGreaterThan(0);
+    });
   });
 });

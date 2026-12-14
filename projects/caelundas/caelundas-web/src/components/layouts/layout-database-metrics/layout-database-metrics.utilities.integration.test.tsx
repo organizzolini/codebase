@@ -51,7 +51,13 @@ describe("metric layouts", () => {
         "2026-03-31",
       ]);
       expect(request?.compareToPrevious).toBe(false);
-      expect(request?.grouping?.length).toBeGreaterThan(0);
+      // The whole set is read for the total alone: its groups are read a level at a time.
+      expect(request?.grouping ?? null).toBeNull();
+
+      const [page] = readServedApi().requests.groupPages;
+
+      expect(page?.grouping?.levels?.length).toBeGreaterThan(0);
+      expect(page?.extras?.metrics).toStrictEqual([...CATALOG.defaults[view]]);
     },
     BUILDER_TEST.timeout,
   );

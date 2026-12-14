@@ -201,14 +201,14 @@ function findChartSegment(
  * Why there is no chart to draw: a failed read, metrics not read yet, or no group; nothing when there is one.
  */
 function findChartsNotice(
-  layout: Pick<UseLayoutMetricGroupsResult, "data" | "rows"> &
-    Pick<UseLayoutMetricsResult, "status">,
+  layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
+    Pick<UseLayoutMetricsResult, "status"> & { isLoaded: boolean },
 ): ChartsNoticeKind | undefined {
   if (layout.status === "error") {
     return "error";
   }
 
-  if (layout.data === undefined) {
+  if (!layout.isLoaded) {
     return "loading";
   }
 
@@ -305,15 +305,15 @@ function listChartSeries(bars: readonly ChartBar[]): number[] {
 }
 
 /**
- * What a group's bar is drawn from: its subgroups for a metric that adds up, else the group whole.
+ * What a group's bar is drawn from: the child tags it previews for a metric that adds up, else the group whole.
  */
 function listParts(
   node: MetricNode,
   metric: Readonly<MetricFieldsFragment>,
 ): readonly MetricGroup[] {
-  const children = node.group.children ?? [];
+  const previews = node.group.previews ?? [];
 
-  return children.length > 0 && metric.additive ? children : [node.group];
+  return previews.length > 0 && metric.additive ? previews : [node.group];
 }
 
 /**

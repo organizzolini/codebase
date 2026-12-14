@@ -152,6 +152,7 @@ describe(useGroupLevels, () => {
       loadMore: expect.any(Function),
       loadMoreEvents: expect.any(Function),
       pages: expect.any(Map),
+      retry: expect.any(Function),
     });
   });
 

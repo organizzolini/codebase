@@ -147,7 +147,7 @@ describe(useGroupLevels, () => {
 
         handlers.onCollapseAll?.();
 
-        expect(collapseAll).toHaveBeenCalledWith([1, 2], undefined);
+        expect(collapseAll).toHaveBeenCalledWith([1, 2]);
       });
 
       const groups = (
@@ -200,7 +200,7 @@ describe(useGroupLevels, () => {
         },
       );
 
-      it("judges the Charts and Totals by no group open until a group is opened or closed", () => {
+      it("judges the Charts and Totals by the groups open, as the other layouts", () => {
         const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
         const expandAll = vi.fn();
 
@@ -220,23 +220,8 @@ describe(useGroupLevels, () => {
           ...canCollapse.mock.calls,
           ...expandAll.mock.calls,
         ]) {
-          expect(call[1]).toStrictEqual(new Set());
+          expect(call).toStrictEqual([[0]]);
         }
-      });
-
-      it("judges them by the groups open once one has been opened or closed", () => {
-        const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
-
-        getCollapseHandlers(
-          "charts",
-          groups({
-            canCollapse,
-            state: { ...INITIAL_LAYOUT_GROUPS, touched: true },
-          }),
-          [0],
-        );
-
-        expect(canCollapse).toHaveBeenCalledWith([0], undefined);
       });
     });
   });

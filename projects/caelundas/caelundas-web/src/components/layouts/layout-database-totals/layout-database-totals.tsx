@@ -3,8 +3,12 @@ import { useId } from "react";
 import { Button } from "@codebase/presentation";
 
 import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
+import { useMetricRead } from "../../../hooks/layout-database/use-metric-read/use-metric-read";
+import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { LayoutSkeleton } from "../../layout-states/layout-skeleton/layout-skeleton";
+import { TimelineError } from "../layout-timeline/components/timeline-error/timeline-error";
 
 import type { MetricLayoutProperties } from "../layout-database-metrics/metrics-layout.types";
 import type { ReactNode } from "react";
@@ -26,17 +30,33 @@ export interface LayoutDatabaseTotalsProperties extends MetricLayoutProperties {
 export function LayoutDatabaseTotals(
   properties: Readonly<LayoutDatabaseTotalsProperties>,
 ): ReactNode {
-  const { className, compare, groupColors, timeZone } = properties;
+  const { className, compare, groupColors, onPageChange, timeZone } =
+    properties;
 
   // 🪝 Hooks
-  const { cards, data, error, expanded, refetch, status, toggle } =
-    useLayoutDatabaseTotals(properties);
+  const { open: shared, query, read } = useMetricRead(properties);
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
+  useTableSync({ levels, onPageChange, open: shared, query });
+
+  const {
+    cards,
+    data,
+    error,
+    expanded,
+    groups,
+    isLoading,
+    readError,
+    refetch,
+    status,
+    toggle,
+  } = useLayoutDatabaseTotals(properties, { levels, open: shared, read });
   const labelId = useId();
 
   // 🏗 Setup
   // Named by the skeleton's own announcement, which it does not repeat.
   const pending =
-    data === undefined
+    data === undefined || isLoading
       ? ({ "aria-labelledby": labelId, role: "region" } as const)
       : {};
 
@@ -76,7 +96,11 @@ export function LayoutDatabaseTotals(
       data-testid="layout-database-totals"
       {...pending}
     >
-      {data === undefined ? (
+      <TimelineError
+        error={readError}
+        subject="totals"
+      />
+      {data === undefined || isLoading ? (
         <LayoutSkeleton
           labelId={labelId}
           layout="totals"
@@ -97,7 +121,7 @@ export function LayoutDatabaseTotals(
               compare={compare}
               expanded={expanded}
               groupColors={groupColors}
-              groups={data.groups}
+              groups={groups}
               metric={metric}
               onToggle={toggle}
               timeZone={timeZone}

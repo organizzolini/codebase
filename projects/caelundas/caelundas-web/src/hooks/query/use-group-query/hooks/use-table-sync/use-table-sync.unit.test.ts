@@ -24,6 +24,7 @@ describe(useTableSync, () => {
       loadMore: vi.fn(),
       loadMoreEvents: vi.fn(),
       pages: new Map([["", PAGE]]),
+      retry: vi.fn(),
     };
 
     renderHook(() => {
@@ -54,6 +55,7 @@ describe(useTableSync, () => {
           loadMore: vi.fn(),
           loadMoreEvents: vi.fn(),
           pages: new Map(),
+          retry: vi.fn(),
         },
         onPageChange,
         open: {

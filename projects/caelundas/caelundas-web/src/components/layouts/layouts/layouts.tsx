@@ -124,7 +124,7 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
-   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read; a grouped timeline, month, week and day report theirs for the notice of why nothing is listed.
+   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read; a grouped timeline, month, week, day, charts and totals report theirs for the notice of why nothing is listed.
    */
   onPageChange?: ((page: PageData) => void) | undefined;
   /**
@@ -259,6 +259,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             lastDay={properties.lastDay}
             layout={layout}
             metrics={properties.metrics}
+            onPageChange={properties.onPageChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
           />

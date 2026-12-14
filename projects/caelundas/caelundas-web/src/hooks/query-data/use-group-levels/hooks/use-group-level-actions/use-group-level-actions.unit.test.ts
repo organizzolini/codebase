@@ -1,9 +1,13 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useGroupLevelStore } from "../use-group-level-store/use-group-level-store";
 
 import { useGroupLevelActions } from "./use-group-level-actions";
+
+import type { GroupLevelReaders } from "../../use-group-levels.types";
+import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types";
+import type { RenderHookResult } from "@testing-library/react";
 
 describe(useGroupLevelActions, () => {
   it("returns its result", () => {
@@ -24,6 +28,221 @@ describe(useGroupLevelActions, () => {
       fail: expect.any(Function),
       loadMore: expect.any(Function),
       loadMoreEvents: expect.any(Function),
+      retry: expect.any(Function),
+    });
+  });
+
+  describe("clearing a failure", () => {
+    const setup = (
+      readLevels: GroupLevelReaders["readLevels"],
+    ): RenderHookResult<
+      UseGroupLevelActionsResult,
+      { days: [string, string] }
+    > =>
+      renderHook(
+        ({ days }: { days: [string, string] }) =>
+          useGroupLevelActions(
+            useGroupLevelStore({ days }, new Set(), undefined),
+            { readEvents: vi.fn(), readLevels },
+          ),
+        { initialProps: { days: ["2026-03-01", "2026-03-31"] } },
+      );
+
+    it("keeps another parent's failure when a read of one parent answers", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("a failed"))
+        .mockResolvedValueOnce([]);
+      const { result } = setup(readLevels);
+
+      await act(async () => {
+        await result.current.expandAll("a", 1);
+      });
+      await act(async () => {
+        await result.current.expandAll("b", 1);
+      });
+
+      expect(result.current.error?.message).toBe("a failed");
+    });
+
+    it("clears the failure of the same parent when its read answers", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("a failed"))
+        .mockResolvedValueOnce([]);
+      const { result } = setup(readLevels);
+
+      await act(async () => {
+        await result.current.expandAll("a", 1);
+      });
+      await act(async () => {
+        await result.current.expandAll("a", 1);
+      });
+
+      expect(result.current.error).toBeNull();
+    });
+
+    it("keeps a current failure when a read of an earlier query answers late", async () => {
+      let answer: (pages: never[]) => void = () => undefined;
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockReturnValueOnce(
+          new Promise<never[]>((resolve) => {
+            answer = resolve;
+          }),
+        )
+        .mockRejectedValueOnce(new Error("now failed"));
+      const { rerender, result } = setup(readLevels);
+      let stale: Promise<string[]> = Promise.resolve([]);
+
+      act(() => {
+        stale = result.current.expandAll("a", 1);
+      });
+      rerender({ days: ["2026-04-01", "2026-04-30"] });
+      await act(async () => {
+        await result.current.expandAll("a", 1);
+      });
+      await act(async () => {
+        answer([]);
+        await stale;
+      });
+
+      expect(result.current.error?.message).toBe("now failed");
+    });
+  });
+
+  describe("retrying a failure", () => {
+    const held = {
+      key: "k",
+      latest: {
+        current: {
+          key: "k",
+          store: {
+            events: new Map([["P", { page: { count: 3, page: 1 } }]]),
+            levels: new Map([["P", { page: { count: 3, page: 1 } }]]),
+          },
+        },
+      },
+    } as unknown as Parameters<typeof useGroupLevelActions>[0];
+
+    const setup = (
+      readers: GroupLevelReaders,
+    ): RenderHookResult<UseGroupLevelActionsResult, unknown> =>
+      renderHook(() => useGroupLevelActions(held, readers));
+
+    it("reads the next page of a level again, and clears the failure it left", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("page failed"))
+        .mockResolvedValueOnce([]);
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      await act(async () => {
+        await result.current.loadMore("P");
+      });
+
+      expect(result.current.error?.message).toBe("page failed");
+
+      let retried: string | undefined;
+
+      await act(async () => {
+        retried = result.current.retry(new Set(["P"]));
+        await Promise.resolve();
+      });
+
+      expect(retried).toBe("P");
+      expect(readLevels.mock.calls).toStrictEqual([
+        [{ depth: 1, page: 2, parents: ["P"] }],
+        [{ depth: 1, page: 2, parents: ["P"] }],
+      ]);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("reads the next page of a group's events again", async () => {
+      const readEvents = vi
+        .fn<GroupLevelReaders["readEvents"]>()
+        .mockRejectedValueOnce(new Error("events failed"))
+        .mockResolvedValueOnce();
+      const { result } = setup({ readEvents, readLevels: vi.fn() });
+
+      await act(async () => {
+        await result.current.loadMoreEvents("P");
+      });
+      await act(async () => {
+        result.current.retry(new Set(["P"]));
+        await Promise.resolve();
+      });
+
+      expect(readEvents.mock.calls).toStrictEqual([
+        ["P", 2],
+        ["P", 2],
+      ]);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("reads the levels of a failed expansion again to the depth it asked", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("levels failed"))
+        .mockResolvedValueOnce([]);
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      await act(async () => {
+        await result.current.expandAll("P", 2);
+      });
+      await act(async () => {
+        result.current.retry(new Set(["P"]));
+        await Promise.resolve();
+      });
+
+      expect(readLevels.mock.calls[1]).toStrictEqual([
+        { depth: 2, page: 1, parents: ["P"] },
+      ]);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("drops the failure of a group since closed, with no read", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("levels failed"));
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      await act(async () => {
+        await result.current.expandAll("P", 1);
+      });
+
+      let retried: string | undefined = "unset";
+
+      act(() => {
+        retried = result.current.retry(new Set());
+      });
+
+      expect(retried).toBeUndefined();
+      expect(readLevels).toHaveBeenCalledTimes(1);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("clears the failure of a level when a later read of its next page answers", async () => {
+      const readLevels = vi
+        .fn<GroupLevelReaders["readLevels"]>()
+        .mockRejectedValueOnce(new Error("page failed"))
+        .mockResolvedValueOnce([]);
+      const { result } = setup({ readEvents: vi.fn(), readLevels });
+
+      await act(async () => {
+        await result.current.loadMore("P");
+      });
+      await act(async () => {
+        await result.current.loadMore("P");
+      });
+
+      expect(result.current.error).toBeNull();
+    });
+
+    it("has nothing to retry without a failure", () => {
+      const { result } = setup({ readEvents: vi.fn(), readLevels: vi.fn() });
+
+      expect(result.current.retry(new Set(["P"]))).toBeUndefined();
     });
   });
 });

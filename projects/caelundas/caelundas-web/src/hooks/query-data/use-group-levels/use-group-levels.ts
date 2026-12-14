@@ -111,7 +111,7 @@ export function useGroupLevels(
     () => ({ readEvents, readLevels }),
     [readEvents, readLevels],
   );
-  const { error, expandAll, fail, loadMore, loadMoreEvents } =
+  const { error, expandAll, fail, loadMore, loadMoreEvents, retry } =
     useGroupLevelActions(held, readers);
 
   // ♻️ Lifecycle
@@ -126,5 +126,6 @@ export function useGroupLevels(
     loadMore,
     loadMoreEvents,
     pages,
+    retry,
   };
 }

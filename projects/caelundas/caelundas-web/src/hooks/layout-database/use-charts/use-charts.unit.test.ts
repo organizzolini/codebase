@@ -79,6 +79,8 @@ const PARENT = createGroup(
   },
   [CHILD_ONE, CHILD_TWO],
 );
+// The groups a closed bar is stacked by: the child tags it previews.
+const PREVIEWED = { ...PARENT, previews: [CHILD_ONE, CHILD_TWO] };
 const OTHER = createGroup("/0:b", {
   events: [null, null],
   "unique-names": [8, 8],
@@ -91,7 +93,7 @@ function toNode(
   return {
     ancestors,
     group,
-    isExpandable: (group.children?.length ?? 0) > 0,
+    isExpandable: group.hasChildren ?? (group.children?.length ?? 0) > 0,
   };
 }
 
@@ -266,8 +268,8 @@ describe(useCharts, () => {
   });
 
   describe(buildChartBars, () => {
-    it("stacks a group's bar by its subgroups for an additive metric", () => {
-      const [bar] = buildChartBars([toNode(PARENT)], EVENTS, OPTIONS);
+    it("stacks a group's bar by the child tags it previews for an additive metric", () => {
+      const [bar] = buildChartBars([toNode(PREVIEWED)], EVENTS, OPTIONS);
 
       expect(bar?.segments.map((segment) => segment.id)).toStrictEqual([
         CHILD_ONE.id,
@@ -286,15 +288,25 @@ describe(useCharts, () => {
       expect(bar?.previous).toBeNull();
     });
 
-    it("stacks a bar the grouping does not split by its preview children, the group's own value kept", () => {
+    it("draws a group whole, with its own value, when it previews nothing", () => {
+      const [bar] = buildChartBars([toNode(PARENT)], EVENTS, OPTIONS);
+
+      expect(bar?.segments.map((segment) => segment.id)).toStrictEqual([
+        PARENT.id,
+      ]);
+      expect(bar?.segments[0]?.value).toBe(6);
+    });
+
+    it("stacks a closed group by its previews, the group's own value kept, and not by the subgroups it has loaded", () => {
       const preview = (id: string, events: number): MetricGroup => ({
         ...createGroup(id, { events: [events, null] }),
         isPreview: true,
       });
-      const host = createGroup("/0:c", { events: [10, null] }, [
-        preview("/0:c/1:p", 6),
-        preview("/0:c/1:q", 3),
-      ]);
+      const host: MetricGroup = {
+        ...createGroup("/0:c", { events: [10, null] }),
+        hasChildren: true,
+        previews: [preview("/0:c/1:p", 6), preview("/0:c/1:q", 3)],
+      };
       const [bar] = buildChartBars([toNode(host)], EVENTS, OPTIONS);
 
       expect(bar?.segments.map((segment) => segment.id)).toStrictEqual([
@@ -332,7 +344,7 @@ describe(useCharts, () => {
 
     it("colors each segment by its group", () => {
       const colors = new Map([[CHILD_ONE.id, "red"]]);
-      const [bar] = buildChartBars([toNode(PARENT)], EVENTS, {
+      const [bar] = buildChartBars([toNode(PREVIEWED)], EVENTS, {
         ...OPTIONS,
         colors,
       });
@@ -345,7 +357,7 @@ describe(useCharts, () => {
 
     it("colors a bar by its group and marks the pieces that have subgroups", () => {
       const colors = new Map([[PARENT.id, "blue"]]);
-      const [bar] = buildChartBars([toNode(PARENT)], EVENTS, {
+      const [bar] = buildChartBars([toNode(PREVIEWED)], EVENTS, {
         ...OPTIONS,
         colors,
       });
@@ -359,7 +371,7 @@ describe(useCharts, () => {
         [
           toNode({
             ...PARENT,
-            children: [{ ...CHILD_ONE, children: [OTHER] }],
+            previews: [{ ...CHILD_ONE, children: [OTHER] }],
           }),
         ],
         EVENTS,
@@ -370,7 +382,7 @@ describe(useCharts, () => {
         stacked?.segments.map((segment) => segment.isExpandable),
       ).toStrictEqual([true]);
       expect(
-        buildChartBars([toNode(PARENT)], EVENTS, OPTIONS)[0]?.color,
+        buildChartBars([toNode(PREVIEWED)], EVENTS, OPTIONS)[0]?.color,
       ).toBeUndefined();
     });
 
@@ -450,6 +462,16 @@ describe(useCharts, () => {
       expect(colors?.has(OTHER.id)).toBe(false);
     });
 
+    it("shades the child tags a group previews as it does its subgroups", () => {
+      const colors = colorMetricGroups(
+        [{ ...OTHER, previews: [CHILD_ONE, CHILD_TWO] }],
+        new Map([["b", "oklch(0.7 0.15 30)"]]),
+      );
+
+      expect(colors?.get(CHILD_ONE.id)).toMatch(/^oklch/);
+      expect(colors?.get(CHILD_TWO.id)).toMatch(/^oklch/);
+    });
+
     it("leaves a group with no key uncolored", () => {
       const colors = colorMetricGroups(
         [{ ...OTHER, key: null }],
@@ -463,29 +485,29 @@ describe(useCharts, () => {
   describe(findChartsNotice, () => {
     it("names a failed read first", () => {
       expect(
-        findChartsNotice({ data: undefined, rows: [], status: "error" }),
+        findChartsNotice({ isLoaded: false, rows: [], status: "error" }),
       ).toBe("error");
     });
 
-    it("is loading until an answer arrives", () => {
+    it("is loading until the groups and totals arrive", () => {
       expect(
-        findChartsNotice({ data: undefined, rows: [], status: "loading" }),
+        findChartsNotice({ isLoaded: false, rows: [], status: "loading" }),
       ).toBe("loading");
     });
 
     it("is empty when the answer holds no group", () => {
-      const data = { groups: [], timezone: "UTC", total: [] };
-
-      expect(findChartsNotice({ data, rows: [], status: "ready" })).toBe(
-        "empty",
-      );
+      expect(
+        findChartsNotice({ isLoaded: true, rows: [], status: "ready" }),
+      ).toBe("empty");
     });
 
     it("is nothing when there are groups to chart", () => {
-      const data = { groups: [PARENT], timezone: "UTC", total: [] };
-
       expect(
-        findChartsNotice({ data, rows: [toNode(PARENT)], status: "ready" }),
+        findChartsNotice({
+          isLoaded: true,
+          rows: [toNode(PARENT)],
+          status: "ready",
+        }),
       ).toBeUndefined();
     });
   });

@@ -32,6 +32,7 @@ function levels(
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(pages),
+    retry: vi.fn(),
   };
 }
 

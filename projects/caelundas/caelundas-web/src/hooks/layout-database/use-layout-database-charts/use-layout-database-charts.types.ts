@@ -7,6 +7,8 @@ import type {
   MetricFieldsFragment,
   SortDirection,
 } from "../../../graphql/generated/operations";
+import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
+import type { UseMetricReadResult } from "../use-metric-read/use-metric-read.types";
 
 // 🏷️ Types
 
@@ -21,6 +23,16 @@ export interface LayoutChart {
    */
   onSort: (() => void) | undefined;
   sortDirection: SortDirection | undefined;
+}
+
+/**
+ * What the layout read: groups, metrics, open groups and totals.
+ */
+export interface UseLayoutDatabaseChartsData {
+  levels: UseGroupLevelsResult;
+  metrics: readonly string[];
+  open: UseMetricReadResult["open"];
+  read: UseMetricReadResult["read"];
 }
 
 /**
@@ -42,6 +54,10 @@ export interface UseLayoutDatabaseChartsResult {
    * Opens a group and the one above it, so its subgroups show in its place.
    */
   open: (parent: string, id: string, color?: string) => void;
+  /**
+   * The error of a read of groups that failed while others are drawn; none when every read answered.
+   */
+  readError: Error | null;
   refetch: () => void;
   status: "error" | "loading" | "ready";
   /**

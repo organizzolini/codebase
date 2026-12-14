@@ -82,6 +82,23 @@ export function toGroupNodes(groups: readonly LoadedGroup[]): {
 }
 
 /**
+ * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
+ */
+export function toGroupSort(
+  sort: readonly QuerySortLevel[] | undefined,
+): QuerySortLevel[] {
+  const levels: QuerySortLevel[] = [];
+
+  for (const level of sort ?? []) {
+    if (level.sortKey !== "METRIC") {
+      levels.push(level);
+    }
+  }
+
+  return levels;
+}
+
+/**
  * The table's rows, depth first: each group loaded, then what is open beneath it, its next level or its events, and a row to show more of a level or a list with pages left.
  */
 export function toLevelRows(
@@ -136,6 +153,8 @@ export function toLevelRows(
   return rows;
 }
 
+// 🔏 Private Functions
+
 /**
  * What the table's groups are read by: the days, filter, grouping, sort without a metric sort, the columns each group counts and the events read with, and the page of the top level. A table without a grouping reads nothing.
  */
@@ -166,8 +185,6 @@ export function toTableQuery(
     sort: sort.length > 0 ? sort : undefined,
   };
 }
-
-// 🔏 Private Functions
 
 /**
  * A group's next level as pending items, with a row to show more when the level has pages left; none until the level is loaded.
@@ -264,21 +281,4 @@ function toColumnIds(columns: readonly TableColumn[]): string[] {
   }
 
   return ids;
-}
-
-/**
- * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
- */
-function toGroupSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
-
-  for (const level of sort ?? []) {
-    if (level.sortKey !== "METRIC") {
-      levels.push(level);
-    }
-  }
-
-  return levels;
 }

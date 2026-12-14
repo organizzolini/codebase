@@ -120,10 +120,15 @@ export interface LoadedGroup {
 export type MetricDirection = "down" | "flat" | "up";
 
 /**
- * A group of the metrics tree: its values and its subgroups.
+ * A metrics tree group: values, loaded subgroups and child-tag previews.
  */
 export type MetricGroup = MetricGroupFieldsFragment & {
+  /** The subgroups loaded beneath it; none until its level is. */
   children?: readonly MetricGroup[];
+  /** Whether it has subgroups to open into, loaded or not. */
+  hasChildren?: boolean;
+  /** The child tags its events carry, each measured. */
+  previews?: readonly MetricGroup[];
 };
 
 /**

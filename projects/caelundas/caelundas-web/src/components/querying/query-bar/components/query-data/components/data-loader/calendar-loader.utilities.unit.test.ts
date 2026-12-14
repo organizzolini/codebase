@@ -328,6 +328,35 @@ describe(loadCalendar, () => {
       expect(data.groupsSettle).toMatchObject({ filtered: false });
     });
 
+    it.each(["charts", "totals"] as const)(
+      "reads no events and no group order for %s that are grouped, as their groups are read one level at a time",
+      async (layout) => {
+        const api = serveCalendarApi({
+          eventGroups: [{ children: [], id: "/0:tag-venus" }],
+        });
+        const data = await loadCalendar({ ...SORTED, layout });
+
+        expect(api.requests.eventPages).toHaveLength(0);
+        expect(api.requests.eventGroups).toHaveLength(0);
+        expect(data.events).toStrictEqual([]);
+        expect(data.groupOrder).toBeNull();
+        expect(data.following).toBeNull();
+        expect(data.emptiness).toBeNull();
+        expect(data.groupsSettle).toMatchObject({ filtered: false });
+      },
+    );
+
+    it.each(["charts", "totals"] as const)(
+      "reads %s without a grouping as before: a first page of events, and no settle",
+      async (layout) => {
+        const api = serveCalendarApi({ tags: [] });
+        const data = await loadCalendar({ ...MARCH, layout });
+
+        expect(api.requests.eventPages).toHaveLength(1);
+        expect(data.groupsSettle).toBeNull();
+      },
+    );
+
     it("reads a month without a grouping as before: its events, and no settle", async () => {
       const api = serveCalendarApi({ tags: [] });
       const data = await loadCalendar({ ...MARCH, layout: "month" });
@@ -603,7 +632,10 @@ describe(loadCalendar, () => {
       });
 
       it("follows no pages on a metric layout, which lists no events", async () => {
-        serveCalendarApi({ events: createBusyEvents(MARCH_12, 1100) });
+        serveCalendarApi({
+          events: createBusyEvents(MARCH_12, 1100),
+          tags: [],
+        });
 
         const data = await loadCalendar({ ...BUSY, layout: "charts" });
 
@@ -613,6 +645,7 @@ describe(loadCalendar, () => {
       it("reads only the first page on a metric layout, whatever it shows", async () => {
         const api = serveCalendarApi({
           events: createBusyEvents("2026-03-11T01:00:00.000Z", 1100),
+          tags: [],
         });
 
         await loadCalendar({
@@ -642,6 +675,7 @@ describe(loadCalendar, () => {
               1,
             ).map((one) => ({ ...one, id: "visible" })),
           ],
+          tags: [],
         });
 
         const data = await loadCalendar({ ...BUSY, layout: "charts" });

@@ -1,46 +1,49 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
+import { useTableOpen } from "../../../../query/use-group-query/hooks/use-table-open/use-table-open";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { MetricsData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
-const DATA: MetricsData = {
-  groups: [
-    {
-      children: [
-        {
-          id: "/0:alpha/1:one",
-          isPreview: false,
-          key: "one",
-          label: "One",
-          level: 1,
-          path: null,
-          rank: null,
-          values: [],
-        },
-      ],
-      id: "/0:alpha",
-      isPreview: false,
-      key: "alpha",
-      label: "Alpha",
-      level: 0,
-      path: null,
-      rank: null,
-      values: [],
-    },
-  ],
-  timezone: "UTC",
-  total: [],
-};
+const TREE: readonly MetricGroup[] = [
+  {
+    children: [
+      {
+        id: "/0:alpha/1:one",
+        isPreview: false,
+        key: "one",
+        label: "One",
+        level: 1,
+        path: null,
+        rank: null,
+        values: [],
+      },
+    ],
+    id: "/0:alpha",
+    isPreview: false,
+    key: "alpha",
+    label: "Alpha",
+    level: 0,
+    path: null,
+    rank: null,
+    values: [],
+  },
+];
+
+/**
+ * The expansion of a tree as a layout holds it: over the table's own open state.
+ */
+function useExpansion(
+  tree: readonly MetricGroup[],
+): ReturnType<typeof useMetricExpansion> {
+  return useMetricExpansion(tree, useTableOpen());
+}
 
 describe(useMetricExpansion, () => {
-  it("shows nothing open until a group is opened or closed, when asked", () => {
-    const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
-    );
+  it("shows nothing open until a group is opened or closed", () => {
+    const { result } = renderHook(() => useExpansion(TREE));
 
     expect(result.current.expanded.size).toBe(0);
 
@@ -52,9 +55,7 @@ describe(useMetricExpansion, () => {
   });
 
   it("opens a group and the one above it", () => {
-    const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
-    );
+    const { result } = renderHook(() => useExpansion(TREE));
 
     act(() => {
       result.current.open("/0:alpha", "/0:alpha/1:one");
@@ -67,9 +68,7 @@ describe(useMetricExpansion, () => {
   });
 
   it("opens nothing for a group the tree does not hold", () => {
-    const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
-    );
+    const { result } = renderHook(() => useExpansion(TREE));
 
     act(() => {
       result.current.open("/0:alpha", "/0:gone");
@@ -78,14 +77,8 @@ describe(useMetricExpansion, () => {
     expect(result.current.expanded.size).toBe(0);
   });
 
-  it("opens nothing before the tree arrives", () => {
-    const { result } = renderHook(() =>
-      useMetricExpansion(
-        undefined,
-        false,
-        useMetricTree().describeMetricGroups,
-      ),
-    );
+  it("opens nothing before any group is loaded", () => {
+    const { result } = renderHook(() => useExpansion([]));
 
     act(() => {
       result.current.open("/0:alpha", "/0:alpha/1:one");

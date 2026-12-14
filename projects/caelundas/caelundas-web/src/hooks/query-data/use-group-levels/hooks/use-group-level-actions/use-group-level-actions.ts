@@ -1,10 +1,7 @@
-import { useCallback, useRef as useReference, useState } from "react";
+import { useCallback, useRef as useReference } from "react";
 
-import {
-  readOpened,
-  toError,
-  toParents,
-} from "../../use-group-levels.utilities";
+import { readOpened, toParents } from "../../use-group-levels.utilities";
+import { useGroupLevelFailure } from "../use-group-level-failure/use-group-level-failure";
 
 import type { GroupLevelReaders } from "../../use-group-levels.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
@@ -20,10 +17,12 @@ export function useGroupLevelActions(
   readers: GroupLevelReaders,
 ): UseGroupLevelActionsResult {
   // 🪝 Hooks
-  const [failure, setFailure] = useState<null | {
-    error: Error;
-    key: string;
-  }>(null);
+  const {
+    clear,
+    fail,
+    failure,
+    retry: retryFailed,
+  } = useGroupLevelFailure(held);
   const reading = useReference(new Set<string>());
 
   // 🏗 Setup
@@ -31,33 +30,32 @@ export function useGroupLevelActions(
   const { readEvents, readLevels } = readers;
 
   // 💪 Handlers
-  const fail = useCallback(
-    (reason: unknown): void => {
-      setFailure({ error: toError(reason), key: latest.current.key });
-    },
-    [latest],
-  );
-
   const expandAll = useCallback(
     async (parent: string, depth: number): Promise<string[]> => {
+      const asked = latest.current.key;
+
       try {
-        return readOpened(
+        const opened = readOpened(
           await readLevels({ depth, page: 1, parents: toParents(parent) }),
         );
+
+        clear(asked, parent);
+
+        return opened;
       } catch (error_) {
-        fail(error_);
+        fail(error_, parent, { depth, kind: "levels" });
 
         return [];
       }
     },
-    [fail, readLevels],
+    [clear, fail, latest, readLevels],
   );
 
   const loadMore = useCallback(
     async (parent: string): Promise<void> => {
       const level = latest.current.store.levels.get(parent);
-
-      const asked = `${latest.current.key}\n${parent}`;
+      const at = latest.current.key;
+      const asked = `${at}\n${parent}`;
 
       // One read of a level at a time: a second ask for the same page would answer the page after it.
       if (
@@ -76,19 +74,21 @@ export function useGroupLevelActions(
           page: level.page.page + 1,
           parents: toParents(parent),
         });
+        clear(at, parent);
       } catch (error_) {
-        fail(error_);
+        fail(error_, parent, { kind: "page" });
       } finally {
         reading.current.delete(asked);
       }
     },
-    [fail, latest, readLevels],
+    [clear, fail, latest, readLevels],
   );
 
   const loadMoreEvents = useCallback(
     async (parent: string): Promise<void> => {
       const kept = latest.current.store.events.get(parent);
-      const asked = `${latest.current.key}\nevents\n${parent}`;
+      const at = latest.current.key;
+      const asked = `${at}\nevents\n${parent}`;
 
       // One read of a group's events at a time, so a second ask does not read the same page twice.
       if (
@@ -103,13 +103,20 @@ export function useGroupLevelActions(
 
       try {
         await readEvents(parent, kept.page.page + 1);
+        clear(at, parent);
       } catch (error_) {
-        fail(error_);
+        fail(error_, parent, { kind: "events" });
       } finally {
         reading.current.delete(asked);
       }
     },
-    [fail, latest, readEvents],
+    [clear, fail, latest, readEvents],
+  );
+
+  const retry = useCallback(
+    (open: ReadonlySet<string>): string | undefined =>
+      retryFailed(open, { expandAll, loadMore, loadMoreEvents }),
+    [expandAll, loadMore, loadMoreEvents, retryFailed],
   );
 
   // ♻️ Lifecycle
@@ -121,5 +128,6 @@ export function useGroupLevelActions(
     fail,
     loadMore,
     loadMoreEvents,
+    retry,
   };
 }

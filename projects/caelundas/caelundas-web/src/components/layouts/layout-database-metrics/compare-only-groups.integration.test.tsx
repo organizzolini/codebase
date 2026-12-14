@@ -1,0 +1,121 @@
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
+import { renderCalendarRoute } from "../../../../testing/render-route";
+
+// Each test renders the whole route, which a loaded continuous integration
+// runner needs seconds for.
+vi.setConfig({ testTimeout: 30_000 });
+
+const GROUP = encodeURIComponent(JSON.stringify([{ field: "tag:tag-body" }]));
+const API = { api: { compareOnlyGroups: true, groupsLikeMetrics: true } };
+
+/**
+ * A link to the layout over the mocked tree, comparing to the days before, with the metrics and the sort given.
+ */
+function link(
+  layout: string,
+  metrics: readonly string[],
+  sort?: readonly object[],
+): string {
+  const order =
+    sort === undefined
+      ? ""
+      : `&sort=${encodeURIComponent(JSON.stringify(sort))}`;
+
+  return `/?layout=${layout}&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
+}
+
+/**
+ * The names of the bars the first chart lists, such as `Alpha: 6`.
+ */
+function readBars(): string[] {
+  return within(screen.getAllByTestId("metric-chart")[0] ?? document.body)
+    .queryAllByTestId("chart-bar")
+    .map((bar) => bar.textContent);
+}
+
+// The mocked API answers Azure as the real one answers a group only the days before had: no events now, its earlier values compared, placed by key among the others.
+describe("compare-only groups", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("draws the group with no events now, in the API's order", async () => {
+    await renderCalendarRoute(link("charts", ["events"]), API);
+
+    await waitFor(() => {
+      expect(readBars().length).toBeGreaterThan(0);
+    }, BUILDER_WAIT);
+
+    expect(readBars()).toStrictEqual(["Alpha: 6", "Azure: 0", "Beta: 4"]);
+  });
+
+  it("keeps the API's order under a sort that is not a metric", async () => {
+    await renderCalendarRoute(
+      link("charts", ["events"], [{ direction: "desc", key: "name" }]),
+      API,
+    );
+
+    await waitFor(() => {
+      expect(readBars().length).toBeGreaterThan(0);
+    }, BUILDER_WAIT);
+
+    expect(readBars()).toStrictEqual(["Alpha: 6", "Azure: 0", "Beta: 4"]);
+  });
+
+  it.each(["asc", "desc"])(
+    "sorts a group with no value for a metric last under a %s metric sort",
+    async (direction) => {
+      await renderCalendarRoute(
+        link(
+          "totals",
+          ["events", "first-start"],
+          [{ direction, key: "metric", metric: "first-start" }],
+        ),
+        API,
+      );
+
+      const start = await screen.findByRole(
+        "article",
+        { name: "First start" },
+        BUILDER_WAIT,
+      );
+
+      await waitFor(() => {
+        expect(
+          within(start).getAllByTestId("event-group-database-totals").length,
+        ).toBeGreaterThan(0);
+      }, BUILDER_WAIT);
+
+      const names = within(start)
+        .getAllByTestId("event-group-database-totals")
+        .map((card) => card.querySelector(".truncate")?.textContent);
+
+      expect(names).toStrictEqual(["Alpha", "Beta", "Azure"]);
+    },
+  );
+
+  it("shows a dash for a metric the group has no value for", async () => {
+    await renderCalendarRoute(link("totals", ["events", "first-start"]), API);
+
+    const start = await screen.findByRole(
+      "article",
+      { name: "First start" },
+      BUILDER_WAIT,
+    );
+
+    await waitFor(() => {
+      expect(within(start).getAllByText("Azure").length).toBeGreaterThan(0);
+    }, BUILDER_WAIT);
+
+    const azure = within(start)
+      .getAllByTestId("event-group-database-totals")
+      .find((card) => card.textContent.startsWith("Azure"));
+
+    expect(
+      within(azure ?? document.body).getAllByTitle("–").length,
+    ).toBeGreaterThan(0);
+  });
+});

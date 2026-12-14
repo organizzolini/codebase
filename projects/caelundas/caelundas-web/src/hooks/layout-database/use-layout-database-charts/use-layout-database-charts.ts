@@ -1,14 +1,10 @@
-import { useMemo } from "react";
-
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
-import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
+import { retryLevels } from "../use-layout-metric-groups/use-layout-metric-groups.utilities";
 
-import { useChartParts } from "./hooks/use-chart-parts/use-chart-parts";
+import { useChartList } from "./hooks/use-chart-list/use-chart-list";
 
-import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type {
-  LayoutChart,
+  UseLayoutDatabaseChartsData,
   UseLayoutDatabaseChartsOptions,
   UseLayoutDatabaseChartsResult,
 } from "./use-layout-database-charts.types";
@@ -20,73 +16,43 @@ import type {
  */
 export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
+  data: Readonly<UseLayoutDatabaseChartsData>,
 ): UseLayoutDatabaseChartsResult {
-  const { compare, groupColors, onSortChange, sort } = options;
+  const { levels, metrics, open, read } = data;
 
   // 🪝 Hooks
-  const {
-    buildChartBars,
-    colorMetricGroups,
-    cycleMetricSort,
-    findChartsNotice,
-    findMetricSortDirection,
-    formatMetricValueCompact,
-    listChartMetrics,
-  } = useChartParts();
-  const { catalog } = useMetricCatalog();
-  // Dates cannot be charted, so a link that names them draws the rest.
-  const metrics = useMemo(
-    () => listChartMetrics(catalog, options.metrics),
-    [catalog, options.metrics, listChartMetrics],
-  );
-  const read = useLayoutMetrics({ ...options, metrics });
-  const { colorGroups, data, open, rows, toggle } = useLayoutMetricGroups(
-    read.data,
-    { rootsUntilTouched: true, sort },
-  );
-  const colors = useMemo(
-    () => colorMetricGroups(colorGroups, groupColors),
-    [colorGroups, groupColors, colorMetricGroups],
-  );
+  const grouped = useLayoutMetricGroups(levels, {
+    open,
+    sort: options.sort,
+  });
+  const { charts, notice } = useChartList({
+    grouped,
+    levels,
+    metrics,
+    properties: options,
+    read,
+  });
 
   // 🏗 Setup
-  const notice = findChartsNotice({ data, rows, status: read.status });
-  const timeZone = data?.timezone ?? options.timeZone;
-  const charts: LayoutChart[] = [];
-  const format = (metric: MetricFieldsFragment, value: null | number): string =>
-    formatMetricValueCompact(metric, value, timeZone);
-
-  // A loop rather than a map keeps the call stack shallow.
-  for (const slug of metrics) {
-    const metric = catalog.bySlug.get(slug);
-
-    if (metric !== undefined) {
-      charts.push({
-        bars: buildChartBars(rows, metric, { colors, compare, format }),
-        metric,
-        onSort:
-          onSortChange === undefined
-            ? undefined
-            : () => {
-                onSortChange(cycleMetricSort(sort, slug));
-              },
-        sortDirection: findMetricSortDirection(sort, slug),
-      });
-    }
-  }
 
   // 💪 Handlers
+  // A retry asks the whole set again, and what did not load of the groups.
+  const refetch = (): void => {
+    read.refetch();
+    retryLevels(levels, grouped.expanded);
+  };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
     charts,
-    error: read.error,
+    error: read.error ?? levels.error ?? undefined,
     notice,
-    open,
-    refetch: read.refetch,
+    open: grouped.open,
+    readError: levels.error,
+    refetch,
     status: read.status,
-    toggle,
+    toggle: grouped.toggle,
   };
 }

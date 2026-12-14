@@ -1,4 +1,9 @@
+import { useChartMetrics } from "../../../hooks/layout-database/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "../../../hooks/layout-database/use-layout-database-charts/use-layout-database-charts";
+import { useMetricRead } from "../../../hooks/layout-database/use-metric-read/use-metric-read";
+import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import { useTableSync } from "../../../hooks/query/use-group-query/hooks/use-table-sync/use-table-sync";
+import { TimelineError } from "../layout-timeline/components/timeline-error/timeline-error";
 
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
@@ -23,11 +28,26 @@ export interface LayoutDatabaseChartsProperties extends MetricLayoutProperties {
 export function LayoutDatabaseCharts(
   properties: Readonly<LayoutDatabaseChartsProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const { className, onPageChange } = properties;
 
   // 🪝 Hooks
-  const { charts, error, notice, open, refetch, status, toggle } =
-    useLayoutDatabaseCharts(properties);
+  const { metrics } = useChartMetrics(properties.metrics);
+  const {
+    open: shared,
+    query,
+    read,
+  } = useMetricRead({ ...properties, metrics });
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
+  useTableSync({ levels, onPageChange, open: shared, query });
+
+  const { charts, error, notice, open, readError, refetch, status, toggle } =
+    useLayoutDatabaseCharts(properties, {
+      levels,
+      metrics,
+      open: shared,
+      read,
+    });
 
   // 🏗 Setup
 
@@ -44,6 +64,12 @@ export function LayoutDatabaseCharts(
       className={className}
       data-testid="layout-database-charts"
     >
+      {notice === undefined ? (
+        <TimelineError
+          error={readError}
+          subject="charts"
+        />
+      ) : null}
       {notice === undefined ? (
         <div className="grid h-full grid-cols-1 content-start gap-4 overflow-y-auto p-4 lg:grid-cols-2">
           {charts.map(({ bars, metric, onSort, sortDirection }) => (

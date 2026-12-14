@@ -26,6 +26,7 @@ const { LEVELS } = vi.hoisted(() => ({
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
     pages: new Map(),
+    retry: vi.fn(),
   },
 }));
 

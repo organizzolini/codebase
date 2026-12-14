@@ -1,5 +1,7 @@
 import { useCalendarColorDerive } from "../../../../query-data/use-calendar-color-derive/use-calendar-color-derive";
 
+import { listColored } from "./use-chart-colors.utilities";
+
 import type { PendingGroup } from "../../../../../components/layouts/layout-database-charts/layout-database-charts.types";
 import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
@@ -50,21 +52,15 @@ export function useChartColors(): UseChartColorsResult {
               index,
               siblingCount: count,
             }));
-      const children = group.children ?? [];
+      const colored = listColored(group);
 
       if (color !== undefined) {
         colors.set(group.id, color);
       }
 
       pending.push(
-        ...children
-          .map((child, childIndex) => ({
-            count: children.length,
-            depth: depth + 1,
-            group: child,
-            index: childIndex,
-            parent: color,
-          }))
+        ...colored
+          .map((entry) => ({ ...entry, depth: depth + 1, parent: color }))
           .toReversed(),
       );
     }

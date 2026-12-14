@@ -119,6 +119,7 @@ function levels(
     loadMore: vi.fn(),
     loadMoreEvents,
     pages: new Map(),
+    retry: vi.fn(),
   };
 }
 

@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import {
   toEventFilterInput,
-  toEventGroupingInput,
   withDateRule,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { useTableNavigation } from "../../layout-database-table/use-table-navigation/use-table-navigation";
@@ -19,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the metrics of the days shown and their change against the period before, and tells the toolbar how to step by days.
+ * Reads the metrics of the whole set over the days shown and their change against the period before, and tells the toolbar how to step by days.
  */
 export function useLayoutMetrics(
   options: Readonly<UseLayoutMetricsOptions>,
@@ -40,7 +39,8 @@ export function useLayoutMetrics(
   const metrics = useMetrics({
     compareToPrevious: query.compare,
     filter: withDateRule(toEventFilterInput(query.filter), read.days),
-    grouping: toEventGroupingInput(query.grouping)?.levels ?? null,
+    // The groups are read one level at a time beside it, so this read is of the whole set only.
+    grouping: null,
     metrics: read.metrics,
   });
   // The totals of the metrics shown only, the others having been read to sort by.
@@ -64,7 +64,9 @@ export function useLayoutMetrics(
   // 🎁 Result
   return {
     data,
+    days: read.days,
     error: metrics.error,
+    readMetrics: read.metrics,
     refetch: metrics.refetch,
     status: metrics.status,
   };

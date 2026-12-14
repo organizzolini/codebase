@@ -21,7 +21,11 @@ import {
 } from "../../src/graphql/generated/mocks";
 import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { serveGraphqlApi } from "../graphql-api";
-import { findMetrics, toMetricGroupNodes } from "../metrics/calendar-metrics";
+import {
+  findMetrics,
+  listMetricParts,
+  toMetricGroupNodes,
+} from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
 import { DERIVED_FACETS } from "./calendar-builders";
@@ -80,6 +84,10 @@ export interface CalendarApiOptions {
    * reads answering as usual.
    */
   catalogError?: string;
+  /**
+   * Adds a group only the previous period had, with no events now.
+   */
+  compareOnlyGroups?: boolean;
   defaultId?: string;
   /**
    * How long every events, page or group page read after the first takes, as a slow connection
@@ -340,7 +348,12 @@ export function serveCalendarApi(
         return {
           eventGroupPages: answerGroupPages(
             options.groupsLikeMetrics === true
-              ? toMetricGroupNodes()
+              ? toMetricGroupNodes(
+                  listMetricParts(
+                    options.emptyGroups,
+                    options.compareOnlyGroups,
+                  ),
+                )
               : buildGroupTree(found, {
                   facets: findFacets(events, tree, roots, {
                     filter: variables.filter,
@@ -349,6 +362,7 @@ export function serveCalendarApi(
                 }),
             found,
             variables,
+            (group) => listPreviews(group, events, tree),
           ),
         };
       });
@@ -379,7 +393,11 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({
-        metrics: findMetrics(variables.input, options.emptyGroups),
+        metrics: findMetrics(
+          variables.input,
+          options.emptyGroups,
+          options.compareOnlyGroups,
+        ),
       }));
     }),
     mockTagRootsQuery(async ({ variables }) => {
@@ -787,6 +805,36 @@ function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
   }
 
   return tags;
+}
+
+/**
+ * The child tags beneath a tag group that its events carry, each with how many of them do.
+ */
+function listPreviews(
+  group: EventGroupNode,
+  events: readonly FixtureEvent[],
+  tree: Tree,
+): { key: string; label: string; path: string; share: number }[] {
+  const ids = new Set(group.events.map((event) => event.id));
+  const own = events.filter((event) => ids.has(event.id));
+  const previews: {
+    key: string;
+    label: string;
+    path: string;
+    share: number;
+  }[] = [];
+
+  for (const [id, tag] of tree.byId) {
+    const share = own.filter((event) =>
+      listEventTags(event, tree).has(id),
+    ).length;
+
+    if (tag.parentId === group.key && share > 0) {
+      previews.push({ key: id, label: tag.name, path: tree.path(id), share });
+    }
+  }
+
+  return previews;
 }
 
 /**

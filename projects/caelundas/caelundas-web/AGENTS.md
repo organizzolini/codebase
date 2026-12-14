@@ -216,11 +216,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   returns their groups, so the same grouping gives the labels the tree has, and a
   metric group exists even with no event.
   `useMetrics` reads the API's `metrics` query through `queryApi`,
-  keyed by its input and keeping the last answer while the next loads;
-  `useLayoutMetrics` adds the sorts, navigation by days and the table's shared
-  open groups (`LayoutGroupsContext`, which both layouts register their group ids
-  in, so open groups carry across Table, Charts and Totals), and
-  `useMetricGroupRows` flattens the tree to the groups shown now. The metric
+  keyed by its input and keeping the last answer while the next loads; it holds
+  the whole set's totals only, as the groups are not read with it.
+  `useLayoutMetrics` adds the sorts and navigation by days. Each layout's top hook reads the
+  groups through `useGroupLevels` with the `metrics` extra (`toMetricQuery`), one level at a time
+  and none open at first: a closed group draws its own bar or card from its `values`,
+  stacked by the child tags it `previews`, and opening it (`LayoutGroupsContext`, written to
+  the link's `open`, so open groups carry across every layout) reads its subgroups, which
+  `useLayoutMetricGroups` takes in the group's place; a group the API has no values for
+  draws as having no data. The loader reads no events for a grouped Charts or Totals.
+  The metric
   catalog is not in this app: `MetricCatalogProvider` (mounted on the page beside
   the other providers) reads the API's `metricCatalog` query once, keeps it in
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
@@ -237,8 +242,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   every group the API returns, empty ones too (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
   picks tags narrows the events through a real Filter rule instead (see below),
-  never by pruning. Colors are shaped from the whole tree
-  (`colorGroups`); a total is the API's, never the visible groups' sum. The
+  never by pruning. Colors are shaped from the groups loaded; a total is the API's, never the visible groups' sum. The
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
@@ -248,11 +252,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
   groups metrics by unit (Counts, Durations, Share of time, Times); the Charts hide
   the `INSTANT` ones; `additive` says a stack adds up to its bar. Every group
-  the API returns also carries its child tags (`isPreview: true`, one level
-  only), so every bar with subgroups stacks by them and a row opens at once; a
-  preview is data of its parent, never a group of the table, so
-  `describeMetricGroups` lists none of them (nor lets the first path open into
-  one) and the shared open groups gain no id. Their Select strip
+  the API returns also carries its child tags as `previews`, so a closed bar stacks
+  by them; a preview is data of its parent, never a group of the table, so
+  the shared open groups gain no id. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root

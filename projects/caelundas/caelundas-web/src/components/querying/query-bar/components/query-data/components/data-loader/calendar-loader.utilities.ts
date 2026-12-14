@@ -124,7 +124,7 @@ export async function loadCalendar(
       events,
       following,
       layout: search.layout,
-      // A grouped table, timeline or month reads its groups itself, so it loads no events to explain.
+      // A grouped table, timeline, month, charts or totals reads its groups itself, so it loads no events to explain.
       readsGroups: isGroupedLayout(search, grouping),
     },
     settle,
@@ -190,7 +190,7 @@ function hasShown(
 }
 
 /**
- * Whether the table, timeline or month lists groups, which it reads one level at a time itself; a link with no layout opens on the month, or the table on a narrow screen, so it does too. The week and day read their events whole for the hour grid, and their all-day rows read the groups.
+ * Whether the layout reads its own groups a level at a time: table, timeline, month, charts, totals.
  */
 function isGroupedLayout(
   search: CalendarSearch,
@@ -200,7 +200,8 @@ function isGroupedLayout(
     (search.layout === undefined ||
       search.layout === "table" ||
       search.layout === "timeline" ||
-      search.layout === "month") &&
+      search.layout === "month" ||
+      isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
 }
