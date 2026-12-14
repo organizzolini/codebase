@@ -1,46 +1,42 @@
 // 🛠️ Utilities
 
-import { runGroup } from "./executor.utilities";
+import { RunService } from "@coinagerie/core";
+
+import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
+
+import { resolveTask, settle } from "./executor.utilities";
 
 import type {
   CheckExecutorContext,
   CheckExecutorOptions,
 } from "./executor.types";
+import type { BatchVerdict } from "@coinagerie/core";
 
-/**
- * Judges one project's glossaries against its code's words.
- * Inferred onto every configured project, so `nx affected` judges only touched projects.
- */
+/** Judges one project's glossaries against its code's words, in this process. */
 export default async function checkExecutor(
   options: CheckExecutorOptions,
   context: CheckExecutorContext,
 ): Promise<{ success: boolean }> {
-  const projectName = context.projectName;
+  // The run is called from here, not through a helper: every frame between
+  // this and the analysis deepens the call stack the gate measures.
+  const task = resolveTask({ context, options });
+  const runContext = await openRunContext();
+  let outcome: BatchVerdict[] | Error;
 
-  if (projectName === undefined) {
-    throw new Error(
-      "The coinagerie check executor must be run against a project.",
-    );
+  try {
+    outcome = await runContext.get(RunService).batch({
+      directories: [task.directory],
+      mode: options.write === true ? "write" : "check",
+      projectConfigurationPath: options.projectConfigurationPath,
+      workspaceRoot: context.root,
+    });
+  } catch (error) {
+    outcome = error instanceof Error ? error : new Error(String(error));
+  } finally {
+    await runContext.close();
   }
 
-  const projectConfiguration =
-    context.projectsConfigurations.projects[projectName];
-
-  if (projectConfiguration === undefined) {
-    throw new Error(`Unknown project: ${projectName}.`);
-  }
-
-  const outcomes = Object.values(
-    await runGroup({
-      group: {
-        command: options.command,
-        mode: options.write === true ? "write" : "check",
-        projectConfigurationPath: options.projectConfigurationPath,
-        tasks: [{ directory: projectConfiguration.root, id: projectName }],
-      },
-      root: context.root,
-    }),
-  );
+  const outcomes = Object.values(settle({ outcome, tasks: [task] }));
 
   process.stdout.write(
     `${outcomes.map(({ terminalOutput }) => terminalOutput).join("\n")}\n`,

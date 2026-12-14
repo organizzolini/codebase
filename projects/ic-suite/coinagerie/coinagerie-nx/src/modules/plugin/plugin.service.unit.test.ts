@@ -206,7 +206,7 @@ describe(PluginService, () => {
       ).toThrow("projectConfigurationPath is required");
     });
 
-    it("runs the command with the configuration path, cached", () => {
+    it("runs the check with the configuration path, cached", () => {
       expect.hasAssertions();
 
       const { root } = build({
@@ -226,7 +226,6 @@ describe(PluginService, () => {
           cache: true,
           executor: "@coinagerie/nx:check",
           options: {
-            command: "coinagerie",
             projectConfigurationPath: "coinagerie.config.ts",
           },
         },
@@ -282,7 +281,7 @@ describe(PluginService, () => {
       ]);
     });
 
-    it("honors a registered target name and command", () => {
+    it("honors a registered target name", () => {
       expect.hasAssertions();
 
       const { root } = build({
@@ -294,7 +293,6 @@ describe(PluginService, () => {
           options: {
             ...OPTIONS,
             checkTargetName: "glossary",
-            command: "pnpm exec coinagerie",
           },
           projectFiles: ["packages/alpha/project.json"],
           workspaceRoot: root,
@@ -303,7 +301,6 @@ describe(PluginService, () => {
 
       expect(Object.keys(targets ?? {})).toStrictEqual(["glossary"]);
       expect(targets?.["glossary"]?.options).toStrictEqual({
-        command: "pnpm exec coinagerie",
         projectConfigurationPath: "coinagerie.config.ts",
       });
     });

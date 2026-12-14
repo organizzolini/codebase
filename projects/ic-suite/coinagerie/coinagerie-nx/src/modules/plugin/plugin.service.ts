@@ -49,7 +49,6 @@ export class PluginService {
           ...pluginOptions.inputs,
         ],
         options: {
-          command: pluginOptions.command,
           projectConfigurationPath: pluginOptions.projectConfigurationPath,
         },
       },

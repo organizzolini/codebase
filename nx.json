@@ -110,7 +110,6 @@
     {
       "exclude": ["package.json"],
       "options": {
-        "command": "SWC_NODE_PROJECT=\"$NX_WORKSPACE_ROOT/configuration/tsconfig.json\" node --import @swc-node/register/esm-register \"$NX_WORKSPACE_ROOT/projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts\"",
         "inputs": [
           "{workspaceRoot}/configuration/ic-suite/coinagerie.config.ts",
           "{workspaceRoot}/projects/ic-suite/coinagerie/*/src/**/!(*.test.*|*.spec.*)"

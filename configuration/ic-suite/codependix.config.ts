@@ -703,12 +703,11 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:coinagerie-nx"] },
         kind: "allow",
         message:
-          "The coinagerie Nx plugin sits on top of the spine `interface <- input, output <- core <- cli`, so `@nx/devkit` never reaches a package that reads a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The coinagerie Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that reads a codebase. It never reaches coinagerie-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "coinagerie-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:coinagerie-cli",
             "name:coinagerie-core",
             "name:coinagerie-input",
             "name:coinagerie-interface",

@@ -3,9 +3,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What coinagerie-core is held to, measured rather than assumed.
  *
- * Seven frames from `VocabularyService.collect` down through discovery's walk
- * into the ignore rules, and nine callees in the tokenizer that reads the
- * most syntax.
+ * Thirteen frames in the deepest stack, which now comes from the run: from
+ * `RunService` through the output layer's glossary parser down to the error
+ * it raises. Nine callees in the tokenizer that reads the most syntax.
  *
  * Set **at** what the gate measured rather than above it: a stack at the
  * limit passes, so the number is a starting point to ratchet down from rather

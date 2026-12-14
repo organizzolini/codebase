@@ -19,7 +19,6 @@ describe("the coinagerie plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@coinagerie"],
     packages: [
-      "@coinagerie/cli",
       "@coinagerie/core",
       "@coinagerie/input",
       "@coinagerie/interface",
@@ -64,7 +63,7 @@ describe("the coinagerie plugin installed from a registry", () => {
   beforeAll(async () => {
     workspace = await registry.runner.createWorkspace({
       dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
-      packages: ["@coinagerie/cli", "@coinagerie/nx"],
+      packages: ["@coinagerie/nx"],
     });
     workspace.registerPlugin("@coinagerie/nx", {
       projectConfigurationPath: "coinagerie.config.mjs",

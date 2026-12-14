@@ -2,8 +2,8 @@ import { ConfigurationPathRequiredError } from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
+  CommandOptionRemovedError,
   DEFAULT_CHECK_TARGET_NAME,
-  DEFAULT_COMMAND,
 } from "./options.constants";
 
 import type { CoinageriePluginOptions, PluginInput } from "./options.types";
@@ -74,11 +74,16 @@ export class OptionsService {
 
   /**
    * Resolves the effective plugin options from an untrusted value, throwing
-   * when the registration names no `projectConfigurationPath`.
+   * when the registration names no `projectConfigurationPath` or still sets
+   * the removed `command`.
    */
   public resolvePluginOptions(options: unknown): CoinageriePluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
+
+    if (record["command"] !== undefined) {
+      throw new CommandOptionRemovedError();
+    }
 
     const projectConfigurationPath = this.readString({
       key: "projectConfigurationPath",
@@ -95,8 +100,6 @@ export class OptionsService {
       checkTargetName:
         this.readString({ key: "checkTargetName", options: record }) ??
         DEFAULT_CHECK_TARGET_NAME,
-      command:
-        this.readString({ key: "command", options: record }) ?? DEFAULT_COMMAND,
       inputs: this.readInputs(record),
       projectConfigurationPath,
     };

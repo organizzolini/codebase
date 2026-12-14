@@ -4035,6 +4035,9 @@ importers:
 
   projects/ic-suite/coinagerie/coinagerie-nx:
     dependencies:
+      '@coinagerie/core':
+        specifier: workspace:*
+        version: link:../coinagerie-core
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface

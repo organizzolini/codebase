@@ -28,13 +28,11 @@ describe(OptionsService, () => {
       expect(
         service.resolvePluginOptions({
           checkTargetName: "glossary",
-          command: "node coinagerie.mjs",
           inputs: ["{workspaceRoot}/GLOSSARY.md"],
           projectConfigurationPath: "configuration/coinagerie.config.ts",
         }),
       ).toStrictEqual({
         checkTargetName: "glossary",
-        command: "node coinagerie.mjs",
         inputs: ["{workspaceRoot}/GLOSSARY.md"],
         projectConfigurationPath: "configuration/coinagerie.config.ts",
       });
@@ -61,8 +59,8 @@ describe(OptionsService, () => {
     );
 
     it.each([
-      ["non-string names", { checkTargetName: 7, command: false }],
-      ["blank names", { checkTargetName: "  ", command: "" }],
+      ["non-string names", { checkTargetName: 7 }],
+      ["blank names", { checkTargetName: "  " }],
     ])("falls back to the default names given %s", (_description, options) => {
       expect.hasAssertions();
       // A typo in a name must not stop the project graph being built.
@@ -73,7 +71,6 @@ describe(OptionsService, () => {
         }),
       ).toStrictEqual({
         checkTargetName: "coinagerie-check",
-        command: "coinagerie",
         inputs: [],
         projectConfigurationPath: PATH,
       });
@@ -84,15 +81,29 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          command: "pnpm exec coinagerie",
+          checkTargetName: "glossary",
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
-        checkTargetName: "coinagerie-check",
-        command: "pnpm exec coinagerie",
+        checkTargetName: "glossary",
         inputs: [],
         projectConfigurationPath: PATH,
       });
+    });
+
+    it.each([
+      ["a command", "pnpm exec coinagerie"],
+      ["a blank command", ""],
+    ])("refuses a registration that still sets %s", (_description, command) => {
+      expect.hasAssertions();
+      expect(() =>
+        service.resolvePluginOptions({
+          command,
+          projectConfigurationPath: PATH,
+        }),
+      ).toThrow(
+        'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
+      );
     });
 
     it.each([
@@ -101,8 +112,8 @@ describe(OptionsService, () => {
       ["non-string entries", ["a", 7, null], ["a"]],
       [
         "input objects, which pass through",
-        ["a", { externalDependencies: ["@coinagerie/cli"] }, [1]],
-        ["a", { externalDependencies: ["@coinagerie/cli"] }],
+        ["a", { externalDependencies: ["@coinagerie/core"] }, [1]],
+        ["a", { externalDependencies: ["@coinagerie/core"] }],
       ],
       ["a bare string", "a", []],
       ["nothing", undefined, []],
