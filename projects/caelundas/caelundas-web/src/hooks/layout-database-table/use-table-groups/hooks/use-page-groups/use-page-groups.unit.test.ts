@@ -34,7 +34,8 @@ describe(usePageGroups, () => {
 
     rerender();
 
-    expect(result.current).toStrictEqual(first);
+    expect(result.current.keepListedGroups).toBe(first.keepListedGroups);
+    expect(result.current.indexListedCounts).toBe(first.indexListedCounts);
   });
 
   it("keeps only the groups listed, with the count listed", () => {

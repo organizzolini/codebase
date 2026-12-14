@@ -71,7 +71,7 @@ describe(useRangeNavigation, () => {
     expect(options.onNavigationChange).toHaveBeenCalledTimes(1);
   });
 
-  describe("createTableNavigation", () => {
+  describe("navigation", () => {
     const navigation = {
       anchor: new Date("2026-03-10T12:00:00.000Z"),
       timeZone: "UTC",
