@@ -2,9 +2,9 @@ import {
   FILE_IMPORTS_MARKDOWN_SUBHEADING,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
   NX_PROJECTS_MARKDOWN_SUBHEADING,
-} from "../graph-run/graph-run.constants";
+} from "../delivery/delivery.constants";
 
-import type { CodependixGraphType } from "@codependix/input";
+import type { CodependixGraphType } from "@codependix/interface";
 
 // 🔐 Private Constants
 

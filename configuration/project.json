@@ -3,6 +3,7 @@
   "implicitDependencies": [
     "!callidescope-input",
     "!codependix-input",
+    "!codependix-interface",
     "!codometer-input",
     "!coinagerie-core",
     "!coinagerie-input",

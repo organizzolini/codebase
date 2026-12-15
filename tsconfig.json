@@ -89,7 +89,7 @@
       "path": "./projects/ic-suite/codependix/codependix-agents/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/codependix/codependix-boundaries/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/codependix/codependix-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-cli/configuration/tsconfig.json"
@@ -102,15 +102,6 @@
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-examples/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-file-imports/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-nestjs-modules/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/codependix/codependix-nx-projects/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/codependix/codependix-nx/configuration/tsconfig.json"

@@ -165,7 +165,7 @@ describe(resolveTsconfigInputs, () => {
   it("names the root tsconfig, without a warning, when the workspace has none", () => {
     expect.hasAssertions();
 
-    // The loader falls back to its defaults; creating the file must still
+    // The compiler falls back to its defaults; creating the file must still
     // invalidate the gate.
     const { inputs, logger } = resolveWorkspace({});
 

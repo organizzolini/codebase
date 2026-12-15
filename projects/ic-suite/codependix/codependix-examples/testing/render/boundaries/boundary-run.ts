@@ -11,12 +11,12 @@ import { fence } from "../document";
 import { buildProjectGraph } from "../graphs/nx-graphs";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
+import type { NestjsRootModule } from "@codependix/core";
 import type {
-  BoundaryCheckOutcome,
   BoundaryReport,
-} from "@codependix/boundaries";
-import type { CodependixBoundaryRule } from "@codependix/input";
-import type { NestjsRootModule } from "@codependix/nestjs-modules";
+  CodependixBoundaryRule,
+} from "@codependix/interface";
+import type { BoundaryCheckOutcome } from "@codependix/output";
 
 // 🏷️ Types
 

@@ -1,13 +1,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { ConfigurationFileNotFoundError } from "@codependix/interface";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ConfigurationLoaderService } from "./configuration-loader.service";
-import { ConfigurationFileNotFoundError } from "./configuration.constants";
 
 describe(ConfigurationLoaderService, () => {
   let service: ConfigurationLoaderService;

@@ -1,0 +1,537 @@
+import { ConfigurationService } from "@codependix/input";
+import { InputError } from "@codependix/interface";
+import { CombinedOutputService, PathReportService } from "@codependix/output";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { BoundaryCheckService } from "../boundaries/modules/boundary-check/boundary-check.service";
+
+import { GraphRunService } from "./modules/graph-run/graph-run.service";
+import { PathQueryService } from "./modules/graph-run/modules/path-query/path-query.service";
+import { RunContextService } from "./modules/run-context/run-context.service";
+import { PATH_MISSING_ARGUMENTS_ERROR } from "./run.constants";
+import { RunService } from "./run.service";
+
+import type { MapRunResult } from "./modules/graph-run/graph-run.types";
+import type { GraphRunContext } from "./modules/run-context/run-context.types";
+import type { RunMode } from "@codependix/interface";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryViolation,
+  JudgedBoundaryFinding,
+} from "@codependix/output";
+
+const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
+  cycle: undefined,
+  level: "nxProjects",
+  message: "layers: a must not depend on b.",
+  projects: ["a"],
+  rule: "layers",
+  scope: "workspace",
+  source: "a",
+  target: "b",
+  verdict: "fail",
+};
+
+const FAILING_OUTCOME: BoundaryCheckOutcome = {
+  failures: [],
+  violations: [VIOLATION],
+};
+
+/** Builds the context `RunContextService.build` resolves, judging the named projects. */
+function buildContext(judged: string[] = []): GraphRunContext {
+  return createMock<GraphRunContext>({
+    selectedProjects: judged.map((name) => ({
+      absoluteRoot: `/workspace/${name}`,
+      name,
+      tags: [],
+    })),
+    workingDirectory: "/workspace",
+  });
+}
+
+/** Builds what `GraphRunService.run` resolves, with no combined data unless named. */
+function buildMapRun(
+  combinedGraphs: MapRunResult["combinedGraphs"] = {},
+): MapRunResult {
+  return { combinedGraphs, outcome: { failures: [], results: [] } };
+}
+
+/** Builds a run mode, defaulting every flag a test does not name. */
+function buildMode(overrides: Partial<RunMode> = {}): RunMode {
+  return {
+    checksBoundaries: false,
+    checksReports: false,
+    writes: true,
+    ...overrides,
+  };
+}
+
+describe(RunService, () => {
+  let boundaryCheckService: BoundaryCheckService;
+  let combinedOutputService: CombinedOutputService;
+  let configurationService: ConfigurationService;
+  let graphRunService: GraphRunService;
+  let pathQueryService: PathQueryService;
+  let pathReportService: PathReportService;
+  let runContextService: RunContextService;
+  let service: RunService;
+
+  /** Hands the service a mode, as the configuration service would resolve one. */
+  function selectMode(overrides: Partial<RunMode> = {}): void {
+    const mode = buildMode(overrides);
+
+    vi.mocked(configurationService.selectMode).mockResolvedValue({
+      errors: [],
+      mode,
+    });
+    vi.mocked(configurationService.touchesFiles).mockReturnValue(
+      mode.checksReports || mode.writes,
+    );
+  }
+
+  beforeEach(() => {
+    boundaryCheckService = createMock<BoundaryCheckService>();
+    combinedOutputService = createMock<CombinedOutputService>();
+    configurationService = createMock<ConfigurationService>();
+    graphRunService = createMock<GraphRunService>();
+    pathQueryService = createMock<PathQueryService>();
+    pathReportService = createMock<PathReportService>();
+    runContextService = createMock<RunContextService>();
+    service = new RunService(
+      boundaryCheckService,
+      combinedOutputService,
+      configurationService,
+      graphRunService,
+      pathQueryService,
+      pathReportService,
+      runContextService,
+    );
+
+    vi.mocked(runContextService.build).mockResolvedValue(buildContext());
+    vi.mocked(runContextService.findUnmatchedSelection).mockReturnValue({
+      projects: [],
+      tags: [],
+    });
+    vi.mocked(graphRunService.run).mockResolvedValue(buildMapRun());
+    vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
+      errors: [],
+      format: "markdown",
+    });
+    vi.mocked(boundaryCheckService.run).mockResolvedValue({
+      failures: [],
+      violations: [],
+    });
+    vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
+      "codependix.config.ts",
+    );
+    selectMode();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(RunService, {
+      mocks: [
+        BoundaryCheckService,
+        CombinedOutputService,
+        ConfigurationService,
+        GraphRunService,
+        PathQueryService,
+        PathReportService,
+        RunContextService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(RunService);
+  });
+
+  describe("mapGraphs", () => {
+    it("rejects the command line without attempting anything", async () => {
+      vi.mocked(configurationService.selectMode).mockResolvedValue({
+        errors: ["--check needs a value."],
+        mode: buildMode({ writes: false }),
+      });
+
+      const run = await service.mapGraphs({ check: true }, "/workspace");
+
+      expect(run.rejections).toStrictEqual(["--check needs a value."]);
+      expect(runContextService.build).not.toHaveBeenCalled();
+      expect(graphRunService.run).not.toHaveBeenCalled();
+      expect(boundaryCheckService.run).not.toHaveBeenCalled();
+    });
+
+    it("combines a --format rejection with a --check rejection", async () => {
+      vi.mocked(configurationService.selectMode).mockResolvedValue({
+        errors: ["--check needs a value."],
+        mode: buildMode({ writes: false }),
+      });
+      vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
+        errors: ['--format does not accept "yaml".'],
+        format: "markdown",
+      });
+
+      const run = await service.mapGraphs(
+        { check: true, format: "yaml" },
+        "/workspace",
+      );
+
+      expect(run.rejections).toStrictEqual([
+        "--check needs a value.",
+        '--format does not accept "yaml".',
+      ]);
+    });
+
+    it("hands the options to the configuration service for the mode", async () => {
+      await service.mapGraphs({ directory: "packages/logging" }, "/workspace");
+
+      expect(configurationService.selectMode).toHaveBeenCalledWith({
+        directory: "packages/logging",
+      });
+    });
+
+    it("carries what mode resolution threw", async () => {
+      const error = new InputError("a run mode is required");
+
+      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+
+      const run = await service.mapGraphs({}, "/workspace");
+
+      expect(run.failure).toStrictEqual({ error });
+      expect(run.rejections).toStrictEqual([]);
+      expect(graphRunService.run).not.toHaveBeenCalled();
+    });
+
+    it("asks the configuration package to require the --config flag", async () => {
+      await service.mapGraphs({ config: "named.config.ts" }, "/workspace");
+
+      expect(
+        configurationService.requireConfigurationPath,
+      ).toHaveBeenCalledWith("named.config.ts", "`--config` flag");
+    });
+
+    it("carries a refused configuration path without building a context", async () => {
+      const error = new Error("a configuration path is required");
+
+      vi.mocked(
+        configurationService.requireConfigurationPath,
+      ).mockImplementation(() => {
+        throw error;
+      });
+
+      const run = await service.mapGraphs({}, "/workspace");
+
+      expect(run.failure).toStrictEqual({ error });
+      expect(runContextService.build).not.toHaveBeenCalled();
+    });
+
+    it("builds a write context once and hands it to both passes", async () => {
+      selectMode({ checksBoundaries: true, writes: true });
+
+      await service.mapGraphs({ directory: "/elsewhere" }, "/workspace");
+
+      expect(runContextService.build).toHaveBeenCalledExactlyOnceWith({
+        configuration: "codependix.config.ts",
+        mode: "write",
+        options: { directory: "/elsewhere" },
+        workingDirectory: "/elsewhere",
+      });
+      expect(graphRunService.run).toHaveBeenCalledTimes(1);
+      expect(boundaryCheckService.run).toHaveBeenCalledTimes(1);
+    });
+
+    it("resolves the directory against the working directory", async () => {
+      await service.mapGraphs({ directory: "packages" }, "/workspace");
+
+      expect(runContextService.build).toHaveBeenCalledWith(
+        expect.objectContaining({ workingDirectory: "/workspace/packages" }),
+      );
+    });
+
+    it("builds a check-mode context when the run writes nothing", async () => {
+      selectMode({ checksReports: true, writes: false });
+
+      await service.mapGraphs({}, "/workspace");
+
+      expect(runContextService.build).toHaveBeenCalledWith({
+        configuration: "codependix.config.ts",
+        mode: "check",
+        options: {},
+        workingDirectory: "/workspace",
+      });
+    });
+
+    it("hands the graph-type toggles and dependency closure to the context", async () => {
+      await service.mapGraphs(
+        { dependencies: false, fileImports: false },
+        "/workspace",
+      );
+
+      expect(runContextService.build).toHaveBeenCalledWith(
+        expect.objectContaining({
+          options: { dependencies: false, fileImports: false },
+        }),
+      );
+    });
+
+    it("runs no export when only boundaries are checked", async () => {
+      selectMode({ checksBoundaries: true, writes: false });
+
+      const run = await service.mapGraphs(
+        { check: "boundaries" },
+        "/workspace",
+      );
+
+      expect(graphRunService.run).not.toHaveBeenCalled();
+      expect(run.exportRun).toBeUndefined();
+      expect(run.boundaryOutcome).toStrictEqual({
+        failures: [],
+        violations: [],
+      });
+    });
+
+    it("judges no boundary when only exports are checked", async () => {
+      selectMode({ checksReports: true, writes: false });
+
+      const run = await service.mapGraphs({ check: "reports" }, "/workspace");
+
+      expect(boundaryCheckService.run).not.toHaveBeenCalled();
+      expect(run.boundaryOutcome).toBeUndefined();
+      expect(run.exportRun).toStrictEqual(buildMapRun());
+    });
+
+    it("carries the unmatched selection and the judged projects", async () => {
+      vi.mocked(runContextService.build).mockResolvedValue(
+        buildContext(["b", "a"]),
+      );
+      vi.mocked(runContextService.findUnmatchedSelection).mockReturnValue({
+        projects: ["typo"],
+        tags: [],
+      });
+
+      const run = await service.mapGraphs({}, "/workspace");
+
+      expect(run.unmatched).toStrictEqual({ projects: ["typo"], tags: [] });
+      expect(run.selectedProjects.map((project) => project.name)).toStrictEqual(
+        ["b", "a"],
+      );
+    });
+
+    it("carries a refused --include as the failure, keeping nothing else", async () => {
+      const error = new InputError("--include overrides nothing declared.");
+
+      vi.mocked(runContextService.build).mockRejectedValue(error);
+
+      const run = await service.mapGraphs({ include: ["a/**"] }, "/workspace");
+
+      expect(run.failure).toStrictEqual({ error });
+      expect(run.unmatched).toBeUndefined();
+      expect(graphRunService.run).not.toHaveBeenCalled();
+    });
+
+    it("keeps what ran before a pass threw", async () => {
+      selectMode({ checksBoundaries: true, writes: true });
+      vi.mocked(boundaryCheckService.run).mockRejectedValue("boom");
+
+      const run = await service.mapGraphs({}, "/workspace");
+
+      expect(run.failure).toStrictEqual({ error: "boom" });
+      expect(run.exportRun).toStrictEqual(buildMapRun());
+      expect(run.unmatched).toStrictEqual({ projects: [], tags: [] });
+    });
+
+    it("prints and writes the combined output whenever the export pass ran", async () => {
+      const graphs = {
+        nxProjects: { json: { projectNames: [] }, markdown: "```mermaid\n```" },
+      };
+
+      vi.mocked(graphRunService.run).mockResolvedValue(buildMapRun(graphs));
+
+      await service.mapGraphs(
+        { jsonOutput: "combined.json", markdownOutput: "combined.md" },
+        "/workspace",
+      );
+
+      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith({
+        boundaries: undefined,
+        format: "markdown",
+        graphs,
+        jsonOutputPath: "combined.json",
+        markdownOutputPath: "combined.md",
+        workingDirectory: "/workspace",
+      });
+    });
+
+    it("never prints combined output for a boundaries-only run that asked for none", async () => {
+      selectMode({ checksBoundaries: true, writes: false });
+      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
+
+      await service.mapGraphs({ check: "boundaries" }, "/workspace");
+
+      expect(combinedOutputService.run).not.toHaveBeenCalled();
+    });
+
+    it("prints a boundaries-only run's findings when --format was given", async () => {
+      selectMode({ checksBoundaries: true, writes: false });
+      vi.mocked(runContextService.build).mockResolvedValue(
+        buildContext(["b", "a"]),
+      );
+      vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
+        errors: [],
+        format: "json",
+      });
+      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
+
+      await service.mapGraphs(
+        { check: "boundaries", format: "json" },
+        "/workspace",
+      );
+
+      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith({
+        boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
+        format: "json",
+        graphs: {},
+        jsonOutputPath: undefined,
+        markdownOutputPath: undefined,
+        workingDirectory: "/workspace",
+      });
+    });
+
+    it.each([
+      ["--json-output", { jsonOutput: "boundaries.json" }],
+      ["--markdown-output", { markdownOutput: "boundaries.md" }],
+    ])(
+      "prints a boundaries-only run's findings when %s was given",
+      async (_flag, flag) => {
+        selectMode({ checksBoundaries: true, writes: false });
+        vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
+
+        await service.mapGraphs({ check: "boundaries", ...flag }, "/workspace");
+
+        expect(combinedOutputService.run).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("carries the boundaries and the exports in one combined document", async () => {
+      selectMode({ checksBoundaries: true, writes: true });
+      vi.mocked(runContextService.build).mockResolvedValue(
+        buildContext(["b", "a"]),
+      );
+      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
+      vi.mocked(graphRunService.run).mockResolvedValue(
+        buildMapRun({ nxProjects: { json: {}, markdown: "diagram" } }),
+      );
+
+      await service.mapGraphs({ format: "json" }, "/workspace");
+
+      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
+          graphs: { nxProjects: { json: {}, markdown: "diagram" } },
+        }),
+      );
+    });
+
+    it("leaves the boundaries out of an export run that asked for no output", async () => {
+      selectMode({ checksBoundaries: true, writes: true });
+      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
+      vi.mocked(graphRunService.run).mockResolvedValue(
+        buildMapRun({ nxProjects: { json: {}, markdown: "diagram" } }),
+      );
+
+      await service.mapGraphs({}, "/workspace");
+
+      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ boundaries: undefined }),
+      );
+    });
+  });
+
+  describe("findPath", () => {
+    beforeEach(() => {
+      vi.mocked(pathReportService.resolveFormat).mockImplementation((format) =>
+        format === "invalid-fmt"
+          ? { errors: ["--format does not accept it."], format: "markdown" }
+          : { errors: [], format: "markdown" },
+      );
+      vi.mocked(pathReportService.render).mockReturnValue("`app` → `lib`");
+    });
+
+    it("rejects when fewer than two positional arguments are passed", async () => {
+      const run = await service.findPath(["only-one"], {}, "/workspace");
+
+      expect(run.rejections).toStrictEqual([PATH_MISSING_ARGUMENTS_ERROR]);
+      expect(run.content).toBeUndefined();
+    });
+
+    it("rejects when the format is invalid", async () => {
+      const run = await service.findPath(
+        ["a", "b"],
+        { format: "invalid-fmt" },
+        "/workspace",
+      );
+
+      expect(run.rejections).toStrictEqual(["--format does not accept it."]);
+      expect(runContextService.build).not.toHaveBeenCalled();
+    });
+
+    it("queries a check-mode context and renders the report", async () => {
+      const context = buildContext();
+      const results = { nxProjects: { from: "app", path: ["app"], to: "lib" } };
+
+      vi.mocked(runContextService.build).mockResolvedValue(context);
+      vi.mocked(pathQueryService.query).mockResolvedValue(results);
+
+      const run = await service.findPath(
+        ["app", "lib"],
+        { config: "named.config.ts", directory: "packages" },
+        "/workspace",
+      );
+
+      expect(
+        configurationService.requireConfigurationPath,
+      ).toHaveBeenCalledWith("named.config.ts", "`--config` flag");
+      expect(runContextService.build).toHaveBeenCalledWith({
+        configuration: "codependix.config.ts",
+        mode: "check",
+        options: { config: "named.config.ts", directory: "packages" },
+        workingDirectory: "/workspace/packages",
+      });
+      expect(pathQueryService.query).toHaveBeenCalledWith({
+        context,
+        from: "app",
+        to: "lib",
+      });
+      expect(pathReportService.render).toHaveBeenCalledWith({
+        format: "markdown",
+        results,
+      });
+      expect(run).toStrictEqual({ content: "`app` → `lib`", rejections: [] });
+    });
+
+    it("throws what a refused configuration path raised", async () => {
+      const error = new Error("a configuration path is required");
+
+      vi.mocked(
+        configurationService.requireConfigurationPath,
+      ).mockImplementation(() => {
+        throw error;
+      });
+
+      await expect(
+        service.findPath(["app", "lib"], {}, "/workspace"),
+      ).rejects.toBe(error);
+      expect(runContextService.build).not.toHaveBeenCalled();
+    });
+
+    it("throws what building the context raised", async () => {
+      const error = new Error("Failed query");
+
+      vi.mocked(runContextService.build).mockRejectedValue(error);
+
+      await expect(
+        service.findPath(["app", "lib"], {}, "/workspace"),
+      ).rejects.toBe(error);
+    });
+  });
+});

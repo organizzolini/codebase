@@ -1,6 +1,4 @@
-import path from "node:path";
-
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   captureOutput,
@@ -16,7 +14,11 @@ import type { GateExecutorOptions } from "./executor.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
-/** Long enough for one cold command-line boot on a slow CI runner. */
+vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
+  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
+}));
+
+/** Long enough for one cold run on a slow CI runner. */
 const RUN_TIMEOUT = 180_000;
 
 /**
@@ -96,17 +98,7 @@ function writeFixtureWorkspace(workspaceRoot: string): void {
         },
       ],
     }),
-    // The loader reads the compiler options beside the working directory, and
-    // the command line's own sources need decorator metadata emitted.
-    "tsconfig.json": JSON.stringify({
-      extends: path.relative(
-        workspaceRoot,
-        path.resolve(
-          import.meta.dirname,
-          "../../../configuration/tsconfig.json",
-        ),
-      ),
-    }),
+    "tsconfig.json": JSON.stringify({}),
   });
 }
 
@@ -115,10 +107,10 @@ describe("gate executor against a fixture workspace", () => {
   let workspaceRoot: string;
   let output: CapturedOutput;
 
-  /** Everything the command line printed to either stream. */
+  /** Everything the gate printed to either stream. */
   const printed = (): string => output.stdout() + output.stderr();
 
-  /** Runs the real executor, collecting everything the command line printed. */
+  /** Runs the real executor, collecting everything it printed. */
   async function runGate(args: {
     options?: GateExecutorOptions;
     projectName: string;
@@ -168,13 +160,8 @@ describe("gate executor against a fixture workspace", () => {
   });
 
   beforeEach(() => {
-    // A spawned process inherits FORCE_COLOR, and the logger would then
-    // interleave ANSI codes with the text asserted on below.
-    overrideEnvironment({
-      FORCE_COLOR: "0",
-      SWC_NODE_PROJECT: undefined,
-      TS_NODE_PROJECT: undefined,
-    });
+    // The logger would interleave ANSI codes with the text asserted on below.
+    overrideEnvironment({ FORCE_COLOR: "0" });
     output = captureOutput();
   });
 
@@ -279,7 +266,7 @@ describe("gate executor against a fixture workspace", () => {
       const batched = await runBatch(["a", "b", "c"]);
 
       // The equivalence the batch rests on: batching changes how many times
-      // the command line starts, never what any project is told.
+      // the run starts, never what any project is told.
       for (const projectName of ["a", "b", "c"]) {
         const alone = await runGate({ projectName });
 

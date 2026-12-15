@@ -10,7 +10,7 @@ import { resolveToolInputs } from "./plugin-inputs.utilities";
 
 import type { ToolInputsLogger } from "./plugin.types";
 
-/** This repository's root, which holds `@codependix/cli` as a workspace package. */
+/** This repository's root, which holds `@codependix/core` as a workspace package. */
 const WORKSPACE_ROOT = path.resolve(
   import.meta.dirname,
   "../../../../../../..",
@@ -34,20 +34,20 @@ function link(args: { from: string; name: string; to: string }): void {
 }
 
 /**
- * Writes a consumer that installed the command line from a registry: a real
+ * Writes a consumer that installed the analysis from a registry: a real
  * directory inside `node_modules`, not a link into the workspace.
  */
 function writeConsumer(root: string): void {
   writePackage({
-    directory: path.join(root, "node_modules/@codependix/cli"),
+    directory: path.join(root, "node_modules/@codependix/core"),
     manifest: {
       dependencies: {
-        "@codependix/boundaries": "0.0.6",
+        "@codependix/input": "0.0.6",
         "@codependix/interface": "0.0.6",
         zod: "^4.0.0",
       },
       main: "./src/index.js",
-      name: "@codependix/cli",
+      name: "@codependix/core",
     },
   });
 }
@@ -72,7 +72,7 @@ function writeWorkspace(root: string): void {
   const exportsEntry = { exports: { ".": { default: "./src/index.js" } } };
 
   writePackage({
-    directory: path.join(packages, "cli"),
+    directory: path.join(packages, "core"),
     manifest: {
       dependencies: {
         "@codependix/interface": "workspace:*",
@@ -82,11 +82,11 @@ function writeWorkspace(root: string): void {
       },
       devDependencies: { "@codebase/observability": "workspace:*" },
       main: "./src/index.js",
-      name: "@codependix/cli",
+      name: "@codependix/core",
     },
   });
   writePackage({
-    directory: path.join(packages, "core"),
+    directory: path.join(packages, "interface"),
     manifest: {
       ...exportsEntry,
       dependencies: { "@codebase/observability": "workspace:*" },
@@ -104,12 +104,16 @@ function writeWorkspace(root: string): void {
   });
   writeFileTree(packages, { "misnamed/src/package.json": "{" });
 
-  link({ from: root, name: "@codependix/cli", to: path.join(packages, "cli") });
+  link({
+    from: root,
+    name: "@codependix/core",
+    to: path.join(packages, "core"),
+  });
   for (const [from, name, to] of [
-    ["cli", "@codependix/interface", "core"],
-    ["cli", "@codebase/observability", "logging"],
+    ["core", "@codependix/interface", "interface"],
     ["core", "@codebase/observability", "logging"],
-    ["cli", "@codependix/misnamed", "misnamed"],
+    ["interface", "@codebase/observability", "logging"],
+    ["core", "@codependix/misnamed", "misnamed"],
   ] as const) {
     link({
       from: path.join(packages, from),
@@ -135,9 +139,9 @@ describe(resolveToolInputs, () => {
     // command line at all cannot be written inside this repository: Node
     // would climb out of it and find the repository's own.
     writeFileTree(brokenRoot, {
-      "node_modules/@codependix/cli/package.json": JSON.stringify({
+      "node_modules/@codependix/core/package.json": JSON.stringify({
         main: "./absent.js",
-        name: "@codependix/cli",
+        name: "@codependix/core",
       }),
     });
   });
@@ -157,13 +161,13 @@ describe(resolveToolInputs, () => {
     return { inputs, logger };
   }
 
-  it("names the command line and every workspace package it reaches, each once, in a stable order", () => {
+  it("names the analysis and every workspace package it reaches, each once, in a stable order", () => {
     expect.hasAssertions();
 
     // `{workspaceRoot}` file globs rather than `{ input, projects }`: Nx's
     // affected computation follows the former and ignores the latter.
     expect(resolveFrom(workspaceRoot).inputs).toStrictEqual(
-      ["cli", "core", "logging"].flatMap((name) => [
+      ["core", "interface", "logging"].flatMap((name) => [
         `{workspaceRoot}/packages/${name}/package.json`,
         `{workspaceRoot}/packages/${name}/src/**/!(*.test.*|*.spec.*)`,
       ]),
@@ -178,7 +182,7 @@ describe(resolveToolInputs, () => {
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining("@codependix/misnamed, @codependix/missing"),
     );
-    expect(isInput(inputs, "packages/cli/src/main.ts")).toBe(true);
+    expect(isInput(inputs, "packages/core/src/main.ts")).toBe(true);
     expect(isInput(inputs, "packages/logging/src/index.ts")).toBe(true);
   });
 
@@ -189,30 +193,30 @@ describe(resolveToolInputs, () => {
 
     // Matched as Nx's affected computation matches them — one positive glob
     // each, since it ignores negated inputs outright.
-    expect(isInput(inputs, "packages/core/src/a/a.service.ts")).toBe(true);
+    expect(isInput(inputs, "packages/interface/src/a/a.service.ts")).toBe(true);
     expect(isInput(inputs, "tsconfig.json")).toBe(false);
-    expect(isInput(inputs, "packages/core/tsconfig.json")).toBe(false);
-    expect(isInput(inputs, "packages/core/src/a/a.service.unit.test.ts")).toBe(
+    expect(isInput(inputs, "packages/interface/tsconfig.json")).toBe(false);
+    expect(
+      isInput(inputs, "packages/interface/src/a/a.service.unit.test.ts"),
+    ).toBe(false);
+    expect(isInput(inputs, "packages/interface/src/a/a.service.spec.ts")).toBe(
       false,
     );
-    expect(isInput(inputs, "packages/core/src/a/a.service.spec.ts")).toBe(
-      false,
-    );
-    expect(isInput(inputs, "packages/core/testing/mocks.ts")).toBe(false);
+    expect(isInput(inputs, "packages/interface/testing/mocks.ts")).toBe(false);
   });
 
   it("names the installed command line and its codependix packages outside the workspace", () => {
     expect.hasAssertions();
 
-    // A workspace that does not contain `@codependix/cli` installed it from
+    // A workspace that does not contain `@codependix/core` installed it from
     // a registry, so its version — not its files — is what changes.
     const { inputs, logger } = resolveFrom(consumerRoot);
 
     expect(inputs).toStrictEqual([
       {
         externalDependencies: [
-          "@codependix/boundaries",
-          "@codependix/cli",
+          "@codependix/core",
+          "@codependix/input",
           "@codependix/interface",
         ],
       },
@@ -220,7 +224,7 @@ describe(resolveToolInputs, () => {
     expect(logger.warn).not.toHaveBeenCalled();
   });
 
-  it("names nothing rather than throwing when the command line cannot be found, and says so", () => {
+  it("names nothing rather than throwing when the analysis cannot be found, and says so", () => {
     expect.hasAssertions();
 
     const { inputs, logger } = resolveFrom(brokenRoot);
@@ -229,7 +233,7 @@ describe(resolveToolInputs, () => {
     // every command in the workspace.
     expect(inputs).toStrictEqual([]);
     expect(logger.warn).toHaveBeenCalledWith(
-      expect.stringContaining("@codependix/cli"),
+      expect.stringContaining("@codependix/core"),
     );
   });
 
@@ -246,11 +250,11 @@ describe(resolveToolInputs, () => {
       }),
     ).toStrictEqual([]);
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("@codependix/cli"),
+      expect.stringContaining("@codependix/core"),
     );
   });
 
-  it("resolves the command line this plugin itself depends on by default", () => {
+  it("resolves the analysis this plugin itself depends on by default", () => {
     expect.hasAssertions();
 
     expect(
@@ -259,7 +263,32 @@ describe(resolveToolInputs, () => {
         workspaceRoot: WORKSPACE_ROOT,
       }),
     ).toContain(
-      "{workspaceRoot}/projects/ic-suite/codependix/codependix-cli/package.json",
+      "{workspaceRoot}/projects/ic-suite/codependix/codependix-core/package.json",
     );
+  });
+
+  it("covers the source of codependix-core, and of the packages it reaches, but not its tests, by default", () => {
+    expect.hasAssertions();
+
+    const inputs = resolveToolInputs({
+      logger: createMock<ToolInputsLogger>(),
+      workspaceRoot: WORKSPACE_ROOT,
+    });
+    const core = "projects/ic-suite/codependix/codependix-core/src/modules";
+
+    expect(isInput(inputs, `${core}/run/run.service.ts`)).toBe(true);
+    expect(isInput(inputs, `${core}/run/run.service.unit.test.ts`)).toBe(false);
+    expect(
+      isInput(
+        inputs,
+        "projects/ic-suite/codependix/codependix-input/src/index.ts",
+      ),
+    ).toBe(true);
+    expect(
+      isInput(
+        inputs,
+        "projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts",
+      ),
+    ).toBe(false);
   });
 });

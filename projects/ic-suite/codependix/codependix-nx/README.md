@@ -41,19 +41,24 @@ Register it in `nx.json`:
 }
 ```
 
-| Option | Meaning |
-| ------ | ------- |
-| `configurationPath` | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path |
-| `projectConfigurationPath` | **Required.** Where each project's own configuration file sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
-| `projectTsconfigPath` | **Required.** Where each project's TypeScript configuration sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
-| `gateTargetName` | Name of the inferred gate target. `codependix-bound` when omitted |
+| Option                     | Meaning                                                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath`        | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path                                                                          |
+| `projectConfigurationPath` | **Required.** Where each project's own configuration file sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path   |
+| `projectTsconfigPath`      | **Required.** Where each project's TypeScript configuration sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
+| `gateTargetName`           | Name of the inferred gate target. `codependix-bound` when omitted                                                                                                                                                               |
 
-The gate runs the command line under the `@swc-node/register` hooks, which
-this plugin depends on and registers itself — the workspace does not need to
-install them. The workspace root does need a `tsconfig.json` that emits
-decorator metadata: the hooks read it from the working directory, the
-boundary check boots NestJS containers from their TypeScript sources, and
-constructor injection reads that metadata.
+The gate runs `@codependix/core`'s run in the Nx process, so the workspace
+installs nothing but this plugin. The run imports each NestJS project's
+TypeScript sources and constructor injection there reads decorator metadata,
+so this plugin registers swc's ESM loader (`@swc-node/register/esm`) once per
+process to load the analyzed NestJS modules with decorator metadata. That loader
+stays for the rest of the Nx process and also applies to other `.ts` imports in
+it, and Node prints one DEP0205 deprecation warning per process. The CommonJS
+hook is registered for each run and unregistered when the last overlapping run
+ends. The batch executor runs its configuration groups sequentially. The workspace
+root does need a `tsconfig.json` that emits decorator metadata: the hooks read
+it from the working directory.
 
 ## Usage
 
@@ -70,23 +75,12 @@ nx affected -t codependix-bound                  # only what changed
 
 ### The gate
 
-Each gate runs, from the workspace root:
-
-```bash
-node --import <file URL of @codependix/nx/loader> <@codependix/cli/main> \
-  map --directory <workspaceRoot> --config <configuration> \
-  --check boundaries --projects <project>
-```
-
-`@codependix/nx/loader` registers the `@swc-node/register` hooks resolved from
-this plugin's own location. The hook's own `@swc-node/register/esm-register`
-would resolve them from the working directory instead — the consumer's root,
-where a package manager such as pnpm does not expose this plugin's
-dependencies. The loader and the command line's entry are both resolved
-through package exports, so the same gate runs the TypeScript sources inside
-this workspace and the built `dist/` files from an installed copy. Its output
-is streamed to the task as it arrives, and the task passes only when it exits
-zero.
+Each gate opens a NestJS application context over `@codependix/core`'s run
+module, runs the equivalent of `codependix map --check boundaries --projects
+<project> --config <configuration>` from the workspace root, and closes the
+context afterwards, a failed run included. No child process is spawned and
+`@codependix/cli` is never loaded. The run's findings come back as values, not
+parsed output, and the task passes only when none is charged to its project.
 
 **A dependency's broken boundary is that dependency's gate's business.** The
 graphs are built over the project and everything it depends on, so a cycle
@@ -96,19 +90,19 @@ fails the dependency's own gate instead.
 
 The target is cached. Its inputs are the project's own sources and its
 dependencies' (`default`, `^default`), the workspace configuration the rules
-live in, the project's own configuration file at `projectConfigurationPath`, its tsconfig at `projectTsconfigPath`, and the codependix command
-line itself — because no judged project depends on the code that decides its
+live in, the project's own configuration file at `projectConfigurationPath`, its tsconfig at `projectTsconfigPath`, and the codependix run
+itself — because no judged project depends on the code that decides its
 verdict, a change to that code would otherwise replay every cached pass:
 
-- When `@codependix/cli` is a package of the same workspace, two
+- When `@codependix/core` is a package of the same workspace, two
   `{workspaceRoot}` inputs for it and for every workspace package it reaches
   through `workspace:` dependencies: `<package>/package.json` and
   `<package>/src/**/!(*.test.*|*.spec.*)` — the sources without their tests,
-  so a test-only edit to the command line invalidates no gate beyond that
+  so a test-only edit to the run invalidates no gate beyond that
   package's own and its dependents'. File globs
   rather than `{ "input", "projects" }` inputs, because Nx's affected
   computation follows `{workspaceRoot}` globs and ignores the latter — so a
-  branch that changes the command line's sources selects every gate, and one
+  branch that changes the run's sources selects every gate, and one
   that changes only its tests does not. The tests are excluded inside the
   glob rather than by a `!`-prefixed input, which the affected computation
   ignores.
@@ -118,7 +112,7 @@ verdict, a change to that code would otherwise replay every cached pass:
   everything it depends on, so the `@codependix/*` packages beneath those are
   covered too.
 - In either case, `{workspaceRoot}/tsconfig.json` and every tsconfig it
-  `extends`. The loader (`@swc-node/register`) takes its compiler options —
+  `extends`. The hooks (`@swc-node/register`) take its compiler options —
   `emitDecoratorMetadata` among them, which decides how NestJS sources
   compile — from `SWC_NODE_PROJECT` or `TS_NODE_PROJECT`, else from the
   `tsconfig.json` in the gate's working directory, the workspace root, and
@@ -153,9 +147,9 @@ verdict, a change to that code would otherwise replay every cached pass:
 Each workspace package is resolved on its own, through its entry rather than
 its manifest, so one that cannot be resolved costs only its own inputs: Nx's
 logger warns naming it, and every other package keeps its inputs. If the
-command line itself cannot be resolved while the graph is built, the tool
+run itself cannot be resolved while the graph is built, the tool
 inputs are left out and the warning names it — never failing the graph. The
-tsconfig chain is resolved apart from the command line, so either failing
+tsconfig chain is resolved apart from the run, so either failing
 keeps the other's inputs. The
 target declares no `configurations`, so an aggregator run with
 `--configuration=check` falls through to the defaults.
@@ -177,12 +171,12 @@ nx run lexico-api:codependix-bound --projects=lexico-db,lexico-api
 nx run logging:codependix-bound --tags=type:package --dependencies=false
 ```
 
-| Option | Meaning |
-| ------ | ------- |
-| `projects` | Nx project names to judge, replacing the target's own project |
-| `tags` | Nx project tags, judging every project carrying **any** of them |
-| `dependencies` | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
-| `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused |
+| Option          | Meaning                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `projects`      | Nx project names to judge, replacing the target's own project                                                           |
+| `tags`          | Nx project tags, judging every project carrying **any** of them                                                         |
+| `dependencies`  | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
+| `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused          |
 
 Nx hands plugin options to inference and to nothing else, so a gate given no
 `configuration` reads this plugin's `configurationPath` registration back out of
@@ -193,12 +187,13 @@ such as `check` or `write`.
 
 ## Packages
 
-| Package | Role |
-| ------- | ---- |
-| [`@codependix/nx`](.) | Nx plugin: a per-project boundary gate, built over the Nx dependency closure |
-| [`@codependix/cli`](../codependix-cli/README.md) | Orchestrates the four graph builders, delivers their exports, and runs `--check boundaries` |
-| [`@codependix/boundaries`](../codependix-boundaries/README.md) | Builds each level's graph, judges it against the declared rules, and charges each finding to a project |
-| [`@codependix/input`](../codependix-input/README.md) | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules |
+| Package                                                      | Role                                                                                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| [`@codependix/nx`](.)                                        | Nx plugin: a per-project boundary gate, built over the Nx dependency closure                                              |
+| [`@codependix/core`](../codependix-core/README.md)           | Runs the analysis: builds each level's graph, judges it against the declared rules, and charges each finding to a project |
+| [`@codependix/input`](../codependix-input/README.md)         | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                              |
+| [`@codependix/interface`](../codependix-interface/README.md) | The command-line options the run takes                                                                                    |
+| [`@codependix/output`](../codependix-output/README.md)       | Renders findings and reports the boundary outcome                                                                         |
 
 ## Test
 

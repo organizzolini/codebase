@@ -59,7 +59,7 @@ export interface InferTargetsArguments {
   /** Every file Nx matched, workspace-root relative. */
   readonly projectConfigurationFiles: readonly string[];
   /**
-   * The command line's own inputs and its loader's tsconfig chain, from
+   * The analysis's own inputs and the tsconfig chain it reads, from
    * `resolveToolInputs` and `resolveTsconfigInputs`.
    */
   readonly toolInputs: readonly InferredInput[];
@@ -77,19 +77,19 @@ export interface ResolvePluginOptionsArguments {
   readonly options: unknown;
 }
 
-/** Arguments for resolving the command line's own cache inputs. */
+/** Arguments for resolving the analysis's own cache inputs. */
 export interface ResolveToolInputsArguments {
   /** Where a package that cannot be resolved is named. */
   readonly logger: ToolInputsLogger;
   /**
-   * Where `@codependix/cli` is resolved from, as a path or file URL. Defaults
+   * Where `@codependix/core` is resolved from, as a path or file URL. Defaults
    * to this plugin's own install.
    */
   readonly resolveFrom?: string | undefined;
   readonly workspaceRoot: string;
 }
 
-/** Arguments for resolving the cache inputs of the loader's compiler options. */
+/** Arguments for resolving the cache inputs of the compiler options. */
 export interface ResolveTsconfigInputsArguments {
   /** Where a base that cannot be read or hashed is named. */
   readonly logger: ToolInputsLogger;
@@ -101,9 +101,9 @@ export interface ToolInputsLogger {
   warn: (message: string) => void;
 }
 
-/** Workspace packages reached by a command line, and unresolved names. */
+/** Workspace packages reached by the analysis, and unresolved names. */
 export interface WorkspacePackages {
-  /** Real directories, the command line's own included. */
+  /** Real directories, the analysis's own included. */
   readonly directories: Set<string>;
   /** Dependency names that resolved to no installed package, sorted. */
   readonly unresolved: string[];

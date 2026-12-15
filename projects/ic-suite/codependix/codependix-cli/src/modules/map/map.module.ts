@@ -1,10 +1,6 @@
-import { BoundaryCheckModule, RunContextModule } from "@codependix/boundaries";
+import { RunModule } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
-import {
-  CombinedOutputModule,
-  GraphRunModule,
-  ReportingModule,
-} from "@codependix/output";
+import { ReportingModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
 import { MapCommand } from "./map.command";
@@ -13,14 +9,7 @@ import { MapCommand } from "./map.command";
 @Module({
   controllers: [],
   exports: [MapCommand],
-  imports: [
-    BoundaryCheckModule,
-    CombinedOutputModule,
-    ConfigurationModule,
-    GraphRunModule,
-    ReportingModule,
-    RunContextModule,
-  ],
+  imports: [ConfigurationModule, ReportingModule, RunModule],
   providers: [MapCommand],
 })
 export class MapModule {}

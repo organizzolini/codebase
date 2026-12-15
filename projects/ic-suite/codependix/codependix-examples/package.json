@@ -1,12 +1,9 @@
 {
   "dependencies": {
     "@codebase/observability": "workspace:*",
-    "@codependix/boundaries": "workspace:*",
-    "@codependix/file-imports": "workspace:*",
+    "@codependix/core": "workspace:*",
     "@codependix/input": "workspace:*",
     "@codependix/interface": "workspace:*",
-    "@codependix/nestjs-modules": "workspace:*",
-    "@codependix/nx-projects": "workspace:*",
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",

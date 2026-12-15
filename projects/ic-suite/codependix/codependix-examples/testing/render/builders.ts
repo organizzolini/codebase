@@ -4,35 +4,31 @@ import {
   BoundaryCyclesService,
   BoundaryFailureService,
   BoundaryGraphService,
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
   BoundarySelectorService,
-  RunContextService,
-} from "@codependix/boundaries";
-import {
   FileImportsWorkspaceGraphService,
+  ModuleGraphService,
+  NeighborhoodService,
+  NestjsModulesWorkspaceGraphService,
+  NestjsProjectService,
+  PathQueryService,
   PythonImportGraphService,
   PythonImportParserService,
   PythonProjectService,
   PythonService,
+  RunContextService,
   TypescriptImportGraphService,
   TypescriptProjectService,
   TypescriptService,
-} from "@codependix/file-imports";
+  WorkspaceGraphService,
+} from "@codependix/core";
 import { ConfigurationModule, ConfigurationService } from "@codependix/input";
 import {
-  ModuleGraphService,
-  NestjsModulesWorkspaceGraphService,
-  NestjsProjectService,
-} from "@codependix/nestjs-modules";
-import {
-  NeighborhoodService,
-  WorkspaceGraphService,
-} from "@codependix/nx-projects";
-import {
   AnchorsService,
+  BoundaryOutcomeReportService,
+  BoundaryReportService,
   DeliveryService,
-  PathQueryService,
+  MermaidService,
+  PathReportService,
 } from "@codependix/output";
 import { NestFactory } from "@nestjs/core";
 
@@ -168,7 +164,13 @@ export const fileImportsWorkspaceGraphService =
 export const nestjsModulesWorkspaceGraphService =
   new NestjsModulesWorkspaceGraphService();
 
-/** Finds shortest paths across codependix graph levels and renders results. */
+/** Renders every built graph as a mermaid diagram. */
+export const mermaidService = new MermaidService();
+
+/** Renders path query results as JSON, Markdown, or Mermaid. */
+export const pathReportService = new PathReportService();
+
+/** Finds shortest paths across codependix graph levels. */
 export const pathQueryService = new PathQueryService(
   fileImportsWorkspaceGraphService,
   moduleGraphService,

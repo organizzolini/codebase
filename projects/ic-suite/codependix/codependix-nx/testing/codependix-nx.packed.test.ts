@@ -19,14 +19,10 @@ describe("the codependix plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@codependix"],
     packages: [
-      "@codependix/boundaries",
-      "@codependix/cli",
+      "@codependix/core",
       "@codependix/input",
       "@codependix/interface",
-      "@codependix/file-imports",
-      "@codependix/nestjs-modules",
       "@codependix/nx",
-      "@codependix/nx-projects",
       "@codependix/output",
     ],
     workspaceRoot: WORKSPACE_ROOT,
@@ -63,23 +59,19 @@ describe("the codependix plugin installed from a registry", () => {
         nx: installedVersion(WORKSPACE_ROOT, "nx"),
         typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
       },
-      packages: ["@codependix/cli", "@codependix/nx"],
+      packages: ["@codependix/nx"],
     });
     workspace.registerPlugin("@codependix/nx", {
       configurationPath: "codependix.config.json",
       projectConfigurationPath: "configuration/codependix.config.json",
       projectTsconfigPath: "tsconfig.json",
     });
-    // The gate boots NestJS containers from sources, which needs decorator metadata.
+    // The gate runs in this process, from the installed `dist/`, so the
+    // workspace's own compiler options no longer need to emit decorator metadata.
     fs.writeFileSync(
       path.join(workspace.directory, "tsconfig.json"),
       JSON.stringify({
-        compilerOptions: {
-          emitDecoratorMetadata: true,
-          experimentalDecorators: true,
-          module: "esnext",
-          target: "es2022",
-        },
+        compilerOptions: { module: "esnext", target: "es2022" },
       }),
     );
     fs.writeFileSync(

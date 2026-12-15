@@ -7,7 +7,7 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@codependix/boundaries": "workspace:*",
+    "@codependix/core": "workspace:*",
     "@codependix/input": "workspace:*",
     "@codependix/interface": "workspace:*",
     "@codependix/output": "workspace:*",

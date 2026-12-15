@@ -1,5 +1,11 @@
 import path from "node:path";
 
+import {
+  ConfigurationPathRequiredError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { InputService } from "../input/input.service";
@@ -8,38 +14,35 @@ import { OverrideResolutionService } from "../override-resolution/override-resol
 import { ConfigurationLoaderService } from "./configuration-loader.service";
 import {
   codependixProjectConfigurationSchema,
-  ConfigurationPathRequiredError,
   DEFAULT_EXPORT_TARGET,
   DEFAULT_INCLUDE_GLOBS,
   DEFAULT_MARKDOWN_PATH,
-  ProjectConfigurationPathRequiredError,
-  ProjectTsconfigPathRequiredError,
   SELECTION_SEPARATOR,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
-  UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
 import { FlagResolutionService } from "./flag-resolution.service";
 
+import type { ResolvedCodependixBoundariesConfiguration } from "./configuration-boundaries.types";
 import type {
-  CodependixBoundariesConfiguration,
-  ResolvedCodependixBoundariesConfiguration,
-} from "./configuration-boundaries.types";
-import type {
-  CodependixConfiguration,
-  CodependixGraphOutput,
-  CodependixGraphType,
-  CodependixProjectConfiguration,
   CodependixSelectionArguments,
   LoadConfigurationArguments,
   LoadProjectConfigurationArguments,
-  MapCommandOptions,
   ProjectSelectionArguments,
   ResolvedCodependixConfiguration,
   ResolvedCodependixGraphOutput,
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
 } from "./configuration.types";
-import type { RunMode, RunModeSelection } from "@codependix/interface";
+import type {
+  CodependixBoundariesConfiguration,
+  CodependixConfiguration,
+  CodependixGraphOutput,
+  CodependixGraphType,
+  CodependixProjectConfiguration,
+  MapCommandOptions,
+  RunMode,
+  RunModeSelection,
+} from "@codependix/interface";
 
 /**
  * Loads, validates, and resolves codependix configuration. Per-project resolution is kept apart

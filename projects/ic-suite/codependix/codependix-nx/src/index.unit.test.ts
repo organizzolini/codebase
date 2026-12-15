@@ -18,7 +18,6 @@ vi.mock("./modules/plugin/plugin-tsconfig.utilities", () => ({
 }));
 
 vi.mock("./modules/plugin/plugin-context.utilities", () => ({
-  resolveGateService: vi.fn<() => void>(),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
 }));

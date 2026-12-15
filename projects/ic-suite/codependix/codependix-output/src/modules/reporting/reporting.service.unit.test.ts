@@ -1,20 +1,20 @@
-import {
-  type BoundaryCheckFailure,
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
-  type BoundaryViolation,
-  type JudgedBoundaryFinding,
-} from "@codependix/boundaries";
-import { InputError } from "@codependix/input";
+import { InputError } from "@codependix/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import { BoundaryReportService } from "../boundary-report/boundary-report.service";
+
 import { ReportingService } from "./reporting.service";
 
-import type { MapRunResult } from "../graph-run/graph-run.types";
+import type {
+  BoundaryCheckFailure,
+  BoundaryViolation,
+  JudgedBoundaryFinding,
+} from "../boundary-report/boundary-report.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { GraphRunOutcome } from "@codependix/interface";
 
@@ -455,8 +455,7 @@ describe(ReportingService, () => {
   });
 
   describe("reportPassOutcomes", () => {
-    const CURRENT_RUN: MapRunResult = {
-      combinedGraphs: {},
+    const CURRENT_RUN: { outcome: GraphRunOutcome } = {
       outcome: { failures: [], results: [] },
     };
 
@@ -474,7 +473,6 @@ describe(ReportingService, () => {
       const passed = service.reportPassOutcomes({
         boundaryOutcome: undefined,
         exportRun: {
-          combinedGraphs: {},
           outcome: {
             failures: [],
             results: [
