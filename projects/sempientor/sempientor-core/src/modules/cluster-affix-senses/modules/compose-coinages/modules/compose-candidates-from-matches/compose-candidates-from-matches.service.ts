@@ -13,8 +13,8 @@ import {
   AFFIX_PARTS_OF_SPEECH,
 } from "../../../../cluster-affix-senses.constants";
 import {
+  AFFIX_SENSE_PROFILES_SQL,
   MeaningEmbeddingCountError,
-  SENSES_SQL,
 } from "../../compose-coinages.constants";
 import { describeParts } from "../../compose-coinages.utilities";
 
@@ -157,12 +157,10 @@ export class ComposeCandidatesFromMatchesService {
 
     for (const form of new Set(request.affixes.map((affix) => affix.form))) {
       profiles.push(
-        ...(await this.dataSource.query<AffixSenseProfile[]>(SENSES_SQL, [
-          request.language,
-          form,
-          AFFIX_PARTS_OF_SPEECH,
-          AFFIX_KINDS,
-        ])),
+        ...(await this.dataSource.query<AffixSenseProfile[]>(
+          AFFIX_SENSE_PROFILES_SQL,
+          [request.language, form, AFFIX_PARTS_OF_SPEECH, AFFIX_KINDS],
+        )),
       );
     }
 

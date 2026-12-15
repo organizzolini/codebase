@@ -47,7 +47,7 @@ export const SURVEY_SQL = `
 // composable kinds. A sense selects the parts of speech its induction stored,
 // without the affix kinds, and produces those of the words it is a member of.
 /** Affix senses with members, heaviest first, and their parts of speech. */
-export const SENSES_SQL = `
+export const AFFIX_SENSE_PROFILES_SQL = `
   with chosen as (
     select s.id as sense_id, s.morpheme_id, s.position, f.form, f.kind::text as kind,
            s.selected_parts_of_speech as selects

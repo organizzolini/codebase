@@ -21,7 +21,7 @@ export const MORPHEME_FORMS_SQL = `
 
 // $1 and $2 are the forms and parts keys, pair by pair; several surveys may hold one reading.
 /** The stored readings of the results' forms and parts. */
-export const READINGS_SQL = `
+export const SYNTAX_READINGS_SQL = `
   select r.form, r.parts_key as "partsKey", r.score,
          r.breaks_spelling as "breaksSpelling", r.new_sense as "newSense",
          r.part_of_speech_matches as "partOfSpeechMatches", r.word_id as "wordId"

@@ -17,8 +17,8 @@ import { RankCandidatesService } from "../../rank-candidates.service";
 
 import {
   MORPHEME_FORMS_SQL,
-  READINGS_SQL,
   SYNTAX_NOTES,
+  SYNTAX_READINGS_SQL,
   SyntaxConfigurationError,
   SyntaxInputError,
 } from "./syntax.constants";
@@ -714,7 +714,7 @@ describe(SyntaxService, () => {
             }));
           }
 
-          return sql === READINGS_SQL ? readings : [];
+          return sql === SYNTAX_READINGS_SQL ? readings : [];
         });
       }
 

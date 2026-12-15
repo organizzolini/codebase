@@ -16,9 +16,9 @@ import { RankCandidatesService } from "../../rank-candidates.service";
 
 import {
   MORPHEME_FORMS_SQL,
-  READINGS_SQL,
   SYNTAX_MATCHES_ASKED,
   SYNTAX_NOTES,
+  SYNTAX_READINGS_SQL,
   SyntaxConfigurationError,
   SyntaxInputError,
   syntaxInputSchema,
@@ -270,7 +270,7 @@ export class SyntaxService {
       .map(({ form }, index) => ({ form, key: keys[index] }))
       .filter(({ key }) => key !== undefined);
     const stored = await this.dataSource.query<SyntaxStoredCoinage[]>(
-      READINGS_SQL,
+      SYNTAX_READINGS_SQL,
       [wanted.map(({ form }) => form), wanted.map(({ key }) => key)],
     );
 
