@@ -1,0 +1,179 @@
+## 0.0.36 (2026-12-13)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.35 (2026-12-13)
+
+### 📦 Build
+
+- **dependencies,lexico,caelundas:** ⬆️ adopt msw 3 and drop the typescript-msw codegen plugin ([#3138](https://github.com/organizzolini/codebase/pull/3138), [#3052](https://github.com/organizzolini/codebase/issues/3052))
+
+## 0.0.34 (2026-12-13)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.33 (2026-12-12)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the deprecated event page fields from the API ([#3051](https://github.com/organizzolini/codebase/pull/3051), [#3050](https://github.com/organizzolini/codebase/issues/3050))
+
+## 0.0.32 (2026-12-12)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 order groups the same way in every layout ([#3049](https://github.com/organizzolini/codebase/pull/3049), [#3047](https://github.com/organizzolini/codebase/issues/3047))
+
+## 0.0.31 (2026-12-12)
+
+### 🚀 Features
+
+- **interface,caelundas:** ✨ page caelundas events through shared numbered-page types ([#2998](https://github.com/organizzolini/codebase/pull/2998), [#2995](https://github.com/organizzolini/codebase/issues/2995))
+
+## 0.0.30 (2026-12-12)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 group events the same way in every layout ([#3046](https://github.com/organizzolini/codebase/pull/3046), [#3045](https://github.com/organizzolini/codebase/issues/3045))
+
+## 0.0.29 (2026-12-12)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ rebuild the layouts, events and time labels from shared parts ([#3043](https://github.com/organizzolini/codebase/pull/3043), [#2927](https://github.com/organizzolini/codebase/issues/2927))
+
+## 0.0.27 (2026-12-12)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.26 (2026-12-12)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the deprecated query fields from the API ([#2964](https://github.com/organizzolini/codebase/pull/2964), [#2897](https://github.com/organizzolini/codebase/issues/2897))
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ inline the query-bar utilities into the code that uses them ([#2959](https://github.com/organizzolini/codebase/pull/2959), [#2955](https://github.com/organizzolini/codebase/issues/2955))
+
+## 0.0.25 (2026-12-11)
+
+### 🚀 Features
+
+- **caelundas,presentation,documentation:** ✨ rebuild the query bar from shared parts ([#2952](https://github.com/organizzolini/codebase/pull/2952), [#2896](https://github.com/organizzolini/codebase/issues/2896))
+
+## 0.0.24 (2026-12-08)
+
+### 🩹 Fixes
+
+- **dependencies:** 🔧 bump the minor-and-patch group across 1 directory with 92 updates ([#2876](https://github.com/organizzolini/codebase/pull/2876))
+
+## 0.0.23 (2026-12-07)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.22 (2026-12-07)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 open an event's hover card from its whole box ([#2894](https://github.com/organizzolini/codebase/pull/2894), [#2893](https://github.com/organizzolini/codebase/issues/2893))
+
+## 0.0.21 (2026-12-07)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 match the phone query strips to wider screens and pin the toolbar ([#2892](https://github.com/organizzolini/codebase/pull/2892), [#2891](https://github.com/organizzolini/codebase/issues/2891))
+
+## 0.0.20 (2026-12-07)
+
+### 🚀 Features
+
+- **callidescope,lexico,caelundas:** ✨ add render tracing and gates ([#2877](https://github.com/organizzolini/codebase/pull/2877), [#2793](https://github.com/organizzolini/codebase/issues/2793))
+
+## 0.0.19 (2026-12-07)
+
+### 🚀 Features
+
+- **caelundas,persistence,configuration:** ✨ unify query menus and local startup ([#2888](https://github.com/organizzolini/codebase/pull/2888), [#2885](https://github.com/organizzolini/codebase/issues/2885))
+
+## 0.0.18 (2026-12-07)
+
+### 💅 Refactors
+
+- **configuration,caelundas,lexico:** ♻️ split types, constants and utilities files into their own generators ([#2839](https://github.com/organizzolini/codebase/pull/2839), [#2782](https://github.com/organizzolini/codebase/issues/2782))
+
+## 0.0.17 (2026-12-06)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.16 (2026-12-06)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.15 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/pull/2848), [#2847](https://github.com/organizzolini/codebase/issues/2847))
+
+## 0.0.14 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ align on one query strip vocabulary and serve sort, select and paging from the server ([#2840](https://github.com/organizzolini/codebase/pull/2840), [#2758](https://github.com/organizzolini/codebase/issues/2758))
+
+## 0.0.13 (2026-12-05)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.12 (2026-12-04)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.11 (2026-12-04)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.10 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.9 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.8 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.7 (2026-12-02)
+
+### 🚀 Features
+
+- **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/pull/2709), [#2708](https://github.com/organizzolini/codebase/issues/2708))
+
+## 0.0.6 (2026-12-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.5 (2026-12-01)
+
+### 🚀 Features
+
+- **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/pull/2702), [#2701](https://github.com/organizzolini/codebase/issues/2701))
+
+## 0.0.4 (2026-12-01)
+
+### 🚀 Features
+
+- **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/pull/2720), [#2719](https://github.com/organizzolini/codebase/issues/2719))
+
+## 0.0.3 (2026-12-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.2 (2026-12-01)
+
+### 🩹 Fixes
+
+- **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/pull/2716), [#2713](https://github.com/organizzolini/codebase/issues/2713))

@@ -19,7 +19,7 @@ import { IngestionService } from "../ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "./pronunciation-backfill.module";
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */

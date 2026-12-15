@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { QueryFacetButtonProperties } from "../../components/page-strip/components/query-facet-button/query-facet-button";
+import type { QueryFacetButtonProperties } from "../../components/query-facet-button/query-facet-button";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,

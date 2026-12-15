@@ -7,7 +7,7 @@ import { PageStrip } from "./page-strip";
 
 import type { PageStripProperties } from "./page-strip";
 
-const PAGE = { count: 6, number: 2, size: 25, total: 130 };
+const PAGE = { count: 6, limit: 25, page: 2, total: 130 };
 
 async function renderStrip(
   properties: Partial<PageStripProperties> = {},
@@ -76,7 +76,7 @@ describe(PageStrip, () => {
   });
 
   it("starts at 0 for an empty list", async () => {
-    await renderStrip({ page: { count: 1, number: 1, size: 25, total: 0 } });
+    await renderStrip({ page: { count: 1, limit: 25, page: 1, total: 0 } });
 
     expect(screen.getByText("0 to 0 of 0")).toBeDefined();
   });
@@ -98,7 +98,7 @@ describe(PageStrip, () => {
   });
 
   it("keeps a first page's previous arrow at full strength, aria-disabled and pressing nothing", async () => {
-    const { getSearch } = await renderStrip({ page: { ...PAGE, number: 1 } });
+    const { getSearch } = await renderStrip({ page: { ...PAGE, page: 1 } });
     const arrow = screen.getByRole("button", { name: "Previous page" });
 
     expect(arrow.getAttribute("aria-disabled")).toBe("true");
@@ -112,7 +112,7 @@ describe(PageStrip, () => {
 
   it("keeps a last page's next arrow at full strength, aria-disabled and pressing nothing", async () => {
     const { getSearch } = await renderStrip(
-      { page: { ...PAGE, number: 6 } },
+      { page: { ...PAGE, page: 6 } },
       { page: 6 },
     );
     const arrow = screen.getByRole("button", { name: "Next page" });
@@ -141,7 +141,7 @@ describe(PageStrip, () => {
     fireEvent.click(await screen.findByRole("button", { name: "500" }));
 
     await waitFor(() => {
-      expect(getSearch()["page.size"]).toBe(500);
+      expect(getSearch().limit).toBe(500);
     });
   });
 

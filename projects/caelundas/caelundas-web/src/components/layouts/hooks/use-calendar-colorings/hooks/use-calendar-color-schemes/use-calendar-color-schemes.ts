@@ -2,8 +2,9 @@ import { useCallback } from "react";
 
 import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
-import { useCalendarColors } from "../use-calendar-colors/use-calendar-colors";
+import { useEventColors } from "../use-event-colors/use-event-colors";
 
+import { usePaintNode } from "./hooks/use-paint-node/use-paint-node";
 import { usePaintTagRoots } from "./hooks/use-paint-tag-roots/use-paint-tag-roots";
 import { usePaintTags } from "./hooks/use-paint-tags/use-paint-tags";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
@@ -11,7 +12,10 @@ import { useTagOption } from "./hooks/use-tag-option/use-tag-option";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { ColorScheme, LevelPainter } from "./calendar-color-schemes.types";
+import type {
+  ColorScheme,
+  LevelPainter,
+} from "../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes.types";
 
 // 🧩 Hook
@@ -22,9 +26,10 @@ import type { UseCalendarColorSchemesResult } from "./use-calendar-color-schemes
 export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 🪝 Hooks
   const { paintValues } = usePaintValues();
-  const { paintTags } = usePaintTags();
-  const { paintTagRoots } = usePaintTagRoots();
-  const { getEventColor } = useCalendarColors();
+  const { paintNode } = usePaintNode();
+  const { paintTags } = usePaintTags(paintNode);
+  const { paintTagRoots } = usePaintTagRoots(paintNode);
+  const { getEventColor } = useEventColors();
   const { readDepth } = useTagOption();
 
   // 🏗 Setup
@@ -87,7 +92,7 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
         legend: painters[0].legend,
       };
     },
-    [readDepth],
+    [getEventColor, paintTagRoots, paintTags, paintValues, readDepth],
   );
 
   // ♻️ Lifecycle
@@ -95,5 +100,3 @@ export function useCalendarColorSchemes(): UseCalendarColorSchemesResult {
   // 🎁 Result
   return { createColorScheme };
 }
-
-// 🔏 Private Functions

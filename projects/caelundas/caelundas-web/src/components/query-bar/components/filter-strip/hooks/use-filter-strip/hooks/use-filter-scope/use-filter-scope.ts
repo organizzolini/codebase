@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 
-import { useFilterQuery } from "../../../../../../hooks/use-filter-query/use-filter-query";
-import { DEFAULT_VIEW_ID } from "../../../../../view-strip/hooks/use-view-strip/views.constants";
+import { useFilterQuery } from "../../../../../../../../hooks/use-filter-query/use-filter-query";
+import { DEFAULT_VIEW_ID } from "../../../../../view-strip/components/views/views.constants";
 import { EMPTY_EVENT_FILTER } from "../../../../components/event-filter-model/event-filter-tree.constants";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
-import type { ResolvedView } from "../../../../../view-strip/hooks/use-view-strip/views.types";
+import type { ResolvedView } from "../../../../../view-strip/components/views/views.types";
 import type { EventFilterQuery } from "../../../../components/event-filter-model/event-filters.types";
 import type {
   UseFilterScopeOptions,

@@ -1,12 +1,12 @@
 import { ListTree } from "lucide-react";
 
+import { useGroupQuery } from "../../../../../../hooks/use-group-query/use-group-query";
 import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
-import { useGroupQuery } from "../../../../hooks/use-group-query/use-group-query";
 import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import {
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../view-strip/components/calendar-search/calendar-search.utilities";
+} from "../../../query-data/components/data-search/calendar-search.utilities";
 import { TITLE } from "../../group-strip.constants";
 
 import { useEventGroupFields } from "./hooks/use-event-group-fields/use-event-group-fields";

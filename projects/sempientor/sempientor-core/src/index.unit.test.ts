@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
-import { ResumableLinesModule } from "./modules/core/modules/resumable-lines/resumable-lines.module";
+import { ResumableLinesModule } from "./modules/resumable-lines/resumable-lines.module";
 
 import {
   SempientorCoreModule,

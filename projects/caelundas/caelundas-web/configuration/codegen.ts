@@ -9,15 +9,11 @@ const scalars = {
 } as const;
 
 /**
- * Typed documents and MSW handlers from the API's schema.
+ * Typed documents from the API's schema.
  */
 const config: CodegenConfig = {
   documents: ["src/graphql/operations/**/*.graphql"],
   generates: {
-    "./src/graphql/generated/mocks.ts": {
-      config: { scalars, useTypeImports: true },
-      plugins: ["typescript-operations", "typescript-msw"],
-    },
     "./src/graphql/generated/operations.ts": {
       config: { scalars, useTypeImports: true },
       plugins: ["typescript-operations", "typed-document-node"],

@@ -18,7 +18,7 @@ import { IngestionService } from "../ingestion/ingestion.service";
 import { MorphemizeModule } from "./morphemize.module";
 import { MorphemizeService } from "./morphemize.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -113,11 +113,13 @@ describe(MorphemizeService, () => {
         status: string;
       }[]
     >(
-      `select m.alternative, m.status, p.position, e.form, e.kind
+      `select m.alternative, m.status, p.position,
+              coalesce(e.form, f.form) as form, coalesce(e.kind::text, f.kind::text) as kind
          from morphemizations m
          join words w on w.id = m.word_id
          left join morphemization_parts p on p.morphemization_id = m.id
-         left join morphemes e on e.id = p.morpheme_id
+         left join morphemes e on e.id = p.root_id
+         left join affixes f on f.id = p.affix_id
         where w.lemma = $1 and w.part_of_speech = $2 and w.etymology_number = $3
         order by m.alternative, p.position`,
       [lemma, partOfSpeech, etymologyNumber],
@@ -165,7 +167,7 @@ describe(MorphemizeService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
     await lexicon.ingest({
       identity: "lexicon",
@@ -248,6 +250,76 @@ describe(MorphemizeService, () => {
         parts: [
           [0, "black", "root"],
           [1, "board", "root"],
+        ],
+        status: "decomposed",
+      },
+    ]);
+  });
+
+  it("records each prefix and suffix as an attested affix and writes no affix morpheme", async () => {
+    expect.hasAssertions();
+
+    await morphemize.morphemize({
+      identity: "lexicon",
+      stream: streamOf(lexiconLines),
+    });
+
+    const rows = await database.dataSource.query<
+      { attested: boolean; form: string; kind: string; wordCount: number }[]
+    >(
+      `select form, kind::text as kind, attested, word_count::int as "wordCount"
+         from affixes order by kind, form`,
+    );
+
+    expect(rows).toStrictEqual(
+      [
+        ["able", "suffix"],
+        ["anglo", "prefix"],
+        ["ism", "suffix"],
+        ["ist", "suffix"],
+        ["phone", "suffix"],
+        ["un", "prefix"],
+      ]
+        .toSorted(([formA, kindA], [formB, kindB]) =>
+          `${kindA}${formA}`.localeCompare(`${kindB}${formB}`),
+        )
+        .map(([form, kind]) => ({
+          attested: true,
+          form,
+          kind,
+          wordCount: 0,
+        })),
+    );
+    await expect(
+      database.dataSource.query(
+        "select 1 from morphemes where kind in ('prefix', 'suffix')",
+      ),
+    ).resolves.toStrictEqual([]);
+  });
+
+  it("attests an existing affix a template declares and leaves its word count", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "insert into affixes (form, kind, attested, word_count) values ('un', 'prefix', false, 5)",
+    );
+    await morphemize.morphemize({
+      identity: "marked",
+      stream: streamOf([
+        withTemplates("unhappy", "noun", [affix("un-", "happy")]),
+      ]),
+    });
+
+    await expect(
+      database.dataSource.query(
+        `select attested, word_count::int as "wordCount" from affixes`,
+      ),
+    ).resolves.toStrictEqual([{ attested: true, wordCount: 5 }]);
+    await expect(readingsOf("unhappy", "noun")).resolves.toStrictEqual([
+      {
+        parts: [
+          [0, "un", "prefix"],
+          [1, "happy", "root"],
         ],
         status: "decomposed",
       },
@@ -421,7 +493,7 @@ describe(MorphemizeService, () => {
     await expect(countOf("morphemization_parts")).resolves.toBe(3);
   });
 
-  it("keeps a morpheme another word still uses when one word drops it", async () => {
+  it("keeps what another word still uses when one word drops its decomposition", async () => {
     expect.hasAssertions();
 
     const undoable = withTemplates("undoable", "adj", [affix("un-", "doable")]);
@@ -434,7 +506,9 @@ describe(MorphemizeService, () => {
     });
     await morphemize.morphemize({ identity: "bare", stream: streamOf([bare]) });
 
-    await expect(countOf("morphemes")).resolves.toBe(2);
+    await expect(countOf("morphemes")).resolves.toBe(1);
+    await expect(countOf("affixes")).resolves.toBe(1);
+    await expect(readingsOf("unhappy", "noun")).resolves.toHaveLength(1);
     await expect(countOf("morphemization_parts")).resolves.toBe(2);
   });
 

@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { EmbeddingsModule } from "../embeddings/embeddings.module";
+import { RateLimiterModule } from "../rate-limiter/rate-limiter.module";
 
 import { InferenceService } from "./inference.service";
 
@@ -13,7 +14,7 @@ import { InferenceService } from "./inference.service";
 @Module({
   controllers: [],
   exports: [InferenceService],
-  imports: [LoggerModule, EmbeddingsModule],
+  imports: [LoggerModule, EmbeddingsModule, RateLimiterModule],
   providers: [InferenceService],
 })
 export class InferenceModule {}

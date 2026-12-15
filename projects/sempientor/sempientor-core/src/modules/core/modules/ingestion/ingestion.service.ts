@@ -8,8 +8,8 @@ import {
   Word,
 } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../resumable-lines/resumable-lines.utilities";
+import { ResumableLinesService } from "../../../resumable-lines/resumable-lines.service";
+import { openLinesFile } from "../../../resumable-lines/resumable-lines.utilities";
 
 import { EMPTY_SUMMARY } from "./ingestion.constants";
 import { addSummaries, parseLexiconLine, sum } from "./ingestion.utilities";

@@ -501,14 +501,14 @@ describe(EventsResolver, () => {
 
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
-        page: { number: 2, size: 2 },
+        page: { limit: 2, page: 2 },
       });
 
       expect(result).toStrictEqual({
-        events: [toEvent("c")],
         groups: [],
-        page: { count: 2, number: 2, size: 2 },
-        total: 3,
+        nodes: [toEvent("c")],
+        pageInfo: { count: 2, limit: 2, page: 2 },
+        totalCount: 3,
       });
       expect(applySelection).toHaveBeenCalledWith([toEvent("c")], selection);
     });
@@ -529,15 +529,15 @@ describe(EventsResolver, () => {
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
-        page: { number: 1, size: 1 },
+        page: { limit: 1, page: 1 },
         sort: [{ metric: "name", sortDirection: "desc", sortKey: "metric" }],
       });
 
       expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);
-      expect(result.events).toStrictEqual([c]);
+      expect(result.nodes).toStrictEqual([c]);
       expect(result).toMatchObject({
-        page: { count: 2, number: 1, size: 1 },
-        total: 2,
+        pageInfo: { count: 2, limit: 1, page: 1 },
+        totalCount: 2,
       });
       expect(orderGroups).toHaveBeenLastCalledWith([c, b, a], levels, {
         grouping: [{ field: "year", tags: [] }],
@@ -556,12 +556,12 @@ describe(EventsResolver, () => {
       const result = await resolver.eventPage({
         filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
-        page: { flat: true, number: 1, size: 2 },
+        page: { flat: true, limit: 2, page: 1 },
       });
 
       expect(result.groups).toStrictEqual([]);
-      expect(result.events).toStrictEqual([toEvent("a"), toEvent("b")]);
-      expect(result).toMatchObject({ page: { count: 2 }, total: 3 });
+      expect(result.nodes).toStrictEqual([toEvent("a"), toEvent("b")]);
+      expect(result).toMatchObject({ pageInfo: { count: 2 }, totalCount: 3 });
       expect(orderGroups).not.toHaveBeenCalled();
     });
 
@@ -574,8 +574,8 @@ describe(EventsResolver, () => {
       await expect(
         resolver.eventPage({ filter: DATE_FILTER }),
       ).resolves.toMatchObject({
-        page: { count: 1, number: 1, size: 100 },
-        total: 0,
+        pageInfo: { count: 1, limit: 100, page: 1 },
+        totalCount: 0,
       });
     });
   });

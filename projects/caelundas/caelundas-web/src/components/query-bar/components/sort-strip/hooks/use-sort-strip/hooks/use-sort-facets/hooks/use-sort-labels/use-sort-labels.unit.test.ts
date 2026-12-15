@@ -6,7 +6,7 @@ import {
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
-import { createEventGroupFields } from "../../../../../../../view-strip/components/calendar-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../../query-data/components/data-search/calendar-search.utilities";
 
 import { useSortLabels } from "./use-sort-labels";
 

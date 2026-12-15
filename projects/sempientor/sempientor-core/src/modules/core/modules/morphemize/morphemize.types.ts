@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { morphemizeEntrySchema } from "./morphemize.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
@@ -71,6 +71,12 @@ export type ParsedMorphemizeLine =
   | { readonly kind: "malformed" }
   | { readonly kind: "other-language" }
   | { readonly kind: "word"; readonly word: MorphemizeWord };
+
+/** The affix or the morpheme a piece fills, never both. */
+export interface PartReference {
+  readonly affixId: null | string;
+  readonly rootId: null | string;
+}
 
 /** One morpheme as a template states it, in word order. */
 export interface Piece {

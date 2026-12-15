@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { createElement } from "react";
 
-import { useEventFilterTree } from "../../../../../../../../hooks/use-filter-query/hooks/use-event-filter-tree/use-event-filter-tree";
 import { DERIVED_FIELD_IDS } from "../../../../../../components/event-filter-model/event-filters.constants";
 import { FilterFacetDateRange } from "../../../../../../components/filter-facet-date-range/filter-facet-date-range";
+import { useEventFilterTree } from "../../../use-event-filter-tree/use-event-filter-tree";
 import { useFilterRules } from "../../../use-filter-rules/use-filter-rules";
 
 import type {

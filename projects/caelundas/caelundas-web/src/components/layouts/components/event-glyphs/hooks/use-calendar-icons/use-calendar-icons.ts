@@ -7,15 +7,17 @@ import {
   KEYCAP,
   URL_BY_FILE,
   VARIATION_SELECTORS,
-} from "./calendar-icons.constants";
+} from "./use-calendar-icons.constants";
 
-import type { GlyphPart } from "./calendar-icons.types";
-import type { UseCalendarIconsResult } from "./use-calendar-icons.types";
+import type {
+  GlyphPart,
+  UseCalendarIconsResult,
+} from "./use-calendar-icons.types";
 
 // 🧩 Hook
 
 /**
- * Gives the calendar icons functions.
+ * Splits an event's symbols into icons, one per symbol in order, and text for what has no icon.
  */
 export function useCalendarIcons(): UseCalendarIconsResult {
   // 🪝 Hooks

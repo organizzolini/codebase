@@ -68,8 +68,8 @@ describe(Layouts, () => {
   });
 
   it.each([
-    ["charts", "charts"],
-    ["totals", "totals"],
+    ["charts", "layout-database-charts"],
+    ["totals", "layout-database-totals"],
   ] as const)(
     "draws the %s layout, and keeps the toolbar, over the table's days",
     async (layout, testId) => {

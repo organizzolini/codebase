@@ -1,6 +1,6 @@
 import type { MetricCatalogQuery } from "../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog.types";
-import type { MetricCatalog } from "../../../layouts/components/metrics/metrics.types";
+import type { UseMetricCatalogResult } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { SettledCatalog } from "../../metric-catalog-provider.types";
 
 // 🏷️ Types

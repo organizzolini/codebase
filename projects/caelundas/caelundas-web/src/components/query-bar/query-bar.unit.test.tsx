@@ -144,7 +144,7 @@ describe(QueryBar, () => {
   it("draws Layout, Display, View, then the rest, in that order", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, number: 1, size: 100, total: 150 },
+      page: { count: 2, limit: 100, page: 1, total: 150 },
     });
 
     const names = listGroups();
@@ -156,7 +156,7 @@ describe(QueryBar, () => {
   it("draws Page after View and before Select, in the table only", async () => {
     await renderBar({
       layout: "table",
-      page: { count: 2, number: 1, size: 100, total: 150 },
+      page: { count: 2, limit: 100, page: 1, total: 150 },
     });
 
     const names = listGroups();

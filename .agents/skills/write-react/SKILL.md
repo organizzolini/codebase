@@ -67,7 +67,7 @@ target it either. The file generators add another component or hook to a
 folder that exists at any depth, so a component can still be split into parts. A part shared by several units belongs in the
 nearest folder that all of them sit under. Code several components or hooks
 share goes in the folder that owns it most naturally, under its own name, such
-as `calendar-window.utilities.ts` inside `src/components/events-calendar/`.
+as `calendar-all-day.utilities.ts` inside the `calendar-all-day/` folder of the component that owns it.
 `constants/`, `types/`, `utilities/`, and `lib/` folders are not allowed, and
 any other `.ts` file in `src/` — a barrel `index.ts`, a loose helper — fails as
 a kind it is not. A folder's own constants, types, or utilities file is

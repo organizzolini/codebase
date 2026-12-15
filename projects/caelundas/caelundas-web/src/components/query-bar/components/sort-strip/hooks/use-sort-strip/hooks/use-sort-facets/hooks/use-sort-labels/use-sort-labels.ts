@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../../../../../../../layouts/components/metrics/components/tag-icon/tag-icon";
-import { parseMetrics } from "../../../../../../components/metrics-utilities/metrics.utilities";
+import { parseMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
+import { TagIcon } from "../../../../../../../tag-icon/tag-icon";
 import {
   DEFAULT_SORT_LABEL,
   SORT_OPTIONS,

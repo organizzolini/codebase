@@ -8,10 +8,10 @@ import type { GraphQLData } from "@codebase/interface";
 export interface Page {
   /** Whether the events are counted though grouped. */
   flat?: boolean | null | undefined;
-  /** Its place among the pages, from 1. */
-  number: number;
   /** How many top-level rows it holds at most. */
-  size: number;
+  limit: number;
+  /** Its place among the pages, from 1. */
+  page: number;
 }
 
 /** The rows of one page with the counts of the whole list. */
@@ -22,9 +22,9 @@ export interface PagedRows {
   events: GraphQLData<CalendarEventEntity>[];
   /** The page's top-level groups with everything beneath them. */
   groups: GroupNode[];
+  limit: number;
   /** The page's place, kept within the pages there are. */
-  number: number;
-  size: number;
+  page: number;
   /** How many top-level rows the whole list holds. */
   total: number;
 }

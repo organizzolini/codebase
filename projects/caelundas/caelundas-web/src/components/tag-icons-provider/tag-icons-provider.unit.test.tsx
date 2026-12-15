@@ -2,8 +2,8 @@ import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
-import { Pill } from "../layouts/components/week/components/calendar-all-day/components/pill/pill";
-import { usePill } from "../layouts/components/week/components/calendar-all-day/hooks/use-pill/use-pill";
+import { Pill } from "../layouts/components/pill/pill";
+import { usePill } from "../layouts/hooks/use-pill/use-pill";
 
 import { TagIconsProvider } from "./tag-icons-provider";
 

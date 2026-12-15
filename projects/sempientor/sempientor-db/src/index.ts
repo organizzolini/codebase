@@ -8,6 +8,15 @@ export { DATABASE_PROJECT as SEMPIENTOR_PROJECT } from "./modules/database/datab
 export { DatabaseModule as SempientorDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as SempientorDatabaseService } from "./modules/database/database.service";
 export {
+  Affix,
+  affixKind,
+  affixKinds,
+  WordAffix,
+} from "./modules/database/modules/affixes/affixes.entities";
+export type { AffixKind } from "./modules/database/modules/affixes/affixes.entities";
+export { Coinage } from "./modules/database/modules/coinages/coinages.entities";
+export { CorpusFrequency } from "./modules/database/modules/corpus-frequencies/corpus-frequencies.entities";
+export {
   IngestionCheckpoint,
   Pronunciation,
   pronunciationSource,
@@ -31,12 +40,33 @@ export type {
   MorphemizationStatus,
 } from "./modules/database/modules/morphemization/morphemization.entities";
 export {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+  syllableSlot,
+} from "./modules/database/modules/phonotactics/phonotactics.entities";
+export type { SyllableSlot } from "./modules/database/modules/phonotactics/phonotactics.entities";
+export {
+  ReviewDecision,
+  reviewDecisionKind,
+} from "./modules/database/modules/surveys/surveys.entities";
+export type { ReviewDecisionKind } from "./modules/database/modules/surveys/surveys.entities";
+export { SemanticCell } from "./modules/database/modules/surveys/surveys.entities";
+export {
+  assayVerdict,
+  attestationSource,
   Candidate,
   CandidatePart,
+  modelAssay,
+  ModelVerdict,
   Occupancy,
   Survey,
   surveyKind,
 } from "./modules/database/modules/surveys/surveys.entities";
-export type { SurveyKind } from "./modules/database/modules/surveys/surveys.entities";
+export type {
+  AssayVerdict,
+  AttestationSource,
+  ModelAssay,
+  SurveyKind,
+} from "./modules/database/modules/surveys/surveys.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
 export { DataSource, Repository } from "typeorm";

@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { ResolvedView } from "../../../../../view-strip/hooks/use-view-strip/views.types";
+import type { ResolvedView } from "../../../../../view-strip/components/views/views.types";
 import type {
   EventFilterField,
   EventFilterQuery,

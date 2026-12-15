@@ -1,6 +1,6 @@
 import type { SortDirection } from "../../../../graphql/generated/operations";
-import type { QueryMenuTreeProperties } from "../page-strip/components/query-menu-tree/query-menu-tree";
-import type { QueryFacetEllipsisCapabilities } from "./components/query-strip-facet/components/query-facet/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
+import type { QueryMenuTreeProperties } from "../../../query-menu-tree/query-menu-tree";
+import type { QueryFacetEllipsisCapabilities } from "./components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { FOLDABLE_STRIPS } from "./query-strip.constants";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";

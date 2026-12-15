@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { useFacetMenu } from "../../../../../select-strip/hooks/use-facet-menu/use-facet-menu";
+import { useEventGroupTags } from "../../../../../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
+import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { DEFAULT_GROUP_LABEL } from "../../../../components/event-group-model/event-group-fields.constants";
-import { useEventGroupTags } from "../../../use-event-group-tags/use-event-group-tags";
-import { useGroupLevels } from "../../../use-group-levels/use-group-levels";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type {

@@ -1,11 +1,11 @@
 import { createElement } from "react";
 
-import { useEventFilterTree } from "../../../../../../hooks/use-filter-query/hooks/use-event-filter-tree/use-event-filter-tree";
+import { useEventGroupTags } from "../../../../../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { useQueryMenuItems } from "../../../../../../hooks/use-query-menu-items/use-query-menu-items";
-import { useEventGroupTags } from "../../../../../group-strip/hooks/use-event-group-tags/use-event-group-tags";
 import { DATE_RANGE_EDITOR } from "../../../../components/event-filter-model/event-filters.constants";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
-import { useGroupStripItems } from "../../../use-group-strip-items/use-group-strip-items";
+import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";
 import { VALUE_SEPARATOR } from "../use-filter-cascader/use-filter-cascader.constants";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 

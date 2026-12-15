@@ -12,13 +12,13 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { vectorLiteral } from "../../../testing/seeded-vectors";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
-import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
-import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
+import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
 
 import { DiffAffixSensesModule } from "./diff-affix-senses.module";
 import { DiffAffixSensesService } from "./diff-affix-senses.service";
@@ -118,7 +118,7 @@ describe(DiffAffixSensesService, () => {
   ): Promise<void> {
     await database.dataSource.query(
       `update morpheme_senses set definition = case position when 0 then $1 else $2 end
-        where morpheme_id = (select id from morphemes where form = 'un' and kind = 'prefix')`,
+        where affix_id = (select id from affixes where form = 'un' and kind = 'prefix')`,
       [reversive, negative],
     );
   }
@@ -135,7 +135,7 @@ describe(DiffAffixSensesService, () => {
       extensions: ["vector"],
       imports: [
         IngestionModule,
-        MorphemizeModule,
+        DiscoverAffixesModule,
         ClusterAffixSensesModule,
         DiffAffixSensesModule,
       ],
@@ -147,15 +147,13 @@ describe(DiffAffixSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
     );
     await database.module.get(IngestionService).ingest({
       identity: "lexicon",
       stream: stream([...wordLines, ...affixLines]),
     });
-    await database.module
-      .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(wordLines) });
+    await database.module.get(DiscoverAffixesService).discoverAffixes();
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]

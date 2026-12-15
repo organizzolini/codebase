@@ -1,26 +1,28 @@
 import { useCallback } from "react";
 
-import { useEventsApi } from "../../../layouts/components/calendar-loader/components/events-api/hooks/use-events-api/use-events-api";
+import { useEventsApi } from "../../../layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/hooks/use-events-api/use-events-api";
 import {
   CATALOG_CACHE,
   CATALOG_KEY,
 } from "../../metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../metric-catalog-provider.utilities";
+
+import { useBuildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog";
 
 import type { MetricCatalogQuery } from "../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog.types";
-import type { MetricCatalog } from "../../../layouts/components/metrics/metrics.types";
+import type { UseMetricCatalogResult } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { SettledCatalog } from "../../metric-catalog-provider.types";
 import type { UseCatalogStatusResult } from "./use-catalog-status.types";
 
 // 🧩 Hook
 
 /**
- * Gives the catalog status functions.
+ * Reads and forgets the kept metric catalog, asks the API for it, and tells how the read stands.
  */
 export function useCatalogStatus(): UseCatalogStatusResult {
   // 🪝 Hooks
   const { findMetricCatalog } = useEventsApi();
+  const { buildMetricCatalog } = useBuildMetricCatalog();
 
   // 🏗 Setup
 
@@ -50,7 +52,7 @@ export function useCatalogStatus(): UseCatalogStatusResult {
   const readMetricCatalog = useCallback(
     async (): Promise<MetricCatalog> =>
       buildMetricCatalog(await askMetricCatalog()),
-    [askMetricCatalog],
+    [askMetricCatalog, buildMetricCatalog],
   );
 
   // ♻️ Lifecycle

@@ -1,6 +1,5 @@
-import { QueryMenuTree } from "../../../page-strip/components/query-menu-tree/query-menu-tree";
-
-import { CalendarDatePicker } from "./components/calendar-date-picker/calendar-date-picker";
+import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
+import { CalendarDatePicker } from "../calendar-date-picker/calendar-date-picker";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "../../filter-strip.types";

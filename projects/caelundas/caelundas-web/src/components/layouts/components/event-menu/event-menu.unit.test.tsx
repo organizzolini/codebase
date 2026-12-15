@@ -31,7 +31,7 @@ describe(EventMenu, () => {
     fireEvent.contextMenu(screen.getByRole("button"));
 
     expect(screen.getByTestId("event-menu").className).toBe("contents");
-    expect(screen.queryByTestId("event-query-content")).toBeNull();
+    expect(screen.queryByTestId("event-menu-content")).toBeNull();
   });
 
   it("opens Group by, Sort by and Filter by on a right click", async () => {

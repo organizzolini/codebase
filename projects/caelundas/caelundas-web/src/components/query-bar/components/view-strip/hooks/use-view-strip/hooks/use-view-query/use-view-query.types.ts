@@ -1,4 +1,4 @@
-import type { QueryParameters } from "../../../../components/calendar-search/calendar-search.types";
+import type { QueryParameters } from "../../../../../query-data/components/data-search/calendar-search.types";
 import type { ViewSelection } from "../../../../view-strip.types";
 
 // 🏷️ Types

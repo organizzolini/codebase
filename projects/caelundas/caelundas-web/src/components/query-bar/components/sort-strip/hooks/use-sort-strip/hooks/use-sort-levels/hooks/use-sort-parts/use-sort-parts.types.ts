@@ -1,6 +1,6 @@
-import type { UseMetricValuesResult } from "../../../../../../../../../layouts/components/metrics/hooks/use-metric-values/use-metric-values.types";
-import type { UseGroupStripItemsResult } from "../../../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items.types";
-import type { UseFacetMenuResult } from "../../../../../../../select-strip/hooks/use-facet-menu/use-facet-menu.types";
+import type { UseMetricValuesResult } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/use-metric-values.types";
+import type { UseFacetMenuResult } from "../../../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { UseGroupStripItemsResult } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 
 // 🏷️ Types
 

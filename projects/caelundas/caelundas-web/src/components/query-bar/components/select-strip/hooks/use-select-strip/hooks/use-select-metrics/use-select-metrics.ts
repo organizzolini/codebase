@@ -1,12 +1,12 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../../../../../layouts/components/metrics/components/tag-icon/tag-icon";
-import { useMetricCatalog } from "../../../../../../../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "../../../../../../../layouts/components/metrics/hooks/use-metric-values/use-metric-values";
-import { METRIC_BRANCHES } from "../../../../../../../layouts/components/metrics/metrics.constants";
-import { parseMetrics } from "../../../../../sort-strip/components/metrics-utilities/metrics.utilities";
+import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricValues } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/use-metric-values";
+import { METRIC_BRANCHES } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
+import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
+import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
+import { TagIcon } from "../../../../../tag-icon/tag-icon";
 import { METRICS_PLACEHOLDER } from "../../../../select-strip.constants";
-import { useFacetMenu } from "../../../use-facet-menu/use-facet-menu";
 
 import type {
   QueryFacetModel,

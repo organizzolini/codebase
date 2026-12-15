@@ -47,6 +47,12 @@ describe("gallery group-by", () => {
     await waitFor(() => {
       expect(router.state.location.search.group).toStrictEqual(["columns"]);
     });
+    // The link moves at once, but the level goes once the page has read again.
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { hidden: true, name: "Grouped by Rows" }),
+      ).toBeNull();
+    });
 
     fireEvent.click(
       screen.getByRole("button", {

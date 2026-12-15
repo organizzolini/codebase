@@ -9,8 +9,8 @@ import { renderWithSearch } from "../../../../../testing/render-with-search";
 
 import { SortStrip } from "./sort-strip";
 
+import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
 import type { StripFold } from "../query-strip/query-strip.types";
-import type { UrlSort } from "../view-strip/components/calendar-search/calendar-search.schemas";
 
 const FACETS = [
   facet({

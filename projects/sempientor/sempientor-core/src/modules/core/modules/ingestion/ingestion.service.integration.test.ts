@@ -18,7 +18,7 @@ import {
 import { IngestionModule } from "./ingestion.module";
 import { IngestionService } from "./ingestion.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */

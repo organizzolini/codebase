@@ -1,18 +1,33 @@
 // 🏷️ Types
 
 import type { composeCandidatesInputSchema } from "./compose-candidates.constants";
+import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
+
+/** An induced sense of an affix, or of any non-root morpheme. */
+export interface AffixSense {
+  /** The induced definition, null until a model induces it. */
+  readonly definition: null | string;
+
+  /** How many attested occurrences realize the sense. */
+  readonly members: number;
+
+  /** The sense's place among its morpheme's senses. */
+  readonly position: number;
+  readonly senseId: string;
+  readonly source: "induced";
+}
 
 /** An affix sense and the parts of speech it takes and gives. */
 export interface AffixSenseProfile {
+  /** The affix the sense belongs to. */
+  readonly affixId: string;
+
   /** The spelling of the affix, without hyphens. */
   readonly form: string;
 
   /** The affix's kind of position, prefix or suffix. */
   readonly kind: string;
-
-  /** The affix the sense belongs to. */
-  readonly morphemeId: string;
 
   /** The sense's place among its affix's senses. */
   readonly position: number;
@@ -80,11 +95,38 @@ export interface Derivation {
   readonly produces: readonly string[];
 }
 
-/** One morpheme of a derivation, with the sense applied to it. */
+/** A root or affix of a derivation, with its sense. */
 export interface DerivationPart {
-  readonly morphemeId: string;
+  /** The affix, null for a root. */
+  readonly affixId: null | string;
   readonly position: number;
+
+  /** The root morpheme, null for an affix. */
+  readonly rootId: null | string;
   readonly senseId: null | string;
+}
+
+/** One morpheme of a sequence, with every sense it carries. */
+export interface MorphemeInSequence {
+  readonly form: string;
+  readonly kind: MorphemeKind;
+
+  /** The affix or root morpheme id, null for an unstated root. */
+  readonly morphemeId: null | string;
+
+  /** Lexicon senses for a root, induced senses for any other kind. */
+  readonly senses: (AffixSense | WordSense)[];
+}
+
+/** One legal way to read the word as morphemes, in word order. */
+export interface MorphemeSequence {
+  /** The summed count of words bearing its affixes. */
+  readonly affixUsage: number;
+
+  readonly morphemes: MorphemeInSequence[];
+
+  /** Whether an attested word's etymology states this reading. */
+  readonly stated: boolean;
 }
 
 /** A sense's profile with what it added to the survey. */
@@ -97,4 +139,17 @@ export interface SenseComposition extends AffixSenseProfile {
 
   /** Whether the per-sense cap left bases unused. */
   readonly truncated: boolean;
+}
+
+/** A dictionary sense of a word, with the entry it belongs to. */
+export interface WordSense {
+  readonly etymologyNumber: number;
+  readonly examples: string[];
+  /** The dictionary's definition text. */
+  readonly gloss: string;
+  readonly partOfSpeech: string;
+  readonly position: number;
+  readonly senseId: string;
+  readonly source: "lexicon";
+  readonly wordId: string;
 }

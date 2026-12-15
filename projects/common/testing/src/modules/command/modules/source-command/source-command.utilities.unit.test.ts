@@ -1,78 +1,121 @@
-import path from "node:path";
-
-import { describe, expect, it } from "vitest";
-
-import { REPORT_PROCESS_ENTRY } from "../../../../../testing/fixtures/report-process.main";
-import { withoutNodeWarnings } from "../../command.utilities";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runSourceCommand } from "./source-command.utilities";
 
+import type { Command, CommandResult } from "../../command.types";
+import type * as CommandUtilities from "../../command.utilities";
+
 // 🧪 Tests
 
-const PACKAGE_DIRECTORY = path.resolve(import.meta.dirname, "../../../../..");
-const ENTRY = REPORT_PROCESS_ENTRY;
+const { createCommand, run } = vi.hoisted(() => {
+  const runCommand = vi.fn<() => Promise<CommandResult>>();
+  const command: Command = {
+    inDirectory: () => command,
+    run: runCommand,
+    withEnvironment: () => command,
+    withTimeout: () => command,
+  };
+
+  return {
+    createCommand: vi.fn<typeof CommandUtilities.createCommand>(() => command),
+    run: runCommand,
+  };
+});
+
+vi.mock(import("../../command.utilities"), async (importOriginal) => {
+  const mocks = await import("../../../mocks/mocks.utilities");
+
+  return mocks.mockPartially(await importOriginal<typeof CommandUtilities>(), {
+    createCommand,
+  });
+});
+
+const ENTRY = "/package/testing/report.main.ts";
 
 describe(runSourceCommand, () => {
-  it("runs the entry with its arguments and captures both streams", async () => {
-    const result = await runSourceCommand({
-      args: ["0", "alpha", "beta"],
-      directory: PACKAGE_DIRECTORY,
-      entry: ENTRY,
-    });
-
-    expect(result.exitCode).toBe(0);
-    expect(withoutNodeWarnings(result.stderr)).toBe("diagnostic");
-    expect(JSON.parse(result.stdout)).toMatchObject({
-      args: ["alpha", "beta"],
-      cwd: PACKAGE_DIRECTORY,
+  beforeEach(() => {
+    createCommand.mockClear();
+    run.mockResolvedValue({
+      exitCode: 0,
+      stderr: "diagnostic",
+      stdout: "{}",
+      timedOut: false,
     });
   });
 
-  it("reports a failing exit code instead of throwing", async () => {
-    const result = await runSourceCommand({
-      args: ["3"],
-      directory: PACKAGE_DIRECTORY,
+  it("runs the entry through swc with its arguments, in its directory", async () => {
+    await runSourceCommand({
+      args: ["alpha", "beta"],
+      directory: "/package",
       entry: ENTRY,
     });
 
-    expect(result.exitCode).toBe(3);
+    expect(createCommand).toHaveBeenCalledWith(
+      "node",
+      ["--import", "@swc-node/register/esm-register", ENTRY, "alpha", "beta"],
+      { directory: "/package", environment: { FORCE_COLOR: "0" } },
+    );
   });
 
   it("forces color off, whatever the caller asks", async () => {
-    const result = await runSourceCommand({
-      directory: PACKAGE_DIRECTORY,
+    await runSourceCommand({
       entry: ENTRY,
       environment: { FORCE_COLOR: "1", GREETING: "salve" },
     });
 
-    expect(JSON.parse(result.stdout)).toMatchObject({
-      forceColor: "0",
-      greeting: "salve",
+    expect(createCommand).toHaveBeenCalledWith("node", expect.any(Array), {
+      environment: { FORCE_COLOR: "0", GREETING: "salve" },
     });
   });
 
   it("names the tsconfig through SWC_NODE_PROJECT", async () => {
-    const tsconfig = path.join(
-      PACKAGE_DIRECTORY,
-      "configuration",
-      "tsconfig.json",
-    );
-    const result = await runSourceCommand({
-      directory: PACKAGE_DIRECTORY,
+    await runSourceCommand({
       entry: ENTRY,
-      tsconfig,
+      tsconfig: "/package/configuration/tsconfig.json",
     });
 
-    expect(JSON.parse(result.stdout)).toMatchObject({ project: tsconfig });
+    expect(createCommand).toHaveBeenCalledWith("node", expect.any(Array), {
+      environment: {
+        FORCE_COLOR: "0",
+        SWC_NODE_PROJECT: "/package/configuration/tsconfig.json",
+      },
+    });
   });
 
-  it("reports an exit code of 1 when the run is stopped by its timeout", async () => {
-    const result = await runSourceCommand({
-      directory: PACKAGE_DIRECTORY,
-      entry: ENTRY,
+  it("passes its timeout to the command", async () => {
+    await runSourceCommand({ entry: ENTRY, timeout: 1 });
+
+    expect(createCommand).toHaveBeenCalledWith("node", expect.any(Array), {
+      environment: { FORCE_COLOR: "0" },
       timeout: 1,
     });
+  });
 
-    expect(result.exitCode).toBe(1);
+  it("returns the command's streams and exit code", async () => {
+    run.mockResolvedValue({
+      exitCode: 3,
+      stderr: "diagnostic",
+      stdout: '{"ok":true}',
+      timedOut: false,
+    });
+
+    await expect(runSourceCommand({ entry: ENTRY })).resolves.toStrictEqual({
+      exitCode: 3,
+      stderr: "diagnostic",
+      stdout: '{"ok":true}',
+    });
+  });
+
+  it("reports an exit code of 1 when the command never exited on its own", async () => {
+    run.mockResolvedValue({
+      exitCode: undefined,
+      stderr: "",
+      stdout: "",
+      timedOut: true,
+    });
+
+    await expect(runSourceCommand({ entry: ENTRY })).resolves.toMatchObject({
+      exitCode: 1,
+    });
   });
 });

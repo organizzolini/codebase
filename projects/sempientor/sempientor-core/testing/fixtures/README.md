@@ -57,3 +57,11 @@ The upstream file has no `;;;` comment lines, so the integration test adds them 
 - **Source**: [kaikki.org English dictionary](https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl), the per-word JSONL pages under `/dictionary/English/meaning/`, the first entry of each part of speech named.
 - **Fetched**: 2026-12-08.
 - **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+
+## Fixture corpus frequencies
+
+`corpus-frequencies.tsv` is the count of every token in the glosses of `affix-sense-lexicon.jsonl`, one `word<TAB>count` line per distinct token (117 lines), most frequent first and alphabetical on a tie. A token is a run of ASCII letters, kept in the case the gloss spells it, so `Unseemly` and a lower-case twin would be two rows.
+
+- **Source**: derived from the fixture lexicon above, which is unmodified Wiktionary data; no corpus was downloaded. The counts are genuine for that text but tiny: it is a stand-in for the large frequency corpus a user supplies, which is derived data left out of version control.
+- **Licence**: derived from Wiktionary, under CC BY-SA 4.0 (see [Wiktionary:Copyrights](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)); the share-alike licence travels with the fixture.
+- **Used for**: the attestation test. It holds corpus-only words (`unfasten`, 2 occurrences; `Unseemly`, 1) that no fixture lemma spells, and `undo`, which a lemma also spells.

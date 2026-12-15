@@ -1,6 +1,6 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { LevelPainter } from "../../calendar-color-schemes.types";
+import type { LevelPainter } from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types";
 
 // 🏷️ Types

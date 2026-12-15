@@ -7,14 +7,14 @@ import {
   stopGraphqlMockServer,
 } from "@codebase/interface/testing";
 
+import { METRICS_CACHE } from "../src/components/layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
+import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../src/components/layouts/components/calendar-loader/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/components/layouts/components/metrics/hooks/use-metric-layout/hooks/use-metrics/use-metrics.constants";
-import { CATALOG_CACHE } from "../src/components/metric-catalog-provider/metric-catalog-provider.constants";
+} from "../src/components/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 
 import { installViewport } from "./viewport";
 
@@ -60,7 +60,9 @@ beforeEach(() => {
   installViewport();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  // First, as a response still in flight would fill the caches again.
+  await resetGraphqlMockServer();
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
   CONSTANTS_CACHE.clear();
@@ -69,7 +71,6 @@ afterEach(() => {
   PAGES_CACHE.clear();
   METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
-  resetGraphqlMockServer();
 });
 
 afterAll(() => {

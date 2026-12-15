@@ -6,6 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { LoggerService } from "@codebase/observability";
 
 import { EmbeddingsService } from "../embeddings/embeddings.service";
+import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
 
 import {
   EMBEDDING_BATCH_SIZE,
@@ -45,6 +46,7 @@ import type { z } from "zod";
 /**
  * Calls one configured OpenRouter model at any of four temperature tiers,
  * retrying failures with exponential backoff and reporting token usage.
+ * Every request, chat or embedding, takes a slot from the shared limiter.
  */
 @Injectable()
 export class InferenceService {
@@ -55,6 +57,7 @@ export class InferenceService {
     private readonly configuration: InferenceConfiguration,
     private readonly logger: LoggerService,
     private readonly embeddings: EmbeddingsService,
+    private readonly rateLimiter: RateLimiterService,
   ) {
     this.logger.setContext(InferenceService.name);
   }
@@ -216,6 +219,8 @@ export class InferenceService {
     input: BaseLanguageModelInput,
   ): Promise<InferenceResult<string>> {
     return this.withRetries(async () => {
+      await this.rateLimiter.acquire();
+
       const message = await this.model(tier).invoke(input, {
         signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
       });
@@ -245,6 +250,8 @@ export class InferenceService {
     });
 
     return this.withRetries(async () => {
+      await this.rateLimiter.acquire();
+
       const { parsed, raw } = await runnable.invoke(input, {
         signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
       });

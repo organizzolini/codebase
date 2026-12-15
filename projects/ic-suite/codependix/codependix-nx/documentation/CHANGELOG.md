@@ -1,3 +1,24 @@
+## 0.0.116 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.129
+- Updated codependix-cli to 0.0.130
+
+## 0.0.115 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.128
+- Updated codependix-cli to 0.0.129
+
+## 0.0.114 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.127
+- Updated codependix-cli to 0.0.128
+
 ## 0.0.113 (2026-12-12)
 
 ### 🧱 Updated Dependencies

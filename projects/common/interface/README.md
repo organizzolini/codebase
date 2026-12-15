@@ -9,22 +9,24 @@ decorators a server needs, and a command line that writes each API's schema.
 
 From `@codebase/interface`, for an API built on `@nestjs/graphql`:
 
-| Export                                                                                       | What it is                                                        |
-| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `PageInfo`                                                                                   | Relay page info object type                                       |
-| `Paginated`, `createEdgeType`                                                                | Mixins that build a node's Relay connection and edge object types |
-| `GraphqlServerService` (`GraphqlServerModule`)                                               | Injectable: connections, cursors, and relation mapping below      |
-| `createConnection`, `createEdge`, `mapConnection`                                            | Service methods: build and map Relay connections                  |
-| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`, `decodeOffsetCursor`       | Service methods: opaque and offset cursors                        |
-| `mapRelation`, `mapRelations`, `mapRelationConnection`, `mapNullable*`                       | Map an entity's relations, keeping `null` and unjoined relations  |
-| `Connection`, `Edge`, `GraphQLFields`, `GraphQLObjectOf`, `MappedFields`, `RelationKey`, ... | Types, including the entity-to-GraphQL-object contract            |
+| Export                                                                                                       | What it is                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `PageInfo`                                                                                                   | Relay page info object type                                       |
+| `Paginated`, `createEdgeType`                                                                                | Mixins that build a node's Relay connection and edge object types |
+| `NumberedPageInfo`, `NumberedPageInput`                                                                      | Numbered page info object type, and the abstract page input       |
+| `Numbered`                                                                                                   | Mixin that builds a node's numbered page object type              |
+| `GraphqlServerService` (`GraphqlServerModule`)                                                               | Injectable: connections, cursors, and relation mapping below      |
+| `createConnection`, `createEdge`, `mapConnection`                                                            | Service methods: build and map Relay connections                  |
+| `toCursor`, `fromCursor`, `fromCursorSafe`, `encodeOffsetCursor`, `decodeOffsetCursor`                       | Service methods: opaque and offset cursors                        |
+| `mapRelation`, `mapRelations`, `mapRelationConnection`, `mapNullable*`                                       | Map an entity's relations, keeping `null` and unjoined relations  |
+| `Connection`, `Edge`, `NumberedPage`, `GraphQLFields`, `GraphQLObjectOf`, `MappedFields`, `RelationKey`, ... | Types, including the entity-to-GraphQL-object contract            |
 
 ## graphql-client
 
 From `@codebase/interface/client`, for a web client of such an API:
 `createGraphqlCodegenConfig`, the GraphQL Code Generator configuration every
 client shares. A client's `codegen.ts` passes only the schema its API emits and
-gets typed operations, Zod validators, and MSW handlers. Pass `validators: false`
+gets typed operations and Zod validators. Pass `validators: false`
 to skip the validators, as a client does whose nested inputs fail typecheck.
 
 ## graphql-schema
@@ -55,8 +57,11 @@ nx run interface:start
 From `@codebase/interface/testing`:
 
 - For a client: `graphqlMockServer` with `startGraphqlMockServer`,
-  `resetGraphqlMockServer`, and `stopGraphqlMockServer`, the MSW server its
-  tests answer GraphQL requests with.
+  `resetGraphqlMockServer`, and `stopGraphqlMockServer`, the msw server its
+  tests answer GraphQL requests with, through a typed `graphql.link` in each
+  app's `testing/`. Await `resetGraphqlMockServer` from Vitest's
+  `afterEach`: it waits for the requests a test left in flight before
+  dropping its handlers, so none answers with the next test's.
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

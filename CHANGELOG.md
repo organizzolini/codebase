@@ -2,6 +2,102 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.3](https://github.com/organizzolini/codebase/compare/v6.38.2...v6.38.3) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override katex to its patched 0.18.2 ([#3173](https://github.com/organizzolini/codebase/issues/3173)) ([4e89f88](https://github.com/organizzolini/codebase/commit/4e89f88c7e5de31886fc4e076308bc4a04ffea16)), closes [#3172](https://github.com/organizzolini/codebase/issues/3172)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record msw link, eslint cache, and commit-order lessons ([#3176](https://github.com/organizzolini/codebase/issues/3176)) ([066cbf1](https://github.com/organizzolini/codebase/commit/066cbf1abbc0a8623197315a27c53faaaa752583)), closes [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138) [#3048](https://github.com/organizzolini/codebase/issues/3048) [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138)
+
+## [6.38.2](https://github.com/organizzolini/codebase/compare/v6.38.1...v6.38.2) (2026-12-13)
+
+### 📝 Documentation
+
+* **documentation:** 📝 simplify the root readme project tree and rename its software header ([#3160](https://github.com/organizzolini/codebase/issues/3160)) ([bb89aeb](https://github.com/organizzolini/codebase/commit/bb89aebe5d267c3f7659e6e5a24c0dbfe7549f01)), closes [#3153](https://github.com/organizzolini/codebase/issues/3153)
+
+### 📦 Build System
+
+* **dependencies,lexico,caelundas:** ⬆️ adopt msw 3 and drop the typescript-msw codegen plugin ([#3138](https://github.com/organizzolini/codebase/issues/3138)) ([21e88a9](https://github.com/organizzolini/codebase/commit/21e88a9071ff9a797bf841d1803d7122ea77f0a8)), closes [#3052](https://github.com/organizzolini/codebase/issues/3052) [#3048](https://github.com/organizzolini/codebase/issues/3048) [#2961](https://github.com/organizzolini/codebase/issues/2961)
+
+## [6.38.1](https://github.com/organizzolini/codebase/compare/v6.38.0...v6.38.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override minimatch to its patched 11.0.10 ([#3141](https://github.com/organizzolini/codebase/issues/3141)) ([7ea5977](https://github.com/organizzolini/codebase/commit/7ea597780a086dd132733ec2d90bf8d849eb8423)), closes [#3140](https://github.com/organizzolini/codebase/issues/3140)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the numbered-page migration lessons ([#3120](https://github.com/organizzolini/codebase/issues/3120)) ([085781a](https://github.com/organizzolini/codebase/commit/085781a8cb4f1804a7b4d1bbb64ba4aaaf9d1fee)), closes [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3119](https://github.com/organizzolini/codebase/issues/3119) [#2998](https://github.com/organizzolini/codebase/issues/2998) [#3051](https://github.com/organizzolini/codebase/issues/3051)
+
+## [6.38.0](https://github.com/organizzolini/codebase/compare/v6.37.1...v6.38.0) (2026-12-12)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the deprecated event page fields from the API ([#3051](https://github.com/organizzolini/codebase/issues/3051)) ([d97b130](https://github.com/organizzolini/codebase/commit/d97b130900fa2eec12c8f913c9a39b5ec00485fd)), closes [#2998](https://github.com/organizzolini/codebase/issues/2998) [#3050](https://github.com/organizzolini/codebase/issues/3050) [#2714](https://github.com/organizzolini/codebase/issues/2714)
+
+## [6.37.1](https://github.com/organizzolini/codebase/compare/v6.37.0...v6.37.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 order groups the same way in every layout ([#3049](https://github.com/organizzolini/codebase/issues/3049)) ([9202f52](https://github.com/organizzolini/codebase/commit/9202f527a1534ac2cf9ac0df19b9a7b20bf0a42a)), closes [#3047](https://github.com/organizzolini/codebase/issues/3047) [#3046](https://github.com/organizzolini/codebase/issues/3046)
+
+## [6.37.0](https://github.com/organizzolini/codebase/compare/v6.36.1...v6.37.0) (2026-12-12)
+
+### ✨ Features
+
+* **interface,caelundas:** ✨ page caelundas events through shared numbered-page types ([#2998](https://github.com/organizzolini/codebase/issues/2998)) ([aa9a9c7](https://github.com/organizzolini/codebase/commit/aa9a9c70d26e0bf9230f33a46eb663b7588cd20d)), closes [#2995](https://github.com/organizzolini/codebase/issues/2995) [#2714](https://github.com/organizzolini/codebase/issues/2714)
+
+## [6.36.1](https://github.com/organizzolini/codebase/compare/v6.36.0...v6.36.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 group events the same way in every layout ([#3046](https://github.com/organizzolini/codebase/issues/3046)) ([1021f56](https://github.com/organizzolini/codebase/commit/1021f56bcea861304e517153d75c65315381d462)), closes [#3045](https://github.com/organizzolini/codebase/issues/3045) [#3043](https://github.com/organizzolini/codebase/issues/3043) [#3042](https://github.com/organizzolini/codebase/issues/3042)
+
+## [6.36.0](https://github.com/organizzolini/codebase/compare/v6.35.1...v6.36.0) (2026-12-12)
+
+### ✨ Features
+
+* **sempientor:** ✨ discover every shared affix and link words to them ([#3041](https://github.com/organizzolini/codebase/issues/3041)) ([7fa8f51](https://github.com/organizzolini/codebase/commit/7fa8f51ee60c31dea0d74717e77df395c7589846)), closes [#3039](https://github.com/organizzolini/codebase/issues/3039) [#2976](https://github.com/organizzolini/codebase/issues/2976) [#522](https://github.com/organizzolini/codebase/issues/522) [#2978](https://github.com/organizzolini/codebase/issues/2978) [#2979](https://github.com/organizzolini/codebase/issues/2979) [#2980](https://github.com/organizzolini/codebase/issues/2980) [#2981](https://github.com/organizzolini/codebase/issues/2981) [#2982](https://github.com/organizzolini/codebase/issues/2982) [#2983](https://github.com/organizzolini/codebase/issues/2983) [#2984](https://github.com/organizzolini/codebase/issues/2984) [#3039](https://github.com/organizzolini/codebase/issues/3039)
+
+## [6.35.1](https://github.com/organizzolini/codebase/compare/v6.35.0...v6.35.1) (2026-12-12)
+
+### ⚡ Performance Improvements
+
+* **sempientor:** ⚡️ cluster affix senses incrementally so induce scales to real affixes ([#3039](https://github.com/organizzolini/codebase/issues/3039)) ([d30096b](https://github.com/organizzolini/codebase/commit/d30096b248f207a2ffc9bcfa481d80d60ae7702c)), closes [#3038](https://github.com/organizzolini/codebase/issues/3038) [#522](https://github.com/organizzolini/codebase/issues/522)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ rebuild the layouts, events and time labels from shared parts ([#3043](https://github.com/organizzolini/codebase/issues/3043)) ([386ace2](https://github.com/organizzolini/codebase/commit/386ace2d2fe69515c172b68534f883b3210e147a)), closes [#2927](https://github.com/organizzolini/codebase/issues/2927) [#2926](https://github.com/organizzolini/codebase/issues/2926) [#2922](https://github.com/organizzolini/codebase/issues/2922) [#2928](https://github.com/organizzolini/codebase/issues/2928) [#2938](https://github.com/organizzolini/codebase/issues/2938)
+
+## [6.35.0](https://github.com/organizzolini/codebase/compare/v6.34.1...v6.35.0) (2026-12-12)
+
+### ✨ Features
+
+* **sempientor,inference:** ✨ assay candidates through batched quota-aware requests ([#2967](https://github.com/organizzolini/codebase/issues/2967)) ([6590bee](https://github.com/organizzolini/codebase/commit/6590bee5f3ff4c6f6a19e55c407967d53d4ef6df)), closes [#530](https://github.com/organizzolini/codebase/issues/530) [#529](https://github.com/organizzolini/codebase/issues/529) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ add the semant command to infer a word's definition from its morphemes ([#2972](https://github.com/organizzolini/codebase/issues/2972)) ([d1f724d](https://github.com/organizzolini/codebase/commit/d1f724dbfef2e176a0dc2237c568a8eea2f6812a)), closes [#1107](https://github.com/organizzolini/codebase/issues/1107) [#522](https://github.com/organizzolini/codebase/issues/522) [#2971](https://github.com/organizzolini/codebase/issues/2971)
+* **sempientor:** ✨ add the syntax command to synthesize candidate coinages ([#2973](https://github.com/organizzolini/codebase/issues/2973)) ([6c8e458](https://github.com/organizzolini/codebase/commit/6c8e458f0912dd759ce224e15dcb6917477fa284)), closes [#1111](https://github.com/organizzolini/codebase/issues/1111) [#522](https://github.com/organizzolini/codebase/issues/522) [#2972](https://github.com/organizzolini/codebase/issues/2972)
+* **sempientor:** ✨ render coinages as a dictionary and surveys as summaries ([#2970](https://github.com/organizzolini/codebase/issues/2970)) ([92d9b52](https://github.com/organizzolini/codebase/commit/92d9b52e95643de2fa6726e6774a05c9494a0538)), closes [#533](https://github.com/organizzolini/codebase/issues/533) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ review export, import and coinage definitions ([#2969](https://github.com/organizzolini/codebase/issues/2969)) ([695ec97](https://github.com/organizzolini/codebase/commit/695ec978da5f05f0a52fcd1dc9efb47137d23171)), closes [#532](https://github.com/organizzolini/codebase/issues/532) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ score phonotactic wordlikeness and survey monosyllabic gaps ([#2968](https://github.com/organizzolini/codebase/issues/2968)) ([9659369](https://github.com/organizzolini/codebase/commit/965936999c6f12078ec25cdfbb3dcd50a9847b6e)), closes [#531](https://github.com/organizzolini/codebase/issues/531) [#530](https://github.com/organizzolini/codebase/issues/530) [#522](https://github.com/organizzolini/codebase/issues/522)
+* **sempientor:** ✨ survey semantic gaps by probing named points and empty cells ([#2971](https://github.com/organizzolini/codebase/issues/2971)) ([d9466d9](https://github.com/organizzolini/codebase/commit/d9466d93f9e755a6f1f237def42a8c80a2f61989)), closes [#534](https://github.com/organizzolini/codebase/issues/534) [#522](https://github.com/organizzolini/codebase/issues/522) [#2970](https://github.com/organizzolini/codebase/issues/2970)
+
+### 🐛 Bug Fixes
+
+* **sempientor:** 🐛 make the meaning judge reply usable and stop an affix blocking its own coinages ([#2975](https://github.com/organizzolini/codebase/issues/2975)) ([f4b3f10](https://github.com/organizzolini/codebase/commit/f4b3f10b26a23141bfef3cb72cf664b4de4f9a08)), closes [#2974](https://github.com/organizzolini/codebase/issues/2974) [#2973](https://github.com/organizzolini/codebase/issues/2973) [#522](https://github.com/organizzolini/codebase/issues/522)
+
+### 📝 Documentation
+
+* **documentation:** 📝 shorten inference and processes readme descriptions and update emojis ([#3003](https://github.com/organizzolini/codebase/issues/3003)) ([f6afa85](https://github.com/organizzolini/codebase/commit/f6afa85f692142c90910ec76cbb0a306da647953)), closes [#3002](https://github.com/organizzolini/codebase/issues/3002)
+
+## [6.34.1](https://github.com/organizzolini/codebase/compare/v6.34.0...v6.34.1) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 format the caelundas-db migrations for sqlfluff 4.6 ([#2997](https://github.com/organizzolini/codebase/issues/2997)) ([1ba45ab](https://github.com/organizzolini/codebase/commit/1ba45abf912bb8392287b23ee07f1544187ea819)), closes [#2987](https://github.com/organizzolini/codebase/issues/2987) [#2996](https://github.com/organizzolini/codebase/issues/2996)
+
 ## [6.34.0](https://github.com/organizzolini/codebase/compare/v6.33.1...v6.34.0) (2026-12-12)
 
 ### ✨ Features

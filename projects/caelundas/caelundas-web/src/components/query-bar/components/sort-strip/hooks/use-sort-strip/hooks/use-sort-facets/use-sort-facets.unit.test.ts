@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { createEventGroupFields } from "../../../../../view-strip/components/calendar-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../query-data/components/data-search/calendar-search.utilities";
 import { useSortLevels } from "../use-sort-levels/use-sort-levels";
 
 import { useSortFacets } from "./use-sort-facets";

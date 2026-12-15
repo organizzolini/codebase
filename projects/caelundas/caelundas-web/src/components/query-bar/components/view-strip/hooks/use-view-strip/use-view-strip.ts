@@ -1,14 +1,14 @@
 import { Eye } from "lucide-react";
 import { createElement } from "react";
 
-import { toEventFilterInput } from "../../../../../layouts/components/calendar-loader/components/events-api/events-api.utilities";
-import { TagIcon } from "../../../../../layouts/components/metrics/components/tag-icon/tag-icon";
-import { useFilterQuery } from "../../../../hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../../../../hooks/use-group-query/use-group-query";
-import { useSortQuery } from "../../../../hooks/use-sort-query/use-sort-query";
+import { useFilterQuery } from "../../../../../../hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../../../../../../hooks/use-group-query/use-group-query";
+import { useSortQuery } from "../../../../../../hooks/use-sort-query/use-sort-query";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
-import { toUrlSorts } from "../../components/calendar-search/calendar-search.schemas";
+import { toEventFilterInput } from "../../../query-data/components/data-api/events-api.utilities";
+import { toUrlSorts } from "../../../query-data/components/data-search/calendar-search.schemas";
+import { TagIcon } from "../../../tag-icon/tag-icon";
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
@@ -28,9 +28,9 @@ import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../filter-strip/components/event-filter-model/event-filters.types";
+import type { UrlSort } from "../../../query-data/components/data-search/calendar-search.schemas";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
-import type { UrlSort } from "../../components/calendar-search/calendar-search.schemas";
 import type {
   ViewChoice,
   ViewDefinition,

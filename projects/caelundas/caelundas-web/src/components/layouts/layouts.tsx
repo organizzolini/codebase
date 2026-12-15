@@ -1,6 +1,7 @@
-import { useMemo } from "react";
-
-import { createEventGroupFields } from "../query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
+import { useLayouts } from "../../hooks/use-index-parts/hooks/use-layouts/use-layouts";
+import { DEFAULT_TIMELINE_SCALE } from "../../hooks/use-layout-parameters/layout-names.constants";
+import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.utilities";
+import { LayoutTimeline } from "../layout-timeline/layout-timeline";
 
 import {
   EDGE_CLASS_NAMES,
@@ -9,35 +10,31 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./calendar-surfaces.constants";
 import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar";
-import { Metrics } from "./components/metrics/metrics";
-import { Table } from "./components/table/table";
-import { Timeline } from "./components/timeline/timeline";
-import { Week } from "./components/week/week";
+import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
+import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
+import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { useCalendarColorings } from "./hooks/use-calendar-colorings/use-calendar-colorings";
 import { useCalendarNavigation } from "./hooks/use-calendar-navigation/use-calendar-navigation";
 import { useCalendarToolbarFilters } from "./hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
-import { useEventsCalendar } from "./hooks/use-index-parts/hooks/use-events-calendar/use-events-calendar";
-import { DEFAULT_TIMELINE_SCALE } from "./hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { DateRangeValue } from "../query-bar/components/filter-strip/components/filter-facet-date-range/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "./components/calendar-loader/calendar-records.types";
-import type { AllDayMode } from "./components/week/components/calendar-all-day/calendar-all-day.types";
-import type { DayOpener } from "./components/week/components/month/month.types";
 import type {
   LayoutName,
   TimelineScale,
-} from "./hooks/use-layout-parameters/layout-names.types";
+} from "../../hooks/use-layout-parameters/layout-names.types";
+import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
+import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -166,31 +163,25 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { colorEvents, createColorScheme, createGroupColors } =
-    useCalendarColorings();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     ...properties,
     layout,
     scale,
   });
+  const { createDatePicker, getLayoutClassName } = useLayouts();
   const { toolbarFilters } = useCalendarToolbarFilters({
     ...properties,
+    createDatePicker,
     layout,
     navigation,
     scale,
   });
-  const scheme = useMemo(
-    () => createColorScheme(grouping, createEventGroupFields(facets)),
-    [createColorScheme, facets, grouping],
-  );
-  const groupColors = useMemo(
-    () => (colors ? createGroupColors(scheme.legend) : undefined),
-    [colors, scheme, createGroupColors],
-  );
-  const events = useMemo(
-    () => colorEvents(loadedEvents, colors, scheme.colorOf),
-    [colors, loadedEvents, scheme, colorEvents],
-  );
+  const { events, groupColors } = useCalendarColorings({
+    colors,
+    events: loadedEvents,
+    facets,
+    grouping,
+  });
   // 🏗 Setup
   const groups = {
     facets,
@@ -201,7 +192,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   };
   const shared = {
     anchor,
-    className: useEventsCalendar().getLayoutClassName(compact),
+    className: getLayoutClassName(compact),
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
@@ -223,7 +214,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
           filters={toolbarFilters}
         />
         {layout === "table" ? (
-          <Table
+          <LayoutDatabaseTable
             {...shared}
             columns={columns}
             events={events}
@@ -235,7 +226,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onSortChange={onSortChange}
           />
         ) : layout === "timeline" ? (
-          <Timeline
+          <LayoutTimeline
             {...shared}
             compact={compact}
             events={events}
@@ -243,7 +234,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             scale={scale}
           />
         ) : isMetricLayout(layout) ? (
-          <Metrics
+          <LayoutDatabaseMetrics
             {...shared}
             compare={properties.compare}
             filter={properties.eventFilter}
@@ -255,7 +246,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onSortChange={onSortChange}
           />
         ) : (
-          <Week
+          <LayoutCalendar
             {...shared}
             allDayMode={properties.allDayMode}
             compact={compact}

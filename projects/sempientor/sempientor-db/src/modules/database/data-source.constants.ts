@@ -5,6 +5,9 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import { Affix, WordAffix } from "./modules/affixes/affixes.entities";
+import { Coinage } from "./modules/coinages/coinages.entities";
+import { CorpusFrequency } from "./modules/corpus-frequencies/corpus-frequencies.entities";
 import {
   IngestionCheckpoint,
   Pronunciation,
@@ -21,9 +24,16 @@ import {
   MorphemizationPart,
 } from "./modules/morphemization/morphemization.entities";
 import {
+  PhonotacticBiphone,
+  PhonotacticSegment,
+} from "./modules/phonotactics/phonotactics.entities";
+import {
   Candidate,
   CandidatePart,
+  ModelVerdict,
   Occupancy,
+  ReviewDecision,
+  SemanticCell,
   Survey,
 } from "./modules/surveys/surveys.entities";
 
@@ -33,19 +43,28 @@ import {
 
 /** The lexicon, the morphemization of its words, and the surveys over them. */
 export const DATABASE_ENTITIES = [
+  Affix,
   Candidate,
   CandidatePart,
+  Coinage,
+  CorpusFrequency,
   IngestionCheckpoint,
+  ModelVerdict,
   Morpheme,
   MorphemeSense,
   MorphemeSenseMember,
   Morphemization,
   MorphemizationPart,
   Occupancy,
+  PhonotacticBiphone,
+  PhonotacticSegment,
   Pronunciation,
+  ReviewDecision,
+  SemanticCell,
   Sense,
   Survey,
   Word,
+  WordAffix,
 ] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.

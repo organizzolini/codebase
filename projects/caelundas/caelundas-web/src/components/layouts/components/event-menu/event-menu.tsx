@@ -2,13 +2,13 @@ import { useContext } from "react";
 
 import { ContextMenu, ContextMenuTrigger } from "@codebase/presentation";
 
-import { EventQueryContent } from "./components/event-query-content/event-query-content";
+import { EventMenuContent } from "./components/event-menu-content/event-menu-content";
 import {
   EventQueryContext,
   EventQueryNestedContext,
 } from "./event-menu.constants";
 
-import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -71,7 +71,7 @@ export function EventMenu(
           >
             <EventQueryNestedContext value>{children}</EventQueryNestedContext>
           </ContextMenuTrigger>
-          <EventQueryContent
+          <EventMenuContent
             event={event}
             query={query}
           />

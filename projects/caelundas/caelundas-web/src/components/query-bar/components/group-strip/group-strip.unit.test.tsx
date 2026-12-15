@@ -8,15 +8,15 @@ import {
 } from "../../../../../testing/calendar/calendar-builders";
 import { renderWithSearch } from "../../../../../testing/render-with-search";
 import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-} from "../../../table-groups-provider/table-groups-provider.constants";
+  INITIAL_LAYOUT_GROUPS,
+  LayoutGroupsContext,
+} from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 
 import { GroupStrip } from "./group-strip";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../layouts/hooks/use-layout-parameters/layout-names.types";
-import type { TableGroupsValue } from "../../../table-groups-provider/table-groups-provider.types";
+import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [
@@ -341,7 +341,7 @@ describe(GroupStrip, () => {
       const expandAll = vi.fn();
 
       await renderWithSearch(
-        <TableGroupsContext
+        <LayoutGroupsContext
           value={{
             canCollapse: () => true,
             canExpand: () => true,
@@ -349,14 +349,14 @@ describe(GroupStrip, () => {
             dispatch: () => {},
             expandAll,
             provided: true,
-            state: INITIAL_TABLE_GROUPS,
+            state: INITIAL_LAYOUT_GROUPS,
           }}
         >
           <GroupStrip
             facets={FACETS}
             layout={layout}
           />
-        </TableGroupsContext>,
+        </LayoutGroupsContext>,
         { group: [TYPE] },
       );
       fireEvent.click(screen.getByRole("button", { name: "Type options" }));
@@ -377,7 +377,7 @@ describe(GroupStrip, () => {
 
   it("reads the Charts' open groups as none until one is toggled, so its facets offer only Expand all", async () => {
     await renderWithSearch(
-      <TableGroupsContext
+      <LayoutGroupsContext
         value={{
           // The state holds the table's lazy first path, which the chart does not draw.
           canCollapse: (_levels, base) => (base ?? new Set(["a"])).size > 0,
@@ -386,14 +386,14 @@ describe(GroupStrip, () => {
           dispatch: () => {},
           expandAll: () => {},
           provided: true,
-          state: { ...INITIAL_TABLE_GROUPS, expanded: new Set(["a"]) },
+          state: { ...INITIAL_LAYOUT_GROUPS, expanded: new Set(["a"]) },
         }}
       >
         <GroupStrip
           facets={FACETS}
           layout="charts"
         />
-      </TableGroupsContext>,
+      </LayoutGroupsContext>,
       { group: [TYPE] },
     );
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
@@ -405,16 +405,16 @@ describe(GroupStrip, () => {
 
   it("draws no button for a group opened by name", async () => {
     await renderWithSearch(
-      <TableGroupsContext
+      <LayoutGroupsContext
         value={{
           canCollapse: () => false,
           canExpand: () => false,
           collapseAll: () => {},
-          dispatch: vi.fn<TableGroupsValue["dispatch"]>(),
+          dispatch: vi.fn<LayoutGroupsValue["dispatch"]>(),
           expandAll: () => {},
           provided: true,
           state: {
-            ...INITIAL_TABLE_GROUPS,
+            ...INITIAL_LAYOUT_GROUPS,
             groupIds: ["/0:alpha"],
             picked: [{ color: "red", id: "/0:alpha", label: "Alpha" }],
           },
@@ -424,7 +424,7 @@ describe(GroupStrip, () => {
           facets={FACETS}
           layout="charts"
         />
-      </TableGroupsContext>,
+      </LayoutGroupsContext>,
       { group: [TYPE] },
     );
 

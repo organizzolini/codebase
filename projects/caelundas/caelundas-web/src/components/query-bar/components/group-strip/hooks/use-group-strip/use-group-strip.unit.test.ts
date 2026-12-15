@@ -10,7 +10,7 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 
 import { useGroupStrip } from "./use-group-strip";
 
-import type { LayoutName } from "../../../../../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../../../query-strip/query-strip.types";
 
 const FACETS = [

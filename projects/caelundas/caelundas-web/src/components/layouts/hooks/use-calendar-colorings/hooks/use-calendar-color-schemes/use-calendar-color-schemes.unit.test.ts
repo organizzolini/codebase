@@ -3,16 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { groupKey } from "../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
+import { COLOR_PALETTE } from "../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../../../../../query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
+} from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
-import { COLOR_PALETTE } from "./calendar-color-schemes.constants";
 import { useCalendarColorSchemes } from "./use-calendar-color-schemes";
 
-import type { CalendarEventRecord } from "../../../../components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 const { createColorScheme } = renderHook(() => useCalendarColorSchemes()).result
   .current;
@@ -45,6 +45,15 @@ function event(
 describe(useCalendarColorSchemes, () => {
   beforeAll(async () => {
     FIELDS = createEventGroupFields(await findFixtureFacets());
+  });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useCalendarColorSchemes());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.createColorScheme).toBe(first.createColorScheme);
   });
 
   it("returns its result", () => {

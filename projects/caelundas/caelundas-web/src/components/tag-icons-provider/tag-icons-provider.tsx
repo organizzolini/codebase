@@ -1,4 +1,4 @@
-import { TagIconsContext } from "../layouts/components/table/components/tag-lead/tag-lead-icons.constants";
+import { TagIconsContext } from "../layouts/components/tag-lead/tag-lead-icons.constants";
 
 import { useTagIcons } from "./hooks/use-tag-icons/use-tag-icons";
 

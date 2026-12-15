@@ -1,0 +1,121 @@
+import { useCallback } from "react";
+
+import { SORT_SIGNS } from "../../../../../../hooks/use-event-groups/hooks/use-build-event-groups/event-group-tree.constants";
+import { METRIC_SLUG_PATTERN } from "../../../../layout-database-metrics.constants";
+
+import { NO_RANK } from "./use-metric-compare.constants";
+
+import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
+import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";
+import type { UseMetricCompareResult } from "./use-metric-compare.types";
+
+// 🧩 Hook
+
+/**
+ * Gives the compare function of two metric groups under one sort.
+ */
+export function useMetricCompare(
+  readers: Readonly<{
+    compareNatural: UseEventGroupOrderResult["compareNatural"];
+    findMetricValue: UseMetricValuesResult["findMetricValue"];
+  }>,
+): UseMetricCompareResult {
+  const { compareNatural, findMetricValue } = readers;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  /**
+   * A sort's metric: its own, event count or first start, else none.
+   */
+  const getSortMetric = useCallback(
+    (sort: QuerySortLevel): string | undefined => {
+      if (sort.sortKey === "COUNT") {
+        return "events";
+      }
+
+      if (sort.sortKey === "START") {
+        return "first-start";
+      }
+
+      if (sort.sortKey === "DURATION") {
+        return "duration";
+      }
+
+      if (
+        sort.sortKey !== "METRIC" ||
+        sort.metric === undefined ||
+        sort.metric === null
+      ) {
+        return undefined;
+      }
+
+      return METRIC_SLUG_PATTERN.test(sort.metric) ? sort.metric : undefined;
+    },
+    [],
+  );
+
+  /**
+   * A group's number for a metric, zero when it has none.
+   */
+  const readValue = useCallback(
+    (group: MetricGroup, metric: string): number =>
+      findMetricValue(group.values, metric)?.value ?? 0,
+    [findMetricValue],
+  );
+
+  /**
+   * Orders groups by tag rank, name or metric value; missing is zero.
+   */
+  const compareMetricGroups = useCallback(
+    (
+      sort: QuerySortLevel,
+      pair: readonly [MetricGroup, MetricGroup],
+    ): number => {
+      const [left, right] = pair;
+      const sign = SORT_SIGNS[sort.sortDirection ?? "ASC"];
+      const metric = getSortMetric(sort);
+
+      if (metric !== undefined) {
+        return sign * (readValue(left, metric) - readValue(right, metric));
+      }
+
+      if (sort.sortKey === "NAME") {
+        return sign * compareNatural(left.label, right.label);
+      }
+
+      return sign * compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK);
+    },
+    [compareNatural, getSortMetric, readValue],
+  );
+
+  /**
+   * Orders groups by several sorts, each next sort breaking ties.
+   */
+  const createGroupCompare = useCallback(
+    (
+      sorts: readonly QuerySortLevel[],
+    ): ((left: MetricGroup, right: MetricGroup) => number) =>
+      (left, right) => {
+        for (const sort of sorts) {
+          const result = compareMetricGroups(sort, [left, right]);
+
+          if (result !== 0) {
+            return result;
+          }
+        }
+
+        return 0;
+      },
+    [compareMetricGroups],
+  );
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { compareMetricGroups, createGroupCompare, getSortMetric };
+}

@@ -4,7 +4,7 @@ import type {
   LevelPainter,
   PaintContext,
   PaintStep,
-} from "../../calendar-color-schemes.types";
+} from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
 import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types";
 
 // 🏷️ Types

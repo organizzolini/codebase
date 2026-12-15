@@ -1,22 +1,22 @@
 import { useMemo } from "react";
 
-import { LayoutStrip } from "./components/display-strip/components/layout-strip/layout-strip";
 import { DisplayStrip } from "./components/display-strip/display-strip";
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { useQueryStrip } from "./components/query-strip/hooks/use-query-strip/use-query-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
+import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { PageData } from "../layouts/components/calendar-loader/components/events-api/events-api.types";
-import type { LayoutName } from "../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
-import type { ResolvedView } from "./components/view-strip/hooks/use-view-strip/views.types";
+import type { PageData } from "./components/query-data/components/data-api/events-api.types";
+import type { ResolvedView } from "./components/view-strip/components/views/views.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

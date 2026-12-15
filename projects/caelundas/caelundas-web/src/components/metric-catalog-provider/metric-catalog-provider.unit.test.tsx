@@ -12,7 +12,7 @@ import {
   serveCalendarApi,
 } from "../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../testing/metrics/metric-catalog";
-import { useMetricCatalog } from "../layouts/components/metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 
 import { useCatalogStatus } from "./hooks/use-catalog-status/use-catalog-status";
 import { MetricCatalogProvider } from "./metric-catalog-provider";

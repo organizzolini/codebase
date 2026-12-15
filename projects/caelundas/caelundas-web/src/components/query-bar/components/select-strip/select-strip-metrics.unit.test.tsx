@@ -279,7 +279,9 @@ describe(`${SelectStrip.name} on the metric layouts`, () => {
           fold={fold}
           layout="totals"
         />,
-        { "select.metrics": ["progressive-events", "events"] },
+        {
+          "select.metrics": ["progressive-events", "events"],
+        },
       );
 
       return fold;

@@ -2,7 +2,7 @@ import { UnfoldHorizontal } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
-import { useQueryStrip } from "../../hooks/use-query-strip/use-query-strip";
+import { useQueryStrip } from "../../../../hooks/use-query-strip/use-query-strip";
 
 import type { ReactNode } from "react";
 

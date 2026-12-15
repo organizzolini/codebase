@@ -210,10 +210,10 @@ export class EventsResolver {
     const paged = this.pageOrdered(found, { index, page, read });
 
     return {
-      events: this.selectingService.apply(paged.events, read.selection),
       groups: paged.groups,
-      page: { count: paged.count, number: paged.number, size: paged.size },
-      total: paged.total,
+      nodes: this.selectingService.apply(paged.events, read.selection),
+      pageInfo: { count: paged.count, limit: paged.limit, page: paged.page },
+      totalCount: paged.total,
     };
   }
 

@@ -7,19 +7,16 @@ import type { UsePageQueryResult } from "./use-page-query.types";
 // 🧩 Hook
 
 /**
- * Reads the link's page and page size, the first page of the default size when absent, and writes their changes.
+ * Reads the link's page and row limit, the first page of the default limit when absent, and writes their changes.
  */
 export function usePageQuery(): UsePageQueryResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const page = useSearch({ from: "/", select: (search) => search.page });
-  const size = useSearch({
-    from: "/",
-    select: (search) => search["page.size"],
-  });
+  const limit = useSearch({ from: "/", select: (search) => search.limit });
 
   // 🏗 Setup
-  const value = { page: page ?? 1, size: size ?? DEFAULT_PAGE_SIZE };
+  const value = { limit: limit ?? DEFAULT_PAGE_SIZE, page: page ?? 1 };
 
   // 💪 Handlers
   const onChange: UsePageQueryResult["onChange"] = (change) => {
@@ -27,10 +24,10 @@ export function usePageQuery(): UsePageQueryResult {
       replace: false,
       search: (previous) => ({
         ...previous,
-        // The first page is the default, so the link leaves it out; a new size starts over there.
-        ...(change.size === undefined
+        // The first page is the default, so the link leaves it out; a new limit starts over there.
+        ...(change.limit === undefined
           ? { page: toLinkedPage(change.page ?? value.page) }
-          : { page: undefined, "page.size": change.size }),
+          : { limit: change.limit, page: undefined }),
       }),
     });
   };
@@ -39,8 +36,8 @@ export function usePageQuery(): UsePageQueryResult {
       replace: false,
       search: (previous) => ({
         ...previous,
+        limit: undefined,
         page: undefined,
-        "page.size": undefined,
       }),
     });
   };
@@ -49,7 +46,7 @@ export function usePageQuery(): UsePageQueryResult {
 
   // 🎁 Result
   return {
-    isDefault: value.page === 1 && value.size === DEFAULT_PAGE_SIZE,
+    isDefault: value.page === 1 && value.limit === DEFAULT_PAGE_SIZE,
     onChange,
     onReset,
     value,

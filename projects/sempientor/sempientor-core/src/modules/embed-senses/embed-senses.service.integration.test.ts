@@ -171,6 +171,44 @@ describe(EmbedSensesService, () => {
     return Number(rows[0]?.count);
   }
 
+  /** Gives the word an affix of that many words, creating the affix when it is new. */
+  async function bearAffix(
+    wordId: string,
+    form: string,
+    wordCount: number,
+  ): Promise<void> {
+    await database.dataSource.query(
+      `with affix as (
+         insert into affixes (form, kind, language, word_count)
+         values ($1, 'suffix', 'en', $2)
+         on conflict on constraint affixes_natural_key do update set form = excluded.form
+         returning id)
+       insert into word_affixes (word_id, affix_id, stem)
+       select $3, id, 'stem' from affix`,
+      [form, wordCount, wordId],
+    );
+  }
+
+  /** The ids of the senses of the words, in id order. */
+  async function sensesOf(wordIds: string[]): Promise<string[]> {
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      "select id from senses where word_id = any($1::uuid[]) order by id",
+      [wordIds],
+    );
+
+    return rows.map(({ id }) => id);
+  }
+
+  /** The ids of the senses carrying the configured model. */
+  async function embeddedIds(): Promise<string[]> {
+    const rows = await database.dataSource.query<{ id: string }[]>(
+      "select id from senses where embedding_model = $1 order by id",
+      [BASE_MODEL],
+    );
+
+    return rows.map(({ id }) => id);
+  }
+
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
@@ -186,7 +224,7 @@ describe(EmbedSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, morphemes, senses, pronunciations, words cascade",
+      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
     );
 
     const text = await readFile(FIXTURE, "utf8");
@@ -394,5 +432,65 @@ describe(EmbedSensesService, () => {
       quotaExhausted: false,
       skipped: 2 * SMALL_BATCH,
     });
+  });
+
+  it("embeds a --limit slice of the senses whose words bear the widest affixes first, then the second slice at --offset, with nothing skipped or repeated", async () => {
+    expect.hasAssertions();
+
+    const words = await database.dataSource.query<{ id: string }[]>(
+      "select distinct word_id as id from senses order by word_id offset 5 limit 2",
+    );
+    const [narrow, wide] = words.map(({ id }) => id) as [string, string];
+
+    await bearAffix(narrow, "ish", 5);
+    await bearAffix(wide, "ish", 5);
+    await bearAffix(wide, "ness", 50);
+
+    const everything = await firstIds(senseCount);
+    const ranked = [...(await sensesOf([wide])), ...(await sensesOf([narrow]))];
+    const order = [
+      ...ranked,
+      ...everything.filter((id) => !ranked.includes(id)),
+    ];
+    const slice = 3;
+
+    expect(ranked.length).toBeGreaterThan(0);
+
+    const first = await embedSenses.embedSenses({
+      batchSize: SMALL_BATCH,
+      limit: slice,
+    });
+
+    expect(first).toMatchObject({ embedded: slice, skipped: 0 });
+    await expect(embeddedIds()).resolves.toStrictEqual(
+      order.slice(0, slice).toSorted(),
+    );
+
+    // Day 2: the offset is absolute, so it names the second slice exactly.
+    const second = await embedSenses.embedSenses({
+      batchSize: SMALL_BATCH,
+      limit: slice,
+      offset: slice,
+    });
+
+    expect(second).toMatchObject({ embedded: slice, skipped: slice });
+    await expect(embeddedIds()).resolves.toStrictEqual(
+      order.slice(0, 2 * slice).toSorted(),
+    );
+
+    // Rerunning a window that is already done does nothing, and a window part done only embeds the rest.
+    const again = await embedSenses.embedSenses({
+      batchSize: SMALL_BATCH,
+      limit: slice,
+      offset: slice,
+    });
+    const overlapping = await embedSenses.embedSenses({
+      batchSize: SMALL_BATCH,
+      limit: slice,
+      offset: slice + 1,
+    });
+
+    expect(again.embedded).toBe(0);
+    expect(overlapping.embedded).toBe(1);
   });
 });

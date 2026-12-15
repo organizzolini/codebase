@@ -3,9 +3,9 @@ import { QueryStripView } from "../query-strip/query-strip-view";
 import { useFilterStrip } from "./hooks/use-filter-strip/use-filter-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { LayoutName } from "../../../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
-import type { ResolvedView } from "../view-strip/hooks/use-view-strip/views.types";
+import type { ResolvedView } from "../view-strip/components/views/views.types";
 import type { EventFilterQuery } from "./components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "./filter-strip.types";
 import type { ReactNode } from "react";

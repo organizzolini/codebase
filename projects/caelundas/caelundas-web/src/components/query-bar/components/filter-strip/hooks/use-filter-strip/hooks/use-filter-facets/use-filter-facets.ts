@@ -11,7 +11,7 @@ import { useFilterDateRange } from "./hooks/use-filter-date-range/use-filter-dat
 import { useFilterFieldFacet } from "./hooks/use-filter-field-facet/use-filter-field-facet";
 
 import type { UseQueryStripFacetResult } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet.types";
-import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-strip-facet/components/query-facet/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
+import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,

@@ -1,3 +1,4 @@
+import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventGroupKeyFieldsFragment,
   FacetFieldsFragment,
@@ -132,4 +133,21 @@ export function groupKey(
     Pick<EventGroupKeyFieldsFragment, "key">,
 ): EventGroupKeyFieldsFragment {
   return { label: null, path: null, rank: null, ...fields };
+}
+
+/**
+ * A group of the tree, from the fields a test cares about: no children, one level.
+ */
+export function groupNode(
+  fields: Partial<EventGroupNode> & Pick<EventGroupNode, "id" | "label">,
+): EventGroupNode {
+  return {
+    children: [],
+    count: fields.events?.length ?? 0,
+    events: [],
+    key: fields.id,
+    level: 0,
+    path: [fields.label],
+    ...fields,
+  };
 }

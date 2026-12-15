@@ -11,4 +11,13 @@ describe(usePaintValues, () => {
       paintValues: expect.any(Function),
     });
   });
+
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => usePaintValues());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.paintValues).toBe(first.paintValues);
+  });
 });

@@ -1,11 +1,11 @@
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 
+import { useBuildMetricCatalog } from "../../src/components/metric-catalog-provider/hooks/use-catalog-status/hooks/use-build-metric-catalog/use-build-metric-catalog";
 import { MetricCatalogContext } from "../../src/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../src/components/metric-catalog-provider/metric-catalog-provider.utilities";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 
-import type { MetricCatalog } from "../../src/components/layouts/components/metrics/metrics.types";
+import type { MetricCatalog } from "../../src/components/layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { MetricFieldsFragment } from "../../src/graphql/generated/operations";
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -13,9 +13,9 @@ import type { ReactNode } from "react";
 /**
  * The API's catalog, as the web code reads it once loaded.
  */
-export const CATALOG: MetricCatalog = buildMetricCatalog(
-  METRIC_CATALOG_FIXTURE,
-);
+export const CATALOG: MetricCatalog = renderHook(() =>
+  useBuildMetricCatalog(),
+).result.current.buildMetricCatalog(METRIC_CATALOG_FIXTURE);
 
 /**
  * One of the catalog's metrics by its slug; fails for a slug it lacks.

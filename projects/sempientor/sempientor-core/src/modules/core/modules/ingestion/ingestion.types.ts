@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { lexiconEntrySchema } from "./ingestion.constants";
 import type { z } from "zod";
 

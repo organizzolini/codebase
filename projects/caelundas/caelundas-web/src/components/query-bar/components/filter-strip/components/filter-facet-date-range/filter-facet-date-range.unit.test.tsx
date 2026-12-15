@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FilterFacetDateRange } from "./filter-facet-date-range";
 
-import type { DateRangeValue } from "./components/calendar-date-picker/calendar-date-picker.types";
+import type { DateRangeValue } from "../calendar-date-picker/calendar-date-picker.types";
 import type { FilterFacetDateRangeProperties } from "./filter-facet-date-range";
 
 const PICKER = {

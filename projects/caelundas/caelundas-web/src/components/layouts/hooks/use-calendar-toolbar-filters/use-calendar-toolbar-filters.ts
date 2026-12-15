@@ -1,5 +1,4 @@
-import { useCalendarDatePicker } from "../use-calendar-date-picker/use-calendar-date-picker";
-import { useEventsCalendar } from "../use-index-parts/hooks/use-events-calendar/use-events-calendar";
+import { useCalendarDatePicker } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
 
 import type {
   UseCalendarToolbarFiltersProperties,
@@ -14,11 +13,10 @@ import type {
 export function useCalendarToolbarFilters(
   properties: Readonly<UseCalendarToolbarFiltersProperties>,
 ): UseCalendarToolbarFiltersResult {
-  const { filters, layout, navigation, scale } = properties;
+  const { createDatePicker, filters, layout, navigation, scale } = properties;
 
   // 🪝 Hooks
   const dates = useCalendarDatePicker();
-  const { createDatePicker } = useEventsCalendar();
 
   // 🏗 Setup
 

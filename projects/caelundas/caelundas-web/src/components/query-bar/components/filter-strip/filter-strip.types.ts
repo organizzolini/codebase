@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { CalendarNavigation } from "../../../layouts/hooks/use-calendar-navigation/use-calendar-navigation.types";
-import type { CalendarDatePickerBinding } from "./components/filter-facet-date-range/components/calendar-date-picker/calendar-date-picker.types";
+import type { CalendarDatePickerBinding } from "./components/calendar-date-picker/calendar-date-picker.types";
 
 /**
  * How the days move and what the range button opens.

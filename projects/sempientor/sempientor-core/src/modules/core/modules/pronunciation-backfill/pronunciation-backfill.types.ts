@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
+import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { Pronunciation } from "@codebase/sempientor-db";
 
 /** What one batch writes, with its counts. */

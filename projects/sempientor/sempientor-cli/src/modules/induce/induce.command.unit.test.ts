@@ -75,6 +75,9 @@ describe(InduceCommand, () => {
     expect(instance.parseKind("suffix")).toBe("suffix");
     expect(instance.parseLanguage("fr")).toBe("fr");
     expect(instance.parseLimit("3")).toBe(3);
+    expect(instance.parseMaximumSenses("500")).toBe(500);
+    expect(instance.parseOffset("100")).toBe(100);
+    expect(() => instance.parseOffset("-1")).toThrow("Too small");
   });
 
   it("rejects a kind that is not an affix kind", async () => {
@@ -96,6 +99,8 @@ describe(InduceCommand, () => {
       kind: "prefix",
       language: "en",
       limit: 9,
+      maximumSenses: 500,
+      offset: 100,
     });
 
     expect(cluster.clusterAffixSenses).toHaveBeenCalledExactlyOnceWith({
@@ -104,13 +109,17 @@ describe(InduceCommand, () => {
       kind: "prefix",
       language: "en",
       limit: 5,
+      maximumSenses: 500,
+      offset: 100,
     });
     expect(induce.induceDefinitions).toHaveBeenCalledExactlyOnceWith({
+      affixes: 5,
       force: true,
       form: "un",
       kind: "prefix",
       language: "en",
       limit: 9,
+      offset: 100,
     });
     expect(diff.diffAffixSenses).toHaveBeenCalledExactlyOnceWith({
       form: "un",

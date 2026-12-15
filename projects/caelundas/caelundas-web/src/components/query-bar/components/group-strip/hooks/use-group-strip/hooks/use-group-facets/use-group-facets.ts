@@ -1,8 +1,9 @@
 import { Tags } from "lucide-react";
 import { createElement, use } from "react";
 
-import { TableGroupsContext } from "../../../../../../../table-groups-provider/table-groups-provider.constants";
-import { useGroupStripItems } from "../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items";
+import { LayoutGroupsContext } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -11,11 +12,10 @@ import {
   FIRST_FACET_KEY,
   GROUP_PLACEHOLDER,
 } from "../../../../group-strip.constants";
-import { useGroupLevels } from "../../../use-group-levels/use-group-levels";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { UseGroupStripItemsResult } from "../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items.types";
-import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-strip-facet/components/query-facet/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
+import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
+import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,
@@ -53,7 +53,7 @@ export function useGroupFacets(
 
   // 🪝 Hooks
   const { isPickedRow, toRowValues, toTaggedIds } = useGroupStripItems();
-  const groups = use(TableGroupsContext);
+  const groups = use(LayoutGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
   const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =

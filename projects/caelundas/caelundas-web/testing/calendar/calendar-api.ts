@@ -1,26 +1,27 @@
 import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
+import { useBuildEventGroups } from "../../src/components/layouts/hooks/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/layouts/components/calendar-loader/calendar-loader.constants";
-import { useBuildEventGroups } from "../../src/components/layouts/components/timeline/hooks/use-timeline/hooks/use-event-group-tree/hooks/use-build-event-groups/use-build-event-groups";
-import { createEventGroupFields } from "../../src/components/query-bar/components/view-strip/components/calendar-search/calendar-search.utilities";
+} from "../../src/components/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import { createEventGroupFields } from "../../src/components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import {
-  mockDatasetQuery,
-  mockEventGroupsQuery,
-  mockEventPageQuery,
-  mockEventsQuery,
-  mockMetricCatalogQuery,
-  mockMetricsQuery,
-  mockSkyfieldQuery,
-  mockTagRootsQuery,
-  mockViewsQuery,
-} from "../../src/graphql/generated/mocks";
-import { serveGraphqlApi } from "../graphql-api";
+  DatasetDocument,
+  EventGroupsDocument,
+  EventPageDocument,
+  EventsDocument,
+  MetricCatalogDocument,
+  MetricsDocument,
+  SkyfieldDocument,
+  TagRootsDocument,
+  ViewsDocument,
+} from "../../src/graphql/generated/operations";
+import { caelundasApi } from "../api/caelundas-api";
+import { serveGraphqlApi } from "../api/graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
@@ -244,10 +245,10 @@ export function serveCalendarApi(
   };
 
   serveGraphqlApi(
-    mockDatasetQuery(async () =>
+    caelundasApi.query(DatasetDocument, async () =>
       answer(() => ({ dataset: summarize(events) })),
     ),
-    mockEventsQuery(async ({ variables }) => {
+    caelundasApi.query(EventsDocument, async ({ variables }) => {
       api.requests.events.push(variables);
 
       if (api.requests.events.length > 1 && (options.delay ?? 0) > 0) {
@@ -260,7 +261,7 @@ export function serveCalendarApi(
         events: findEvents(events, tree, variables),
       }));
     }),
-    mockEventPageQuery(async ({ variables }) => {
+    caelundasApi.query(EventPageDocument, async ({ variables }) => {
       api.requests.eventPages.push(variables);
 
       if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
@@ -271,10 +272,9 @@ export function serveCalendarApi(
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
-        const { flat, number, size } = variables.page ?? {
-          number: 1,
-          size: 100,
-        };
+        const flat = variables.page?.flat;
+        const limit = variables.page?.limit ?? 100;
+        const number = variables.page?.page ?? 1;
         const groups = findPageGroups(found, {
           eventGroups: options.eventGroups,
           facets: findFacets(events, tree, roots, {
@@ -284,26 +284,26 @@ export function serveCalendarApi(
           levels: flat === true ? [] : (variables.grouping?.levels ?? []),
         });
         const rows = groups.length > 0 ? groups : found;
-        const count = Math.max(1, Math.ceil(rows.length / size));
+        const count = Math.max(1, Math.ceil(rows.length / limit));
         const place = Math.min(number, count);
-        const from = (place - 1) * size;
+        const from = (place - 1) * limit;
 
         return {
           eventPage: {
-            events: groups.length > 0 ? found : found.slice(from, from + size),
-            groups: groups.slice(from, from + size),
-            page: { count, number: place, size },
-            total: rows.length,
+            groups: groups.slice(from, from + limit),
+            nodes: groups.length > 0 ? found : found.slice(from, from + limit),
+            pageInfo: { count, limit, page: place },
+            totalCount: rows.length,
           },
         };
       });
     }),
-    mockEventGroupsQuery(async ({ variables }) => {
+    caelundasApi.query(EventGroupsDocument, async ({ variables }) => {
       api.requests.eventGroups.push(variables);
 
       return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
     }),
-    mockMetricCatalogQuery(async () => {
+    caelundasApi.query(MetricCatalogDocument, async () => {
       api.requests.catalog += 1;
 
       if (options.catalogError !== undefined) {
@@ -314,7 +314,7 @@ export function serveCalendarApi(
 
       return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
     }),
-    mockMetricsQuery(async ({ variables }) => {
+    caelundasApi.query(MetricsDocument, async ({ variables }) => {
       api.requests.metrics.push(variables.input);
 
       if (options.metricsError !== undefined) {
@@ -327,14 +327,14 @@ export function serveCalendarApi(
         metrics: findMetrics(variables.input, options.emptyGroups),
       }));
     }),
-    mockTagRootsQuery(async ({ variables }) => {
+    caelundasApi.query(TagRootsDocument, async ({ variables }) => {
       api.requests.tagRoots.push(variables);
 
       return answer(() => ({
         tagRoots: findFacets(events, tree, roots, variables),
       }));
     }),
-    mockViewsQuery(async () => {
+    caelundasApi.query(ViewsDocument, async () => {
       api.requests.views += 1;
 
       return answer(() => ({
@@ -343,7 +343,7 @@ export function serveCalendarApi(
         views: [...(options.views ?? [])],
       }));
     }),
-    mockSkyfieldQuery(async ({ variables }) => {
+    caelundasApi.query(SkyfieldDocument, async ({ variables }) => {
       api.requests.skyfield.push(variables.input);
 
       if (options.skyfieldError !== undefined) {

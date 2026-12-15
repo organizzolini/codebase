@@ -1,6 +1,6 @@
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { UrlSort } from "./components/calendar-search/calendar-search.schemas";
+import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
 
 // 🏷️ Types
 

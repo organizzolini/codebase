@@ -1,0 +1,146 @@
+import { useCallback } from "react";
+
+import { useCalendarColorDerive } from "../../../../hooks/use-calendar-color-derive/use-calendar-color-derive";
+import { useNameTint } from "../../../../hooks/use-name-tint/use-name-tint";
+import { GROUP_TINT_PERCENT } from "../../../../hooks/use-name-tint/use-name-tint.constants";
+import {
+  GROUP_ROW_HEIGHT_REM,
+  INDENT_REM,
+} from "../../layout-database-table.constants";
+
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { TableRowModel } from "../../layout-database-table.types";
+import type { UseTableGroupRowResult } from "./use-table-group-row.types";
+import type { CSSProperties } from "react";
+
+// 🧩 Hook
+
+/**
+ * Places each group row's color, name tint, header height, indent and sticky top.
+ */
+export function useTableGroupRow(): UseTableGroupRowResult {
+  // 🪝 Hooks
+  const { deriveChildColor, readOklch } = useCalendarColorDerive();
+  const { getNameTint } = useNameTint();
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  /**
+   * Colors groups by node id: the legend's color, else a parent's shade.
+   */
+  const createNodeColors = useCallback(
+    (
+      roots: readonly EventGroupNode[],
+      tagColors: ReadonlyMap<string, string>,
+    ): ReadonlyMap<string, string> => {
+      const colors = new Map<string, string>();
+      // Depth first without recursion, so the stack stays flat.
+      const pending = [
+        { depth: 1, nodes: roots, parent: undefined as string | undefined },
+      ];
+
+      for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+        const { depth, nodes, parent } = item;
+
+        for (const [index, node] of nodes.entries()) {
+          const own = node.key === null ? undefined : tagColors.get(node.key);
+          const color =
+            own ??
+            (parent === undefined
+              ? undefined
+              : deriveChildColor(readOklch(parent), {
+                  depth,
+                  index,
+                  siblingCount: nodes.length,
+                }));
+
+          if (color !== undefined) {
+            colors.set(node.id, color);
+          }
+
+          pending.push({
+            depth: depth + 1,
+            nodes: node.children,
+            parent: color,
+          });
+        }
+      }
+
+      return colors;
+    },
+    [deriveChildColor, readOklch],
+  );
+
+  /**
+   * Top row groups' node colors, or none when colors are off.
+   */
+  const createRowColors = useCallback(
+    (
+      rows: readonly TableRowModel[],
+      tagColors: ReadonlyMap<string, string> | undefined,
+    ): ReadonlyMap<string, string> | undefined => {
+      if (tagColors === undefined) {
+        return undefined;
+      }
+
+      const roots: EventGroupNode[] = [];
+
+      for (const row of rows) {
+        if (row.kind === "group" && row.depth === 0) {
+          roots.push(row.node);
+        }
+      }
+
+      return createNodeColors(roots, tagColors);
+    },
+    [createNodeColors],
+  );
+
+  /**
+   * A group's pill tint, like an event name's; none if uncolored.
+   */
+  const getGroupTint = useCallback(
+    (
+      colors: ReadonlyMap<string, string> | undefined,
+      node: EventGroupNode,
+    ): CSSProperties | undefined =>
+      getNameTint(colors?.get(node.id) ?? null, GROUP_TINT_PERCENT),
+    [getNameTint],
+  );
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    createNodeColors,
+    createRowColors,
+    getGroupHeight,
+    getGroupIndent,
+    getGroupTint,
+    getGroupTop,
+  };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The height every group header has, as a CSS length, so the offsets of the nested ones are exact.
+ */
+function getGroupHeight(): string {
+  return `${String(GROUP_ROW_HEIGHT_REM)}rem`;
+}
+
+/**
+ * How far in from the left a group's button sits, as a CSS length.
+ */
+function getGroupIndent(depth: number): string {
+  return `${String(depth * INDENT_REM)}rem`;
+}
+
+/**
+ * Where a group's header sticks, as a CSS length: below the headers it is nested in.
+ */
+function getGroupTop(depth: number): string {
+  return `${String(depth * GROUP_ROW_HEIGHT_REM)}rem`;
+}

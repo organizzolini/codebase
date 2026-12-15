@@ -30,14 +30,14 @@ describe(usePageQuery, () => {
       await Promise.resolve();
     });
 
-    expect(result.current.value).toStrictEqual({ page: 1, size: 100 });
+    expect(result.current.value).toStrictEqual({ limit: 100, page: 1 });
     expect(result.current.isDefault).toBe(true);
   });
 
-  it("reads the page and size the link names", async () => {
+  it("reads the page and limit the link names", async () => {
     const { wrapper } = await createSearchWrapper({
+      limit: 50,
       page: 2,
-      "page.size": 50,
     });
     const { result } = renderHook(() => usePageQuery(), { wrapper });
 
@@ -45,7 +45,7 @@ describe(usePageQuery, () => {
       await Promise.resolve();
     });
 
-    expect(result.current.value).toStrictEqual({ page: 2, size: 50 });
+    expect(result.current.value).toStrictEqual({ limit: 50, page: 2 });
     expect(result.current.isDefault).toBe(false);
   });
 
@@ -88,18 +88,18 @@ describe(usePageQuery, () => {
     const { result } = renderHook(() => usePageQuery(), { wrapper });
 
     await act(async () => {
-      result.current.onChange({ size: 500 });
+      result.current.onChange({ limit: 500 });
       await Promise.resolve();
     });
 
-    expect(getSearch()).toMatchObject({ "page.size": 500 });
+    expect(getSearch()).toMatchObject({ limit: 500 });
     expect(getSearch().page).toBeUndefined();
   });
 
   it("clears the page and size to the default on reset", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
+      limit: 50,
       page: 2,
-      "page.size": 50,
     });
     const { result } = renderHook(() => usePageQuery(), { wrapper });
 
@@ -109,7 +109,7 @@ describe(usePageQuery, () => {
     });
 
     expect(getSearch().page).toBeUndefined();
-    expect(getSearch()["page.size"]).toBeUndefined();
+    expect(getSearch().limit).toBeUndefined();
   });
 
   it("adds a history entry for a page", async () => {

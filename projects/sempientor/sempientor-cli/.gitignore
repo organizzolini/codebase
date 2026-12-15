@@ -1,1 +1,8 @@
 # 🙈 Ignore
+
+# The candidate corpus is derived, large and regenerable, so none of it is
+# committed. The candidates live in Postgres; the snapshots, pronunciation and
+# frequency files that feed them go under data/, and review exports are
+# review*.md here. Rendered output under output/ is committed.
+data/
+/review*.md

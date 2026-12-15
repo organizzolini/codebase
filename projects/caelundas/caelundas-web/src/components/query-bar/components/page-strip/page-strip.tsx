@@ -5,18 +5,18 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { QueryMenuOptionButtonGroup } from "../../../query-menu-tree/components/query-menu-option-button-group/query-menu-option-button-group";
+import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
+import { QueryFacetButton } from "../query-facet-button/query-facet-button";
+import { QueryButton } from "../query-strip/components/query-button/query-button";
 import { QueryStrip } from "../query-strip/query-strip";
 import { QUERY_STRIP_MENU_CLASS_NAME } from "../query-strip/query-strip.constants";
 
 import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
-import { QueryButton } from "./components/query-button/query-button";
-import { QueryFacetButton } from "./components/query-facet-button/query-facet-button";
-import { QueryMenuOptionButtonGroup } from "./components/query-menu-option-button-group/query-menu-option-button-group";
-import { QueryMenuTree } from "./components/query-menu-tree/query-menu-tree";
 import { usePageStrip } from "./hooks/use-page-strip/use-page-strip";
 
-import type { PageData } from "../../../layouts/components/calendar-loader/components/events-api/events-api.types";
-import type { LayoutName } from "../../../layouts/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
+import type { PageData } from "../query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

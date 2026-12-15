@@ -1,5 +1,5 @@
 import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/components/event-filter-model/event-filters.constants";
-import { resolveEventGrouping } from "../../../../../../../view-strip/components/calendar-search/calendar-search.utilities";
+import { resolveEventGrouping } from "../../../../../../../query-data/components/data-search/calendar-search.utilities";
 import { useEventGroupFields } from "../../../use-event-group-fields/use-event-group-fields";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";

@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
+import { ResumableLinesModule } from "../../../resumable-lines/resumable-lines.module";
 
+import { MorphemizeEntriesModule } from "./modules/morphemize-entries/morphemize-entries.module";
 import { MorphemizeService } from "./morphemize.service";
 
 /**
@@ -11,7 +12,7 @@ import { MorphemizeService } from "./morphemize.service";
 @Module({
   controllers: [],
   exports: [MorphemizeService],
-  imports: [ResumableLinesModule],
+  imports: [ResumableLinesModule, MorphemizeEntriesModule],
   providers: [MorphemizeService],
 })
 export class MorphemizeModule {}

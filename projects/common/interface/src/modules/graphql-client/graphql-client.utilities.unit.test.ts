@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createGraphqlCodegenConfig } from "./graphql-client.utilities";
 
 describe("graphql codegen configuration suite", () => {
-  it("generates operations, validators, and mocks beside each other", () => {
+  it("generates operations and validators beside each other", () => {
     expect.hasAssertions();
 
     const config = createGraphqlCodegenConfig({ schema: "../api/schema.gql" });
@@ -13,7 +13,6 @@ describe("graphql codegen configuration suite", () => {
       "src/graphql/operations/**/*.graphql",
     ]);
     expect(Object.keys(config.generates)).toStrictEqual([
-      "./src/graphql/generated/mocks.ts",
       "./src/graphql/generated/operations.ts",
       "./src/graphql/generated/validation.ts",
     ]);
@@ -28,7 +27,6 @@ describe("graphql codegen configuration suite", () => {
     });
 
     expect(Object.keys(config.generates)).toStrictEqual([
-      "./src/graphql/generated/mocks.ts",
       "./src/graphql/generated/operations.ts",
     ]);
   });
@@ -61,20 +59,16 @@ describe("graphql codegen configuration suite", () => {
 
     expect(config.documents).toStrictEqual(["queries/**/*.graphql"]);
     expect(Object.keys(config.generates)).toStrictEqual([
-      "./gen/mocks.ts",
       "./gen/operations.ts",
       "./gen/validation.ts",
     ]);
   });
 
-  it("imports schema enums into mocks from operations so both share one enum identity", () => {
+  it("imports schema enums into operations from the operations module", () => {
     expect.hasAssertions();
 
     const config = createGraphqlCodegenConfig({ schema: "schema.gql" });
 
-    expect(config.generates["./src/graphql/generated/mocks.ts"]).toMatchObject({
-      config: { importSchemaTypesFrom: "./src/graphql/generated/operations" },
-    });
     expect(
       config.generates["./src/graphql/generated/operations.ts"],
     ).toMatchObject({

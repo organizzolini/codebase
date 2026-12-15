@@ -1,31 +1,50 @@
-import { useTableGroupRow } from "../../components/table/hooks/use-table-group-row/use-table-group-row";
+import { useMemo } from "react";
+
+import { createEventGroupFields } from "../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import { useCalendarColorSchemes } from "./hooks/use-calendar-color-schemes/use-calendar-color-schemes";
-import { useCalendarColors } from "./hooks/use-calendar-colors/use-calendar-colors";
+import { useEventColors } from "./hooks/use-event-colors/use-event-colors";
 
-import type { UseCalendarColoringsResult } from "./use-calendar-colorings.types";
+import type {
+  UseCalendarColoringsProperties,
+  UseCalendarColoringsResult,
+} from "./use-calendar-colorings.types";
 
 // 🧩 Hook
 
 /**
- * Gives the calendar colorings functions.
+ * Colors the events by the first grouping level's scheme, and the groups by its legend.
  */
-export function useCalendarColorings(): UseCalendarColoringsResult {
+export function useCalendarColorings(
+  properties: Readonly<UseCalendarColoringsProperties>,
+): UseCalendarColoringsResult {
+  const { colors, events: loadedEvents, facets, grouping } = properties;
+
   // 🪝 Hooks
-  const { createGroupColors } = useTableGroupRow();
-  const { colorEvents } = useCalendarColors();
+  const { colorEvents } = useEventColors();
   const { createColorScheme } = useCalendarColorSchemes();
 
   // 🏗 Setup
+  const scheme = useMemo(
+    () => createColorScheme(grouping, createEventGroupFields(facets)),
+    [createColorScheme, facets, grouping],
+  );
+  const groupColors = useMemo(
+    () =>
+      colors
+        ? new Map(scheme.legend.map((entry) => [entry.key, entry.color]))
+        : undefined,
+    [colors, scheme],
+  );
+  const events = useMemo(
+    () => colorEvents(loadedEvents, colors, scheme.colorOf),
+    [colorEvents, colors, loadedEvents, scheme],
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    colorEvents,
-    createColorScheme,
-    createGroupColors,
-  };
+  return { events, groupColors, scheme };
 }

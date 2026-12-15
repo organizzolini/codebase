@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
-import { useSelectQuery } from "../../../../../../hooks/use-select-query/use-select-query";
+import { useSelectQuery } from "../../../../../../../../hooks/use-select-query/use-select-query";
 
 import { useSelectColumns } from "./use-select-columns";
 

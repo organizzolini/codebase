@@ -106,6 +106,7 @@ joor
 jsts
 jupyter
 jupyterlab
+katex
 keycap
 keyid
 keyof

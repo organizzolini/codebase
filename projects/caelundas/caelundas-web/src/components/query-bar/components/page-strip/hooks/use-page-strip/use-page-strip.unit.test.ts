@@ -5,9 +5,9 @@ import { createSearchWrapper } from "../../../../../../../testing/render-with-se
 
 import { usePageStrip } from "./use-page-strip";
 
-import type { PageData } from "../../../../../layouts/components/calendar-loader/components/events-api/events-api.types";
+import type { PageData } from "../../../query-data/components/data-api/events-api.types";
 
-const PAGE: PageData = { count: 4, number: 2, size: 25, total: 90 };
+const PAGE: PageData = { count: 4, limit: 25, page: 2, total: 90 };
 
 /**
  * Renders the hook for a page, on a link that names it.
@@ -75,7 +75,7 @@ describe(usePageStrip, () => {
   });
 
   it("offers the sizes, the shown one picked", async () => {
-    const { result } = await render({ ...PAGE, size: 250 });
+    const { result } = await render({ ...PAGE, limit: 250 });
 
     expect(
       result.current.sizes.options.map((option) => option.value),
@@ -103,7 +103,7 @@ describe(usePageStrip, () => {
     });
 
     await waitFor(() => {
-      expect(getSearch()["page.size"]).toBe(500);
+      expect(getSearch().limit).toBe(500);
     });
 
     expect(getSearch().page).toBeUndefined();
@@ -130,8 +130,8 @@ describe(usePageStrip, () => {
   });
 
   it("has no previous step on the first page and no next on the last", async () => {
-    const first = await render({ ...PAGE, number: 1 });
-    const last = await render({ ...PAGE, number: 4 });
+    const first = await render({ ...PAGE, page: 1 });
+    const last = await render({ ...PAGE, page: 4 });
 
     expect(first.result.current.onPrevious).toBeUndefined();
     expect(first.result.current.onNext).toBeDefined();
@@ -140,7 +140,7 @@ describe(usePageStrip, () => {
   });
 
   it("says the first row, the last and how many there are", async () => {
-    const { result } = await render({ ...PAGE, number: 4 });
+    const { result } = await render({ ...PAGE, page: 4 });
 
     expect(result.current.range).toBe("76 to 90 of 90");
   });
@@ -148,8 +148,8 @@ describe(usePageStrip, () => {
   it("starts at 0 for an empty list", async () => {
     const { result } = await render({
       count: 1,
-      number: 1,
-      size: 25,
+      limit: 25,
+      page: 1,
       total: 0,
     });
 

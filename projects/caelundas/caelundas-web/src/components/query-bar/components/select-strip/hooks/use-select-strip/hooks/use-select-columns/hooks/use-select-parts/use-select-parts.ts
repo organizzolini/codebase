@@ -1,13 +1,13 @@
-import { useTable } from "../../../../../../../../../layouts/components/table/hooks/use-table/use-table";
-import { useGroupStripItems } from "../../../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items";
-import { useFacetMenu } from "../../../../../use-facet-menu/use-facet-menu";
+import { useTable } from "../../../../../../../../../layouts/components/layout-database-table/hooks/use-table/use-table";
+import { useFacetMenu } from "../../../../../../../../hooks/use-facet-menu/use-facet-menu";
+import { useGroupStripItems } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 
 import type { UseSelectPartsResult } from "./use-select-parts.types";
 
 // 🧩 Hook
 
 /**
- * Gives the select parts functions.
+ * Offers the select strip's rows: whether one is offered, moving a list item, and resolving columns.
  */
 export function useSelectParts(): UseSelectPartsResult {
   // 🪝 Hooks

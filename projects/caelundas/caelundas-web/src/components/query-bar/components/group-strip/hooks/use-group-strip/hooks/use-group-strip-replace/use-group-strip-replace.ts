@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 
-import { useGroupStripItems } from "../../../../../filter-strip/hooks/use-group-strip-items/use-group-strip-items";
-import { resolveEventGrouping } from "../../../../../view-strip/components/calendar-search/calendar-search.utilities";
+import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
+import { resolveEventGrouping } from "../../../../../query-data/components/data-search/calendar-search.utilities";
 import { ALL_TAGS_FIELD } from "../../../../components/event-group-model/event-group-fields.constants";
-import { useGroupLevels } from "../../../use-group-levels/use-group-levels";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
 import { useGroupStripChange } from "./hooks/use-group-strip-change/use-group-strip-change";

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { QueryFacet } from "./components/query-strip-facet/components/query-facet/query-facet";
+import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryStrip } from "./query-strip";
 
 import type { StripFold } from "./query-strip.types";

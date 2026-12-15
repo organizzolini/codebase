@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
+import { ResumableLinesModule } from "../../../resumable-lines/resumable-lines.module";
 
 import { IngestionService } from "./ingestion.service";
 

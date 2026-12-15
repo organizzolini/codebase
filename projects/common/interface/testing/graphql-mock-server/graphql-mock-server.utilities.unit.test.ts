@@ -1,4 +1,5 @@
-import { graphql, HttpResponse } from "msw";
+import { HttpResponse } from "msw";
+import { graphql } from "msw/graphql";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { graphqlMockServer } from "./graphql-mock-server.constants";
@@ -11,6 +12,25 @@ import {
 // 🧪 Tests
 
 const ENDPOINT = "https://api.example.com/graphql";
+const api = graphql.link(ENDPOINT);
+
+/**
+ * Returns why a request failed, read from the cause msw 3 wraps in a generic
+ * fetch error. Fails the test if the request resolves.
+ */
+async function failure(name: string): Promise<string> {
+  try {
+    await query(name);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return String(error.cause);
+    }
+
+    throw error;
+  }
+
+  throw new Error("expected the request to be rejected");
+}
 
 /** Posts a GraphQL query, resolving with the response's status and body text. */
 async function query(name: string): Promise<{ body: string; status: number }> {
@@ -34,7 +54,7 @@ describe("the GraphQL mock server", () => {
 
   it("answers a query with the handler a test added", async () => {
     graphqlMockServer.use(
-      graphql.query("Greeting", () =>
+      api.query("Greeting", () =>
         HttpResponse.json({ data: { greeting: "salve" } }),
       ),
     );
@@ -47,17 +67,53 @@ describe("the GraphQL mock server", () => {
 
   it("forgets a test's handlers once reset, so the request goes unhandled", async () => {
     graphqlMockServer.use(
-      graphql.query("Greeting", () =>
+      api.query("Greeting", () =>
         HttpResponse.json({ data: { greeting: "salve" } }),
       ),
     );
-    resetGraphqlMockServer();
+    await resetGraphqlMockServer();
 
-    await expect(query("Greeting")).rejects.toThrow(/Cannot bypass a request/u);
+    await expect(failure("Greeting")).resolves.toMatch(
+      /Cannot bypass a request/u,
+    );
+  });
+
+  it("answers a request still in flight at reset with the handlers it was sent under", async () => {
+    graphqlMockServer.use(
+      api.query("Greeting", () =>
+        HttpResponse.json({ data: { greeting: "salve" } }),
+      ),
+    );
+    const sent = query("Greeting");
+
+    await resetGraphqlMockServer();
+    graphqlMockServer.use(
+      api.query("Greeting", () =>
+        HttpResponse.json({ data: { greeting: "vale" } }),
+      ),
+    );
+
+    await expect(sent).resolves.toStrictEqual({
+      body: JSON.stringify({ data: { greeting: "salve" } }),
+      status: 200,
+    });
+  });
+
+  it("resets even when a request in flight never answers", async () => {
+    graphqlMockServer.use(
+      api.query("Greeting", async () => {
+        await new Promise(() => {});
+
+        return HttpResponse.json({ data: null });
+      }),
+    );
+    void query("Greeting").catch(() => {});
+
+    await expect(resetGraphqlMockServer()).resolves.toBeUndefined();
   });
 
   it("fails a request no handler answers", async () => {
-    await expect(query("Unhandled")).rejects.toThrow(
+    await expect(failure("Unhandled")).resolves.toMatch(
       /Cannot bypass a request/u,
     );
   });

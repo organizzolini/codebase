@@ -11,10 +11,10 @@ import type { EventsApplication } from "../../../../../testing/events-applicatio
 
 /** The page the eventPage query answers, as the tests read it. */
 interface PageAnswer {
-  events: { name: string }[];
   groups: { count: number; key: null | string }[];
-  page: { count: number; number: number; size: number };
-  total: number;
+  nodes: { name: string }[];
+  pageInfo: { count: number; limit: number; page: number };
+  totalCount: number;
 }
 
 /**
@@ -35,10 +35,10 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
         $page: EventPageInput
       ) {
         eventPage(filter: $filter, grouping: $grouping, sort: $sort, page: $page) {
-          total
-          page { count number size }
+          totalCount
+          pageInfo { count limit page }
           groups { count key }
-          events { name }
+          nodes { name }
         }
       }`,
       { filter: MARCH_FILTER, ...variables },
@@ -61,12 +61,12 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
   it("pages the events one by one when ungrouped", async () => {
     expect.hasAssertions();
 
-    const page = await read({ page: { number: 2, size: 3 } });
+    const page = await read({ page: { limit: 3, page: 2 } });
 
-    expect(page.total).toBe(4);
-    expect(page.page).toStrictEqual({ count: 2, number: 2, size: 3 });
+    expect(page.totalCount).toBe(4);
+    expect(page.pageInfo).toStrictEqual({ count: 2, limit: 3, page: 2 });
     expect(page.groups).toStrictEqual([]);
-    expect(page.events.map((event) => event.name)).toStrictEqual([
+    expect(page.nodes.map((event) => event.name)).toStrictEqual([
       "Equinox Watch",
     ]);
   });
@@ -78,24 +78,24 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
     const sort = [
       { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
     ];
-    const first = await read({ grouping, page: { number: 1, size: 2 }, sort });
+    const first = await read({ grouping, page: { limit: 2, page: 1 }, sort });
     const second = await read({
       grouping,
-      page: { number: 2, size: 2 },
+      page: { limit: 2, page: 2 },
       sort,
     });
 
-    expect(first.total).toBe(3);
+    expect(first.totalCount).toBe(3);
     expect(first.groups.map((group) => group.key)).toStrictEqual([
       "2026-03-20",
       "2026-03-10",
     ]);
     expect(first.groups.map((group) => group.count)).toStrictEqual([2, 1]);
-    expect(first.events).toHaveLength(3);
+    expect(first.nodes).toHaveLength(3);
     expect(second.groups.map((group) => group.key)).toStrictEqual([
       "2026-03-04",
     ]);
-    expect(second.events.map((event) => event.name)).toStrictEqual([
+    expect(second.nodes.map((event) => event.name)).toStrictEqual([
       "Mars Retrograde",
     ]);
   });
@@ -105,9 +105,9 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
 
     const body = await application.query(
       `query EventPage($filter: EventFilterGroupInput!, $page: EventPageInput) {
-        eventPage(filter: $filter, page: $page) { total }
+        eventPage(filter: $filter, page: $page) { totalCount }
       }`,
-      { filter: MARCH_FILTER, page: { number: 0, size: 10 } },
+      { filter: MARCH_FILTER, page: { limit: 10, page: 0 } },
     );
 
     expect(body.errors?.[0]?.message).toMatch(/page starts at 1/u);

@@ -6,12 +6,11 @@ import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import { stubAnimations } from "../../../../../testing/animations";
-import {
-  mockLibraryFacetsQuery,
-  mockLibraryQuery,
-} from "../../../../graphql/generated/mocks";
+import { lexicoApi } from "../../../../../testing/lexico-api";
 import {
   AuthorEra,
+  LibraryDocument,
+  LibraryFacetsDocument,
   LibrarySortDirection,
   LibrarySortField,
 } from "../../../../graphql/generated/operations";
@@ -19,7 +18,7 @@ import { getRouter } from "../../../../router";
 
 import { LIBRARY_SORT_OPTIONS } from "./components/library-sort/library-sort.constants";
 
-import type { LibraryQueryVariables } from "../../../../graphql/generated/mocks";
+import type { LibraryQueryVariables } from "../../../../graphql/generated/operations";
 
 stubAnimations();
 
@@ -121,7 +120,7 @@ describe("library toolbar", () => {
   beforeEach(() => {
     CALLS.length = 0;
     graphqlMockServer.use(
-      mockLibraryFacetsQuery(() =>
+      lexicoApi.query(LibraryFacetsDocument, () =>
         HttpResponse.json({
           data: {
             libraryFacets: {
@@ -135,7 +134,7 @@ describe("library toolbar", () => {
           },
         }),
       ),
-      mockLibraryQuery(({ variables }) => {
+      lexicoApi.query(LibraryDocument, ({ variables }) => {
         CALLS.push(variables);
         const isEmpty = variables.filters?.eras?.includes(AuthorEra.NeoLatin);
 

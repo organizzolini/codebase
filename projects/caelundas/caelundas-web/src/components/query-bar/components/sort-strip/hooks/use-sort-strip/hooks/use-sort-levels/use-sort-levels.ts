@@ -1,9 +1,9 @@
 import { createElement, useCallback } from "react";
 
-import { TagIcon } from "../../../../../../../layouts/components/metrics/components/tag-icon/tag-icon";
-import { isMetricLayout } from "../../../../../../../layouts/hooks/use-layout-parameters/layout-names.utilities";
-import { useSelectStripScope } from "../../../../../../hooks/use-select-query/hooks/use-select-strip-scope/use-select-strip-scope";
-import { parseMetrics } from "../../../../components/metrics-utilities/metrics.utilities";
+import { isMetricLayout } from "../../../../../../../../hooks/use-layout-parameters/layout-names.utilities";
+import { useSelectStripScope } from "../../../../../../../../hooks/use-select-query/hooks/use-select-strip-scope/use-select-strip-scope";
+import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
+import { TagIcon } from "../../../../../tag-icon/tag-icon";
 import {
   METRIC_SORT_PREFIX,
   METRICS_PARENT,
@@ -15,8 +15,8 @@ import {
 import { useSortParts } from "./hooks/use-sort-parts/use-sort-parts";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-strip-facet/components/query-facet/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
-import type { UseFacetMenuResult } from "../../../../../select-strip/hooks/use-facet-menu/use-facet-menu.types";
+import type { UseFacetMenuResult } from "../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
   QuerySortKey,
   QuerySortLevel,

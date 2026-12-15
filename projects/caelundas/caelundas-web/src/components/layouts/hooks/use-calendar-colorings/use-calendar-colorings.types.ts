@@ -1,23 +1,36 @@
-import type { UseTableGroupRowResult } from "../../components/table/hooks/use-table-group-row/use-table-group-row.types";
-import type { UseCalendarColorSchemesResult } from "./hooks/use-calendar-color-schemes/use-calendar-color-schemes.types";
-import type { UseCalendarColorsResult } from "./hooks/use-calendar-colors/use-calendar-colors.types";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../../graphql/generated/operations";
+import type { ColorScheme } from "../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types
 
 /**
- * What calendar colorings gives.
+ * The events to color, and the grouping whose levels color them.
+ */
+export interface UseCalendarColoringsProperties {
+  /**
+   * Whether events and groups are drawn in color.
+   */
+  colors: boolean;
+  events: readonly CalendarEventRecord[];
+  /**
+   * The tag roots the data has, which name the groups.
+   */
+  facets: readonly FacetFieldsFragment[];
+  grouping: readonly EventGroupLevelInput[];
+}
+
+/**
+ * The colored events, their scheme, and the colors of its groups.
  */
 export interface UseCalendarColoringsResult {
+  events: CalendarEventRecord[];
   /**
-   * The colorEvents of useCalendarColors.
+   * The legend's color by tag key; none when colors are off.
    */
-  colorEvents: UseCalendarColorsResult["colorEvents"];
-  /**
-   * The createColorScheme of useCalendarColorSchemes.
-   */
-  createColorScheme: UseCalendarColorSchemesResult["createColorScheme"];
-  /**
-   * The createGroupColors of useTableGroupRow.
-   */
-  createGroupColors: UseTableGroupRowResult["createGroupColors"];
+  groupColors: ReadonlyMap<string, string> | undefined;
+  scheme: ColorScheme;
 }

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useGroupLevels } from "../../../../../../../group-strip/hooks/use-group-levels/use-group-levels";
+import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
 import { TAG_FIELD_PREFIX } from "../../../../../../components/event-filter-model/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../../../use-filter-cascader/use-filter-cascader.constants";
 

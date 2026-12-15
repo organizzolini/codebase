@@ -1,0 +1,87 @@
+import { useCallback } from "react";
+
+import type {
+  UseVirtualWindowResult,
+  VirtualWindow,
+  VirtualWindowInput,
+} from "./use-virtual-window.types";
+
+// 🧩 Hook
+
+/**
+ * Lays rows end to end and picks the rows shown for a scroll position, plus overscan.
+ */
+export function useVirtualWindow(): UseVirtualWindowResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+  /**
+   * Lays rows end to end, returning each top and the total height.
+   */
+  const getRowOffsets = useCallback((heights: readonly number[]): number[] => {
+    const offsets = [0];
+    let top = 0;
+
+    for (const height of heights) {
+      top += height;
+      offsets.push(top);
+    }
+
+    return offsets;
+  }, []);
+
+  /**
+   * Picks the rows for a scroll position plus overscan, by binary search.
+   */
+  const getVirtualWindow = useCallback(
+    (input: VirtualWindowInput): VirtualWindow => {
+      const { offsets, overscan, scrollTop, viewportHeight } = input;
+      const count = offsets.length - 1;
+
+      if (count <= 0) {
+        return { end: 0, start: 0 };
+      }
+
+      // The first row whose bottom lies below the top edge, and the first row
+      // whose top lies at or below the bottom edge, each found by halving the
+      // rows left. Past the last offset reads as NaN, which is never past the
+      // pixel.
+      const found: number[] = [];
+
+      for (const pixel of [scrollTop, scrollTop + viewportHeight - 1]) {
+        let low = 0;
+        let high = count;
+
+        while (low < high) {
+          const middle = Math.floor((low + high) / 2);
+
+          if (Number(offsets[middle + 1]) > pixel) {
+            high = middle;
+          } else {
+            low = middle + 1;
+          }
+        }
+
+        found.push(low);
+      }
+
+      const first = Math.min(count - 1, found[0] ?? 0);
+
+      return {
+        end: Math.min(
+          count,
+          Math.max(first + 1, (found[1] ?? 0) + 1) + overscan,
+        ),
+        start: Math.max(0, first - overscan),
+      };
+    },
+    [],
+  );
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { getRowOffsets, getVirtualWindow };
+}

@@ -6,9 +6,9 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { QueryButton } from "../page-strip/components/query-button/query-button";
-import { QueryMenuTree } from "../page-strip/components/query-menu-tree/query-menu-tree";
+import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 
+import { QueryButton } from "./components/query-button/query-button";
 import { QueryStripFacet } from "./components/query-strip-facet/query-strip-facet";
 import { QueryStrip } from "./query-strip";
 import {

@@ -1,8 +1,8 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { UseFacetMenuResult } from "../../../../../select-strip/hooks/use-facet-menu/use-facet-menu.types";
+import type { UseFacetMenuResult } from "../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
 import type { EventGroupField } from "../../../../components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../../group-strip.types";
-import type { UseGroupLevelsResult } from "../../../use-group-levels/use-group-levels.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

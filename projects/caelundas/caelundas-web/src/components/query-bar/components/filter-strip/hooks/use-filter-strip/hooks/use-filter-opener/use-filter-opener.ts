@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
+import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { useQueryMenuItems } from "../../../../../../hooks/use-query-menu-items/use-query-menu-items";
 import { DERIVED_FIELD_IDS } from "../../../../components/event-filter-model/event-filters.constants";
-import { useGroupStripItems } from "../../../use-group-strip-items/use-group-strip-items";
 import { TAG_PARENT_VALUE } from "../use-filter-cascader/use-filter-cascader.constants";
 
 import type { EventFilterField } from "../../../../components/event-filter-model/event-filters.types";
