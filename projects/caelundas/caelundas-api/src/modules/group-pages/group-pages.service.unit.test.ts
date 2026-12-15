@@ -54,6 +54,9 @@ const TOP = toGroup("top", 0, [LEAF_ONE, LEAF_TWO]);
 const findMetrics =
   vi.fn<(query: { uncapped?: boolean }) => Promise<{ groups: unknown[] }>>();
 const toQuery = vi.fn<(input: unknown) => Promise<{ metrics: string[] }>>();
+const describeDataset = vi
+  .fn<() => Promise<null | { timezone: string }>>()
+  .mockResolvedValue({ timezone: "UTC" });
 
 describe(GroupPagesService, () => {
   let index: TagIndex;
@@ -73,9 +76,7 @@ describe(GroupPagesService, () => {
         {
           provide: EventsService,
           useValue: {
-            describeDataset: vi
-              .fn<() => Promise<{ timezone: string }>>()
-              .mockResolvedValue({ timezone: "UTC" }),
+            describeDataset,
             readOrdered: vi
               .fn<() => Promise<{ events: unknown[]; groups: GroupNode[] }>>()
               .mockResolvedValue({ events: [], groups: [TOP] }),
@@ -235,6 +236,26 @@ describe(GroupPagesService, () => {
     const [plain] = await service.read({});
 
     expect(plain?.nodes[0]?.columnCounts).toBeUndefined();
+  });
+
+  it("writes the column counts' times in UTC when the dataset has no zone", async () => {
+    expect.hasAssertions();
+
+    describeDataset.mockResolvedValueOnce(null);
+    const countColumns = vi.spyOn(
+      GroupingExtrasService.prototype,
+      "countColumns",
+    );
+
+    await service.read({ extras: { columns: ["start"] } });
+
+    expect(countColumns).toHaveBeenCalledWith(
+      expect.anything(),
+      ["start"],
+      expect.objectContaining({ timeZone: "UTC" }),
+    );
+
+    countColumns.mockRestore();
   });
 
   it("gives each group the values and previews the metrics measured, only when asked", async () => {

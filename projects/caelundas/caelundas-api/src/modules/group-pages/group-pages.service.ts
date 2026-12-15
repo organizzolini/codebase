@@ -135,7 +135,9 @@ export class GroupPagesService {
   private async metricTree(
     query: GraphQLData<EventGroupPagesArguments>,
   ): Promise<GraphQLData<MetricGroupEntity>[]> {
-    if (!this.hasMetrics(query)) {
+    const metrics = query.extras?.metrics ?? [];
+
+    if (metrics.length === 0) {
       return [];
     }
 
@@ -143,7 +145,7 @@ export class GroupPagesService {
       compareToPrevious: query.extras?.compareToPrevious ?? null,
       filter: query.filter ?? null,
       grouping: query.grouping?.levels ?? null,
-      metrics: query.extras?.metrics ?? [],
+      metrics,
       tagRoot: query.extras?.tagRoot ?? null,
     });
     // A page reads its own level, so no group of the tree is cut off.

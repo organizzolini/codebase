@@ -102,6 +102,17 @@ describe(GroupPagesMetricsService, () => {
     ]);
   });
 
+  it("gives an added group an empty rank when the metrics leave its rank null", () => {
+    expect.hasAssertions();
+
+    const merged = service.merge(
+      [toNode("a")],
+      [toGroup("a"), { ...toGroup("b"), rank: null }],
+    );
+
+    expect(merged[1]).toMatchObject({ id: "b", rank: "" });
+  });
+
   it("leaves previews out of the tree", () => {
     expect.hasAssertions();
 
