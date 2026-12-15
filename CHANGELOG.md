@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.41.0](https://github.com/organizzolini/codebase/compare/v6.40.0...v6.41.0) (2026-12-15)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ write distinct affirmations with a facet plan and a distinctness pass ([#3040](https://github.com/organizzolini/codebase/issues/3040)) ([2a808c4](https://github.com/organizzolini/codebase/commit/2a808c44b5df17ff4d6ef99566719676d00ef763)), closes [#2852](https://github.com/organizzolini/codebase/issues/2852) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#2853](https://github.com/organizzolini/codebase/issues/2853) [#2854](https://github.com/organizzolini/codebase/issues/2854) [#2855](https://github.com/organizzolini/codebase/issues/2855) [#2856](https://github.com/organizzolini/codebase/issues/2856) [#2857](https://github.com/organizzolini/codebase/issues/2857) [#2858](https://github.com/organizzolini/codebase/issues/2858) [#2859](https://github.com/organizzolini/codebase/issues/2859) [#2860](https://github.com/organizzolini/codebase/issues/2860)
+
 ## [6.40.0](https://github.com/organizzolini/codebase/compare/v6.39.0...v6.40.0) (2026-12-15)
 
 ### ✨ Features
