@@ -45,13 +45,21 @@ export function centroidsOf(items: readonly LabelledVector[]): Centroid[] {
 
 /** The sum of products of two vectors' components, a missing one counting as zero. */
 export function dot(left: readonly number[], right: readonly number[]): number {
-  let total = 0;
+  const length = Math.min(left.length, right.length);
+  const stop = length - (length % 4);
+  let first = 0;
+  let second = 0;
+  let third = 0;
+  let fourth = 0;
 
-  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
-    total += (left[index] ?? 0) * (right[index] ?? 0);
+  for (let index = 0; index < stop; index += 4) {
+    first += (left[index] ?? 0) * (right[index] ?? 0);
+    second += (left[index + 1] ?? 0) * (right[index + 1] ?? 0);
+    third += (left[index + 2] ?? 0) * (right[index + 2] ?? 0);
+    fourth += (left[index + 3] ?? 0) * (right[index + 3] ?? 0);
   }
 
-  return total;
+  return first + second + third + fourth + productsFrom(left, right, stop);
 }
 
 /** The centroid a unit vector is closest to; the lowest label on a tie, `fallback` if none. */
@@ -74,3 +82,22 @@ export function nearestCentroid(
 }
 
 // 🔏 Private Functions
+
+/** The sum of products from an index to the end of the shorter vector. */
+function productsFrom(
+  left: readonly number[],
+  right: readonly number[],
+  start: number,
+): number {
+  let total = 0;
+
+  for (
+    let index = start;
+    index < Math.min(left.length, right.length);
+    index += 1
+  ) {
+    total += (left[index] ?? 0) * (right[index] ?? 0);
+  }
+
+  return total;
+}

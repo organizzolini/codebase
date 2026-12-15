@@ -97,6 +97,12 @@ describe("render summaries utilities", () => {
       expect(text).toContain("Found no readings: the survey composed none.");
     });
 
+    it("says one reading in the singular", () => {
+      expect(renderSurvey({ ...BASE, generated: 1 })).toContain(
+        "- Generated: 1 reading\n",
+      );
+    });
+
     it("says a survey with no parameters has none", () => {
       expect(renderSurvey({ ...BASE, parameters: {} })).toContain(
         "None recorded.",

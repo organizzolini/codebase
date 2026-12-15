@@ -333,6 +333,27 @@ describe("cluster affix senses utilities", () => {
       expect(unassignedWords).toBe(1);
     });
 
+    it("gives a word whose only sense is a zero vector that cluster's sense, with no similarity", () => {
+      const senses = [
+        sense("z", "w1", 0, [0, 0, 0]),
+        sense("a", "w2", 0, [1, 0, 0]),
+      ];
+      const occurrences = ["w1", "w2"].map((wordId) => ({
+        wordId,
+        wordMorphemeId: `p-${wordId}`,
+      }));
+      const { clusters } = induceClusters(senses, occurrences, {
+        minimumWords: 1,
+        threshold: 0.7,
+      });
+
+      expect(
+        clusters
+          .flatMap(({ assignments }) => assignments)
+          .find(({ wordMorphemeId }) => wordMorphemeId === "p-w1")?.wordSenseId,
+      ).toBe("z");
+    });
+
     it("chooses the word's sense nearest the centroid when the later one is nearer", () => {
       const senses = [
         sense("a", "w1", 0, [1, 0]),
