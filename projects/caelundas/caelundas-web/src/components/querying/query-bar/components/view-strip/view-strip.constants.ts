@@ -1,4 +1,4 @@
-import type { ViewDefinition } from "./view-strip.types";
+import type { ViewDefinition, ViewTagsReference } from "./view-strip.types";
 
 // 🔐 Private Constants
 
@@ -17,6 +17,12 @@ const SIGNS: readonly string[] = [
   "Aquarius",
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
+
+/** Moments a span starts or ends on, and stations: the spans show those periods, so the views leave them out. */
+const WITHOUT_BOUNDARIES: ViewTagsReference = {
+  paths: ["Perfective / Boundary"],
+  root: "Temporality",
+};
 
 // 🔑 Public Constants
 
@@ -41,6 +47,7 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "stars",
     id: "body-signs",
     name: "Body Signs",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Sign" }, { root: "Body" }],
   },
   {
@@ -51,16 +58,18 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "triangle",
     id: "major-aspects",
     name: "Major Aspects",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ path: "Simple / Major", root: "Aspect" }],
   },
   {
     description:
-      "Stations retrograde and direct, and the retrograde periods between.",
+      "The retrograde and direct periods of each planet, without the stations that bound them.",
     filter: [{ paths: ["Direction"], root: "Planetary" }],
     group: [{ path: "Direction", root: "Planetary" }],
     icon: "undo-2",
     id: "retrogrades",
     name: "Retrogrades",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ path: "Direction", root: "Planetary" }],
   },
   {
@@ -70,6 +79,7 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "sunrise",
     id: "daily-cycles",
     name: "Daily Cycles",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Daily" }],
   },
   {
@@ -79,6 +89,7 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "moon",
     id: "lunar-phases",
     name: "Lunar Phases",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ path: "Phase", root: "Lunar" }],
   },
   {
@@ -89,6 +100,7 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "refresh-cw",
     id: "planetary-cycles",
     name: "Planetary Cycles",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Planetary" }],
   },
   {
@@ -98,6 +110,7 @@ export const VIEWS: readonly ViewDefinition[] = [
     icon: "eclipse",
     id: "eclipses",
     name: "Eclipses",
+    omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Eclipse" }],
   },
   {

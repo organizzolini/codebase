@@ -12,6 +12,7 @@ import { ProgressiveService } from "../progressive/progressive.service";
 import { PROGRESSIVE_CHUNK_SIZE } from "./caelundas.constants";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
+import type { Input } from "../input/input.types";
 
 /**
  * CLI entry point for caelundas. Reads observer coordinates and date range from environment variables, detects and upserts events into Postgres, and refreshes the read model.
@@ -50,6 +51,53 @@ export class CaelundasCommand extends CommandRunner {
   // 🌎 Public Methods
 
   /**
+   * Stores the moments a span starts or ends on, and the stations, again, tagged
+   * as boundaries: they were stored before the spans existed.
+   */
+  private async storeBoundaries(
+    perfectiveEvents: readonly DetectedCalendarEvent[],
+    progressiveEvents: readonly DetectedCalendarEvent[],
+    store: (events: DetectedCalendarEvent[]) => Promise<void>,
+  ): Promise<void> {
+    const boundaryEvents = this.progressiveEventsService.tagSpanBoundaries(
+      perfectiveEvents,
+      progressiveEvents,
+    );
+    this.logger.info("🏷️ Tagged span boundaries", undefined, {
+      count: boundaryEvents.length,
+    });
+    await this.storeInChunks(boundaryEvents, store);
+  }
+
+  /** Stores each day's perfective events as it is detected, and returns them all. */
+  private async storeByDay(
+    input: Input,
+    store: (events: DetectedCalendarEvent[]) => Promise<void>,
+  ): Promise<DetectedCalendarEvent[]> {
+    const perfectiveEvents: DetectedCalendarEvent[] = [];
+    for (const dayEvents of this.perfectiveEventsService.detectByDay(input)) {
+      perfectiveEvents.push(...dayEvents);
+      await store(dayEvents);
+    }
+
+    return perfectiveEvents;
+  }
+
+  /** Stores the events a chunk of `PROGRESSIVE_CHUNK_SIZE` at a time. */
+  private async storeInChunks(
+    events: readonly DetectedCalendarEvent[],
+    store: (events: DetectedCalendarEvent[]) => Promise<void>,
+  ): Promise<void> {
+    for (
+      let offset = 0;
+      offset < events.length;
+      offset += PROGRESSIVE_CHUNK_SIZE
+    ) {
+      await store(events.slice(offset, offset + PROGRESSIVE_CHUNK_SIZE));
+    }
+  }
+
+  /**
    * Runs the calendar pipeline: stores the perfective events a day at a time
    * as each is detected, then the progressive events in chunks, then refreshes
    * the read model once.
@@ -72,11 +120,7 @@ export class CaelundasCommand extends CommandRunner {
         refreshMetrics: false,
       });
 
-    const perfectiveEvents: DetectedCalendarEvent[] = [];
-    for (const dayEvents of this.perfectiveEventsService.detectByDay(input)) {
-      perfectiveEvents.push(...dayEvents);
-      await store(dayEvents);
-    }
+    const perfectiveEvents = await this.storeByDay(input, store);
     this.logger.info("🔎 Detected perfective events", undefined, {
       count: perfectiveEvents.length,
     });
@@ -88,15 +132,8 @@ export class CaelundasCommand extends CommandRunner {
     this.logger.info("🔎 Detected progressive events", undefined, {
       count: progressiveEvents.length,
     });
-    for (
-      let offset = 0;
-      offset < progressiveEvents.length;
-      offset += PROGRESSIVE_CHUNK_SIZE
-    ) {
-      await store(
-        progressiveEvents.slice(offset, offset + PROGRESSIVE_CHUNK_SIZE),
-      );
-    }
+    await this.storeInChunks(progressiveEvents, store);
+    await this.storeBoundaries(perfectiveEvents, progressiveEvents, store);
 
     await this.calendarEventsService.refreshMetrics();
 

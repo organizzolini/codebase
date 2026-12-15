@@ -18,6 +18,8 @@ import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
+import { toViewFilter } from "./use-view-strip.utilities";
+
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
   EventFilterNode,
@@ -286,6 +288,26 @@ function resolveGroup(
   return group.length === 0 ? undefined : group;
 }
 
+/** The nodes that leave out the definition's omitted tags, one for each root that has some in the data. */
+function resolveOmissions(
+  definition: Readonly<ViewDefinition>,
+  facets: readonly FacetFieldsFragment[],
+): EventFilterNode[] {
+  const nodes: EventFilterNode[] = [];
+
+  for (const reference of definition.omit ?? []) {
+    const facet = findRoot(facets, reference.root);
+    const ids = facet === undefined ? [] : listTagIds(facet, reference.paths);
+
+    if (facet !== undefined && ids.length > 0) {
+      const id = `view-${definition.id}-omit-${String(nodes.length)}`;
+      nodes.push(toTagRule(id, facet, { ids, operator: "is_none_of" }));
+    }
+  }
+
+  return nodes;
+}
+
 /** The level of one group for each tag a reference lists by paths, when the data has any of them. */
 function resolvePickedTags(
   reference: Readonly<ViewLevelReference>,
@@ -438,15 +460,11 @@ function resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] {
     if (definition.filter.length === 0 || rules.length > 0) {
       views.push({
         description: definition.description,
-        filter:
-          rules.length === 0
-            ? EMPTY_EVENT_FILTER
-            : {
-                combinator: rules.length > 1 ? "or" : "and",
-                id: `view-${definition.id}`,
-                rules,
-                type: "group",
-              },
+        filter: toViewFilter(
+          definition.id,
+          rules,
+          resolveOmissions(definition, facets),
+        ),
         group: resolveGroup(definition, facets),
         icon: definition.icon,
         id: definition.id,

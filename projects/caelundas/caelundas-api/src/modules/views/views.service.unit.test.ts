@@ -69,47 +69,72 @@ describe(ViewsService, () => {
 
     expect(highlights).toMatchObject({
       filter: {
-        combinator: "or",
+        combinator: "and",
         groups: [
           {
-            combinator: "and",
-            rules: [
-              {
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                values: ["aspect:Simple / Major"],
-              },
-              {
-                operator: "is_none_of",
-                path: ["tag:body"],
-                values: ["body:Luminary / Moon"],
-              },
-            ],
-          },
-          {
-            combinator: "and",
-            rules: [
-              {
-                operator: "is_any_of",
-                path: ["tag:sign"],
-                values: ["sign:Transit / Full"],
-              },
-              { path: ["tag:body"] },
-            ],
-          },
-          {
             combinator: "or",
-            rules: [
+            groups: [
               {
-                operator: "is_any_of",
-                path: ["tag:planetary"],
-                values: ["planetary:Direction"],
+                combinator: "and",
+                rules: [
+                  {
+                    operator: "is_any_of",
+                    path: ["tag:aspect"],
+                    values: ["aspect:Simple / Major"],
+                  },
+                  {
+                    operator: "is_none_of",
+                    path: ["tag:body"],
+                    values: ["body:Luminary / Moon"],
+                  },
+                ],
+              },
+              {
+                combinator: "and",
+                rules: [
+                  {
+                    operator: "is_any_of",
+                    path: ["tag:sign"],
+                    values: ["sign:Transit / Full"],
+                  },
+                  { path: ["tag:body"] },
+                ],
+              },
+              {
+                combinator: "or",
+                rules: [
+                  {
+                    operator: "is_any_of",
+                    path: ["tag:planetary"],
+                    values: ["planetary:Direction"],
+                  },
+                ],
               },
             ],
           },
         ],
       },
       id: DEFAULT_VIEW_ID,
+    });
+  });
+
+  it("leaves out the boundary moments the built-in views keep, when the data has them", () => {
+    expect.hasAssertions();
+
+    const [highlights] = service.resolve([
+      ...FACETS,
+      facet("temporality", "Temporality", ["Perfective / Boundary"]),
+    ]);
+
+    expect(highlights?.filter).toMatchObject({
+      combinator: "and",
+      rules: [
+        {
+          operator: "is_none_of",
+          path: ["tag:temporality"],
+          values: ["temporality:Perfective / Boundary"],
+        },
+      ],
     });
   });
 
@@ -138,7 +163,7 @@ describe(ViewsService, () => {
       .resolve([sign])
       .find(({ id }) => id === "planet-sign-events");
 
-    expect(view?.filter.rules?.[0]?.values).toStrictEqual([
+    expect(view?.filter.groups?.[0]?.rules?.[0]?.values).toStrictEqual([
       "sign:Transit / Full",
       "sign:Transit / Decan / First Decan",
       "sign:Transit / Decan / Second Decan",
@@ -148,12 +173,20 @@ describe(ViewsService, () => {
     ]);
   });
 
-  it("leaves out an and whose condition the data cannot name", () => {
+  it("leaves out an and whose kept condition the data cannot name", () => {
     expect.hasAssertions();
 
     expect(
-      service.resolve(FACETS.slice(0, 1)).map(({ id }) => id),
+      service.resolve(FACETS.slice(1, 2)).map(({ id }) => id),
     ).not.toContain("major-aspects");
+  });
+
+  it("keeps an and whose only missing condition is an exclusion", () => {
+    expect.hasAssertions();
+
+    expect(service.resolve(FACETS.slice(0, 1)).map(({ id }) => id)).toContain(
+      "major-aspects",
+    );
   });
 
   it("keeps the or's other conditions when one cannot be named", () => {

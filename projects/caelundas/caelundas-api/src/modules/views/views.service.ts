@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../filtering/modules/predicates/event-filter-fields.constants";
+import {
+  TAG_FIELD_PREFIX,
+  TAG_OPERATORS,
+} from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 
 import { VIEWS } from "./views.constants";
@@ -48,8 +51,12 @@ export class ViewsService {
           ? this.resolveGroup(node, context)
           : this.resolveRule(node, context.facets);
 
+      // Excluding a tag the data lacks excludes nothing, so it does not drop the view.
+      const isMissingExclusion =
+        !("combinator" in node) && node.operator === TAG_OPERATORS.isNoneOf;
+
       if (next === null) {
-        dropped = true;
+        dropped = dropped || !isMissingExclusion;
       } else if ("combinator" in next) {
         groups.push(next);
       } else {
