@@ -1,13 +1,21 @@
 import { act, renderHook } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import {
+  isOpenAt,
+  setOpenAt,
+} from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
 import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
+
+const NO_FIELDS: UseLayoutCalendarClustersProperties["fields"] = [];
 
 function event(
   id: string,
@@ -35,7 +43,7 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
 const GROUPING: [] = [];
-const FIELDS: [] = [];
+const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
 
 function pickTuning(
   layout: LayoutName,
@@ -61,9 +69,10 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      fields: [],
+      fields: NO_FIELDS,
       grouping: [],
       layout,
+      opening: OPENING,
       timeZone: "UTC",
       // The scale hooks give these: the month merges nothing, a phone's day merges as a week.
       tuning: pickTuning(layout, overrides.compact === true),
@@ -86,9 +95,10 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
-        fields: [],
+        fields: NO_FIELDS,
         grouping: [],
         layout: "week",
+        opening: OPENING,
         timeZone: "UTC",
         tuning: CLUSTER_TUNING.week,
       }),
@@ -109,9 +119,10 @@ describe(useLayoutCalendarClusters, () => {
       useLayoutCalendarClusters({
         anchor: ANCHOR,
         events: EVENTS,
-        fields: FIELDS,
+        fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
+        opening: OPENING,
         timeZone: "UTC",
         tuning: CLUSTER_TUNING.week,
       }),
@@ -148,9 +159,10 @@ describe(useLayoutCalendarClusters, () => {
         useLayoutCalendarClusters({
           anchor: ANCHOR,
           events,
-          fields: [],
+          fields: NO_FIELDS,
           grouping: [{ field: "tag:*", tags: ["Aspect", "Sign"] }],
           layout: "week",
+          opening: OPENING,
           timeZone: "UTC",
           tuning: CLUSTER_TUNING.week,
         }),
@@ -208,7 +220,31 @@ describe(useLayoutCalendarClusters, () => {
   });
 
   it("opens a cluster that is clicked, growing it to fit its events, and closes it", () => {
-    const { result } = render("week");
+    const { result } = renderHook(() => {
+      const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+
+      return useLayoutCalendarClusters({
+        anchor: ANCHOR,
+        events: EVENTS,
+        fields: NO_FIELDS,
+        grouping: GROUPING,
+        layout: "week",
+        opening: {
+          expanded,
+          toggle: (place, id) => {
+            setExpanded((previous) =>
+              setOpenAt(
+                previous,
+                `${place}${id}`,
+                !isOpenAt(previous, place, id),
+              ),
+            );
+          },
+        },
+        timeZone: "UTC",
+        tuning: CLUSTER_TUNING.week,
+      });
+    });
 
     act(() => {
       result.current.handleEventClick({ eventId: "cluster:a" } as never);

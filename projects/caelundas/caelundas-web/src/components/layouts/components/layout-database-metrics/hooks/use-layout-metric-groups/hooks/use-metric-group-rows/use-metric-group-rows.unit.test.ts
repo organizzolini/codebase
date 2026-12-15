@@ -5,10 +5,7 @@ import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
 
 import { useMetricGroupRows } from "./use-metric-group-rows";
 
-import type {
-  MetricGroup,
-  MetricsData,
-} from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {
@@ -24,19 +21,19 @@ function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   };
 }
 
-const DATA: MetricsData = {
-  groups: [
-    group("/0:a", [group("/0:a/1:x"), group("/0:a/1:y")]),
-    group("/0:b"),
-  ],
-  timezone: "UTC",
-  total: [],
-};
+const GROUPS: readonly MetricGroup[] = [
+  group("/0:a", [group("/0:a/1:x"), group("/0:a/1:y")]),
+  group("/0:b"),
+];
 
 describe(useMetricGroupRows, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useMetricGroupRows(DATA, new Set(), useMetricTree().flattenMetricGroups),
+      useMetricGroupRows(
+        GROUPS,
+        new Set(),
+        useMetricTree().flattenMetricGroups,
+      ),
     );
 
     expect(result.current).toStrictEqual({
@@ -44,13 +41,9 @@ describe(useMetricGroupRows, () => {
     });
   });
 
-  it("shows no groups before the metrics arrive", () => {
+  it("shows no groups before any is loaded", () => {
     const { result } = renderHook(() =>
-      useMetricGroupRows(
-        undefined,
-        new Set(),
-        useMetricTree().flattenMetricGroups,
-      ),
+      useMetricGroupRows([], new Set(), useMetricTree().flattenMetricGroups),
     );
 
     expect(result.current).toStrictEqual({ rows: [] });
@@ -58,7 +51,11 @@ describe(useMetricGroupRows, () => {
 
   it("shows each group as itself while none is open", () => {
     const { result } = renderHook(() =>
-      useMetricGroupRows(DATA, new Set(), useMetricTree().flattenMetricGroups),
+      useMetricGroupRows(
+        GROUPS,
+        new Set(),
+        useMetricTree().flattenMetricGroups,
+      ),
     );
 
     expect(result.current.rows.map((node) => node.group.id)).toStrictEqual([
@@ -70,7 +67,7 @@ describe(useMetricGroupRows, () => {
   it("shows an open group's subgroups in its place", () => {
     const { result } = renderHook(() =>
       useMetricGroupRows(
-        DATA,
+        GROUPS,
         new Set(["/0:a"]),
         useMetricTree().flattenMetricGroups,
       ),
@@ -86,7 +83,11 @@ describe(useMetricGroupRows, () => {
   it("follows the groups that are open as they change", () => {
     const { rerender, result } = renderHook(
       (expanded: ReadonlySet<string>) =>
-        useMetricGroupRows(DATA, expanded, useMetricTree().flattenMetricGroups),
+        useMetricGroupRows(
+          GROUPS,
+          expanded,
+          useMetricTree().flattenMetricGroups,
+        ),
       { initialProps: new Set<string>() },
     );
 

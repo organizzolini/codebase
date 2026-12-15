@@ -24,7 +24,12 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
   tags: [],
   timezone: "UTC",
 }));
-const ROWS_OPTIONS = { events: EVENTS, facets: [], grouping: [] };
+const ROWS_OPTIONS = {
+  events: EVENTS,
+  expanded: new Set<string>(),
+  grouping: [],
+  groups: null,
+};
 const OPTIONS: Omit<UseLayoutTimelineOptions, "timelineRows"> = {
   scale: "month",
   timeZone: "UTC",

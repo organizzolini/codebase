@@ -18,7 +18,6 @@ export interface UseGroupLevelsResult {
    * What a facet's menu offers to collapse or expand its levels.
    */
   getCollapseHandlers: (
-    layout: LayoutName,
     groups: LayoutGroupsValue,
     levels: readonly number[],
   ) => {

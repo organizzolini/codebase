@@ -38,6 +38,7 @@ describe(EventGroupCalendarBlock, () => {
       <EventGroupCalendarBlock
         className="event-group-calendar-block"
         expanded={false}
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -53,6 +54,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         expanded={false}
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -66,6 +68,7 @@ describe(EventGroupCalendarBlock, () => {
   it("draws its events as cards beneath its pill when open", () => {
     render(
       <EventGroupCalendarBlock
+        fields={[]}
         group={GROUP}
         members={[EVENT]}
         timeZone="UTC"
@@ -76,9 +79,32 @@ describe(EventGroupCalendarBlock, () => {
     expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(1);
   });
 
+  it.each([
+    [true, "open"],
+    [false, "closed"],
+  ])(
+    "marks itself for the calendar to keep its color when expanded is %s",
+    (expanded, state) => {
+      render(
+        <EventGroupCalendarBlock
+          expanded={expanded}
+          fields={[]}
+          group={GROUP}
+          members={[EVENT]}
+          timeZone="UTC"
+        />,
+      );
+
+      expect(
+        screen.getByTestId("event-group-calendar-block").dataset["groupBlock"],
+      ).toBe(state);
+    },
+  );
+
   it("draws the subgroups of its own group as blocks when open, whatever other groups its events fall in", () => {
     render(
       <EventGroupCalendarBlock
+        fields={[]}
         group={{ id: "any", key: "id-Sign", label: "Sign" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
@@ -87,6 +113,6 @@ describe(EventGroupCalendarBlock, () => {
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-block-group")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(3);
   });
 });

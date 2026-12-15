@@ -2,6 +2,7 @@ import type {
   MetricFieldsFragment,
   SortDirection,
 } from "../../../../../../../../graphql/generated/operations";
+import type { UseGroupLevelsResult } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
 import type { UseLayoutMetricsResult } from "../../../../hooks/use-layout-metrics/use-layout-metrics.types";
 import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
@@ -9,7 +10,6 @@ import type {
   ChartBar,
   ChartsNoticeKind,
 } from "../../layout-database-charts.types";
-import type { UseChartPartsResult } from "../use-chart-parts/use-chart-parts.types";
 
 // 🏷️ Types
 
@@ -27,17 +27,19 @@ export interface LayoutChart {
 }
 
 /**
- * The layout's properties, its charted metrics, and what it read and grouped.
+ * What the layout read and grouped: groups, metrics and totals.
  */
-export interface UseLayoutDatabaseChartsOptions extends Readonly<MetricLayoutProperties> {
-  groups: UseLayoutMetricGroupsResult;
-  /**
-   * The metrics charted: the layout's own, less those that cannot be.
-   */
+export interface UseLayoutDatabaseChartsData {
+  grouped: UseLayoutMetricGroupsResult;
+  levels: UseGroupLevelsResult;
   metrics: readonly string[];
-  parts: UseChartPartsResult;
   read: UseLayoutMetricsResult;
 }
+
+/**
+ * The charts' metrics, sorts, groups and colors, from the layout's properties.
+ */
+export type UseLayoutDatabaseChartsOptions = Readonly<MetricLayoutProperties>;
 
 /**
  * A chart per metric, or why none, and how groups open.
@@ -53,6 +55,10 @@ export interface UseLayoutDatabaseChartsResult {
    * Opens a group and the one above it, so its subgroups show in its place.
    */
   open: (parent: string, id: string, color?: string) => void;
+  /**
+   * The error of a read of groups that failed while others are drawn; none when every read answered.
+   */
+  readError: Error | null;
   refetch: () => void;
   status: "error" | "loading" | "ready";
   /**

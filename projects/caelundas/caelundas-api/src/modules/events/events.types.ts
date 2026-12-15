@@ -1,8 +1,9 @@
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
-import type { EventGroupLevel } from "../grouping/grouping.types";
+import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { Page } from "./modules/paging/paging.types";
 import type { EventSelection } from "./modules/selecting/selecting.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -39,6 +40,21 @@ export interface EventsReadOptions {
   index: TagIndex;
 }
 
+/** The events of a read in sort order, and their group tree. */
+export interface OrderedEvents {
+  events: EventRecord[];
+  groups: GroupNode[];
+}
+
+/** An ordered read's grouping, sort, and whether to build the tree. */
+export interface OrderedReadOptions {
+  grouping: SanitizedGrouping;
+  index: TagIndex;
+  sort: readonly SortLevel[];
+  /** Whether to build the group tree beside the events; the tree is empty otherwise. */
+  withGroups: boolean;
+}
+
 /** What a list query asks for, each part cleaned. */
 export interface ReadQuery {
   cleanGrouping: {
@@ -49,4 +65,24 @@ export interface ReadQuery {
   levels: SortLevel[];
   range: EventsRange;
   selection: EventSelection;
+}
+
+/** A sanitized grouping: its levels, and the color level last. */
+export interface SanitizedGrouping {
+  colorBy?: GraphQLData<EventGroupLevelEntity> | null | undefined;
+  levels?: GraphQLData<EventGroupLevelEntity>[] | null | undefined;
+}
+
+/** A paged query's cleaned pieces and its ordered events. */
+export interface SanitizedRead {
+  index: TagIndex;
+  ordered: OrderedEvents;
+  page: Page;
+  selection: EventSelection;
+}
+
+/** What a sanitized read takes beyond the query. */
+export interface SanitizedReadOptions {
+  /** Whether to build the group tree even when the page is flat. */
+  groupsRequired: boolean;
 }

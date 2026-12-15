@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   readServedApi,
   serveCalendarApi,
-} from "../../../../../testing/calendar/calendar-api";
+} from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 
 import { useCatalogStatus } from "./use-catalog-status";

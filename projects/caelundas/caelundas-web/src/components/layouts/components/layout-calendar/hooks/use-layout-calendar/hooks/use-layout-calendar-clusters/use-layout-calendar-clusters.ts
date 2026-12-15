@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { useClusterEvents } from "../../../../../../../../hooks/use-cluster-events/use-cluster-events";
 import { getLayoutDays } from "../../../../../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useGroupBlock } from "../../../use-group-block/use-group-block";
+import { useClusterEvents } from "../use-cluster-events/use-cluster-events";
 import { useWeekEdges } from "../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./hooks/use-cluster-input/use-cluster-input";
@@ -28,8 +28,8 @@ export function useLayoutCalendarClusters(
     fields,
     groupColors,
     grouping,
-    groupOrder,
     layout,
+    opening,
     timeZone,
     tuning,
   } = properties;
@@ -55,7 +55,6 @@ export function useLayoutCalendarClusters(
     fields,
     firstDay,
     grouping,
-    groupOrder,
     lastDay,
     timeZone,
   });
@@ -88,9 +87,11 @@ export function useLayoutCalendarClusters(
 
   const { expanded, handleEventClick, shown } = useOpenBlocks({
     events: clustered.events,
+    groups: clustered.groups,
     // Each level a link names past the first nests a header inside the block.
     levels: Math.max(grouping.length - 1, 0),
     members: clustered.members,
+    opening,
     placeSpans,
   });
 

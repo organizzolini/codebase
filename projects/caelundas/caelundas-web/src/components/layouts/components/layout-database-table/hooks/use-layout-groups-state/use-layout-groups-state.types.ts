@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * What table groups state gives.
+ * What the layouts' groups state gives.
  */
 export interface UseLayoutGroupsStateResult {
   /**

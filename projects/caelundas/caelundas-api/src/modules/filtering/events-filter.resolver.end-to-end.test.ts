@@ -585,7 +585,11 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
             groups {
               combinator
               rules { path operator values negated }
-              groups { combinator }
+              groups {
+                combinator
+                rules { path operator values negated }
+                groups { combinator }
+              }
             }
           }
         }
@@ -636,45 +640,51 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       };
 
       expect(highlights?.filter).toStrictEqual({
-        combinator: "OR",
+        combinator: "AND",
         groups: [
           {
-            combinator: "AND",
-            groups: [],
-            rules: [
-              {
-                negated: false,
-                operator: "is_any_of",
-                path: [`tag:${tags.aspect.id}`],
-                values: [tags.major.id],
-              },
-              notTheMoon,
-            ],
-          },
-          {
-            combinator: "AND",
-            groups: [],
-            rules: [
-              {
-                negated: false,
-                operator: "is_any_of",
-                path: [`tag:${tags.sign.id}`],
-                values: [tags.full.id],
-              },
-              notTheMoon,
-            ],
-          },
-          {
             combinator: "OR",
-            groups: [],
-            rules: [
+            groups: [
               {
-                negated: false,
-                operator: "is_any_of",
-                path: [`tag:${tags.planetary.id}`],
-                values: [tags.direction.id],
+                combinator: "AND",
+                groups: [],
+                rules: [
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: [`tag:${tags.aspect.id}`],
+                    values: [tags.major.id],
+                  },
+                  notTheMoon,
+                ],
+              },
+              {
+                combinator: "AND",
+                groups: [],
+                rules: [
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: [`tag:${tags.sign.id}`],
+                    values: [tags.full.id],
+                  },
+                  notTheMoon,
+                ],
+              },
+              {
+                combinator: "OR",
+                groups: [],
+                rules: [
+                  {
+                    negated: false,
+                    operator: "is_any_of",
+                    path: [`tag:${tags.planetary.id}`],
+                    values: [tags.direction.id],
+                  },
+                ],
               },
             ],
+            rules: [],
           },
         ],
         rules: [],

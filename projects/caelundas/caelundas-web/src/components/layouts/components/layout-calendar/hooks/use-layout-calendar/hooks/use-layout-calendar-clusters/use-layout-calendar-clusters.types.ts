@@ -2,11 +2,9 @@ import type { EventGroupLevelInput } from "../../../../../../../../graphql/gener
 import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
+import type { UseOpenBlocksProperties } from "./hooks/use-open-blocks/use-open-blocks.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -29,11 +27,11 @@ export interface UseLayoutCalendarClustersProperties {
    * The grouping whose first level names the groups clusters are of.
    */
   grouping: readonly EventGroupLevelInput[];
-  /**
-   * The API's order of the groups; tag order when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
   layout: LayoutName;
+  /**
+   * The open groups the calendar shares, and what toggles one in a place.
+   */
+  opening: UseOpenBlocksProperties["opening"];
   timeZone: string;
   /**
    * How close, and how many, events merge; none when the layout merges nothing, as the month does.

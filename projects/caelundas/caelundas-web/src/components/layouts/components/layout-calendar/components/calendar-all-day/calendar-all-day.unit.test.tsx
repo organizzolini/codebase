@@ -1,13 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { CalendarGroupsHarness } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
 
 import { CalendarAllDay } from "./calendar-all-day";
 
+import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 const DAY = new Date("2026-03-03T00:00:00Z");
 const SEGMENTS = [
@@ -44,50 +48,81 @@ const NESTED = [
   } as never;
 });
 
+const FLAT = [{ field: "tag:*", tags: ["a"] }];
+
+function opened(name: string): (null | string)[] {
+  return screen
+    .getAllByRole("button", { name })
+    .map((button) => button.getAttribute("aria-expanded"));
+}
+
 function renderAllDay(
   mode: AllDayMode,
   onModeChange = vi.fn<(mode: AllDayMode) => void>(),
 ): void {
-  render(
-    <CalendarAllDay
-      days={[DAY]}
-      groupColors={undefined}
-      grouping={[{ field: "tag:*", tags: ["a"] }]}
-      mode={mode}
-      onModeChange={onModeChange}
-      segments={SEGMENTS}
-      timeZone="UTC"
-    />,
-  );
+  render(ui({ mode, onModeChange, segments: SEGMENTS }));
 }
 
 function renderNested(mode: AllDayMode): void {
   render(
-    <CalendarAllDay
-      days={[DAY]}
-      groupColors={undefined}
-      grouping={[{ field: "tag:aspect" }, { field: "tag:sign" }]}
-      mode={mode}
-      onModeChange={() => {}}
-      segments={NESTED}
-      timeZone="UTC"
-    />,
+    ui({
+      grouping: [{ field: "tag:aspect" }, { field: "tag:sign" }],
+      mode,
+      segments: NESTED,
+    }),
+  );
+}
+
+/** The row keeping the state its button sets, as the link does. */
+function Stepped(): ReactNode {
+  const [mode, setMode] = useState<AllDayMode>("grouped");
+
+  return ui({ mode, onModeChange: setMode, segments: SEGMENTS });
+}
+
+/** The all-day row under the layout's shared groups, which it opens through. */
+function ui(
+  properties: Readonly<{
+    className?: string;
+    days?: readonly Date[];
+    grouping?: readonly EventGroupLevelInput[];
+    mode: AllDayMode;
+    onModeChange?: (mode: AllDayMode) => void;
+    segments: readonly EventCalendarSegment<CalendarEventRecord>[];
+  }>,
+): ReactNode {
+  const { grouping = FLAT } = properties;
+
+  return (
+    <CalendarGroupsHarness
+      grouping={grouping}
+      groups={[]}
+    >
+      <CalendarAllDay
+        {...(properties.className === undefined
+          ? {}
+          : { className: properties.className })}
+        days={properties.days ?? [DAY]}
+        groupColors={undefined}
+        mode={properties.mode}
+        onModeChange={properties.onModeChange ?? (() => {})}
+        segments={properties.segments}
+        timeZone="UTC"
+      />
+    </CalendarGroupsHarness>
   );
 }
 
 describe(CalendarAllDay, () => {
   it("applies its class name", () => {
     render(
-      <CalendarAllDay
-        className="calendar-all-day"
-        days={[]}
-        groupColors={undefined}
-        grouping={[]}
-        mode="grouped"
-        onModeChange={() => {}}
-        segments={[]}
-        timeZone="UTC"
-      />,
+      ui({
+        className: "calendar-all-day",
+        days: [],
+        grouping: [],
+        mode: "grouped",
+        segments: [],
+      }),
     );
 
     expect(screen.getByTestId("calendar-all-day").className).toContain(
@@ -97,15 +132,12 @@ describe(CalendarAllDay, () => {
 
   it("keeps every column's width equal, the last one's border transparent", () => {
     render(
-      <CalendarAllDay
-        days={[DAY, new Date("2026-03-04T00:00:00Z")]}
-        groupColors={undefined}
-        grouping={[]}
-        mode="grouped"
-        onModeChange={() => {}}
-        segments={[]}
-        timeZone="UTC"
-      />,
+      ui({
+        days: [DAY, new Date("2026-03-04T00:00:00Z")],
+        grouping: [],
+        mode: "grouped",
+        segments: [],
+      }),
     );
 
     const cells = document.querySelectorAll(
@@ -132,17 +164,12 @@ describe(CalendarAllDay, () => {
     );
 
     render(
-      <CalendarAllDay
-        days={[DAY]}
-        groupColors={undefined}
-        grouping={[{ field: "tag:*", tags: ["a"] }]}
-        mode="grouped"
-        onModeChange={() => {}}
-        segments={
-          [{ day: DAY, occurrence: { event: { data: both } } }] as never
-        }
-        timeZone="UTC"
-      />,
+      ui({
+        mode: "grouped",
+        segments: [
+          { day: DAY, occurrence: { event: { data: both } } },
+        ] as never,
+      }),
     );
 
     expect(
@@ -308,5 +335,40 @@ describe(CalendarAllDay, () => {
     renderAllDay("contracted");
 
     expect(screen.queryByTestId("calendar-all-day-more")).toBeNull();
+  });
+
+  it("opens every group on Card, and closes them all on the next state, one opened by hand too", () => {
+    render(<Stepped />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign, 1 events" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Name/u }));
+
+    expect(opened("Aspect, 1 events")).toStrictEqual(["true"]);
+    expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Card/u }));
+
+    expect(opened("Aspect, 1 events")).toStrictEqual([null]);
+    expect(opened("Sign, 1 events")).toStrictEqual([null]);
+  });
+
+  it("opens a group on one day alone, the same group closed on the next", () => {
+    const next = new Date("2026-03-04T00:00:00Z");
+
+    render(
+      ui({
+        days: [DAY, next],
+        mode: "grouped",
+        segments: [
+          ...SEGMENTS,
+          ...SEGMENTS.map((segment) => ({ ...segment, day: next })),
+        ],
+      }),
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
+    );
+
+    expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
   });
 });

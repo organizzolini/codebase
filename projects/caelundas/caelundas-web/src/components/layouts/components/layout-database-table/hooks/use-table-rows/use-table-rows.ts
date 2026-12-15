@@ -1,20 +1,12 @@
-import {
-  use,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef as useReference,
-} from "react";
+import { useMemo } from "react";
 
-import {
-  INITIAL_LAYOUT_GROUPS,
-  LayoutGroupsContext,
-} from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { useLevelIcons } from "../../../../../layout-groups-provider/hooks/use-level-icons/use-level-icons";
+import { useEventColors } from "../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 
-import { useRowBuilders } from "./hooks/use-row-builders/use-row-builders";
-import { ID_SEPARATOR } from "./use-table-rows.constants";
+import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";
 
 import type {
+  UseTableRowsData,
   UseTableRowsOptions,
   UseTableRowsResult,
 } from "./use-table-rows.types";
@@ -22,126 +14,70 @@ import type {
 // 🧩 Hook
 
 /**
- * The table's rows, grouped and sorted, with handlers to open, close and load more of a group.
+ * The table's rows, with handlers to open, close and load more of a group: grouped, the groups its levels read; ungrouped, its page's events.
  */
 export function useTableRows(
-  options: Readonly<UseTableRowsOptions>,
+  options: UseTableRowsOptions,
+  data: UseTableRowsData,
 ): UseTableRowsResult {
-  const {
-    anchor,
-    events,
-    fields,
-    firstPosition,
-    grouping,
-    groupOrder,
-    lastDay,
-    sort,
-    timeZone,
-  } = options;
-  const {
-    buildEventGroups,
-    getLevelIcons,
-    getRangeDates,
-    keepListedGroups,
-    listFirstPath,
-    listGroupIds,
-    listGroupLevels,
-    orderEventGroups,
-    reduceLayoutGroups,
-    toResetKey,
-    toTableRows,
-  } = useRowBuilders();
-  const shared = use(LayoutGroupsContext);
-  const seenKey = useReference<null | string>(null);
-  const [own, dispatchOwn] = useReducer(
-    reduceLayoutGroups,
-    INITIAL_LAYOUT_GROUPS,
-  );
-  // The API cut the page, sorted its events and counted its groups: only the page's groups stay, in its order and with its counts.
-  const groups = useMemo(
-    () =>
-      orderEventGroups(
-        keepListedGroups(
-          buildEventGroups(events, grouping, fields),
-          groupOrder,
-        ),
-        groupOrder,
-      ),
-    [buildEventGroups, events, fields, groupOrder, grouping, orderEventGroups],
-  );
-  const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
-    const ids = listGroupIds(groups).join(ID_SEPARATOR);
+  const { colorOf, events, firstPosition, grouping } = options;
+  const { levels, open } = data;
+  const { dispatch, state } = open;
+  const { error, groups, loadMore, loadMoreEvents, pages } = levels;
 
-    return {
-      idsKey: ids,
-      levelsKey: grouping.map((level) => level.field).join("|"),
-      pathKey: listFirstPath(groups).join(ID_SEPARATOR),
-      resetKey: toResetKey({
-        ...getRangeDates(anchor, lastDay),
-        anchor,
-        grouping,
-        idsKey: ids,
-        listed: events,
-        sort,
-        timeZone,
-      }),
-      tiersKey: listGroupLevels(groups).join(ID_SEPARATOR),
-    };
-  }, [anchor, events, grouping, groups, lastDay, sort, timeZone]);
-  // The ids as lists again, made anew only when they differ, so the reset below fires on a real change and not on every new array.
-  const { firstPath, groupIds, groupLevels, levelIcons } = useMemo(
-    () => ({
-      firstPath: pathKey === "" ? [] : pathKey.split(ID_SEPARATOR),
-      groupIds: idsKey === "" ? [] : idsKey.split(ID_SEPARATOR),
-      groupLevels:
-        tiersKey === "" ? [] : tiersKey.split(ID_SEPARATOR).map(Number),
-      levelIcons: getLevelIcons(levelsKey),
-    }),
-    [idsKey, levelsKey, pathKey, tiersKey],
-  );
+  // 🪝 Hooks
+  const { colorEvents } = useEventColors();
+  const { getLevelIcons } = useLevelIcons();
 
   // 🏗 Setup
-  const { dispatch, state } = shared.provided
-    ? shared
-    : { dispatch: dispatchOwn, state: own };
+  const levelsKey = grouping.map((level) => level.field).join("|");
+  const levelIcons = useMemo(
+    () => getLevelIcons(levelsKey),
+    [getLevelIcons, levelsKey],
+  );
   const rows = useMemo(
     () =>
-      toTableRows(groups, events, {
-        expanded: state.expanded,
-        firstPosition,
-        isOrdered: true,
-        limits: state.limits,
-      }),
-    [events, firstPosition, groups, state.expanded, state.limits],
+      grouping.length === 0
+        ? toFlatRows(events, firstPosition)
+        : toLevelRows(groups ?? [], {
+            colorEvents: (list) =>
+              colorEvents(list, colorOf !== undefined, colorOf),
+            expanded: state.expanded,
+            pages,
+          }),
+    [
+      colorEvents,
+      colorOf,
+      events,
+      firstPosition,
+      groups,
+      grouping.length,
+      pages,
+      state.expanded,
+    ],
   );
 
   // 💪 Handlers
   const handlers = useMemo(
     () => ({
-      more: (listId: string, shown: number) => {
-        dispatch({ listId, shown, type: "more" });
+      // A list that is a level of groups pages the groups; any other is a group's events.
+      more: (listId: string) => {
+        void (pages.has(listId) ? loadMore(listId) : loadMoreEvents(listId));
       },
       toggle: (id: string) => {
         dispatch({ id, type: "toggle" });
       },
     }),
-    [dispatch],
+    [dispatch, loadMore, loadMoreEvents, pages],
   );
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    // The table's first groups, or the same data again, keep what is open: a metric layout may have opened groups on these very ids.
-    const isSameData = seenKey.current === null || seenKey.current === resetKey;
 
-    seenKey.current = resetKey;
-    dispatch({
-      firstPath,
-      groupIds,
-      groupLevels,
-      type: isSameData ? "register" : "reset",
-    });
-    // The key is the data by value; the ids come from the same data.
-  }, [dispatch, firstPath, groupIds, groupLevels, resetKey, seenKey]);
+  // 🏁 Early Returns
+  // A failed first read shows as the page's error, as a failed load does; a failed Show more leaves the rows that are there.
+  if (error !== null && groups === null) {
+    throw error;
+  }
 
   // 🎁 Result
   return { levelIcons, more: handlers.more, rows, toggle: handlers.toggle };

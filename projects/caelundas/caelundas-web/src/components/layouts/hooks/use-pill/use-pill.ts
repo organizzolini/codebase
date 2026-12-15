@@ -39,6 +39,7 @@ export function usePill(): UsePillResult {
       count,
       dense,
       expanded,
+      isInline,
       onToggle,
     } = options;
 
@@ -56,6 +57,7 @@ export function usePill(): UsePillResult {
               { className: "contents @max-[3.5rem]:hidden" },
               createElement(TagLead, { id: group.key, label: group.label }),
             ),
+      isInline,
       label: group.label,
       labelClassName: "truncate @max-[8rem]:hidden",
       onPress: onToggle,

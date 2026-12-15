@@ -21,6 +21,8 @@ import type {
   EventRecord,
   EventsRange,
   EventsReadOptions,
+  OrderedEvents,
+  OrderedReadOptions,
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -292,5 +294,30 @@ export class EventsService {
    */
   public rankFacets(index: TagIndex): EventFacetEntity[] {
     return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
+  }
+
+  /**
+   * The events that meet a filter in sort order, with their group tree when the options ask for it.
+   */
+  public async readOrdered(
+    range: EventsRange,
+    filter: EventFilterGroup | null | undefined,
+    options: OrderedReadOptions,
+  ): Promise<OrderedEvents> {
+    const { grouping, index, sort, withGroups } = options;
+    const found = await this.findEvents(range, filter, {
+      grouping: this.groupingService.parse(grouping),
+      index,
+    });
+    const events =
+      sort.length === 0 ? found : this.orderEvents(found, sort, index);
+    const groups = withGroups
+      ? this.orderGroups(events, sort, {
+          grouping: this.groupingService.parse({ levels: grouping.levels }),
+          index,
+        })
+      : [];
+
+    return { events, groups };
   }
 }

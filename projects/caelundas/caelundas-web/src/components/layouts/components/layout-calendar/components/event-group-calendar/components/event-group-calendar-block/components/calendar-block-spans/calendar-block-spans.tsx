@@ -1,14 +1,14 @@
-import { useNameTint } from "../../../../../../../../hooks/use-name-tint/use-name-tint";
-import { NAME_TINT_PERCENT } from "../../../../../../../../hooks/use-name-tint/use-name-tint.constants";
-import { useEventOutline } from "../../../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";
-import { usePill } from "../../../../../../../../hooks/use-pill/use-pill";
-import { Pill } from "../../../../../../../pill/pill";
+import { use } from "react";
+
+import { isOpenAt } from "../../../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
 import { useGroupBlock } from "../../../../../../hooks/use-group-block/use-group-block";
+import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
 import { EventCalendar } from "../../../../../event-calendar/event-calendar";
 import {
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
 } from "../../../../event-group-calendar.constants";
+import { EventGroupCalendarCard } from "../../../event-group-calendar-card/event-group-calendar-card";
 
 import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -23,24 +23,26 @@ export interface CalendarBlockSpansProperties {
    */
   groups: readonly EventGroupNode[];
   members: readonly CalendarEventRecord[];
+  /**
+   * Where the subgroups open on their own, as `toPlace` names it.
+   */
+  place: string;
   timeZone: string;
 }
 
 // 🧩 Component
 
 /**
- * Draws events as a time grid: cards at their start and length, in lanes where they overlap.
+ * Draws events or subgroups as a time grid: cards at their start and length, in lanes where they overlap, each subgroup's opening in place.
  */
 export function CalendarBlockSpans(
   properties: Readonly<CalendarBlockSpansProperties>,
 ): ReactNode {
-  const { groups, members, timeZone } = properties;
+  const { groups, members, place, timeZone } = properties;
 
   // 🪝 Hooks
-  const { getEventOutline } = useEventOutline();
-  const { getNameTint } = useNameTint();
+  const { expanded, toggle } = use(CalendarGroupsContext);
   const { getSpansOf, getSpanStyle, placeSpans } = useGroupBlock();
-  const { getGroupPillProperties } = usePill();
 
   // 🏗 Setup
   const groupLayout = placeSpans(getSpansOf(groups), GROUP_MINIMUM_MINUTES);
@@ -62,31 +64,26 @@ export function CalendarBlockSpans(
       data-testid="calendar-block-spans"
     >
       {groupLayout.placed.map((placed) => (
-        <div
+        <EventGroupCalendarCard
           key={placed.item.group.id}
-          className="@container absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
-          data-testid="calendar-block-group"
-          style={{
-            ...getSpanStyle(placed, groupLayout.minutes),
-            ...getNameTint(placed.item.group.color ?? null, NAME_TINT_PERCENT),
-            ...getEventOutline(),
+          box="span"
+          group={placed.item.group}
+          isOpen={isOpenAt(expanded, place, placed.item.group.id)}
+          onToggle={() => {
+            toggle(place, placed.item.group.id);
           }}
+          style={getSpanStyle(placed, groupLayout.minutes)}
+          nested
         >
-          <Pill
-            {...getGroupPillProperties(placed.item.group, {
-              bare: true,
-              className: "h-6! shrink-0",
-              count: placed.item.group.events.length,
-            })}
-          />
           <div className="relative min-h-0 flex-1">
             <CalendarBlockSpans
               groups={placed.item.group.children}
               members={placed.item.group.events}
+              place={place}
               timeZone={timeZone}
             />
           </div>
-        </div>
+        </EventGroupCalendarCard>
       ))}
       {eventLayout.placed.map((placed) => (
         <EventCalendar

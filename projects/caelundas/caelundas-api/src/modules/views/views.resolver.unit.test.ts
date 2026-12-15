@@ -14,8 +14,7 @@ import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entiti
 import type { TagIndex } from "../tags/tags.types";
 import type { ResolvedView } from "./views.types";
 
-const findFacets =
-  vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
+const rankFacets = vi.fn<(index: TagIndex) => EventFacetEntity[]>();
 const resolve = vi.fn<(facets: unknown) => ResolvedView[]>();
 
 /** A resolved view, the fields a test does not set left at their defaults. */
@@ -36,7 +35,7 @@ describe(ViewsResolver, () => {
     index = await createTagIndex([]);
     ({ instance: resolver } = await buildTestingModule(ViewsResolver, {
       providers: [
-        { provide: EventsService, useValue: { findFacets } },
+        { provide: EventsService, useValue: { rankFacets } },
         {
           provide: TagsService,
           useValue: {
@@ -62,17 +61,17 @@ describe(ViewsResolver, () => {
     expect(instance).toBeInstanceOf(ViewsResolver);
   });
 
-  it("resolves the views against the tags of the whole dataset", async () => {
+  it("resolves the views against the tag index, reading no events", async () => {
     expect.hasAssertions();
 
     const facets: EventFacetEntity[] = [];
     const resolved = [view("major-aspects"), view("highlights")];
 
-    findFacets.mockResolvedValue(facets);
+    rankFacets.mockReturnValue(facets);
     resolve.mockReturnValue(resolved);
 
     await expect(resolver.views()).resolves.toBe(resolved);
-    expect(findFacets).toHaveBeenLastCalledWith({}, null, index);
+    expect(rankFacets).toHaveBeenLastCalledWith(index);
     expect(resolve).toHaveBeenLastCalledWith(facets);
   });
 
@@ -81,7 +80,7 @@ describe(ViewsResolver, () => {
 
     const resolved = [view("major-aspects"), view("highlights")];
 
-    findFacets.mockResolvedValue([]);
+    rankFacets.mockReturnValue([]);
     resolve.mockReturnValue(resolved);
 
     await expect(resolver.views()).resolves.toBe(resolved);
@@ -91,7 +90,7 @@ describe(ViewsResolver, () => {
   it("answers no default view or view when the data cannot serve it", async () => {
     expect.hasAssertions();
 
-    findFacets.mockResolvedValue([]);
+    rankFacets.mockReturnValue([]);
     resolve.mockReturnValue([]);
 
     await expect(resolver.defaultView()).resolves.toBeNull();

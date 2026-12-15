@@ -7,6 +7,7 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { renderWithSearch } from "../../../../../testing/render-with-search";
+import { LAYOUT_NAMES } from "../../../../hooks/use-layout-parameters/layout-names.constants";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
@@ -334,7 +335,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it.each(["table", "timeline"] as const)(
+  it.each(LAYOUT_NAMES)(
     "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
       const collapseAll = vi.fn();
@@ -364,23 +365,22 @@ describe(GroupStrip, () => {
         await screen.findByRole("menuitem", { name: "Collapse all" }),
       );
 
-      expect(collapseAll).toHaveBeenCalledWith([0], undefined);
+      expect(collapseAll).toHaveBeenCalledWith([0]);
 
       fireEvent.click(screen.getByRole("button", { name: "Type options" }));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
 
-      expect(expandAll).toHaveBeenCalledWith([0], undefined);
+      expect(expandAll).toHaveBeenCalledWith([0]);
     },
   );
 
-  it("reads the Charts' open groups as none until one is toggled, so its facets offer only Expand all", async () => {
+  it("offers the Charts' facets Collapse all while a group is open, as the other layouts do", async () => {
     await renderWithSearch(
       <LayoutGroupsContext
         value={{
-          // The state holds the table's lazy first path, which the chart does not draw.
-          canCollapse: (_levels, base) => (base ?? new Set(["a"])).size > 0,
+          canCollapse: () => true,
           canExpand: () => true,
           collapseAll: () => {},
           dispatch: () => {},
@@ -400,7 +400,9 @@ describe(GroupStrip, () => {
 
     await screen.findByRole("menuitem", { name: "Expand all" });
 
-    expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "Collapse all" }),
+    ).toBeDefined();
   });
 
   it("draws no button for a group opened by name", async () => {

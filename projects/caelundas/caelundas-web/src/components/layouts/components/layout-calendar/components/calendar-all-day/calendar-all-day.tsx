@@ -1,19 +1,19 @@
 import { use, useMemo } from "react";
 
-import { CellGroupOrderingContext } from "../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.constants";
+import { toPlace } from "../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
-import { useEventGroups } from "../../../../hooks/use-event-groups/use-event-groups";
+import { usePlaceMode } from "../../hooks/use-place-mode/use-place-mode";
+import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
+import { toKeyedGroups } from "../event-group-tree/event-group-tree.utilities";
 
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
 import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "./components/calendar-all-day-icons/calendar-all-day-icons";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { AllDayMode } from "./calendar-all-day.types";
+import type { AllDayColumn, AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -26,7 +26,6 @@ export interface CalendarAllDayProperties {
   className?: string;
   days: readonly Date[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
   segments: readonly EventCalendarSegment<CalendarEventRecord>[];
@@ -36,7 +35,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button.
+ * Renders the all-day row as Icon pills, Name pills or open Cards, beside its one button; timed events are in the hour grid.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
@@ -45,7 +44,6 @@ export function CalendarAllDay(
     className,
     days,
     groupColors,
-    grouping,
     mode,
     onModeChange,
     segments,
@@ -54,44 +52,48 @@ export function CalendarAllDay(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { buildCalendarGroups } = useEventGroups();
   const { formatAllDayLabel, getAllDayRecords } = useAllDay();
-  const ordering = use(CellGroupOrderingContext);
+  const { colorOf, fields, grouping } = use(CalendarGroupsContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
-    const built: {
-      day: string;
-      groups: EventGroupNode[];
-      time: number;
-    }[] = [];
+    const built: AllDayColumn[] = [];
 
     // A loop rather than a mapping callback keeps the call stack shallow.
     for (const day of days) {
+      const formatted = formatCalendarDate(day, timeZone);
+
       built.push({
-        day: formatCalendarDate(day, timeZone),
-        groups: buildCalendarGroups(byDay.get(day.getTime()) ?? [], grouping, {
+        day: formatted,
+        groups: toKeyedGroups(byDay.get(day.getTime()) ?? [], {
+          colorOf,
           colors: groupColors,
-          ...ordering,
+          fields,
+          grouping,
         }),
+        place: toPlace("all-day", formatted),
         time: day.getTime(),
       });
     }
 
     return built;
   }, [
+    colorOf,
     days,
+    fields,
+    formatCalendarDate,
+    getAllDayRecords,
     groupColors,
     grouping,
     segments,
-    ordering,
     timeZone,
-    getAllDayRecords,
-    buildCalendarGroups,
-    formatCalendarDate,
   ]);
+  const { changeMode } = usePlaceMode({
+    mode,
+    onModeChange,
+    places: columns.map((column) => column.place),
+  });
 
   // 🏗 Setup
-  const isContracted = mode === "contracted";
 
   // 💪 Handlers
 
@@ -114,7 +116,7 @@ export function CalendarAllDay(
           className="w-full"
           label={formatAllDayLabel(columns.map((column) => column.day))}
           mode={mode}
-          onModeChange={onModeChange}
+          onModeChange={changeMode}
         />
       </div>
       <div
@@ -129,18 +131,16 @@ export function CalendarAllDay(
             className="min-w-0 border-e p-1 last:border-e-transparent"
             data-slot="event-calendar-all-day-cell"
           >
-            {isContracted ? (
+            {mode === "contracted" ? (
               <CalendarAllDayIcons
-                day={column.day}
                 groups={column.groups}
+                place={column.place}
                 timeZone={timeZone}
               />
             ) : (
               <CalendarOpenGroups
-                key={mode}
-                allOpen={mode === "expanded"}
-                day={column.day}
                 groups={column.groups}
+                place={column.place}
                 showTime={false}
                 timeZone={timeZone}
               />

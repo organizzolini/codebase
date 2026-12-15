@@ -23,4 +23,6 @@ export interface MetricsTreeSource {
   metrics: readonly CatalogMetric[];
   names: ReadonlyMap<string, string>;
   rows: readonly (readonly MetricsRow[])[];
+  /** Keeps every group of a parent, not only the first it may hold. */
+  uncapped?: boolean;
 }

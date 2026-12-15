@@ -1,39 +1,39 @@
+import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
   MetricGroup,
   MetricNode,
-  MetricsData,
 } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
 /**
- * The sorts, and whether to show only top-level groups until toggled.
+ * The open groups and the sorts.
  */
 export interface UseLayoutMetricGroupsOptions {
   /**
-   * Shows only the top-level groups until a group is opened or closed.
+   * The open groups, shared with the other layouts.
    */
-  rootsUntilTouched?: boolean;
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
   sort: readonly QuerySortLevel[] | undefined;
 }
 
 /**
- * The metrics' groups, sorted, which are open, and those shown.
+ * The groups as a sorted tree, which are open, and those shown.
  */
 export interface UseLayoutMetricGroupsResult {
-  /**
-   * Every group, empty ones too, which colors are shaped from.
-   */
-  colorGroups: readonly MetricGroup[];
-  /**
-   * The metrics with every level of groups sorted; absent before the first read.
-   */
-  data: MetricsData | undefined;
   /**
    * The ids of the groups that are open, shared with the table.
    */
   expanded: ReadonlySet<string>;
+  /**
+   * The groups loaded, every level sorted, which colors are shaped from.
+   */
+  groups: readonly MetricGroup[];
+  /**
+   * Whether any groups were read, now or before the query changed.
+   */
+  hasLoaded: boolean;
   /**
    * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
    */

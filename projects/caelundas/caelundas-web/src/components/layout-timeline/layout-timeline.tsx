@@ -1,9 +1,17 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
+import { LayoutGroupsError } from "../layout-groups-provider/components/layout-groups-error/layout-groups-error";
+import { useGroupLevels } from "../layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutPaging } from "../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
+import { useLayoutSync } from "../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { LayoutTimelineSkeleton } from "../layouts-skeleton/components/layout-timeline-skeleton/layout-timeline-skeleton";
+
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
 import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
 import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
+import { toTimelineQuery } from "./hooks/use-layout-timeline/use-layout-timeline.utilities";
 import {
   DAY_VIEW_CLASS,
   GANTT_SURFACE_CLASS_NAMES,
@@ -16,16 +24,13 @@ import {
   TREE_PANE_FIT,
 } from "./layout-timeline.constants";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../graphql/generated/operations";
+import type { EventGroupLevelInput } from "../../graphql/generated/operations";
 import type { TimelineScale } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../layouts/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { PageData } from "../query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
 
@@ -38,26 +43,29 @@ export interface LayoutTimelineProperties {
   anchor: Date;
   className?: string;
   /**
+   * Colors an event as the loaded ones are, for the events of the groups it reads; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
    * Narrows the row names for a phone, leaving the time more room.
    */
   compact?: boolean | undefined;
+  /**
+   * The events of an ungrouped timeline; a grouped one reads its groups itself.
+   */
   events: readonly CalendarEventRecord[];
   /**
-   * The tag roots the data has, which name the rows.
+   * The filter the timeline's groups and events are read under; none when absent.
    */
-  facets: readonly FacetFieldsFragment[];
+  filter?: EventFilterQuery | undefined;
   /**
    * The colors of the groups by tag id, for the rows' names; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
-   * The levels the rows nest by, which the events' `groups` were read for.
+   * The levels the rows nest by.
    */
   grouping: readonly EventGroupLevelInput[];
-  /**
-   * The order the API gave the groups under the sort; as built when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
    * Called with the new day when the toolbar moves the timeline.
    */
@@ -68,10 +76,18 @@ export interface LayoutTimelineProperties {
    */
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
+   * Called with where the top level of a grouped timeline stands, once it is read.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
    */
   scale?: TimelineScale;
+  /**
+   * How the groups and events are ordered; as the API gives them when absent.
+   */
+  sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
 }
 
@@ -86,30 +102,40 @@ export function LayoutTimeline(
   const {
     anchor,
     className,
+    colorOf,
     compact = false,
     events,
-    facets,
+    filter,
     groupColors,
     grouping,
-    groupOrder,
     onDateChange,
     onNavigationChange,
+    onPageChange,
     scale = "month",
+    sort,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the timeline.
+  const open = useLayoutOpen();
+  const query = toTimelineQuery({ anchor, filter, grouping, scale, sort });
+  const levels = useGroupLevels(query, open.read, open.prune);
+  useLayoutSync({ levels, onPageChange, open, query });
+  useLayoutPaging({ ...levels, open: open.read });
   const timelineRows = useLayoutTimelineRows({
+    colorOf,
     events,
-    facets,
+    expanded: open.state.expanded,
     groupColors,
     grouping,
-    groupOrder,
+    groups: levels.groups,
   });
   const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
   const timelineTree = useLayoutTimelineTree({
     compact,
     grouping,
+    open,
     resources: timeline.resources,
     rows: timelineRows.rows,
   });
@@ -117,10 +143,25 @@ export function LayoutTimeline(
   // 🏗 Setup
 
   // 💪 Handlers
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  // A failed first read shows as the page's error, as a failed load does.
+  if (levels.error !== null && levels.groups === null) {
+    throw levels.error;
+  }
+
+  if (levels.isLoading && timelineRows.shown === null) {
+    return (
+      <div
+        aria-busy="true"
+        className={className}
+        data-testid="layout-timeline"
+      >
+        <LayoutTimelineSkeleton />
+      </div>
+    );
+  }
 
   // 🎨 Markup
   return (
@@ -130,6 +171,11 @@ export function LayoutTimeline(
       data-testid="layout-timeline"
       style={timelineTree.style}
     >
+      <LayoutGroupsError
+        error={levels.error}
+        onRetry={levels.retry}
+        subject="timeline"
+      />
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}

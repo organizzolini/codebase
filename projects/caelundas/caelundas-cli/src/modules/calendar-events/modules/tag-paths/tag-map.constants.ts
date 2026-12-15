@@ -265,6 +265,10 @@ export const SHARED_TAG_MAP: TagMap = {
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   ...PLANETARY_PHASE_TAG_MAPS,
   "Compound Aspect": COMPOUND_ASPECT_TAG_MAP,
+  // A moment a span starts or ends on, or a station: stored, but left out of the built-in views.
+  Boundary: {
+    Boundary: one([TAG_ROOT.temporality, "Perfective", "Boundary"]),
+  },
   // A station is the instant a planet turns, under Station by the direction it turns to.
   Direction: {
     ...mapNone(["Direction"]),

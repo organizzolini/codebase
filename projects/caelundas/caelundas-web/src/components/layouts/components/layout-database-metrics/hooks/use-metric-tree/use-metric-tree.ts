@@ -10,13 +10,12 @@ import type {
   MetricNode,
 } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { MetricTreeIds } from "../../layout-database-metrics.types";
 import type { UseMetricTreeResult } from "./use-metric-tree.types";
 
 // 🧩 Hook
 
 /**
- * Describes, flattens and sorts the metric groups tree, and finds the metric a sort measures.
+ * Flattens and sorts the metric groups tree, and finds the metric a sort measures.
  */
 export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
@@ -30,44 +29,6 @@ export function useMetricTree(): UseMetricTreeResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  /**
-   * Sorted group ids, their levels, and the first path, for shared state.
-   */
-  const describeMetricGroups = useCallback(
-    (groups: readonly MetricGroup[]): MetricTreeIds => {
-      const entries: { id: string; level: number }[] = [];
-      const firstPath: string[] = [];
-      const pending = [...groups];
-
-      for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-        // A preview child is data of its parent, never a group of the table.
-        if (!node.isPreview) {
-          entries.push({ id: node.id, level: node.level });
-          pending.push(...(node.children ?? []));
-        }
-      }
-
-      for (
-        let node = groups[0];
-        node !== undefined && !node.isPreview;
-        node = node.children?.[0]
-      ) {
-        firstPath.push(node.id);
-      }
-
-      const sorted = entries.toSorted((left, right) =>
-        left.id < right.id ? -1 : left.id > right.id ? 1 : 0,
-      );
-
-      return {
-        firstPath,
-        groupIds: sorted.map((entry) => entry.id),
-        groupLevels: sorted.map((entry) => entry.level),
-      };
-    },
-    [],
-  );
-
   /**
    * Flattens the tree: open groups give way to subgroups, in order.
    */
@@ -95,7 +56,11 @@ export function useMetricTree(): UseMetricTreeResult {
               .toReversed(),
           );
         } else {
-          nodes.push({ ancestors, group, isExpandable: children.length > 0 });
+          nodes.push({
+            ancestors,
+            group,
+            isExpandable: group.hasChildren ?? children.length > 0,
+          });
         }
       }
 
@@ -139,7 +104,6 @@ export function useMetricTree(): UseMetricTreeResult {
 
   // 🎁 Result
   return {
-    describeMetricGroups,
     flattenMetricGroups,
     getSortMetric,
     sortMetricGroups,

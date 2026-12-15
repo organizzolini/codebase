@@ -187,6 +187,39 @@ input EventFilterRuleInput {
   values: [String!]
 }
 
+type EventGroupDayCount {
+  """How many of the group's events fall on the day."""
+  count: Int!
+
+  """The day, as YYYY-MM-DD in the events' own zone."""
+  day: String!
+}
+
+input EventGroupExtrasInput {
+  """
+  The table's column ids: a base column, a tag root or a tag. Each group counts the distinct values it shows in each, in this order.
+  """
+  columns: [String!]
+
+  """
+  With metrics, also computes them over the days of equal length right before the date rule's, as each value's previous; a group only those days had is returned with no events.
+  """
+  compareToPrevious: Boolean
+
+  """Counts each group's events on every local day they cover."""
+  days: Boolean
+
+  """
+  The slugs of the metrics each group carries the values of, as the metricCatalog query lists them, with the child tags of a group the grouping does not split as previews.
+  """
+  metrics: [String!]
+
+  """
+  Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted.
+  """
+  tagRoot: ID
+}
+
 type EventGroupKey {
   """
   Identifies the group within its level: a tag's id, or the derived value as text, such as 2026, 2026-Q1, 2026-03, the Sunday a week starts on as YYYY-MM-DD, a day as YYYY-MM-DD, a weekday number from Sunday as 0, an hour as 00 to 23, or a duration bucket name.
@@ -233,8 +266,23 @@ type EventGroupNode {
   """The groups of the next level inside this one, in order."""
   children: [EventGroupNode!]!
 
+  """
+  How many distinct values the group shows in each column the query named, in that order; absent when none were named.
+  """
+  columnCounts: [Int!]
+
   """How many distinct events the group holds."""
   count: Int!
+
+  """
+  How many of the group's events fall on each local day, days ascending; absent unless the query asked for days.
+  """
+  dayCounts: [EventGroupDayCount!]
+
+  """
+  Whether the group has children in the whole tree, even where the children are left out.
+  """
+  hasChildren: Boolean!
 
   """
   Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
@@ -248,6 +296,88 @@ type EventGroupNode {
 
   """The group's name: a tag's own, the key, or No <field>."""
   label: String!
+
+  """The group's depth in the tree: 0 for the top level."""
+  level: Int!
+}
+
+"""
+One page of the groups of one level of the tree. Each group's children stay empty: its next level is its childPage.
+"""
+type EventGroupPage {
+  """The page's nodes."""
+  nodes: [EventGroupPageNode!]!
+
+  """Where this page sits among the pages."""
+  pageInfo: NumberedPageInfo!
+
+  """The id of the group these are the children of; null for the top level."""
+  parent: ID
+
+  """How many rows the whole list holds, across every page."""
+  totalCount: Int!
+}
+
+"""
+One group of a page. Its children are always empty: ask again with the group as a parent for its pages of children.
+"""
+type EventGroupPageNode {
+  """
+  The first page of the group's own groups, the next level; set while the query's depth reaches the group and it has children.
+  """
+  childPage: EventGroupPage
+
+  """The groups of the next level inside this one, in order."""
+  children: [EventGroupNode!]!
+
+  """
+  How many distinct values the group shows in each column the query named, in that order; absent when none were named.
+  """
+  columnCounts: [Int!]
+
+  """How many distinct events the group holds."""
+  count: Int!
+
+  """
+  How many of the group's events fall on each local day, days ascending; absent unless the query asked for days.
+  """
+  dayCounts: [EventGroupDayCount!]
+
+  """
+  The first page of the group's events, in the sort's order; set while the query's depth reaches the group and it has no children.
+  """
+  eventPage: EventPage
+
+  """
+  Whether the group has children in the whole tree, even where the children are left out.
+  """
+  hasChildren: Boolean!
+
+  """
+  Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
+  """
+  id: ID!
+
+  """
+  The group's own key: a tag's id or a derived value; null for the events with no value at its level.
+  """
+  key: String
+
+  """The group's name: a tag's own, the key, or No <field>."""
+  label: String!
+
+  """The group's depth in the tree: 0 for the top level."""
+  level: Int!
+
+  """
+  The child tags of the group, when the grouping does not split it, each with its values; set when extras asks for metrics.
+  """
+  previews: [MetricGroup!]
+
+  """
+  The metrics extras asks for, in the order asked, over the group's events; set when it asks for metrics.
+  """
+  values: [MetricValue!]
 }
 
 input EventGroupingInput {
@@ -598,6 +728,51 @@ type Query {
   defaultView: View
 
   """
+  The group tree one level at a time: for each parent asked for, or the top level when none is, a page of its groups, each opened to the depth asked for with its next level or, when it is the last, its first page of events, and counting what extras asks for.
+  """
+  eventGroupPages(
+    """
+    How many levels beneath each parent to open, from 1: a group within the depth carries its own next level, or its first page of events when it is the last, and a group at the depth stays closed. 1 when absent.
+    """
+    depth: Int = 1
+
+    """
+    What each returned group counts beyond its events, computed only when asked for.
+    """
+    extras: EventGroupExtrasInput
+
+    """
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+
+    """
+    The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.
+    """
+    page: EventPageInput
+
+    """
+    The ids of the groups whose children to read, a page each, in this order; none reads the top level. An id the tree lacks has a page with no groups.
+    """
+    parents: [ID!]
+
+    """
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    """
+    select: EventSelectionInput
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.
+    """
+    sort: [EventSortLevelInput!]
+  ): [EventGroupPage!]!
+
+  """
   The tree of groups the events that meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.
   """
   eventGroups(
@@ -640,6 +815,11 @@ type Query {
     The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.
     """
     page: EventPageInput
+
+    """
+    The id of one group to page the events of, instead of the whole list: its events, all levels beneath it, paged as events, with no groups. A group with children still returns the events of every level beneath it; an id the grouping lacks has none.
+    """
+    parent: ID
 
     """
     The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.

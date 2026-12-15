@@ -81,7 +81,7 @@ describe(useGroupBlock, () => {
   });
 
   describe(getSpanStyle, () => {
-    it("writes the lane and time as percents of the block", () => {
+    it("writes the lane and time as percents of the block, with a gap between lanes", () => {
       const [placed] = placeSpans(
         [span("10:00", "11:00"), span("10:00", "10:30")],
         10,
@@ -89,9 +89,9 @@ describe(useGroupBlock, () => {
 
       expect(placed && getSpanStyle(placed, 60)).toStrictEqual({
         height: "100%",
-        left: "0%",
+        left: "calc((100% + 0.25rem) * 0)",
         top: "0%",
-        width: "50%",
+        width: "calc((100% + 0.25rem) / 2 - 0.25rem)",
       });
     });
   });

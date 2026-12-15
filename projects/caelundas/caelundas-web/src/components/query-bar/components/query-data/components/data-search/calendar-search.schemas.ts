@@ -23,6 +23,8 @@ import {
 } from "../../../group-strip/components/event-group-model/event-groups.constants";
 import { FOLDABLE_STRIPS } from "../../../query-strip/query-strip.constants";
 
+import { capOpenGroups } from "./components/open-groups/open-groups.utilities";
+
 import type { SortDirection } from "../../../../../../graphql/generated/operations";
 import type { LooseEventFilterGroup } from "../../../filter-strip/components/event-filter-model/event-filter-tree.types";
 import type {
@@ -240,6 +242,17 @@ const queryShape = {
     return levels === undefined || levels.length === 0 ? undefined : levels;
   }),
   limit: positiveInteger,
+  // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
+  open: forgiving((value) => {
+    const ids = z
+      .array(z.string().min(1))
+      .safeParse(Array.isArray(value) ? value : [value]).data;
+
+    // A link naming more is cut to the most the table keeps, not refused.
+    return ids === undefined || ids.length === 0
+      ? undefined
+      : capOpenGroups(ids);
+  }),
   page: positiveInteger,
   // A base column spelled in capitals is read as its id; a tag's id is kept as written.
   "select.columns": listOf(

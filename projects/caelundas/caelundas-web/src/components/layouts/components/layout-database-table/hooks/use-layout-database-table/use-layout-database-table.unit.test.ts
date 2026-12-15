@@ -1,20 +1,73 @@
 import { renderHook } from "@testing-library/react";
-import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { useGroupLevels } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useTableColumns } from "../use-table-columns/use-table-columns";
+import { useTableQuery } from "../use-table-query/use-table-query";
 import { useTableRows } from "../use-table-rows/use-table-rows";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
+import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
-import type { UseTableRowsResult } from "../use-table-rows/use-table-rows.types";
-import type { UseLayoutDatabaseTableResult } from "./use-layout-database-table.types";
+import type {
+  UseLayoutDatabaseTableData,
+  UseLayoutDatabaseTableOptions,
+} from "./use-layout-database-table.types";
+
+const { LEVELS } = vi.hoisted(() => ({
+  LEVELS: {
+    error: null,
+    expandAll: vi.fn(),
+    groups: [],
+    isLoading: false,
+    loadMore: vi.fn(),
+    loadMoreEvents: vi.fn(),
+    pages: new Map(),
+    retry: vi.fn(),
+  },
+}));
+
+vi.mock(
+  import("../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels"),
+  () => ({
+    useGroupLevels: vi.fn(() => LEVELS),
+  }),
+);
+
+/**
+ * The table's hook with its rows, given what its component reads for it.
+ */
+function useTable(
+  properties: UseLayoutDatabaseTableOptions,
+): ReturnType<typeof useLayoutDatabaseTable> & ReturnType<typeof useTableRows> {
+  const parts = useTableParts(properties);
+
+  return {
+    ...parts.tableRows,
+    ...useLayoutDatabaseTable(properties, parts),
+  };
+}
+
+/**
+ * What the table's component reads and hands its hook, in its order.
+ */
+function useTableParts(
+  properties: UseLayoutDatabaseTableOptions,
+): UseLayoutDatabaseTableData {
+  const columns = useTableColumns(properties);
+  const open = useLayoutOpen();
+  const { query } = useTableQuery(properties, columns);
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+
+  return { columns, tableRows: useTableRows(properties, { levels, open }) };
+}
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
@@ -47,9 +100,9 @@ const FACETS = [
 
 function renderTable(
   properties: Partial<TableLayoutProperties> = {},
-): ReturnType<typeof renderHook<ReturnType<typeof useTableWith>, unknown>> {
+): ReturnType<typeof renderHook<ReturnType<typeof useTable>, unknown>> {
   return renderHook(() =>
-    useTableWith({
+    useTable({
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
@@ -61,26 +114,9 @@ function renderTable(
   );
 }
 
-/**
- * The table's hook given the fields and rows its component hands it.
- */
-function useTableWith(properties: TableLayoutProperties): {
-  table: UseLayoutDatabaseTableResult;
-  tableRows: UseTableRowsResult;
-} {
-  const fields = useMemo(
-    () => createEventGroupFields(properties.facets),
-    [properties.facets],
-  );
-  const tableRows = useTableRows({ ...properties, fields, sort: undefined });
-  const table = useLayoutDatabaseTable({ ...properties, fields, tableRows });
-
-  return { table, tableRows };
-}
-
 describe(useLayoutDatabaseTable, () => {
   it("returns its result", () => {
-    const properties: TableLayoutProperties = {
+    const options = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
@@ -88,32 +124,11 @@ describe(useLayoutDatabaseTable, () => {
       onNavigationChange: () => {},
       timeZone: "UTC",
     };
-    const fields = createEventGroupFields(properties.facets);
-    const { result: rows } = renderHook(() =>
-      useTableRows({ ...properties, fields, sort: undefined }),
-    );
     const { result } = renderHook(() =>
-      useLayoutDatabaseTable({
-        ...properties,
-        fields,
-        tableRows: rows.current,
-      }),
+      useLayoutDatabaseTable(options, useTableParts(options)),
     );
 
     expect(result.current).toStrictEqual({
-      bodyReference: { current: null },
-      columns: expect.any(Array),
-      headReference: { current: null },
-      nodeColors: undefined,
-      syncScroll: expect.any(Function),
-      tableStyle: { width: expect.any(String) },
-    });
-  });
-
-  it("returns its result beside the rows it was given", () => {
-    const { result } = renderTable();
-
-    expect(result.current.table).toStrictEqual({
       bodyReference: { current: null },
       columns: expect.any(Array),
       headReference: { current: null },
@@ -129,7 +144,7 @@ describe(useLayoutDatabaseTable, () => {
     const grouping = [{ field: "tag:type" }];
     const anchor = new Date("2026-03-01T12:00:00.000Z");
     const { rerender, result } = renderHook(() =>
-      useTableWith({
+      useTable({
         anchor,
         events: EVENTS,
         facets: FACETS,
@@ -143,16 +158,48 @@ describe(useLayoutDatabaseTable, () => {
 
     rerender();
 
-    expect(result.current.table.nodeColors).toBe(first.table.nodeColors);
-    expect(result.current.tableRows.rows).toBe(first.tableRows.rows);
+    expect(result.current.nodeColors).toBe(first.nodeColors);
+    expect(result.current.rows).toBe(first.rows);
     expect(onNavigationChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("tints the groups beneath a top group, closed or open, from its color", () => {
+    const loaded = (
+      id: string,
+      children: LoadedGroup[] | null,
+    ): LoadedGroup => ({
+      children,
+      count: 1,
+      events: null,
+      hasChildren: children !== null,
+      id,
+      key: id,
+      label: id,
+      level: children === null ? 1 : 0,
+    });
+
+    LEVELS.groups = [loaded("Aspect", [loaded("Sun", null)])] as never;
+
+    try {
+      const { result } = renderTable({
+        groupColors: new Map([["Aspect", "#ff0000"]]),
+        grouping: [{ field: "tag:type" }, { field: "tag:body" }],
+      });
+
+      expect(result.current.nodeColors?.get("Aspect")).toBe("#ff0000");
+      expect(result.current.nodeColors?.get("Sun")).toStrictEqual(
+        expect.any(String),
+      );
+    } finally {
+      LEVELS.groups = [] as never;
+    }
   });
 
   it("numbers an ungrouped table and lists a row for each event", () => {
     const { result } = renderTable();
 
-    expect(result.current.table.columns[0]?.kind).toBe("number");
-    expect(result.current.tableRows.rows).toHaveLength(2);
+    expect(result.current.columns[0]?.kind).toBe("number");
+    expect(result.current.rows).toHaveLength(2);
   });
 
   it("leads a grouped table with the group column", () => {
@@ -160,23 +207,23 @@ describe(useLayoutDatabaseTable, () => {
       grouping: [{ field: "tag:type" }],
     });
 
-    expect(result.current.table.columns[0]?.kind).toBe("group");
+    expect(result.current.columns[0]?.kind).toBe("group");
   });
 
   it("picks the columns the link names after the first", () => {
     const { result } = renderTable({ columns: ["name", "end"] });
 
-    expect(
-      result.current.table.columns.map((column) => column.id),
-    ).toStrictEqual(["number", "name", "end"]);
+    expect(result.current.columns.map((column) => column.id)).toStrictEqual([
+      "number",
+      "name",
+      "end",
+    ]);
   });
 
   it("sizes the table to its columns", () => {
     const { result } = renderTable();
 
-    expect(result.current.table.tableStyle.width).toMatch(
-      /^max\(100%, \d+rem\)$/u,
-    );
+    expect(result.current.tableStyle.width).toMatch(/^max\(100%, \d+rem\)$/u);
   });
 
   it("titles the days it lists to the toolbar", () => {

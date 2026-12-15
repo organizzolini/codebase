@@ -2,9 +2,9 @@ import { useMemo } from "react";
 
 import {
   toEventFilterInput,
-  toEventGroupingInput,
   withDateRule,
 } from "../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+import { useRangeDates } from "../../../../hooks/use-range-dates/use-range-dates";
 import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
@@ -19,28 +19,33 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the metrics of the days shown and their change against the period before, and tells the toolbar how to step by days.
+ * Reads the whole set's metrics over the days shown, with their change against the period before, and gives the toolbar its steps by days.
  */
 export function useLayoutMetrics(
   options: Readonly<UseLayoutMetricsOptions>,
 ): UseLayoutMetricsResult {
-  const { onNavigationChange, onRangeChange, sort, ...query } = options;
-  const { anchor, lastDay, timeZone } = query;
+  const { sort, ...query } = options;
 
   // 🪝 Hooks
   useRangeNavigation({
-    anchor,
-    lastDay,
-    onNavigationChange,
-    onRangeChange,
-    timeZone,
+    anchor: query.anchor,
+    lastDay: query.lastDay,
+    onNavigationChange: query.onNavigationChange,
+    onRangeChange: query.onRangeChange,
+    timeZone: query.timeZone,
   });
+  // The tree and the range are read beside the metrics, not within them, so the stack of a read stays shallow.
   const { getSortMetric } = useMetricTree();
-  const read = useMetricsRead({ ...query, sort }, getSortMetric);
+  const { getRangeDates } = useRangeDates();
+  const read = useMetricsRead(
+    { ...query, sort },
+    { getRangeDates, getSortMetric },
+  );
   const metrics = useMetrics({
     compareToPrevious: query.compare,
     filter: withDateRule(toEventFilterInput(query.filter), read.days),
-    grouping: toEventGroupingInput(query.grouping)?.levels ?? null,
+    // The groups are read one level at a time beside it, so this read is of the whole set only.
+    grouping: null,
     metrics: read.metrics,
   });
   // The totals of the metrics shown only, the others having been read to sort by.
@@ -64,7 +69,9 @@ export function useLayoutMetrics(
   // 🎁 Result
   return {
     data,
+    days: read.days,
     error: metrics.error,
+    readMetrics: read.metrics,
     refetch: metrics.refetch,
     status: metrics.status,
   };

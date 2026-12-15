@@ -37,6 +37,7 @@ export interface UseAllDayResult {
   partitionGroups: (
     groups: readonly EventGroupNode[],
     open: ReadonlySet<string>,
+    place: string,
   ) => {
     closed: EventGroupNode[];
     opened: EventGroupNode[];

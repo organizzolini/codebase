@@ -1,0 +1,19 @@
+import type {
+  GroupLevelsQuery,
+  RegisteredGroup,
+} from "../../../../../use-group-levels/use-group-levels.types";
+import type { LayoutGroupsAction } from "../../../../use-layout-group-expansion.types";
+
+// 🏷️ Types
+
+/**
+ * The groups loaded, their read, and where to tell the state.
+ */
+export interface UseGroupRegistrationProperties {
+  /** Sends an action to the state of the open groups. */
+  dispatch: (action: LayoutGroupsAction) => void;
+  /** The groups loaded at the top, with the levels read beneath them. */
+  groups: readonly RegisteredGroup[];
+  /** What the groups were read by: a different read starts over. */
+  query: GroupLevelsQuery;
+}

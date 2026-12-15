@@ -305,6 +305,10 @@ export const TAG_METADATA: Readonly<
     "Whether an event is an instant or progresses over time.",
   ],
   "Temporality / Perfective": ["zap", "An instant in time."],
+  "Temporality / Perfective / Boundary": [
+    "ban",
+    "A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.",
+  ],
   "Temporality / Progressive": [
     "hourglass",
     "Progressing over a duration of time; its tags say how long, by the largest unit it reaches.",

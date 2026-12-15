@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../testing/calendar/calendar-fixture";
 
 import { useEventPages } from "./use-event-pages";

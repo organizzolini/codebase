@@ -1,6 +1,9 @@
 import { findFacets } from "../../src/components/query-bar/components/query-data/components/data-api/events-api.utilities";
 
-import { type CalendarApiOptions, serveCalendarApi } from "./calendar-api";
+import {
+  type CalendarApiOptions,
+  serveCalendarApi,
+} from "./calendar-api/calendar-api";
 
 import type { FacetFieldsFragment } from "../../src/graphql/generated/operations";
 

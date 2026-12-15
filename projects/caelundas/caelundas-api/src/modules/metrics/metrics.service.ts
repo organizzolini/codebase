@@ -2,7 +2,9 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { TagsService } from "../tags/tags.service";
 
 import { FactsService } from "./modules/facts/facts.service";
@@ -12,6 +14,7 @@ import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { MetricsQuery } from "./metrics.types";
+import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -36,7 +39,9 @@ export class MetricsService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly factsService: FactsService,
+    private readonly filterableService: FilterableService,
     private readonly filteringService: FilteringService,
+    private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly registry: MeasureRegistryService,
@@ -217,6 +222,7 @@ export class MetricsService {
           ...rows,
           ...(previous?.rows.levels[level] ?? []),
         ]),
+        uncapped: query.uncapped === true,
       }),
       timezone,
       total: this.treeService.toMetricValues(metrics, {
@@ -224,6 +230,30 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
+    };
+  }
+
+  /**
+   * What the service measures: the filter and grouping of an input cleaned of what the menus leave out.
+   */
+  public async toQuery(
+    input: GraphQLData<MetricsInputEntity>,
+  ): Promise<MetricsQuery> {
+    const index = await this.tagsService.index();
+    const { levels } = this.groupableService.sanitize(
+      index,
+      input.grouping ?? undefined,
+    );
+
+    return {
+      compareToPrevious: input.compareToPrevious === true,
+      filter: this.filteringService.parse(
+        this.filterableService.sanitize(input.filter, index),
+      ),
+      grouping: this.groupingService.parse({ levels }),
+      index,
+      metrics: input.metrics,
+      tagRoot: input.tagRoot ?? null,
     };
   }
 }

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { caelundasApi } from "../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
-import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
 
 import { useSkyfield } from "./use-skyfield";

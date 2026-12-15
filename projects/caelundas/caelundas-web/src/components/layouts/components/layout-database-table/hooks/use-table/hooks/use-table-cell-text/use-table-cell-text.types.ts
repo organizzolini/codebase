@@ -1,7 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseDurationSpanResult } from "../../../../../../hooks/use-duration-span/use-duration-span.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
-import type { UseTableCellsResult } from "../../../use-table-cells/use-table-cells.types";
+import type { UseTableCellsResult } from "../use-table-cells/use-table-cells.types";
 
 // 🏷️ Types
 

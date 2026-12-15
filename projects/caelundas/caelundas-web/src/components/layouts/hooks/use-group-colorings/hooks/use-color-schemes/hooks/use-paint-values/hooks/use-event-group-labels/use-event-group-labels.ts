@@ -1,4 +1,4 @@
-import { KEY_FORMATS_BY_FIELD } from "../../../../../../../use-event-groups/hooks/use-build-event-groups/event-group-labels.constants";
+import { KEY_FORMATS_BY_FIELD } from "../../../../../../../../components/layout-calendar/components/event-group-tree/event-group-labels.constants";
 
 import type { UseEventGroupLabelsResult } from "./use-event-group-labels.types";
 

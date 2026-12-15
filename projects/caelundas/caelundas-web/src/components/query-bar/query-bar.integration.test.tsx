@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   forgetCachedReads,
   readServedApi,
-} from "../../../testing/calendar/calendar-api";
+} from "../../../testing/calendar/calendar-api/calendar-api";
 import { BUILDER_WAIT } from "../../../testing/calendar/calendar-page";
 import { fieldRule, filterGroup } from "../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../testing/render-route";

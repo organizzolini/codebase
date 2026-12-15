@@ -8,7 +8,10 @@ import { useGroupGeometry } from "./hooks/use-group-geometry/use-group-geometry"
 
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TableRowModel } from "../../layout-database-table.types";
-import type { UseTableGroupRowResult } from "./use-table-group-row.types";
+import type {
+  ColorableGroup,
+  UseTableGroupRowResult,
+} from "./use-table-group-row.types";
 import type { CSSProperties } from "react";
 
 // 🧩 Hook
@@ -28,7 +31,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
    */
   const createNodeColors = useCallback(
     (
-      roots: readonly EventGroupNode[],
+      roots: readonly ColorableGroup[],
       tagColors: ReadonlyMap<string, string>,
     ): ReadonlyMap<string, string> => {
       const colors = new Map<string, string>();
@@ -58,7 +61,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
 
           pending.push({
             depth: depth + 1,
-            nodes: node.children,
+            nodes: node.children ?? [],
             parent: color,
           });
         }

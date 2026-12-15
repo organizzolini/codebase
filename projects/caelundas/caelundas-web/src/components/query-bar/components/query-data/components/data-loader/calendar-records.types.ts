@@ -50,16 +50,6 @@ export interface EventsDataset {
 }
 
 /**
- * A group the API ordered, by id, with its subgroups.
- */
-export interface GroupOrder {
-  children?: readonly GroupOrder[];
-  /** How many distinct events the group holds, when the API counted them. */
-  count?: number;
-  id: string;
-}
-
-/**
  * A tag a menu lists, and whether it is only a folder.
  */
 export interface OfferedValue {

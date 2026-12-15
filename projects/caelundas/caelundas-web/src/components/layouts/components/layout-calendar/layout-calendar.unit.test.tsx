@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createRecord } from "../../../../../testing/calendar/calendar-records";
 
 import { LayoutCalendar } from "./layout-calendar";
@@ -41,6 +42,11 @@ function renderGrid(
 }
 
 describe(LayoutCalendar, () => {
+  beforeEach(() => {
+    // The groups are read from the API, which answers with none here.
+    serveCalendarApi({ events: [] });
+  });
+
   it("applies its class name", () => {
     render(
       <LayoutCalendar

@@ -1,16 +1,23 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   readServedApi,
   serveCalendarApi,
-} from "../../../../../../../testing/calendar/calendar-api";
+} from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findToolbar,
   pickCalendarLayout,
 } from "../../../../../../../testing/calendar/calendar-page";
+import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layout-groups-provider";
@@ -28,7 +35,7 @@ function createProperties(): MetricLayoutProperties {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:body" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -62,7 +69,120 @@ async function findFacetMenu(name: string): Promise<HTMLElement> {
   return within(strip).findByRole("button", { name }, BUILDER_WAIT);
 }
 
+/**
+ * The link of charts grouped by year, then month, over March 2026, with the groups it holds open and the extra parameters.
+ */
+function levelsLink(
+  options: Readonly<{ extra?: string; open?: readonly string[] }> = {},
+): string {
+  const group = encodeURIComponent(
+    JSON.stringify([{ field: "year" }, { field: "month" }]),
+  );
+  const open =
+    options.open === undefined
+      ? ""
+      : `&open=${encodeURIComponent(JSON.stringify(options.open))}`;
+
+  return `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${options.extra ?? ""}`;
+}
+
 describe("charts layout", () => {
+  describe("charts read their groups one level at a time", () => {
+    const year = "/0:2026";
+
+    it("draws the top-level bars only on first load, reading no events and no group order", async () => {
+      await renderCalendarRoute(levelsLink());
+
+      const bar = await findBar("2026: 4");
+      const { eventPages, groupPages } = readServedApi().requests;
+
+      expect(bar.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        screen.queryAllByRole("button", { name: /^March 2026:/u }),
+      ).toHaveLength(0);
+      expect(groupPages).toHaveLength(1);
+      expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
+      expect(groupPages[0]?.extras?.metrics).toContain("events");
+      expect(eventPages).toHaveLength(0);
+    });
+
+    it("reads the subgroups of a bar when it opens, and draws them in its place", async () => {
+      await renderCalendarRoute(levelsLink());
+
+      fireEvent.click(await findBar("2026: 4"));
+
+      await findBar("March 2026: 3");
+
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year]]);
+      expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
+        0,
+      );
+    });
+
+    it("shows the groups a link holds open, read with the first level", async () => {
+      await renderCalendarRoute(levelsLink({ open: [year] }));
+
+      await findBar("March 2026: 3");
+
+      expect(
+        readServedApi().requests.groupPages.map((read) => read.parents),
+      ).toStrictEqual([[], [year]]);
+    });
+
+    it("renders without writing the open groups again on a rerender that changes nothing", async () => {
+      serveCalendarApi();
+
+      const onDispatch = vi.fn<() => void>();
+      const properties = {
+        ...createProperties(),
+        grouping: [{ field: "year" }, { field: "month" }],
+      };
+      const { rerender } = renderWithCatalog(
+        <LayoutGroupsSpy onDispatch={onDispatch}>
+          <LayoutDatabaseCharts {...properties} />
+        </LayoutGroupsSpy>,
+      );
+
+      await findBar("2026: 4");
+      // The loaded group registers in an effect after it draws, so the count is taken once it has.
+      await waitFor(() => {
+        expect(onDispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ groupIds: ["/0:2026"], type: "register" }),
+        );
+      });
+
+      const written = onDispatch.mock.calls.length;
+      const read = readServedApi().requests.groupPages.length;
+
+      rerender(
+        <LayoutGroupsSpy onDispatch={onDispatch}>
+          <LayoutDatabaseCharts {...properties} />
+        </LayoutGroupsSpy>,
+      );
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(onDispatch).toHaveBeenCalledTimes(written);
+      expect(readServedApi().requests.groupPages).toHaveLength(read);
+    });
+
+    it("measures the period before when the link compares", async () => {
+      await renderCalendarRoute(
+        levelsLink({ extra: "&layout.compare=true&select.metrics=events" }),
+      );
+
+      await findBar("2026: 4");
+
+      expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
+        compareToPrevious: true,
+        metrics: ["events"],
+      });
+    });
+  });
+
   it(
     "draws a chart of the default metrics on the route",
     async () => {
@@ -117,23 +237,25 @@ describe("charts layout", () => {
   );
 
   it(
-    "orders every chart by a sort, even one by a metric no chart shows, and reverses it",
+    "orders every chart by a sort, even one by a metric no chart shows",
     async () => {
-      const sort = (direction: string): string =>
-        encodeURIComponent(JSON.stringify([{ direction, key: "count" }]));
-
-      await renderCalendarRoute(
-        `/?layout=charts&layout.date=2026-03-04&select.metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort("asc")}`,
+      const group = encodeURIComponent(JSON.stringify([{ field: "month" }]));
+      const sort = encodeURIComponent(
+        JSON.stringify([{ direction: "asc", key: "count" }]),
       );
 
-      await screen.findAllByRole("button", { name: /Alpha:/u }, BUILDER_WAIT);
+      await renderCalendarRoute(
+        `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select.metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
+      );
 
-      const order = (): (string | undefined)[] =>
-        screen
-          .getAllByRole("button", { name: /^(Alpha|Beta):/u })
-          .map((bar) => bar.getAttribute("aria-label")?.split(":")[0]);
+      await screen.findAllByRole("button", { name: /2026:/u }, BUILDER_WAIT);
 
-      expect(order()).toStrictEqual(["Beta", "Alpha"]);
+      const counts = screen
+        .getAllByRole("button", { name: /^\w+ 2026:/u })
+        .map((bar) => Number(bar.getAttribute("aria-label")?.split(": ")[1]));
+
+      expect(counts.length).toBeGreaterThan(1);
+      expect(counts).toStrictEqual(counts.toSorted((a, b) => a - b));
       expect(readServedApi().requests.metrics.at(-1)?.metrics).toContain(
         "events",
       );
@@ -144,92 +266,63 @@ describe("charts layout", () => {
   it(
     "draws only the top-level groups until one opens, then keeps that across layouts",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(levelsLink());
 
-      await screen.findAllByRole("button", { name: "Alpha: 6" }, BUILDER_WAIT);
-
-      expect(screen.getAllByRole("button", { name: "Beta: 4" })).toHaveLength(
-        1,
-      );
-      expect(screen.queryAllByRole("button", { name: "One: 4" })).toHaveLength(
-        0,
-      );
-
-      for (const alpha of screen
-        .getAllByRole("button", { name: "Alpha: 6" })
-        .slice(0, 1)) {
-        fireEvent.click(alpha);
-      }
-
-      await waitFor(() => {
-        expect(
-          screen.getAllByRole("button", { name: "One: 4" }).length,
-        ).toBeGreaterThan(0);
-      }, BUILDER_WAIT);
+      await findBar("2026: 4");
 
       expect(
-        screen.queryAllByRole("button", { name: "Alpha: 6" }),
+        screen.queryAllByRole("button", { name: "March 2026: 3" }),
       ).toHaveLength(0);
-      expect(screen.getAllByRole("button", { name: "Beta: 4" })).toHaveLength(
-        1,
+
+      fireEvent.click(await findBar("2026: 4"));
+
+      await findBar("March 2026: 3");
+
+      expect(screen.queryAllByRole("button", { name: "2026: 4" })).toHaveLength(
+        0,
       );
 
       await pickCalendarLayout("Table");
       await pickCalendarLayout("Charts");
 
-      await waitFor(() => {
-        expect(
-          screen.getAllByRole("button", { name: "One: 4" }).length,
-        ).toBeGreaterThan(0);
-      }, BUILDER_WAIT);
+      await findBar("March 2026: 3");
     },
     BUILDER_TEST.timeout,
   );
 
   it(
-    "draws the bars and stacks the Group strip's levels give, and redraws them when a level is removed",
+    "draws the bars the Group strip's levels give, and reads them again when a level is removed",
     async () => {
-      await renderCalendarRoute(
-        `/?layout=charts&layout.date=2026-03-04&group=${encodeURIComponent(JSON.stringify([{ field: "year" }, { field: "month" }]))}`,
-      );
+      await renderCalendarRoute(levelsLink());
 
-      const [bar] = await screen.findAllByRole(
-        "button",
-        { name: "Alpha: 6" },
-        BUILDER_WAIT,
-      );
+      const bar = await findBar("2026: 4");
 
-      // The first level is the bars, and the second splits each into stacked pieces it opens into.
-      expect(bar?.getAttribute("aria-expanded")).toBe("false");
-      expect(readServedApi().requests.metrics.at(-1)?.grouping).toHaveLength(2);
+      // The first level is the bars, and the second is read beneath each when it opens.
+      expect(bar.getAttribute("aria-expanded")).toBe("false");
+      expect(
+        readServedApi().requests.groupPages.at(-1)?.grouping?.levels,
+      ).toHaveLength(2);
 
       fireEvent.click(await findFacetMenu("Start / Month options"));
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(() => {
-        expect(readServedApi().requests.metrics.at(-1)?.grouping).toHaveLength(
-          1,
-        );
-      }, BUILDER_WAIT);
-      // The bar still stacks and opens, now into the child tags the API adds beneath the last level.
-      await waitFor(() => {
         expect(
-          screen
-            .getAllByRole("button", { name: "Alpha: 6" })[0]
-            ?.getAttribute("aria-expanded"),
-        ).toBe("false");
+          readServedApi().requests.groupPages.at(-1)?.grouping?.levels,
+        ).toHaveLength(1);
       }, BUILDER_WAIT);
+      await findBar("2026: 4");
     },
     BUILDER_TEST.timeout,
   );
 
   it(
-    "reads the facets' Collapse all and Expand all from the bars shown: none open until one is",
+    "reads the facets' Collapse all and Expand all from the groups open: none until one is",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
-      await screen.findAllByRole("button", { name: "Alpha: 6" }, BUILDER_WAIT);
+      await renderCalendarRoute(levelsLink());
+      await findBar("2026: 4");
 
-      fireEvent.click(await findFacetMenu("Tags options"));
+      fireEvent.click(await findFacetMenu("Start / Year options"));
       await screen.findByRole("menuitem", { name: "Expand all" });
 
       expect(
@@ -237,15 +330,10 @@ describe("charts layout", () => {
       ).toBeNull();
 
       fireEvent.keyDown(document.body, { key: "Escape" });
-      fireEvent.click(await findBar("Alpha: 6"));
+      fireEvent.click(await findBar("2026: 4"));
+      await findBar("March 2026: 3");
 
-      await waitFor(() => {
-        expect(
-          screen.getAllByRole("button", { name: "One: 4" }).length,
-        ).toBeGreaterThan(0);
-      }, BUILDER_WAIT);
-
-      fireEvent.click(await findFacetMenu("Tags options"));
+      fireEvent.click(await findFacetMenu("Start / Year options"));
 
       await expect(
         screen.findByRole("menuitem", { name: "Collapse all" }),
@@ -257,27 +345,18 @@ describe("charts layout", () => {
   it(
     "keeps a group opened in the chart across layouts, drawing no button for it in the Group strip",
     async () => {
-      await renderCalendarRoute("/?layout=charts&layout.date=2026-03-04");
+      await renderCalendarRoute(levelsLink());
 
-      fireEvent.click(await findBar("Alpha: 6"));
-
-      await waitFor(() => {
-        expect(
-          screen.getAllByRole("button", { name: "One: 4" }).length,
-        ).toBeGreaterThan(0);
-      }, BUILDER_WAIT);
+      fireEvent.click(await findBar("2026: 4"));
+      await findBar("March 2026: 3");
 
       // The strip draws no button for the opened group.
-      expect(
-        screen.queryByRole("button", { name: "Alpha options" }),
-      ).toBeNull();
+      expect(screen.queryByRole("button", { name: "2026 options" })).toBeNull();
 
       await pickCalendarLayout("Table");
       await screen.findByTestId("layout-database-table");
-
-      // The mocked events' groups have other ids than the mocked metrics', so the table lists no facet of its own here; the chart's come back with it.
       await pickCalendarLayout("Charts");
-      await screen.findAllByRole("button", { name: "One: 4" }, BUILDER_WAIT);
+      await findBar("March 2026: 3");
     },
     BUILDER_TEST.timeout,
   );
@@ -293,21 +372,23 @@ describe("charts layout", () => {
         </LayoutGroupsProvider>,
       );
 
-      await screen.findAllByRole("button", { name: "Alpha: 6" });
+      await screen.findAllByRole("button", { name: "2026: 4" });
 
-      for (const beta of screen
-        .getAllByRole("button", { name: "Beta: 4" })
+      for (const year of screen
+        .getAllByRole("button", { name: "2026: 4" })
         .slice(0, 1)) {
-        fireEvent.click(beta);
+        fireEvent.click(year);
       }
 
       await waitFor(() => {
         expect(
-          screen.queryAllByRole("button", { name: "Beta: 4" }),
+          screen.queryAllByRole("button", { name: "2026: 4" }),
         ).toHaveLength(0);
       }, BUILDER_WAIT);
 
-      expect(screen.getAllByRole("button", { name: "One: 3" })).toHaveLength(2);
+      expect(
+        screen.getAllByRole("button", { name: "March 2026: 3" }),
+      ).toHaveLength(2);
     },
     BUILDER_TEST.timeout,
   );

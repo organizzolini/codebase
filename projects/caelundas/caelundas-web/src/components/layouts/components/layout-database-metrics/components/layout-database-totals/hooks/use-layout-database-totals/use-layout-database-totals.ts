@@ -1,27 +1,37 @@
+import { useCallback } from "react";
+
+import { retryLevels } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.utilities";
 import { useMetricCatalog } from "../../../../hooks/use-metric-catalog/use-metric-catalog";
 import { useTotals } from "../use-totals/use-totals";
 
 import type {
-  UseLayoutDatabaseTotalsOptions,
+  UseLayoutDatabaseTotalsData,
   UseLayoutDatabaseTotalsResult,
 } from "./use-layout-database-totals.types";
 
 // 🧩 Hook
 
 /**
- * Gives the totals layout a card for each metric measured, with the groups it breaks down into and which of them are open.
+ * Gives the totals layout a card per metric, the groups it breaks down into, and which are open.
  */
 export function useLayoutDatabaseTotals(
-  options: UseLayoutDatabaseTotalsOptions,
+  data: Readonly<UseLayoutDatabaseTotalsData>,
 ): UseLayoutDatabaseTotalsResult {
+  const { grouped, levels, read } = data;
+  const { expanded, groups, hasLoaded, toggle } = grouped;
+
   // 🪝 Hooks
   const { toTotalsCards } = useTotals();
   const { catalog } = useMetricCatalog();
-  const { groups, read } = options;
-  const { data, expanded, toggle } = groups;
 
   // 🏗 Setup
-  const cards = toTotalsCards(data?.total ?? [], catalog.bySlug);
+  const cards = toTotalsCards(read.data?.total ?? [], catalog.bySlug);
+
+  // A retry asks the whole set again, and what did not load of the groups.
+  const refetch = useCallback((): void => {
+    read.refetch();
+    retryLevels(levels, expanded);
+  }, [expanded, levels, read]);
 
   // 💪 Handlers
 
@@ -30,10 +40,13 @@ export function useLayoutDatabaseTotals(
   // 🎁 Result
   return {
     cards,
-    data,
+    data: read.data,
     error: read.error,
     expanded,
-    refetch: read.refetch,
+    groups,
+    isLoading: levels.isLoading && !hasLoaded,
+    readError: levels.error,
+    refetch,
     status: read.status,
     toggle,
   };

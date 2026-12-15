@@ -8,7 +8,6 @@ export {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
 } from "./modules/affirmation-graph/affirmation-graph.constants";
 export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
 export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
@@ -18,19 +17,22 @@ export type {
   AffirmationReview,
   GrammarOutcome,
   IdentifiedGrammar,
-  RetryDelay,
   ReviewVerdict,
   ValidationCriterion,
 } from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
+  distinctnessVerdictSchema,
+  facetAssignmentSchema,
   generatedAffirmationsSchema,
   validationResultSchema,
+  writtenFacetsSchema,
 } from "./modules/prompt/prompt.constants";
 export { PromptModule } from "./modules/prompt/prompt.module";
 export { PromptService } from "./modules/prompt/prompt.service";
 export type {
   GrammarDescription,
+  PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,

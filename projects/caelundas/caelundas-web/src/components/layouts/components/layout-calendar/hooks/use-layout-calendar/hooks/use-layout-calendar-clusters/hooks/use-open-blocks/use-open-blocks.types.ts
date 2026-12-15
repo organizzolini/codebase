@@ -1,4 +1,6 @@
+import type { CalendarGroupReference } from "../../../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarGroupsValue } from "../../../../../../layout-calendar.types";
 import type { UseGroupBlockResult } from "../../../../../use-group-block/use-group-block.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
@@ -10,6 +12,10 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 export interface UseOpenBlocksProperties {
   events: readonly CalendarEventRecord[];
   /**
+   * The group each cluster is of, by the cluster's id.
+   */
+  groups: ReadonlyMap<string, CalendarGroupReference>;
+  /**
    * The levels a link names past the first, each nesting a header inside a block.
    */
   levels: number;
@@ -17,6 +23,10 @@ export interface UseOpenBlocksProperties {
    * The events behind each cluster, by the cluster's id.
    */
   members: ReadonlyMap<string, readonly CalendarEventRecord[]>;
+  /**
+   * The open groups the calendar shares, and what toggles one in a place.
+   */
+  opening: Pick<CalendarGroupsValue, "expanded" | "toggle">;
   /**
    * Lays spans out as a time grid, to size an open block.
    */

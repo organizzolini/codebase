@@ -5,11 +5,13 @@ import type {
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
 import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
+import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupNode } from "../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+  PageData,
+  PageQuery,
+} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
@@ -66,11 +68,19 @@ export interface TableColumn {
 export interface TableLayoutProperties {
   anchor: Date;
   /**
+   * Colors an event as the loaded ones are, for the events of the groups it reads; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
    * The columns to show, as the link names them; the defaults when absent.
    */
   columns?: readonly string[] | undefined;
   events: readonly CalendarEventRecord[];
   facets: readonly FacetFieldsFragment[];
+  /**
+   * The filter the table's groups and events are read under; none when absent.
+   */
+  filter?: EventFilterQuery | undefined;
   /**
    * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
    */
@@ -81,30 +91,23 @@ export interface TableLayoutProperties {
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
-  /**
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */
   lastDay?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
+  /**
+   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  /**
+   * The page of the top level of a grouped table the link asks for; the first page when absent.
+   */
+  pageQuery?: PageQuery | undefined;
   sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
-}
-
-/**
- * How much of each group's list shows, and where the table starts.
- */
-export interface TablePaging {
-  /**
-   * The place of the first event of the table's page when it is not grouped, from 1.
-   */
-  firstPosition?: number | undefined;
-  limits?: ReadonlyMap<string, number> | undefined;
 }
 
 /**
@@ -112,36 +115,40 @@ export interface TablePaging {
  */
 export type TableRowModel =
   | {
-      depth: number;
       /**
-       * The list it follows the first events of: a group's id, or the flat list's.
+       * How many distinct values the group shows in each column of the table, in the columns' order.
        */
-      groupId: string;
-      id: string;
-      kind: "more";
-      /**
-       * How many events loading more adds: a page, or what is left of the list.
-       */
-      next: number;
-      /**
-       * How many events of the list are not shown yet.
-       */
-      remaining: number;
-      /**
-       * How many events of the list are shown.
-       */
-      shown: number;
-      /**
-       * How many events the list holds.
-       */
-      total: number;
-    }
-  | {
+      columnCounts: readonly number[];
       depth: number;
       expanded: boolean;
       id: string;
       kind: "group";
       node: EventGroupNode;
+    }
+  | {
+      depth: number;
+      /**
+       * The list it follows the first of: the id of a group whose events or groups it lists, or the flat list's.
+       */
+      groupId: string;
+      id: string;
+      kind: "more";
+      /**
+       * How many rows loading more adds: a page, or what is left of the list.
+       */
+      next: number;
+      /**
+       * How many rows of the list are not shown yet.
+       */
+      remaining: number;
+      /**
+       * How many rows of the list are shown.
+       */
+      shown: number;
+      /**
+       * How many rows the list holds.
+       */
+      total: number;
     }
   | {
       depth: number;

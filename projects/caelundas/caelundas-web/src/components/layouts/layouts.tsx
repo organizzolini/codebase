@@ -5,6 +5,7 @@ import { LayoutTimeline } from "../layout-timeline/layout-timeline";
 
 import {
   EDGE_CLASS_NAMES,
+  GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
@@ -29,9 +30,10 @@ import type { DateRangeValue } from "../query-bar/components/filter-strip/compon
 import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
 import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
+  PageData,
+  PageQuery,
+} from "../query-bar/components/query-data/components/data-api/events-api.types";
+import type { CalendarEventRecord } from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
@@ -67,7 +69,7 @@ export interface LayoutsProperties {
    */
   compare?: boolean;
   /**
-   * The filter the metric layouts measure under; none when absent.
+   * The filter the metric layouts measure under, and the groups of the table, timeline and calendar are read under; none when absent.
    */
   eventFilter?: EventFilterQuery | undefined;
   events: readonly CalendarEventRecord[];
@@ -87,10 +89,6 @@ export interface LayoutsProperties {
    * The levels the table and timeline are sectioned by; the first colors events.
    */
   grouping: readonly EventGroupLevelInput[];
-  /**
-   * The order the API gave the table's and timeline's groups under the sort; as built when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -120,6 +118,10 @@ export interface LayoutsProperties {
    */
   onDayOpen?: DayOpener | undefined;
   /**
+   * Reports the page strip's place among a grouped layout's top-level pages.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  /**
    * Called with the days the toolbar's date picker applies; the title is plain text without it.
    */
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
@@ -128,11 +130,15 @@ export interface LayoutsProperties {
    */
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
   /**
+   * The page of the table's top level the link asks for; the first page when absent.
+   */
+  pageQuery?: PageQuery | undefined;
+  /**
    * The span the timeline shows at once; a month when absent.
    */
   scale?: TimelineScale | undefined;
   /**
-   * How the timeline orders its groups; as built when absent.
+   * How the table and timeline order their groups; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
   timeZone: string;
@@ -176,7 +182,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     navigation,
     scale,
   });
-  const { events, groupColors } = useGroupColorings({
+  const { colorOf, events, groupColors } = useGroupColorings({
     colors,
     events: loadedEvents,
     facets,
@@ -187,16 +193,18 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     facets,
     groupColors,
     grouping,
-    groupOrder: properties.groupOrder,
     sort,
   };
   const shared = {
     anchor,
     className: getLayoutClassName(compact),
+    filter: properties.eventFilter,
     onDateChange,
     onNavigationChange: handleNavigationChange,
     timeZone,
   };
+  // The layouts that list events also color them and report their page.
+  const listed = { ...shared, colorOf, onPageChange: properties.onPageChange };
   // 💪 Handlers
   // ♻️ Lifecycle
   // 🏁 Early Returns
@@ -207,7 +215,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         <CalendarToolbar
           compact={compact}
@@ -215,7 +223,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         />
         {layout === "table" ? (
           <LayoutDatabaseTable
-            {...shared}
+            {...listed}
             columns={columns}
             events={events}
             firstPosition={properties.firstPosition}
@@ -224,37 +232,43 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             onColumnsChange={onColumnsChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
+            pageQuery={properties.pageQuery}
           />
         ) : layout === "timeline" ? (
           <LayoutTimeline
-            {...shared}
+            {...listed}
             compact={compact}
             events={events}
-            {...groups}
+            groupColors={groupColors}
+            grouping={grouping}
             scale={scale}
+            sort={sort}
           />
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
             compare={properties.compare}
-            filter={properties.eventFilter}
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}
             metrics={properties.metrics}
+            onPageChange={properties.onPageChange}
             onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
           />
         ) : (
           <LayoutCalendar
-            {...shared}
+            {...listed}
             allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
-            {...groups}
+            facets={facets}
+            groupColors={groupColors}
+            grouping={grouping}
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
+            sort={sort}
           />
         )}
       </div>

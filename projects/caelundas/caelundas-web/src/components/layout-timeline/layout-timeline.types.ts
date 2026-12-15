@@ -1,4 +1,4 @@
-import type { EventGroupNode } from "../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../query-bar/components/query-data/components/data-api/events-api.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
@@ -8,7 +8,7 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
  * A group still to lay out, and where its rows go.
  */
 export interface PendingGroup {
-  node: EventGroupNode;
+  group: LoadedGroup;
   /**
    * The rows the group's own rows join, and the id they are scoped under.
    */

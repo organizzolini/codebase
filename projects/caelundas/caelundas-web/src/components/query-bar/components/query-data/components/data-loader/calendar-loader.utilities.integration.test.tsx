@@ -30,4 +30,32 @@ describe("calendar states", () => {
 
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
+
+  it("clears the filters from the notice a grouped table shows when they match nothing", async () => {
+    await renderCalendarRoute(
+      `${filterLink(
+        "2026-04-01",
+        filterGroup("and", tagRule("body", "is_any_of", ["mercury"])),
+      )}&layout=table`,
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Clear filters" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByText("No events match the filters")).toBeNull();
+    });
+    await waitFor(() => {
+      expect(screen.queryByTestId("layout-empty")).toBeNull();
+    });
+  });
+
+  it("offers the jump to the data from the notice a grouped table shows outside it", async () => {
+    await renderCalendarRoute("/?layout=table&layout.date=2030-06-01");
+
+    await expect(
+      screen.findByRole("button", { name: /^Go to / }),
+    ).resolves.toBeDefined();
+  });
 });

@@ -403,4 +403,167 @@ describe(ProgressiveService, () => {
       warnSpy.mockRestore();
     });
   });
+
+  describe("tagSpanBoundaries", () => {
+    const start = moment.utc("2025-06-15T12:00:00Z");
+    const end = moment.utc("2025-06-20T12:00:00Z");
+
+    /** An instant at the span's start, with its raw tags. */
+    function atStart(
+      tags: string[],
+      summary = "moment",
+    ): DetectedCalendarEvent {
+      return { description: summary, end: start, start, summary, tags };
+    }
+
+    /** A span from `start` to `end`, with its raw tags. */
+    function span(tags: string[]): DetectedCalendarEvent {
+      return { description: "span", end, start, summary: "span", tags };
+    }
+
+    it("tags a forming moment on a simple aspect span's start", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Simple Aspect", "Forming"])],
+        [span(["Simple Aspect"])],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Simple Aspect", "Forming", "Boundary"],
+      ]);
+    });
+
+    it("tags a dissolving moment only on a span's end", () => {
+      const onEnd = {
+        ...atStart(["Compound Aspect", "Dissolving"]),
+        end,
+        start: end,
+      };
+      const onStart = atStart(["Compound Aspect", "Dissolving"]);
+
+      const result = service.tagSpanBoundaries(
+        [onEnd, onStart],
+        [span(["Compound Aspect"])],
+      );
+
+      expect(result).toHaveLength(1);
+      expect(result[0]?.start.valueOf()).toBe(end.valueOf());
+    });
+
+    it("tags a moon phase on a monthly lunar cycle span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Monthly Lunar Cycle", "Full"])],
+        [span(["Monthly Lunar Cycle"])],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Monthly Lunar Cycle", "Full", "Boundary"],
+      ]);
+    });
+
+    it("tags a lunar apsis on a lunar apsides span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Lunar Apsides", "Perigee"])],
+        [span(["Lunar Apsides"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a planetary rise on a planetary phase span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Evening Rise", "Venusian"])],
+        [span(["Planetary Phase"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags an eclipse beginning on an eclipse span's start and an ending on its end", () => {
+      const beginning = atStart(["Eclipse", "Beginning"]);
+      const ending = { ...atStart(["Eclipse", "Ending"]), end, start: end };
+
+      const result = service.tagSpanBoundaries(
+        [beginning, ending],
+        [span(["Eclipse"])],
+      );
+
+      expect(result).toHaveLength(2);
+    });
+
+    it("tags an ingress on a span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Ingress", "Sign", "Virgo"], "Moon ingress Virgo")],
+        [span(["Ingress"])],
+      );
+
+      expect(result.map((event) => event.summary)).toStrictEqual([
+        "Moon ingress Virgo",
+      ]);
+      expect(result[0]?.tags).toContain("Boundary");
+    });
+
+    it("tags a solar year point on a span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Annual Solar Cycle", "Solstice"])],
+        [span(["Annual Solar Cycle"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a twilight boundary on a twilight span's edge", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Twilight", "Civil Dawn"])],
+        [span(["Twilight"])],
+      );
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("tags a station whether or not a span bounds it", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Direction", "Retrograde"], "Mercury Retrograde")],
+        [],
+      );
+
+      expect(result.map((event) => event.tags)).toStrictEqual([
+        ["Direction", "Retrograde", "Boundary"],
+      ]);
+    });
+
+    it("leaves a moment with no matching span untagged", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Forming", "Simple Aspect"])],
+        [span(["Monthly Lunar Cycle"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("leaves an exact aspect on a span's edge visible", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Simple Aspect", "Perfective"])],
+        [span(["Simple Aspect"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("leaves a sunrise on a twilight span's edge visible", () => {
+      const result = service.tagSpanBoundaries(
+        [atStart(["Sunrise"])],
+        [span(["Twilight"])],
+      );
+
+      expect(result).toStrictEqual([]);
+    });
+
+    it("does not mutate the moments it was given", () => {
+      const moment = atStart(["Forming", "Simple Aspect"]);
+
+      service.tagSpanBoundaries([moment], [span(["Simple Aspect"])]);
+
+      expect(moment.tags).toStrictEqual(["Forming", "Simple Aspect"]);
+    });
+  });
 });

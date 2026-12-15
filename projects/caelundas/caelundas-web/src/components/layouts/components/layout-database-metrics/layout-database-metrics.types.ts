@@ -3,7 +3,10 @@ import type {
   MetricFieldsFragment,
 } from "../../../../graphql/generated/operations";
 import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
-import type { MetricDirection } from "../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type {
+  MetricDirection,
+  PageData,
+} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricsOptions } from "./hooks/use-layout-metrics/use-layout-metrics.types";
 
@@ -54,16 +57,11 @@ export interface MetricLayoutProperties extends UseLayoutMetricsOptions {
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
+   * Called with where the top level of groups stands, once it is read, for the notice of why nothing is listed.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  /**
    * Sets the sorts the Charts' sort buttons change; the buttons are absent without it.
    */
   onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-}
-
-/**
- * What the table's shared state is told of a tree.
- */
-export interface MetricTreeIds {
-  firstPath: readonly string[];
-  groupIds: readonly string[];
-  groupLevels: readonly number[];
 }

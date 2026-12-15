@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useLayoutOpen } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+
 import { useGanttGroups } from "./use-gantt-groups";
 
 import type { TimelineRows } from "../../../../layout-timeline.types";
@@ -28,7 +30,9 @@ const ROWS: TimelineRows = {
 
 describe(useGanttGroups, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useGanttGroups(ROWS, []));
+    const { result } = renderHook(() =>
+      useGanttGroups(ROWS, [], useLayoutOpen()),
+    );
 
     expect(result.current).toStrictEqual({
       collapsedGroups: expect.any(Array) as unknown[],
@@ -37,14 +41,10 @@ describe(useGanttGroups, () => {
     });
   });
 
-  it("opens only the first group, and follows the Gantt's toggles", () => {
-    const { result } = renderHook(() => useGanttGroups(ROWS, []));
-
-    expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
-
-    act(() => {
-      result.current.onCollapsedGroupsChange(["/0:b", "/0:a"]);
-    });
+  it("opens no group at first, and follows the Gantt's toggles", () => {
+    const { result } = renderHook(() =>
+      useGanttGroups(ROWS, [], useLayoutOpen()),
+    );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
 
@@ -55,7 +55,7 @@ describe(useGanttGroups, () => {
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a"]);
   });
 
-  it("opens the first path down nested groups, closing the rest", () => {
+  it("opens no nested group at first", () => {
     const nested: TimelineRows = {
       counts: new Map(),
       events: [],
@@ -79,9 +79,15 @@ describe(useGanttGroups, () => {
         { children: [], id: "/0:b", title: "b" },
       ],
     };
-    const { result } = renderHook(() => useGanttGroups(nested, []));
+    const { result } = renderHook(() =>
+      useGanttGroups(nested, [], useLayoutOpen()),
+    );
 
-    expect(result.current.collapsedGroups).toStrictEqual(["/0:b"]);
+    expect(result.current.collapsedGroups).toStrictEqual([
+      "/0:a",
+      "/0:a/1:x",
+      "/0:b",
+    ]);
   });
 
   it("lists nothing to close for a timeline with no groups", () => {
@@ -91,13 +97,17 @@ describe(useGanttGroups, () => {
       groups: new Map(),
       resources: [{ id: "all", title: "All events" }],
     };
-    const { result } = renderHook(() => useGanttGroups(flat, []));
+    const { result } = renderHook(() =>
+      useGanttGroups(flat, [], useLayoutOpen()),
+    );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
   });
 
   it("keeps its change handler and labels across a rerender", () => {
-    const { rerender, result } = renderHook(() => useGanttGroups(ROWS, []));
+    const { rerender, result } = renderHook(() =>
+      useGanttGroups(ROWS, [], useLayoutOpen()),
+    );
     const first = result.current;
 
     rerender();

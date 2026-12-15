@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { LANE_GAP } from "../../../../components/event-group-calendar/event-group-calendar.constants";
+
 import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   GroupSpan,
@@ -45,7 +47,7 @@ export function useBlockSpans(): UseBlockSpansResult {
   );
 
   /**
-   * Positions a span in its block by percent: start, minutes, lane.
+   * Positions a span in its block: start, minutes and gapped lane.
    */
   const getSpanStyle = useCallback(
     <T extends Span>(
@@ -54,9 +56,9 @@ export function useBlockSpans(): UseBlockSpansResult {
     ): CSSProperties => {
       return {
         height: `${String((placed.height / minutes) * 100)}%`,
-        left: `${String((placed.lane / placed.lanes) * 100)}%`,
+        left: `calc((100% + ${LANE_GAP}) * ${String(placed.lane / placed.lanes)})`,
         top: `${String((placed.top / minutes) * 100)}%`,
-        width: `${String(100 / placed.lanes)}%`,
+        width: `calc((100% + ${LANE_GAP}) / ${String(placed.lanes)} - ${LANE_GAP})`,
       };
     },
     [],

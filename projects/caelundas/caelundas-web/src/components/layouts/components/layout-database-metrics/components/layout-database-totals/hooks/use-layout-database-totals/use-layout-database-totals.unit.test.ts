@@ -1,26 +1,26 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { LayoutGroupsContext } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { LayoutGroupsProvider } from "../../../../../../../layout-groups-provider/layout-groups-provider";
+import { useGroupLevels } from "../../../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
+import { useLayoutOpen } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups";
 import { useLayoutMetrics } from "../../../../hooks/use-layout-metrics/use-layout-metrics";
+import { toMetricQuery } from "../../../../hooks/use-layout-metrics/use-layout-metrics.utilities";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { MetricLayoutProperties } from "../../../../layout-database-metrics.types";
-import type { UseLayoutDatabaseTotalsResult } from "./use-layout-database-totals.types";
-import type { ReactNode } from "react";
+import type { UseLayoutMetricsOptions } from "../../../../hooks/use-layout-metrics/use-layout-metrics.types";
+import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
 
-function createOptions(): MetricLayoutProperties {
+function createOptions(): UseLayoutMetricsOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -28,25 +28,23 @@ function createOptions(): MetricLayoutProperties {
   };
 }
 
-/** The totals as the layout composes them: its hooks' results passed down. */
-function useLayout(
-  options: Readonly<MetricLayoutProperties>,
-): UseLayoutDatabaseTotalsResult {
+/** What the layout's component reads and hands down, in its order. */
+function useData(
+  options: UseLayoutMetricsOptions,
+): UseLayoutDatabaseTotalsData {
+  const open = useLayoutOpen();
   const read = useLayoutMetrics(options);
-  const groups = useLayoutMetricGroups(read.data, {
-    rootsUntilTouched: true,
+  const query = toMetricQuery({ ...options, ...read });
+  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+
+  useLayoutSync({ levels, open, query });
+
+  const grouped = useLayoutMetricGroups(levels, {
+    open,
     sort: options.sort,
   });
 
-  return useLayoutDatabaseTotals({ ...options, groups, read });
-}
-
-function wrapper({ children }: { children: ReactNode }): ReactNode {
-  return createElement(
-    MetricCatalogFixture,
-    null,
-    createElement(LayoutGroupsProvider, null, children),
-  );
+  return { grouped, levels, read };
 }
 
 describe(useLayoutDatabaseTotals, () => {
@@ -56,59 +54,21 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result: parts } = renderHook(
-      () => {
-        const read = useLayoutMetrics(options);
-        const groups = useLayoutMetricGroups(read.data, {
-          rootsUntilTouched: true,
-          sort: options.sort,
-        });
-
-        return { groups, read };
-      },
-      { wrapper: MetricCatalogFixture },
-    );
-
-    await waitFor(() => {
-      expect(parts.current.read.status).toBe("ready");
-    });
-
     const { result } = renderHook(
-      () =>
-        useLayoutDatabaseTotals({
-          ...options,
-          groups: parts.current.groups,
-          read: parts.current.read,
-        }),
-      { wrapper },
+      () => useLayoutDatabaseTotals(useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
     );
-
-    expect(result.current).toStrictEqual({
-      cards: expect.any(Array) as unknown[],
-      data: expect.anything(),
-      error: undefined,
-      expanded: new Set<string>(),
-      refetch: expect.any(Function) as () => void,
-      status: "ready",
-      toggle: expect.any(Function) as () => void,
-    });
-  });
-
-  it("returns its result while loading", async () => {
-    expect.hasAssertions();
-
-    serveCalendarApi();
-
-    const options = createOptions();
-    const { result } = renderHook(() => useLayout(options), {
-      wrapper: MetricCatalogFixture,
-    });
 
     expect(result.current).toStrictEqual({
       cards: [],
       data: undefined,
       error: undefined,
       expanded: new Set<string>(),
+      groups: [],
+      isLoading: true,
+      readError: null,
       refetch: expect.any(Function) as () => void,
       status: "loading",
       toggle: expect.any(Function) as () => void,
@@ -125,19 +85,25 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayout(options), {
-      wrapper: MetricCatalogFixture,
-    });
+    const { result } = renderHook(
+      () => useLayoutDatabaseTotals(useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
+    );
 
     await waitFor(() => {
       expect(result.current.cards).toHaveLength(1);
     });
 
     expect(result.current.cards[0]?.metric.slug).toBe("events");
-    expect(result.current.data?.groups.map((group) => group.id)).toStrictEqual([
-      "/0:alpha",
-      "/0:beta",
-    ]);
+
+    await waitFor(() => {
+      expect(result.current.groups.map((group) => group.id)).toStrictEqual([
+        "/0:2026",
+      ]);
+    });
+
     expect(result.current.expanded.size).toBe(0);
   });
 
@@ -147,48 +113,25 @@ describe(useLayoutDatabaseTotals, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() => useLayout(options), {
-      wrapper: MetricCatalogFixture,
-    });
-
-    await waitFor(() => {
-      expect(result.current.status).toBe("ready");
-    });
-
-    act(() => {
-      result.current.toggle("/0:beta");
-    });
-
-    expect([...result.current.expanded]).toStrictEqual(["/0:beta"]);
-  });
-
-  it("shares the groups it opens with the page's other layouts", async () => {
-    expect.hasAssertions();
-
-    serveCalendarApi();
-
-    const options = createOptions();
     const { result } = renderHook(
-      () => ({ shared: use(LayoutGroupsContext), totals: useLayout(options) }),
-      { wrapper },
+      () => useLayoutDatabaseTotals(useData(options)),
+      {
+        wrapper: MetricCatalogFixture,
+      },
     );
 
     await waitFor(() => {
-      expect(result.current.totals.status).toBe("ready");
+      expect(result.current.groups).toHaveLength(1);
     });
 
     act(() => {
-      result.current.totals.toggle("/0:beta");
+      result.current.toggle("/0:2026");
     });
 
-    expect([...result.current.shared.state.expanded]).toStrictEqual([
-      "/0:beta",
-    ]);
+    expect([...result.current.expanded]).toStrictEqual(["/0:2026"]);
 
-    act(() => {
-      result.current.totals.toggle("/0:beta");
+    await waitFor(() => {
+      expect(result.current.groups[0]?.children?.length).toBeGreaterThan(0);
     });
-
-    expect(result.current.shared.state.expanded.size).toBe(0);
   });
 });

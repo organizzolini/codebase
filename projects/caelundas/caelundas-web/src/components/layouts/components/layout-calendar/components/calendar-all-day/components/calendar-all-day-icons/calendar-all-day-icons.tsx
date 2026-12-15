@@ -1,4 +1,4 @@
-import { useRef as useReference, useState } from "react";
+import { use, useRef as useReference } from "react";
 
 import {
   Popover,
@@ -8,6 +8,7 @@ import {
 
 import { usePill } from "../../../../../../hooks/use-pill/use-pill";
 import { Pill } from "../../../../../pill/pill";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import { useAllDay } from "../../hooks/use-all-day/use-all-day";
 
@@ -22,11 +23,11 @@ import type { ReactNode } from "react";
  * One day's groups as the slim row of icons and counts.
  */
 export interface CalendarAllDayIconsProperties {
-  /**
-   * The day as `YYYY-MM-DD` in the data's zone.
-   */
-  day: string;
   groups: readonly EventGroupNode[];
+  /**
+   * Where the groups open on their own, as `toPlace` names it.
+   */
+  place: string;
   timeZone: string;
 }
 
@@ -38,21 +39,18 @@ export interface CalendarAllDayIconsProperties {
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,
 ): ReactNode {
-  const { day, groups, timeZone } = properties;
+  const { groups, place, timeZone } = properties;
 
   // 🪝 Hooks
   const { partitionGroups } = useAllDay();
   const { getGroupPillProperties } = usePill();
   const row = useReference<HTMLDivElement>(null);
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  const { expanded, toggle } = use(CalendarGroupsContext);
 
   // 🏗 Setup
-  const { closed, opened } = partitionGroups(groups, open);
+  const { closed, opened } = partitionGroups(groups, expanded, place);
   const { count: fitting } = useLayoutCalendarFittingCount(row, closed.length);
   const hidden = closed.slice(fitting);
-  const openGroup = (id: string): void => {
-    setOpen((previous) => new Set(previous).add(id));
-  };
 
   // 💪 Handlers
 
@@ -87,10 +85,10 @@ export function CalendarAllDayIcons(
                 {...getGroupPillProperties(group, {
                   className: "h-6 shrink-0",
                   color: group.color,
-                  count: group.events.length,
+                  count: group.count,
                   dense: true,
                   onToggle: () => {
-                    openGroup(group.id);
+                    toggle(place, group.id);
                   },
                 })}
               />
@@ -118,9 +116,9 @@ export function CalendarAllDayIcons(
                     key={group.id}
                     {...getGroupPillProperties(group, {
                       color: group.color,
-                      count: group.events.length,
+                      count: group.count,
                       onToggle: () => {
-                        openGroup(group.id);
+                        toggle(place, group.id);
                       },
                     })}
                   />
@@ -133,18 +131,8 @@ export function CalendarAllDayIcons(
       {opened.map((group) => (
         <CalendarOpenGroups
           key={group.id}
-          day={day}
           groups={[group]}
-          initialOpen={group.id}
-          onGroupToggle={() => {
-            setOpen((previous) => {
-              const next = new Set(previous);
-
-              next.delete(group.id);
-
-              return next;
-            });
-          }}
+          place={place}
           showTime={false}
           timeZone={timeZone}
         />

@@ -1,3 +1,9 @@
+## 0.0.38 (2026-12-15)
+
+### 🚀 Features
+
+- **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/pull/3198), [#3197](https://github.com/organizzolini/codebase/issues/3197), [#3199](https://github.com/organizzolini/codebase/issues/3199), [#3200](https://github.com/organizzolini/codebase/issues/3200))
+
 ## 0.0.37 (2026-12-13)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

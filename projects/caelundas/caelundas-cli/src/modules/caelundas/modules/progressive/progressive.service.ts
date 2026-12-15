@@ -12,7 +12,12 @@ import { RetrogradesService } from "../perfective/modules/retrogrades/retrograde
 import { TwilightsService } from "../perfective/modules/twilights/twilights.service";
 import { detectorFamilies } from "../perfective/perfective.constants";
 
-import { EDGE_EVENTS_FINDERS_TOKEN } from "./progressive.constants";
+import {
+  BOUNDARY_TAG,
+  EDGE_EVENTS_FINDERS_TOKEN,
+  SPAN_BOUNDARY_RULES,
+  SPAN_ONLY_INSTANT_TAGS,
+} from "./progressive.constants";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type {
@@ -24,6 +29,7 @@ import type {
   DetectorFamily,
   PerfectiveOptions,
 } from "../perfective/perfective.types";
+import type { SpanBoundaryRule } from "./progressive.types";
 
 /**
  * Aggregates progressive event detection from all sub-services.
@@ -57,6 +63,23 @@ export class ProgressiveService {
 
   // 🔏 Private Methods
 
+  /** The minutes the spans of a rule start and end on. */
+  private collectEdges(
+    rule: SpanBoundaryRule,
+    spans: readonly DetectedCalendarEvent[],
+  ): { ends: Set<number>; starts: Set<number> } {
+    const ends = new Set<number>();
+    const starts = new Set<number>();
+    for (const span of spans) {
+      if (!this.isInstant(span) && this.hasAnyTag(span, rule.spans)) {
+        starts.add(span.start.valueOf());
+        ends.add(span.end.valueOf());
+      }
+    }
+
+    return { ends, starts };
+  }
+
   /**
    * The perfective events with the boundary events the finders add outside
    * the sweep's window; as they are when there is no window.
@@ -86,6 +109,8 @@ export class ProgressiveService {
     );
   }
 
+  // 🌎 Public Methods
+
   /**
    * The first and last minute the perfective sweep covered for an input: whole
    * local days from the start date through the end date.
@@ -97,7 +122,37 @@ export class ProgressiveService {
     };
   }
 
-  // 🌎 Public Methods
+  /** Whether the event carries any of the tags. */
+  private hasAnyTag(
+    event: DetectedCalendarEvent,
+    tags: readonly string[],
+  ): boolean {
+    return tags.some((tag) => event.tags.includes(tag));
+  }
+
+  // 🔏 Private Span Boundary Helpers
+
+  /** Whether an instant of the rule's family sits on a span edge. */
+  private isBoundary(
+    instant: DetectedCalendarEvent,
+    rule: SpanBoundaryRule,
+    edges: { ends: Set<number>; starts: Set<number> },
+  ): boolean {
+    if (!this.hasAnyTag(instant, rule.instants)) {
+      return false;
+    }
+    const minute = instant.start.valueOf();
+
+    return (
+      (rule.edge !== "end" && edges.starts.has(minute)) ||
+      (rule.edge !== "start" && edges.ends.has(minute))
+    );
+  }
+
+  /** Whether the event has no duration. */
+  private isInstant(event: DetectedCalendarEvent): boolean {
+    return event.start.valueOf() === event.end.valueOf();
+  }
 
   /**
    * Runs every domain's progressive detection, or only the families in
@@ -151,5 +206,35 @@ export class ProgressiveService {
     return window === undefined
       ? spans
       : spans.filter((span) => span.end.isAfter(span.start));
+  }
+
+  /**
+   * The perfective moments a span starts or ends on, and the stations, each as
+   * a copy tagged {@link BOUNDARY_TAG}. Nothing is dropped: the caller stores
+   * these copies again, and the built-in views leave the tag out.
+   */
+  tagSpanBoundaries(
+    perfectiveEvents: readonly DetectedCalendarEvent[],
+    spans: readonly DetectedCalendarEvent[],
+  ): DetectedCalendarEvent[] {
+    const edges = SPAN_BOUNDARY_RULES.map((rule) =>
+      this.collectEdges(rule, spans),
+    );
+
+    return perfectiveEvents
+      .filter(
+        (event) =>
+          this.isInstant(event) &&
+          (this.hasAnyTag(event, SPAN_ONLY_INSTANT_TAGS) ||
+            SPAN_BOUNDARY_RULES.some((rule, index) => {
+              const ruleEdges = edges[index];
+
+              return (
+                ruleEdges !== undefined &&
+                this.isBoundary(event, rule, ruleEdges)
+              );
+            })),
+      )
+      .map((event) => ({ ...event, tags: [...event.tags, BOUNDARY_TAG] }));
   }
 }

@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { isOpenAt } from "../../../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+
 import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseAllDayGroupsResult } from "./use-all-day-groups.types";
@@ -47,6 +49,7 @@ export function useAllDayGroups(): UseAllDayGroupsResult {
     (
       groups: readonly EventGroupNode[],
       open: ReadonlySet<string>,
+      place: string,
     ): {
       closed: EventGroupNode[];
       opened: EventGroupNode[];
@@ -56,7 +59,7 @@ export function useAllDayGroups(): UseAllDayGroupsResult {
 
       // A loop rather than filter callbacks keeps the call stack shallow.
       for (const group of groups) {
-        (open.has(group.id) ? opened : closed).push(group);
+        (isOpenAt(open, place, group.id) ? opened : closed).push(group);
       }
 
       return { closed, opened };

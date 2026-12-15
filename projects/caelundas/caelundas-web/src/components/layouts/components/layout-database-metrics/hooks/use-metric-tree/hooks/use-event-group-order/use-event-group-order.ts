@@ -1,5 +1,5 @@
-import { NATURAL_COLLATOR } from "../../../../../../hooks/use-event-groups/hooks/use-build-event-groups/event-group-order.constants";
-import { PATH_SEPARATOR } from "../../../../../../hooks/use-event-groups/hooks/use-build-event-groups/event-group-tree.constants";
+import { NATURAL_COLLATOR } from "../../../../../layout-calendar/components/event-group-tree/event-group-order.constants";
+import { PATH_SEPARATOR } from "../../../../../layout-calendar/components/event-group-tree/event-group-tree.constants";
 
 import type { UseEventGroupOrderResult } from "./use-event-group-order.types";
 

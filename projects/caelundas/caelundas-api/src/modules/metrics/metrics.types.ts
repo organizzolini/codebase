@@ -12,4 +12,6 @@ export interface MetricsQuery {
   index: TagIndex;
   metrics: readonly string[];
   tagRoot: null | string;
+  /** Keeps every group of a parent, not only the first it may hold. */
+  uncapped?: boolean;
 }

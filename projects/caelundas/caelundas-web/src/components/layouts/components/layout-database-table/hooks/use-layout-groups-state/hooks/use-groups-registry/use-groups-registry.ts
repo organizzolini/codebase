@@ -51,20 +51,13 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
     },
     [],
   );
-  // The state once a layout shows its groups: seen ones keep their state, and the first path of unseen ones opens.
+  // The state once a layout shows its groups: which are open keeps as it was, and the groups seen are remembered.
   const registerLayoutGroups = useCallback(
     (
       state: LayoutGroupsState,
       data: Readonly<GroupsData>,
     ): LayoutGroupsState => {
-      const expanded = new Set(state.expanded);
       const seen = new Set(state.seen);
-
-      for (const id of data.firstPath) {
-        if (!seen.has(id)) {
-          expanded.add(id);
-        }
-      }
 
       for (const id of data.groupIds) {
         seen.add(id);
@@ -76,7 +69,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
           state.groupLevels.map(String),
           data.groupLevels.map(String),
         ) &&
-        expanded.size === state.expanded.size &&
         seen.size === state.seen.size
       ) {
         return state;
@@ -84,7 +76,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
 
       return {
         ...state,
-        expanded,
         groupIds: data.groupIds,
         groupLevels: data.groupLevels,
         seen,
@@ -92,7 +83,7 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
     },
     [areSameIds],
   );
-  // The state after the table's data changed: every list starts over at the first page, and only the first path of groups is open.
+  // The state after the data changed: every list restarts at its first page, and open groups stay open, the link's too.
   const resetLayoutGroups = useCallback(
     (
       state: LayoutGroupsState,
@@ -104,20 +95,17 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
           state.groupLevels.map(String),
           data.groupLevels.map(String),
         ) &&
-        hasSameMembers(state.expanded, data.firstPath) &&
         hasSameMembers(state.seen, data.groupIds) &&
         !state.touched &&
-        state.picked.length + state.limits.size === 0
+        state.picked.length === 0
       ) {
         return state;
       }
 
       return {
         ...state,
-        expanded: new Set(data.firstPath),
         groupIds: data.groupIds,
         groupLevels: data.groupLevels,
-        limits: new Map(),
         picked: [],
         seen: new Set(data.groupIds),
         touched: false,
@@ -131,5 +119,10 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { areSameIds, registerLayoutGroups, resetLayoutGroups };
+  return {
+    areSameIds,
+    hasSameMembers,
+    registerLayoutGroups,
+    resetLayoutGroups,
+  };
 }

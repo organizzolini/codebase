@@ -1,12 +1,13 @@
 import { use, useMemo } from "react";
 
-import { CellGroupOrderingContext } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { useEventGroups } from "../../../../../../hooks/use-event-groups/use-event-groups";
+import { toPlace } from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
+import { toKeyedGroups } from "../../../event-group-tree/event-group-tree.utilities";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
@@ -17,12 +18,11 @@ import type { ReactNode } from "react";
 export interface CalendarMonthBandProperties {
   className?: string;
   /**
-   * The span's first day as `YYYY-MM-DD`, which its events are listed under.
+   * The span's first day as `YYYY-MM-DD`, which names the place its groups open in.
    */
   day: string;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   /**
    * Whether the bar spans the month or a week.
    */
@@ -56,7 +56,6 @@ export function CalendarMonthBand(
     day,
     events,
     groupColors,
-    grouping,
     kind,
     label,
     mode,
@@ -66,16 +65,19 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
-  const { buildCalendarGroups } = useEventGroups();
-  const ordering = use(CellGroupOrderingContext);
+  const { colorOf, fields, grouping } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>
-      buildCalendarGroups(events, grouping, {
-        colors: groupColors,
-        ...ordering,
-      }),
-    [buildCalendarGroups, events, groupColors, grouping, ordering],
+      toKeyedGroups(events, { colorOf, colors: groupColors, fields, grouping }),
+    [colorOf, events, fields, groupColors, grouping],
   );
+  const place = toPlace(kind, day);
+  // A span nothing runs through draws no bar, so it has nothing to open.
+  const { changeMode } = usePlaceMode({
+    mode,
+    onModeChange,
+    places: groups.length === 0 ? [] : [place],
+  });
 
   // 🏗 Setup
 
@@ -101,22 +103,20 @@ export function CalendarMonthBand(
         className="w-24 shrink-0"
         label={label}
         mode={mode}
-        onModeChange={onModeChange}
+        onModeChange={changeMode}
         onSetAll={onSetAll}
       />
       <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
         {mode === "contracted" ? (
           <CalendarAllDayIcons
-            day={day}
             groups={groups}
+            place={place}
             timeZone={timeZone}
           />
         ) : (
           <CalendarOpenGroups
-            key={mode}
-            allOpen={mode === "expanded"}
-            day={day}
             groups={groups}
+            place={place}
             showTime={false}
             timeZone={timeZone}
           />

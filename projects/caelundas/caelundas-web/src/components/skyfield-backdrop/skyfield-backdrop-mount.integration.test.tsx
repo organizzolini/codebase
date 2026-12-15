@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../testing/calendar/calendar-api";
+import { readServedApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { setReducedMotion } from "../../../testing/viewport";
 import { getRouter } from "../../router";
@@ -310,6 +310,8 @@ describe("skyfield backdrop", () => {
   it("leaves the calendar alone when only the sky's keys change", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
+    // The month's groups load after it draws, and registering them renders the layouts once more.
+    await screen.findAllByTestId("calendar-group-pill");
 
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value as
       | ReturnType<typeof getRouter>

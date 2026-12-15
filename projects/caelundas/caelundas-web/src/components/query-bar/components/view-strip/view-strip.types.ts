@@ -34,6 +34,10 @@ export interface ViewDefinition {
   id: string;
   name: string;
   /**
+   * The tags, of any root, that no event the view keeps may carry; the view keeps all of them when absent.
+   */
+  omit?: readonly ViewTagsReference[];
+  /**
    * The tag orders the view sorts by, first first.
    */
   sort: readonly ViewLevelReference[];

@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.40.0](https://github.com/organizzolini/codebase/compare/v6.39.0...v6.40.0) (2026-12-15)
+
+### ✨ Features
+
+* **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/issues/3198)) ([e323a01](https://github.com/organizzolini/codebase/commit/e323a015316df88ccee0d6146b6abf449f97de38)), closes [#3197](https://github.com/organizzolini/codebase/issues/3197) [#3199](https://github.com/organizzolini/codebase/issues/3199) [#3200](https://github.com/organizzolini/codebase/issues/3200)
+
+## [6.39.0](https://github.com/organizzolini/codebase/compare/v6.38.5...v6.39.0) (2026-12-15)
+
+### ✨ Features
+
+* **caelundas:** ✨ load every layout's groups one level at a time ([#3196](https://github.com/organizzolini/codebase/issues/3196)) ([8e6d926](https://github.com/organizzolini/codebase/commit/8e6d9262fcf7d26bd806a66442e274049eef4941)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185) [#3138](https://github.com/organizzolini/codebase/issues/3138) [#3134](https://github.com/organizzolini/codebase/issues/3134) [#3121](https://github.com/organizzolini/codebase/issues/3121) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3134](https://github.com/organizzolini/codebase/issues/3134)
+
+### 📝 Documentation
+
+* **documentation,caelundas:** 📝 record the hook rules shipping lessons ([#3191](https://github.com/organizzolini/codebase/issues/3191)) ([dbcba23](https://github.com/organizzolini/codebase/commit/dbcba23957c9e22cf112101c9135eb7176923d10)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3190](https://github.com/organizzolini/codebase/issues/3190) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185) [#3042](https://github.com/organizzolini/codebase/issues/3042)
+
 ## [6.38.5](https://github.com/organizzolini/codebase/compare/v6.38.4...v6.38.5) (2026-12-14)
 
 ### ♻️ Code Refactoring

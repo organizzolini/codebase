@@ -6,33 +6,33 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { CellGroupOrderingContext } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.constants";
 import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
-import { useEventGroups } from "../../../../../../hooks/use-event-groups/use-event-groups";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { EventOverflowList } from "../../../event-overflow-list/event-overflow-list";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_GROUP_CAP,
 } from "../../../layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
+import { toDayGroups } from "../../calendar-month-grid.utilities";
 
-import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * One day of the month: its events and whether it is today.
+ * One day of the month: its groups and whether it is today.
  */
 export interface CalendarMonthCellProperties {
+  /**
+   * The events a week or month bar draws, by group, which the cell leaves out of its groups.
+   */
+  banded: BandedGroups;
   className?: string;
   day: string;
-  events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   isOutside: boolean;
   isToday: boolean;
   onOpenDay?: DayOpener | undefined;
@@ -48,11 +48,10 @@ export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,
 ): ReactNode {
   const {
+    banded,
     className = "",
     day,
-    events,
     groupColors,
-    grouping,
     isOutside,
     isToday,
     onOpenDay,
@@ -61,15 +60,17 @@ export function CalendarMonthCell(
 
   // 🪝 Hooks
   const { formatDayHeading } = useEventFormat();
-  const { buildCalendarGroups } = useEventGroups();
-  const ordering = use(CellGroupOrderingContext);
+  const { colorOf, expanded, groups: loaded } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>
-      buildCalendarGroups(events, grouping, {
+      toDayGroups(loaded ?? [], day, {
+        banded,
+        colorOf,
         colors: groupColors,
-        ...ordering,
+        expanded,
+        timeZone,
       }),
-    [buildCalendarGroups, events, groupColors, grouping, ordering],
+    [banded, colorOf, day, expanded, groupColors, loaded, timeZone],
   );
 
   // 🏗 Setup
@@ -113,8 +114,8 @@ export function CalendarMonthCell(
         )}
       </div>
       <CalendarOpenGroups
-        day={day}
         groups={groups.slice(0, MONTH_GROUP_CAP)}
+        place={day}
         timeZone={timeZone}
       />
       {hidden > 0 ? (
@@ -133,9 +134,9 @@ export function CalendarMonthCell(
             align="start"
             className="w-80"
           >
-            <EventOverflowList
-              day={day}
-              events={events}
+            <CalendarOpenGroups
+              groups={groups.slice(MONTH_GROUP_CAP)}
+              place={day}
               timeZone={timeZone}
             />
           </PopoverContent>

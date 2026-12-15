@@ -3,10 +3,13 @@ import {
   EventCalendar as ReuiEventCalendar,
 } from "@codebase/presentation";
 
+import { LayoutGroupsError } from "../../../../../layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { CalendarMonthGrid } from "../calendar-month-grid/calendar-month-grid";
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
+import { useSpanningEvents } from "./hooks/use-spanning-events/use-spanning-events";
+
+import type { GroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
@@ -17,15 +20,13 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The month's source, its bars' start, and where navigation is reported.
+ * The month's calendar, group colors, bars' start, and navigation report.
  */
 export interface LayoutCalendarMonthProperties {
   anchor: Date;
   calendar: UseLayoutCalendarResult;
   className?: string;
-  events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   /**
    * The state a bar starts in, until its own button sets it; the groups when absent.
    */
@@ -33,6 +34,10 @@ export interface LayoutCalendarMonthProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onOpenDay?: DayOpener | undefined;
+  /**
+   * What the groups are read by, which the bars' events are read by too.
+   */
+  query: GroupLevelsQuery;
   timeZone: string;
 }
 
@@ -48,17 +53,17 @@ export function LayoutCalendarMonth(
     anchor,
     calendar,
     className,
-    events,
     groupColors,
-    grouping,
     mode,
     onDateChange,
     onNavigationChange,
     onOpenDay,
+    query,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
+  const { error, events, retry } = useSpanningEvents(query, anchor);
 
   // 🏗 Setup
 
@@ -75,6 +80,11 @@ export function LayoutCalendarMonth(
       data-testid="layout-calendar-month"
       style={{ display: "contents" }}
     >
+      <LayoutGroupsError
+        error={error}
+        onRetry={retry}
+        subject="month's bars"
+      />
       <ReuiEventCalendar<CalendarEventRecord>
         {...calendar.frame}
         {...calendar.grid}
@@ -85,11 +95,10 @@ export function LayoutCalendarMonth(
         <EventCalendarContent className={calendar.contentClassName}>
           <CalendarMonthGrid
             anchor={anchor}
-            events={events}
             groupColors={groupColors}
-            grouping={grouping}
             mode={mode}
             onOpenDay={onOpenDay}
+            spanning={events}
             timeZone={timeZone}
           />
         </EventCalendarContent>

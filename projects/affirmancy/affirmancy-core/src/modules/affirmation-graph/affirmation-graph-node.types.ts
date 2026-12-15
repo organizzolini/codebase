@@ -5,10 +5,6 @@ import type {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
 } from "./affirmation-graph.constants";
-import type {
-  IdentifiedGrammar,
-  ValidationCriterion,
-} from "./affirmation-graph.types";
 import type { InferenceTier } from "@codebase/inference";
 import type {
   CompiledStateGraph,
@@ -18,7 +14,7 @@ import type {
 
 // 🏷️ Types
 
-/** The graph with every node registered and no edge yet. */
+/** The graph under construction, its nodes registered one helper at a time. */
 export type AffirmationGraphBuilder = StateGraph<
   typeof AFFIRMATION_GRAPH_STATE.spec,
   AffirmationGraphState,
@@ -50,16 +46,10 @@ export interface DocumentResult {
 /** A text-writing model call. */
 export interface DocumentStep {
   readonly messages: PromptMessage[];
+  /** Aborts when the run fails, so no new model call starts. */
+  readonly signal?: AbortSignal | undefined;
   readonly stage: string;
   readonly tier: InferenceTier;
-}
-
-/** One check of one affirmation against one criterion. */
-export interface ValidationStep {
-  readonly criterion: ValidationCriterion;
-  readonly grammar: IdentifiedGrammar;
-  readonly state: AffirmationGraphState;
-  readonly text: string;
 }
 
 /** What a node of the graph is called, `START` included. */

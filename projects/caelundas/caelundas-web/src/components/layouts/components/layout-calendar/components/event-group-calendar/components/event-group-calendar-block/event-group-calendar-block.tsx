@@ -1,14 +1,17 @@
 import { use } from "react";
 
-import { CellGroupOrderingContext } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { useEventGroups } from "../../../../../../hooks/use-event-groups/use-event-groups";
-import { usePill } from "../../../../../../hooks/use-pill/use-pill";
-import { Pill } from "../../../../../pill/pill";
+import { toBlockPlace } from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { toKeyedGroups } from "../../../event-group-tree/event-group-tree.utilities";
+import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group-calendar-card";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+} from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -24,6 +27,10 @@ export interface EventGroupCalendarBlockProperties {
    * Lists the events, or their subgroups, beneath the pill; the pill alone when closed.
    */
   expanded: boolean;
+  /**
+   * The tag roots and derived fields the grouping names, which name the subgroups.
+   */
+  fields: readonly EventGroupField[];
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping?: readonly EventGroupLevelInput[] | undefined;
@@ -34,7 +41,7 @@ export interface EventGroupCalendarBlockProperties {
 // 🧩 Component
 
 /**
- * Draws a group's events that run together: its pill and, open, a card per event or subgroup.
+ * Draws a group's events that run together as the group's card: its pill and, open, a card per event or subgroup.
  */
 export function EventGroupCalendarBlock(
   properties: Readonly<EventGroupCalendarBlockProperties>,
@@ -42,6 +49,7 @@ export function EventGroupCalendarBlock(
   const {
     className,
     expanded,
+    fields,
     group,
     groupColors,
     grouping,
@@ -50,14 +58,14 @@ export function EventGroupCalendarBlock(
   } = properties;
 
   // 🪝 Hooks
-  const { buildCalendarGroups } = useEventGroups();
-  const { getGroupPillProperties } = usePill();
-  const ordering = use(CellGroupOrderingContext);
+  const { toggle } = use(CalendarGroupsContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const tree = expanded
-    ? buildCalendarGroups(members, grouping ?? [], {
+    ? toKeyedGroups(members, {
+        colorOf: undefined,
         colors: groupColors,
-        ...ordering,
+        fields,
+        grouping: grouping ?? [],
       })
     : [];
   let nested: readonly EventGroupNode[] = [];
@@ -70,69 +78,47 @@ export function EventGroupCalendarBlock(
   }
 
   // 🏗 Setup
+  const place = toBlockPlace(members);
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // The box of the event carries the group's color; the pill is bare inside it.
-  if (!expanded) {
-    return (
-      <span
-        className={`@container block h-full w-full ${className ?? ""}`}
-        data-testid="event-group-calendar-block"
-      >
-        <span
-          className="sticky top-0 block"
-          data-testid="calendar-group-block-label"
-        >
-          <Pill
-            {...getGroupPillProperties(group, {
-              bare: true,
-              className: "h-6!",
-              count: members.length,
-              expanded: false,
-            })}
-          />
-        </span>
-      </span>
-    );
-  }
 
   // 🎨 Markup
   return (
-    <span
-      className={`@container flex h-full w-full min-w-0 flex-col gap-1 ${className ?? ""}`}
+    <div
+      className={`h-full w-full bg-inherit ${className ?? ""}`}
+      data-group-block={expanded ? "open" : "closed"}
       data-testid="event-group-calendar-block"
     >
-      <span
-        className="bg-background/70 sticky top-0 z-10 block shrink-0 rounded-md"
-        data-testid="calendar-group-block-label"
-      >
-        <Pill
-          {...getGroupPillProperties(group, {
-            bare: true,
-            className: "h-6!",
-            count: members.length,
-            expanded: true,
-          })}
-        />
-      </span>
-      <span
-        className="relative block min-h-0 min-w-0 flex-1"
-        data-testid="calendar-group-block-body"
-        // A click on a card opens or closes that card, never the whole block.
-        onClick={(event) => {
-          event.stopPropagation();
+      <EventGroupCalendarCard
+        box="block"
+        group={{ ...group, count: members.length }}
+        isOpen={expanded}
+        nested={false}
+        onToggle={() => {
+          toggle(place, group.id);
         }}
-        role="presentation"
       >
-        <CalendarBlockSpans
-          groups={nested}
-          members={members}
-          timeZone={timeZone}
-        />
-      </span>
-    </span>
+        <div
+          className="relative min-h-0 min-w-0 flex-1"
+          data-testid="calendar-group-block-body"
+          // A press on a card opens or closes that card, never the whole block.
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+          role="presentation"
+        >
+          <CalendarBlockSpans
+            groups={nested}
+            members={members}
+            place={place}
+            timeZone={timeZone}
+          />
+        </div>
+      </EventGroupCalendarCard>
+    </div>
   );
 }

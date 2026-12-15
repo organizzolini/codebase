@@ -37,6 +37,16 @@ vi.mock(import("../../view-strip.constants"), async (importOriginal) => {
       name: "With Exception",
       sort: [],
     },
+    {
+      description: "A root with a tag of another root left out.",
+      filter: [{ paths: ["Simple / Major"], root: "Aspect" }],
+      group: [],
+      icon: "layers",
+      id: "with-omission",
+      name: "With Omission",
+      omit: [{ paths: ["Phase"], root: "Lunar" }],
+      sort: [],
+    },
   ];
 
   return { ...original, VIEWS: views };
@@ -104,6 +114,21 @@ describe(useViewStrip, () => {
       rules: [
         { path: ["tag:lunar"], value: ["monthly"] },
         { path: ["tag:aspect"], value: ["major"] },
+      ],
+    });
+  });
+
+  it("keeps the view's tags and leaves out the omitted tags of another root, alongside them", async () => {
+    await expect(pickView("with-omission")).resolves.toMatchObject({
+      combinator: "and",
+      rules: [
+        {
+          combinator: "and",
+          rules: [
+            { operator: "is_any_of", path: ["tag:aspect"], value: ["major"] },
+          ],
+        },
+        { operator: "is_none_of", path: ["tag:lunar"], value: ["monthly"] },
       ],
     });
   });

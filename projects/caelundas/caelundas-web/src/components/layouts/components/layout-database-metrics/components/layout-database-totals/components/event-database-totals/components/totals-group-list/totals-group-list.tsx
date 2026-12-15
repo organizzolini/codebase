@@ -63,7 +63,11 @@ export function TotalsGroupList(
   for (const group of groups) {
     const children = group.children ?? [];
     const open = children.length > 0 && expanded.has(group.id);
-    const node = { ancestors, group, isExpandable: children.length > 0 };
+    const node = {
+      ancestors,
+      group,
+      isExpandable: group.hasChildren ?? children.length > 0,
+    };
 
     cards.push(
       <li

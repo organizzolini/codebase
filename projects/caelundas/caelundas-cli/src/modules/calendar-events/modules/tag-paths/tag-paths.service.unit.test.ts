@@ -593,6 +593,18 @@ describe(TagPathsService, () => {
       ]);
     });
 
+    it("files a boundary moment under Perfective / Boundary, not under Perfective alone", () => {
+      expect(classify(["Ingress", "Boundary", "Moon"])).toContainEqual([
+        "Temporality",
+        "Perfective",
+        "Boundary",
+      ]);
+      expect(classify(["Ingress", "Boundary", "Moon"])).not.toContainEqual([
+        "Temporality",
+        "Perfective",
+      ]);
+    });
+
     it("keeps only the deepest node of each branch, each once", () => {
       const paths = classify(["Twilight", "Night", "Night", "Twilight"]);
 

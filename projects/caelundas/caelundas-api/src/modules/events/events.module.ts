@@ -9,6 +9,8 @@ import { TagsModule } from "../tags/tags.module";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
+import { EventsReadService } from "./modules/events-read/events-read.service";
+import { FilteringReadService } from "./modules/filtering-read/filtering-read.service";
 import { PagingModule } from "./modules/paging/paging.module";
 import { SelectingModule } from "./modules/selecting/selecting.module";
 import { SortingModule } from "./modules/sorting/sorting.module";
@@ -20,7 +22,7 @@ import { SortingModule } from "./modules/sorting/sorting.module";
  */
 @Module({
   controllers: [],
-  exports: [EventsService],
+  exports: [EventsReadService, EventsService],
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
     FilteringModule,
@@ -30,6 +32,11 @@ import { SortingModule } from "./modules/sorting/sorting.module";
     SortingModule,
     TagsModule,
   ],
-  providers: [EventsResolver, EventsService],
+  providers: [
+    EventsReadService,
+    EventsResolver,
+    EventsService,
+    FilteringReadService,
+  ],
 })
 export class EventsModule {}

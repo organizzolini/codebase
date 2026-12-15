@@ -9,7 +9,6 @@ const PROPERTIES: UseGridSectionsProperties = {
   allDayMode: "grouped",
   events: [],
   groupColors: undefined,
-  grouping: [],
   onAllDayModeChange: undefined,
   timeZone: "UTC",
 };

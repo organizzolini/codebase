@@ -65,6 +65,7 @@ describe(EventGroupCalendar, () => {
       <EventGroupCalendar
         drawing={{
           expanded: false,
+          fields: [],
           group: GROUP,
           groupColors: undefined,
           grouping: undefined,
@@ -84,6 +85,7 @@ describe(EventGroupCalendar, () => {
       <EventGroupCalendar
         drawing={{
           expanded: true,
+          fields: [],
           group: GROUP,
           groupColors: undefined,
           grouping: undefined,

@@ -33,8 +33,9 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
         $grouping: EventGroupingInput
         $sort: [EventSortLevelInput!]
         $page: EventPageInput
+        $parent: ID
       ) {
-        eventPage(filter: $filter, grouping: $grouping, sort: $sort, page: $page) {
+        eventPage(filter: $filter, grouping: $grouping, sort: $sort, page: $page, parent: $parent) {
           totalCount
           pageInfo { count limit page }
           groups { count key }
@@ -98,6 +99,45 @@ describe("events paging end-to-end suite", { timeout: 60_000 }, () => {
     expect(second.nodes.map((event) => event.name)).toStrictEqual([
       "Mars Retrograde",
     ]);
+  });
+
+  it("pages the events of one last-level group when a parent names it", async () => {
+    expect.hasAssertions();
+
+    const variables = {
+      grouping: { levels: [{ field: "day" }] },
+      parent: "/0:2026-03-20",
+      sort: [{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }],
+    };
+    const first = await read({ ...variables, page: { limit: 1, page: 1 } });
+    const second = await read({ ...variables, page: { limit: 1, page: 2 } });
+
+    expect(first.groups).toStrictEqual([]);
+    expect(first.totalCount).toBe(2);
+    expect(first.nodes.map((event) => event.name)).toStrictEqual([
+      "Equinox Watch",
+    ]);
+    expect(second).toMatchObject({
+      pageInfo: { count: 2, limit: 1, page: 2 },
+      totalCount: 2,
+    });
+    expect(second.nodes.map((event) => event.name)).toStrictEqual([
+      "Sun Enters Aries",
+    ]);
+  });
+
+  it("returns no events for a parent the grouping lacks", async () => {
+    expect.hasAssertions();
+
+    const page = await read({
+      grouping: { levels: [{ field: "day" }] },
+      page: { limit: 10, page: 1 },
+      parent: "/0:1999-01-01",
+    });
+
+    expect(page.groups).toStrictEqual([]);
+    expect(page.nodes).toStrictEqual([]);
+    expect(page.totalCount).toBe(0);
   });
 
   it("rejects a page out of range", async () => {

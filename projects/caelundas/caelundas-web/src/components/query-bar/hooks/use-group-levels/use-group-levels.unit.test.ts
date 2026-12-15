@@ -132,7 +132,6 @@ describe(useGroupLevels, () => {
       it("acts on the levels given and no others", () => {
         const collapseAll = vi.fn();
         const handlers = getCollapseHandlers(
-          "table",
           {
             canCollapse: (levels) => levels.includes(1),
             canExpand: () => false,
@@ -147,7 +146,7 @@ describe(useGroupLevels, () => {
 
         handlers.onCollapseAll?.();
 
-        expect(collapseAll).toHaveBeenCalledWith([1, 2], undefined);
+        expect(collapseAll).toHaveBeenCalledWith([1, 2]);
       });
 
       const groups = (
@@ -163,31 +162,15 @@ describe(useGroupLevels, () => {
         ...overrides,
       });
 
-      it("offers Collapse all and Expand all in the Charts and Totals too", () => {
-        for (const layout of ["charts", "totals"] as const) {
-          const handlers = getCollapseHandlers(
-            layout,
-            groups({ canCollapse: () => true, canExpand: () => true }),
-            [0],
-          );
-
-          expect(handlers.onCollapseAll).toBeDefined();
-          expect(handlers.onExpandAll).toBeDefined();
-        }
-      });
-
       it.each([
-        ["week", true, true, false, false],
-        ["table", true, false, true, false],
-        ["table", false, true, false, true],
-        ["table", true, true, true, true],
-        ["timeline", true, true, true, true],
-        ["month", true, true, false, false],
-      ] as const)(
-        "offers on the %s, can collapse %s and can expand %s: collapse %s, expand %s",
-        (layout, canCollapse, canExpand, collapses, expands) => {
+        [true, false],
+        [false, true],
+        [true, true],
+        [false, false],
+      ])(
+        "offers what the groups allow, whatever the layout: collapse %s, expand %s",
+        (canCollapse, canExpand) => {
           const handlers = getCollapseHandlers(
-            layout,
             groups({
               canCollapse: () => canCollapse,
               canExpand: () => canExpand,
@@ -195,49 +178,10 @@ describe(useGroupLevels, () => {
             [0],
           );
 
-          expect(handlers.onCollapseAll !== undefined).toBe(collapses);
-          expect(handlers.onExpandAll !== undefined).toBe(expands);
+          expect(handlers.onCollapseAll !== undefined).toBe(canCollapse);
+          expect(handlers.onExpandAll !== undefined).toBe(canExpand);
         },
       );
-
-      it("judges the Charts and Totals by no group open until a group is opened or closed", () => {
-        const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
-        const expandAll = vi.fn();
-
-        for (const layout of ["charts", "totals"] as const) {
-          const handlers = getCollapseHandlers(
-            layout,
-            groups({ canCollapse, canExpand: () => true, expandAll }),
-            [0],
-          );
-
-          handlers.onExpandAll?.();
-        }
-
-        expect(canCollapse).toHaveBeenCalledTimes(2);
-
-        for (const call of [
-          ...canCollapse.mock.calls,
-          ...expandAll.mock.calls,
-        ]) {
-          expect(call[1]).toStrictEqual(new Set());
-        }
-      });
-
-      it("judges them by the groups open once one has been opened or closed", () => {
-        const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
-
-        getCollapseHandlers(
-          "charts",
-          groups({
-            canCollapse,
-            state: { ...INITIAL_LAYOUT_GROUPS, touched: true },
-          }),
-          [0],
-        );
-
-        expect(canCollapse).toHaveBeenCalledWith([0], undefined);
-      });
     });
   });
 });

@@ -1,4 +1,3 @@
-import type { EventGroupLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { AllDayMode } from "../../../../../../components/calendar-all-day/calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
@@ -13,7 +12,6 @@ export interface UseGridSectionsProperties {
   allDayMode: AllDayMode;
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
   timeZone: string;
 }

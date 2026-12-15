@@ -72,13 +72,18 @@ describe(useChartState, () => {
   });
 
   describe(findChartsNotice, () => {
-    it("tells a failed read from one still loading", () => {
+    it("tells a failed read from one still loading, and an empty from a drawn one", () => {
+      const rows: Parameters<typeof findChartsNotice>[0]["rows"] = [];
+
+      expect(findChartsNotice({ isLoaded: true, rows, status: "error" })).toBe(
+        "error",
+      );
       expect(
-        findChartsNotice({ data: undefined, rows: [], status: "error" }),
-      ).toBe("error");
-      expect(
-        findChartsNotice({ data: undefined, rows: [], status: "loading" }),
+        findChartsNotice({ isLoaded: false, rows, status: "loading" }),
       ).toBe("loading");
+      expect(findChartsNotice({ isLoaded: true, rows, status: "ready" })).toBe(
+        "empty",
+      );
     });
   });
 });

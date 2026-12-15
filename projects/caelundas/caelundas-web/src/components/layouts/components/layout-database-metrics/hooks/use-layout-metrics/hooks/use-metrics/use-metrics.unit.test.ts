@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 
 import { useMetrics } from "./use-metrics";
 import { CACHED_METRIC_READS } from "./use-metrics.constants";

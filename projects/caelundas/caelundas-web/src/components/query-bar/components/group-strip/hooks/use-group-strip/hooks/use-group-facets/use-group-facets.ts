@@ -98,7 +98,7 @@ export function useGroupFacets(
     ? [
         {
           ellipsis: {
-            ...getCollapseHandlers(layout, groups, defaultLevels),
+            ...getCollapseHandlers(groups, defaultLevels),
             onFold: fold,
           },
           icon: createElement(Tags, { "aria-hidden": true }),
@@ -113,7 +113,7 @@ export function useGroupFacets(
   for (const [index, run] of (isDefault ? [] : runs).entries()) {
     facets.push({
       ellipsis: {
-        ...getCollapseHandlers(layout, groups, runLevels[index] ?? []),
+        ...getCollapseHandlers(groups, runLevels[index] ?? []),
         ...createRunActions({ fold, index, onChange, runs, runsApi }),
       },
       icon: runsApi.iconGroupRun(run, fields),

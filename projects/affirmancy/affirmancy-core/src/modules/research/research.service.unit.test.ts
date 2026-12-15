@@ -378,6 +378,22 @@ describe(ResearchService, () => {
       expect(sources.map((source) => source.position)).toStrictEqual([1]);
     });
 
+    it("compares an address that is not a URL as it was written", async () => {
+      const built = await build();
+      stagePages(built, [
+        { text: prose("a"), url: "not a url" },
+        { duplicate: true, text: prose("b"), url: "not a url" },
+        { text: prose("c"), url: "not a url#top" },
+      ]);
+
+      const sources = await built.service.gatherSources(QUERY);
+
+      expect(sources.map((source) => source.position)).toStrictEqual([1, 3]);
+      expect(built.logger.warn).toHaveBeenCalledWith(
+        "⚠️ Skipped not a url: the same page as result 1",
+      );
+    });
+
     it("skips a page whose text matches an earlier page", async () => {
       const built = await build();
       stagePages(built, [

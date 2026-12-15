@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
   facetValue,

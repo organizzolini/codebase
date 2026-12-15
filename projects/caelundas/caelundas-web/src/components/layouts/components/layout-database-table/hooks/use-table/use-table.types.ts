@@ -1,9 +1,8 @@
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayRange } from "../../layout-database-table.types";
-import type { UseTableCellsResult } from "../use-table-cells/use-table-cells.types";
 import type { UseTableCellTextResult } from "./hooks/use-table-cell-text/use-table-cell-text.types";
+import type { UseTableCellsResult } from "./hooks/use-table-cells/use-table-cells.types";
 import type { UseTableColumnsResult } from "./hooks/use-table-columns/use-table-columns.types";
-import type { UseTableRowListResult } from "./hooks/use-table-row-list/use-table-row-list.types";
 
 // 🏷️ Types
 
@@ -23,7 +22,6 @@ export interface UseTableResult
       UseTableColumnsResult,
       "getColumnWidth" | "getTableWidth" | "resolveColumns"
     >,
-    Pick<UseTableRowListResult, "toTableRows">,
     UseTableCellTextResult {
   /**
    * The day the table lists an event under, and whether.

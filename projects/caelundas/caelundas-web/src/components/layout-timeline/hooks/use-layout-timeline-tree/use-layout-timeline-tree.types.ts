@@ -1,4 +1,5 @@
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { UseLayoutOpenResult } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { TimelineRows } from "../../layout-timeline.types";
 import type { UseGanttGroupsResult } from "./hooks/use-gantt-groups/use-gantt-groups.types";
 import type { TreePanelBase } from "./hooks/use-tree-panel-fit/hooks/use-tree-width/use-tree-width.types";
@@ -16,6 +17,10 @@ export interface UseLayoutTimelineTreeOptions {
    */
   compact: boolean;
   grouping: readonly EventGroupLevelInput[];
+  /**
+   * The open groups, shared with the other layouts or the timeline's own.
+   */
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">;
   /**
    * The rows drawn, lanes included, whose names the column fits.
    */

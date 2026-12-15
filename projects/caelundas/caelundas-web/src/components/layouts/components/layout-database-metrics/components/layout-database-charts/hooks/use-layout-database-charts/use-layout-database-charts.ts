@@ -1,10 +1,13 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { useMetricCatalog } from "../../../../hooks/use-metric-catalog/use-metric-catalog";
+import { useCharts } from "../../../../hooks/use-charts/use-charts";
+import { retryLevels } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.utilities";
+import { useMetricCompact } from "../../../../hooks/use-metric-compact/use-metric-compact";
 
-import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import { useChartList } from "./hooks/use-chart-list/use-chart-list";
+
 import type {
-  LayoutChart,
+  UseLayoutDatabaseChartsData,
   UseLayoutDatabaseChartsOptions,
   UseLayoutDatabaseChartsResult,
 } from "./use-layout-database-charts.types";
@@ -16,62 +19,31 @@ import type {
  */
 export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
+  data: Readonly<UseLayoutDatabaseChartsData>,
 ): UseLayoutDatabaseChartsResult {
-  const {
-    compare,
-    groupColors,
-    groups,
-    metrics,
-    onSortChange,
-    parts,
-    read,
-    sort,
-  } = options;
-  const {
-    buildChartBars,
-    colorMetricGroups,
-    cycleMetricSort,
-    findChartsNotice,
-    findMetricSortDirection,
-    formatMetricValueCompact,
-  } = parts;
-  const { colorGroups, data, open, rows, toggle } = groups;
+  const { grouped, levels, metrics, read } = data;
 
   // 🪝 Hooks
-  const { catalog } = useMetricCatalog();
-  const colors = useMemo(
-    () => colorMetricGroups(colorGroups, groupColors),
-    [colorGroups, groupColors, colorMetricGroups],
-  );
+  const chartTools = useCharts();
+  const { formatMetricValueCompact } = useMetricCompact();
+  const { charts, notice } = useChartList({
+    chartTools,
+    formatMetricValueCompact,
+    grouped,
+    levels,
+    metrics,
+    properties: options,
+    read,
+  });
 
   // 🏗 Setup
-  const notice = findChartsNotice({ data, rows, status: read.status });
-  const timeZone = data?.timezone ?? options.timeZone;
-  const charts: LayoutChart[] = [];
-  const format = useCallback(
-    (metric: MetricFieldsFragment, value: null | number): string =>
-      formatMetricValueCompact(metric, value, timeZone),
-    [formatMetricValueCompact, timeZone],
-  );
 
-  // A loop rather than a map keeps the call stack shallow.
-  for (const slug of metrics) {
-    const metric = catalog.bySlug.get(slug);
-
-    if (metric !== undefined) {
-      charts.push({
-        bars: buildChartBars(rows, metric, { colors, compare, format }),
-        metric,
-        onSort:
-          onSortChange === undefined
-            ? undefined
-            : () => {
-                onSortChange(cycleMetricSort(sort, slug));
-              },
-        sortDirection: findMetricSortDirection(sort, slug),
-      });
-    }
-  }
+  const { expanded } = grouped;
+  // A retry asks the whole set again, and what did not load of the groups.
+  const refetch = useCallback((): void => {
+    read.refetch();
+    retryLevels(levels, expanded);
+  }, [expanded, levels, read]);
 
   // 💪 Handlers
 
@@ -80,11 +52,12 @@ export function useLayoutDatabaseCharts(
   // 🎁 Result
   return {
     charts,
-    error: read.error,
+    error: read.error ?? levels.error ?? undefined,
     notice,
-    open,
-    refetch: read.refetch,
+    open: grouped.open,
+    readError: levels.error,
+    refetch,
     status: read.status,
-    toggle,
+    toggle: grouped.toggle,
   };
 }

@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api";
+import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { renderWithCatalog } from "../../../../../../../testing/metrics/metric-catalog";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
@@ -23,7 +23,7 @@ function createProperties(
     className: "charts",
     compare: false,
     filter: undefined,
-    grouping: [{ field: "tag:body" }, { field: "tag:body" }],
+    grouping: [{ field: "year" }, { field: "month" }],
     metrics: ["events", "unique-names"],
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -32,7 +32,7 @@ function createProperties(
   };
 }
 
-// Until a group opens or closes, only the top-level groups show: Alpha and Beta.
+// Until a group opens, only the top-level group shows: 2026, and its months once it opens.
 describe(LayoutDatabaseCharts, () => {
   it("draws a chart for each metric with a bar for each group shown", async () => {
     expect.hasAssertions();
@@ -40,13 +40,13 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    await screen.findByRole("button", { name: "Alpha: 6" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     expect(screen.getAllByTestId("metric-chart")).toHaveLength(2);
     expect(screen.getByRole("heading", { name: "Events" })).toBeDefined();
     expect(screen.queryByText(/Total/)).toBeNull();
-    expect(screen.getAllByRole("button", { name: "Alpha: 6" })).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: "One: 4" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "2026: 4" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "March 2026: 3" })).toBeNull();
     expect(screen.getByTestId("layout-database-charts").className).toContain(
       "charts",
     );
@@ -58,7 +58,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     expect(document.querySelectorAll("[data-slot='chart']")).toHaveLength(2);
   });
@@ -69,19 +69,20 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    await screen.findByRole("button", { name: "Beta: 4" });
-    fireEvent.click(screen.getByRole("button", { name: "Beta: 4" }));
+    await screen.findByRole("button", { name: "2026: 4" });
+    fireEvent.click(screen.getByRole("button", { name: "2026: 4" }));
 
     await waitFor(() => {
-      expect(screen.queryByRole("button", { name: "Beta: 4" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "2026: 4" })).toBeNull();
     });
 
-    expect(screen.getAllByRole("button", { name: "One: 3" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Alpha: 6" })).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: "March 2026: 3" }),
+    ).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "One: 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "March 2026: 3" }));
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
   });
 
   it("shows each metric's icon beside its name", async () => {
@@ -90,7 +91,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     for (const heading of screen.getAllByRole("heading", { level: 3 })) {
       expect(within(heading).getByTestId("tag-icon")).toBeDefined();
@@ -108,7 +109,7 @@ describe(LayoutDatabaseCharts, () => {
       />,
     );
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     expect(screen.getAllByTestId("metric-chart")).toHaveLength(1);
     expect(screen.queryByRole("heading", { name: "First start" })).toBeNull();
@@ -130,7 +131,7 @@ describe(LayoutDatabaseCharts, () => {
     serveCalendarApi();
     renderWithCatalog(<LayoutDatabaseCharts {...createProperties()} />);
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     expect(screen.queryAllByTestId("chart-sort-button")).toHaveLength(0);
   });
@@ -156,7 +157,7 @@ describe(LayoutDatabaseCharts, () => {
       />,
     );
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
     fireEvent.click(
       screen.getByRole("button", { name: "Sort by Events: not sorted" }),
     );
@@ -199,13 +200,13 @@ describe(LayoutDatabaseCharts, () => {
     renderWithCatalog(
       <LayoutDatabaseCharts
         {...createProperties({
-          groupColors: new Map([["alpha", "rgb(255, 0, 0)"]]),
+          groupColors: new Map([["2026", "rgb(255, 0, 0)"]]),
         })}
       />,
     );
 
     await expect(
-      screen.findByRole("button", { name: "Beta: 4" }),
+      screen.findByRole("button", { name: "2026: 4" }),
     ).resolves.toBeDefined();
   });
 
@@ -219,7 +220,7 @@ describe(LayoutDatabaseCharts, () => {
       <LayoutDatabaseCharts {...properties} />,
     );
 
-    await screen.findByRole("button", { name: "Beta: 4" });
+    await screen.findByRole("button", { name: "2026: 4" });
 
     rerender(
       <LayoutDatabaseCharts
@@ -228,7 +229,7 @@ describe(LayoutDatabaseCharts, () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Beta: –" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "2026: –" })).toBeDefined();
   });
 
   it("applies its class name", () => {
@@ -266,7 +267,7 @@ describe(LayoutDatabaseCharts, () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     await expect(
-      screen.findByRole("button", { name: "Beta: 4" }),
+      screen.findByRole("button", { name: "2026: 4" }),
     ).resolves.toBeDefined();
   });
 

@@ -25,6 +25,24 @@ import { EventSelectionEntity } from "./modules/selecting/event-selection.entiti
 // 🧬 Entities
 
 /**
+ * How many events of a group fall on one local day.
+ */
+@ObjectType("EventGroupDayCount")
+export class EventGroupDayCountEntity {
+  @Field(() => Int, {
+    description: "How many of the group's events fall on the day.",
+  })
+  count!: number;
+
+  @Field(() => String, {
+    description: "The day, as YYYY-MM-DD in the events' own zone.",
+  })
+  day!: string;
+}
+
+// 📥 Inputs
+
+/**
  * The levels to read each event's group keys for, and the one more level the
  * events are colored by.
  */
@@ -45,8 +63,6 @@ export class EventGroupingEntity {
   levels?: EventGroupLevelEntity[] | null;
 }
 
-// 📥 Inputs
-
 /**
  * One group of the tree a grouping makes, with the groups beneath it; the
  * events stay in the events query.
@@ -58,10 +74,30 @@ export class EventGroupNodeEntity {
   })
   children!: EventGroupNodeEntity[];
 
+  @Field(() => [Int], {
+    description:
+      "How many distinct values the group shows in each column the query named, in that order; absent when none were named.",
+    nullable: true,
+  })
+  columnCounts?: null | number[];
+
   @Field(() => Int, {
     description: "How many distinct events the group holds.",
   })
   count!: number;
+
+  @Field(() => [EventGroupDayCountEntity], {
+    description:
+      "How many of the group's events fall on each local day, days ascending; absent unless the query asked for days.",
+    nullable: true,
+  })
+  dayCounts?: EventGroupDayCountEntity[] | null;
+
+  @Field(() => Boolean, {
+    description:
+      "Whether the group has children in the whole tree, even where the children are left out.",
+  })
+  hasChildren!: boolean;
 
   @Field(() => ID, {
     description:
@@ -80,6 +116,11 @@ export class EventGroupNodeEntity {
     description: "The group's name: a tag's own, the key, or No <field>.",
   })
   label!: string;
+
+  @Field(() => Int, {
+    description: "The group's depth in the tree: 0 for the top level.",
+  })
+  level!: number;
 }
 
 /** Which way a sort level orders. */

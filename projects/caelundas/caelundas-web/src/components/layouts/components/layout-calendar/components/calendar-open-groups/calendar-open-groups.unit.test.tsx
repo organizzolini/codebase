@@ -1,97 +1,93 @@
-import {
-  fireEvent,
-  render,
-  renderHook,
-  screen,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { use } from "react";
 import { describe, expect, it } from "vitest";
 
+import {
+  CalendarGroupsHarness,
+  createLoadedGroup,
+} from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
-import { useEventGroups } from "../../../../hooks/use-event-groups/use-event-groups";
+import { CalendarGroupsContext } from "../../layout-calendar.constants";
+import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilities";
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { ReactNode } from "react";
 
-const { buildCalendarGroups } = renderHook(() => useEventGroups()).result
-  .current;
-
-const DAY = "2026-03-03T10:00:00Z";
-// A grouping the link names: two levels, the second by sign.
-const PICKED = [{ field: "tag:aspect" }, { field: "tag:sign" }];
-// The default grouping: the roots, then the tags a depth beneath them.
-const DEFAULT = [
-  { field: "tag:*", tags: ["Aspect"] },
-  { depth: 1, field: "tag:*", tags: ["Fire", "Earth"] },
+const DAY = "2026-03-03";
+const NOON = "2026-03-03T10:00:00Z";
+const EVENTS = [
+  createRecord("a", NOON),
+  createRecord("b", NOON),
+  createRecord("c", NOON),
 ];
-const SORT = { fields: [], groupOrder: undefined };
 
-function nest(id: string, sub?: string): CalendarEventRecord {
-  const record = createRecord(id, DAY, DAY, ["Aspect"]);
+// A root with two subgroups beneath it, the last level holding the events.
+function createTree(): LoadedGroup[] {
+  const fire = createLoadedGroup("Fire", {
+    days: { [DAY]: 2 },
+    events: EVENTS.slice(0, 2),
+    level: 1,
+  });
+  const earth = createLoadedGroup("Earth", {
+    days: { [DAY]: 1 },
+    events: EVENTS.slice(2),
+    level: 1,
+  });
 
-  return {
-    ...record,
-    groups: [
-      ...record.groups,
-      sub === undefined
-        ? []
-        : [{ key: `sub-${sub}`, label: sub, path: sub, rank: sub }],
-    ],
-  };
-}
-
-const EVENTS = [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")];
-
-// An event under the Aspect root with a tag beneath it, as the default grouping reads it.
-function deep(id: string, sub?: string): CalendarEventRecord {
-  const record = createRecord(id, DAY, DAY, ["Aspect"]);
-
-  return {
-    ...record,
-    groups: [
-      ...record.groups,
-      sub === undefined
-        ? []
-        : [
-            {
-              key: `sub-${sub}`,
-              label: sub,
-              path: `Aspect / ${sub}`,
-              rank: `Aspect / ${sub}`,
-            },
-          ],
-    ],
-  };
+  return [
+    createLoadedGroup("Aspect", {
+      children: [fire, earth],
+      days: { [DAY]: 3 },
+    }),
+  ];
 }
 
 function renderGroups(
-  events: readonly CalendarEventRecord[],
-  grouping: readonly EventGroupLevelInput[],
-  allOpen: boolean,
+  groups: readonly LoadedGroup[],
+  open: readonly string[] = [],
 ): void {
+  function Cell(): ReactNode {
+    const { expanded } = use(CalendarGroupsContext);
+
+    return (
+      <CalendarOpenGroups
+        groups={toDayGroups(groups, DAY, {
+          banded: new Map(),
+          colorOf: undefined,
+          colors: undefined,
+          expanded,
+          timeZone: "UTC",
+        })}
+        place={DAY}
+        timeZone="UTC"
+      />
+    );
+  }
+
   render(
-    <CalendarOpenGroups
-      allOpen={allOpen}
-      day="2026-03-03"
-      groups={buildCalendarGroups(events, grouping, SORT)}
-      timeZone="UTC"
-    />,
+    <CalendarGroupsHarness
+      groups={groups}
+      open={open}
+    >
+      <Cell />
+    </CalendarGroupsHarness>,
   );
 }
 
 describe(CalendarOpenGroups, () => {
-  it("opens a group as a card, its subgroups nested inside, each opening in turn", () => {
-    renderGroups(EVENTS, PICKED, false);
+  it("draws a group as a closed card, which the open state opens", () => {
+    renderGroups(createTree());
 
     const [header] = screen.getAllByRole("button");
 
     expect(header?.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
+  });
 
-    if (header !== undefined) {
-      fireEvent.click(header);
-    }
+  it("nests the open groups' subgroups, a card per subgroup inside the root's", () => {
+    renderGroups(createTree(), ["/0:Aspect"]);
 
     const card = screen.getAllByTestId("calendar-group-card")[0];
 
@@ -101,22 +97,24 @@ describe(CalendarOpenGroups, () => {
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
-  it("starts every group open when asked, each still closing from its header", () => {
-    renderGroups(EVENTS, PICKED, true);
+  it("measures only the outermost list, so a short header hides no subgroup's name", () => {
+    renderGroups(createTree(), ["/0:Aspect"]);
+
+    const isMeasured = screen
+      .getAllByTestId("calendar-open-groups")
+      .map((list) => list.classList.contains("@container"));
+
+    expect(isMeasured).toStrictEqual([true, false]);
+  });
+
+  it("lists the events of an open last-level group", () => {
+    renderGroups(createTree(), ["/0:Aspect", "/1:Fire", "/1:Earth"]);
 
     expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
-
-    const [header] = screen.getAllByRole("button");
-
-    if (header !== undefined) {
-      fireEvent.click(header);
-    }
-
-    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
   it("outlines the cards nested inside a group, and no top-level card", () => {
-    renderGroups(EVENTS, PICKED, true);
+    renderGroups(createTree(), ["/0:Aspect"]);
 
     const cards = screen.getAllByTestId("calendar-group-card");
 
@@ -126,43 +124,26 @@ describe(CalendarOpenGroups, () => {
     ).toHaveLength(2);
   });
 
-  it("nests the levels of the default grouping, a card per tag beneath each root", () => {
-    renderGroups([deep("a", "Fire"), deep("b", "Earth")], DEFAULT, true);
+  it("counts a group's events on the day, not on the days it runs through", () => {
+    renderGroups([
+      createLoadedGroup("Aspect", { days: { "2026-03-04": 5, [DAY]: 2 } }),
+    ]);
 
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
-    expect(screen.queryByText("Other")).toBeNull();
+    expect(screen.getByText("2")).toBeDefined();
+    expect(screen.queryByText("7")).toBeNull();
   });
 
-  it("keeps a root whole when none of its events has a tag beneath it", () => {
-    renderGroups([deep("a"), deep("b")], DEFAULT, true);
+  it("closes an open group from its header", () => {
+    renderGroups(createTree(), ["/0:Aspect"]);
 
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(1);
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
-  });
+    const [header] = screen.getAllByRole("button");
 
-  it("draws the group of events with no key at a level, as every layout does", () => {
-    renderGroups([nest("a"), nest("b")], PICKED, true);
+    if (header !== undefined) {
+      fireEvent.click(header);
+    }
 
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(2);
-    expect(screen.getByText("No tag:sign")).toBeDefined();
-  });
-
-  it("keeps the group of events with no key beside a real one", () => {
-    renderGroups([nest("a", "Fire"), nest("b")], PICKED, true);
-
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
-    expect(screen.getByText("No tag:sign")).toBeDefined();
-  });
-
-  it("draws an event under two groups in a card of each", () => {
-    const both = {
-      ...createRecord("a", DAY, DAY, ["Aspect", "Sign"]),
-    };
-
-    renderGroups([both], [{ field: "tag:*", tags: ["Aspect", "Sign"] }], true);
-
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(2);
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
+    expect(
+      screen.getAllByTestId("calendar-group-card")[0]?.dataset["open"],
+    ).toBeUndefined();
   });
 });
