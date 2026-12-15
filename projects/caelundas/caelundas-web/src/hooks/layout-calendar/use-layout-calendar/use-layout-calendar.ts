@@ -7,8 +7,8 @@ import {
 import { useLayoutCalendarClusters } from "../use-layout-calendar-clusters/use-layout-calendar-clusters";
 
 import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
+import { useEventCalendarEvents } from "./hooks/use-event-calendar-events/use-event-calendar-events";
 import { useLayoutCalendarScale } from "./hooks/use-layout-calendar-scale/use-layout-calendar-scale";
-import { useWeekEvents } from "./hooks/use-week-events/use-week-events";
 
 import type {
   UseLayoutCalendarProperties,
@@ -38,7 +38,7 @@ export function useLayoutCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const { toCalendarEvents } = useWeekEvents();
+  const { toCalendarEvents } = useEventCalendarEvents();
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,

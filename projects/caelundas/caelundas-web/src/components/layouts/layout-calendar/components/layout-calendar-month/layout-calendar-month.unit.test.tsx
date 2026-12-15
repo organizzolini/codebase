@@ -6,7 +6,7 @@ import { useLayoutCalendar } from "../../../../../hooks/layout-calendar/use-layo
 import { LayoutCalendarMonth } from "./layout-calendar-month";
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
@@ -32,7 +32,7 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
         : { className: properties.className })}
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
-      onNavigationChange={vi.fn<(navigation: CalendarNavigation) => void>()}
+      onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
       timeZone="UTC"
     />
   );

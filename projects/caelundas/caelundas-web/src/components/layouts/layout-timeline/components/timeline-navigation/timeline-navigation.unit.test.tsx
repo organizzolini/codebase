@@ -5,7 +5,7 @@ import { Gantt } from "@codebase/presentation";
 
 import { TimelineNavigation } from "./timeline-navigation";
 
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 /**
@@ -26,7 +26,7 @@ function GanttWrapper(
 }
 
 function renderNavigation(
-  onNavigationChange: (navigation: CalendarNavigation) => void,
+  onNavigationChange: (navigation: ToolbarNavigation) => void,
 ): void {
   render(
     <Gantt
@@ -47,7 +47,7 @@ describe(TimelineNavigation, () => {
     render(
       <TimelineNavigation
         className="timeline-navigation"
-        onNavigationChange={vi.fn<(navigation: CalendarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
       />,
       { wrapper: GanttWrapper },
     );
@@ -58,8 +58,7 @@ describe(TimelineNavigation, () => {
   });
 
   it("reports the Gantt's navigation to the toolbar", () => {
-    const onNavigationChange =
-      vi.fn<(navigation: CalendarNavigation) => void>();
+    const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
 
     renderNavigation(onNavigationChange);
 

@@ -1,8 +1,7 @@
 import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
-import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
+import { useRangeNavigation } from "../use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
-import { useTableNavigation } from "../use-table-navigation/use-table-navigation";
 import { useTable } from "../use-table/use-table";
 
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
@@ -25,33 +24,26 @@ export function useLayoutDatabaseTable(
 ): UseLayoutDatabaseTableResult {
   const {
     anchor,
-    colorOf,
-    events,
-    firstPosition,
     groupColors,
-    grouping,
     lastDay,
     onNavigationChange,
     onRangeChange,
     timeZone,
   } = options;
-  const { columns, levels, open } = data;
+  const { columns, tableRows } = data;
+  const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
   const { getTableWidth } = useTable();
-  useTableNavigation({
+  useRangeNavigation({
     anchor,
     lastDay,
     onNavigationChange,
     onRangeChange,
     timeZone,
   });
-  const { levelIcons, more, rows, toggle } = useTableRows(
-    { colorOf, events, firstPosition, grouping },
-    { levels, open },
-  );
   const nodeColors = useMemo(
     () => createRowColors(rows, groupColors),
     [groupColors, rows, createRowColors],
@@ -81,12 +73,8 @@ export function useLayoutDatabaseTable(
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
   };
 }

@@ -173,7 +173,9 @@ describe("index", () => {
       await screen.findByRole("button", { name: "Go to Jun 21, 2026" }),
     );
 
-    await expect(findMonthEvent(/^Sun Ingress Cancer/u)).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(queryMonthEvent(/^Sun Ingress Cancer/u)).not.toBeNull();
+    }, BUILDER_WAIT);
   });
 
   it("says when a month inside the data holds no events", async () => {
@@ -271,7 +273,9 @@ describe("index", () => {
     await expect(
       findMonthEvent(/^Venus Ingress Aries/u),
     ).resolves.toBeDefined();
-    expect(queryMonthEvent(/^Mars Conjunct Venus/u) ?? undefined).toBeDefined();
+    await expect(
+      findMonthEvent(/^Mars Conjunct Venus/u),
+    ).resolves.toBeDefined();
     expect(queryMonthEvent(/^Sun Ingress Aries/u)).toBeNull();
   });
 

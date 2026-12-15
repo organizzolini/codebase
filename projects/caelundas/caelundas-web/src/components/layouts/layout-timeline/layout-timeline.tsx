@@ -3,10 +3,11 @@ import { Gantt, GanttView } from "@codebase/presentation";
 import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useLayoutTimelineRows } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-rows/use-layout-timeline-rows";
+import { useLayoutTimelineTree } from "../../../hooks/layouts/use-layout-timeline/hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline";
 import { toTimelineQuery } from "../../../hooks/layouts/use-layout-timeline/use-layout-timeline.utilities";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
-import { useKeptGroups } from "../../../hooks/query-data/use-kept-groups/use-kept-groups";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { LayoutTimelineSkeleton } from "./components/layout-timeline-skeleton/layout-timeline-skeleton";
@@ -24,8 +25,8 @@ import {
 } from "./layout-timeline.constants";
 
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
 import type { TimelineScale } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "../../events/event-timeline/event-timeline.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { PageData } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
@@ -73,7 +74,7 @@ export interface LayoutTimelineProperties {
    * Called with how the timeline moves, whenever that changes, for the
    * toolbar that sits above it.
    */
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
    * Called with where the top level of a grouped timeline stands, once it is read.
    */
@@ -122,12 +123,22 @@ export function LayoutTimeline(
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
   useLayoutPaging({ ...levels, open: open.state.expanded });
-  // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
-  const { groups: shown } = useKeptGroups(levels.groups);
-  const timeline = useLayoutTimeline(
-    { colorOf, compact, events, groupColors, grouping, scale, timeZone },
-    { groups: shown, open },
-  );
+  const timelineRows = useLayoutTimelineRows({
+    colorOf,
+    events,
+    expanded: open.state.expanded,
+    groupColors,
+    grouping,
+    groups: levels.groups,
+  });
+  const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
+  const timelineTree = useLayoutTimelineTree({
+    compact,
+    grouping,
+    open,
+    resources: timeline.resources,
+    rows: timelineRows.rows,
+  });
 
   // 🏗 Setup
 
@@ -144,7 +155,7 @@ export function LayoutTimeline(
     throw levels.error;
   }
 
-  if (levels.isLoading && shown === null) {
+  if (levels.isLoading && timelineRows.shown === null) {
     return (
       <div
         aria-busy="true"
@@ -162,7 +173,7 @@ export function LayoutTimeline(
       ref={timeline.setContainer}
       className={className}
       data-testid="layout-timeline"
-      style={timeline.treeStyle}
+      style={timelineTree.style}
     >
       <LayoutGroupsError
         error={levels.error}
@@ -172,8 +183,8 @@ export function LayoutTimeline(
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
-        columns={timeline.columns}
-        {...timeline.groups}
+        columns={timelineRows.columns}
+        {...timelineTree.groups}
         date={anchor}
         events={timeline.shownBars}
         onDateChange={onDateChange}
@@ -185,7 +196,7 @@ export function LayoutTimeline(
         resources={timeline.resources}
         scale={scale}
         timeZone={timeZone}
-        treePanel={timeline.treePanel}
+        treePanel={timelineTree.panel}
         zoom={timeline.zoom}
         zoomRange={timeline.zoomRange}
       >

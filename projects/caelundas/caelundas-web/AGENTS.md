@@ -45,16 +45,17 @@ flows one way:
    client holds only what the API cannot know: lane packing, clustering, and
    the tree of groups a layout draws.
 
-Tests run on the mocked API: `serveGraphqlApi(...handlers)` from
-`testing/graphql-api.ts` registers the generated MSW handlers on the shared
-server in `testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.ts`.
+Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
+in `testing/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
+from `testing/graphql-api.ts` serves handlers on it through the shared server in
+`testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
 The web app reads the `caelundas-api` schema through typed operations, as
 `lexico-web` does. `codegen.ts` reads the documents in `src/graphql/operations/` (one per query:
-dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
-`mocks.ts` (MSW handlers) to `src/graphql/generated/`. The generated files are
+dataset, events with filter, group, sort, select and page, tag roots, views, skyfield, metrics and the metric catalog) and writes `operations.ts` (the types and typed documents) to
+`src/graphql/generated/`. The generated file is
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
 validators: those redeclare the enums and inputs these operations take.
@@ -107,7 +108,7 @@ src/
     page/                        # Page chrome: toolbar, date picker and the skyfield backdrop
   graphql/
     operations/                  # One .graphql document per query
-    generated/                   # Generated typed documents and MSW handlers
+    generated/                   # Generated typed documents
   hooks/                         # Hooks live only here, as <group>/use-*/, never in a component folder
     query/                       # The link's query keys, one use*Query hook each (use-filter-query,
                                  # use-group-query, use-sort-query, use-select-query, use-page-query,
@@ -116,19 +117,19 @@ src/
     query-strip/                 # One use*Strip hook a strip over its query hook, and the
                                  # use-query-strip family they share
     filter-strip/, group-strip/  # The Filter and Group strips' own hooks
-    query-data/                  # The data layer's hooks: use-events-api, use-calendar-loader,
-                                 # use-calendar-days, use-group-levels (the one group tree), use-calendar-format
+    query-data/                  # The data layer's hooks: use-calendar-loader,
+                                 # use-calendar-days, use-group-levels (the one group tree), use-event-format
                                  # and the color hooks
     events/                      # The hooks under event drawing and its time labels
-    layouts/                     # The routed page: use-layouts, use-calendar-viewport,
-                                 # use-calendar-pages, use-layout-group-expansion, the link's
+    layouts/                     # The routed page: use-layouts, use-wide-viewport,
+                                 # use-event-pages, use-layout-group-expansion, the link's
                                  # layout keys and names (use-layout-parameters, use-layout-names)
                                  # and use-layout-timeline, whose rows, tree, scale, window,
                                  # clusters, lanes and bar dialog sit in its hooks/
     layout-calendar/             # use-layout-calendar, whose scale, grid and week hooks sit in
                                  # its hooks/, and the cluster, month, week-edge and all-day hooks
-    layout-database/             # The metrics, charts and totals hooks, among them
-                                 # use-layout-metrics and use-metric-catalog
+    metrics/                     # The metric hooks (catalog, values, options, charts, totals),
+                                 # among them use-layout-metrics and use-metric-catalog
     layout-database-table/       # The table hooks every layout reads (use-table and its cells,
                                  # groups, group row and navigation) and use-layout-database-table
     controls/                    # The hooks under the pills and the tag icons and leads
@@ -136,7 +137,7 @@ src/
                                  # (use-skyfield, use-skyfield-parameters) and the virtual list
                                  # and its empty-state helpers
 testing/
-  graphql-api.ts                 # Serves generated MSW handlers over the shared server
+  graphql-api.ts                 # Serves handlers on the typed link over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   render-with-search.tsx         # Renders a component on a memory router: its hooks read and write a real link
@@ -144,11 +145,19 @@ testing/
 
 ### Conventions
 
-- **Hooks.** Each piece of logic is a memoizing hook member (`useMemo` or
-  `useCallback`), so a hook's result is stable across rerenders. A sub-hook lives at
-  `use-*/hooks/use-*/`, beside its parent and never in a component folder.
-  Callidescope's call-depth limit of 6 shapes where a sub-hook goes: a deeper
-  call chain splits into sub-hooks.
+- **Hooks.** A hook file has no private module functions. Each piece of logic
+  becomes a `useMemo` or `useCallback` member, so results stay stable.
+  Callidescope counts a member as a frame under its hook and as one callee toward
+  its breadth (limits: depth 6, breadth 8). A member that calls another member of
+  the same hook, a property it received, or a destructured result adds neither.
+  When a hook has no frame left, flatten its chain: the caller calls the sub-hook
+  and passes the result down as an argument, instead of the hook calling it. This
+  trades depth for breadth. A function with one user lives in that user; it
+  becomes its own sub-hook only as a separate concern. A sub-hook lives at
+  `use-*/hooks/use-*/` beneath its caller (or, when several hooks share it,
+  beneath one of them, and the others import it from there), never in a component
+  folder. Where nesting would pass the folder depth ceiling, it sits beside its
+  caller, and it may import its parent's constants.
 - **Non-React code** (the loader, the API client, the search schema reader, route test
   helpers) lives only in `*.utilities.ts` files, next to `*.constants.ts`,
   `*.schemas.ts` and `*.types.ts`.
@@ -328,7 +337,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `useCalendarViewport` (`src/hooks/layouts/use-calendar-viewport/`): a
+- Three widths are told apart, in `useWideViewport` (`src/hooks/layouts/use-wide-viewport/`): a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -493,7 +502,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   offer, and the Color menu's panel picks it, under its Color events switch, with the same field
   picker and tag tree. The loader reads it as one more level after the
   grouping's, so each event arrives with its keys for it in `groups`;
-  `createColorScheme` (`useCalendarColorSchemes`) turns
+  `createColorScheme` (`useColorSchemes`) turns
   them into colors, handing out the palette in the tree's order, from the
   weekdays, hours and durations known ahead, or from a key's own text for a
   period. An event with several values, such as an aspect between two planets,
@@ -663,6 +672,17 @@ every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
 focusable by themselves.
+
+### Checking a refactor against main
+
+A refactor should change nothing on screen, so compare it with `main` tab by
+tab. Run `main` from a detached worktree on other ports against the same
+database: its API with `CAELUNDAS_API_PORT`, its own Lightship port and
+`CAELUNDAS_API_CORS_ORIGINS` naming the second web port, and its web app with
+`VITE_CAELUNDAS_API_URL` pointing there. Open the same link in both, wait until
+the text holds still with nothing `aria-busy`, and compare a hash of
+`document.body.innerText` and every `aria-label`. Bring each tab to the front
+before measuring: a background tab windows the timeline differently.
 
 ## Key files
 

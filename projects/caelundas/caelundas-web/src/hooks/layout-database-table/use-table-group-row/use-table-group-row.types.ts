@@ -47,7 +47,7 @@ export interface UseTableGroupRowResult {
     node: EventGroupNode,
   ) => CSSProperties | undefined;
   /**
-   * Where a group's header sticks, as a CSS length: below.
+   * Where a group's header sticks, as a CSS length.
    */
   getGroupTop: (depth: number) => string;
 }

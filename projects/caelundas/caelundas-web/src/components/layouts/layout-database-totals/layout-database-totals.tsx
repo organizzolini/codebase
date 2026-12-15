@@ -2,9 +2,11 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { useLayoutDatabaseTotals } from "../../../hooks/layout-database/use-layout-database-totals/use-layout-database-totals";
-import { useMetricRead } from "../../../hooks/layout-database/use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useLayoutDatabaseTotals } from "../../../hooks/metrics/use-layout-database-totals/use-layout-database-totals";
+import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
+import { useMetricRead } from "../../../hooks/metrics/use-layout-metrics/hooks/use-metric-read/use-metric-read";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
@@ -34,11 +36,17 @@ export function LayoutDatabaseTotals(
     properties;
 
   // 🪝 Hooks
-  const { open: shared, query, read } = useMetricRead(properties);
+  // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
+  const shared = useLayoutOpen();
+  const { query, read } = useMetricRead(properties);
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
   useLayoutSync({ levels, onPageChange, open: shared, query });
 
+  const grouped = useLayoutMetricGroups(levels, {
+    open: shared,
+    sort: properties.sort,
+  });
   const {
     cards,
     data,
@@ -50,7 +58,7 @@ export function LayoutDatabaseTotals(
     refetch,
     status,
     toggle,
-  } = useLayoutDatabaseTotals(properties, { levels, open: shared, read });
+  } = useLayoutDatabaseTotals({ grouped, levels, read });
   const labelId = useId();
 
   // 🏗 Setup

@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarFormat } from "../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../../hooks/query-data/use-event-format/use-event-format";
 import { TimeLabel } from "../../../../../../time-labels/time-label/time-label";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { toDayGroups } from "../../../../layout-calendar.utilities";
@@ -58,7 +58,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useCalendarFormat();
+  const { formatDayHeading } = useEventFormat();
   const { colorOf, expanded, groups: loaded } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>

@@ -16,71 +16,16 @@ import {
   NO_GROUPING,
 } from "./layout-calendar.constants";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
-import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { PageData } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
-import type { DayOpener } from "../../time-labels/time-label/time-label.types";
-import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
+import type { CalendarLayoutProperties } from "./layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * Events and layout to draw, and a navigation reporter.
+ * The calendar's events and layout, and its class name.
  */
-export interface LayoutCalendarProperties {
-  /**
-   * How much of the week's all-day row shows; the groups when absent.
-   */
-  allDayMode?: AllDayMode | undefined;
-  anchor: Date;
+export interface LayoutCalendarProperties extends CalendarLayoutProperties {
   className?: string;
-  /**
-   * Colors an event of an open group as the loaded ones are; they stay uncolored when absent.
-   */
-  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
-  compact: boolean;
-  /**
-   * The events the week and day draw in their hour grid, every timed event of the days shown; the month reads none.
-   */
-  events: readonly CalendarEventRecord[];
-  /**
-   * The tag roots and derived fields the grouping may name; none when absent.
-   */
-  facets?: readonly FacetFieldsFragment[] | undefined;
-  /**
-   * The filter the groups are read under, as the events are; none when absent.
-   */
-  filter?: EventFilterQuery | undefined;
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  /**
-   * The levels the groups are read by, whose first colors the hour grid's blocks; none reads no groups.
-   */
-  grouping?: readonly EventGroupLevelInput[];
-  layout: GridLayoutName;
-  onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
-  onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
-  /**
-   * Opens the view below a day: the month's day opens its week, the week's its day.
-   */
-  onOpenDay?: DayOpener | undefined;
-  /**
-   * Called with where the top level of the groups stands, once it is read.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  /**
-   * How the groups are ordered; as the API gives them when absent.
-   */
-  sort?: readonly QuerySortLevel[] | undefined;
-  timeZone: string;
 }
 
 // 🧩 Component

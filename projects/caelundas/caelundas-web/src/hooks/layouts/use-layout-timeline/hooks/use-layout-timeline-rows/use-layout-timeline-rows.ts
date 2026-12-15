@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 
-import { useTimeline } from "./hooks/use-timeline/use-timeline";
+import { useKeptGroups } from "../../../../query-data/use-kept-groups/use-kept-groups";
+
+import { useRowLayout } from "./hooks/use-row-layout/use-row-layout";
 
 import type {
   UseLayoutTimelineRowsOptions,
@@ -18,11 +20,13 @@ export function useLayoutTimelineRows(
   const { colorOf, events, expanded, groupColors, grouping, groups } = options;
 
   // 🪝 Hooks
-  const { toCountColumns, toTimelineRows } = useTimeline();
+  // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
+  const { groups: shown } = useKeptGroups(groups);
+  const { toCountColumns, toTimelineRows } = useRowLayout();
   const isGrouped = grouping.length > 0;
   const { columns, rows } = useMemo(() => {
     const laid = toTimelineRows(
-      { events, expanded, groups, isGrouped },
+      { events, expanded, groups: shown, isGrouped },
       { colorOf, tagColors: groupColors },
     );
 
@@ -32,8 +36,8 @@ export function useLayoutTimelineRows(
     events,
     expanded,
     groupColors,
-    groups,
     isGrouped,
+    shown,
     toCountColumns,
     toTimelineRows,
   ]);
@@ -45,5 +49,5 @@ export function useLayoutTimelineRows(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { columns, rows };
+  return { columns, rows, shown };
 }

@@ -34,11 +34,11 @@ import {
 } from "../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/layouts/use-calendar-pages/use-calendar-pages";
-import { useIndexParts } from "../hooks/layouts/use-calendar-viewport/hooks/use-index-parts/use-index-parts";
+import { useEventPages } from "../hooks/layouts/use-event-pages/use-event-pages";
 import { useGroupedEmptiness } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness";
 import { LAYOUT_PERIODS } from "../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/layouts/use-layout-parameters/use-layout-parameters";
+import { useIndexParts } from "../hooks/layouts/use-wide-viewport/hooks/use-index-parts/use-index-parts";
 import { useUnofferedTags } from "../hooks/page/use-unoffered-tags/use-unoffered-tags";
 import { useFilterQuery } from "../hooks/query/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/query/use-group-query/use-group-query";
@@ -53,7 +53,7 @@ import type { CalendarData } from "../components/querying/query-bar/components/q
 import type { QuerySortLevel } from "../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseCalendarPagesResult } from "../hooks/layouts/use-calendar-pages/use-calendar-pages.types";
+import type { UseEventPagesResult } from "../hooks/layouts/use-event-pages/use-event-pages.types";
 import type { UseGroupedEmptinessResult } from "../hooks/layouts/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/layouts/use-layout-parameters/use-layout-parameters.types";
@@ -100,7 +100,7 @@ function IndexCalendar(
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
-    loaded: UseCalendarPagesResult<CalendarData>;
+    loaded: UseEventPagesResult<CalendarData>;
     timeZone: string;
   }>,
 ): ReactNode {
@@ -289,7 +289,7 @@ function IndexPage(): ReactNode {
     readTimeZone,
     subscribeToViewport,
   } = useIndexParts();
-  const loaded = useCalendarPages(Route.useLoaderData());
+  const loaded = useEventPages(Route.useLoaderData());
   const grouped = useGroupedEmptiness(loaded.groupsSettle);
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({

@@ -33,6 +33,7 @@ describe(useLayoutTimelineRows, () => {
     expect(result.current).toStrictEqual({
       columns: expect.any(Array) as unknown[],
       rows: expect.objectContaining({ resources: expect.any(Array) }) as object,
+      shown: null,
     });
   });
 

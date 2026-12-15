@@ -4,7 +4,7 @@ import { EventGroupCalendar } from "../../../../../components/event-groups/event
 import { EventCalendar } from "../../../../../components/events/event-calendar/event-calendar";
 import { TimeLabel } from "../../../../../components/time-labels/time-label/time-label";
 import { useCalendarDays } from "../../../../query-data/use-calendar-days/use-calendar-days";
-import { useCalendarFormat } from "../../../../query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../query-data/use-event-format/use-event-format";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
 import { useGridSections } from "./hooks/use-grid-sections/use-grid-sections";
@@ -39,7 +39,7 @@ export function useCalendarGridRenderers(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { describeEvent, formatDayHeading } = useCalendarFormat();
+  const { describeEvent, formatDayHeading } = useEventFormat();
   const { isEdgeId } = useWeekEdges();
   const { renderAllDaySection, renderMoreContent } = useGridSections({
     allDayMode,

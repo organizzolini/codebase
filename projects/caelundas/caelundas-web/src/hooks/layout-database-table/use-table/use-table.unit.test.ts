@@ -1,7 +1,55 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useTable } from "./use-table";
+
+const replaced = vi.hoisted(() => ({
+  formatCalendarDate: undefined as
+    | ((date: Date, zone: string) => string)
+    | undefined,
+  formatDurationSpan: undefined as
+    | ((minutes: number, span: unknown) => string)
+    | undefined,
+}));
+
+vi.mock(
+  import("../../query-data/use-calendar-days/use-calendar-days"),
+  async (importOriginal) => {
+    const actual = await importOriginal();
+
+    return {
+      ...actual,
+      useCalendarDays: () => {
+        const real = actual.useCalendarDays();
+
+        return {
+          ...real,
+          formatCalendarDate:
+            replaced.formatCalendarDate ?? real.formatCalendarDate,
+        };
+      },
+    };
+  },
+);
+vi.mock(
+  import("../../metrics/use-metric-values/hooks/use-duration-span/use-duration-span"),
+  async (importOriginal) => {
+    const actual = await importOriginal();
+
+    return {
+      ...actual,
+      useDurationSpan: () => {
+        const real = actual.useDurationSpan();
+
+        return {
+          ...real,
+          formatDurationSpan:
+            replaced.formatDurationSpan ?? real.formatDurationSpan,
+        };
+      },
+    };
+  },
+);
 
 const ALL_MENUS = {
   isFilterable: true,
@@ -406,15 +454,52 @@ describe(useTable, () => {
     });
   });
 
-  it("returns the same functions across a rerender", () => {
+  it("returns the same functions across a rerender, and builds anew from a changed input", () => {
     const { rerender, result } = renderHook(() => useTable());
     const first = result.current;
+    const event = record("a", "2026-03-04T10:00:00.000Z");
+    const duration = {
+      id: "duration",
+      kind: "duration",
+      label: "Duration",
+    } as const;
+    const range = {
+      from: "2026-03-04",
+      through: "2026-03-05",
+      timeZone: "UTC",
+    };
 
     rerender();
 
     expect(result.current.formatEventDuration).toBe(first.formatEventDuration);
     expect(result.current.getCellText).toBe(first.getCellText);
     expect(result.current.getDayListing).toBe(first.getDayListing);
+    expect(result.current.toTableRows).toBe(first.toTableRows);
+
+    replaced.formatDurationSpan = () => "long";
+    replaced.formatCalendarDate = () => "2026-03-04";
+
+    try {
+      rerender();
+
+      expect(result.current.toTableRows).toBe(first.toTableRows);
+      expect(result.current.getCellText).not.toBe(first.getCellText);
+      expect(
+        result.current.getCellText(
+          { ...event, durationMinutes: 60 },
+          duration,
+          "UTC",
+        ),
+      ).toBe("long");
+      expect(result.current.getDayListing).not.toBe(first.getDayListing);
+      expect(result.current.getDayListing(event, range)).toStrictEqual({
+        day: "2026-03-04",
+        ongoing: false,
+      });
+    } finally {
+      replaced.formatCalendarDate = undefined;
+      replaced.formatDurationSpan = undefined;
+    }
   });
 
   it("returns its result", () => {
@@ -426,7 +511,6 @@ describe(useTable, () => {
       getCellText: expect.any(Function),
       getColumnWidth: expect.any(Function),
       getDayListing: expect.any(Function),
-      getDayRange: expect.any(Function),
       getTableWidth: expect.any(Function),
       getTagCellEntries: expect.any(Function),
       isPositionColumn: expect.any(Function),

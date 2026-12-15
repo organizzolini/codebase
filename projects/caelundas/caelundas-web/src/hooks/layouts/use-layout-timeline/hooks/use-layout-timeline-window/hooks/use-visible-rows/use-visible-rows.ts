@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { TIMELINE_VIEWPORT } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useViewportReaders } from "../use-viewport-readers/use-viewport-readers";
 
-import type { UseTimelineWindowResult } from "../use-timeline-window/use-timeline-window.types";
+import type { UseWindowRowsResult } from "../use-window-rows/use-window-rows.types";
 import type { UseVisibleRowsResult } from "./use-visible-rows.types";
 
 // 🧩 Hook
@@ -12,7 +12,7 @@ import type { UseVisibleRowsResult } from "./use-visible-rows.types";
  * Watches which timeline rows are visible, reporting them once a frame at most.
  */
 export function useVisibleRows(
-  getVisibleTimelineRows: UseTimelineWindowResult["getVisibleTimelineRows"],
+  getVisibleTimelineRows: UseWindowRowsResult["getVisibleTimelineRows"],
 ): UseVisibleRowsResult {
   // 🪝 Hooks
   const { readRowBoxes, readViewport } = useViewportReaders();

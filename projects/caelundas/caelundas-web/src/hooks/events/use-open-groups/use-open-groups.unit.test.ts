@@ -12,4 +12,14 @@ describe(useOpenGroups, () => {
       getCardStyle: expect.anything(),
     });
   });
+
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useOpenGroups());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getCardClassName).toBe(first.getCardClassName);
+    expect(result.current.getCardStyle).toBe(first.getCardStyle);
+  });
 });

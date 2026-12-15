@@ -25,7 +25,7 @@ export interface UseLayoutTimelineRowsOptions {
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevelInput[];
   /**
-   * The top level with the levels loaded beneath it; null until it loads.
+   * The top level with the levels loaded beneath it; null until it loads, and the last read stays while the next loads.
    */
   groups: null | readonly LoadedGroup[];
 }
@@ -39,4 +39,8 @@ export interface UseLayoutTimelineRowsResult {
    */
   columns: GanttColumn[];
   rows: TimelineRows;
+  /**
+   * The groups drawn: the last read, kept while a changed query reads again; null before the first.
+   */
+  shown: null | readonly LoadedGroup[];
 }

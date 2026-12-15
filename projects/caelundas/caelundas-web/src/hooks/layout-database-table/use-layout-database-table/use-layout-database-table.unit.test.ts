@@ -6,16 +6,19 @@ import {
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
-import { INITIAL_LAYOUT_GROUPS } from "../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../query/use-group-query/hooks/use-table-columns/use-table-columns";
 import { useTableQuery } from "../../query/use-group-query/hooks/use-table-query/use-table-query";
+import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
-import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
+import type { TableLayoutProperties } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseLayoutDatabaseTableOptions } from "./use-layout-database-table.types";
+import type {
+  UseLayoutDatabaseTableData,
+  UseLayoutDatabaseTableOptions,
+} from "./use-layout-database-table.types";
 
 const { LEVELS } = vi.hoisted(() => ({
   LEVELS: {
@@ -35,17 +38,31 @@ vi.mock(import("../../query-data/use-group-levels/use-group-levels"), () => ({
 }));
 
 /**
- * The table's hook, given what its component reads for it.
+ * The table's hook with its rows, given what its component reads for it.
  */
 function useTable(
   properties: UseLayoutDatabaseTableOptions,
-): ReturnType<typeof useLayoutDatabaseTable> {
+): ReturnType<typeof useLayoutDatabaseTable> & ReturnType<typeof useTableRows> {
+  const parts = useTableParts(properties);
+
+  return {
+    ...parts.tableRows,
+    ...useLayoutDatabaseTable(properties, parts),
+  };
+}
+
+/**
+ * What the table's component reads and hands its hook, in its order.
+ */
+function useTableParts(
+  properties: UseLayoutDatabaseTableOptions,
+): UseLayoutDatabaseTableData {
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
   const query = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
-  return useLayoutDatabaseTable(properties, { columns, levels, open });
+  return { columns, tableRows: useTableRows(properties, { levels, open }) };
 }
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
@@ -78,10 +95,8 @@ const FACETS = [
 ];
 
 function renderTable(
-  properties: Partial<LayoutDatabaseTableProperties> = {},
-): ReturnType<
-  typeof renderHook<ReturnType<typeof useLayoutDatabaseTable>, unknown>
-> {
+  properties: Partial<TableLayoutProperties> = {},
+): ReturnType<typeof renderHook<ReturnType<typeof useTable>, unknown>> {
   return renderHook(() =>
     useTable({
       anchor: new Date("2026-03-01T12:00:00.000Z"),
@@ -97,35 +112,25 @@ function renderTable(
 
 describe(useLayoutDatabaseTable, () => {
   it("returns its result", () => {
+    const options = {
+      anchor: new Date("2026-03-01T12:00:00.000Z"),
+      events: EVENTS,
+      facets: FACETS,
+      grouping: [],
+      onNavigationChange: () => {},
+      timeZone: "UTC",
+    };
     const { result } = renderHook(() =>
-      useLayoutDatabaseTable(
-        {
-          anchor: new Date("2026-03-01T12:00:00.000Z"),
-          events: EVENTS,
-          facets: FACETS,
-          grouping: [],
-          onNavigationChange: () => {},
-          timeZone: "UTC",
-        },
-        {
-          columns: [],
-          levels: LEVELS,
-          open: { dispatch: () => {}, state: INITIAL_LAYOUT_GROUPS },
-        },
-      ),
+      useLayoutDatabaseTable(options, useTableParts(options)),
     );
 
     expect(result.current).toStrictEqual({
       bodyReference: { current: null },
       columns: expect.any(Array),
       headReference: { current: null },
-      levelIcons: expect.any(Array),
-      more: expect.any(Function),
       nodeColors: undefined,
-      rows: expect.any(Array),
       syncScroll: expect.any(Function),
       tableStyle: { width: expect.any(String) },
-      toggle: expect.any(Function),
     });
   });
 

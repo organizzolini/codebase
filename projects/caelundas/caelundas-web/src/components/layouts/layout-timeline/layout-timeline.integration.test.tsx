@@ -500,10 +500,11 @@ describe("calendar timeline", () => {
 
     const timeline = await screen.findByTestId("layout-timeline");
 
+    // The leaf's events are read a page at a time, so the cluster is waited for until it counts them all.
     await waitFor(() => {
       expect(
-        timeline.querySelector('[data-slot="timeline-cluster"]'),
-      ).not.toBeNull();
+        timeline.querySelector('[data-slot="timeline-cluster"]')?.textContent,
+      ).toContain("500");
     });
     fireEvent.click(
       timeline.querySelector('[data-slot="timeline-cluster"]') ?? timeline,

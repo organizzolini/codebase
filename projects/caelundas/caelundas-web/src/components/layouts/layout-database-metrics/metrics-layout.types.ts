@@ -1,4 +1,4 @@
-import type { UseLayoutMetricsOptions } from "../../../hooks/layout-database/use-layout-metrics/use-layout-metrics.types";
+import type { UseLayoutMetricsOptions } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics.types";
 import type { PageData } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 

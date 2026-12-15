@@ -1,7 +1,19 @@
 // 🏷️ Types
 
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
+import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  PageData,
+  PageQuery,
+} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
 
 /**
  * Days: `from` included, `through` excluded, both `YYYY-MM-DD` in `timeZone`.
@@ -50,6 +62,52 @@ export interface TableColumn {
    * For a tag column, the path whose tags the cells name, a root's name or a tag's whole path.
    */
   prefix?: string;
+}
+
+/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
+export interface TableLayoutProperties {
+  anchor: Date;
+  /**
+   * Colors an event as the loaded ones are, for the events of the groups it reads; they stay uncolored when absent.
+   */
+  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
+   * The columns to show, as the link names them; the defaults when absent.
+   */
+  columns?: readonly string[] | undefined;
+  events: readonly CalendarEventRecord[];
+  facets: readonly FacetFieldsFragment[];
+  /**
+   * The filter the table's groups and events are read under; none when absent.
+   */
+  filter?: EventFilterQuery | undefined;
+  /**
+   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
+  /**
+   * Colors by tag key for the group pills; none when colors are off.
+   */
+  groupColors?: ReadonlyMap<string, string> | undefined;
+  grouping: readonly EventGroupLevelInput[];
+  /**
+   * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
+   */
+  lastDay?: string | undefined;
+  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  /**
+   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
+   */
+  onPageChange?: ((page: PageData) => void) | undefined;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
+  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  /**
+   * The page of the top level of a grouped table the link asks for; the first page when absent.
+   */
+  pageQuery?: PageQuery | undefined;
+  sort?: readonly QuerySortLevel[] | undefined;
+  timeZone: string;
 }
 
 /**

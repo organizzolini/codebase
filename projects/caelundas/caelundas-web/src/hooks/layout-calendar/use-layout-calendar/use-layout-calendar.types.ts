@@ -1,5 +1,7 @@
-import type { LayoutCalendarProperties } from "../../../components/layouts/layout-calendar/layout-calendar";
-import type { LayoutCalendarGeometry } from "../../../components/layouts/layout-calendar/layout-calendar.types";
+import type {
+  CalendarLayoutProperties,
+  LayoutCalendarGeometry,
+} from "../../../components/layouts/layout-calendar/layout-calendar.types";
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
@@ -37,7 +39,7 @@ export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
  * What the calendar layout draws from.
  */
 export type UseLayoutCalendarProperties = Pick<
-  LayoutCalendarProperties,
+  CalendarLayoutProperties,
   | "allDayMode"
   | "anchor"
   | "compact"

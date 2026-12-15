@@ -1,7 +1,9 @@
-import { useChartMetrics } from "../../../hooks/layout-database/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
-import { useLayoutDatabaseCharts } from "../../../hooks/layout-database/use-layout-database-charts/use-layout-database-charts";
-import { useMetricRead } from "../../../hooks/layout-database/use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useChartMetrics } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
+import { useLayoutDatabaseCharts } from "../../../hooks/metrics/use-layout-database-charts/use-layout-database-charts";
+import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
+import { useMetricRead } from "../../../hooks/metrics/use-layout-metrics/hooks/use-metric-read/use-metric-read";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
@@ -32,22 +34,19 @@ export function LayoutDatabaseCharts(
 
   // 🪝 Hooks
   const { metrics } = useChartMetrics(properties.metrics);
-  const {
-    open: shared,
-    query,
-    read,
-  } = useMetricRead({ ...properties, metrics });
+  // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
+  const shared = useLayoutOpen();
+  const { query, read } = useMetricRead({ ...properties, metrics });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
   useLayoutSync({ levels, onPageChange, open: shared, query });
 
+  const grouped = useLayoutMetricGroups(levels, {
+    open: shared,
+    sort: properties.sort,
+  });
   const { charts, error, notice, open, readError, refetch, status, toggle } =
-    useLayoutDatabaseCharts(properties, {
-      levels,
-      metrics,
-      open: shared,
-      read,
-    });
+    useLayoutDatabaseCharts(properties, { grouped, levels, metrics, read });
 
   // 🏗 Setup
 

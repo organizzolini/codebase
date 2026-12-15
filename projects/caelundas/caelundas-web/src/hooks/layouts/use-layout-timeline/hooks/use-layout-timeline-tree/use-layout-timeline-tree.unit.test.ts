@@ -56,4 +56,29 @@ describe(useLayoutTimelineTree, () => {
 
     expect(result.current.panel.minWidth).toBe(COMPACT_TREE.minWidth);
   });
+
+  it("keeps its panel and style until its inputs change", () => {
+    const { rerender, result } = renderHook(
+      ({ compact }) =>
+        useLayoutTimelineTree({
+          compact,
+          grouping: [],
+          open: useLayoutOpen(),
+          resources: ROWS.resources,
+          rows: ROWS,
+        }),
+      { initialProps: { compact: false } },
+    );
+    const first = result.current;
+
+    rerender({ compact: false });
+
+    expect(result.current.panel).toBe(first.panel);
+    expect(result.current.style).toBe(first.style);
+
+    rerender({ compact: true });
+
+    expect(result.current.panel).not.toBe(first.panel);
+    expect(result.current.panel.minWidth).toBe(COMPACT_TREE.minWidth);
+  });
 });

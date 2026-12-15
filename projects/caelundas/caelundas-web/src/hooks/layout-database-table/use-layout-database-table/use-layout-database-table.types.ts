@@ -1,33 +1,32 @@
-import type { LayoutDatabaseTableProperties } from "../../../components/layouts/layout-database-table/layout-database-table";
-import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type {
-  UseTableRowsData,
-  UseTableRowsResult,
-} from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
+  TableColumn,
+  TableLayoutProperties,
+} from "../../../components/layouts/layout-database-table/layout-database-table.types";
+import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
 import type { RefObject as ReferenceObject, UIEvent } from "react";
 
 // 🏷️ Types
 
 /**
- * What the table is given: columns, group levels, open groups.
+ * What the table is given: its columns, and its rows.
  */
-export interface UseLayoutDatabaseTableData extends UseTableRowsData {
+export interface UseLayoutDatabaseTableData {
   /**
    * The first column, then the ones picked.
    */
   columns: readonly TableColumn[];
+  tableRows: UseTableRowsResult;
 }
 
 /**
  * The table's data and scroll wiring, from its properties.
  */
-export type UseLayoutDatabaseTableOptions =
-  Readonly<LayoutDatabaseTableProperties>;
+export type UseLayoutDatabaseTableOptions = Readonly<TableLayoutProperties>;
 
 /**
- * The table's columns, rows, colors, scroll refs and handlers.
+ * The table's columns, colors, scroll refs and handlers.
  */
-export interface UseLayoutDatabaseTableResult extends UseTableRowsResult {
+export interface UseLayoutDatabaseTableResult {
   /**
    * The scroller of the body, whose horizontal position the head follows.
    */

@@ -1,9 +1,9 @@
-import { useCalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation";
-import { useCalendarToolbarFilters } from "../../../hooks/layouts/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
 import { DEFAULT_TIMELINE_SCALE } from "../../../hooks/layouts/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { useLayouts } from "../../../hooks/layouts/use-layouts/use-layouts";
-import { useCalendarColorings } from "../../../hooks/query-data/use-calendar-colorings/use-calendar-colorings";
+import { useToolbarFilters } from "../../../hooks/layouts/use-toolbar-filters/use-toolbar-filters";
+import { useToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation";
+import { useGroupColorings } from "../../../hooks/query-data/use-group-colorings/use-group-colorings";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
 import { LayoutCalendar } from "../layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "../layout-database-metrics/layout-database-metrics";
@@ -168,20 +168,20 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { handleNavigationChange, navigation } = useCalendarNavigation({
+  const { handleNavigationChange, navigation } = useToolbarNavigation({
     ...properties,
     layout,
     scale,
   });
   const { createDatePicker, getLayoutClassName } = useLayouts();
-  const { toolbarFilters } = useCalendarToolbarFilters({
+  const { toolbarFilters } = useToolbarFilters({
     ...properties,
     createDatePicker,
     layout,
     navigation,
     scale,
   });
-  const { colorOf, events, groupColors } = useCalendarColorings({
+  const { colorOf, events, groupColors } = useGroupColorings({
     colors,
     events: loadedEvents,
     facets,

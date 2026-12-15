@@ -6,6 +6,7 @@ import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../../hooks/query/use-group-query/hooks/use-table-columns/use-table-columns";
 import { useTableQuery } from "../../../hooks/query/use-group-query/hooks/use-table-query/use-table-query";
+import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { LayoutDatabaseTableSkeleton } from "./components/layout-database-table-skeleton/layout-database-table-skeleton";
@@ -13,68 +14,16 @@ import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../graphql/generated/operations";
-import type { CalendarNavigation } from "../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
-import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
-import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  PageData,
-  PageQuery,
-} from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../querying/query-bar/components/sort-strip/sort-strip.types";
+import type { TableLayoutProperties } from "./layout-database-table.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
-export interface LayoutDatabaseTableProperties {
-  anchor: Date;
+/**
+ * The table's query, columns and handlers, and its class name.
+ */
+export interface LayoutDatabaseTableProperties extends TableLayoutProperties {
   className?: string;
-  /**
-   * Colors an event as the loaded ones are, for the events of the groups it reads; they stay uncolored when absent.
-   */
-  colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
-  /**
-   * The columns to show, as the link names them; the defaults when absent.
-   */
-  columns?: readonly string[] | undefined;
-  events: readonly CalendarEventRecord[];
-  facets: readonly FacetFieldsFragment[];
-  /**
-   * The filter the table's groups and events are read under; none when absent.
-   */
-  filter?: EventFilterQuery | undefined;
-  /**
-   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
-   */
-  firstPosition?: number | undefined;
-  /**
-   * Colors by tag key for the group pills; none when colors are off.
-   */
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
-  /**
-   * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
-   */
-  lastDay?: string | undefined;
-  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
-  /**
-   * Called with where the page strip stands among the pages of the top level of a grouped table, once they are read.
-   */
-  onPageChange?: ((page: PageData) => void) | undefined;
-  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-  /**
-   * The page of the top level of a grouped table the link asks for; the first page when absent.
-   */
-  pageQuery?: PageQuery | undefined;
-  sort?: readonly QuerySortLevel[] | undefined;
-  timeZone: string;
 }
 
 // 🧩 Component
@@ -101,17 +50,10 @@ export function LayoutDatabaseTable(
   const query = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
-  const {
-    bodyReference,
-    headReference,
-    levelIcons,
-    more,
-    nodeColors,
-    rows,
-    syncScroll,
-    tableStyle,
-    toggle,
-  } = useLayoutDatabaseTable(properties, { columns, levels, open });
+  const tableRows = useTableRows(properties, { levels, open });
+  const { levelIcons, more, rows, toggle } = tableRows;
+  const { bodyReference, headReference, nodeColors, syncScroll, tableStyle } =
+    useLayoutDatabaseTable(properties, { columns, tableRows });
 
   // 🏗 Setup
 
