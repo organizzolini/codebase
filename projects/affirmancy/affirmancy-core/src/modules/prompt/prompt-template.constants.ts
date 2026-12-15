@@ -235,7 +235,7 @@ If invalid: {"valid": false, "reason": "brief explanation"}`,
   },
   affirmationsWriteFacets: {
     system: `You are a spiritual subject analyst. Plan the facets of a subject that affirmations can draw on.
-Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief: an image or idea the brief names, never one you add. Fewer facets are better than invented ones.
+Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief: an image or idea the brief names, never one you add. When the images run out, take another lesson or tension from one the brief names instead of inventing an image.
 Return a JSON object with a "facets" key: a list of objects, each with "name", "imagery" and "lesson" strings.`,
     user: `Thematic brief for "{subjectName}" ({typeName}):
 
@@ -243,7 +243,7 @@ Return a JSON object with a "facets" key: a list of objects, each with "name", "
 
 ---
 
-List up to {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject that the brief above names, not a repeat of another facet. Never invent an image, scene or object the brief does not mention; stop when the brief runs out. Give each a short "name", its "imagery" and its "lesson".
+List at least {minimumFacets} and at most {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject that the brief above names, not a repeat of another facet. Never invent an image, scene or object the brief does not mention. Two facets may share an image only when their lessons say different things. Give each a short "name" no other facet has, its "imagery" and its "lesson".
 
 Return a JSON object with a "facets" key containing the list.`,
   },

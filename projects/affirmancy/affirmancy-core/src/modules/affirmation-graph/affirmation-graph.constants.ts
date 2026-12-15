@@ -23,6 +23,9 @@ export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 /** Affirmations kept per grammar: the generation prompt asks for exactly three. */
 export const AFFIRMATIONS_PER_GRAMMAR = 3;
 
+/** Most lines one facet serves: 48 lines need 24 facets. */
+export const AFFIRMATIONS_PER_FACET = 2;
+
 /** Grammars written at once; the rest wait. */
 export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 

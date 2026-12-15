@@ -232,9 +232,10 @@ written`).
 
 ### Facets, parallel branches and distinctness
 
-- `write_facets` (analytical tier, `writtenFacetsSchema`) asks for up to `linesWanted` facets
-  (3 per grammar), each one an image or idea the brief names, never an invented one, because
-  the subject validator rejects lines written for invented facets. `write_facets` only writes the `facets` channel.
+- `write_facets` (analytical tier, `writtenFacetsSchema`) asks for at least 24 and at most 48 facets for the 16 grammars
+  (one per `AFFIRMATIONS_PER_FACET` lines up to one per line, and never fewer than 3), each one an image or idea the brief names, never an invented one, because
+  the subject validator rejects lines written for invented facets: three early runs that listed 48 or more had 21 to 132 drafts rejected. An answer with fewer distinct
+  names than the minimum counts as a miss, so `InferenceService` asks again, and the thread fails if every attempt falls short. A facet that repeats a name is dropped. `write_facets` only writes the `facets` channel.
 - `assign_facets` (`FacetAssignmentService.assignFacets`, analytical tier, `facetAssignmentSchema`) writes `grammarFacets`. The prompt (`affirmationsAssignFacets`)
   numbers the grammars from 1 in id order, with their names and specifiers, and the facets from 1; it asks for exactly 3 facets per
   grammar that read naturally in the grammar's form, every facet used before any is used twice, and a repeated facet given to grammars far apart in
@@ -265,7 +266,8 @@ written`).
   (`affirmationsRewriteAffirmation`) and has both validators judge it, for up
   to 6 attempts; a call that throws is recorded as `Rewrite of 'text' failed: message` and keeps the line.
   Each rewrite of a round is assigned its own facet (`DistinctnessService.clashRewriteInputs`: the least used,
-  counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one.
+  counting the ones given to the rewrites before it), so parallel rewrites do not all pick the same one, and never one
+  that another line of the same grammar has, so a grammar's 3 lines keep 3 different facets.
   A passing text updates the row in place and the line's text in state, and the rewrite
   names its facet (`facetName`), which tags the line again when it matches a known facet, so the "Facet usage
   so far" the next rewrite reads stays current; a rewrite that

@@ -22,6 +22,7 @@ import {
   AFFIRMATION_MAXIMUM_CONCURRENCY,
   AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATION_RECURSION_LIMIT,
+  AFFIRMATIONS_PER_FACET,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
@@ -80,6 +81,14 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The facets without any that repeats an earlier one's name, since a name is what tells two apart. */
+  private distinctFacets(facets: readonly Facet[]): Facet[] {
+    return facets.filter(
+      ({ name }, index) =>
+        facets.findIndex((facet) => facet.name === name) === index,
+    );
+  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -405,24 +414,34 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Asks the analytical tier for the subject's facets; `assign_facets` hands them to the grammars. */
+  /** Asks the analytical tier for the subject's facets; an answer with too few counts as a miss. */
   async writeFacets(
     state: AffirmationGraphState,
     signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
+    const linesWanted = AFFIRMATIONS_PER_GRAMMAR * state.grammars.length;
+    // Never fewer than one grammar's lines, so each can have its own facet.
+    const minimumFacets = Math.max(
+      AFFIRMATIONS_PER_GRAMMAR,
+      Math.ceil(linesWanted / AFFIRMATIONS_PER_FACET),
+    );
     const messages = this.prompts.affirmationsWriteFacets({
       documentAnalysis: state.documentAnalysis,
-      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
+      linesWanted,
+      minimumFacets,
       subject: state.subject,
     });
     const result = await this.inference.generateStructured(
       "analytical",
-      writtenFacetsSchema,
+      // A refinement stays out of the JSON Schema, where some providers refuse a minimum length.
+      writtenFacetsSchema.refine(
+        ({ facets }) => this.distinctFacets(facets).length >= minimumFacets,
+      ),
       { input: messages, signal },
     );
 
     return {
-      facets: result.output.facets,
+      facets: this.distinctFacets(result.output.facets),
       modelCalls: [
         {
           answer: JSON.stringify(result.output),

@@ -32,7 +32,6 @@ import {
   generatedAffirmationsSchema,
   rewrittenAffirmationSchema,
   validationResultSchema,
-  writtenFacetsSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
@@ -555,7 +554,8 @@ describe(AffirmationGraphService, () => {
           schema,
         ]),
       ).toStrictEqual([
-        ["analytical", writtenFacetsSchema],
+        // The facet schema is built per run, with the minimum for its grammars.
+        ["analytical", expect.any(Object)],
         ["analytical", facetAssignmentSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [

@@ -156,7 +156,8 @@ export interface PromptValidateSubjectInput {
 /** The inputs of the facet writing prompt. */
 export interface PromptWriteFacetsInput {
   readonly documentAnalysis: string;
-  /** How many facets the prompt asks for at least: one per line wanted. */
+  /** How many facets the prompt asks for at most: one per line wanted. */
   readonly linesWanted: number;
+  readonly minimumFacets: number;
   readonly subject: PromptSubject;
 }

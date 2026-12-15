@@ -44,6 +44,33 @@ export class DistinctnessService {
 
   // 🔏 Private Methods
 
+  /** The least-used facet for each rewrite, never one another line of its grammar has or is about to get. */
+  private assignRewriteFacets(
+    rewrites: readonly StoredAffirmation[],
+    lines: readonly StoredAffirmation[],
+    facetUsage: readonly { count: number; facetName: string }[],
+  ): (string | undefined)[] {
+    const usage = facetUsage.map((entry) => ({ ...entry }));
+    const assigned: { facetName: string; grammarId: string }[] = [];
+
+    return rewrites.map(({ grammarId, id }) => {
+      const taken = [...lines.filter((line) => line.id !== id), ...assigned]
+        .filter((line) => line.grammarId === grammarId)
+        .flatMap(({ facetName }) => facetName ?? []);
+      const [facetName] = this.facetAssignment.reserveFacets(usage, 1, taken);
+      const entry = usage.find(
+        (candidate) => candidate.facetName === facetName,
+      );
+
+      if (entry !== undefined) {
+        entry.count += 1;
+        assigned.push({ facetName: entry.facetName, grammarId });
+      }
+
+      return facetName;
+    });
+  }
+
   /** Joins the ids that share a pair or a group into components, each listed once. */
   private connectedIds(links: readonly (readonly string[])[]): string[][] {
     const parents = new Map<string, string>();
@@ -364,28 +391,33 @@ export class DistinctnessService {
     const rewrites = state.clashGroups.flatMap((group) =>
       group.memberIds
         .filter((id) => id !== group.keeperId)
-        .map((id) => ({ group, id })),
+        .map((id) => {
+          const replacing = state.storedAffirmations.find(
+            (line) => line.id === id,
+          );
+          const grammar = state.grammars.find(
+            ({ id: grammarId }) => grammarId === replacing?.grammarId,
+          );
+
+          if (replacing === undefined || grammar === undefined) {
+            throw new Error(`There is no stored affirmation with the id ${id}`);
+          }
+
+          return { grammar, group, replacing };
+        }),
     );
-    const assignedFacetNames = this.facetAssignment.reserveFacets(
+    const assignedFacetNames = this.assignRewriteFacets(
+      rewrites.map(({ replacing }) => replacing),
+      state.storedAffirmations,
       facetUsage,
-      rewrites.length,
     );
 
-    return rewrites.map(({ group, id }, position) => {
-      const replacing = state.storedAffirmations.find((line) => line.id === id);
-      const grammar = state.grammars.find(
-        ({ id: grammarId }) => grammarId === replacing?.grammarId,
-      );
-
-      if (replacing === undefined || grammar === undefined) {
-        throw new Error(`There is no stored affirmation with the id ${id}`);
-      }
-
+    return rewrites.map(({ grammar, group, replacing }, position) => {
       return {
         affirmations,
         assignedFacetName: assignedFacetNames[position],
         avoid: group.memberIds
-          .filter((memberId) => memberId !== id)
+          .filter((memberId) => memberId !== replacing.id)
           .map((memberId) => textOf(memberId)),
         document: state.document,
         documentAnalysis: state.documentAnalysis,

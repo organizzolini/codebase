@@ -215,12 +215,13 @@ export class PromptService {
     );
   }
 
-  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
+  /** Lists a subject's facets from its thematic brief, at most one per line wanted. */
   affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsWriteFacets, {
       ...this.subjectValues(input.subject),
       documentAnalysis: input.documentAnalysis,
       linesWanted: String(input.linesWanted),
+      minimumFacets: String(input.minimumFacets),
     });
   }
 

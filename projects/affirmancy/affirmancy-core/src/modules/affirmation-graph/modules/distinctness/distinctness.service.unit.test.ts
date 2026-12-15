@@ -600,6 +600,43 @@ describe(DistinctnessService, () => {
       ]);
     });
 
+    it("never gives a rewrite a facet another line of its grammar has", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+      const inputs = instance.clashRewriteInputs(
+        distinctnessState({
+          clashGroups: [
+            { keeperId: "d", memberIds: ["d", "a", "b"], reason: "same" },
+          ],
+          facets: [
+            { imagery: "i0", lesson: "l0", name: "Ember" },
+            { imagery: "i1", lesson: "l1", name: "Tide" },
+            { imagery: "i2", lesson: "l2", name: "Stone" },
+          ],
+          grammars: [
+            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+            { emoji: "2", examples: [], id: "two", name: "Two", note: "n" },
+          ],
+          storedAffirmations: [
+            { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
+            { ...stored("b", "one", 2, "I flow"), facetName: "Tide" },
+            { ...stored("c", "one", 3, "I stand"), facetName: "Stone" },
+            { ...stored("d", "two", 1, "We glow"), facetName: "Ember" },
+            { ...stored("e", "two", 2, "We burn"), facetName: "Ember" },
+          ],
+        }),
+      );
+
+      // Tide and Stone are used least, but the first grammar has both.
+      expect(
+        inputs.map(({ assignedFacetName }) => assignedFacetName),
+      ).toStrictEqual(["Ember", "Tide"]);
+    });
+
     it("counts tagged lines per facet, and skips untagged ones", async () => {
       expect.hasAssertions();
 

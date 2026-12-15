@@ -130,20 +130,19 @@ describe(PromptService, () => {
     );
   });
 
-  it("asks for up to as many facets as lines wanted, taken only from the brief", async () => {
+  it("asks for a minimum of facets and at most one per line, taken only from the brief", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsWriteFacets({
       documentAnalysis: "BRIEF TEXT",
       linesWanted: 48,
+      minimumFacets: 24,
       subject: SUBJECT,
     });
 
-    expect(user?.content).toContain("List up to 48 facets");
+    expect(user?.content).toContain("List at least 24 and at most 48 facets");
     expect(user?.content).toContain("BRIEF TEXT");
     expect(user?.content).toContain("Never invent");
-    expect(system?.content).toContain(
-      "Fewer facets are better than invented ones",
-    );
+    expect(system?.content).toContain("never one you add");
   });
 
   it("lists each affirmation under a short number, with its facet when it has one", async () => {
