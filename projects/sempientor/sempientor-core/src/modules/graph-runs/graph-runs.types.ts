@@ -88,8 +88,8 @@ export interface LineRead {
 }
 
 /** A one-off run's thread state: its answer, once made. */
-export interface OnceState<Result extends object> extends BatchState {
-  readonly answer: null | Result;
+export interface OnceState extends BatchState {
+  readonly answer: null | object;
 }
 
 /** `runFile` input: a file, and its per-batch commit. */

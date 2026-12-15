@@ -104,15 +104,6 @@ export interface SurveySemanticSummary {
   /** The axes with their bins and ranges. */
   readonly axes: readonly BinnedAxis[];
 
-  /** Empty cells the run added to the survey. */
-  readonly candidatesCreated: number;
-
-  /** Empty cells the survey already held, left as they were. */
-  readonly candidatesExisting: number;
-
-  /** Cells the survey holds after the run. */
-  readonly candidatesRecorded: number;
-
   /** The empty cells the run recorded or found recorded, best first. */
   readonly cells: readonly RankedCell[];
 
@@ -124,6 +115,15 @@ export interface SurveySemanticSummary {
 
   /** Cells the grid holds. */
   readonly cellsTotal: number;
+
+  /** Empty cells the run added to the survey. */
+  readonly coinagesCreated: number;
+
+  /** Empty cells the survey already held, left as they were. */
+  readonly coinagesExisting: number;
+
+  /** Cells the survey holds after the run. */
+  readonly coinagesRecorded: number;
 
   /** Senses in the domain. */
   readonly domainSize: number;

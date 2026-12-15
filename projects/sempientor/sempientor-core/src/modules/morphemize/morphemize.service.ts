@@ -199,11 +199,12 @@ export class MorphemizeService {
     return decomposition.length;
   }
 
-  /** Upserts the reading as its split of the word, and deletes the positions past its length. */
+  /** Replaces any discovered split at the number, then upserts the reading as that split and deletes the positions past its length. */
   private async writeSplit(
     manager: EntityManager,
     { morphemeIds, split, wordId }: WordSplit,
   ): Promise<void> {
+    await manager.delete(WordMorpheme, { inWiktionary: false, split, wordId });
     await manager.upsert(
       WordMorpheme,
       morphemeIds.map((morphemeId, position) => ({

@@ -17,7 +17,7 @@ import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
-import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
+import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../../../ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "../../../../pronunciation-backfill.module";
@@ -32,7 +32,7 @@ import { scoreTranscription } from "../../score-wordlikeness.utilities";
 import { SurveyPhonotacticModule } from "./survey-phonotactic.module";
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
-import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
+import type { AssayPhasesService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
 import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import type { Model } from "../../../../../model/model.types";
 import type {
@@ -186,7 +186,7 @@ describe(SurveyPhonotacticService, () => {
     expect(found.get("/kæt/")).toStrictEqual(expect.any(String));
     expect(lemmas).toStrictEqual([{ lemma: "cat" }]);
     expect(summary.gaps.map(({ form }) => form)).not.toContain("/kæt/");
-    expect(summary.candidatesOccupied).toBe(summary.sequencesAttested);
+    expect(summary.coinagesOccupied).toBe(summary.sequencesAttested);
     expect(summary.sequencesAttested).toBeGreaterThan(0);
   });
 
@@ -221,7 +221,7 @@ describe(SurveyPhonotacticService, () => {
     expect(found.get("/pæt/")).toBeNull();
     expect(gap?.score).toBe(scoreTranscription(model, "/pæt/").score);
     expect(gap?.unseen).toBe(0);
-    expect(summary.candidatesGap).toBe(summary.gaps.length);
+    expect(summary.coinagesGap).toBe(summary.gaps.length);
     expect(summary.sequencesUnattested).toBe(summary.gaps.length);
     expect(summary.sequencesEnumerated).toBe(
       summary.sequencesAttested + summary.sequencesUnattested,
@@ -282,10 +282,10 @@ describe(SurveyPhonotacticService, () => {
     expect(capped.gaps).toStrictEqual(all.gaps.slice(0, 5));
     expect(capped.truncated).toBe(true);
     expect(capped.sequencesUnattested).toBe(all.sequencesUnattested);
-    expect(capped.candidatesGap).toBe(5);
-    expect(capped.candidatesOccupied).toBe(all.candidatesOccupied);
+    expect(capped.coinagesGap).toBe(5);
+    expect(capped.coinagesOccupied).toBe(all.coinagesOccupied);
     await expect(count("phonotactic_gaps")).resolves.toBe(
-      5 + all.candidatesOccupied,
+      5 + all.coinagesOccupied,
     );
   });
 
@@ -298,14 +298,14 @@ describe(SurveyPhonotacticService, () => {
     const again = await run();
 
     expect(again.surveyId).toBe(first.surveyId);
-    expect(again.candidatesCreated).toBe(0);
-    expect(again.candidatesExisting).toBe(first.candidatesCreated);
+    expect(again.coinagesCreated).toBe(0);
+    expect(again.coinagesExisting).toBe(first.coinagesCreated);
     expect(again.gaps).toStrictEqual(first.gaps);
-    expect(again.candidatesGap).toBe(first.candidatesGap);
-    expect(again.candidatesOccupied).toBe(first.candidatesOccupied);
+    expect(again.coinagesGap).toBe(first.coinagesGap);
+    expect(again.coinagesOccupied).toBe(first.coinagesOccupied);
     await expect(count("surveys")).resolves.toBe(1);
     await expect(count("phonotactic_gaps")).resolves.toBe(
-      first.candidatesCreated,
+      first.coinagesCreated,
     );
   });
 
@@ -318,7 +318,7 @@ describe(SurveyPhonotacticService, () => {
 
     const before = await gapsOf(first.surveyId);
 
-    expect(first.candidatesGap).toBeGreaterThan(0);
+    expect(first.coinagesGap).toBeGreaterThan(0);
     expect(before.get("/pæt/")).toBeNull();
 
     // A new word pronounced as the recorded gap /pæt/ joins the lexicon.
@@ -344,13 +344,13 @@ describe(SurveyPhonotacticService, () => {
     expect(again.surveyId).toBe(first.surveyId);
     expect(found.get("/pæt/")).toStrictEqual(expect.any(String));
     expect(again.gaps.map(({ form }) => form)).not.toContain("/pæt/");
-    expect(again.candidatesGap).toBe(first.candidatesGap - 1);
-    expect(again.candidatesOccupied).toBe(first.candidatesOccupied + 1);
+    expect(again.coinagesGap).toBe(first.coinagesGap - 1);
+    expect(again.coinagesOccupied).toBe(first.coinagesOccupied + 1);
     expect(stored).toStrictEqual({
-      gap: again.candidatesGap,
-      occupied: again.candidatesOccupied,
+      gap: again.coinagesGap,
+      occupied: again.coinagesOccupied,
     });
-    expect(again.candidatesCreated).toBe(0);
+    expect(again.coinagesCreated).toBe(0);
   });
 
   it("keeps only the latest run's rows: a form that leaves the inventory is pruned, and the counts agree", async () => {
@@ -389,13 +389,13 @@ describe(SurveyPhonotacticService, () => {
     expect(again.surveyId).toBe(first.surveyId);
     expect(stored.has("/pæt/")).toBe(false);
     expect(counted).toStrictEqual({
-      gap: again.candidatesGap,
-      occupied: again.candidatesOccupied,
+      gap: again.coinagesGap,
+      occupied: again.coinagesOccupied,
     });
     expect(storedGaps.map(({ form }) => form)).toStrictEqual(
       again.gaps.map(({ form }) => form).toSorted(),
     );
-    expect(again.candidatesGap).toBe(again.gaps.length);
+    expect(again.coinagesGap).toBe(again.gaps.length);
   });
 
   it("canonicalizes the parameters, so spelling out the defaults finds the same survey", async () => {
@@ -452,7 +452,7 @@ describe(SurveyPhonotacticService, () => {
     const rare = await run({ minimumCount: 1_000 });
 
     expect(rare.sequencesEnumerated).toBe(0);
-    expect(rare.candidatesCreated).toBe(0);
+    expect(rare.coinagesCreated).toBe(0);
   });
 
   it("leaves every sequence a gap when no pronunciation remains", async () => {
@@ -464,8 +464,8 @@ describe(SurveyPhonotacticService, () => {
     const summary = await run();
 
     expect(summary.sequencesAttested).toBe(0);
-    expect(summary.candidatesOccupied).toBe(0);
-    expect(summary.candidatesGap).toBeGreaterThan(0);
+    expect(summary.coinagesOccupied).toBe(0);
+    expect(summary.coinagesGap).toBeGreaterThan(0);
   });
 
   it("is rejected by the assay command's service, which judges spellings", async () => {
@@ -474,7 +474,7 @@ describe(SurveyPhonotacticService, () => {
     await learnFixtures();
 
     const { surveyId } = await run();
-    const meaning = createMock<BlockMeaningService>();
+    const meaning = createMock<AssayPhasesService>();
     const assay = new AssaySurveyService(
       database.dataSource,
       createMock<GraphRunsService>(),

@@ -17,7 +17,7 @@ import {
   removeLineFiles,
   writeStreamFile,
 } from "../../../../../../../testing/line-files";
-import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/assay-survey/assay-survey.service";
+import { AssaySurveyService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/assay-survey.service";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
 import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
 import { IngestionModule } from "../../../../../ingestion/ingestion.module";
@@ -29,7 +29,7 @@ import { ReduceDomainService } from "../../reduce-domain.service";
 
 import { SurveySemanticService } from "./survey-semantic.service";
 
-import type { BlockMeaningService } from "../../../../../cluster-affix-senses/modules/compose-candidates/modules/assay-candidates/modules/block-meaning/block-meaning.service";
+import type { AssayPhasesService } from "../../../../../cluster-affix-senses/modules/compose-coinages/modules/assay-survey/modules/assay-phases/assay-phases.service";
 import type { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import type { Model } from "../../../../../model/model.types";
 import type { AxisInput } from "../../reduce-domain.types";
@@ -242,12 +242,12 @@ describe(SurveySemanticService, () => {
       surveys: 1,
     });
     expect(summary).toMatchObject({
-      candidatesCreated: 8,
-      candidatesExisting: 0,
-      candidatesRecorded: 8,
       cellsEmpty: 8,
       cellsOccupied: 8,
       cellsTotal: 16,
+      coinagesCreated: 8,
+      coinagesExisting: 0,
+      coinagesRecorded: 8,
       domainSize: 8,
       truncated: false,
     });
@@ -312,9 +312,9 @@ describe(SurveySemanticService, () => {
       SQUARE_CELLS.slice(0, 3),
     );
     expect(summary).toMatchObject({
-      candidatesCreated: 3,
-      candidatesRecorded: 3,
       cellsEmpty: 8,
+      coinagesCreated: 3,
+      coinagesRecorded: 3,
       truncated: true,
     });
   });
@@ -328,15 +328,15 @@ describe(SurveySemanticService, () => {
 
     expect(again.surveyId).toBe(first.surveyId);
     expect(again).toMatchObject({
-      candidatesCreated: 0,
-      candidatesExisting: 3,
-      candidatesRecorded: 3,
+      coinagesCreated: 0,
+      coinagesExisting: 3,
+      coinagesRecorded: 3,
     });
     expect(third.surveyId).toBe(first.surveyId);
     expect(third).toMatchObject({
-      candidatesCreated: 2,
-      candidatesExisting: 3,
-      candidatesRecorded: 5,
+      coinagesCreated: 2,
+      coinagesExisting: 3,
+      coinagesRecorded: 5,
     });
     await expect(formsOf(first.surveyId)).resolves.toStrictEqual(
       SQUARE_CELLS.slice(0, 5),
@@ -381,9 +381,9 @@ describe(SurveySemanticService, () => {
       "first:2/4 | second:2/4",
     );
     expect(second).toMatchObject({
-      candidatesCreated: 1,
-      candidatesExisting: 7,
-      candidatesRecorded: 9,
+      coinagesCreated: 1,
+      coinagesExisting: 7,
+      coinagesRecorded: 9,
     });
     expect(forms).toContain("first:2/4 | second:2/4");
     expect(forms).toContain("first:3/4 | second:2/4");
@@ -396,11 +396,11 @@ describe(SurveySemanticService, () => {
     const summary = await survey.surveySemantic(input({ size: 1 }));
 
     expect(summary).toMatchObject({
-      candidatesCreated: 0,
-      candidatesRecorded: 0,
       cellsEmpty: 0,
       cellsOccupied: 1,
       cellsTotal: 1,
+      coinagesCreated: 0,
+      coinagesRecorded: 0,
       domainSize: 1,
       truncated: false,
     });
@@ -444,7 +444,7 @@ describe(SurveySemanticService, () => {
       expect.hasAssertions();
 
       const { surveyId } = await survey.surveySemantic(input());
-      const meaning = createMock<BlockMeaningService>();
+      const meaning = createMock<AssayPhasesService>();
       const assay = new AssaySurveyService(
         database.dataSource,
         createMock<GraphRunsService>(),

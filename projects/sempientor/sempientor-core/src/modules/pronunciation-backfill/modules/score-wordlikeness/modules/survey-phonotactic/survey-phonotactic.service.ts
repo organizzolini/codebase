@@ -5,7 +5,7 @@ import { DataSource } from "@codebase/sempientor-db";
 import {
   BATCH_SIZE,
   SURVEY_MARKER,
-} from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
+} from "../../../../../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 import {
   LEARN_LANGUAGE,
   PAGE_SIZE,
@@ -177,10 +177,10 @@ export class SurveyPhonotacticService {
       );
 
       return {
-        candidatesCreated: created,
-        candidatesExisting: rows.length - created,
-        candidatesGap: gap,
-        candidatesOccupied: occupied,
+        coinagesCreated: created,
+        coinagesExisting: rows.length - created,
+        coinagesGap: gap,
+        coinagesOccupied: occupied,
         gaps,
         occupantsSkipped: skipped,
         sequencesAttested: attested.length,

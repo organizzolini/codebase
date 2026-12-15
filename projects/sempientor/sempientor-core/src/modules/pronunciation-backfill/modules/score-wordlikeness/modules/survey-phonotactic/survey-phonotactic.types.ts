@@ -68,16 +68,16 @@ export type SurveyPhonotacticInput = z.input<
 /** What one phonotactic survey run did. */
 export interface SurveyPhonotacticSummary {
   /** Gap rows the run added to the survey. */
-  readonly candidatesCreated: number;
+  readonly coinagesCreated: number;
 
   /** Forms the survey already held, left as they were. */
-  readonly candidatesExisting: number;
+  readonly coinagesExisting: number;
 
   /** Forms of the survey no attested word occupies, after the run. */
-  readonly candidatesGap: number;
+  readonly coinagesGap: number;
 
   /** Forms of the survey an attested word occupies, after the run. */
-  readonly candidatesOccupied: number;
+  readonly coinagesOccupied: number;
 
   /** The gaps recorded, highest score first. */
   readonly gaps: RankedGap[];

@@ -453,6 +453,47 @@ describe(MorphemizeService, () => {
     await expect(countOf("word_morphemes")).resolves.toBe(2);
   });
 
+  it("replaces a discovered split with the stated one that lands on its number, members included", async () => {
+    expect.hasAssertions();
+
+    const one = withTemplates("undoable", "adj", [affix("un-", "doable")]);
+    const two = withTemplates("undoable", "adj", [
+      affix("un-", "doable"),
+      affix("undo", "-able"),
+    ]);
+
+    await morphemize.morphemizeFile(await writeLinesFile([one]));
+    await database.dataSource.query(
+      `with w as (
+         select id from words
+          where lemma = 'undoable' and part_of_speech = 'adj' and etymology_number = 1),
+       m as (
+         insert into morphemes (form, kind)
+         values ('tion', 'suffix'), ('cart', 'root') returning id, form),
+       placed as (
+         insert into word_morphemes (word_id, morpheme_id, position, split, in_wiktionary)
+         select w.id, m.id, case m.form when 'tion' then 0 else 1 end, 2, false
+           from w cross join m returning id, position),
+       s as (
+         insert into morpheme_senses (morpheme_id, position, selected_parts_of_speech)
+         select id, 0, '{}' from m where form = 'tion' returning id)
+       insert into morpheme_sense_members (sense_id, word_morpheme_id)
+       select s.id, placed.id from s cross join placed where placed.position = 0`,
+    );
+
+    await expect(countOf("morpheme_sense_members")).resolves.toBe(1);
+
+    await morphemize.morphemizeFile(await writeLinesFile([two]));
+
+    await expect(countOf("morpheme_sense_members")).resolves.toBe(0);
+    await expect(splitsOf("undoable", "adj")).resolves.toStrictEqual([
+      expect.objectContaining({ form: "un", inWiktionary: true, split: 1 }),
+      expect.objectContaining({ form: "doable", inWiktionary: true, split: 1 }),
+      expect.objectContaining({ form: "undo", inWiktionary: true, split: 2 }),
+      expect.objectContaining({ form: "able", inWiktionary: true, split: 2 }),
+    ]);
+  });
+
   it("reclassifies a morpheme without leaving the old kind's row behind", async () => {
     expect.hasAssertions();
 

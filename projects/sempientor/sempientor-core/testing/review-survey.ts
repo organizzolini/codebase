@@ -3,7 +3,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 
 import { ClusterAffixSensesService } from "../src/modules/cluster-affix-senses/cluster-affix-senses.service";
-import { ComposeCandidatesService } from "../src/modules/cluster-affix-senses/modules/compose-candidates/compose-candidates.service";
+import { ComposeCoinagesService } from "../src/modules/cluster-affix-senses/modules/compose-coinages/compose-coinages.service";
 import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
 import { IngestionService } from "../src/modules/ingestion/ingestion.service";
 import { DiscoverAffixesService } from "../src/modules/morphemize/modules/discover-affixes/discover-affixes.service";
@@ -120,8 +120,8 @@ export async function seedReviewSurvey(
     .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
 
   const composed = await database.module
-    .get(ComposeCandidatesService)
-    .composeCandidates();
+    .get(ComposeCoinagesService)
+    .composeCoinages();
 
   return composed.surveyId;
 }

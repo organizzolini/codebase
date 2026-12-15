@@ -6,7 +6,7 @@ import {
   BATCH_SIZE,
   SEMANTIC_SURVEY_MARKER,
   SURVEY_SQL,
-} from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
+} from "../../../../../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 import { ReduceDomainService } from "../../reduce-domain.service";
 
 import {
@@ -98,13 +98,13 @@ export class SurveySemanticService {
 
       return {
         axes: ranking.axes,
-        candidatesCreated: created,
-        candidatesExisting: ranking.ranked.length - created,
-        candidatesRecorded: count,
         cells: ranking.ranked,
         cellsEmpty: ranking.empty,
         cellsOccupied: ranking.occupied,
         cellsTotal: ranking.cells,
+        coinagesCreated: created,
+        coinagesExisting: ranking.ranked.length - created,
+        coinagesRecorded: count,
         domainSize: subspace.points.length,
         surveyId,
         truncated: ranking.empty > limit,

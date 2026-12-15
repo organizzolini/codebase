@@ -129,7 +129,7 @@ export class GraphRunsService {
       argumentsKey: stableHash(input),
       command,
     });
-    const graph = await this.batchLoop<OnceState<object>>({
+    const graph = await this.batchLoop<OnceState>({
       nextBatch: async ({ answer: recorded }) => {
         await Promise.resolve();
 
