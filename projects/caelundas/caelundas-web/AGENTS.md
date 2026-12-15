@@ -654,6 +654,17 @@ month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
 focusable by themselves.
 
+### Checking a refactor against main
+
+A refactor should change nothing on screen, so compare it with `main` tab by
+tab. Run `main` from a detached worktree on other ports against the same
+database: its API with `CAELUNDAS_API_PORT`, its own Lightship port and
+`CAELUNDAS_API_CORS_ORIGINS` naming the second web port, and its web app with
+`VITE_CAELUNDAS_API_URL` pointing there. Open the same link in both, wait until
+the text holds still with nothing `aria-busy`, and compare a hash of
+`document.body.innerText` and every `aria-label`. Bring each tab to the front
+before measuring: a background tab windows the timeline differently.
+
 ## Key files
 
 - [src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts](src/components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
