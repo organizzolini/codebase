@@ -5,9 +5,11 @@ import {
   ConfigurationModule,
   ConfigurationService,
   DEFAULT_MAXIMUM_DEPTH,
+} from "@callidescope/input";
+import {
   ProjectConfigurationMissingError,
   ProjectTsconfigPathRequiredError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,12 +18,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { LimitsService } from "./limits.service";
 
 import type {
-  CallidescopeConfiguration,
-  CallidescopeLimits,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
+import type {
+  CallidescopeConfiguration,
+  CallidescopeLimits,
+} from "@callidescope/interface";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { MockInstance } from "vitest";
 

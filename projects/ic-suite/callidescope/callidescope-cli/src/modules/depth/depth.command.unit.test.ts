@@ -6,8 +6,8 @@ import {
   ConfigurationModule,
   ConfigurationService,
   flagResolutionError,
-  ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/input";
+import { ProjectConfigurationFieldNotPermittedError } from "@callidescope/interface";
 import { AddressReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import {
@@ -431,6 +431,8 @@ describe(DepthCommand, () => {
   it("reports a refused project configuration instead of crashing", async () => {
     const error = new ProjectConfigurationFieldNotPermittedError({
       field: "excludeFrom",
+      permittedFields:
+        "entryPoints, exclude, limits, write.markdown, and write.mermaid",
       project: "packages/thing",
     });
 

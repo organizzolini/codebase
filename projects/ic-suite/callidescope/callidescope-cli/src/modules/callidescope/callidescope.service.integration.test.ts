@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { ProgramConfigurationError } from "@callidescope/core";
-import { ProjectTsconfigPathRequiredError } from "@callidescope/input";
+import { ProjectTsconfigPathRequiredError } from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {

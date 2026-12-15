@@ -35,12 +35,15 @@ import type {
 } from "@callidescope/core";
 import type {
   CallidescopeLimitOverrides,
-  CallidescopeLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
 } from "@callidescope/input";
-import type { CallableId, CallGraphSummary } from "@callidescope/interface";
+import type {
+  CallableId,
+  CallGraphSummary,
+  CallidescopeLimits,
+} from "@callidescope/interface";
 
 /**
  * Runs one trace of a workspace, from each project's tsconfig to findings.

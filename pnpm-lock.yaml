@@ -790,6 +790,9 @@ importers:
       '@callidescope/input':
         specifier: workspace:*
         version: link:projects/ic-suite/callidescope/callidescope-input
+      '@callidescope/interface':
+        specifier: workspace:*
+        version: link:projects/ic-suite/callidescope/callidescope-interface
       '@callidescope/nx':
         specifier: workspace:*
         version: link:projects/ic-suite/callidescope/callidescope-nx

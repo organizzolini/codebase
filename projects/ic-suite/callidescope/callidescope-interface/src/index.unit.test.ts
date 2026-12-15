@@ -24,10 +24,29 @@ const location: SourceLocation = {
 };
 
 describe("@callidescope/interface", () => {
-  it("exports the service module components", () => {
-    expect(Object.keys(core)).toStrictEqual([
+  it("exports what a user meets, plus the service module components", () => {
+    expect(Object.keys(core).toSorted()).toStrictEqual([
+      "CALLIDESCOPE_OUTPUT_FORMATS",
+      "CHECK_BREADTH",
+      "CHECK_COMPONENT_BREADTH",
+      "CHECK_COMPONENT_DEPTH",
+      "CHECK_DEPTH",
+      "CHECK_DOM_BREADTH",
+      "CHECK_DOM_DEPTH",
+      "CHECK_NAMES",
+      "CHECK_REPORTS",
       "CallidescopeInterfaceModule",
       "CallidescopeInterfaceService",
+      "ConfigurationFileNotFoundError",
+      "ConfigurationPathRequiredError",
+      "ProjectConfigurationError",
+      "ProjectConfigurationFieldNotPermittedError",
+      "ProjectConfigurationIncompleteError",
+      "ProjectConfigurationMissingError",
+      "ProjectConfigurationPathMissingError",
+      "ProjectConfigurationPathRequiredError",
+      "ProjectTsconfigPathRequiredError",
+      "UnknownConfigurationFileTypeError",
     ]);
   });
 

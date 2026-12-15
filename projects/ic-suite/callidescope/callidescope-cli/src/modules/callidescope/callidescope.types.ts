@@ -8,13 +8,16 @@ import type {
 } from "@callidescope/core";
 import type {
   CallidescopeLimitOverrides,
-  CallidescopeLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/input";
-import type { CallableId, CallGraphResult } from "@callidescope/interface";
+import type {
+  CallableId,
+  CallGraphResult,
+  CallidescopeLimits,
+} from "@callidescope/interface";
 
 /** What analyzing one run's callables produced. */
 export interface AnalyzeOutcome {

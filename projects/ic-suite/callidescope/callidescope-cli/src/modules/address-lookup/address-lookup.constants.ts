@@ -1,7 +1,7 @@
 import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 
 // 🔐 Private Constants
 

@@ -6,6 +6,7 @@
   "description": "",
   "devDependencies": {
     "@callidescope/input": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@callidescope/nx": "workspace:*",
     "@codebase/configuration": "workspace:*",
     "@codebase/observability": "workspace:*",

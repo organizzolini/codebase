@@ -1,7 +1,7 @@
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import type { CallidescopeConfiguration } from "@callidescope/input";
+import type { CallidescopeConfiguration } from "@callidescope/interface";
 
 /**
  * The same injected hop as `injected-dependency`, across a package boundary.

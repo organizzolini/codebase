@@ -3,12 +3,14 @@ import path from "node:path";
 import { AddressService, ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationModule,
-  ConfigurationPathRequiredError,
   ConfigurationService,
   InputError,
+} from "@callidescope/input";
+import {
+  ConfigurationPathRequiredError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -1026,6 +1028,8 @@ describe(CallidescopeCommand, () => {
     callidescopeService.trace.mockImplementation(() => {
       throw new ProjectConfigurationFieldNotPermittedError({
         field: "write.json",
+        permittedFields:
+          "entryPoints, exclude, limits, write.markdown, and write.mermaid",
         project: "broken",
       });
     });

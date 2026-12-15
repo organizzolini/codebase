@@ -37,13 +37,15 @@ import { CallidescopeService } from "./callidescope.service";
 
 import type { FixtureServices } from "../../../testing/programs";
 import type {
-  CallidescopeLimits,
   LoadedProjectConfiguration,
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
-import type { CallGraphResult } from "@callidescope/interface";
+import type {
+  CallGraphResult,
+  CallidescopeLimits,
+} from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

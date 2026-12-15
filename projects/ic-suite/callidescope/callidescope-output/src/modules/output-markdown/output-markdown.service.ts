@@ -15,7 +15,7 @@ import type {
   SyncMarkdownArguments,
   WrapInAnchorsArguments,
 } from "./output-markdown.types";
-import type { MarkdownAnchorHelpers } from "@callidescope/input";
+import type { MarkdownAnchorHelpers } from "@callidescope/interface";
 
 /**
  * Splices a generated block into a markdown file, between two anchors.

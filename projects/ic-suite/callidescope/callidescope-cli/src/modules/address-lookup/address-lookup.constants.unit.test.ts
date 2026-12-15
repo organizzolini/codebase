@@ -1,7 +1,7 @@
 import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 import { describe, expect, it } from "vitest";
 
 import { isRefusedProjectConfiguration } from "./address-lookup.constants";
@@ -23,6 +23,8 @@ describe(isRefusedProjectConfiguration, () => {
       isRefusedProjectConfiguration(
         new ProjectConfigurationFieldNotPermittedError({
           field: "excludeFrom",
+          permittedFields:
+            "entryPoints, exclude, limits, write.markdown, and write.mermaid",
           project: "packages/thing",
         }),
       ),

@@ -1,8 +1,3 @@
-import { Injectable } from "@nestjs/common";
-
-import { flagResolutionError } from "../flag-resolution/flag-resolution.constants";
-import { FlagResolutionService } from "../flag-resolution/flag-resolution.service";
-
 import {
   CHECK_BREADTH,
   CHECK_COMPONENT_BREADTH,
@@ -12,9 +7,13 @@ import {
   CHECK_DOM_DEPTH,
   CHECK_NAMES,
   CHECK_REPORTS,
-  CHECK_SEPARATOR,
-  DESTINATION_FLAG_NAMES,
-} from "./run-plan.constants";
+} from "@callidescope/interface";
+import { Injectable } from "@nestjs/common";
+
+import { flagResolutionError } from "../flag-resolution/flag-resolution.constants";
+import { FlagResolutionService } from "../flag-resolution/flag-resolution.service";
+
+import { CHECK_SEPARATOR, DESTINATION_FLAG_NAMES } from "./run-plan.constants";
 
 import type { ConfigurationFileReader } from "../configuration/configuration-file.types";
 import type {

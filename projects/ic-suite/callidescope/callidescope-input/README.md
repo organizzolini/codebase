@@ -27,7 +27,7 @@ project's own file is read from the path the workspace configuration's required
 searched for, so no file name is assumed and nothing is found by walking up.
 
 ```ts
-import { type CallidescopeConfiguration } from "@callidescope/input";
+import { type CallidescopeConfiguration } from "@callidescope/interface";
 
 const callidescopeConfiguration: CallidescopeConfiguration = {
   excludeFrom: ["configuration/ic-suite/.callidescopeignore"],
@@ -559,8 +559,10 @@ from the JSON entirely rather than present and null.
 ## Exports
 
 `ConfigurationModule` and `ConfigurationService` for NestJS consumers, the zod
-schema and every default constant, and the type surface — both the configuration
-types and the `CallGraphResult` types that define the JSON report's shape.
+schema and every default constant, and the types of what a run resolves. The
+configuration types, hook types, `--check` and format names, errors, and the
+`CallGraphResult` types that define the JSON report's shape live in
+[`@callidescope/interface`](../callidescope-interface/README.md).
 
 `loadConfiguration` does the file I/O; `resolveConfiguration` is pure
 defaulting. They are split so that a host embedding callidescope can hand over a

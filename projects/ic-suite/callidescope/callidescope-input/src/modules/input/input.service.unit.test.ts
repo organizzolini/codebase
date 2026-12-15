@@ -1,3 +1,8 @@
+import {
+  ConfigurationPathRequiredError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+} from "@callidescope/interface";
 import prompts from "prompts";
 import {
   afterEach,
@@ -12,11 +17,6 @@ import {
 import { overrideEnvironment } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  ConfigurationPathRequiredError,
-  ProjectConfigurationPathRequiredError,
-  ProjectTsconfigPathRequiredError,
-} from "./input.constants";
 import { InputService } from "./input.service";
 
 // The shared setup mocks `prompts`, so no test ever reaches for a terminal.

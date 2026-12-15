@@ -1,13 +1,12 @@
+import {
+  ConfigurationPathRequiredError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+} from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 import prompts from "prompts";
 
-import {
-  ConfigurationPathRequiredError,
-  missingInputError,
-  ProjectConfigurationPathRequiredError,
-  ProjectTsconfigPathRequiredError,
-  promptCancelledError,
-} from "./input.constants";
+import { missingInputError, promptCancelledError } from "./input.constants";
 
 import type { PromptRunner } from "./input.types";
 

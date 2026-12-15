@@ -13,10 +13,8 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { MissingMarkdownPathError } from "./output-markdown.constants";
 import { OutputMarkdownService } from "./output-markdown.service";
 
-import type {
-  ResolvedCallidescopeMarkdownOutputConfiguration,
-  WriteMarkdownOutput,
-} from "@callidescope/input";
+import type { ResolvedCallidescopeMarkdownOutputConfiguration } from "@callidescope/input";
+import type { WriteMarkdownOutput } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

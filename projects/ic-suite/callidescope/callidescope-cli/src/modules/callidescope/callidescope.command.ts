@@ -1,11 +1,11 @@
 import { AddressService } from "@callidescope/core";
 import {
-  CHECK_NAMES,
   ConfigurationService,
   DEFAULT_JSON_INDENTATION,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/input";
+import { CHECK_NAMES } from "@callidescope/interface";
 import {
   MarkdownReportService,
   OutputJsonService,
@@ -30,11 +30,13 @@ import { CallidescopeService } from "./callidescope.service";
 import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   CallidescopeCommandOptions,
-  CallidescopeOutputFormat,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
-import type { CallGraphResult } from "@callidescope/interface";
+import type {
+  CallGraphResult,
+  CallidescopeOutputFormat,
+} from "@callidescope/interface";
 import type { LogData } from "@codebase/observability";
 
 /**

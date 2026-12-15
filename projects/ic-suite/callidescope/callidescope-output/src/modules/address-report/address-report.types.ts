@@ -4,8 +4,11 @@ import type {
   CallableDirectCalls,
   CallAddressTreeResult,
 } from "@callidescope/core";
-import type { CallidescopeOutputFormat } from "@callidescope/input";
-import type { CallableId, SourceLocation } from "@callidescope/interface";
+import type {
+  CallableId,
+  CallidescopeOutputFormat,
+  SourceLocation,
+} from "@callidescope/interface";
 
 /** One callable's direct callers and callees, without the run-level format. */
 export interface BreadthReport {

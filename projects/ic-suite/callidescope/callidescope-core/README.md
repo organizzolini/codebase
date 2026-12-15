@@ -4,10 +4,11 @@
 
 **Builds the call graph from traced TypeScript source and measures its depth and breadth.**
 
-This package is the leaf of the
+This package is the analysis layer of the
 [`@callidescope/cli`](../callidescope-cli/README.md) package graph: it depends
-only on [`@callidescope/input`](../callidescope-input/README.md)
-and `@codebase/observability`, and nothing here reaches into
+on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
+leaf, [`@callidescope/input`](../callidescope-input/README.md), and
+`@codebase/observability`, and nothing here reaches into
 [`@callidescope/output`](../callidescope-output/README.md).
 
 ```bash

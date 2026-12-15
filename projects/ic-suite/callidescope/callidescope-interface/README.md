@@ -5,7 +5,8 @@
 **The domain vocabulary every other Callidescope package speaks.**
 
 This package is the contracts leaf of the Callidescope spine: it declares what a
-run produces — call graphs, stacks, frames, findings — and depends on nothing.
+run produces — call graphs, stacks, frames, findings — and what a user writes and
+reads, and depends on nothing.
 It holds no service and no NestJS module, so importing a result type never drags
 a configuration loader or a TypeScript program behind it.
 
@@ -22,6 +23,11 @@ npm install --save-dev @callidescope/interface
 - **`react`** — component and DOM findings; each `ReactResult` carries the Nx
   project that owns its root, so a scoped gate need not infer ownership from a
   source path
+- **`configuration`** — what a user writes: `CallidescopeConfiguration`, its
+  project and write shapes, and the `render` and `writeBlock` hook types with
+  their arguments
+- **`constants`** — the `--check` names, the output format names, and the errors
+  a configuration or command line can raise
 
 **What belongs here.** A type or value goes in this package only if a user meets it: what they write (the config shape, hook signatures), what they are handed (hook arguments, the JSON result shape, verdicts), or what they see (anchor markers, check names, format names, error classes). Every other type lives in the lowest package that uses it.
 

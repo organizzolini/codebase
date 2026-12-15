@@ -3,13 +3,16 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  ConfigurationFileNotFoundError,
+  UnknownConfigurationFileTypeError,
+} from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
 
 import {
   callidescopeConfigurationSchema,
-  ConfigurationFileNotFoundError,
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
   DEFAULT_JSON_INDENTATION,
@@ -19,15 +22,9 @@ import {
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
-  UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
 
 import type {
-  CallidescopeConfiguration,
-  CallidescopeEntryPoints,
-  CallidescopeLimits,
-  CallidescopeMarkdownOutputConfiguration,
-  CallidescopeWriteConfiguration,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
   ResolvedCallidescopeConfiguration,
@@ -36,6 +33,13 @@ import type {
   ResolvedCallidescopeLimits,
   ResolvedCallidescopeMarkdownOutputConfiguration,
 } from "./configuration.types";
+import type {
+  CallidescopeConfiguration,
+  CallidescopeEntryPoints,
+  CallidescopeLimits,
+  CallidescopeMarkdownOutputConfiguration,
+  CallidescopeWriteConfiguration,
+} from "@callidescope/interface";
 
 /**
  * Loads, validates, and normalizes callidescope configuration files.

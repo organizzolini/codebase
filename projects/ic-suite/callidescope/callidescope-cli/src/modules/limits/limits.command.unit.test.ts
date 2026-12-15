@@ -1,11 +1,10 @@
 import { ProgramConfigurationError } from "@callidescope/core";
+import { ConfigurationModule, InputError } from "@callidescope/input";
 import {
-  ConfigurationModule,
   ConfigurationPathRequiredError,
-  InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -136,6 +135,8 @@ describe(LimitsCommand, () => {
       "a project configuration setting a workspace-only field",
       new ProjectConfigurationFieldNotPermittedError({
         field: "output",
+        permittedFields:
+          "entryPoints, exclude, limits, write.markdown, and write.mermaid",
         project: "packages/alpha",
       }),
       "🔬 Rejected a project configuration",

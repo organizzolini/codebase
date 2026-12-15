@@ -2,10 +2,12 @@
 
 import type {
   CallidescopeLimitOverrides,
-  CallidescopeLimits,
-  CallidescopeOutputFormat,
   ResolvedCallidescopeConfiguration,
 } from "../configuration/configuration.types";
+import type {
+  CallidescopeLimits,
+  CallidescopeOutputFormat,
+} from "@callidescope/interface";
 
 /** Lookup options `depth` and `breadth` take, scoped to one workspace. */
 export interface AddressCommandOptions {
