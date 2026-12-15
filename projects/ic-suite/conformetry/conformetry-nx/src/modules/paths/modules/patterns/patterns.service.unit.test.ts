@@ -95,7 +95,7 @@ describe(PatternsService, () => {
       ["src/[ab]/x", "src"],
       ["src/a?/x", "src"],
     ])(
-      "stops %s at its first glob segment, extglobs included",
+      "stops %s at its first glob segment, extended globs included",
       (pattern, expected) => {
         expect(service.staticDirectoryPrefix(pattern)).toBe(expected);
       },
