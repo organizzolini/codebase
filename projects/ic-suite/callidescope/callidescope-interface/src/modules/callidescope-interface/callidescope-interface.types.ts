@@ -11,6 +11,12 @@ export interface CallableBreadthReport {
   readonly signature: CallableSignature | undefined;
 }
 
+/** The direct callees and direct callers of one addressed callable. */
+export interface CallableDirectCalls {
+  readonly callees: readonly CallableReference[];
+  readonly callers: readonly CallableReference[];
+}
+
 /** What the documentation comment above a callable says. */
 export interface CallableDocumentation {
   readonly isDeprecated: boolean;
@@ -56,12 +62,33 @@ export interface CallableParameter {
   readonly type: string;
 }
 
+/** One callable named alongside where it is declared. */
+export interface CallableReference {
+  readonly displayName: string;
+  readonly id: CallableId;
+  readonly location: SourceLocation;
+}
+
 /** What a callable takes and gives back. */
 export interface CallableSignature {
   readonly parameters: readonly CallableParameter[];
   readonly returnType: string;
   /** The whole signature on one line, as TypeScript writes it. Kept because it renders destructured parameters better than the parts. */
   readonly text: string;
+}
+
+/** One simple path traced above or below an addressed callable. */
+export interface CallAddressStack {
+  readonly frames: readonly StackFrame[];
+  /** True when a frame on this path holds an unresolved call, so the path is a floor rather than the full picture. */
+  readonly isLowerBound: boolean;
+}
+
+/** Every path traced in one direction, and whether the walk was capped. */
+export interface CallAddressTreeResult {
+  readonly stacks: readonly CallAddressStack[];
+  /** True when `MAXIMUM_CALL_ADDRESS_STACKS` was reached before the walk finished. */
+  readonly truncated: boolean;
 }
 
 /** One caller-to-callee edge, produced by one call site. */

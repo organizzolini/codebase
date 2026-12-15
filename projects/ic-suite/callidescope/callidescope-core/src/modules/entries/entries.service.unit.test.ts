@@ -23,8 +23,10 @@ import { EntriesService } from "./entries.service";
 import type { DiscoveredCallable } from "../callables/callables.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
 import type { EntryPointCollection } from "./entries.types";
-import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
-import type { EntryPointKind } from "@callidescope/interface";
+import type {
+  EntryPointKind,
+  ResolvedCallidescopeEntryPoints,
+} from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

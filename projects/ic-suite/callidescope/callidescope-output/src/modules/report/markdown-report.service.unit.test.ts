@@ -1,4 +1,7 @@
-import { buildSourceLocation } from "@callidescope/interface/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -6,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
-  buildReactResult,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -20,10 +22,11 @@ import {
   NO_LIMIT_LABEL,
 } from "./report.constants";
 
-import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableBreadthReport,
   CallStack,
+  ProjectLimits,
+  ProjectLimitsLookup,
   ProjectReport,
 } from "@callidescope/interface";
 

@@ -4,9 +4,9 @@
 
 **Renders call-graph findings into markdown, mermaid, and JSON output formats.**
 
-This package sits between
-[`@callidescope/core`](../callidescope-core/README.md), which it depends on
-for the shapes it renders, and
+This package depends only on
+[`@callidescope/interface`](../callidescope-interface/README.md), which holds
+the shapes it renders, and receives everything else as arguments from
 [`@callidescope/cli`](../callidescope-cli/README.md), which orchestrates a run
 and hands this package the findings.
 
@@ -19,7 +19,7 @@ npm install --save-dev @callidescope/output
 - **`output-markdown`** — anchored-block splicing into markdown files
 - **`output-json`** — JSON file output
 - **`report`** — assembles findings, as markdown or a mermaid diagram, into the reportable shape
-- **`project-reports`** — per-project report sections, scoping a run's findings to the project each one came from
+- **`project-reports`** — picks the findings each project owns, judged against its own limits
 
 ## Test
 

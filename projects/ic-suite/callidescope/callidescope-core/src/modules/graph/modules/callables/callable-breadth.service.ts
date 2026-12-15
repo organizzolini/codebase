@@ -4,12 +4,14 @@ import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type {
   BreadthMeasurement,
   CallableBreadth,
-  CallableDirectCalls,
-  CallableReference,
   CallGraph,
   MeasureBreadthArguments,
 } from "./callable-graph.types";
-import type { CallableId } from "@callidescope/interface";
+import type {
+  CallableDirectCalls,
+  CallableId,
+  CallableReference,
+} from "@callidescope/interface";
 
 /**
  * Measures how many distinct callables each callable calls directly.

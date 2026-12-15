@@ -7,8 +7,8 @@
 This package is the analysis layer of the
 [`@callidescope/cli`](../callidescope-cli/README.md) package graph: it depends
 on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
-leaf, [`@callidescope/input`](../callidescope-input/README.md), and
-`@codebase/observability`, and nothing here reaches into
+leaf, and `@codebase/observability`, and nothing here reaches into
+[`@callidescope/input`](../callidescope-input/README.md) or
 [`@callidescope/output`](../callidescope-output/README.md).
 
 ```bash
@@ -26,6 +26,7 @@ npm install --save-dev @callidescope/core
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
+- **`report-builder`** — scopes a run's graph and measurements to one report per traced project
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
 
 ## React tree measurements

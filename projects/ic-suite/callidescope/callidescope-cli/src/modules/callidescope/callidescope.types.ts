@@ -6,17 +6,15 @@ import type {
   DiscoveredCallable,
   UnresolvedEntryPointAddress,
 } from "@callidescope/core";
-import type {
-  CallidescopeLimitOverrides,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-  ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/input";
+import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
   CallableId,
   CallGraphResult,
   CallidescopeLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+  ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/interface";
 
 /** What analyzing one run's callables produced. */

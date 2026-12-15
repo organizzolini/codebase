@@ -3,6 +3,7 @@ import path from "node:path";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_JSON_INDENTATION,
   UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -18,7 +19,6 @@ import { ConfigurationFileService } from "./configuration-file.service";
 import {
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,

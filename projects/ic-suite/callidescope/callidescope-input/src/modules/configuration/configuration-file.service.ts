@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_JSON_INDENTATION,
   UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
@@ -15,7 +16,6 @@ import {
   callidescopeConfigurationSchema,
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,
@@ -27,11 +27,6 @@ import {
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-  ResolvedCallidescopeJsonOutputConfiguration,
-  ResolvedCallidescopeLimits,
-  ResolvedCallidescopeMarkdownOutputConfiguration,
 } from "./configuration.types";
 import type {
   CallidescopeConfiguration,
@@ -39,6 +34,11 @@ import type {
   CallidescopeLimits,
   CallidescopeMarkdownOutputConfiguration,
   CallidescopeWriteConfiguration,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+  ResolvedCallidescopeJsonOutputConfiguration,
+  ResolvedCallidescopeLimits,
+  ResolvedCallidescopeMarkdownOutputConfiguration,
 } from "@callidescope/interface";
 
 /**

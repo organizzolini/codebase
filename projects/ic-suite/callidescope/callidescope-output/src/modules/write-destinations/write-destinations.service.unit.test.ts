@@ -19,11 +19,11 @@ import type { SyncDestinationsArguments } from "./write-destinations.types";
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
+  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/input";
-import type { ProjectReport } from "@callidescope/interface";
+} from "@callidescope/interface";
 
 /** Builds a resolved configuration with no destinations configured. */
 function buildConfiguration(

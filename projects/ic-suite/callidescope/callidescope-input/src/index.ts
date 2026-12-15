@@ -3,7 +3,6 @@ export {
   callidescopeConfigurationSchema,
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,
@@ -22,15 +21,6 @@ export type {
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
   ProjectFieldPermission,
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-  ResolvedCallidescopeJsonOutputConfiguration,
-  ResolvedCallidescopeLimits,
-  ResolvedCallidescopeMarkdownOutputConfiguration,
-  ResolvedCallidescopeReactLimits,
-  ResolvedCallidescopeWriteConfiguration,
   ResolveProjectLimitsArguments,
 } from "./modules/configuration/configuration.types";
 export { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
@@ -53,6 +43,5 @@ export type {
   CallidescopeCommandOptions,
   PreparedLookup,
   PreparedRun,
-  RunMode,
   RunPreparation,
 } from "./modules/run-plan/run-plan.types";

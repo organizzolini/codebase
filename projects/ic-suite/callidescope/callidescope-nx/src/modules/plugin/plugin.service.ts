@@ -39,7 +39,7 @@ import type {
 } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
 import type { FileFilter } from "@callidescope/core";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /**
  * Everything this plugin does, behind one injectable.

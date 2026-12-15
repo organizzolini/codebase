@@ -1,34 +1,12 @@
 // 🏷️ Types
 
 import type {
-  BreadthMeasurement,
-  CallGraph,
-  CondensedGraph,
-  DepthMeasurement,
-  DiscoveredCallable,
-  EntryPointCollection,
-} from "@callidescope/core";
-import type { ProjectLimitsLookup } from "@callidescope/input";
-import type {
-  CallableId,
   DeepStackFinding,
+  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
   WideCallableFinding,
 } from "@callidescope/interface";
-
-/** Arguments for scoping a run's findings to each project that produced them. */
-export interface BuildProjectReportsArguments {
-  readonly breadthMeasurement: BreadthMeasurement;
-  readonly callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
-  readonly condensed: CondensedGraph;
-  readonly entryPoints: EntryPointCollection;
-  readonly fileCountByProject: ReadonlyMap<string, number>;
-  readonly graph: CallGraph;
-  readonly measurement: DepthMeasurement;
-  readonly projectNames: readonly string[];
-  readonly reactResults?: readonly ReactResult[];
-}
 
 /** Arguments for picking the findings a named set of projects owns. */
 export interface FindOwnedFindingsArguments {

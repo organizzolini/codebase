@@ -2,10 +2,8 @@
 
 import type {
   CallableDirectCalls,
-  CallAddressTreeResult,
-} from "@callidescope/core";
-import type {
   CallableId,
+  CallAddressTreeResult,
   CallidescopeOutputFormat,
   SourceLocation,
 } from "@callidescope/interface";

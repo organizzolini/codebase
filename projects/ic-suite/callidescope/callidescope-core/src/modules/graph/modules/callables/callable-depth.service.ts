@@ -8,10 +8,13 @@ import type {
   BuildCallAddressStacksArguments,
   CallableDepthTraversalContext,
   CallableDepthTraversalFrame,
+} from "./callable-graph.types";
+import type {
+  CallableId,
   CallAddressStack,
   CallAddressTreeResult,
-} from "./callable-graph.types";
-import type { CallableId, StackFrame } from "@callidescope/interface";
+  StackFrame,
+} from "@callidescope/interface";
 
 /**
  * Enumerates every simple path above or below one callable.

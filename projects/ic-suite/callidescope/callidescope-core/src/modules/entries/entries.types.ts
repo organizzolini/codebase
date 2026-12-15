@@ -3,8 +3,11 @@
 import type { UnresolvedCallableAddress } from "../callables/address.types";
 import type { DiscoveredCallable } from "../callables/callables.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
-import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
-import type { CallableId, EntryPoint } from "@callidescope/interface";
+import type {
+  CallableId,
+  EntryPoint,
+  ResolvedCallidescopeEntryPoints,
+} from "@callidescope/interface";
 
 /** What a pass that reads a project's rules works over. */
 export interface ClassificationPassArguments extends EntryPointPassArguments {

@@ -10,7 +10,7 @@ import { CallidescopeService } from "../callidescope/callidescope.service";
 import { AddressLookupService } from "./address-lookup.service";
 
 import type { LocateOutcome } from "../callidescope/callidescope.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {

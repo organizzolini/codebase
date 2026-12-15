@@ -20,11 +20,11 @@ import { LimitsService } from "./limits.service";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
-  ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
 import type {
   CallidescopeConfiguration,
   CallidescopeLimits,
+  ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { MockInstance } from "vitest";

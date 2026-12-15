@@ -38,13 +38,16 @@ import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
+  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/input";
-import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
+} from "@callidescope/interface";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,

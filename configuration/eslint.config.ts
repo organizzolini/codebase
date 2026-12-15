@@ -248,7 +248,7 @@ const MODULE_BOUNDARIES = {
     },
     // Callidescope package graph. Interface is the leaf; input resolves the
     // file and flags over it; core builds and measures the call graph; the
-    // output renderer depends on input and core; the CLI composes them.
+    // output renderer depends on interface alone; the CLI composes them.
     // Dependencies only point one way.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
@@ -274,9 +274,7 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-core",
         "name:observability",
         "name:testing",
       ],

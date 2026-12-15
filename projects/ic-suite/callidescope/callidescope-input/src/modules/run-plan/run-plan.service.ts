@@ -20,10 +20,10 @@ import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
   PreparedLookup,
-  RunMode,
   RunModeSelection,
   RunPreparation,
 } from "./run-plan.types";
+import type { RunMode } from "@callidescope/interface";
 
 /**
  * Reads a command line and its configuration into what the run will do.

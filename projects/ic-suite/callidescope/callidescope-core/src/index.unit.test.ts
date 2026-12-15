@@ -60,6 +60,8 @@ describe("callidescope-core index", () => {
         "ProgramConfigurationError",
         "ProgramModule",
         "ProgramService",
+        "ReportBuilderModule",
+        "ReportBuilderService",
         "SIGNATURE_FORMAT_FLAGS",
         "SignaturesModule",
         "SignaturesService",

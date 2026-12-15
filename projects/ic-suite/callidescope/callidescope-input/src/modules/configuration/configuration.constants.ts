@@ -135,9 +135,6 @@ export const DEFAULT_ENTRY_POINT_DECORATORS = [
   "SubscribeMessage",
 ] as const;
 
-/** Spaces used to indent the JSON report. */
-export const DEFAULT_JSON_INDENTATION = 2;
-
 /** What a run prints to standard output when nothing says otherwise. */
 export const DEFAULT_OUTPUT_FORMAT = "markdown";
 

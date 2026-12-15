@@ -5,6 +5,7 @@ import {
   EntriesModule,
   GraphModule,
   ProgramModule,
+  ReportBuilderModule,
   WorkspaceModule,
 } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
@@ -41,6 +42,7 @@ import { CallidescopeService } from "./callidescope.service";
     OutputMarkdownModule,
     ProgramModule,
     ProjectReportsModule,
+    ReportBuilderModule,
     ReportFindingsModule,
     ReportModule,
     WorkspaceModule,

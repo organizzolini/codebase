@@ -23,16 +23,14 @@ import { PluginService } from "./plugin.service";
 import type { ResolvedTraceScope } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
 import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/input";
-import type {
   CallGraphResult,
   CallGraphSummary,
   DeepStackFinding,
+  ProjectLimits,
+  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
+  ResolvedCallidescopeConfiguration,
   WideCallableFinding,
 } from "@callidescope/interface";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";

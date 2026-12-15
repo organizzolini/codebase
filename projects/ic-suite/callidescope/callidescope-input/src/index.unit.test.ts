@@ -10,7 +10,6 @@ describe("callidescope-input index", () => {
       "ConfigurationService",
       "DEFAULT_ENTRY_POINT_DECORATORS",
       "DEFAULT_EXCLUDE_GLOBS",
-      "DEFAULT_JSON_INDENTATION",
       "DEFAULT_MARKDOWN_END_MARKER",
       "DEFAULT_MARKDOWN_START_MARKER",
       "DEFAULT_MAXIMUM_DEPTH",

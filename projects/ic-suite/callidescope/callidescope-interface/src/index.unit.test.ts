@@ -39,6 +39,7 @@ describe("@callidescope/interface", () => {
       "CallidescopeInterfaceService",
       "ConfigurationFileNotFoundError",
       "ConfigurationPathRequiredError",
+      "DEFAULT_JSON_INDENTATION",
       "ProjectConfigurationError",
       "ProjectConfigurationFieldNotPermittedError",
       "ProjectConfigurationIncompleteError",

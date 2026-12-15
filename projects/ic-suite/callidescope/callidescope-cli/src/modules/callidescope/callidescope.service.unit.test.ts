@@ -15,6 +15,7 @@ import {
   EntriesService,
   GraphDepthService,
   GraphService,
+  ReportBuilderService,
   SignaturesService,
   StronglyConnectedComponentsService,
 } from "@callidescope/core";
@@ -36,15 +37,13 @@ import {
 import { CallidescopeService } from "./callidescope.service";
 
 import type { FixtureServices } from "../../../testing/programs";
-import type {
-  LoadedProjectConfiguration,
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/input";
+import type { LoadedProjectConfiguration } from "@callidescope/input";
 import type {
   CallGraphResult,
   CallidescopeLimits,
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -162,7 +161,8 @@ function buildSubject(args: {
     ),
     args.fixture.programService,
     createMock<ConfigurationService>(),
-    new ProjectReportsService(
+    new ProjectReportsService(),
+    new ReportBuilderService(
       new CallablePathsService(
         new DocumentationService(),
         new SignaturesService(),

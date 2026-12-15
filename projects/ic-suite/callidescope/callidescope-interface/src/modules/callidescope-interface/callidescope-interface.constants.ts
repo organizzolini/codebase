@@ -185,3 +185,6 @@ export class UnknownConfigurationFileTypeError extends Error {
     this.name = "UnknownConfigurationFileTypeError";
   }
 }
+
+/** Spaces used to indent the JSON report. */
+export const DEFAULT_JSON_INDENTATION = 2;

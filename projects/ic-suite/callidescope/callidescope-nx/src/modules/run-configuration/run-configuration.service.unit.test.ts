@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RunConfigurationService } from "./run-configuration.service";
 
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 describe(RunConfigurationService, () => {
   let configurationService: ReturnType<typeof createMock<ConfigurationService>>;

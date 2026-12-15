@@ -12,7 +12,6 @@ import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
   PreparedLookup,
-  RunMode,
   RunPreparation,
 } from "../run-plan/run-plan.types";
 import type { ConfigurationFileReader } from "./configuration-file.types";
@@ -21,11 +20,14 @@ import type {
   LoadedCallidescopeConfiguration,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
-import type { CallidescopeConfiguration } from "@callidescope/interface";
+import type {
+  CallidescopeConfiguration,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  RunMode,
+} from "@callidescope/interface";
 
 /**
  * The one answer to "what is this run actually configured to do".

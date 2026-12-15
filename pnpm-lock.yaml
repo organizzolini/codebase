@@ -2516,9 +2516,6 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-core:
     dependencies:
-      '@callidescope/input':
-        specifier: workspace:*
-        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
@@ -2764,12 +2761,6 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-output:
     dependencies:
-      '@callidescope/core':
-        specifier: workspace:*
-        version: link:../callidescope-core
-      '@callidescope/input':
-        specifier: workspace:*
-        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface

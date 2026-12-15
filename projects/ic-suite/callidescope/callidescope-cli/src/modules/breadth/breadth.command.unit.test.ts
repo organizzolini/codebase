@@ -30,7 +30,7 @@ import { AddressLookupService } from "../address-lookup/address-lookup.service";
 import { BreadthCommand } from "./breadth.command";
 
 import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

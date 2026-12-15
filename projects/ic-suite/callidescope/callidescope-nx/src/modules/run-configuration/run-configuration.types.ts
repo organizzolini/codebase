@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /** A loaded configuration, beside the path the loader settled on. */
 export interface LoadedRunConfiguration {

@@ -6,8 +6,6 @@ import type { CondensedGraph, DepthMeasurement } from "../../graph.types";
 import type {
   CallableId,
   CallEdge,
-  SourceLocation,
-  StackFrame,
   UnresolvedCall,
 } from "@callidescope/interface";
 
@@ -55,33 +53,6 @@ export interface CallableDepthTraversalFrame {
   readonly currentId: CallableId;
   nextIndex: number;
   readonly path: readonly CallableId[];
-}
-
-/** The direct callees and direct callers of one addressed callable. */
-export interface CallableDirectCalls {
-  readonly callees: readonly CallableReference[];
-  readonly callers: readonly CallableReference[];
-}
-
-/** One callable named alongside where it is declared. */
-export interface CallableReference {
-  readonly displayName: string;
-  readonly id: CallableId;
-  readonly location: SourceLocation;
-}
-
-/** One simple path traced above or below an addressed callable. */
-export interface CallAddressStack {
-  readonly frames: readonly StackFrame[];
-  /** True when a frame on this path holds an unresolved call, so the path is a floor rather than the full picture. */
-  readonly isLowerBound: boolean;
-}
-
-/** Every path traced in one direction, and whether the walk was capped. */
-export interface CallAddressTreeResult {
-  readonly stacks: readonly CallAddressStack[];
-  /** True when `MAXIMUM_CALL_ADDRESS_STACKS` was reached before the walk finished. */
-  readonly truncated: boolean;
 }
 
 /** The assembled call graph, indexed both ways. */

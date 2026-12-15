@@ -10,6 +10,7 @@ export {
   CHECK_REPORTS,
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
+  DEFAULT_JSON_INDENTATION,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
   ProjectConfigurationIncompleteError,
@@ -25,12 +26,16 @@ export { CallidescopeInterfaceService } from "./modules/callidescope-interface/c
 // 📤 Exports
 export type {
   CallableBreadthReport,
+  CallableDirectCalls,
   CallableDocumentation,
   CallableId,
   CallableKind,
   CallableNode,
   CallableParameter,
+  CallableReference,
   CallableSignature,
+  CallAddressStack,
+  CallAddressTreeResult,
   CallEdge,
   CallGraphResult,
   CallGraphSummary,
@@ -72,3 +77,15 @@ export type {
   WriteMarkdownArguments,
   WriteMarkdownOutput,
 } from "./modules/callidescope-interface/callidescope-interface.types";
+export type {
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+  ResolvedCallidescopeJsonOutputConfiguration,
+  ResolvedCallidescopeLimits,
+  ResolvedCallidescopeMarkdownOutputConfiguration,
+  ResolvedCallidescopeReactLimits,
+  ResolvedCallidescopeWriteConfiguration,
+  RunMode,
+} from "./modules/callidescope-interface/resolved-configuration.types";

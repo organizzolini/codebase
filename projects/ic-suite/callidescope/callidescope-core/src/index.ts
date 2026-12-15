@@ -86,10 +86,6 @@ export type {
   BreadthMeasurement,
   BuildCallAddressStacksArguments,
   CallableBreadth,
-  CallableDirectCalls,
-  CallableReference,
-  CallAddressStack,
-  CallAddressTreeResult,
   CallGraph,
   MeasureBreadthArguments,
 } from "./modules/graph/modules/callables/callable-graph.types";
@@ -142,6 +138,9 @@ export type {
   ProgramSet,
   ProjectProgram,
 } from "./modules/program/program.types";
+export { ReportBuilderModule } from "./modules/report-builder/report-builder.module";
+export { ReportBuilderService } from "./modules/report-builder/report-builder.service";
+export type { BuildProjectReportsArguments } from "./modules/report-builder/report-builder.types";
 export { SIGNATURE_FORMAT_FLAGS } from "./modules/signatures/signatures.constants";
 export { SignaturesModule } from "./modules/signatures/signatures.module";
 export { SignaturesService } from "./modules/signatures/signatures.service";

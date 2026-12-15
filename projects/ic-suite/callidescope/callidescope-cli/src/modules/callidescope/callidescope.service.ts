@@ -6,6 +6,7 @@ import {
   FileFilterService,
   GraphService,
   ProgramService,
+  ReportBuilderService,
   WorkspaceService,
 } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
@@ -33,16 +34,14 @@ import type {
   ReactRootGroup,
   WorkspaceProject,
 } from "@callidescope/core";
-import type {
-  CallidescopeLimitOverrides,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-} from "@callidescope/input";
+import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
   CallableId,
   CallGraphSummary,
   CallidescopeLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
 } from "@callidescope/interface";
 
 /**
@@ -62,6 +61,7 @@ export class CallidescopeService {
     private readonly programService: ProgramService,
     private readonly configurationService: ConfigurationService,
     private readonly projectReportsService: ProjectReportsService,
+    private readonly reportBuilderService: ReportBuilderService,
     private readonly workspaceService: WorkspaceService,
     private readonly logger: LoggerService,
   ) {
@@ -347,7 +347,7 @@ export class CallidescopeService {
             collection: args.collection,
             rootGroups: reactRootGroups,
           });
-    const projects = this.projectReportsService.build({
+    const projects = this.reportBuilderService.build({
       breadthMeasurement,
       callablesById: args.callablesById,
       condensed,

@@ -25,8 +25,9 @@ npm install --save-dev @callidescope/interface
   source path
 - **`configuration`** — what a user writes: `CallidescopeConfiguration`, its
   project and write shapes, and the `render` and `writeBlock` hook types with
-  their arguments
-- **`constants`** — the `--check` names, the output format names, and the errors
+  their arguments, and the resolved shapes every renderer is handed
+  (`ResolvedCallidescopeConfiguration`, `ProjectLimits`, `RunMode`)
+- **`constants`** — the `--check` names, the output format names, the JSON indentation, and the errors
   a configuration or command line can raise
 
 **What belongs here.** A type or value goes in this package only if a user meets it: what they write (the config shape, hook signatures), what they are handed (hook arguments, the JSON result shape, verdicts), or what they see (anchor markers, check names, format names, error classes). Every other type lives in the lowest package that uses it.
