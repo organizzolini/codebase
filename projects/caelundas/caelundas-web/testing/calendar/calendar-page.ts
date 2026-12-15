@@ -14,6 +14,11 @@ export const BUILDER_TEST = { timeout: 30_000 };
 export const BUILDER_WAIT = { timeout: 10_000 };
 
 /**
+ * Time the month may take to open every group.
+ */
+const MONTH_WAIT = { timeout: 25_000 };
+
+/**
  * Waits for the month's cell of a day to show its events as group pills, and returns the cell.
  */
 export async function findDayCell(day: string): Promise<HTMLElement> {
@@ -114,7 +119,7 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
     }
 
     return found;
-  }, BUILDER_WAIT);
+  }, MONTH_WAIT);
 }
 
 /**

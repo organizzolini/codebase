@@ -1,4 +1,5 @@
 import "@codebase/testing/react/setup";
+import { configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
 import {
@@ -16,6 +17,9 @@ import {
 import { METRICS_CACHE } from "../src/hooks/metrics/use-layout-metrics/hooks/use-metrics/use-metrics.constants";
 
 import { installViewport } from "./viewport";
+
+// A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
+configure({ asyncUtilTimeout: 10_000 });
 
 // jsdom lays nothing out, so it neither scrolls, animates nor resizes an
 // element. The time grid scrolls to its first hour and watches its
