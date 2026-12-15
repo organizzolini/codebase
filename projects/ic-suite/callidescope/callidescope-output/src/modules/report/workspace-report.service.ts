@@ -18,8 +18,11 @@ import type {
   ProjectIndexRow,
   RenderProjectIndexArguments,
 } from "./report.types";
-import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
-import type { ProjectReport } from "@callidescope/interface";
+import type {
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ProjectReport,
+} from "@callidescope/interface";
 
 /**
  * Renders what a whole run says about the projects in it.

@@ -8,7 +8,7 @@ import { FlagResolutionService } from "../flag-resolution/flag-resolution.servic
 
 import { RunPlanService } from "./run-plan.service";
 
-import type { ResolvedCallidescopeConfiguration } from "../configuration/configuration.types";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 // A deliberate misspelling: the example of a `--format` value nobody
 // recognizes, which is exactly what the refusal below is about.

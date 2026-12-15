@@ -1,9 +1,12 @@
-import { buildSourceLocation } from "@callidescope/interface/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildReactResult, buildStackFrame } from "../../../testing/mocks";
+import { buildStackFrame } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
 
 import { MermaidReportService } from "./mermaid-report.service";

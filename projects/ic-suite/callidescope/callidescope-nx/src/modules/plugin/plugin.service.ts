@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { CallidescopeService } from "@callidescope/cli";
+import { CallidescopeService, FileFilterService } from "@callidescope/core";
 import {
   ConfigurationService,
   DEFAULT_OUTPUT_FORMAT,
@@ -9,8 +9,9 @@ import {
   DEFAULT_RUN_HEADING,
 } from "@callidescope/input";
 import { MarkdownReportService } from "@callidescope/output";
-import { FileFilterService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
+
+import { LoggerService } from "@codebase/observability";
 
 import {
   CALLIDESCOPE_NX_PLUGIN_NAME,
@@ -37,9 +38,12 @@ import type {
   RunTraceArguments,
   RunTraceResult,
 } from "./plugin.types";
-import type { TraceOutcome } from "@callidescope/cli";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
-import type { FileFilter } from "@callidescope/trace";
+import type {
+  FileFilter,
+  TraceArguments,
+  TraceOutcome,
+} from "@callidescope/core";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /**
  * Everything this plugin does, behind one injectable.
@@ -61,7 +65,10 @@ export class PluginService {
     private readonly projectsService: ProjectsService,
     private readonly runConfigurationService: RunConfigurationService,
     private readonly verdictService: VerdictService,
-  ) {}
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(PluginService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -252,6 +259,30 @@ export class PluginService {
     };
   }
 
+  /**
+   * Traces a workspace, writing the same two log lines `callidescope` does, so a gate and a
+   * command line read alike.
+   */
+  private async traceWorkspace(args: TraceArguments): Promise<TraceOutcome> {
+    this.logger.info("🔬 Tracing a workspace", undefined, {
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    const outcome = await this.callidescopeService.trace(args);
+    const { summary } = outcome.result;
+
+    // `maximumDepthTraced`, never `maximumDepth`: a scoped run traces its dependency
+    // closure, so the deepest stack can belong to a project it was never pointed at.
+    this.logger.info("🔬 Finished an analysis", undefined, {
+      callableCount: summary.callableCount,
+      edgeCount: summary.edgeCount,
+      entryPointCount: summary.entryPointCount,
+      maximumDepthTraced: summary.maximumDepth,
+    });
+
+    return outcome;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -362,7 +393,7 @@ export class PluginService {
   public async runGate(args: RunGateArguments): Promise<RunTraceResult> {
     const { configuration, path: configurationPath } =
       await this.runConfigurationService.load(args);
-    const outcome = await this.callidescopeService.trace({
+    const outcome = await this.traceWorkspace({
       configuration,
       configurationPath,
       directories: args.directories,
@@ -388,7 +419,7 @@ export class PluginService {
 
     const { configuration, path: configurationPath } =
       await this.runConfigurationService.load(args);
-    const outcome = await this.callidescopeService.trace({
+    const outcome = await this.traceWorkspace({
       configuration,
       configurationPath,
       directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
@@ -418,7 +449,7 @@ export class PluginService {
     // a configuration file writes down.
     const format = args.format ?? DEFAULT_OUTPUT_FORMAT;
 
-    const outcome = await this.callidescopeService.trace({
+    const outcome = await this.traceWorkspace({
       configuration,
       configurationPath: loadedPath,
       directories: args.directories,

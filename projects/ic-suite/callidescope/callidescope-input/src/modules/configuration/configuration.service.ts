@@ -1,10 +1,10 @@
+import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
 import { InputService } from "../input/input.service";
 import { RunPlanService } from "../run-plan/run-plan.service";
 
 import { ConfigurationFileService } from "./configuration-file.service";
-import { CALLIDESCOPE_OUTPUT_FORMATS } from "./configuration.constants";
 import { ProjectConfigurationService } from "./project-configuration.service";
 
 import type { CallidescopeFormatOptions } from "../input/input.types";
@@ -12,20 +12,22 @@ import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
   PreparedLookup,
-  RunMode,
   RunPreparation,
 } from "../run-plan/run-plan.types";
 import type { ConfigurationFileReader } from "./configuration-file.types";
 import type {
-  CallidescopeConfiguration,
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
   ResolveProjectLimitsArguments,
 } from "./configuration.types";
+import type {
+  CallidescopeConfiguration,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  RunMode,
+} from "@callidescope/interface";
 
 /**
  * The one answer to "what is this run actually configured to do".

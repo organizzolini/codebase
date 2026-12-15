@@ -1,4 +1,4 @@
-import type { CallidescopeProjectConfiguration } from "@callidescope/input";
+import type { CallidescopeProjectConfiguration } from "@callidescope/interface";
 
 /** Leaf project's full configuration, with no `projectDefaults` spread. */
 const callidescopeConfiguration: CallidescopeProjectConfiguration = {

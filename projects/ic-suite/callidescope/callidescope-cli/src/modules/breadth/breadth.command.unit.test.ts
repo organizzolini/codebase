@@ -1,15 +1,16 @@
 import {
+  AddressLookupService,
+  CallableBreadthService,
+  ProgramConfigurationError,
+} from "@callidescope/core";
+import { buildDiscoveredCallable } from "@callidescope/core/testing";
+import {
   ConfigurationModule,
   ConfigurationService,
   flagResolutionError,
-  ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/input";
+import { ProjectConfigurationFieldNotPermittedError } from "@callidescope/interface";
 import { AddressReportService } from "@callidescope/output";
-import {
-  CallableBreadthService,
-  ProgramConfigurationError,
-} from "@callidescope/trace";
-import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,
@@ -25,12 +26,10 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AddressLookupService } from "../address-lookup/address-lookup.service";
-
 import { BreadthCommand } from "./breadth.command";
 
-import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { LocatedWorkspace } from "@callidescope/core";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -479,6 +478,8 @@ describe(BreadthCommand, () => {
   it("reports a refused project configuration instead of crashing", async () => {
     const error = new ProjectConfigurationFieldNotPermittedError({
       field: "excludeFrom",
+      permittedFields:
+        "entryPoints, exclude, limits, write.markdown, and write.mermaid",
       project: "packages/thing",
     });
 

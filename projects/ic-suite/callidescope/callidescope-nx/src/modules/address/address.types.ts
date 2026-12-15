@@ -1,6 +1,5 @@
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 // 🏷️ Types
-
-import type { CallidescopeOutputFormat } from "@callidescope/input";
 
 /** Options the `depth` and `breadth` executors accept. */
 export interface AddressExecutorOptions {

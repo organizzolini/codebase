@@ -1,4 +1,4 @@
-import type { CallidescopeProjectConfiguration } from "@callidescope/input";
+import type { CallidescopeProjectConfiguration } from "@callidescope/interface";
 
 /**
  * Complete configuration. Five is one tighter than the workspace's six.

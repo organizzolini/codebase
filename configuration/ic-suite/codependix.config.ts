@@ -313,7 +313,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-interface"] },
         kind: "forbid",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
@@ -321,7 +321,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-input"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-input-layer",
         to: {
           tags: [
@@ -333,16 +333,18 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: { tags: ["name:callidescope-trace"] },
+        from: { tags: ["name:callidescope-core"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
-        name: "callidescope-trace-layer",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+        name: "callidescope-core-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:callidescope-core",
             "name:callidescope-input",
             "name:callidescope-interface",
+            "name:callidescope-output",
             "name:observability",
             "name:testing",
           ],
@@ -352,14 +354,12 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-output"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-output-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-input",
             "name:callidescope-interface",
-            "name:callidescope-trace",
             "name:observability",
             "name:testing",
           ],
@@ -369,14 +369,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-cli"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-cli-layer",
         to: {
           tags: [
             "name:configuration",
             "name:callidescope-input",
             "name:callidescope-interface",
-            "name:callidescope-trace",
+            "name:callidescope-core",
             "name:callidescope-output",
             "name:observability",
             "name:testing",
@@ -387,15 +387,14 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-nx"] },
         kind: "allow",
         message:
-          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads both, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope spine points one way: core is the contracts leaf, configuration resolves the file and the flags over it, the graph builder analyzes, the output renderer reads only the contracts, the command-line host composes them, and the Nx plugin sits on top so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-cli",
             "name:callidescope-input",
             "name:callidescope-interface",
-            "name:callidescope-trace",
+            "name:callidescope-core",
             "name:callidescope-output",
             "name:observability",
             "name:testing",

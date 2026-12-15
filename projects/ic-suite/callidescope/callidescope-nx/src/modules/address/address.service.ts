@@ -1,14 +1,14 @@
-import { AddressLookupService } from "@callidescope/cli";
-import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/input";
-import { AddressReportService } from "@callidescope/output";
 import {
+  AddressLookupService,
   CallableBreadthService,
   CallableDepthService,
-} from "@callidescope/trace";
+} from "@callidescope/core";
+import { DEFAULT_OUTPUT_FORMAT } from "@callidescope/input";
+import { AddressReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import type { LookupArguments, LookupResult } from "./address.types";
-import type { LocatedWorkspace } from "@callidescope/cli";
+import type { LocatedWorkspace } from "@callidescope/core";
 import type { CallableId } from "@callidescope/interface";
 import type { BreadthReport } from "@callidescope/output";
 

@@ -286,9 +286,9 @@ a workspace to build one from.
 | Package                                                    | Role                                                                       |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------- |
 | [`@callidescope/nx`](.)                                    | Nx plugin: per-project trace targets, resolved through the Nx graph        |
-| [`@callidescope/cli`](../callidescope-cli/README.md)       | Orchestrates a run: traces the workspace, plans what to check, and reports |
+| [`@callidescope/cli`](../callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it           |
 | [`@callidescope/input`](../callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits                     |
-| [`@callidescope/trace`](../callidescope-trace/README.md)   | Builds the call graph from traced source and measures depth and breadth    |
+| [`@callidescope/core`](../callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace               |
 | [`@callidescope/output`](../callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                          |
 
 ## Test

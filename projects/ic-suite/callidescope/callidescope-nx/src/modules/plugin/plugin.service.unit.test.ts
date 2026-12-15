@@ -1,12 +1,11 @@
 import { existsSync } from "node:fs";
 
-import { CallidescopeService } from "@callidescope/cli";
+import { CallidescopeService, FileFilterService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import {
   MarkdownReportService,
   ProjectReportsService,
 } from "@callidescope/output";
-import { FileFilterService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -21,21 +20,20 @@ import { EMPTY_TRACE_REPORT } from "./plugin.constants";
 import { PluginService } from "./plugin.service";
 
 import type { ResolvedTraceScope } from "./plugin.types";
-import type { TraceOutcome } from "@callidescope/cli";
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/input";
+import type { TraceOutcome } from "@callidescope/core";
 import type {
   CallGraphResult,
   CallGraphSummary,
   DeepStackFinding,
+  ProjectLimits,
+  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
+  ResolvedCallidescopeConfiguration,
   WideCallableFinding,
 } from "@callidescope/interface";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ProjectGraph } from "@nx/devkit";
 
 /** The workspace configuration every run must name. */
@@ -89,6 +87,7 @@ describe(PluginService, () => {
   let projectReportsService: ReturnType<
     typeof createMock<ProjectReportsService>
   >;
+  let logger: BuiltTestingModule<unknown>["logger"];
   let projectsService: ProjectsService;
   let service: PluginService;
 
@@ -100,7 +99,7 @@ describe(PluginService, () => {
     projectReportsService = createMock<ProjectReportsService>();
     projectsService = new ProjectsService();
 
-    ({ instance: service } = await buildTestingModule(PluginService, {
+    const built = await buildTestingModule(PluginService, {
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
@@ -117,7 +116,9 @@ describe(PluginService, () => {
         // below are its output, and a stub of it would pin the stub instead.
         VerdictService,
       ],
-    }));
+    });
+
+    ({ instance: service, logger } = built);
   });
 
   beforeEach(() => {
@@ -891,6 +892,33 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toMatchObject({ ok: true });
+    });
+
+    it("logs the workspace it traces and what the analysis found", async () => {
+      expect.hasAssertions();
+
+      stubGate();
+
+      await service.runGate({
+        configurationPath: CONFIGURATION_PATH,
+        directories: ["packages/alpha"],
+        judgedProjectNames: ["packages/alpha"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(logger.info).toHaveBeenNthCalledWith(
+        1,
+        "🔬 Tracing a workspace",
+        undefined,
+        { workspaceRoot: "/workspace" },
+      );
+      expect(logger.info.mock.calls[1]?.slice(0, 2)).toStrictEqual([
+        "🔬 Finished an analysis",
+        undefined,
+      ]);
+      expect(logger.info.mock.calls[1]?.[2]).toHaveProperty(
+        "maximumDepthTraced",
+      );
     });
 
     it("fails on a stack that ran deeper than the project allows", async () => {

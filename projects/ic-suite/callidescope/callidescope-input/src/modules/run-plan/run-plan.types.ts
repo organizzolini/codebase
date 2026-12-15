@@ -1,11 +1,12 @@
 // 🏷️ Types
 
+import type { CallidescopeLimitOverrides } from "../configuration/configuration.types";
 import type {
-  CallidescopeLimitOverrides,
   CallidescopeLimits,
   CallidescopeOutputFormat,
   ResolvedCallidescopeConfiguration,
-} from "../configuration/configuration.types";
+  RunMode,
+} from "@callidescope/interface";
 
 /** Lookup options `depth` and `breadth` take, scoped to one workspace. */
 export interface AddressCommandOptions {
@@ -97,18 +98,6 @@ export interface PreparedRun {
   readonly limitOverrides: CallidescopeLimitOverrides;
   readonly mode: RunMode;
   readonly workspaceRoot: string;
-}
-
-/** Run actions on traced code; its four flags are independent. */
-export interface RunMode {
-  readonly checksBreadth: boolean;
-  readonly checksComponentBreadth: boolean;
-  readonly checksComponentDepth: boolean;
-  readonly checksDepth: boolean;
-  readonly checksDomBreadth: boolean;
-  readonly checksDomDepth: boolean;
-  readonly checksReports: boolean;
-  readonly writes: boolean;
 }
 
 /** What the command line asked for, and its complaints. */

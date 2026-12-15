@@ -1,7 +1,6 @@
-import { CallidescopeModule } from "@callidescope/cli";
+import { CallidescopeModule, WorkspaceModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { ReportModule } from "@callidescope/output";
-import { WorkspaceModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

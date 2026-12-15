@@ -23,16 +23,6 @@ export const LIMITS_SUMMARY =
 /** Shown when nothing declares the limit, since breadth has no default. */
 export const NO_LIMIT_LABEL = "none";
 
-/** Every limit, in the order each project and the workspace list them. */
-export const LIMIT_NAMES = [
-  "maximumCallableDepth",
-  "maximumCallableBreadth",
-  "maximumComponentBreadth",
-  "maximumComponentDepth",
-  "maximumDomBreadth",
-  "maximumDomDepth",
-] as const;
-
 /** Names the workspace-root project, whose empty root would print blank. */
 export const ROOT_PROJECT_LABEL = ".";
 

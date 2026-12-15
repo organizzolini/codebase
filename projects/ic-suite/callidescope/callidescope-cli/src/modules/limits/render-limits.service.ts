@@ -10,7 +10,7 @@ import {
   WORKSPACE_LABEL,
 } from "./limits.constants";
 
-import type { ProjectLimitRow } from "./limits.types";
+import type { ProjectLimitRow } from "@callidescope/core";
 
 /**
  * Turns the resolved limits into the markdown table a reader gets.

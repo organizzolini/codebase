@@ -1,17 +1,17 @@
+import { ProgramConfigurationError } from "@callidescope/core";
+import { InputError } from "@callidescope/input";
 import {
   ConfigurationPathRequiredError,
-  InputError,
-} from "@callidescope/input";
-import { ProgramConfigurationError } from "@callidescope/trace";
-
-import { isRefusedProjectConfiguration } from "../address-lookup/address-lookup.constants";
+  ProjectConfigurationError,
+  ProjectConfigurationFieldNotPermittedError,
+} from "@callidescope/interface";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** Whether a `new` expression pushes a frame; constructors do real work. */
-export const INCLUDE_CONSTRUCTOR_EDGES = true;
+/** Headline an address a lookup could not act on is reported under. */
+export const REJECTED_ADDRESS = "🔬 Rejected a callable address";
 
 // 🚫 Refusals
 
@@ -28,6 +28,15 @@ export const REJECTED_PROJECT_CONFIGURATION =
 /** Refuses a bare argument, which would otherwise trace the workspace. */
 export const buildUnknownCommandMessage = (name: string): string =>
   `${name} is not a callidescope command, and the trace takes no positional arguments. Run one of depth, breadth, or limits, or drop the argument to trace the workspace.`;
+
+/** Whether an error is a project's refused configuration, not a bug. */
+export const isRefusedProjectConfiguration = (
+  error: unknown,
+): error is
+  | ProjectConfigurationError
+  | ProjectConfigurationFieldNotPermittedError =>
+  error instanceof ProjectConfigurationError ||
+  error instanceof ProjectConfigurationFieldNotPermittedError;
 
 /** The headline a refused error is reported under, or nothing. */
 export const readRefusalHeadline = (error: unknown): string | undefined => {

@@ -1,23 +1,24 @@
 import {
-  CHECK_NAMES,
+  ADDRESS_NOT_FOUND_ADVICE,
+  AddressService,
+  CallidescopeService,
+} from "@callidescope/core";
+import {
   ConfigurationService,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,
 } from "@callidescope/input";
+import { CHECK_NAMES, DEFAULT_JSON_INDENTATION } from "@callidescope/interface";
 import {
   MarkdownReportService,
   OutputJsonService,
   ReportFindingsService,
   WriteDestinationsService,
 } from "@callidescope/output";
-import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
 import {
   buildUnknownCommandMessage,
@@ -25,16 +26,16 @@ import {
   REJECTED_COMMAND_LINE,
   UnresolvedEntryPointAddressError,
 } from "./callidescope.constants";
-import { CallidescopeService } from "./callidescope.service";
 
+import type { UnresolvedEntryPointAddress } from "@callidescope/core";
+import type { CallidescopeCommandOptions } from "@callidescope/input";
 import type {
-  CallidescopeCommandOptions,
+  CallGraphResult,
+  CallGraphSummary,
   CallidescopeOutputFormat,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/input";
-import type { CallGraphResult } from "@callidescope/interface";
-import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
+} from "@callidescope/interface";
 import type { LogData } from "@codebase/observability";
 
 /**
@@ -94,6 +95,20 @@ export class CallidescopeCommand extends CommandRunner {
     return `${label} declares an entryPoints.addresses entry that matches more than one declaration: "${address}". ${this.addressService.describeCandidates(
       { address, candidates: resolution.candidates },
     )}`;
+  }
+
+  /**
+   * Logs what the analysis found. The depth is named `maximumDepthTraced`, never `maximumDepth`:
+   * a scoped run traces its dependency closure, so the number can belong to a project the run
+   * was never pointed at, and under the bare name it would read as that project's limit.
+   */
+  private logAnalysis(summary: CallGraphSummary): void {
+    this.logger.info("🔬 Finished an analysis", undefined, {
+      callableCount: summary.callableCount,
+      edgeCount: summary.edgeCount,
+      entryPointCount: summary.entryPointCount,
+      maximumDepthTraced: summary.maximumDepth,
+    });
   }
 
   /**
@@ -180,6 +195,8 @@ export class CallidescopeCommand extends CommandRunner {
       workspaceRoot,
     } = run;
 
+    this.logger.info("🔬 Tracing a workspace", undefined, { workspaceRoot });
+
     const outcome = await this.callidescopeService.trace({
       authoredLimits,
       configuration,
@@ -195,6 +212,8 @@ export class CallidescopeCommand extends CommandRunner {
       limitOverrides,
       workspaceRoot,
     });
+
+    this.logAnalysis(outcome.result.summary);
 
     // Checked before anything is printed or written, like every other refusal.
     if (outcome.unresolvedAddresses.length > 0) {

@@ -17,8 +17,8 @@ passes on it, because an excluded project reads nothing of its own by
 definition and keeps its trace after losing its gate, so failing it there would
 be permanently red. This is the
 only package in the callidescope toolchain that depends on `@nx/devkit`:
-`@callidescope/cli` and `@callidescope/trace` are deliberately Nx-free and take
-plain `--directories`.
+`@callidescope/cli` and `@callidescope/core` are deliberately Nx-free and take
+plain `--directories`. This plugin runs the trace in-process over `@callidescope/core`, never importing `@callidescope/cli`, and writes the same `Tracing a workspace` and `Finished an analysis` log lines the command does.
 
 It deliberately ships **no CLI of its own**. Selecting projects is the task
 runner's job — `nx affected`, `nx run-many --projects=tag:…` — so a second

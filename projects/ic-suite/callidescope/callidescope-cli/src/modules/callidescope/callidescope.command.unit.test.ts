@@ -1,13 +1,20 @@
 import path from "node:path";
 
 import {
+  AddressService,
+  CallidescopeService,
+  ProgramConfigurationError,
+} from "@callidescope/core";
+import {
   ConfigurationModule,
-  ConfigurationPathRequiredError,
   ConfigurationService,
   InputError,
+} from "@callidescope/input";
+import {
+  ConfigurationPathRequiredError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -18,7 +25,6 @@ import {
   WorkspaceReportService,
   WriteDestinationsService,
 } from "@callidescope/output";
-import { AddressService, ProgramConfigurationError } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,19 +36,21 @@ import { buildCallGraphResult, buildStackFrame } from "../../../testing/mocks";
 
 import { CallidescopeCommand } from "./callidescope.command";
 import { buildUnknownCommandMessage } from "./callidescope.constants";
-import { CallidescopeService } from "./callidescope.service";
 
+import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
+  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/input";
-import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
-import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
+} from "@callidescope/interface";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,
@@ -548,6 +556,33 @@ describe(CallidescopeCommand, () => {
     );
   });
 
+  it("logs the workspace it traces", async () => {
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Tracing a workspace",
+      undefined,
+      { workspaceRoot: process.cwd() },
+    );
+  });
+
+  it("logs a summary of the analysis, naming the depth as traced rather than as one project's", async () => {
+    stubDeepStack();
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Finished an analysis",
+      undefined,
+      {
+        callableCount: 1,
+        edgeCount: 0,
+        entryPointCount: 0,
+        maximumDepthTraced: 0,
+      },
+    );
+  });
+
   it("logs the finish of a trace with its findings", async () => {
     stubDeepStack();
 
@@ -1026,6 +1061,8 @@ describe(CallidescopeCommand, () => {
     callidescopeService.trace.mockImplementation(() => {
       throw new ProjectConfigurationFieldNotPermittedError({
         field: "write.json",
+        permittedFields:
+          "entryPoints, exclude, limits, write.markdown, and write.mermaid",
         project: "broken",
       });
     });

@@ -1,16 +1,20 @@
+import {
+  AddressLookupService,
+  CallableBreadthService,
+} from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
-import { CallableBreadthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { REJECTED_ADDRESS } from "../address-lookup/address-lookup.constants";
-import { AddressLookupService } from "../address-lookup/address-lookup.service";
-import { readRefusalHeadline } from "../callidescope/callidescope.constants";
+import {
+  readRefusalHeadline,
+  REJECTED_ADDRESS,
+} from "../callidescope/callidescope.constants";
 
-import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
+import type { LocatedWorkspace } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";
 import type { BreadthReport } from "@callidescope/output";
 import type { LogData } from "@codebase/observability";

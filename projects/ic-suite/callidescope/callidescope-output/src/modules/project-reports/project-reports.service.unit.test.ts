@@ -1,87 +1,33 @@
-import { buildSourceLocation } from "@callidescope/interface/testing";
-import { buildDiscoveredCallable } from "@callidescope/trace/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildReactResult } from "../../../testing/mocks";
-import { ANALYSIS_MODULES } from "../../../testing/modules";
-
 import { ProjectReportsService } from "./project-reports.service";
 
-import type { BuildProjectReportsArguments } from "./project-reports.types";
-import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
-import type { CallableId, ProjectReport } from "@callidescope/interface";
-import type { DiscoveredCallable } from "@callidescope/trace";
+import type {
+  CallableBreadthReport,
+  CallStack,
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ProjectReport,
+} from "@callidescope/interface";
 
-/**
- * A two-project graph: `alpha` holds a chain of `depth` callables and `beta` one, so stacks exist.
- */
-function buildArguments(depth: number): BuildProjectReportsArguments {
-  const chain = Array.from({ length: depth }, (_, index) =>
-    callable({ name: `alpha${String(index)}`, projectName: "alpha" }),
-  );
-  const [betaId, betaCallable] = callable({
-    name: "beta0",
-    projectName: "beta",
-  });
-  const chainIds = chain.map(([callableId]) => callableId);
-
+/** A callable's breadth report, declared in a file named after it. */
+function buildBreadthReport(args: {
+  breadth: number;
+  name: string;
+}): CallableBreadthReport {
   return {
-    breadthMeasurement: { byCallable: new Map() },
-    callablesById: new Map([...chain, [betaId, betaCallable]]),
-    condensed: {
-      componentIdByNode: new Map(
-        [...chainIds, betaId].map((callableId, index) => [callableId, index]),
-      ),
-      memberIdsByComponent: [...chainIds, betaId].map((callableId) => [
-        callableId,
-      ]),
-      successorsByComponent: [
-        ...chainIds.map((_, index) =>
-          index === chainIds.length - 1
-            ? new Set<number>()
-            : new Set([index + 1]),
-        ),
-        new Set<number>(),
-      ],
-    },
-    entryPoints: {
-      addressCallableIds: [],
-      entryPoints: [
-        { callableId: chainIds[0] ?? "", kind: "decorated-method" },
-        { callableId: betaId, kind: "exported-function" },
-      ],
-      unresolvedAddresses: [],
-    },
-    fileCountByProject: new Map([
-      ["alpha", depth],
-      ["beta", 1],
-    ]),
-    graph: {
-      calleeIdsByCaller: new Map(),
-      callerIdsByCallee: new Map(),
-      edges: [],
-      unresolvedCallerIds: new Set(),
-      unresolvedCalls: [],
-    },
-    measurement: {
-      byComponent: [
-        ...chainIds.map((_, index) => ({
-          deepestSuccessor:
-            index === chainIds.length - 1 ? undefined : index + 1,
-          depth: depth - index,
-          moduleIds: new Set<string>(),
-          reachesUnresolved: false,
-        })),
-        {
-          deepestSuccessor: undefined,
-          depth: 1,
-          reachesUnresolved: false,
-        },
-      ],
-    },
-    projectNames: ["alpha", "beta"],
+    breadth: args.breadth,
+    callees: [],
+    displayName: args.name,
+    id: `${args.name}.ts#0`,
+    location: buildSourceLocation({ filePath: `${args.name}.ts` }),
+    signature: undefined,
   };
 }
 
@@ -113,107 +59,73 @@ function buildLookup(args: {
   };
 }
 
-/** A callable in a named project, at a file path derived from its name. */
-function callable(args: {
-  name: string;
-  projectName: string;
-}): [CallableId, DiscoveredCallable] {
-  const location = buildSourceLocation({
-    filePath: `packages/${args.projectName}/src/${args.name}.ts`,
-  });
+/**
+ * Two projects: `alpha` holds one stack of `depth` and a file per level, `beta` holds one file and
+ * no stack.
+ */
+function buildReports(
+  args: {
+    alphaBreadths?: readonly CallableBreadthReport[];
+    alphaFileCount?: number;
+    alphaStacks?: boolean;
+    betaBreadths?: readonly CallableBreadthReport[];
+    depth?: number;
+  } = {},
+): ProjectReport[] {
+  const depth = args.depth ?? 3;
+  const summary = {
+    callableCount: 0,
+    cyclicComponentCount: 0,
+    edgeCount: 0,
+    entryPointCount: 0,
+    maximumDepth: 0,
+    projectCount: 1,
+    unresolvedCallCount: 0,
+  };
 
   return [
-    `${location.filePath}#0`,
-    buildDiscoveredCallable({
-      displayName: args.name,
-      id: `${location.filePath}#0`,
-      location,
-      projectName: args.projectName,
-    }),
+    {
+      callableBreadths: args.alphaBreadths ?? [],
+      projectName: "alpha",
+      stacks: args.alphaStacks === false ? [] : [buildStack(depth)],
+      summary: { ...summary, fileCount: args.alphaFileCount ?? depth },
+    },
+    {
+      callableBreadths: args.betaBreadths ?? [],
+      projectName: "beta",
+      stacks: [],
+      summary: { ...summary, fileCount: 1 },
+    },
   ];
+}
+
+/** One stack of the given depth, rooted in a named entry point. */
+function buildStack(depth: number): CallStack {
+  return {
+    depth,
+    entryPointKind: "decorated-method",
+    frames: [],
+    isLowerBound: false,
+  };
 }
 
 describe(ProjectReportsService, () => {
   let service: ProjectReportsService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(ProjectReportsService, {
-      imports: [...ANALYSIS_MODULES],
-    }));
+    ({ instance: service } = await buildTestingModule(ProjectReportsService));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ProjectReportsService, {
-      imports: [...ANALYSIS_MODULES],
-    });
+    const { instance } = await buildTestingModule(ProjectReportsService);
 
     expect(instance).toBeInstanceOf(ProjectReportsService);
-  });
-
-  it("reports one project per traced project, in the order they were traced", () => {
-    expect(
-      service.build(buildArguments(3)).map((report) => report.projectName),
-    ).toStrictEqual(["alpha", "beta"]);
-  });
-
-  it("counts React results by the project that owns their root", () => {
-    const base = buildArguments(3);
-    const callableIds = [...base.callablesById.keys()];
-    const alphaId = callableIds[0] ?? "";
-    const betaId = callableIds.at(-1) ?? "";
-    const reports = service.build({
-      ...base,
-      reactResults: [
-        buildReactResult({ projectName: "alpha", rootId: alphaId }),
-        buildReactResult({
-          metric: "dom-depth",
-          projectName: "alpha",
-          rootId: alphaId,
-        }),
-        buildReactResult({ projectName: "beta", rootId: betaId }),
-        buildReactResult({ rootId: "unknown.ts#0" }),
-      ],
-    });
-
-    expect(
-      reports.map((project) => [
-        project.projectName,
-        project.reactResultCount ?? 0,
-      ]),
-    ).toStrictEqual([
-      ["alpha", 2],
-      ["beta", 1],
-    ]);
-  });
-
-  it("puts a stack in the project its entry point belongs to", () => {
-    const [alpha] = service.build(buildArguments(3));
-
-    expect(alpha?.stacks).toHaveLength(1);
-    expect(alpha?.stacks[0]?.frames[0]?.displayName).toBe("alpha0");
-  });
-
-  it("drops an entry point that calls nothing, which is not a stack", () => {
-    const beta = service.build(buildArguments(3))[1];
-
-    expect(beta?.stacks).toStrictEqual([]);
-  });
-
-  it("counts only the callables a project owns", () => {
-    const [alpha, beta] = service.build(buildArguments(3));
-
-    expect(alpha?.summary.callableCount).toBe(3);
-    expect(beta?.summary.callableCount).toBe(1);
-  });
-
-  it("reports the project's own file count rather than the run's", () => {
-    expect(service.build(buildArguments(3))[0]?.summary.fileCount).toBe(3);
   });
 
   // 📏 The depth gate
 
   it("fails only on the stacks past the limit", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     expect(
       service.findDeepStacks({
@@ -230,7 +142,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("stamps each finding with the limit it broke", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     expect(
       service.findDeepStacks({
@@ -241,8 +153,8 @@ describe(ProjectReportsService, () => {
   });
 
   it("reports the deepest stack first", () => {
-    const reports: ProjectReport[] = service.build(buildArguments(4));
-    const shallow = service.build(buildArguments(2));
+    const reports: ProjectReport[] = buildReports({ depth: 4 });
+    const shallow = buildReports({ depth: 2 });
 
     const findings = service.findDeepStacks({
       limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
@@ -255,7 +167,7 @@ describe(ProjectReportsService, () => {
   // 🏘 Every project judged against its own limits
 
   it("judges a stack against the limit of the project that roots it", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     const findings = service.findDeepStacks({
       limits: buildLookup({
@@ -269,7 +181,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("leaves a stack alone when only another project's limit would fail it", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     expect(
       service.findDeepStacks({
@@ -286,7 +198,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("judges a project declaring no limit against the workspace's", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     const findings = service.findDeepStacks({
       limits: buildLookup({
@@ -300,7 +212,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("does not clamp a project declaring a limit higher than the workspace's", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     expect(
       service.findDeepStacks({
@@ -314,7 +226,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("judges a project the lookup never named against the workspace's limit", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
 
     const findings = service.findDeepStacks({
       limits: buildLookup({ workspace: buildLimits({ depth: 2 }) }),
@@ -324,89 +236,9 @@ describe(ProjectReportsService, () => {
     expect(findings.map((finding) => finding.limit)).toStrictEqual([2]);
   });
 
-  // 🌐 The breadth gate
-
-  it("builds a callable's breadth report from its direct callees", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id, alpha2Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [
-            alpha0Id ?? "",
-            { breadth: 2, calleeIds: [alpha1Id ?? "", alpha2Id ?? ""] },
-          ],
-        ]),
-      },
-    });
-
-    const [breadthReport] = reports[0]?.callableBreadths ?? [];
-
-    expect(breadthReport).toStrictEqual({
-      breadth: 2,
-      callees: [
-        { displayName: "alpha1", id: alpha1Id },
-        { displayName: "alpha2", id: alpha2Id },
-      ],
-      displayName: "alpha0",
-      id: alpha0Id,
-      location: buildSourceLocation({
-        filePath: "packages/alpha/src/alpha0.ts",
-      }),
-      signature: breadthReport?.signature,
-    });
-  });
-
-  it("reads a breadth report's signature the same way a stack frame does", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: [alpha1Id ?? ""] }],
-        ]),
-      },
-    });
-
-    expect(reports[0]?.callableBreadths[0]?.signature).toBeDefined();
-  });
-
-  it("omits a callable with no direct callees from its breadth report", () => {
-    const reports = service.build(buildArguments(3));
-
-    expect(reports[1]?.callableBreadths).toStrictEqual([]);
-  });
-
-  it("skips a callee the run never collected", () => {
-    const base = buildArguments(3);
-    const [alpha0Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: ["nowhere.ts#0"] }],
-        ]),
-      },
-    });
-
-    expect(reports[0]?.callableBreadths[0]?.callees).toStrictEqual([]);
-  });
-
   it("fails only on the callables past the breadth limit", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id, alpha2Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [
-            alpha0Id ?? "",
-            { breadth: 2, calleeIds: [alpha1Id ?? "", alpha2Id ?? ""] },
-          ],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [buildBreadthReport({ breadth: 2, name: "alpha0" })],
     });
 
     expect(
@@ -424,15 +256,8 @@ describe(ProjectReportsService, () => {
   });
 
   it("reports nothing when no configuration declared a breadth limit", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: [alpha1Id ?? ""] }],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [buildBreadthReport({ breadth: 1, name: "alpha0" })],
     });
 
     expect(
@@ -444,15 +269,8 @@ describe(ProjectReportsService, () => {
   });
 
   it("judges a callable against the limit of the project declaring it", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: [alpha1Id ?? ""] }],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [buildBreadthReport({ breadth: 1, name: "alpha0" })],
     });
 
     const findings = service.findWideCallables({
@@ -467,15 +285,8 @@ describe(ProjectReportsService, () => {
   });
 
   it("stamps each wide-callable finding with the limit it broke", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: [alpha1Id ?? ""] }],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [buildBreadthReport({ breadth: 1, name: "alpha0" })],
     });
 
     expect(
@@ -487,19 +298,11 @@ describe(ProjectReportsService, () => {
   });
 
   it("reports the widest callable first", () => {
-    const base = buildArguments(3);
-    const [alpha0Id, alpha1Id, alpha2Id] = [...base.callablesById.keys()];
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id ?? "", { breadth: 1, calleeIds: [alpha1Id ?? ""] }],
-          [
-            alpha1Id ?? "",
-            { breadth: 2, calleeIds: [alpha0Id ?? "", alpha2Id ?? ""] },
-          ],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [
+        buildBreadthReport({ breadth: 1, name: "alpha0" }),
+        buildBreadthReport({ breadth: 2, name: "alpha1" }),
+      ],
     });
 
     const findings = service.findWideCallables({
@@ -516,7 +319,7 @@ describe(ProjectReportsService, () => {
     const findings = service.findOwnedFindings({
       limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
       projectNames: ["alpha"],
-      reports: service.build(buildArguments(3)),
+      reports: buildReports(),
     });
 
     expect(findings.deepStacks).toHaveLength(1);
@@ -530,24 +333,15 @@ describe(ProjectReportsService, () => {
       service.findOwnedFindings({
         limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
         projectNames: ["beta"],
-        reports: service.build(buildArguments(3)),
+        reports: buildReports(),
       }).deepStacks,
     ).toStrictEqual([]);
   });
 
   it("narrows a breadth finding to the project declaring the callable", () => {
-    const base = buildArguments(3);
-    const callableIds = [...base.callablesById.keys()];
-    const alpha0Id = callableIds[0] ?? "";
-    const betaId = callableIds.at(-1) ?? "";
-    const reports = service.build({
-      ...base,
-      breadthMeasurement: {
-        byCallable: new Map([
-          [alpha0Id, { breadth: 1, calleeIds: [betaId] }],
-          [betaId, { breadth: 1, calleeIds: [alpha0Id] }],
-        ]),
-      },
+    const reports = buildReports({
+      alphaBreadths: [buildBreadthReport({ breadth: 1, name: "alpha0" })],
+      betaBreadths: [buildBreadthReport({ breadth: 1, name: "beta0" })],
     });
     const limits = buildLookup({ workspace: buildLimits({ breadth: 0 }) });
 
@@ -559,7 +353,7 @@ describe(ProjectReportsService, () => {
   });
 
   it("returns React results only to the project owning their root", () => {
-    const reports = service.build(buildArguments(3));
+    const reports = buildReports();
     const reactResults = [
       {
         ...buildReactResult({ rootId: "apps/storefront/src/index.ts#0" }),
@@ -588,7 +382,7 @@ describe(ProjectReportsService, () => {
       service.findOwnedFindings({
         limits: buildLookup({ workspace: buildLimits({ depth: 1 }) }),
         projectNames: ["gamma"],
-        reports: service.build(buildArguments(3)),
+        reports: buildReports(),
       }),
     ).toStrictEqual({ deepStacks: [], wideCallables: [] });
   });
@@ -599,7 +393,7 @@ describe(ProjectReportsService, () => {
     expect(
       service.findUnreadProjects({
         projectNames: ["alpha", "beta"],
-        reports: service.build(buildArguments(3)),
+        reports: buildReports(),
       }),
     ).toStrictEqual([]);
   });
@@ -608,15 +402,11 @@ describe(ProjectReportsService, () => {
     // Owning no finding and being clean look identical from the outside: the
     // project's own `fileCount` is what tells them apart, and the rest of the
     // run stays fully measured either way.
-    const base = buildArguments(3);
 
     expect(
       service.findUnreadProjects({
         projectNames: ["alpha", "beta"],
-        reports: service.build({
-          ...base,
-          fileCountByProject: new Map([["beta", 1]]),
-        }),
+        reports: buildReports({ alphaFileCount: 0 }),
       }),
     ).toStrictEqual(["alpha"]);
   });
@@ -626,19 +416,10 @@ describe(ProjectReportsService, () => {
     // naming only their own configuration files and their tests. Those files
     // were read, so a verdict on them is a verdict on something — asking for a
     // callable would fail every one of them for holding no functions.
-    const base = buildArguments(3);
-
     expect(
       service.findUnreadProjects({
         projectNames: ["alpha"],
-        reports: service.build({
-          ...base,
-          callablesById: new Map(
-            [...base.callablesById].filter(
-              ([, discovered]) => discovered.node.projectName !== "alpha",
-            ),
-          ),
-        }),
+        reports: buildReports({ alphaStacks: false }),
       }),
     ).toStrictEqual([]);
   });
@@ -649,56 +430,8 @@ describe(ProjectReportsService, () => {
     expect(
       service.findUnreadProjects({
         projectNames: ["gamma"],
-        reports: service.build(buildArguments(3)),
+        reports: buildReports(),
       }),
     ).toStrictEqual(["gamma"]);
-  });
-
-  // 🕳 Gaps in what the graph knows
-
-  it("skips an entry point whose callable was never collected", () => {
-    const base = buildArguments(3);
-    const reports = service.build({
-      ...base,
-      entryPoints: {
-        addressCallableIds: [],
-        entryPoints: [
-          ...base.entryPoints.entryPoints,
-          { callableId: "nowhere.ts#0", kind: "orphan-root" },
-        ],
-        unresolvedAddresses: [],
-      },
-    });
-
-    expect(reports[0]?.stacks).toHaveLength(1);
-  });
-
-  it("skips a callable no component was measured for", () => {
-    const base = buildArguments(3);
-    const reports = service.build({
-      ...base,
-      condensed: { ...base.condensed, componentIdByNode: new Map() },
-    });
-
-    expect(reports[0]?.stacks).toStrictEqual([]);
-  });
-
-  it("skips a component the depth pass never measured", () => {
-    const base = buildArguments(3);
-    const reports = service.build({
-      ...base,
-      measurement: { byComponent: [] },
-    });
-
-    expect(reports[0]?.stacks).toStrictEqual([]);
-  });
-
-  it("reports no files rather than failing when a project traced none", () => {
-    const base = buildArguments(3);
-
-    expect(
-      service.build({ ...base, fileCountByProject: new Map() })[0]?.summary
-        .fileCount,
-    ).toBe(0);
   });
 });

@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RenderLimitsService } from "./render-limits.service";
 
-import type { ProjectLimitRow } from "./limits.types";
+import type { ProjectLimitRow } from "@callidescope/core";
 
 /** The workspace's own depth row, as the service resolves it. */
 const WORKSPACE_DEPTH_ROW: ProjectLimitRow = {

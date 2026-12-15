@@ -1,6 +1,13 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 
+import {
+  ProjectConfigurationError,
+  ProjectConfigurationFieldNotPermittedError,
+  ProjectConfigurationIncompleteError,
+  ProjectConfigurationMissingError,
+  ProjectConfigurationPathMissingError,
+} from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { createFileTree } from "@codebase/testing";
@@ -10,19 +17,14 @@ import { ConfigurationFileService } from "./configuration-file.service";
 import {
   DEFAULT_EXCLUDE_GLOBS,
   DEFAULT_MAXIMUM_DEPTH,
-  ProjectConfigurationError,
-  ProjectConfigurationFieldNotPermittedError,
-  ProjectConfigurationIncompleteError,
-  ProjectConfigurationMissingError,
-  ProjectConfigurationPathMissingError,
 } from "./configuration.constants";
 import { ProjectConfigurationService } from "./project-configuration.service";
 
+import type { CallidescopeLimitOverrides } from "./configuration.types";
 import type {
-  CallidescopeLimitOverrides,
   CallidescopeProjectConfiguration,
   ProjectLimitsLookup,
-} from "./configuration.types";
+} from "@callidescope/interface";
 
 /** Workspace file no project sits beside, for named runs. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";

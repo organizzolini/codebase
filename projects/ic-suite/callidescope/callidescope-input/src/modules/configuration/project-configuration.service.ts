@@ -1,29 +1,34 @@
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
-
 import {
-  PROJECT_CONFIGURATION_NESTED_FIELD_NAMES,
-  PROJECT_CONFIGURATION_PERMITTED_FIELD_NAMES,
-  PROJECT_CONFIGURATION_REQUIRED_FIELDS,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
   ProjectConfigurationIncompleteError,
   ProjectConfigurationMissingError,
   ProjectConfigurationPathMissingError,
+} from "@callidescope/interface";
+import { Injectable } from "@nestjs/common";
+
+import {
+  PROJECT_CONFIGURATION_NESTED_FIELD_NAMES,
+  PROJECT_CONFIGURATION_PERMITTED_FIELD_NAMES,
+  PROJECT_CONFIGURATION_PERMITTED_FIELDS,
+  PROJECT_CONFIGURATION_REQUIRED_FIELDS,
 } from "./configuration.constants";
 
 import type { ConfigurationFileReader } from "./configuration-file.types";
 import type {
-  CallidescopeConfiguration,
   CallidescopeLimitOverrides,
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
+  ResolveProjectLimitsArguments,
+} from "./configuration.types";
+import type {
+  CallidescopeConfiguration,
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeReactLimits,
-  ResolveProjectLimitsArguments,
-} from "./configuration.types";
+} from "@callidescope/interface";
 
 /**
  * Resolves the configuration file beside each traced project.
@@ -75,6 +80,7 @@ export class ProjectConfigurationService {
 
     throw new ProjectConfigurationFieldNotPermittedError({
       field,
+      permittedFields: PROJECT_CONFIGURATION_PERMITTED_FIELDS,
       project: loadedConfiguration.project,
     });
   }

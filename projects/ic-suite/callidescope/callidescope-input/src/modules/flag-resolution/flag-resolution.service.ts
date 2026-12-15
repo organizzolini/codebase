@@ -1,7 +1,7 @@
+import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
-  CALLIDESCOPE_OUTPUT_FORMATS,
   DEFAULT_EXCLUDE_GLOBS,
   DEFAULT_OUTPUT_FORMAT,
 } from "../configuration/configuration.constants";
@@ -14,19 +14,19 @@ import {
   buildUnreadableCountMessage,
 } from "./flag-resolution.constants";
 
+import type { CallidescopeLimitOverrides } from "../configuration/configuration.types";
 import type {
-  CallidescopeLimitOverrides,
+  CallidescopeRunFlags,
+  ResolvedRunFlags,
+} from "./flag-resolution.types";
+import type {
   CallidescopeOutputFormat,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeLimits,
   ResolvedCallidescopeReactLimits,
   ResolvedCallidescopeWriteConfiguration,
-} from "../configuration/configuration.types";
-import type {
-  CallidescopeRunFlags,
-  ResolvedRunFlags,
-} from "./flag-resolution.types";
+} from "@callidescope/interface";
 
 /**
  * Combines a command line with the configuration it was resolved against.

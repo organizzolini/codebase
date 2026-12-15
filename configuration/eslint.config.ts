@@ -246,10 +246,11 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["type:package"],
       sourceTag: "type:application",
     },
-    // Callidescope package graph. Core is the leaf; configuration resolves
-    // the file and flags over it; the graph builder analyzes; the output
-    // renderer depends on configuration and the graph; the CLI composes
-    // them. Dependencies only point one way.
+    // Callidescope package graph. Interface is the leaf; input resolves the
+    // file and flags over it; the output renderer depends on interface alone;
+    // core builds and measures the call graph and runs the whole trace over
+    // input and output; the CLI wraps the run.
+    // Dependencies only point one way.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:callidescope-interface",
@@ -264,18 +265,18 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:callidescope-core",
         "name:callidescope-input",
         "name:callidescope-interface",
+        "name:callidescope-output",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:callidescope-trace",
+      sourceTag: "name:callidescope-core",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
         "name:observability",
         "name:testing",
       ],
@@ -285,23 +286,22 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
+        "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:callidescope-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which is what keeps `@nx/devkit`
-    // out of every package that actually traces. It is the only
-    // callidescope package Nx is allowed to reach.
+    // The Nx plugin sits on the same four packages the CLI does, never on the
+    // CLI itself, and nothing in the chain may depend back on it, which is what
+    // keeps `@nx/devkit` out of every package that actually traces. It is the
+    // only callidescope package Nx is allowed to reach.
     {
       onlyDependOnLibsWithTags: [
-        "name:callidescope-cli",
         "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
+        "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
         "name:testing",

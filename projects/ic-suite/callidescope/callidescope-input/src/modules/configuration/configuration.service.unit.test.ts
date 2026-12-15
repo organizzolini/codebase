@@ -20,7 +20,7 @@ import { ConfigurationService } from "./configuration.service";
 import { ProjectConfigurationService } from "./project-configuration.service";
 
 import type { CallidescopeFormatOptions } from "../input/input.types";
-import type { ResolvedCallidescopeConfiguration } from "./configuration.types";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 // The shared setup mocks `prompts`, so no test ever reaches for a terminal.
