@@ -512,22 +512,18 @@ describe("callidescope examples (integration)", () => {
       // The closure as a set. Absent projects are the narrowing rule this run exercises:
       // a project root with a tsconfig and no package.json, and the workspace root.
       //
-      // Every `*-core` arrives behind its `configuration` package, which moved its result vocabulary into a contracts leaf.
+      // The shared configurations import only each toolchain's `-interface` leaf, so no other package arrives.
       expect(
         result.projects.map((project) => project.projectName),
       ).toStrictEqual([
         "projects/common/observability",
         "projects/common/processes",
-        "projects/ic-suite/callidescope/callidescope-input",
-        "projects/ic-suite/callidescope/callidescope-interface",
         EXAMPLES_DIRECTORY,
         GATED_LEAF_DIRECTORY,
-        "projects/ic-suite/codependix/codependix-input",
+        "projects/ic-suite/callidescope/callidescope-input",
+        "projects/ic-suite/callidescope/callidescope-interface",
         "projects/ic-suite/codependix/codependix-interface",
-        "projects/ic-suite/codometer/codometer-input",
         "projects/ic-suite/codometer/codometer-interface",
-        "projects/ic-suite/coinagerie/coinagerie-core",
-        "projects/ic-suite/coinagerie/coinagerie-input",
         "projects/ic-suite/coinagerie/coinagerie-interface",
       ]);
     });
