@@ -141,6 +141,12 @@ variable "guardrail_allowed_models" {
   }
 }
 
+variable "guardrail_non_free_models" {
+  description = "Non-free models the refresh-documentation guardrail also permits, as dated slugs. affirmancy-cli uses the same key and calls them by name; the preset never routes to them."
+  type        = list(string)
+  default     = ["anthropic/claude-haiku-5.5-20261007"]
+}
+
 variable "refresh_documentation_limit_usd" {
   description = "Monthly spend cap in USD for the refresh-documentation guardrail."
   type        = number
