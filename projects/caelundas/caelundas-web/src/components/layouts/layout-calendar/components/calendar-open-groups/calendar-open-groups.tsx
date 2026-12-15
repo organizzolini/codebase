@@ -27,6 +27,10 @@ export interface CalendarOpenGroupsProperties {
    */
   groups: readonly EventGroupNode[];
   /**
+   * Whether the list sits inside an open card.
+   */
+  nested?: boolean;
+  /**
    * Whether each listed event shows its start and end; its start alone when absent.
    */
   showRange?: boolean;
@@ -50,6 +54,7 @@ export function CalendarOpenGroups(
     className,
     day,
     groups,
+    nested,
     showRange = false,
     showTime = true,
     timeZone,
@@ -59,6 +64,8 @@ export function CalendarOpenGroups(
   const { expanded, toggle } = use(CalendarGroupsContext);
 
   // 🏗 Setup
+  // A card is as wide as what it holds, so a list in one that measured itself would be too narrow to name its groups.
+  const listClassName = nested === true ? "" : "@container";
   // A loop rather than a mapping callback keeps the call stack shallow.
   const cards: { group: EventGroupNode; isOpen: boolean }[] = [];
 
@@ -75,7 +82,7 @@ export function CalendarOpenGroups(
   // 🎨 Markup
   return (
     <div
-      className={`@container flex min-w-0 flex-wrap gap-1 ${className ?? ""}`}
+      className={`${listClassName} flex min-w-0 flex-wrap gap-1 ${className ?? ""}`}
       data-testid="calendar-open-groups"
     >
       {cards.map(({ group, isOpen }) => (
@@ -99,6 +106,7 @@ export function CalendarOpenGroups(
               showRange={showRange}
               showTime={showTime}
               timeZone={timeZone}
+              nested
             />
           ) : (
             <CalendarGroupList

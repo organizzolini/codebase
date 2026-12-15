@@ -89,6 +89,23 @@ describe("event group tree utilities", () => {
       });
     });
 
+    it("gives a nested group with no color of its own its parent's", () => {
+      const fire = {
+        ...createRecord("fire", "2026-03-10T10:00:00Z"),
+        groups: [
+          [createRootKey("Aspect")],
+          [{ key: "fire", label: "Fire", path: "Fire", rank: "Fire" }],
+        ],
+      };
+      const [aspect] = toKeyedGroups([fire], {
+        ...VIEW_KEYED,
+        colors: new Map([["id-Aspect", "blue"]]),
+        grouping: [{ field: "tag:*", tags: ["a"] }, { field: "tag:s" }],
+      });
+
+      expect(aspect?.children).toMatchObject([{ color: "blue" }]);
+    });
+
     it("draws nothing for no events", () => {
       expect(toKeyedGroups([], VIEW_KEYED)).toStrictEqual([]);
     });

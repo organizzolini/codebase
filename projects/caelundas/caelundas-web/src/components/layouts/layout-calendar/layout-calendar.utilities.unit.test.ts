@@ -99,6 +99,35 @@ describe("layout calendar utilities", () => {
       expect(node?.events).toStrictEqual([{ ...through, color: "red" }]);
     });
 
+    it("gives a nested group with no color of its own its parent's", () => {
+      const [parent] = toDayGroups(
+        [
+          createLoadedGroup("Aries", {
+            children: [
+              createLoadedGroup("Saturn", { days: { [DAY]: 1 }, level: 1 }),
+              createLoadedGroup("Mars", { days: { [DAY]: 1 }, level: 1 }),
+            ],
+            days: { [DAY]: 2 },
+          }),
+        ],
+        DAY,
+        {
+          ...VIEW,
+          colors: new Map([
+            ["Aries", "purple"],
+            ["Mars", "red"],
+          ]),
+          expanded: new Set(["/0:Aries"]),
+        },
+      );
+
+      expect(parent?.color).toBe("purple");
+      expect(parent?.children.map(({ color }) => color)).toStrictEqual([
+        "purple",
+        "red",
+      ]);
+    });
+
     it("draws nothing for groups the API counted no days for", () => {
       expect(
         toDayGroups([createLoadedGroup("Aspect")], DAY, VIEW),

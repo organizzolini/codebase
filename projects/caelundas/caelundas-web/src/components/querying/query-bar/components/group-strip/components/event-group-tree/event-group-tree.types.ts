@@ -45,6 +45,10 @@ export interface KeyedGroupsView {
  */
 export interface KeyedParent {
   children: EventGroupNode[];
+  /**
+   * What its groups with no color of their own take.
+   */
+  color?: string | undefined;
   events: readonly CalendarEventRecord[];
   id: string;
   key: null | string;

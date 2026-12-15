@@ -375,7 +375,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   rank: the API orders each level a group page returns, and the keyed bars and
   all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
   a whole group tree. A group takes the scheme's color for its
-  key (`groupColors`), and none when the scheme has none. Pills show the group's icon, name and count
+  key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
   and open in place. The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
@@ -386,7 +386,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; pills that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested
-  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`); every open card, group block card and pill
+  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`), so only the outermost list is a container a pill hides its name by; every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its pill or card and a count of

@@ -18,7 +18,7 @@ import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.
 // 🏷️ Types
 
 /**
- * The events the bars draw, by the id of every group that holds them.
+ * The events the bars draw out of each group, by its id.
  */
 export type BandedGroups = ReadonlyMap<string, readonly CalendarEventRecord[]>;
 

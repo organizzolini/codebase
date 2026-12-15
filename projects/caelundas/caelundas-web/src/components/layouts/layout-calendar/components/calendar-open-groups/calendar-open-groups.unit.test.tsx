@@ -97,6 +97,16 @@ describe(CalendarOpenGroups, () => {
     expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
   });
 
+  it("measures only the outermost list, so a short header hides no subgroup's name", () => {
+    renderGroups(createTree(), ["/0:Aspect"]);
+
+    const isMeasured = screen
+      .getAllByTestId("calendar-open-groups")
+      .map((list) => list.classList.contains("@container"));
+
+    expect(isMeasured).toStrictEqual([true, false]);
+  });
+
   it("lists the events of an open last-level group", () => {
     renderGroups(createTree(), ["/0:Aspect", "/1:Fire", "/1:Earth"]);
 

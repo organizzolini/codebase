@@ -213,6 +213,7 @@ function linkKeyed(
     parent.children.push(node);
     next.push({
       children: node.children,
+      color: node.color,
       events: bucket.events,
       id: node.id,
       key: node.key,
@@ -301,7 +302,7 @@ function toKeyedNode(
   return {
     node: {
       children: [],
-      color: view.colors?.get(key ?? ""),
+      color: view.colors?.get(key ?? "") ?? parent.color,
       count: bucket.events.length,
       events: colorEvents(bucket.events, view.colorOf),
       id: `${parent.id}/${String(level)}:${key ?? ""}`,

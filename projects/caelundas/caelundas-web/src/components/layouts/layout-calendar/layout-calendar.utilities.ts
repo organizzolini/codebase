@@ -43,6 +43,7 @@ export function toBandedGroups(
 
 /**
  * The groups with events on a day, as the cells' nodes: each counts that day's events, and an open one holds its children.
+ * One with no color of its own takes its parent's.
  */
 export function toDayGroups(
   groups: readonly LoadedGroup[],
@@ -50,18 +51,24 @@ export function toDayGroups(
   view: Readonly<DayGroupsView>,
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
-  const pending = groups.map((group) => ({ group, into: roots })).toReversed();
+  const pending = groups
+    .map((group) => ({
+      group,
+      into: roots,
+      parentColor: undefined as string | undefined,
+    }))
+    .toReversed();
 
   // A loop rather than recursion keeps the call stack flat however deep the tree goes.
   for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
-    const { group, into } = item;
+    const { group, into, parentColor } = item;
     const count = countOnDay(group, day) - countBanded(group, day, view);
 
     if (count > 0) {
       const isOpen = view.expanded.has(group.id);
       const node: EventGroupNode = {
         children: [],
-        color: group.key === null ? undefined : view.colors?.get(group.key),
+        color: colorGroup(group, view, parentColor),
         count,
         events: isOpen ? listDayEvents(group, day, view) : [],
         id: group.id,
@@ -76,7 +83,11 @@ export function toDayGroups(
       if (isOpen) {
         pending.push(
           ...(group.children ?? [])
-            .map((child) => ({ group: child, into: node.children }))
+            .map((child) => ({
+              group: child,
+              into: node.children,
+              parentColor: node.color,
+            }))
             .toReversed(),
         );
       }
@@ -87,6 +98,17 @@ export function toDayGroups(
 }
 
 // 🔏 Private Functions
+
+/**
+ * A group's own color by its key, else its parent's; none when neither has one.
+ */
+function colorGroup(
+  group: LoadedGroup,
+  view: Readonly<DayGroupsView>,
+  parentColor: string | undefined,
+): string | undefined {
+  return view.colors?.get(group.key ?? "") ?? parentColor;
+}
 
 /**
  * How many events that run through a day a band draws out of a group, open or closed.
