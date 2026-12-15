@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { describe, expect, it } from "vitest";
 
 import { useGroupLevelStore } from "./use-group-level-store";
@@ -31,5 +32,26 @@ describe(useGroupLevelStore, () => {
 
     expect(result.current.store.key).toBe(JSON.stringify({ days: LATER }));
     expect(result.current.store.levels.size).toBe(0);
+  });
+
+  it("follows the latest render before it is painted, so a press on new rows reads what they show", () => {
+    const seen: string[] = [];
+    const { rerender } = renderHook(
+      ({ days }) => {
+        const { latest } = useGroupLevelStore({ days }, new Set(), undefined);
+
+        useLayoutEffect(() => {
+          seen.push(latest.current.key);
+        });
+      },
+      { initialProps: { days: DAYS } },
+    );
+
+    rerender({ days: LATER });
+
+    expect(seen).toStrictEqual([
+      JSON.stringify({ days: DAYS }),
+      JSON.stringify({ days: LATER }),
+    ]);
   });
 });
