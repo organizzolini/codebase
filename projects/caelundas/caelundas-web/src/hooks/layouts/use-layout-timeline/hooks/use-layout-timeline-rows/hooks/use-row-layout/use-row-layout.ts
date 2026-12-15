@@ -6,7 +6,7 @@ import {
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.constants";
 import { useEventLabel } from "../../../../../../events/use-event-label/use-event-label";
 import { useTableGroupRow } from "../../../../../../layout-database-table/use-table-group-row/use-table-group-row";
-import { useEventGroups } from "../../../../../../query-data/use-event-groups/use-event-groups";
+import { useEventColors } from "../../../../../../query-data/use-event-colors/use-event-colors";
 import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 import { useUngroupedRows } from "../use-ungrouped-rows/use-ungrouped-rows";
 
@@ -15,9 +15,8 @@ import type {
   RowLayout,
   TimelineRows,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
 import type {
+  TimelineLoaded,
   TimelineRowsOptions,
   UseRowLayoutResult,
 } from "./use-row-layout.types";
@@ -36,8 +35,8 @@ export function useRowLayout(): UseRowLayoutResult {
   // 🪝 Hooks
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
-  const { buildEventGroups, orderEventGroups } = useEventGroups();
-  const { addEventsRow, placeGroupRow, toGanttEvent, toPending } =
+  const { colorEvents } = useEventColors();
+  const { placeGroupRow, readLeafEvents, toGanttEvent, toPending } =
     useGanttEvents();
   const { toUngroupedRows } = useUngroupedRows({ toGanttEvent });
 
@@ -67,51 +66,46 @@ export function useRowLayout(): UseRowLayoutResult {
   );
   const toTimelineRows = useCallback(
     (
-      events: readonly CalendarEventRecord[],
-      grouping: readonly EventGroupLevelInput[],
-      options: Readonly<TimelineRowsOptions>,
+      { events, expanded, groups, isGrouped }: Readonly<TimelineLoaded>,
+      { colorOf, tagColors }: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
-      const { fields, groupOrder, tagColors } = options;
-
-      if (grouping.length === 0) {
+      if (!isGrouped) {
         return toUngroupedRows(events);
       }
 
-      const sorted = orderEventGroups(
-        buildEventGroups(events, grouping, fields),
-        groupOrder,
-      );
+      const loadedGroups = groups ?? [];
       const layout: RowLayout = {
         colors:
           tagColors === undefined
             ? new Map()
-            : createNodeColors(sorted, tagColors),
+            : createNodeColors(loadedGroups, tagColors),
         counts: new Map(),
         groups: new Map(),
       };
       const resources: GanttResource[] = [];
       const bars: GanttEvent<TimelineBar>[] = [];
       // Depth first without recursion, so the stack stays flat.
-      const pending = toPending(sorted, { children: resources, id: "" });
+      const pending = toPending(loadedGroups, { children: resources, id: "" });
 
-      for (
-        let group = pending.pop();
-        group !== undefined;
-        group = pending.pop()
-      ) {
-        const row = placeGroupRow(group, layout);
+      for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+        const { group } = item;
+        const placed = placeGroupRow(item, layout);
 
-        if (group.node.children.length === 0) {
-          // A leaf group's events go on a row of their own beneath its row.
-          const eventsRow = addEventsRow(row);
+        if (group.children !== null) {
+          pending.push(...toPending(group.children, placed.row));
+        }
 
-          for (const record of group.node.events) {
+        if (!group.hasChildren) {
+          // A leaf group's events are drawn on the row beneath it, once read.
+          for (const record of colorEvents(
+            readLeafEvents(group, expanded),
+            colorOf !== undefined,
+            colorOf,
+          )) {
             bars.push(
-              toGanttEvent(record, eventsRow.id, getEventLabel(record)),
+              toGanttEvent(record, placed.nestedId, getEventLabel(record)),
             );
           }
-        } else {
-          pending.push(...toPending(group.node.children, row));
         }
       }
 
@@ -123,12 +117,11 @@ export function useRowLayout(): UseRowLayoutResult {
       };
     },
     [
-      addEventsRow,
-      buildEventGroups,
+      colorEvents,
       createNodeColors,
       getEventLabel,
-      orderEventGroups,
       placeGroupRow,
+      readLeafEvents,
       toGanttEvent,
       toPending,
       toUngroupedRows,

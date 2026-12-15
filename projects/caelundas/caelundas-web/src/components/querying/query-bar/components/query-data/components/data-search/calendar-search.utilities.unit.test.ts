@@ -87,12 +87,13 @@ describe("calendar search", () => {
       );
     });
 
-    it("keeps the metrics, comparison, all-day state and folded strips out of what decides a reload", () => {
+    it("keeps the metrics, comparison, all-day state, open groups and folded strips out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
           fold: "select",
           "layout.ad": "c",
           "layout.compare": true,
+          open: ["/0:Body"],
           "select.metrics": ["SPANS"],
         }),
       ).toBe(getCalendarReloadKey({}));

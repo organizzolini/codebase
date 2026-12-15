@@ -1,10 +1,12 @@
-import { useMemo } from "react";
-
-import { useChartParts } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-parts/use-chart-parts";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useChartMetrics } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "../../../hooks/metrics/use-layout-database-charts/use-layout-database-charts";
 import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
 import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
-import { useMetricCatalog } from "../../../hooks/metrics/use-metric-catalog/use-metric-catalog";
+import { toMetricQuery } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
+import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
@@ -29,26 +31,42 @@ export interface LayoutDatabaseChartsProperties extends MetricLayoutProperties {
 export function LayoutDatabaseCharts(
   properties: Readonly<LayoutDatabaseChartsProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const { className, onPageChange } = properties;
 
   // 🪝 Hooks
-  const parts = useChartParts();
-  const { listChartMetrics } = parts;
-  const { catalog } = useMetricCatalog();
-  // Dates cannot be charted, so a link that names them draws the rest.
-  const metrics = useMemo(
-    () => listChartMetrics(catalog, properties.metrics),
-    [catalog, properties.metrics, listChartMetrics],
-  );
+  const { metrics } = useChartMetrics(properties.metrics);
+  // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
+  const shared = useLayoutOpen();
   const read = useLayoutMetrics({ ...properties, metrics });
-  const groups = useLayoutMetricGroups(read.data, {
-    rootsUntilTouched: true,
+  const query = toMetricQuery({ ...properties, ...read });
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
+  const levels = useGroupLevels(query, shared.read, shared.prune);
+  useLayoutSync({ levels, onPageChange, open: shared, query });
+
+  const grouped = useLayoutMetricGroups(levels, {
+    open: shared,
     sort: properties.sort,
   });
-  const { charts, error, notice, open, refetch, status, toggle } =
-    useLayoutDatabaseCharts({ ...properties, groups, metrics, parts, read });
+  const { charts, error, notice, open, readError, refetch, status, toggle } =
+    useLayoutDatabaseCharts(properties, { grouped, levels, metrics, read });
 
   // 🏗 Setup
+  const chartList: ReactNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stack shallow.
+  for (const { bars, metric, onSort, sortDirection } of charts) {
+    chartList.push(
+      <MetricChart
+        key={metric.slug}
+        bars={bars}
+        metric={metric}
+        onOpen={open}
+        onSort={onSort}
+        onToggle={toggle}
+        sortDirection={sortDirection}
+      />,
+    );
+  }
 
   // 💪 Handlers
 
@@ -64,18 +82,14 @@ export function LayoutDatabaseCharts(
       data-testid="layout-database-charts"
     >
       {notice === undefined ? (
+        <LayoutGroupsError
+          error={readError}
+          subject="charts"
+        />
+      ) : null}
+      {notice === undefined ? (
         <div className="grid h-full grid-cols-1 content-start gap-4 overflow-y-auto p-4 lg:grid-cols-2">
-          {charts.map(({ bars, metric, onSort, sortDirection }) => (
-            <MetricChart
-              key={metric.slug}
-              bars={bars}
-              metric={metric}
-              onOpen={open}
-              onSort={onSort}
-              onToggle={toggle}
-              sortDirection={sortDirection}
-            />
-          ))}
+          {chartList}
         </div>
       ) : (
         <ChartsNotice

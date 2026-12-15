@@ -2,8 +2,9 @@ import type {
   CalendarLayoutProperties,
   LayoutCalendarGeometry,
 } from "../../../components/layouts/layout-calendar/layout-calendar.types";
-import type { CellGroupOrdering } from "../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { UseLayoutCalendarClustersProperties } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
 import type {
   CalendarEvent,
@@ -44,24 +45,27 @@ export type UseLayoutCalendarProperties = Pick<
   | "anchor"
   | "compact"
   | "events"
-  | "facets"
   | "groupColors"
   | "grouping"
-  | "groupOrder"
   | "layout"
   | "onAllDayModeChange"
   | "onOpenDay"
   | "timeZone"
->;
+> & {
+  /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
+  /**
+   * The open groups the calendar shares, and what toggles one in a place.
+   */
+  opening: UseLayoutCalendarClustersProperties["opening"];
+};
 
 /**
  * What the calendar layout draws its scale with.
  */
 export interface UseLayoutCalendarResult {
-  /**
-   * How the groups of a cell are ordered.
-   */
-  cellGroupOrdering: CellGroupOrdering;
   /**
    * The class names of the calendar's content, which scrolls on a phone's week.
    */

@@ -3,23 +3,26 @@ import { describe, expect, it } from "vitest";
 
 import { useGanttEvents } from "./use-gantt-events";
 
-import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { GanttResource } from "@codebase/presentation";
 
 /**
- * A group with the events it holds and nothing beneath it.
+ * A group that holds events and nothing beneath it, with the events read so far.
  */
-function node(id: string, events: CalendarEventRecord[]): EventGroupNode {
+function node(id: string, events: CalendarEventRecord[]): LoadedGroup {
   return {
     children: [],
     count: events.length,
-    events,
+    events: {
+      events,
+      page: { count: 1, limit: 100, page: 1, total: events.length },
+    },
+    hasChildren: false,
     id,
     key: id,
     label: id.toUpperCase(),
     level: 0,
-    path: [id],
   };
 }
 
@@ -48,8 +51,8 @@ describe(useGanttEvents, () => {
     const { result } = renderHook(() => useGanttEvents());
 
     expect(result.current).toStrictEqual({
-      addEventsRow: expect.any(Function),
       placeGroupRow: expect.any(Function),
+      readLeafEvents: expect.any(Function),
       toGanttEvent: expect.any(Function),
       toPending: expect.any(Function),
     });
@@ -61,22 +64,10 @@ describe(useGanttEvents, () => {
 
     rerender();
 
-    expect(result.current.addEventsRow).toBe(first.addEventsRow);
     expect(result.current.placeGroupRow).toBe(first.placeGroupRow);
+    expect(result.current.readLeafEvents).toBe(first.readLeafEvents);
     expect(result.current.toGanttEvent).toBe(first.toGanttEvent);
     expect(result.current.toPending).toBe(first.toPending);
-  });
-
-  it("adds an untitled events row beneath a row", () => {
-    const { addEventsRow } = renderHook(() => useGanttEvents()).result.current;
-    const children: GanttResource[] = [];
-
-    expect(addEventsRow({ children, id: "a" })).toStrictEqual({
-      id: "a:events",
-    });
-    expect(children).toStrictEqual([
-      { children: [], id: "a:events", title: "" },
-    ]);
   });
 
   it("adds a group's row under its parent, noting its count and group", () => {
@@ -88,12 +79,19 @@ describe(useGanttEvents, () => {
       groups: new Map(),
     };
 
-    placeGroupRow(
-      { node: node("a", [record(null)]), parent: { children, id: "" } },
+    const placed = placeGroupRow(
+      { group: node("a", [record(null)]), parent: { children, id: "" } },
       layout,
     );
 
-    expect(children).toStrictEqual([{ children: [], id: "a", title: "A" }]);
+    expect(placed.nestedId).toBe("a:events");
+    expect(children).toStrictEqual([
+      {
+        children: [{ children: [], id: "a:events", title: "" }],
+        id: "a",
+        title: "A",
+      },
+    ]);
     expect(layout.counts.get("a")).toBe(1);
     expect(layout.groups.get("a")).toStrictEqual({
       color: "#fff",
@@ -101,6 +99,18 @@ describe(useGanttEvents, () => {
       key: "a",
       level: 0,
     });
+  });
+
+  it("reads the events of an open leaf only", () => {
+    const { readLeafEvents } = renderHook(() => useGanttEvents()).result
+      .current;
+    const group = node("a", [record(null)]);
+
+    expect(readLeafEvents(group, new Set(["a"]))).toHaveLength(1);
+    expect(readLeafEvents(group, new Set())).toStrictEqual([]);
+    expect(
+      readLeafEvents({ ...group, events: null }, new Set(["a"])),
+    ).toStrictEqual([]);
   });
 
   it("draws an event read-only in its row, colored when the data colors it", () => {
@@ -128,7 +138,7 @@ describe(useGanttEvents, () => {
 
     expect(
       toPending([node("a", []), node("b", [])], parent).map(
-        (group) => group.node.id,
+        (pending) => pending.group.id,
       ),
     ).toStrictEqual(["b", "a"]);
   });

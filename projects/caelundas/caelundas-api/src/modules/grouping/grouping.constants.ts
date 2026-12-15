@@ -20,6 +20,24 @@ export const DEFAULT_GROUP_LABEL = "Tags";
 /** The prefix that makes a derived field read an event's end, not its start. */
 export const END_FIELD_PREFIX = "end-";
 
+/** The column that names a group, and so counts the group itself. */
+export const NAME_COLUMN_ID = "name";
+
+/** Columns that number an event's place, not show its value. */
+export const POSITION_COLUMN_IDS: readonly string[] = ["group", "number"];
+
+/** The column of an event's start time. */
+export const START_COLUMN_ID = "start";
+
+/** The column of an event's end time. */
+export const END_COLUMN_ID = "end";
+
+/** The column of an event's duration in minutes. */
+export const DURATION_COLUMN_ID = "duration";
+
+/** Joins the names along a tag's path. */
+export const TAG_PATH_SEPARATOR = " / ";
+
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 

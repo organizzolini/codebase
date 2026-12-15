@@ -1,42 +1,29 @@
-import { use, useEffect, useReducer } from "react";
+import { useMemo } from "react";
 
-import { useTableGroups } from "../../../../../../layout-database-table/use-table-groups/use-table-groups";
-import {
-  INITIAL_LAYOUT_GROUPS,
-  LayoutGroupsContext,
-} from "../../../../../use-layout-group-expansion/use-layout-group-expansion.constants";
-import { useLayoutGroupsState } from "../../../../../use-layout-groups-state/use-layout-groups-state";
+import { useLevelIcons } from "../../../../../../query-data/use-level-icons/use-level-icons";
 import { useCollapsedGroups } from "../use-collapsed-groups/use-collapsed-groups";
-import { useGroupLists } from "../use-group-lists/use-group-lists";
 import { useRowLabels } from "../use-row-labels/use-row-labels";
 
 import type { TimelineRows } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+import type { UseLayoutOpenResult } from "../../../../../use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { UseGanttGroupsResult } from "./use-gantt-groups.types";
 
 // 🧩 Hook
 
 /**
- * Registers the timeline's groups with the shared state the pills act on, and closes the rows it says; the first path starts open.
+ * Closes the group rows the open state does not hold, and names the rows; nothing starts open, as the link decides.
  */
 export function useGanttGroups(
   rows: TimelineRows,
   grouping: readonly EventGroupLevelInput[],
+  open: Pick<UseLayoutOpenResult, "dispatch" | "state">,
 ): UseGanttGroupsResult {
-  // 🪝 Hooks
-  const { reduceLayoutGroups } = useLayoutGroupsState();
-  const { getLevelIcons } = useTableGroups();
-  const shared = use(LayoutGroupsContext);
-  const [own, dispatchOwn] = useReducer(
-    reduceLayoutGroups,
-    INITIAL_LAYOUT_GROUPS,
-  );
-  const { firstPath, groupIds, groupLevels } = useGroupLists(rows);
+  const { dispatch, state } = open;
 
-  // 🏗 Setup
-  const { dispatch, state } = shared.provided
-    ? shared
-    : { dispatch: dispatchOwn, state: own };
+  // 🪝 Hooks
+  const { getLevelIcons } = useLevelIcons();
+  const groupIds = useMemo(() => [...rows.groups.keys()], [rows.groups]);
   const { collapsedGroups, onCollapsedGroupsChange, toggle } =
     useCollapsedGroups(groupIds, state.expanded, dispatch);
   const { renderLabel } = useRowLabels(rows.groups, grouping, {
@@ -44,12 +31,11 @@ export function useGanttGroups(
     onToggle: toggle,
   });
 
+  // 🏗 Setup
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    dispatch({ firstPath, groupIds, groupLevels, type: "reset" });
-  }, [dispatch, firstPath, groupIds, groupLevels]);
 
   // 🎁 Result
   return {

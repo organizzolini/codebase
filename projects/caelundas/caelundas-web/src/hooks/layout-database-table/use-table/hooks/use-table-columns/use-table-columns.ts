@@ -4,9 +4,7 @@ import {
   BASE_COLUMNS,
   COLUMN_WIDTH_REM,
   DEFAULT_COLUMN_IDS,
-  FLAT_LIST_ID,
 } from "../../../../../components/layouts/layout-database-table/layout-database-table.constants";
-import { DEFAULT_PAGE_SIZE } from "../../../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 
 import type { TableColumn } from "../../../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { EventGroupField } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -15,7 +13,7 @@ import type { UseTableColumnsResult } from "./use-table-columns.types";
 // 🧩 Hook
 
 /**
- * Resolves the table's columns from a link's ids, and sizes them, the table and each list's page.
+ * Resolves the table's columns from a link's ids, and sizes them and the table.
  */
 export function useTableColumns(): UseTableColumnsResult {
   // 🪝 Hooks
@@ -62,19 +60,6 @@ export function useTableColumns(): UseTableColumnsResult {
   const getColumnWidth = useCallback(
     (column: TableColumn): string =>
       `${String(COLUMN_WIDTH_REM[column.kind])}rem`,
-    [],
-  );
-
-  // How many events a list shows: all of the table's own page, a group's loaded pages.
-  const getListLimit = useCallback(
-    (
-      listId: string,
-      count: number,
-      limits: ReadonlyMap<string, number>,
-    ): number =>
-      listId === FLAT_LIST_ID
-        ? count
-        : Math.max(DEFAULT_PAGE_SIZE, limits.get(listId) ?? 0),
     [],
   );
 
@@ -125,7 +110,6 @@ export function useTableColumns(): UseTableColumnsResult {
   return {
     findColumn,
     getColumnWidth,
-    getListLimit,
     getTableWidth,
     resolveColumns,
   };

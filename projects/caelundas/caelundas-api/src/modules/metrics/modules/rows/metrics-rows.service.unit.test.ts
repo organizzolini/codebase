@@ -23,8 +23,10 @@ function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
     children: [],
     count: events.length,
     events,
+    hasChildren: false,
     key: fields.id,
     label: fields.id,
+    level: 0,
     rank: fields.id,
     ...fields,
   };

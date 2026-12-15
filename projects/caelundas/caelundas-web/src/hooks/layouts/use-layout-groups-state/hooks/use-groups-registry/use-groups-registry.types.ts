@@ -7,10 +7,6 @@ import type { LayoutGroupsState } from "../../../use-layout-group-expansion/use-
  */
 export interface GroupsData {
   /**
-   * The ids of the first path of groups.
-   */
-  firstPath: readonly string[];
-  /**
    * The ids of every group.
    */
   groupIds: readonly string[];
@@ -29,6 +25,13 @@ export interface UseGroupsRegistryResult {
    */
   areSameIds: (left: readonly string[], right: readonly string[]) => boolean;
   /**
+   * Whether a set holds exactly the ids of a list.
+   */
+  hasSameMembers: (
+    members: ReadonlySet<string>,
+    ids: readonly string[],
+  ) => boolean;
+  /**
    * The state once a layout shows its groups.
    */
   registerLayoutGroups: (
@@ -36,7 +39,7 @@ export interface UseGroupsRegistryResult {
     data: Readonly<GroupsData>,
   ) => LayoutGroupsState;
   /**
-   * The state after the table's data changed.
+   * The state after the data changed.
    */
   resetLayoutGroups: (
     state: LayoutGroupsState,

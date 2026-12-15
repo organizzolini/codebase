@@ -39,6 +39,18 @@ export interface RenderRouteOptions {
 // Every route reads the mocked API's fixture unless a test serves another,
 // which `readServedApi` hands back for what it was asked.
 
+// The router the last route test rendered, which `readOpenLink` reads the link from.
+let rendered: ReturnType<typeof getRouter> | undefined;
+
+/**
+ * The groups the link holds open, as the last rendered router holds it.
+ */
+export function readOpenLink(): string[] {
+  const open: unknown = rendered?.state.location.search.open;
+
+  return Array.isArray(open) ? (open as string[]) : [];
+}
+
 /**
  * Renders the application's router at a path through the shared route
  * renderer, against the API a test hands it or the mocked API's fixture.
@@ -52,6 +64,8 @@ export async function renderCalendarRoute(
   }
 
   const router = getRouter();
+
+  rendered = router;
 
   if (options.waitForLoad === false) {
     // The shared renderer settles the load first, which an API that never

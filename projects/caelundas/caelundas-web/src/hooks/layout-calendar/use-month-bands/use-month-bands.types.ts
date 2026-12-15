@@ -11,7 +11,7 @@ export interface UseMonthBandsResult {
    */
   getBarMode: (barKey: string) => AllDayMode;
   /**
-   * Sets every bar to a state, dropping each bar's own.
+   * Sets every bar and its groups, dropping each bar's own state.
    */
   setAll: (next: AllDayMode) => void;
   /**

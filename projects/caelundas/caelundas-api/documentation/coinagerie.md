@@ -20,6 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **benefic**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
+- **cut**: One page taken out of a list of rows, with the counts of the whole list.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
@@ -83,6 +84,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **tuesday**: Test name for a count of events that fall on a Tuesday.
+- **uncap**: Option of a metrics query that keeps every group of a parent, not only the first it may hold.
 - **under**:
 - **unlabelled**:
 - **unnamed**:

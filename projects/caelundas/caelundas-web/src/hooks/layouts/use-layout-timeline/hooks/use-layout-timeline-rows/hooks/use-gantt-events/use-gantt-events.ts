@@ -5,7 +5,7 @@ import type {
   PendingGroup,
   RowLayout,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
 import type { UseGanttEventsResult } from "./use-gantt-events.types";
@@ -14,40 +14,46 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Gives the pieces a timeline lays groups out with: the groups still to place, each group's row, its events row, and an event's bar.
+ * Gives what a timeline lays groups out with: the groups to place, each one's row, an open leaf's events, and an event's bar.
  */
 export function useGanttEvents(): UseGanttEventsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // Adds the row a leaf group's events are drawn on, beneath the group's own, with no name or count.
-  const addEventsRow = useCallback(
-    (row: PendingGroup["parent"]): { id: string } => {
-      const id = `${row.id}:events`;
+  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw.
+  const placeGroupRow = useCallback(
+    (
+      group: PendingGroup,
+      layout: RowLayout,
+    ): { nestedId: string; row: PendingGroup["parent"] } => {
+      const { group: loaded, parent } = group;
+      const row: PendingGroup["parent"] = { children: [], id: loaded.id };
+      const nestedId = `${loaded.id}:${loaded.hasChildren ? "children" : "events"}`;
 
-      row.children.push({ children: [], id, title: "" });
+      parent.children.push({ ...row, title: loaded.label });
+      layout.counts.set(loaded.id, loaded.count);
+      layout.groups.set(loaded.id, {
+        color: layout.colors.get(loaded.id),
+        fallback: loaded.key === null,
+        key: loaded.key,
+        level: loaded.level,
+      });
 
-      return { id };
+      if (!loaded.hasChildren || loaded.children === null) {
+        row.children.push({ children: [], id: nestedId, title: "" });
+      }
+
+      return { nestedId, row };
     },
     [],
   );
-  // Adds the group's own row under its parent, noting its events; a row with nothing nested stays a plain row.
-  const placeGroupRow = useCallback(
-    (group: PendingGroup, layout: RowLayout): PendingGroup["parent"] => {
-      const { node, parent } = group;
-      const row = { children: [], id: node.id };
-
-      parent.children.push({ ...row, title: node.label });
-      layout.counts.set(node.id, node.count);
-      layout.groups.set(node.id, {
-        color: layout.colors.get(node.id),
-        fallback: node.key === null,
-        key: node.key,
-        level: node.level,
-      });
-
-      return row;
-    },
+  // The events an open leaf group has read: none until its page comes in, and none once it is closed, whatever was kept.
+  const readLeafEvents = useCallback(
+    (
+      group: LoadedGroup,
+      expanded: ReadonlySet<string>,
+    ): readonly CalendarEventRecord[] =>
+      expanded.has(group.id) ? (group.events?.events ?? []) : [],
     [],
   );
   // One event drawn in one row: read-only, colored as the data colors it, and carrying its record for the bar to render.
@@ -71,14 +77,14 @@ export function useGanttEvents(): UseGanttEventsResult {
   // The groups still to lay out under a row, the last first, so the stack pops them in order.
   const toPending = useCallback(
     (
-      nodes: readonly EventGroupNode[],
+      groups: readonly LoadedGroup[],
       parent: PendingGroup["parent"],
     ): PendingGroup[] => {
       const pending: PendingGroup[] = [];
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
-      for (const node of nodes.toReversed()) {
-        pending.push({ node, parent });
+      for (const group of groups.toReversed()) {
+        pending.push({ group, parent });
       }
 
       return pending;
@@ -91,5 +97,5 @@ export function useGanttEvents(): UseGanttEventsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { addEventsRow, placeGroupRow, toGanttEvent, toPending };
+  return { placeGroupRow, readLeafEvents, toGanttEvent, toPending };
 }

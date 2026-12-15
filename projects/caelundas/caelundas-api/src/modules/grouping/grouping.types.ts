@@ -1,8 +1,22 @@
 import type { EventRecord } from "../events/events.types";
+import type { TagIndex } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
+
+/** How a column's cells read an event: zone times, tag graph. */
+export interface CellReader {
+  format: Intl.DateTimeFormat;
+  index: TagIndex;
+}
+
+/** How many events of a group fall on one local day. */
+export interface DayCount {
+  count: number;
+  /** The day, as YYYY-MM-DD in the events' own zone. */
+  day: string;
+}
 
 /** A grouping level: its field, and tags or a depth. */
 export interface EventGroupLevel {
@@ -27,23 +41,34 @@ export interface GroupLabels {
   names: ReadonlyMap<string, string>;
 }
 
+/** One parent's children, or the top level, as the depth allows. */
+export interface GroupLevel {
+  nodes: GroupNode[];
+  /** The parent's id, or null for the top level. */
+  parent: null | string;
+}
+
 /** What splitting a parent into one level's groups reads of the level. */
 export interface GroupLevelContext extends GroupLabels {
   index: number;
   level: EventGroupLevel;
 }
 
-/** A group of the tree a grouping makes, with the events it holds. */
+/** A group of a grouping's tree, with its events. */
 export interface GroupNode {
   children: GroupNode[];
   /** How many distinct events the group holds. */
   count: number;
   events: EventRecord[];
+  /** Whether the group has children in the full tree. */
+  hasChildren: boolean;
   /** Unique in the tree: the keys of its ancestors and its own. */
   id: string;
   /** The group's own key, or null for the events with no value at its level. */
   key: null | string;
   label: string;
+  /** The group's depth in the tree: 0 at the top. */
+  level: number;
   /** What orders the group among its siblings by default. */
   rank: string;
   /** The group's tag path; null for a "No ..." group, undefined at the top. */

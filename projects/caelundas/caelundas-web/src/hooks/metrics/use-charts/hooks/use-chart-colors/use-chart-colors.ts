@@ -2,7 +2,8 @@ import { useCallback } from "react";
 
 import { useColorDerive } from "../../../../query-data/use-color-derive/use-color-derive";
 
-import type { PendingGroup } from "../../../../../components/layouts/layout-database-charts/layout-database-charts.types";
+import { queueColored, seedPending } from "./use-chart-colors.utilities";
+
 import type { MetricGroup } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
 
@@ -27,15 +28,7 @@ export function useChartColors(): UseChartColorsResult {
       }
 
       const colors = new Map<string, string>();
-      const pending: PendingGroup[] = groups
-        .map((group, index) => ({
-          count: groups.length,
-          depth: 1,
-          group,
-          index,
-          parent: undefined,
-        }))
-        .toReversed();
+      const pending = seedPending(groups);
 
       for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
         const { count, depth, group, index, parent } = item;
@@ -49,23 +42,12 @@ export function useChartColors(): UseChartColorsResult {
                 index,
                 siblingCount: count,
               }));
-        const children = group.children ?? [];
 
         if (color !== undefined) {
           colors.set(group.id, color);
         }
 
-        pending.push(
-          ...children
-            .map((child, childIndex) => ({
-              count: children.length,
-              depth: depth + 1,
-              group: child,
-              index: childIndex,
-              parent: color,
-            }))
-            .toReversed(),
-        );
+        queueColored(pending, group, { depth, parent: color });
       }
 
       return colors;

@@ -414,6 +414,27 @@ describe(MetricsTreeService, () => {
         expect(tree.at(-1)?.key).toBe(String(MAXIMUM_METRIC_GROUPS - 1));
       });
 
+      it("returns every group of a parent when uncapped", () => {
+        expect.hasAssertions();
+
+        const rows = Array.from(
+          { length: MAXIMUM_METRIC_GROUPS + 1 },
+          (_, index) =>
+            row({
+              id: `/0:${String(index)}`,
+              key: String(index),
+              label: String(index),
+              path: "P",
+              rank: String(index).padStart(4, "0"),
+            }),
+        );
+        const tree = service.buildMetricTree(
+          source([rows], { uncapped: true }),
+        );
+
+        expect(tree).toHaveLength(MAXIMUM_METRIC_GROUPS + 1);
+      });
+
       it("holds a group without a known parent at the top", () => {
         expect.hasAssertions();
 

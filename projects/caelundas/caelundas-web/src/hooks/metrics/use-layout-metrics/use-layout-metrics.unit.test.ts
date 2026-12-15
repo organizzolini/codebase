@@ -36,7 +36,9 @@ describe(useLayoutMetrics, () => {
 
     expect(result.current).toStrictEqual({
       data: undefined,
+      days: DAYS,
       error: undefined,
+      readMetrics: ["events"],
       refetch: expect.any(Function) as () => void,
       status: "loading",
     });
@@ -44,18 +46,6 @@ describe(useLayoutMetrics, () => {
     await waitFor(() => {
       expect(result.current.status).toBe("ready");
     });
-  });
-
-  it("reports the toolbar's navigation by days", () => {
-    serveCalendarApi();
-
-    const options = createOptions();
-
-    renderHook(() => useLayoutMetrics(options));
-
-    expect(options.onNavigationChange).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
-    );
   });
 
   it("reads the period before, and gives each total its previous value, when asked", async () => {
@@ -92,9 +82,13 @@ describe(useLayoutMetrics, () => {
     expect(
       result.current.data?.total.map((value) => value.metric),
     ).toStrictEqual(["unique-names"]);
+    expect(result.current.readMetrics).toStrictEqual([
+      "unique-names",
+      "events",
+    ]);
   });
 
-  it("asks for the table's days in the zone, with the metrics and every level", async () => {
+  it("asks for the table's days in the zone, with the metrics, and no level: the groups are read beside it", async () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi();
@@ -111,7 +105,7 @@ describe(useLayoutMetrics, () => {
         combinator: "AND",
         rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
       },
-      grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
+      grouping: null,
       metrics: ["events"],
     });
   });
@@ -146,7 +140,7 @@ describe(useLayoutMetrics, () => {
     });
   });
 
-  it("sends the filter's finished rules, and no grouping as none", async () => {
+  it("sends the filter's finished rules", async () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi();
@@ -176,7 +170,6 @@ describe(useLayoutMetrics, () => {
       expect(api.requests.metrics).toHaveLength(1);
     });
 
-    expect(api.requests.metrics[0]?.grouping).toBeNull();
     expect(api.requests.metrics[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
@@ -188,5 +181,17 @@ describe(useLayoutMetrics, () => {
         },
       ],
     });
+  });
+
+  it("reports the toolbar's navigation by days", () => {
+    serveCalendarApi();
+
+    const options = createOptions();
+
+    renderHook(() => useLayoutMetrics(options));
+
+    expect(options.onNavigationChange).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
+    );
   });
 });

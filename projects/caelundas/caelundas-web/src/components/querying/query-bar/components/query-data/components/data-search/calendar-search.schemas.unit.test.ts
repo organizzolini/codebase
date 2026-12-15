@@ -147,6 +147,29 @@ describe("calendar search schemas", () => {
       ).toMatchObject([{ direction: "asc", key: "metric" }]);
     });
 
+    it("reads the open groups as a list of ids, or as one, and none when there are none", () => {
+      expect(read({ open: ["/0:Body", "/0:Body/1:Sign"] })).toMatchObject({
+        open: ["/0:Body", "/0:Body/1:Sign"],
+      });
+      expect(read({ open: "/0:Body" })).toMatchObject({ open: ["/0:Body"] });
+      expect(read({ open: [] })["open"]).toBeUndefined();
+      expect(read({ open: [1] })["open"]).toBeUndefined();
+    });
+
+    it("keeps at most 256 open ids from an over-long link, the shallowest first, and never fails the page", () => {
+      const deeper = Array.from(
+        { length: 100 },
+        (_, n) => `/0:top${String(n)}/1:sub`,
+      );
+      const tops = Array.from({ length: 200 }, (_, n) => `/0:top${String(n)}`);
+      const { open } = read({ open: [...deeper, ...tops] }) as {
+        open: string[];
+      };
+
+      expect(open).toHaveLength(256);
+      expect(open.filter((id) => id.includes("/1:"))).toHaveLength(56);
+    });
+
     it("reads the table's columns as a list or as one, and none when there are none", () => {
       expect(read({ "select.columns": ["name", "start"] })).toMatchObject({
         "select.columns": ["name", "start"],

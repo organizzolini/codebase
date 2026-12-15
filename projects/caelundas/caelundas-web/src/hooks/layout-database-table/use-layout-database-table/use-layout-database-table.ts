@@ -1,10 +1,5 @@
 import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
-import {
-  GROUP_COLUMN,
-  NO_COLUMNS,
-  NUMBER_COLUMN,
-} from "../../../components/layouts/layout-database-table/layout-database-table.constants";
 import { useRangeNavigation } from "../use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
 import { useTable } from "../use-table/use-table";
@@ -12,6 +7,7 @@ import { useTable } from "../use-table/use-table";
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
 
 import type {
+  UseLayoutDatabaseTableData,
   UseLayoutDatabaseTableOptions,
   UseLayoutDatabaseTableResult,
 } from "./use-layout-database-table.types";
@@ -24,25 +20,23 @@ import type { UIEvent } from "react";
  */
 export function useLayoutDatabaseTable(
   options: UseLayoutDatabaseTableOptions,
+  data: UseLayoutDatabaseTableData,
 ): UseLayoutDatabaseTableResult {
   const {
     anchor,
-    columns: columnIds = NO_COLUMNS,
-    fields,
     groupColors,
-    grouping,
     lastDay,
     onNavigationChange,
     onRangeChange,
-    tableRows,
     timeZone,
   } = options;
+  const { columns, tableRows } = data;
   const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
-  const { getTableWidth, resolveColumns } = useTable();
+  const { getTableWidth } = useTable();
   useRangeNavigation({
     anchor,
     lastDay,
@@ -50,14 +44,6 @@ export function useLayoutDatabaseTable(
     onRangeChange,
     timeZone,
   });
-  const grouped = grouping.length > 0;
-  const columns = useMemo(
-    () => [
-      grouped ? GROUP_COLUMN : NUMBER_COLUMN,
-      ...resolveColumns(columnIds, fields),
-    ],
-    [columnIds, fields, grouped, resolveColumns],
-  );
   const nodeColors = useMemo(
     () => createRowColors(rows, groupColors),
     [groupColors, rows, createRowColors],

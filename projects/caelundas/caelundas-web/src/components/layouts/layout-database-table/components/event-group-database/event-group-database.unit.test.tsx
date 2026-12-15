@@ -46,6 +46,8 @@ const COLUMNS: TableColumn[] = [
   { id: "empty", kind: "tag", label: "Zodiac", prefix: "Zodiac" },
 ];
 const ROW: GroupRow = {
+  // The API's count of the distinct values of each column, group column first.
+  columnCounts: [0, 3, 2, 2, 0],
   depth: 2,
   expanded: true,
   id: "group-id",
@@ -77,7 +79,6 @@ function renderRow(
           nodeColors={nodeColors}
           onToggle={onToggle}
           row={row}
-          timeZone="UTC"
           {...(className === undefined ? {} : { className })}
         />
       </tbody>
@@ -96,7 +97,6 @@ describe(EventGroupDatabase, () => {
             className="event-group-database"
             columns={COLUMNS}
             row={ROW}
-            timeZone="UTC"
           />
         </tbody>
       </table>,
@@ -175,7 +175,7 @@ describe(EventGroupDatabase, () => {
     expect(screen.getAllByRole("cell")[1]?.textContent).toBe("3 distinct");
   });
 
-  it("says how many distinct values the group's events have in each other column, and nothing for none", () => {
+  it("says the distinct values the API counted for the group in each other column, and nothing for none", () => {
     renderRow(ROW);
 
     const cells = screen.getAllByRole("cell");

@@ -1,43 +1,45 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  GROUPS_CACHE,
   PAGES_CACHE,
 } from "../../src/components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { createEventGroupFields } from "../../src/components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import {
   DatasetDocument,
-  EventGroupsDocument,
   EventPageDocument,
   EventsDocument,
+  GroupPagesDocument,
   MetricCatalogDocument,
   MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
   ViewsDocument,
 } from "../../src/graphql/generated/operations";
-import { useBuildEventGroups } from "../../src/hooks/query-data/use-event-groups/hooks/use-build-event-groups/use-build-event-groups";
 import { caelundasApi } from "../caelundas-api";
 import { serveGraphqlApi } from "../graphql-api";
-import { findMetrics } from "../metrics/calendar-metrics";
+import {
+  findMetrics,
+  listMetricParts,
+  toMetricGroupNodes,
+} from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
 import { DERIVED_FACETS } from "./calendar-builders";
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
+import { answerGroupEvents, answerGroupPages } from "./calendar-group-pages";
+import { buildGroupTree } from "./calendar-group-tree";
 import { orderFixtureEvents } from "./calendar-sort";
 
+import type { EventGroupNode } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
-  EventGroupsQuery,
-  EventGroupsQueryVariables,
   EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
+  GroupPagesQueryVariables,
   MetricsInput,
   SkyfieldInput,
   SkyfieldQuery,
@@ -58,9 +60,9 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     catalog: number;
-    eventGroups: EventGroupsQueryVariables[];
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
+    groupPages: GroupPagesQueryVariables[];
     metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     tagRoots: TagRootsQueryVariables[];
@@ -77,9 +79,13 @@ export interface CalendarApiOptions {
    * reads answering as usual.
    */
   catalogError?: string;
+  /**
+   * Adds a group only the previous period had, with no events now.
+   */
+  compareOnlyGroups?: boolean;
   defaultId?: string;
   /**
-   * How long every events or page read after the first takes, as a slow connection
+   * How long every events, page or group page read after the first takes, as a slow connection
    * would.
    */
   delay?: number;
@@ -88,12 +94,11 @@ export interface CalendarApiOptions {
    * period's groups are when compared.
    */
   emptyGroups?: boolean;
-  /**
-   * The order the API gives the groups under a sort: the groups' ids, a
-   * tree; none, so the groups stay as built, by default.
-   */
-  eventGroups?: EventGroupsQuery["eventGroups"];
   events?: readonly FixtureEvent[];
+  /**
+   * Answers the group pages with the groups the metrics' answers have, as the real API's groups are the same across its reads.
+   */
+  groupsLikeMetrics?: boolean;
   /**
    * Answers no read at all, like an API that is never reached.
    */
@@ -129,15 +134,6 @@ interface Appearance {
   parentId: null | string;
   path: string;
   rootId: string;
-}
-
-/**
- * A page's group with its count and the groups beneath.
- */
-interface PageGroup {
-  children: PageGroup[];
-  count: number;
-  id: string;
 }
 
 /**
@@ -177,7 +173,6 @@ interface GroupKey {
 export function forgetCachedReads(): void {
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
-  GROUPS_CACHE.clear();
   PAGES_CACHE.clear();
 }
 
@@ -224,9 +219,9 @@ export function serveCalendarApi(
     },
     requests: {
       catalog: 0,
-      eventGroups: [],
       eventPages: [],
       events: [],
+      groupPages: [],
       metrics: [],
       skyfield: [],
       tagRoots: [],
@@ -272,36 +267,72 @@ export function serveCalendarApi(
 
       return answer(() => {
         const found = findEvents(events, tree, variables);
-        const flat = variables.page?.flat;
+
+        // A group's own events: the page of the events of the one group the parent names.
+        if (variables.parent !== undefined && variables.parent !== null) {
+          return {
+            eventPage: {
+              ...answerGroupEvents(
+                buildGroupTree(found, {
+                  facets: findFacets(events, tree, roots, {
+                    filter: variables.filter,
+                  }),
+                  levels: variables.grouping?.levels ?? [],
+                }),
+                found,
+                variables,
+              ),
+            },
+          };
+        }
+
         const limit = variables.page?.limit ?? 100;
-        const number = variables.page?.page ?? 1;
-        const groups = findPageGroups(found, {
-          eventGroups: options.eventGroups,
-          facets: findFacets(events, tree, roots, {
-            filter: variables.filter,
-          }),
-          // A flat page counts events, and so reads no group tree.
-          levels: flat === true ? [] : (variables.grouping?.levels ?? []),
-        });
-        const rows = groups.length > 0 ? groups : found;
-        const count = Math.max(1, Math.ceil(rows.length / limit));
-        const place = Math.min(number, count);
+        const count = Math.max(1, Math.ceil(found.length / limit));
+        const place = Math.min(variables.page?.page ?? 1, count);
         const from = (place - 1) * limit;
 
         return {
           eventPage: {
-            groups: groups.slice(from, from + limit),
-            nodes: groups.length > 0 ? found : found.slice(from, from + limit),
+            nodes: found.slice(from, from + limit),
             pageInfo: { count, limit, page: place },
-            totalCount: rows.length,
+            totalCount: found.length,
           },
         };
       });
     }),
-    caelundasApi.query(EventGroupsDocument, async ({ variables }) => {
-      api.requests.eventGroups.push(variables);
+    caelundasApi.query(GroupPagesDocument, async ({ variables }) => {
+      api.requests.groupPages.push(variables);
 
-      return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
+      if (api.requests.groupPages.length > 1 && (options.delay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.delay);
+        });
+      }
+
+      return answer(() => {
+        const found = findEvents(events, tree, variables);
+
+        return {
+          eventGroupPages: answerGroupPages(
+            options.groupsLikeMetrics === true
+              ? toMetricGroupNodes(
+                  listMetricParts(
+                    options.emptyGroups,
+                    options.compareOnlyGroups,
+                  ),
+                )
+              : buildGroupTree(found, {
+                  facets: findFacets(events, tree, roots, {
+                    filter: variables.filter,
+                  }),
+                  levels: variables.grouping?.levels ?? [],
+                }),
+            found,
+            variables,
+            (group) => listPreviews(group, events, tree),
+          ),
+        };
+      });
     }),
     caelundasApi.query(MetricCatalogDocument, async () => {
       api.requests.catalog += 1;
@@ -324,7 +355,11 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({
-        metrics: findMetrics(variables.input, options.emptyGroups),
+        metrics: findMetrics(
+          variables.input,
+          options.emptyGroups,
+          options.compareOnlyGroups,
+        ),
       }));
     }),
     caelundasApi.query(TagRootsDocument, async ({ variables }) => {
@@ -640,65 +675,6 @@ function findGroupKeys(
 }
 
 /**
- * The page's groups as the API counts them: its own tree, or the order a test fixes.
- */
-function findPageGroups(
-  found: EventsQuery["events"],
-  context: Readonly<{
-    eventGroups: EventGroupsQuery["eventGroups"] | undefined;
-    facets: TagRootsQuery["tagRoots"];
-    levels: readonly EventGroupLevelInput[];
-  }>,
-): PageGroup[] {
-  if (context.levels.length === 0) {
-    return [];
-  }
-
-  const records = found.map((event) => ({
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    groups: event.groups,
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    tags: event.tags,
-    timezone: event.timezone,
-  }));
-  const { buildEventGroups } = renderHook(() => useBuildEventGroups()).result
-    .current;
-  const built = buildEventGroups(
-    records,
-    context.levels.map((level) => ({
-      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
-      field: level.field,
-      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
-      tags: [...(level.tags ?? [])],
-    })),
-    createEventGroupFields(context.facets),
-  );
-  const counts = new Map<string, number>();
-  const queue = [...built];
-
-  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
-    counts.set(node.id, node.count);
-    queue.push(...node.children);
-  }
-
-  const count = (group: {
-    children?: readonly { id: string }[] | undefined;
-    id: string;
-  }): PageGroup => ({
-    children: (group.children ?? []).map((child) => count(child)),
-    count: counts.get(group.id) ?? 0,
-    id: group.id,
-  });
-
-  return (context.eventGroups ?? built).map((group) => count(group));
-}
-
-/**
  * Every tag an event carries, the ones it was given and all above them.
  */
 function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
@@ -713,6 +689,36 @@ function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
   }
 
   return tags;
+}
+
+/**
+ * The child tags beneath a tag group that its events carry, each with how many of them do.
+ */
+function listPreviews(
+  group: EventGroupNode,
+  events: readonly FixtureEvent[],
+  tree: Tree,
+): { key: string; label: string; path: string; share: number }[] {
+  const ids = new Set(group.events.map((event) => event.id));
+  const own = events.filter((event) => ids.has(event.id));
+  const previews: {
+    key: string;
+    label: string;
+    path: string;
+    share: number;
+  }[] = [];
+
+  for (const [id, tag] of tree.byId) {
+    const share = own.filter((event) =>
+      listEventTags(event, tree).has(id),
+    ).length;
+
+    if (tag.parentId === group.key && share > 0) {
+      previews.push({ key: id, label: tag.name, path: tree.path(id), share });
+    }
+  }
+
+  return previews;
 }
 
 /**

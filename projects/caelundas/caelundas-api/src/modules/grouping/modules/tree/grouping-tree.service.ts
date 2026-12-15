@@ -138,6 +138,7 @@ export class GroupingTreeService {
       );
 
     parent.children.push(...ordered);
+    parent.hasChildren = ordered.length > 0;
 
     return ordered;
   }
@@ -161,9 +162,11 @@ export class GroupingTreeService {
       children: [],
       count: events.length,
       events,
+      hasChildren: false,
       id: `${parent.id}/${String(context.index)}:${key ?? ""}`,
       key,
       label: this.labelGroup(groupKey, context, named),
+      level: context.index,
       rank:
         groupKey === null
           ? NO_GROUP_RANK
@@ -191,9 +194,12 @@ export class GroupingTreeService {
         children: roots,
         count: events.length,
         events: [...events],
+        hasChildren: false,
         id: "",
         key: null,
         label: "",
+        // The sentinel above the top level, which no returned tree holds.
+        level: -1,
         rank: "",
       },
     ];

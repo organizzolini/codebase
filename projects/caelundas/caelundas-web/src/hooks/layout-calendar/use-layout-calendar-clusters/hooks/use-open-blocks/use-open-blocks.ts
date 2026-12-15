@@ -1,11 +1,14 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
   BLOCK_MAXIMUM_MINUTES,
   CARD_MINIMUM_MINUTES,
   HEADER_MINUTES,
 } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.constants";
-import { CLUSTER_ID_PREFIX } from "../../../../events/use-event-label/use-event-label.constants";
+import {
+  isOpenAt,
+  toBlockPlace,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 
 import type { Span } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -18,15 +21,39 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Holds which clusters are open, and grows each open block to fit its cards.
+ * Reads which blocks are open from the calendar's open groups, and grows each open block to fit its cards.
  */
 export function useOpenBlocks(
   properties: Readonly<UseOpenBlocksProperties>,
 ): UseOpenBlocksResult {
-  const { events, levels, members, placeSpans } = properties;
+  const { events, groups, levels, members, opening, placeSpans } = properties;
+  const { expanded: openGroups, toggle } = opening;
 
   // 🪝 Hooks
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const places = useMemo(() => {
+    const named = new Map<string, { groupId: string; place: string }>();
+
+    // A block is named by its first event, as its own id is.
+    for (const [id, group] of groups) {
+      named.set(id, {
+        groupId: group.id,
+        place: toBlockPlace(members.get(id)),
+      });
+    }
+
+    return named;
+  }, [groups, members]);
+  const expanded = useMemo(() => {
+    const open = new Set<string>();
+
+    for (const [id, { groupId, place }] of places) {
+      if (isOpenAt(openGroups, place, groupId)) {
+        open.add(id);
+      }
+    }
+
+    return open;
+  }, [openGroups, places]);
 
   // 🏗 Setup
   /**
@@ -65,20 +92,13 @@ export function useOpenBlocks(
   // 💪 Handlers
   const handleEventClick = useCallback(
     (occurrence: EventCalendarOccurrence) => {
-      if (occurrence.eventId.startsWith(CLUSTER_ID_PREFIX)) {
-        // The open clusters with one more opened, or closed when it was open.
-        setExpanded((previous) => {
-          const next = new Set(previous);
+      const block = places.get(occurrence.eventId);
 
-          if (!next.delete(occurrence.eventId)) {
-            next.add(occurrence.eventId);
-          }
-
-          return next;
-        });
+      if (block !== undefined) {
+        toggle(block.place, block.groupId);
       }
     },
-    [],
+    [places, toggle],
   );
 
   // ♻️ Lifecycle
