@@ -70,7 +70,7 @@ export interface TranspilerHooks {
   readonly register: () => () => void;
 }
 
-/** What this process has registered: the ESM loader, and the runs holding the CommonJS hooks. */
+/** The ESM loader and CommonJS hooks this process has registered. */
 export interface TranspilerState {
   esmRegistered: boolean;
   openRuns: number;
