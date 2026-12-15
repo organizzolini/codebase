@@ -3,9 +3,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What codependix-core is held to, measured rather than assumed.
  *
- * Twelve frames at the deepest, in the boundary check: a rule, the graph it is
- * judged against, and the edges and cycles that broke it. Eight callees at the
- * widest, in the file-imports and Nx project graph walks.
+ * Fourteen frames at the deepest, in the run moved here from codependix-cli,
+ * which allowed fifteen for the same stacks. Eight callees at the widest, in
+ * the file-imports and Nx project graph walks.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack or a callable at either
@@ -18,9 +18,9 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 export default {
   ...projectDefaults,
   // Folded limits, breadth/depth: boundaries 7/12, file-imports 8/8,
-  // nestjs-modules 7/5, nx-projects 8/4. The highest of each, never above.
+  // nestjs-modules 7/5, nx-projects 8/4; depth 14 for the run from the cli (15).
   limits: {
     maximumCallableBreadth: 8,
-    maximumCallableDepth: 12,
+    maximumCallableDepth: 14,
   },
 };

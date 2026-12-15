@@ -3,11 +3,11 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
 /**
  * What conformetry-core is held to, measured rather than assumed.
  *
- * Eleven callees at the widest and thirteen frames deep. The limit is per
- * project and cannot scope to a module, so it is the highest of the three folded
- * packages' own limits, not a raise:
+ * Eleven callees at the widest, the highest of the three folded packages'
+ * own limits. Fourteen frames deep, in the run moved here from conformetry-cli,
+ * which allowed fifteen for the same stacks:
  *   before: generation breadth 4, depth 8; languages 11, 13; validation 10, 13
- *   after:  breadth 11, depth 13 (the maximum of the three)
+ *   after:  breadth 11, depth 14
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack or a callable at either
@@ -21,6 +21,6 @@ export default {
   ...projectDefaults,
   limits: {
     maximumCallableBreadth: 11,
-    maximumCallableDepth: 13,
+    maximumCallableDepth: 14,
   },
 };
