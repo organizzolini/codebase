@@ -116,4 +116,29 @@ describe("the packed conformetry command", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("instances/world");
   });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { ConformetryConfiguration } from "@conformetry/interface";\nexport const configuration: ConformetryConfiguration = [];\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
+  });
 });

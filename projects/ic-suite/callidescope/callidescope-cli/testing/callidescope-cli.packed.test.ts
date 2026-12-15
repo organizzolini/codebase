@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -100,5 +101,30 @@ describe("the packed callidescope command", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("packages/readable");
+  });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { CallidescopeConfiguration } from "@callidescope/interface";\nexport const configuration: Partial<CallidescopeConfiguration> = {};\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
   });
 });

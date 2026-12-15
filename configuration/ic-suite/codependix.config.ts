@@ -73,9 +73,12 @@ const codependixConfiguration: CodependixConfiguration = {
    * nobody can act on teaches people to ignore it.
    *
    * The ic-suite rules are stated twice on purpose, and the two statements
-   * catch different mistakes. Five generic rules keyed on `layer:*` say the
-   * spine once for all five toolchains — a layer reaches its own layer and
-   * every layer beneath it — and gate a package nobody wrote a name rule for.
+   * catch different mistakes. Six generic rules keyed on `layer:*` say the
+   * six-package spine once for all five toolchains, `interface <- input,
+   * output <- core <- cli, nx`: interface reaches nothing, input and output
+   * reach interface, core reaches those three and itself, and cli and nx each
+   * reach those four and never each other. They gate a package nobody wrote a
+   * name rule for.
    * The per-package `name:*` rules below them stay, and catch what a generic
    * rule waves through: a package tagged into the wrong layer, and a
    * cross-toolchain edge, which `layer:*` cannot express at all because there
@@ -83,7 +86,7 @@ const codependixConfiguration: CodependixConfiguration = {
    * generic one. No generic rule carries an exception for any one toolchain,
    * which is what the convergence had to be able to say.
    *
-   * Five rather than four because the contracts leaf reaches nothing, and the
+   * One of the six is a forbid because the contracts leaf reaches nothing, and the
    * schema compels that one to be a forbid: `boundarySelectorSchema` in
    * `codependix-input` refuses a selector with no `id`, `path`,
    * `project` or `tags`, so an allow reaching nothing cannot be written down.
@@ -107,7 +110,7 @@ const codependixConfiguration: CodependixConfiguration = {
    * `project.json` removes the edges to the packages it imports), which is what
    * keeps the graph free of cycles.
    *
-   * The `nxProjects` block restates all 32 `depConstraints` from
+   * The `nxProjects` block restates all 43 `depConstraints` from
    * `configuration/eslint.config.ts`, translated mechanically:
    * `onlyDependOnLibsWithTags` is an `allow` rule, `notDependOnLibsWithTags`
    * is a `forbid` rule, and an empty `onlyDependOnLibsWithTags` — "may depend
@@ -210,60 +213,20 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:interface"] },
         kind: "forbid",
         message:
-          "An interface leaf declares types and reaches nothing at all. This is the ic-suite spine stated once for every toolchain rather than four times: interface, then configuration, then analysis, then output, then cli, each layer reaching its own layer and every layer beneath it. A forbid because the configuration schema refuses a selector naming no nodes, so the allow that would say the same thing cannot be written.",
+          "An interface leaf declares what a user meets and reaches nothing in its toolchain. This is the six-package ic-suite spine stated once for every toolchain: interface <- input, output <- core <- cli, nx. A forbid because the configuration schema refuses a selector naming no nodes, so the allow that would say the same thing cannot be written.",
         name: "interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
-      },
-      {
-        from: { tags: ["layer:core"] },
-        kind: "allow",
-        message:
-          "The core layer runs the analysis itself: it reaches the interface leaf, the resolved configuration, the analysis and output layers beneath it, and itself. Only coinagerie-core carries this layer so far; the rule is in place so each other toolchain's core package is reachable the moment it is scaffolded.",
-        name: "core-layer-reaches-spine",
-        to: {
-          tags: [
-            "name:configuration",
-            "layer:analysis",
-            "layer:input",
-            "layer:core",
-            "layer:interface",
-            "name:observability",
-            "name:testing",
-            "layer:output",
-            "name:observability",
-            "name:testing",
-          ],
-        },
       },
       {
         from: { tags: ["layer:input"] },
         kind: "allow",
         message:
-          "The input layer resolves the config file and the command line into one object, and the only thing beneath it is the interface leaf whose vocabulary that object is written in.",
+          "The input layer resolves the config file and the command line into one object, and the only layer beneath it is the interface leaf whose vocabulary that object is written in.",
         name: "input-layer-reaches-interface",
         to: {
           tags: [
-            "name:configuration",
-            "layer:input",
             "layer:interface",
-            "name:observability",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["layer:analysis"] },
-        kind: "allow",
-        message:
-          "The analysis layer is what a toolchain actually does. It reads the contracts and the resolved configuration, and composes its sibling analyzers — the one layer named for what it analyzes rather than for its place in the spine — but never renders and never wires a command.",
-        name: "analysis-layer-reaches-configuration",
-        to: {
-          tags: [
             "name:configuration",
-            "layer:analysis",
-            "layer:input",
-            "layer:core",
-            "layer:interface",
             "name:observability",
             "name:testing",
           ],
@@ -273,16 +236,30 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:output"] },
         kind: "allow",
         message:
-          "The output layer owns every render target — JSON, markdown, mermaid, anchor blocks, destination routing, delivery — so it reads what analysis produced and renders it without running any analysis of its own.",
-        name: "output-layer-reaches-analysis",
+          "The output layer owns every render target and reads only the interface leaf, so it renders what the run produced without running any analysis or resolving any input of its own.",
+        name: "output-layer-reaches-interface",
         to: {
           tags: [
+            "layer:interface",
             "name:configuration",
-            "layer:analysis",
-            "layer:input",
+            "name:observability",
+            "name:testing",
+          ],
+        },
+      },
+      {
+        from: { tags: ["layer:core"] },
+        kind: "allow",
+        message:
+          "The core layer holds all analysis and the run itself: it reaches the interface leaf, the input and output layers beneath it, and itself, never a cli or nx wrapper above it.",
+        name: "core-layer-reaches-spine",
+        to: {
+          tags: [
             "layer:core",
+            "layer:input",
             "layer:interface",
             "layer:output",
+            "name:configuration",
             "name:observability",
             "name:testing",
           ],
@@ -292,17 +269,33 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["layer:cli"] },
         kind: "allow",
         message:
-          "The cli layer is entrypoints: command modules and Nx plugins, which is why an Nx plugin carries `layer:cli` rather than a sixth tag of its own. It composes every layer beneath it and implements none of them, and reaches its own layer because a plugin delegates to the command-line host beside it.",
-        name: "cli-layer-reaches-output",
+          "The cli layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the nx layer beside it: the two wrap the same four packages and neither delegates to the other.",
+        name: "cli-layer-reaches-spine",
         to: {
           tags: [
-            "name:configuration",
-            "layer:analysis",
-            "layer:cli",
-            "layer:input",
             "layer:core",
+            "layer:input",
             "layer:interface",
             "layer:output",
+            "name:configuration",
+            "name:observability",
+            "name:testing",
+          ],
+        },
+      },
+      {
+        from: { tags: ["layer:nx"] },
+        kind: "allow",
+        message:
+          "The nx layer is a thin wrapper that composes the interface, input, output, and core layers and implements none of them. It never reaches the cli layer beside it: the two wrap the same four packages and neither delegates to the other.",
+        name: "nx-layer-reaches-spine",
+        to: {
+          tags: [
+            "layer:core",
+            "layer:input",
+            "layer:interface",
+            "layer:output",
+            "name:configuration",
             "name:observability",
             "name:testing",
           ],
@@ -733,11 +726,11 @@ const codependixConfiguration: CodependixConfiguration = {
         },
       },
       {
-        from: { tags: ["name:conformetry"] },
+        from: { tags: ["name:conformetry-cli"] },
         kind: "allow",
         message:
           "The conformetry spine points one way — core, configuration, analysis, output, cli — and the command-line host holds command modules only, so it composes every layer beneath it and implements none of them.",
-        name: "conformetry-layer",
+        name: "conformetry-cli-layer",
         to: {
           tags: [
             "name:configuration",

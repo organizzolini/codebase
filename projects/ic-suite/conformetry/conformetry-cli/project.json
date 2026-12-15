@@ -9,7 +9,7 @@
     "generator:nestjs-command-project",
     "language:typescript",
     "layer:cli",
-    "name:conformetry",
+    "name:conformetry-cli",
     "type:package"
   ],
   "targets": {

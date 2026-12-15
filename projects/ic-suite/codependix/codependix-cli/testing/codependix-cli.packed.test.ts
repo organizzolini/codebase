@@ -116,4 +116,29 @@ describe("the packed codependix command", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("`a` → `b` → `c`");
   });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { CodependixConfiguration } from "@codependix/interface";\nexport const configuration: Partial<CodependixConfiguration> = {};\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
+  });
 });

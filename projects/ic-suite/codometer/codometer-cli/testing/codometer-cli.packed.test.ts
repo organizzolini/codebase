@@ -68,4 +68,29 @@ describe("the packed codometer command", () => {
     expect(report.targets.length).toBeGreaterThan(0);
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { CodometerConfiguration } from "@codometer/interface";\nexport const configuration: Partial<CodometerConfiguration> = {};\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
+  });
 });

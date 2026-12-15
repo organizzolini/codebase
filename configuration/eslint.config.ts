@@ -246,6 +246,68 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["type:package"],
       sourceTag: "type:application",
     },
+    // The ic-suite spine, stated once for every toolchain on the layer tags:
+    // `interface <- input, output <- core <- cli, nx`. The name rules below
+    // stay and catch what these cannot: a package tagged into the wrong layer
+    // and an edge into another toolchain.
+    {
+      onlyDependOnLibsWithTags: ["name:configuration", "name:testing"],
+      sourceTag: "layer:interface",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:interface",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:interface",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:output",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:core",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:cli",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "layer:core",
+        "layer:input",
+        "layer:interface",
+        "layer:output",
+        "name:configuration",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "layer:nx",
+    },
     // Callidescope package graph. Interface is the leaf; input resolves the
     // file and flags over it; the output renderer depends on interface alone;
     // core builds and measures the call graph and runs the whole trace over
@@ -307,6 +369,57 @@ const MODULE_BOUNDARIES = {
         "name:testing",
       ],
       sourceTag: "name:callidescope-nx",
+    },
+    // Codependix package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. The Nx plugin wraps the
+    // run in-process and never reaches the cli.
+    {
+      onlyDependOnLibsWithTags: ["name:testing"],
+      sourceTag: "name:codependix-interface",
+    },
+    {
+      onlyDependOnLibsWithTags: ["name:codependix-interface", "name:testing"],
+      sourceTag: "name:codependix-input",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-core",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-interface",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-output",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:observability",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-cli",
+    },
+    {
+      onlyDependOnLibsWithTags: [
+        "name:codependix-core",
+        "name:codependix-input",
+        "name:codependix-interface",
+        "name:codependix-output",
+        "name:testing",
+      ],
+      sourceTag: "name:codependix-nx",
     },
     // Codometer package graph, on the ic-suite spine:
     // `interface <- input, output <- core <- cli, nx`. Interface is the leaf;
@@ -420,10 +533,11 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "name:coinagerie-nx",
     },
-    // Conformetry package graph, on the five-layer spine: core, configuration,
-    // analysis, output, cli. `conformetry-interface` is the contracts leaf, so
-    // nothing above it has to be imported to reach a type. Placeholder rendering
-    // lives in configuration, because resolving a path substitutes into it.
+    // Conformetry package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. `conformetry-interface`
+    // is the contracts leaf, so nothing above it has to be imported to reach a
+    // type. Placeholder rendering lives in input, because resolving a path
+    // substitutes into it.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:conformetry-interface",
@@ -432,7 +546,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["name:conformetry-interface", "name:testing"],
       sourceTag: "name:conformetry-input",
     },
-    // One rule for the analysis package, `conformetry-core`, which holds every
+    // One rule for `conformetry-core`, which holds every
     // Language, the existence pass, the scoring primitives, validation, and the
     // run itself, so it reads the input layer and renders through the output
     // layer. Jupyter's delegation to JSON, markdown, and Python is an
@@ -448,7 +562,6 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:configuration",
         "name:conformetry-interface",
         "name:observability",
         "name:testing",
@@ -464,7 +577,7 @@ const MODULE_BOUNDARIES = {
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:conformetry",
+      sourceTag: "name:conformetry-cli",
     },
     {
       onlyDependOnLibsWithTags: [
@@ -479,7 +592,7 @@ const MODULE_BOUNDARIES = {
     },
     // The examples package demonstrates the whole toolchain, so it sits
     // above every runtime package and the Nx host. It may not depend on
-    // `name:conformetry`, the command-line host: the CLI holds no logic of its
+    // `name:conformetry-cli`, the command-line host: the CLI holds no logic of its
     // own, so nothing ever needs to import it.
     {
       onlyDependOnLibsWithTags: [
