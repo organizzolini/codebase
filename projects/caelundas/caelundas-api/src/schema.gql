@@ -549,11 +549,6 @@ type MetricCatalog {
 
 type MetricGroup {
   """
-  The subgroups at the next level, in the order of their keys, up to 500; for a tag group the grouping does not split, its child tags the events carry, as previews.
-  """
-  children: [MetricGroup!]!
-
-  """
   Identifies the group in the whole tree, as the table's group id does: its parent's id, then the level and key.
   """
   id: ID!
@@ -627,12 +622,7 @@ input MetricsInput {
   filter: EventFilterGroupInput
 
   """
-  The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level.
-  """
-  grouping: [EventGroupLevelInput!]
-
-  """
-  The slugs of the metrics to compute for the whole set and each group, as the metricCatalog query lists them, such as duration.
+  The slugs of the metrics to compute, as the metricCatalog query lists them, such as duration.
   """
   metrics: [String!]!
 
@@ -643,11 +633,6 @@ input MetricsInput {
 }
 
 type MetricsResult {
-  """
-  The top-level groups with their subgroups nested through every level; a group present only in the previous days comes back with empty values and its previous set.
-  """
-  groups: [MetricGroup!]!
-
   """The zone the dataset's events were computed in."""
   timezone: String!
 
@@ -797,7 +782,7 @@ type Query {
   metricCatalog: MetricCatalog!
 
   """
-  Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
+  Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days; the metrics of each group come with eventGroupPages. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100.
   """
   metrics(input: MetricsInput!): MetricsResult!
 

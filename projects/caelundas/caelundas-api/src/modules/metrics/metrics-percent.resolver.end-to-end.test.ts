@@ -7,31 +7,23 @@ import {
   refreshTagViews,
   startEventsApplication,
 } from "../../../testing/events-application";
+import { measureGroups } from "../../../testing/metric-groups";
 import { tagRepository } from "../../../testing/tag-repository";
 
 import type {
   EventsApplication,
   InsertedEvent,
 } from "../../../testing/events-application";
+import type {
+  MeasuredGroup,
+  MeasuredValue,
+} from "../../../testing/metric-groups";
 import type { Tag } from "@codebase/caelundas-db";
 
-/** One group of a response. */
-interface GroupResponse {
-  label: string;
-  values: ValueResponse[];
-}
-
-/** The `metrics` result of a response. */
+/** The whole set and the groups of one measurement. */
 interface MetricsResponse {
-  groups: GroupResponse[];
-  total: ValueResponse[];
-}
-
-/** One metric's value in a response. */
-interface ValueResponse {
-  metric: string;
-  previous: null | number;
-  value: null | number;
+  groups: MeasuredGroup[];
+  total: MeasuredValue[];
 }
 
 const PERCENTS = [
@@ -49,7 +41,6 @@ const QUERY = `
   query Metrics($input: MetricsInput!) {
     metrics(input: $input) {
       total { ...Values }
-      groups { label values { ...Values } }
     }
   }
 `;
@@ -79,23 +70,31 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     days: [string, string],
     compareToPrevious = false,
   ): Promise<MetricsResponse> {
-    const body = await application.query(QUERY, {
-      input: {
-        compareToPrevious,
-        filter: dateFilter(days[0], days[1]),
-        grouping: [{ field: `tag:${kind.id}` }],
-        metrics: PERCENTS,
-      },
-    });
+    const input = {
+      compareToPrevious,
+      filter: dateFilter(days[0], days[1]),
+      metrics: PERCENTS,
+    };
+    const body = await application.query(QUERY, { input });
 
     expect(body.errors).toBeUndefined();
 
-    return (body.data as { metrics: MetricsResponse }).metrics;
+    const { metrics } = body.data as {
+      metrics: Pick<MetricsResponse, "total">;
+    };
+
+    return {
+      groups: await measureGroups(application, {
+        ...input,
+        grouping: [{ field: `tag:${kind.id}` }],
+      }),
+      total: metrics.total,
+    };
   }
 
   /** The values of a list, in the order of the percents, to six decimals. */
   function percents(
-    values: ValueResponse[],
+    values: MeasuredValue[],
     key: "previous" | "value" = "value",
   ): (null | number)[] {
     return values.map((value) => {
@@ -106,7 +105,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   }
 
   /** The values of the group with a label. */
-  function valuesOf(groups: GroupResponse[], label: string): ValueResponse[] {
+  function valuesOf(groups: MeasuredGroup[], label: string): MeasuredValue[] {
     const group = groups.find((candidate) => candidate.label === label);
 
     if (group === undefined) {

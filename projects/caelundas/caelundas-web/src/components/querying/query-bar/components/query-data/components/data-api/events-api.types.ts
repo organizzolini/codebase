@@ -147,10 +147,9 @@ export interface MetricNode {
 }
 
 /**
- * The metrics of the whole set and of each group.
+ * The metrics of the whole set.
  */
 export interface MetricsData {
-  groups: readonly MetricGroup[];
   timezone: string;
   total: readonly MetricValueFieldsFragment[];
 }

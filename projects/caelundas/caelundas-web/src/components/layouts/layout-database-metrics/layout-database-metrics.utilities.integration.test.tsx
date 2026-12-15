@@ -51,8 +51,6 @@ describe("metric layouts", () => {
         "2026-03-31",
       ]);
       expect(request?.compareToPrevious).toBe(false);
-      // The whole set is read for the total alone: its groups are read a level at a time.
-      expect(request?.grouping ?? null).toBeNull();
 
       const [page] = readServedApi().requests.groupPages;
 

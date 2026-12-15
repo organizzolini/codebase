@@ -52,8 +52,7 @@ const LEAF_ONE = toLeaf("one", 1, ["a", "b", "c"]);
 const LEAF_TWO = toLeaf("two", 1, ["d"]);
 const TOP = toGroup("top", 0, [LEAF_ONE, LEAF_TWO]);
 
-const findMetrics =
-  vi.fn<(query: { uncapped?: boolean }) => Promise<{ groups: unknown[] }>>();
+const findMetrics = vi.fn<(query: unknown) => Promise<{ groups: unknown[] }>>();
 const toQuery = vi.fn<(input: unknown) => Promise<{ metrics: string[] }>>();
 const describeDataset = vi
   .fn<() => Promise<null | { timezone: string }>>()
@@ -293,10 +292,7 @@ describe(GroupPagesService, () => {
         tagRoot: "root",
       }),
     );
-    // A page reads its own level, so the tree is not cut at the cap.
-    expect(findMetrics).toHaveBeenCalledWith(
-      expect.objectContaining({ uncapped: true }),
-    );
+    expect(findMetrics).toHaveBeenCalledWith({ metrics: ["events"] });
 
     findMetrics.mockClear();
 

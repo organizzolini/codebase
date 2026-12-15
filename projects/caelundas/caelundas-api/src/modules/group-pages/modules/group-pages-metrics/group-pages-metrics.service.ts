@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
-import type { MetricGroupEntity } from "../../../metrics/modules/results/metric-group.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { MetricGroupNode } from "../../../metrics/metrics.types";
 
 /**
  * Lines the groups of a metric tree up with the tree the events make, so each
@@ -23,7 +22,7 @@ export class GroupPagesMetricsService {
   /**
    * A group the events lack, as a group of no events: one only the previous days had.
    */
-  private empty(group: GraphQLData<MetricGroupEntity>): GroupNode {
+  private empty(group: MetricGroupNode): GroupNode {
     const children = this.joinMetricGroups([], group.children);
 
     return {
@@ -48,7 +47,7 @@ export class GroupPagesMetricsService {
    */
   public joinMetricGroups(
     nodes: readonly GroupNode[],
-    groups: readonly GraphQLData<MetricGroupEntity>[],
+    groups: readonly MetricGroupNode[],
   ): GroupNode[] {
     const merged = nodes.map((node) => {
       const group = groups.find(({ id }) => id === node.id);
@@ -84,9 +83,9 @@ export class GroupPagesMetricsService {
    * Each group's values by its id, through every level.
    */
   public valuesById(
-    groups: readonly GraphQLData<MetricGroupEntity>[],
-    found = new Map<string, GraphQLData<MetricGroupEntity>>(),
-  ): ReadonlyMap<string, GraphQLData<MetricGroupEntity>> {
+    groups: readonly MetricGroupNode[],
+    found = new Map<string, MetricGroupNode>(),
+  ): ReadonlyMap<string, MetricGroupNode> {
     for (const group of groups) {
       found.set(group.id, group);
       this.valuesById(group.children, found);

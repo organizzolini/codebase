@@ -24,7 +24,6 @@ import { MeasureRegistryService } from "../measures/modules/registry/measure-reg
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
-import { MAXIMUM_METRIC_GROUPS } from "./metrics.constants";
 import { MetricsService } from "./metrics.service";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
@@ -276,29 +275,6 @@ describe(MetricsService, () => {
     await expect(
       service.findMetrics(query({ metrics: ["nothing"] })),
     ).rejects.toThrow(/Unknown metric "nothing"/u);
-  });
-
-  it("keeps the first groups a parent may hold, or all of them when uncapped", async () => {
-    expect.hasAssertions();
-
-    const days = Array.from({ length: MAXIMUM_METRIC_GROUPS + 1 }, (_, n) => {
-      const day = `d${String(n).padStart(4, "0")}`;
-
-      return createEventRecord({
-        groups: [[{ key: day, label: null, path: null, rank: null }]],
-        id: day,
-        startLocalDay: day,
-      });
-    });
-    const { query, service } = await build(days);
-    const grouping = [{ field: "day", tags: [] }];
-    const capped = await service.findMetrics(query({ grouping }));
-    const uncapped = await service.findMetrics(
-      query({ grouping, uncapped: true }),
-    );
-
-    expect(capped.groups).toHaveLength(MAXIMUM_METRIC_GROUPS);
-    expect(uncapped.groups).toHaveLength(MAXIMUM_METRIC_GROUPS + 1);
   });
 
   it("makes the query of an input from the filter and levels the tag flags leave", async () => {

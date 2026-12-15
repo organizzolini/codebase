@@ -16,14 +16,13 @@ import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
+  MeasuredMetrics,
   MetricsMeasurer,
   MetricsQuery,
+  MetricsRequest,
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
-import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
-import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -157,9 +156,7 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(
-    query: MetricsQuery,
-  ): Promise<GraphQLData<MetricsResultEntity>> {
+  public async findMetrics(query: MetricsQuery): Promise<MeasuredMetrics> {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
@@ -206,7 +203,6 @@ export class MetricsService {
           ...rows,
           ...(previous?.rows.levels[level] ?? []),
         ]),
-        uncapped: query.uncapped === true,
       }),
       timezone,
       total: this.treeService.toMetricValues(metrics, {
@@ -220,9 +216,7 @@ export class MetricsService {
   /**
    * What the service measures: the filter and grouping of an input cleaned of what the menus leave out.
    */
-  public async toQuery(
-    input: GraphQLData<MetricsInputEntity>,
-  ): Promise<MetricsQuery> {
+  public async toQuery(input: MetricsRequest): Promise<MetricsQuery> {
     const index = await this.tagsService.index();
     const { levels } = this.groupableService.sanitize(
       index,

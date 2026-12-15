@@ -5,16 +5,10 @@ import { MetricValueEntity } from "./metric-value.entities";
 // 🧬 Entities
 
 /**
- * One group of the metrics tree, with its subgroups beneath it.
+ * One group's metrics, as a group of a page carries its previews.
  */
 @ObjectType("MetricGroup")
 export class MetricGroupEntity {
-  @Field(() => [MetricGroupEntity], {
-    description:
-      "The subgroups at the next level, in the order of their keys, up to 500; for a tag group the grouping does not split, its child tags the events carry, as previews.",
-  })
-  children!: MetricGroupEntity[];
-
   @Field(() => ID, {
     description:
       "Identifies the group in the whole tree, as the table's group id does: its parent's id, then the level and key.",
