@@ -6,7 +6,7 @@
 
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
-- Boundaries: `boundaries/` and `boundary-check/` evaluate rules against a graph and check every level of a workspace.
+- Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
 - File imports: `file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
 - NestJS modules: `module-graph/`, `nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
@@ -116,7 +116,7 @@ like a typo.
 
 `src/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
 `BoundaryGraph` and a list of rules go in, and violations come out.
-`src/modules/boundary-check/` is what turns a real workspace into those graphs
+`src/modules/boundaries/modules/boundary-check/` is what turns a real workspace into those graphs
 — one adapter per level, plus the orchestration around them.
 
 `BoundaryGraph` is the seam, and it is deliberately not any of the four real

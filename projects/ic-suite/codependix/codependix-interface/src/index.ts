@@ -65,6 +65,7 @@ export type {
   GraphRunOutcome,
   MapCommandOptions,
   MarkdownSectionArguments,
+  PathCommandOptions,
   ProjectRunFailure,
   ProjectRunResult,
   RunMode,

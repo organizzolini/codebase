@@ -75,11 +75,7 @@ export { RunContextService } from "./modules/run/modules/run-context/run-context
 export type { GraphRunContext } from "./modules/run/modules/run-context/run-context.types";
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
-export type {
-  MapRun,
-  PathCommandOptions,
-  PathRun,
-} from "./modules/run/run.types";
+export type { MapRun, PathRun } from "./modules/run/run.types";
 export { TypescriptImportGraphService } from "./modules/typescript/typescript-import-graph.service";
 export { TypescriptProjectService } from "./modules/typescript/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";

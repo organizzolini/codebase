@@ -10,7 +10,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { PathCommandOptions } from "@codependix/core";
+import type { PathCommandOptions } from "@codependix/interface";
 
 /**
  * CLI entry point for finding connecting paths in codependix dependency graphs.

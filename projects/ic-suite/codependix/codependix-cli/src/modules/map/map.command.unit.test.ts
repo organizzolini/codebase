@@ -276,8 +276,18 @@ describe(MapCommand, () => {
 
       await run({ write: true });
 
-      expect(loggerService.warn).toHaveBeenCalledTimes(2);
-      expect(loggerService.error).toHaveBeenCalledTimes(1);
+      const warn = vi.mocked(loggerService.warn);
+      const error = vi.mocked(loggerService.error);
+      const [unmatchedWarn, emptyWarn] = warn.mock.invocationCallOrder;
+      const [failureError] = error.mock.invocationCallOrder;
+
+      expect(warn.mock.calls.map(([message]) => message)).toStrictEqual([
+        "🕸️ Ignored selection entries that matched no project",
+        "🕸️ Selected no project to export",
+      ]);
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(unmatchedWarn).toBeLessThan(emptyWarn ?? 0);
+      expect(emptyWarn).toBeLessThan(failureError ?? 0);
     });
   });
 

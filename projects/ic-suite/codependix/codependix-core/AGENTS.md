@@ -4,8 +4,7 @@ Boundary rule validation, cycle detection, and the file-import, NestJS module, a
 
 ## Modules
 
-- `boundaries/` — Judges a built graph against the rules declared for its level (`BoundariesService`).
-- `boundary-check/` — Judges every level's graph against its declared rules (`BoundaryCheckService`).
+- `boundaries/` — Judges a built graph against the rules declared for its level (`BoundariesService`). Its `modules/boundary-check/` judges every level's graph against its declared rules (`BoundaryCheckService`).
 - `file-imports-workspace-graph/` — Builds the whole-workspace file-level import graph (`FileImportsWorkspaceGraphService`).
 - `module-graph/` — Reduces an explored NestJS container into a graph and renders it (`ModuleGraphService`).
 - `neighborhood/` — Builds each project's one-hop Nx dependency neighborhood (`NeighborhoodService`).

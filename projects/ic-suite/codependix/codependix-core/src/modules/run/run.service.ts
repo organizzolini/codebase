@@ -15,10 +15,11 @@ import {
 } from "./run.constants";
 
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
-import type { MapRun, PathCommandOptions, PathRun } from "./run.types";
+import type { MapRun, PathRun } from "./run.types";
 import type {
   CodependixRunMode,
   MapCommandOptions,
+  PathCommandOptions,
   RunMode,
 } from "@codependix/interface";
 import type {
