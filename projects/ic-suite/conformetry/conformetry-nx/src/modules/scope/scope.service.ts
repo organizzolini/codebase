@@ -3,7 +3,7 @@ import path from "node:path";
 import { ConfigurationService } from "@conformetry/configuration";
 import { Injectable } from "@nestjs/common";
 
-import { PROJECT_ROOT_PATTERN } from "./scope.constants";
+import { GLOB_SEGMENT_PATTERN, PROJECT_ROOT_PATTERN } from "./scope.constants";
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { ConformetryInstanceGroup } from "@conformetry/configuration";
@@ -99,7 +99,9 @@ export class ScopeService {
     }
 
     const segments = pattern.split("/");
-    const globIndex = segments.findIndex((segment) => segment.includes("*"));
+    const globIndex = segments.findIndex((segment) =>
+      GLOB_SEGMENT_PATTERN.test(segment),
+    );
     const staticSegments =
       globIndex === -1 ? segments : segments.slice(0, globIndex);
 

@@ -3,6 +3,8 @@ import path from "node:path";
 import { InputError } from "@conformetry/configuration";
 import { Injectable } from "@nestjs/common";
 
+import { GLOB_SEGMENT_PATTERN } from "../../../scope/scope.constants";
+
 import type { AllowedDirectories } from "../../paths.types";
 
 /**
@@ -119,10 +121,12 @@ export class PatternsService {
     });
   }
 
-  /** The folder a pattern points at before its first wildcard segment. */
+  /** The folder a pattern points at before its first glob segment. */
   public staticDirectoryPrefix(pattern: string): string {
     const segments = pattern.split("/");
-    const globIndex = segments.findIndex((segment) => segment.includes("*"));
+    const globIndex = segments.findIndex((segment) =>
+      GLOB_SEGMENT_PATTERN.test(segment),
+    );
 
     return (globIndex === -1 ? segments : segments.slice(0, globIndex)).join(
       "/",

@@ -85,6 +85,21 @@ describe(PatternsService, () => {
       expect(service.staticDirectoryPrefix("projects/*/*")).toBe("projects");
       expect(service.staticDirectoryPrefix("projects")).toBe("projects");
     });
+
+    it.each([
+      ["src/hooks/use-+([a-z0-9-])", "src/hooks"],
+      ["src/components/!(ui)/index.ts", "src/components"],
+      ["src/@(a|b)/*", "src"],
+      ["src/*(a)/x", "src"],
+      ["src/?(a)/x", "src"],
+      ["src/[ab]/x", "src"],
+      ["src/a?/x", "src"],
+    ])(
+      "stops %s at its first glob segment, extglobs included",
+      (pattern, expected) => {
+        expect(service.staticDirectoryPrefix(pattern)).toBe(expected);
+      },
+    );
   });
 
   describe("assertDirectoryAllowed", () => {

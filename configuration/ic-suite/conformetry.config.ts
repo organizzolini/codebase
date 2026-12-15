@@ -476,8 +476,6 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        // Generation reads the scope folder from the segments before the first
-        // `*`, and an extglob such as `+(` does not count, so a plain `*` leads.
         exclude: ["src/hooks/*.*"],
         patterns: ["src/hooks/use-*"],
         tags: ["framework:react", "type:application"],
