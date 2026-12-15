@@ -7,6 +7,10 @@
       "description": "What to fail the task on, as the command line's --check takes it: limits for the source tree, weigh for the declared builds, or both.",
       "type": "string"
     },
+    "command": {
+      "description": "Removed in 0.1.0 and refused: @codometer/nx now runs codometer in-process. Declared only so that setting it fails with that message.",
+      "type": "string"
+    },
     "config": {
       "description": "Required. The codometer configuration file, relative to the project root. It is never searched for.",
       "type": "string"

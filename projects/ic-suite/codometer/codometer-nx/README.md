@@ -74,7 +74,8 @@ by its own verdict and the failing lines it reports. A breach fails only its own
 project, and nothing is measured twice.
 
 The `command` option, which named the binary to run, was removed in 0.1.0:
-setting it, in the registration or on a target, fails with
+setting it, in the registration or on a target (the executor schema still
+declares it so this message, not Nx's schema error, is what you see), fails with
 `The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.`
 
 ## Test
