@@ -8,7 +8,7 @@
     "!coinagerie-core",
     "!coinagerie-input",
     "!coinagerie-interface",
-    "!conformetry-input",
+    "!conformetry-interface",
     "!conformetry-nx",
     "!observability",
     "!persistence",

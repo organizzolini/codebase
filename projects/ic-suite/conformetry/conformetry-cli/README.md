@@ -42,11 +42,11 @@ section comment does.
 
 ## Install
 
-| Package                                               | Install when                                   |
-| ----------------------------------------------------- | ---------------------------------------------- |
-| `@conformetry/cli`                                    | You want the `conformetry` command             |
-| `@conformetry/nx`                                     | Your workspace is an Nx monorepo               |
-| `@conformetry/generation` + `@conformetry/validation` | You are embedding conformetry in your own tool |
+| Package             | Install when                                   |
+| ------------------- | ---------------------------------------------- |
+| `@conformetry/cli`  | You want the `conformetry` command             |
+| `@conformetry/nx`   | Your workspace is an Nx monorepo               |
+| `@conformetry/core` | You are embedding conformetry in your own tool |
 
 ```bash
 npm install --save-dev @conformetry/cli
@@ -333,7 +333,7 @@ A single `conformetry.config.ts` declares every generator: the template folder
 it renders, the inputs it takes, and the paths its output already occupies.
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/input";
+import { type ConformetryConfiguration } from "@conformetry/interface";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {
@@ -460,18 +460,16 @@ graph — and every other package declares exactly which siblings it may import.
 
 ### Runtime
 
-| Package                                                          | Role                                                                                                                                                                  |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@conformetry/interface`](../conformetry-interface/README.md)   | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                        |
-| [`@conformetry/input`](../conformetry-input/README.md)           | Config loading, template discovery, instance matching, input resolution, placeholder rendering                                                                        |
-| [`@conformetry/generation`](../conformetry-generation/README.md) | The generator lifecycle, rendering each template through the configuration layer                                                                                      |
-| [`@conformetry/validation`](../conformetry-validation/README.md) | Validation orchestration, language routing, finding deduplication                                                                                                     |
-| [`@conformetry/languages`](../conformetry-languages/README.md)   | Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
-| [`@conformetry/output`](../conformetry-output/README.md)         | Every render target: the validation report and the template and instance inventory                                                                                    |
+| Package                                                        | Role                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@conformetry/interface`](../conformetry-interface/README.md) | Contracts leaf: the structured difference shape, the score, the inventory, and the language validator contract                                                                                                                                |
+| [`@conformetry/input`](../conformetry-input/README.md)         | Config loading, flags, prompts, input resolution, and schema validation                                                                                                                                                                       |
+| [`@conformetry/core`](../conformetry-core/README.md)           | Template generation, language comparison, and validation orchestration. Every Language module, the facade that resolves extensions to them, the existence check for every declared file, and the difference and scoring primitives they share |
+| [`@conformetry/output`](../conformetry-output/README.md)       | Every render target: the validation report and the template and instance inventory                                                                                                                                                            |
 
 ### Languages
 
-`@conformetry/languages` holds one module per Language, all reached through its
+`@conformetry/core` holds one module per Language, all reached through its
 single `LanguagesModule` facade rather than as separate packages.
 
 | Module       | Extensions                       |
@@ -489,20 +487,19 @@ logic of its own.
 
 ## Embedding
 
-Both runtimes are NestJS providers, so a host wires them the way it wires
-anything else:
+The run is a NestJS provider in `@conformetry/core`, so a host imports
+`RunModule` and calls `RunService`, which resolves the configuration and
+renders through `@conformetry/output`:
 
 ```ts
-import { GenerationService } from "@conformetry/generation";
+import { RunModule, RunService } from "@conformetry/core";
 
-const result = await generationService.runGenerator({
-  configurationDirectoryPath: "/workspace/configuration",
-  definition: {
-    name: "nestjs-service-module",
-    templateDirectoryPath: "templates/nestjs-service-module",
-  },
-  inputs: { name: "billing" },
-  instancePath: "packages/billing/src/modules",
+const result = await runService.generate({
+  configurationPath: "configuration/conformetry.config.ts",
+  directory: "packages/billing/src/modules",
+  rawArguments: ["--name=billing"],
+  template: "nestjs-service-module",
+  workingDirectory: process.cwd(),
 });
 ```
 

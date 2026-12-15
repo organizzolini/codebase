@@ -1,5 +1,8 @@
 // 🏷️ Types
 
+/** The loaded config: one entry per generator, as an array. */
+export type ConformetryConfiguration = ConformetryGeneratorDefinition[];
+
 /** A conformance error from any validator, rendered by `ReportingService`. */
 export interface ConformetryDifference {
   /** Actual value found in the instance (populated for value-mismatch differences). */
@@ -54,6 +57,64 @@ export type ConformetryDifferenceType =
   | "instance"
   | "placeholder";
 // 🏷️ Types
+
+/** One generator, with the template it renders and the instances it governs. */
+export interface ConformetryGeneratorDefinition {
+  description?: string | undefined;
+  /**
+   * Functions run around generation: `preGenerate` before writing, `postGenerate`
+   * after rendering. Left off when a generator declares none.
+   */
+  hooks?: GeneratorHooks | undefined;
+  /** Values substituted into the template, each a JSON Schema fragment. */
+  inputs: Record<string, ConformetryGeneratorInputDefinition>;
+  /**
+   * Where this generator's output already lives. Validation expands these to
+   * find what to check; generation reads them to place new instances.
+   */
+  instances: ConformetryInstanceGroup[];
+  name: string;
+  /** The template folder, relative to the workspace root. */
+  templatePath: string;
+  /**
+   * Lowest passing conformance score, 0 to 1. Unset rather than defaulted, so a
+   * run-level `--threshold` can still apply.
+   */
+  threshold?: number | undefined;
+}
+
+/** One configurable input, expressed as a JSON Schema fragment. */
+export type ConformetryGeneratorInputDefinition = Record<string, unknown>;
+
+/** Instance globs, and the substitutions their template renders with. */
+export interface ConformetryInstanceGroup {
+  /**
+   * Workspace-relative globs naming paths that are never instances, such as
+   * vendored shadcn components. Applies whether or not the group has tags.
+   */
+  exclude?: string[] | undefined;
+  /**
+   * Globs locating this group's instances, workspace-relative unless a host
+   * resolves `tags` against each selected host. A group with only `tags` selects
+   * without locating.
+   */
+  patterns?: string[] | undefined;
+  /**
+   * Values for every placeholder the template uses. A missing one renders as
+   * empty rather than failing, so it is a silent hole.
+   */
+  substitutions?: Record<string, string> | undefined;
+  /**
+   * Labels selecting the hosts this group applies to, carried uninterpreted
+   * here; `conformetry-nx` reads them as Nx project tags. No tags means everywhere.
+   */
+  tags?: string[] | undefined;
+  /**
+   * Lowest passing score for this group's instances, overriding the generator's
+   * threshold. It lets one directory migrate at a lower bar.
+   */
+  threshold?: number | undefined;
+}
 
 /** A validator for one format; supplies a descriptor and document comparison. */
 export interface ConformetryLanguageValidator {
@@ -137,8 +198,8 @@ export interface GeneratorHookContext {
  * Generator lifecycle hooks.
  */
 export interface GeneratorHooks {
-  postGenerate?: GeneratorHook;
-  preGenerate?: GeneratorHook;
+  postGenerate?: GeneratorHook | undefined;
+  preGenerate?: GeneratorHook | undefined;
 }
 
 /** How well a matched instance honours its template, shared across layers. */
@@ -228,6 +289,24 @@ export interface PreparedValidationPayload {
   readonly documents: PreparedValidationDocument[];
 }
 // 🏷️ Types
+
+/** Run-level figures summed across every scored instance. */
+export interface RunTotal {
+  /** Combined weight of every failed requirement across the run. */
+  readonly failedWeight: number;
+  /** Share of the run's requirements honoured, from 0 to 1. */
+  readonly score: number;
+  /** Combined weight of every requirement checked across the run. */
+  readonly totalWeight: number;
+}
+
+/** A file result with the figures the report prints beside it. */
+export interface ScoredFileResult extends ValidationFileResult {
+  /** Combined weight of the findings this file reports. */
+  readonly failedWeight: number;
+  /** Share of the file's requirements it honoured, from 0 to 1. */
+  readonly score: number;
+}
 
 /** Errors found in one instance file, for a per-file report heading. */
 export interface ValidationFileResult {

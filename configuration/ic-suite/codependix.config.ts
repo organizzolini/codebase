@@ -696,52 +696,24 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:conformetry-interface",
+            "name:observability",
             "name:testing",
           ],
         },
       },
       {
-        from: { tags: ["name:conformetry-generation"] },
+        from: { tags: ["name:conformetry-core"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and generation is an analysis package, so it consumes rendering upward from the configuration layer rather than owning it.",
-        name: "conformetry-generation-layer",
+          "The conformetry spine points one way — core, configuration, analysis, output, cli — and core is the analysis package and owns the run: generation, the per-language comparisons, and validation share one package, which resolves through the input layer and renders through the output layer, so the hosts only wrap it.",
+        name: "conformetry-core-layer",
         to: {
           tags: [
             "name:configuration",
+            "name:conformetry-core",
             "name:conformetry-input",
             "name:conformetry-interface",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["name:conformetry-languages"] },
-        kind: "allow",
-        message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the languages package is the analysis package that owns every per-format validator, the extension-agnostic existence pass, and the difference and scoring primitives they all share.",
-        name: "conformetry-languages-layer",
-        to: {
-          tags: [
-            "name:configuration",
-            "name:conformetry-input",
-            "name:conformetry-interface",
-            "name:testing",
-          ],
-        },
-      },
-      {
-        from: { tags: ["name:conformetry-validation"] },
-        kind: "allow",
-        message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and validation is the analysis package that drives the language validators, so it reaches its sibling analysis package and the two layers beneath.",
-        name: "conformetry-validation-layer",
-        to: {
-          tags: [
-            "name:configuration",
-            "name:conformetry-input",
-            "name:conformetry-interface",
-            "name:conformetry-languages",
+            "name:conformetry-output",
             "name:testing",
           ],
         },
@@ -750,14 +722,13 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:conformetry-output"] },
         kind: "allow",
         message:
-          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the output package owns every render target, so it reads what analysis produced and renders it without running any analysis of its own.",
+          "The conformetry spine points one way — core, configuration, analysis, output, cli — and the output package owns every render target, so it renders what it is handed and reads nothing from the toolchain but the contracts leaf.",
         name: "conformetry-output-layer",
         to: {
           tags: [
             "name:configuration",
             "name:conformetry-interface",
-            "name:conformetry-languages",
-            "name:conformetry-validation",
+            "name:observability",
             "name:testing",
           ],
         },
@@ -771,11 +742,10 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
+            "name:conformetry-core",
             "name:conformetry-input",
             "name:conformetry-interface",
-            "name:conformetry-generation",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:observability",
             "name:testing",
           ],
@@ -790,11 +760,10 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
+            "name:conformetry-core",
             "name:conformetry-input",
             "name:conformetry-interface",
-            "name:conformetry-generation",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:observability",
             "name:testing",
           ],
@@ -810,12 +779,11 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
+            "name:conformetry-core",
             "name:conformetry-input",
             "name:conformetry-interface",
-            "name:conformetry-generation",
             "name:conformetry-nx",
             "name:conformetry-output",
-            "name:conformetry-validation",
             "name:testing",
           ],
         },

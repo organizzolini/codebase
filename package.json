@@ -18,7 +18,7 @@
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@conformetry/cli": "workspace:*",
-    "@conformetry/input": "workspace:*",
+    "@conformetry/interface": "workspace:*",
     "@conformetry/nx": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@nx/eslint": "catalog:",

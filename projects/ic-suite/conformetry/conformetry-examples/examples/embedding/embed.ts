@@ -3,10 +3,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { GenerationModule, GenerationService } from "@conformetry/generation";
+import {
+  GenerationModule,
+  GenerationService,
+  InstanceDiscoveryModule,
+  InstanceDiscoveryService,
+  TemplateDiscoveryModule,
+  TemplateDiscoveryService,
+  ValidationModule,
+  ValidationService,
+} from "@conformetry/core";
 import { ConfigurationModule, ConfigurationService } from "@conformetry/input";
 import { ReportingModule, ReportingService } from "@conformetry/output";
-import { ValidationModule, ValidationService } from "@conformetry/validation";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 
@@ -30,7 +38,9 @@ const EMBEDDED_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   imports: [
     ConfigurationModule,
     GenerationModule,
+    InstanceDiscoveryModule,
     ReportingModule,
+    TemplateDiscoveryModule,
     ValidationModule,
   ],
 })
@@ -81,12 +91,12 @@ async function main(): Promise<void> {
 
   const result = context.get(ValidationService).validate({
     instances: definition.instances.flatMap((group) =>
-      configurationService.findInstances({
+      context.get(InstanceDiscoveryService).findInstances({
         patterns: group.patterns ?? [],
         workingDirectory,
       }),
     ),
-    templates: configurationService.collectTemplates({
+    templates: context.get(TemplateDiscoveryService).collectTemplates({
       configuration,
       workingDirectory,
     }),
@@ -96,6 +106,7 @@ async function main(): Promise<void> {
     `${context.get(ReportingService).formatReport({
       fileResults: result.fileResults,
       scores: result.scores,
+      total: result.total,
       workingDirectory,
     })}\n`,
   );

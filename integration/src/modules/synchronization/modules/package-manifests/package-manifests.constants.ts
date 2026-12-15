@@ -49,15 +49,13 @@ export const PACKAGE_MANIFEST_SCHEMA = z.looseObject({
 
 /** All 36 publishable package directories across the five IC suites. */
 export const PUBLISHABLE_PACKAGE_PROJECTS = [
-  // Conformetry (8)
+  // Conformetry (6)
   "projects/ic-suite/conformetry/conformetry-cli",
   "projects/ic-suite/conformetry/conformetry-input",
   "projects/ic-suite/conformetry/conformetry-interface",
-  "projects/ic-suite/conformetry/conformetry-generation",
-  "projects/ic-suite/conformetry/conformetry-languages",
+  "projects/ic-suite/conformetry/conformetry-core",
   "projects/ic-suite/conformetry/conformetry-nx",
   "projects/ic-suite/conformetry/conformetry-output",
-  "projects/ic-suite/conformetry/conformetry-validation",
 
   // Codometer (6)
   "projects/ic-suite/codometer/codometer-cli",

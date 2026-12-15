@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { GenerationService } from "@conformetry/generation";
+import { GenerationService } from "@conformetry/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { createTree } from "nx/src/generators/testing-utils/create-tree";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";

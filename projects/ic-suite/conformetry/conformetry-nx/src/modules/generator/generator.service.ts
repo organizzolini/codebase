@@ -14,7 +14,7 @@ import {
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { EmitPluginArguments, EmittedFile } from "./generator.types";
-import type { ConformetryGeneratorDefinition } from "@conformetry/input";
+import type { ConformetryGeneratorDefinition } from "@conformetry/interface";
 
 /**
  * Derives an Nx generator plugin from the conformetry configuration.

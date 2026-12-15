@@ -173,19 +173,13 @@
       "path": "./projects/ic-suite/conformetry/conformetry-examples/configuration/tsconfig.json"
     },
     {
-      "path": "./projects/ic-suite/conformetry/conformetry-generation/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/conformetry/conformetry-languages/configuration/tsconfig.json"
+      "path": "./projects/ic-suite/conformetry/conformetry-core/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-nx/configuration/tsconfig.json"
     },
     {
       "path": "./projects/ic-suite/conformetry/conformetry-output/configuration/tsconfig.json"
-    },
-    {
-      "path": "./projects/ic-suite/conformetry/conformetry-validation/configuration/tsconfig.json"
     },
     {
       "path": "./projects/lexico/lexico-api/configuration/tsconfig.json"

@@ -34,7 +34,7 @@ rather than a keyed record because a generator's name is already a field, and a
 record made the name true in two places at once.
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/input";
+import { type ConformetryConfiguration } from "@conformetry/interface";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {
@@ -60,7 +60,7 @@ export default conformetryConfiguration;
 | `inputs` | | The values it substitutes, as JSON Schema fragments |
 | `instances` | | Where this generator's output already lives |
 | `description` | | Shown when a host lists or prompts for generators |
-| `hooks` | | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/generation`](../conformetry-generation/README.md) |
+| `hooks` | | `preGenerate` and `postGenerate` functions run around the render; see [`@conformetry/core`](../conformetry-core/README.md) |
 
 Both `inputs` and `instances` may be omitted. A generator with neither renders
 a fixed template nobody validates, which is legal.
@@ -123,7 +123,7 @@ apart.
 > instance path, and a value supplied here always wins. Generation has no
 > instance to read, so there a placeholder nobody supplied still raises
 > `MissingSubstitutionError` — see
-> [`@conformetry/generation`](../conformetry-generation/README.md) for why, and
+> [`@conformetry/core`](../conformetry-core/README.md) for why, and
 > for the section syntax a template uses to make a placeholder optional.
 
 `exclude` drops any instance whose own path — the directory a pattern found, or
@@ -247,21 +247,19 @@ asserting that these paths _are_ instances:
 
 | Export | Purpose |
 | ------ | ------- |
-| `ConfigurationService` | Everything this layer answers: loading a configuration file, reading templates, expanding globs into instances, matching the two, rendering placeholders, and resolving generator inputs |
+| `ConfigurationService` | Everything this layer answers: loading a configuration file and resolving generator inputs from flags and prompts |
 | `ConfigurationModule` | The NestJS module that provides it |
 | `ConfigurationPathRequiredError` | Thrown by `ConfigurationService.requireConfigurationPath` for an absent or blank path, naming the flag or option the caller passed as the surface |
-| `ConformetryConfiguration` | The loaded configuration type — author your config as this |
-| `ConformetryInstanceGroup`, `ConformetryGeneratorDefinition` | Field-level types for the above |
-| `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | The hook types, re-exported from `@conformetry/interface` so a config file can type its hooks from this package |
+| `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | Live in `@conformetry/interface`: author your config and type its hooks from there |
 
 **One service and one module, and no other collaborator** — the same pair
 `@callidescope/input`, `@codependix/input` and
 `@codometer/input` publish, so learning one of the four teaches you all
 of them.
 
-Behind the facade, template discovery, instance discovery, rendering, instance
-groups, and input resolution stay six separate classes in six separate files,
-because they are six different jobs. What they are not is six entry points a
+Behind the facade, input options, prompting, schema, and resolution stay
+separate classes in separate files, because they are different jobs. Template
+discovery, instance discovery, and rendering live in `@conformetry/core`. What they are not is six entry points a
 host has to know the names of: a consumer imports `ConfigurationModule` and
 injects `ConfigurationService`.
 

@@ -69,7 +69,7 @@ Three facts do all the work:
 - **A hook that throws fails the run.** A throwing `preGenerate` leaves nothing
   written, as the refused run above shows. What a throwing `postGenerate` leaves
   behind depends on the host; the
-  [generation README](../../../conformetry-generation/README.md#when-a-hook-throws)
+  [generation README](../../../conformetry-core/README.md#when-a-hook-throws)
   has the table.
 - **Unknown keys under `hooks` are refused.** `afterGenerate` is not a hook, and
   the configuration is rejected rather than the key being ignored.

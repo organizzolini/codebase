@@ -5,7 +5,6 @@
   },
   "dependencies": {
     "@conformetry/interface": "workspace:*",
-    "@conformetry/languages": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "reflect-metadata": "catalog:"
   },

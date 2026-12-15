@@ -1,6 +1,5 @@
+import { RunService, UnknownTemplateError } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { ReportingService } from "@conformetry/output";
-import { ValidationService } from "@conformetry/validation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -10,112 +9,54 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ValidateCommand } from "./validate.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type {
-  ConformetryConfiguration,
-  Instance,
-  TemplateDefinition,
-} from "@conformetry/input";
+import type { ValidatedRun } from "@conformetry/core";
 
 const CONFIGURATION_PATH = "configuration/ic-suite/conformetry.config.ts";
 
-const CONFIGURATION: ConformetryConfiguration = [
-  {
-    inputs: {},
-    instances: [{ patterns: ["packages/*/src/modules/*"] }],
-    name: "widget",
-    templatePath: "configuration/templates/widget",
-  },
-];
-
-const INSTANCE: Instance = {
-  name: "gears",
-  path: "/w/packages/widgets/src/modules",
+const PASSED: ValidatedRun = {
+  checkedCount: 2,
+  failedCount: 0,
+  failureMessage: undefined,
+  kind: "validated",
+  ok: true,
+  report: "All checked files conform.",
+  unmatchedCount: 0,
 };
-
-const TEMPLATE: TemplateDefinition = {
-  directoryPath: "/w/configuration/templates/widget",
-  filePaths: [],
-  name: "widget",
-};
-
-const GADGET_INSTANCE: Instance = {
-  name: "cogs",
-  path: "/w/applications/gadgets/src/modules",
-};
-
-/** Two templates, so a narrowing has something to leave behind. */
-const TWO_TEMPLATES: ConformetryConfiguration = [
-  {
-    description: "A widget module",
-    inputs: {},
-    instances: [{ patterns: ["packages/*/src/modules/*"] }],
-    name: "widget",
-    templatePath: "configuration/templates/widget",
-  },
-  {
-    inputs: {},
-    instances: [{ patterns: ["applications/*/src/modules/*"] }],
-    name: "gadget",
-    templatePath: "configuration/templates/gadget",
-  },
-];
 
 /**
- * Dependencies are mocked here; that the real graph wires is proven by
- * `main.integration.test.ts`, which compiles the whole application.
+ * The run is mocked here; its behavior is tested in `@conformetry/core`, and
+ * `main.integration.test.ts` compiles the real graph.
  */
 describe(ValidateCommand, () => {
   let command: ValidateCommand;
   let configurationService: ConfigurationService;
+  let runService: RunService;
   let commandLogger: BuiltTestingModule<ValidateCommand>["logger"];
-  let reportingService: ReportingService;
-  let validationService: ValidationService;
 
   let readExitCode: ReturnType<typeof captureExitCode>;
 
   beforeAll(async () => {
     const built = await buildTestingModule(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [ConfigurationService, RunService],
     });
 
     command = built.instance;
     configurationService = built.mock(ConfigurationService);
+    runService = built.mock(RunService);
     commandLogger = built.logger;
-    reportingService = built.mock(ReportingService);
-    validationService = built.mock(ValidationService);
   });
 
   // The shared setup clears every mock before each test, so the return values
   // are re-applied here rather than alongside the module.
   beforeEach(() => {
     readExitCode = captureExitCode();
-    vi.mocked(
-      configurationService.loadConformetryConfiguration,
-    ).mockResolvedValue(CONFIGURATION);
-    vi.mocked(configurationService.findInstances).mockReturnValue([INSTANCE]);
-    vi.mocked(configurationService.collectTemplates).mockReturnValue([
-      TEMPLATE,
-    ]);
-    vi.mocked(validationService.validate).mockReturnValue({
-      checkedPaths: [],
-      fileResults: [],
-      ok: true,
-      scores: [],
-      unmatched: [],
-    });
-    vi.mocked(configurationService.isAtTerminal).mockReturnValue(false);
-    // Which groups this host can locate is the discovery service's rule, and
-    // is tested there. Here every group is locatable unless a test says
-    // otherwise, so these cases exercise the command's reaction rather than
-    // restating the rule.
-    vi.mocked(configurationService.readWorkspaceGroups).mockImplementation(
-      (groups) => [...groups],
-    );
+    captureOutput();
+    vi.mocked(runService.validate).mockResolvedValue(PASSED);
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [ConfigurationService, RunService],
     });
 
     expect(instance).toBeInstanceOf(ValidateCommand);
@@ -123,35 +64,38 @@ describe(ValidateCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(ValidateCommand, {
-      mocks: [ConfigurationService, ReportingService, ValidationService],
+      mocks: [ConfigurationService, RunService],
     });
   });
 
   describe("run", () => {
-    it("validates the configured instances and reports the outcome", async () => {
-      await command.run([], { config: CONFIGURATION_PATH });
+    it("hands the run every flag and the working directory", async () => {
+      await command.run([], {
+        config: CONFIGURATION_PATH,
+        instances: ["tools/*"],
+        languages: ["typescript"],
+        templates: ["widget"],
+        threshold: 0.9,
+      });
 
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ patterns: ["packages/*/src/modules/*"] }),
-      );
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [INSTANCE] }),
-      );
-      expect(commandLogger.info).toHaveBeenCalledTimes(1);
+      expect(runService.validate).toHaveBeenCalledWith({
+        configurationPath: CONFIGURATION_PATH,
+        instanceGlobs: ["tools/*"],
+        languageNames: ["typescript"],
+        templateNames: ["widget"],
+        threshold: 0.9,
+        workingDirectory: process.cwd(),
+      });
     });
 
+    // The report is a document for a reader, and the logger rejects any
+    // message that does not open with an emoji and a verb — which every
+    // report, success message included, does not.
     it("writes the report to stdout rather than through the logger", async () => {
       const output = captureOutput();
 
-      vi.mocked(reportingService.formatReport).mockReturnValue(
-        "All checked files conform.",
-      );
-
       await command.run([], { config: CONFIGURATION_PATH });
 
-      // The report is a document for a reader, and the logger rejects any
-      // message that does not open with an emoji and a verb — which every
-      // report, success message included, does not.
       expect(output.stdout()).toBe("All checked files conform.\n");
       expect(commandLogger.info).not.toHaveBeenCalledWith(
         expect.stringContaining("All checked files conform."),
@@ -161,11 +105,13 @@ describe(ValidateCommand, () => {
     it("logs the outcome as a conventional message with the counts as data", async () => {
       await command.run([], { config: CONFIGURATION_PATH });
 
+      expect(commandLogger.info).toHaveBeenCalledTimes(1);
       expect(commandLogger.info).toHaveBeenCalledWith(
         expect.stringMatching(/^👔 Validated /u),
         undefined,
-        { count: 0, failedCount: 0, unmatchedCount: 0 },
+        { count: 2, failedCount: 0, unmatchedCount: 0 },
       );
+      expect(readExitCode()).toBeUndefined();
     });
 
     it("logs a debug entry marker naming the instance filter", async () => {
@@ -181,436 +127,78 @@ describe(ValidateCommand, () => {
       );
     });
 
-    it("lets an explicit glob override the configured instances", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        instances: ["tools/*"],
-      });
-
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ patterns: ["tools/*"] }),
-      );
-    });
-
-    it("passes a group's substitutions to glob expansion", async () => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [
-            {
-              patterns: ["packages/*"],
-              substitutions: { type: "packages" },
-            },
-          ],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
-
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ substitutions: { type: "packages" } }),
-      );
-    });
-
-    it("expands a group that names no patterns to an empty glob list", async () => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [{ tags: ["language:typescript"] }],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
-
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ patterns: [] }),
-      );
-    });
-
-    it("passes a run-level threshold through to validation", async () => {
-      await command.run([], { config: CONFIGURATION_PATH, threshold: 0.9 });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ threshold: 0.9 }),
-      );
-    });
-
-    it("passes an instance group's threshold to glob expansion", async () => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [{ patterns: ["packages/*"], threshold: 0.75 }],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
-
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ threshold: 0.75 }),
-      );
-    });
-
-    it("names the unmatched instances in the failure message", async () => {
-      vi.mocked(validationService.validate).mockReturnValue({
-        checkedPaths: [],
-        fileResults: [],
+    it("fails the command with the run's reason when an instance does not conform", async () => {
+      vi.mocked(runService.validate).mockResolvedValue({
+        ...PASSED,
+        failedCount: 1,
+        failureMessage: "Validation failed: /w scored 75%.",
         ok: false,
-        scores: [],
-        unmatched: [
-          { instance: INSTANCE, reason: "no-match", tiedTemplateNames: [] },
-        ],
-      });
-
-      // An unmatched instance has no score to report, so the count is the only
-      // thing that can explain why the run failed.
-      await expect(
-        command.run([], { config: CONFIGURATION_PATH }),
-      ).rejects.toThrow("1 instance(s) matched no template");
-      expect(commandLogger.warn).toHaveBeenCalledWith(
-        "⚠️ Rejected non-conforming instances",
-        undefined,
-        { failedCount: 0, unmatchedCount: 1 },
-      );
-    });
-
-    it("passes a language filter through", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        languages: ["typescript"],
-      });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ languageNames: ["typescript"] }),
-      );
-    });
-
-    it("reads the configuration path the caller named", async () => {
-      await command.run([], { config: "custom/conformetry.config.ts" });
-
-      expect(
-        configurationService.loadConformetryConfiguration,
-      ).toHaveBeenCalledWith("custom/conformetry.config.ts");
-    });
-
-    it("fails the command when an instance does not conform", async () => {
-      vi.mocked(validationService.validate).mockReturnValue({
-        checkedPaths: [],
-        fileResults: [
-          {
-            differences: [],
-            filename: "gears.ts",
-            instanceFilePath: "/w/gears.ts",
-            templateFilePath: "/w/template.ts",
-            totalWeight: 4,
-          },
-        ],
-        ok: false,
-        scores: [
-          {
-            failedWeight: 1,
-            instancePath: "/w",
-            ok: false,
-            score: 0.75,
-            templateName: "widget",
-            threshold: 1,
-            totalWeight: 4,
-          },
-        ],
-        unmatched: [],
+        unmatchedCount: 1,
       });
 
       await expect(
         command.run([], { config: CONFIGURATION_PATH }),
-      ).rejects.toThrow("Validation failed");
+      ).rejects.toThrow("Validation failed: /w scored 75%.");
       expect(readExitCode()).toBe(1);
       expect(commandLogger.warn).toHaveBeenCalledWith(
         "⚠️ Rejected non-conforming instances",
         undefined,
-        { failedCount: 1, unmatchedCount: 0 },
+        { failedCount: 1, unmatchedCount: 1 },
       );
     });
-  });
 
-  describe("template narrowing", () => {
-    /** Answers each glob with the instance that configuration locates. */
-    function locateInstancesByPattern(): void {
-      vi.mocked(configurationService.findInstances).mockImplementation(
-        (args) => {
-          if (args.patterns.includes("packages/*/src/modules/*")) {
-            return [INSTANCE];
-          }
-
-          return args.patterns.includes("applications/*/src/modules/*")
-            ? [GADGET_INSTANCE]
-            : [];
-        },
-      );
-    }
-
-    beforeEach(() => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue(TWO_TEMPLATES);
-      locateInstancesByPattern();
-    });
-
-    // The case most able to read as a green run when it is not one: a
-    // narrowing that matches nothing produces no findings, and an empty
-    // findings list is what a clean report looks like.
-    it("says nothing matched rather than reporting a vacuous pass", async () => {
-      vi.mocked(configurationService.findInstances).mockReturnValue([]);
-
+    // A narrowing that matches nothing must not read as a clean run.
+    it("says nothing matched, without failing the command", async () => {
       const output = captureOutput();
+
+      vi.mocked(runService.validate).mockResolvedValue({
+        kind: "empty",
+        message: "No instances belong to widget, so nothing was checked.\n",
+        tagScopedNames: ["widget"],
+        templateNames: ["widget"],
+      });
 
       await command.run([], {
         config: CONFIGURATION_PATH,
         templates: ["widget"],
       });
 
-      expect(output.stdout()).toContain("No instances belong to widget");
-      expect(validationService.validate).not.toHaveBeenCalled();
+      expect(output.stdout()).toBe(
+        "No instances belong to widget, so nothing was checked.\n",
+      );
+      expect(commandLogger.info).toHaveBeenCalledWith(
+        "🫙 Validated nothing",
+        undefined,
+        { tagScopedNames: ["widget"], templateNames: ["widget"] },
+      );
       expect(readExitCode()).toBeUndefined();
     });
 
-    // A tagged group's globs are read inside each project its tags select, and
-    // this host resolves no tags. Saying so is the difference between "I
-    // cannot see this template's instances" and "it has none".
-    it("says a tag-scoped template needs a tag-resolving host", async () => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [
-            { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
-          ],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
-
-      vi.mocked(configurationService.readWorkspaceGroups).mockReturnValue([]);
-
-      const output = captureOutput();
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        templates: ["widget"],
-      });
-
-      expect(output.stdout()).toContain("locates instances by project tag");
-      expect(readExitCode()).toBeUndefined();
-    });
-
-    // Expanding it from the working directory would match whatever sat at the
-    // same relative path and measure it against a template scoped elsewhere.
-    it("never globs a tag-scoped group from the working directory", async () => {
-      vi.mocked(
-        configurationService.loadConformetryConfiguration,
-      ).mockResolvedValue([
-        {
-          inputs: {},
-          instances: [
-            { patterns: ["src/modules/*"], tags: ["framework:nestjs"] },
-          ],
-          name: "widget",
-          templatePath: "configuration/templates/widget",
-        },
-      ]);
-
-      vi.mocked(configurationService.readWorkspaceGroups).mockReturnValue([]);
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        templates: ["widget"],
-      });
-
-      expect(configurationService.findInstances).not.toHaveBeenCalledWith(
-        expect.objectContaining({ patterns: ["src/modules/*"] }),
-      );
-    });
-
-    it("validates only the selected template's instances", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        templates: ["gadget"],
-      });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [GADGET_INSTANCE] }),
-      );
-    });
-
-    it("measures against only the selected templates", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        templates: ["gadget"],
-      });
-
-      expect(configurationService.collectTemplates).toHaveBeenCalledWith(
-        expect.objectContaining({
-          configuration: [TWO_TEMPLATES[1]],
+    it("logs and rejects an unknown template", async () => {
+      vi.mocked(runService.validate).mockRejectedValue(
+        new UnknownTemplateError({
+          availableTemplateNames: ["widget"],
+          templateName: "nope",
         }),
       );
-    });
 
-    it("accepts several templates at once", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        templates: ["gadget", "widget"],
-      });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          instances: [GADGET_INSTANCE, INSTANCE],
-        }),
-      );
-    });
-
-    // Neither flag overrides the other: each removes candidates from one side
-    // before the pairing, so the run is their intersection.
-    it("intersects an instance glob with the selected templates", async () => {
-      vi.mocked(configurationService.findInstances).mockImplementation(
-        (args) => {
-          if (args.patterns.includes("tools/*")) {
-            return [INSTANCE, GADGET_INSTANCE];
-          }
-
-          return args.patterns.includes("applications/*/src/modules/*")
-            ? [GADGET_INSTANCE]
-            : [];
-        },
-      );
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        instances: ["tools/*"],
-        templates: ["gadget"],
-      });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [GADGET_INSTANCE] }),
-      );
-    });
-
-    it("composes with a language filter", async () => {
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        languages: ["typescript"],
-        templates: ["gadget"],
-      });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          instances: [GADGET_INSTANCE],
-          languageNames: ["typescript"],
-        }),
-      );
-    });
-
-    // Silently dropping the name would produce a narrower run than asked for
-    // and, with nothing left, a vacuous pass.
-    it("names the real templates when given one that does not exist", async () => {
       await expect(
         command.run([], { config: CONFIGURATION_PATH, templates: ["nope"] }),
-      ).rejects.toThrow('Unknown template "nope". Available: widget, gadget');
-    });
-
-    it("covers every template when told all, without asking", async () => {
-      vi.mocked(configurationService.isAtTerminal).mockReturnValue(true);
-
-      await command.run([], { config: CONFIGURATION_PATH, templates: ["all"] });
-
-      expect(configurationService.promptForTemplates).not.toHaveBeenCalled();
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [INSTANCE, GADGET_INSTANCE] }),
-      );
-    });
-
-    // The regression that matters most: every invocation that exists today
-    // omits this flag, and a prompt nobody can answer would hang the job.
-    it("covers every template when nobody can be asked", async () => {
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(configurationService.promptForTemplates).not.toHaveBeenCalled();
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [INSTANCE, GADGET_INSTANCE] }),
-      );
-    });
-
-    it("offers the configured templates when none was named", async () => {
-      vi.mocked(configurationService.isAtTerminal).mockReturnValue(true);
-      vi.mocked(configurationService.promptForTemplates).mockResolvedValue([
-        "gadget",
-      ]);
-
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      // The loaded configuration itself, not a mapping of it: the picker can
-      // then never disagree with what this command would actually run.
-      expect(configurationService.promptForTemplates).toHaveBeenCalledWith(
-        TWO_TEMPLATES,
-      );
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [GADGET_INSTANCE] }),
-      );
-    });
-
-    it("covers every template when the picker is cancelled", async () => {
-      vi.mocked(configurationService.isAtTerminal).mockReturnValue(true);
-      vi.mocked(configurationService.promptForTemplates).mockResolvedValue(
+      ).rejects.toThrow('Unknown template "nope"');
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected an unknown template",
         undefined,
-      );
-
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [INSTANCE, GADGET_INSTANCE] }),
+        { template: "nope" },
       );
     });
 
-    it("covers every template when all is picked alongside a name", async () => {
-      vi.mocked(configurationService.isAtTerminal).mockReturnValue(true);
-      vi.mocked(configurationService.promptForTemplates).mockResolvedValue([
-        "all",
-        "gadget",
-      ]);
+    it("lets any other failure propagate without a log line", async () => {
+      vi.mocked(runService.validate).mockRejectedValue(new Error("Boom."));
 
-      await command.run([], { config: CONFIGURATION_PATH });
-
-      expect(validationService.validate).toHaveBeenCalledWith(
-        expect.objectContaining({ instances: [INSTANCE, GADGET_INSTANCE] }),
-      );
-    });
-
-    // Today's `--instances` behavior, which existing scripts rely on: the
-    // globbed paths are measured against every template, not narrowed.
-    it("leaves an instance glob alone when no template is named", async () => {
-      vi.mocked(configurationService.findInstances).mockReturnValue([INSTANCE]);
-
-      await command.run([], {
-        config: CONFIGURATION_PATH,
-        instances: ["tools/*"],
-      });
-
-      expect(configurationService.findInstances).toHaveBeenCalledWith(
-        expect.objectContaining({ patterns: ["tools/*"] }),
-      );
-      expect(configurationService.collectTemplates).toHaveBeenCalledWith(
-        expect.objectContaining({ configuration: TWO_TEMPLATES }),
-      );
+      await expect(
+        command.run([], { config: CONFIGURATION_PATH }),
+      ).rejects.toThrow("Boom.");
+      expect(commandLogger.error).not.toHaveBeenCalled();
     });
   });
 

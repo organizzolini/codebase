@@ -3,7 +3,7 @@ import path from "node:path";
 import type {
   ConformetryConfiguration,
   GeneratorHookContext,
-} from "@conformetry/input";
+} from "@conformetry/interface";
 
 /** Where this example's files sit, relative to the workspace root. */
 const EXAMPLE_PATH =

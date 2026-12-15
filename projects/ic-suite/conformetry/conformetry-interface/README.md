@@ -26,8 +26,8 @@ npm install --save-dev @conformetry/interface
 
 The behavior these types describe lives above them. The difference and scoring
 primitives, the file-existence pass, and every per-format validator are in
-[`@conformetry/languages`](../conformetry-languages/README.md); the validator
-envelope is in [`@conformetry/validation`](../conformetry-validation/README.md);
+[`@conformetry/core`](../conformetry-core/README.md); the validator
+envelope is in [`@conformetry/core`](../conformetry-core/README.md);
 rendering is in [`@conformetry/output`](../conformetry-output/README.md).
 
 "Language" here means a validator for one file format — TypeScript, JSON,
@@ -39,7 +39,7 @@ for these.
 
 A validator supplies a descriptor and a single-document comparison. Extension
 filtering, grouping differences under their file, and assembling the result are
-handled once by `RunnerService` in `@conformetry/validation`, so a language
+handled once by `RunnerService` in `@conformetry/core`, so a language
 package contains only its comparison logic:
 
 ```ts
@@ -74,12 +74,12 @@ contains more.
 score = (totalWeight - sum(difference.weight ?? 1)) / totalWeight
 ```
 
-`ScoringService`, in `@conformetry/languages`, owns that arithmetic, including
+`ScoringService`, in `@conformetry/core`, owns that arithmetic, including
 the two cases worth getting right once: the default weight of a finding that
 declares none, and an empty template whose denominator is zero and which
 therefore conforms perfectly.
 
-[`@conformetry/validation`](../conformetry-validation/README.md) drives the
+[`@conformetry/core`](../conformetry-core/README.md) drives the
 registered validators; they are never responsible for discovering files or
 loading configuration.
 

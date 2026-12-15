@@ -1,19 +1,11 @@
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { InventoryService } from "@conformetry/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  CONFIGURATION_FLAG_SURFACE,
-  JSON_INDENT,
-} from "../../conformetry-cli.constants.js";
-
-import {
-  NO_INSTANCES_MESSAGE,
-  NO_MATCHES_MESSAGE,
-} from "./instances.constants.js";
+import { CONFIGURATION_FLAG_SURFACE } from "../../conformetry-cli.constants.js";
 
 import type { InstancesCommandOptions } from "./instances.types.js";
 
@@ -34,7 +26,7 @@ export class InstancesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly inventoryService: InventoryService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -90,36 +82,13 @@ export class InstancesCommand extends CommandRunner {
       templateFilter: options.templates,
     });
 
-    const workingDirectory = process.cwd();
-    const configuration =
-      await this.configurationService.loadConformetryConfiguration(
-        options.config,
-      );
-    const instances = this.inventoryService.shortenInstancePaths({
-      instances: this.configurationService.resolveInventoriedInstances({
-        configuration,
-        ...(options.templates === undefined
-          ? {}
-          : { templateNames: options.templates }),
-        workingDirectory,
+    console.info(
+      await this.runService.listInstances({
+        configurationPath: options.config,
+        json: options.json,
+        templateNames: options.templates,
+        workingDirectory: process.cwd(),
       }),
-      workingDirectory,
-    });
-
-    if (options.json === true) {
-      console.info(JSON.stringify(instances, undefined, JSON_INDENT));
-      return;
-    }
-
-    if (instances.length === 0) {
-      console.info(
-        options.templates === undefined
-          ? NO_INSTANCES_MESSAGE
-          : NO_MATCHES_MESSAGE,
-      );
-      return;
-    }
-
-    console.info(this.inventoryService.describeInstances(instances).join("\n"));
+    );
   }
 }

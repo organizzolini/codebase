@@ -7,10 +7,8 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@conformetry/generation": "workspace:*",
+    "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
-    "@conformetry/output": "workspace:*",
-    "@conformetry/validation": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
@@ -24,7 +22,6 @@
   "devDependencies": {
     "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
-    "@conformetry/interface": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
