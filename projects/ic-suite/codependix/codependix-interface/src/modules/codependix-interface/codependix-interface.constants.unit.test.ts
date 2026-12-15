@@ -4,6 +4,7 @@ import {
   CHECK_NAMES,
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
+  InputError,
   ProjectConfigurationPathRequiredError,
   ProjectTsconfigPathRequiredError,
   UnknownConfigurationFileTypeError,
@@ -19,6 +20,7 @@ describe("codependix-interface constants", () => {
       new UnknownConfigurationFileTypeError("a.txt"),
       new ConfigurationFileNotFoundError("a.ts"),
       new ConfigurationPathRequiredError("--config flag"),
+      new InputError("--check needs a value."),
       new ProjectConfigurationPathRequiredError("executor option"),
       new ProjectTsconfigPathRequiredError("plugin option"),
     ];
@@ -27,9 +29,11 @@ describe("codependix-interface constants", () => {
       "UnknownConfigurationFileTypeError",
       "ConfigurationFileNotFoundError",
       "ConfigurationPathRequiredError",
+      "InputError",
       "ProjectConfigurationPathRequiredError",
       "ProjectTsconfigPathRequiredError",
     ]);
     expect(errors[2]?.message).toContain("--config flag");
+    expect(errors[3]?.message).toBe("--check needs a value.");
   });
 });
