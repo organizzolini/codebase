@@ -72,7 +72,7 @@ export const PUBLISHABLE_PACKAGE_PROJECTS = [
   "projects/ic-suite/callidescope/callidescope-cli",
   "projects/ic-suite/callidescope/callidescope-input",
   "projects/ic-suite/callidescope/callidescope-interface",
-  "projects/ic-suite/callidescope/callidescope-trace",
+  "projects/ic-suite/callidescope/callidescope-core",
   "projects/ic-suite/callidescope/callidescope-nx",
   "projects/ic-suite/callidescope/callidescope-output",
 

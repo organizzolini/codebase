@@ -1,5 +1,3 @@
-import { ConfigurationService } from "@callidescope/input";
-import { ProjectReportsService } from "@callidescope/output";
 import {
   CallablesService,
   ClassesService,
@@ -9,7 +7,9 @@ import {
   GraphService,
   ProgramService,
   WorkspaceService,
-} from "@callidescope/trace";
+} from "@callidescope/core";
+import { ConfigurationService } from "@callidescope/input";
+import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
@@ -25,14 +25,6 @@ import type {
   TraceOutcome,
 } from "./callidescope.types";
 import type {
-  CallidescopeLimitOverrides,
-  CallidescopeLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-} from "@callidescope/input";
-import type { CallableId, CallGraphSummary } from "@callidescope/interface";
-import type {
   CallableCollection,
   DepthMeasurement,
   DiscoveredCallable,
@@ -40,7 +32,15 @@ import type {
   ProgramSet,
   ReactRootGroup,
   WorkspaceProject,
-} from "@callidescope/trace";
+} from "@callidescope/core";
+import type {
+  CallidescopeLimitOverrides,
+  CallidescopeLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+} from "@callidescope/input";
+import type { CallableId, CallGraphSummary } from "@callidescope/interface";
 
 /**
  * Runs one trace of a workspace, from each project's tsconfig to findings.

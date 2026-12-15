@@ -1,8 +1,8 @@
+import { ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationPathRequiredError,
   InputError,
 } from "@callidescope/input";
-import { ProgramConfigurationError } from "@callidescope/trace";
 
 import { isRefusedProjectConfiguration } from "../address-lookup/address-lookup.constants";
 

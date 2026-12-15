@@ -1,14 +1,14 @@
 import {
+  CallableDepthService,
+  ProgramConfigurationError,
+} from "@callidescope/core";
+import {
   ConfigurationModule,
   ConfigurationService,
   flagResolutionError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
-import {
-  CallableDepthService,
-  ProgramConfigurationError,
-} from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,

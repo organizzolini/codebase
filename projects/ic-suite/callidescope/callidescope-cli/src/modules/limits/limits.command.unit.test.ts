@@ -1,3 +1,4 @@
+import { ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationModule,
   ConfigurationPathRequiredError,
@@ -5,7 +6,6 @@ import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/input";
-import { ProgramConfigurationError } from "@callidescope/trace";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";

@@ -1,3 +1,4 @@
+import { AddressService } from "@callidescope/core";
 import {
   CHECK_NAMES,
   ConfigurationService,
@@ -11,7 +12,6 @@ import {
   ReportFindingsService,
   WriteDestinationsService,
 } from "@callidescope/output";
-import { AddressService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -27,6 +27,7 @@ import {
 } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 
+import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   CallidescopeCommandOptions,
   CallidescopeOutputFormat,
@@ -34,7 +35,6 @@ import type {
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
 import type { CallGraphResult } from "@callidescope/interface";
-import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { LogData } from "@codebase/observability";
 
 /**

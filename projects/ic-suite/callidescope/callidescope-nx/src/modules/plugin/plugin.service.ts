@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { CallidescopeService } from "@callidescope/cli";
+import { FileFilterService } from "@callidescope/core";
 import {
   ConfigurationService,
   DEFAULT_OUTPUT_FORMAT,
@@ -9,7 +10,6 @@ import {
   DEFAULT_RUN_HEADING,
 } from "@callidescope/input";
 import { MarkdownReportService } from "@callidescope/output";
-import { FileFilterService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -38,8 +38,8 @@ import type {
   RunTraceResult,
 } from "./plugin.types";
 import type { TraceOutcome } from "@callidescope/cli";
+import type { FileFilter } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
-import type { FileFilter } from "@callidescope/trace";
 
 /**
  * Everything this plugin does, behind one injectable.

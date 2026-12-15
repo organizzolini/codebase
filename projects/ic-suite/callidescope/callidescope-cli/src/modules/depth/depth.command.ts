@@ -1,6 +1,6 @@
+import { CallableDepthService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
-import { CallableDepthService } from "@callidescope/trace";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

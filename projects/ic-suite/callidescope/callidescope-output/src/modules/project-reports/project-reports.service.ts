@@ -1,4 +1,4 @@
-import { CallablePathsService, SignaturesService } from "@callidescope/trace";
+import { CallablePathsService, SignaturesService } from "@callidescope/core";
 import { Injectable } from "@nestjs/common";
 
 import { MINIMUM_STACK_FRAMES } from "./project-reports.constants";
@@ -8,6 +8,7 @@ import type {
   FindOwnedFindingsArguments,
   OwnedFindings,
 } from "./project-reports.types";
+import type { ProjectProgram } from "@callidescope/core";
 import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableBreadthReport,
@@ -18,7 +19,6 @@ import type {
   ReactResult,
   WideCallableFinding,
 } from "@callidescope/interface";
-import type { ProjectProgram } from "@callidescope/trace";
 
 /**
  * Scopes a run's findings to the project each one came from.

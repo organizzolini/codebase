@@ -51,7 +51,7 @@ describe("the callidescope plugin installed from a registry", () => {
       "@callidescope/cli",
       "@callidescope/input",
       "@callidescope/interface",
-      "@callidescope/trace",
+      "@callidescope/core",
       "@callidescope/nx",
       "@callidescope/output",
     ],

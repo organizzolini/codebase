@@ -246,10 +246,10 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: ["type:package"],
       sourceTag: "type:application",
     },
-    // Callidescope package graph. Core is the leaf; configuration resolves
-    // the file and flags over it; the graph builder analyzes; the output
-    // renderer depends on configuration and the graph; the CLI composes
-    // them. Dependencies only point one way.
+    // Callidescope package graph. Interface is the leaf; input resolves the
+    // file and flags over it; core builds and measures the call graph; the
+    // output renderer depends on input and core; the CLI composes them.
+    // Dependencies only point one way.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:callidescope-interface",
@@ -264,18 +264,19 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:callidescope-core",
         "name:callidescope-input",
         "name:callidescope-interface",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:callidescope-trace",
+      sourceTag: "name:callidescope-core",
     },
     {
       onlyDependOnLibsWithTags: [
         "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
+        "name:callidescope-core",
         "name:observability",
         "name:testing",
       ],
@@ -285,7 +286,7 @@ const MODULE_BOUNDARIES = {
       onlyDependOnLibsWithTags: [
         "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
+        "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
         "name:testing",
@@ -301,7 +302,7 @@ const MODULE_BOUNDARIES = {
         "name:callidescope-cli",
         "name:callidescope-input",
         "name:callidescope-interface",
-        "name:callidescope-trace",
+        "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
         "name:testing",

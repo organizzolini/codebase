@@ -1,5 +1,5 @@
+import { AddressService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
-import { AddressService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 

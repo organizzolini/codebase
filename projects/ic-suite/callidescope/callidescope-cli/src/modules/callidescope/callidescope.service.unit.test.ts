@@ -1,5 +1,3 @@
-import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
-import { ProjectReportsService } from "@callidescope/output";
 import {
   AddressService,
   CallableBreadthService,
@@ -19,7 +17,9 @@ import {
   GraphService,
   SignaturesService,
   StronglyConnectedComponentsService,
-} from "@callidescope/trace";
+} from "@callidescope/core";
+import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
+import { ProjectReportsService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 

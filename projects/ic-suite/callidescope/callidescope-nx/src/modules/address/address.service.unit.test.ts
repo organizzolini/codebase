@@ -1,9 +1,9 @@
 import { AddressLookupService } from "@callidescope/cli";
-import { AddressReportService } from "@callidescope/output";
 import {
   CallableBreadthService,
   CallableDepthService,
-} from "@callidescope/trace";
+} from "@callidescope/core";
+import { AddressReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -12,8 +12,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AddressService } from "./address.service";
 
 import type { LocatedWorkspace } from "@callidescope/cli";
+import type { DiscoveredCallable } from "@callidescope/core";
 import type { CallableId } from "@callidescope/interface";
-import type { DiscoveredCallable } from "@callidescope/trace";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";

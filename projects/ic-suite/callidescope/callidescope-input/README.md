@@ -89,13 +89,13 @@ project only. With neither value set, that metric is not gated.
 These are separate measurements: DOM elements do not add to component counts,
 components do not add to DOM counts, and fragments add to neither. A render
 finding is reported only when a configured limit is exceeded. See
-[`@callidescope/trace`](../callidescope-trace/README.md#render-trees) for how
+[`@callidescope/core`](../callidescope-core/README.md#render-trees) for how
 the static JSX tree is measured and how opaque vendored components produce
 lower bounds.
 
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
-it is a constant in [`@callidescope/trace`](../callidescope-trace/README.md)
+it is a constant in [`@callidescope/core`](../callidescope-core/README.md)
 instead.
 
 ## Entry Points

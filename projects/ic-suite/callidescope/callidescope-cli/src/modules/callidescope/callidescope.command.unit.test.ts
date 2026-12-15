@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { AddressService, ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationModule,
   ConfigurationPathRequiredError,
@@ -18,7 +19,6 @@ import {
   WorkspaceReportService,
   WriteDestinationsService,
 } from "@callidescope/output";
-import { AddressService, ProgramConfigurationError } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -32,6 +32,7 @@ import { CallidescopeCommand } from "./callidescope.command";
 import { buildUnknownCommandMessage } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 
+import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
@@ -42,7 +43,6 @@ import type {
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/input";
 import type { CallGraphResult, ProjectReport } from "@callidescope/interface";
-import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,

@@ -476,7 +476,7 @@ const config: KnipConfig = {
       project:
         "{callidescope.workspace.config.ts,examples/**/*.ts,src/**/*.ts,testing/**/*.ts}",
     },
-    "projects/ic-suite/callidescope/callidescope-trace": {
+    "projects/ic-suite/callidescope/callidescope-core": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",

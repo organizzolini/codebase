@@ -1,15 +1,15 @@
 import {
+  CallableBreadthService,
+  ProgramConfigurationError,
+} from "@callidescope/core";
+import { buildDiscoveredCallable } from "@callidescope/core/testing";
+import {
   ConfigurationModule,
   ConfigurationService,
   flagResolutionError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
-import {
-  CallableBreadthService,
-  ProgramConfigurationError,
-} from "@callidescope/trace";
-import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import {
   afterEach,

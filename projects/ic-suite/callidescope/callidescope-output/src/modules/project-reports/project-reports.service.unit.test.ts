@@ -1,5 +1,5 @@
+import { buildDiscoveredCallable } from "@callidescope/core/testing";
 import { buildSourceLocation } from "@callidescope/interface/testing";
-import { buildDiscoveredCallable } from "@callidescope/trace/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -10,9 +10,9 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { ProjectReportsService } from "./project-reports.service";
 
 import type { BuildProjectReportsArguments } from "./project-reports.types";
+import type { DiscoveredCallable } from "@callidescope/core";
 import type { ProjectLimits, ProjectLimitsLookup } from "@callidescope/input";
 import type { CallableId, ProjectReport } from "@callidescope/interface";
-import type { DiscoveredCallable } from "@callidescope/trace";
 
 /**
  * A two-project graph: `alpha` holds a chain of `depth` callables and `beta` one, so stacks exist.

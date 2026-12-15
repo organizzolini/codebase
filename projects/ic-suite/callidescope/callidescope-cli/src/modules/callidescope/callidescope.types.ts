@@ -1,6 +1,12 @@
 // 🏷️ Types
 
 import type {
+  CallableCollection,
+  CallGraph,
+  DiscoveredCallable,
+  UnresolvedEntryPointAddress,
+} from "@callidescope/core";
+import type {
   CallidescopeLimitOverrides,
   CallidescopeLimits,
   ProjectLimitsLookup,
@@ -9,12 +15,6 @@ import type {
   ResolvedCallidescopeWriteConfiguration,
 } from "@callidescope/input";
 import type { CallableId, CallGraphResult } from "@callidescope/interface";
-import type {
-  CallableCollection,
-  CallGraph,
-  DiscoveredCallable,
-  UnresolvedEntryPointAddress,
-} from "@callidescope/trace";
 
 /** What analyzing one run's callables produced. */
 export interface AnalyzeOutcome {

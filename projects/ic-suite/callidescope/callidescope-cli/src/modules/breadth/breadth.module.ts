@@ -1,6 +1,6 @@
+import { GraphModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { AddressReportModule } from "@callidescope/output";
-import { GraphModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

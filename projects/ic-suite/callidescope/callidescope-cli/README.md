@@ -456,7 +456,7 @@ trace target onto every project:
 ```bash
 nx run-many -t trace --projects=tag:type:package
 nx affected -t trace
-nx run callidescope-trace:depth --addresses="src/foo.service.ts#FooService.bar"
+nx run callidescope-core:depth --addresses="src/foo.service.ts#FooService.bar"
 ```
 
 It infers a `trace`, a `depth`, and a `breadth` target onto every project, so
@@ -641,7 +641,7 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [`@callidescope/cli`](.)                                       | Orchestrates a run: traces the workspace, plans what to check, and reports                       |
 | [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                                           |
-| [`@callidescope/trace`](../callidescope-trace/README.md)       | Builds the call graph from traced source and measures depth and breadth                          |
+| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph from traced source and measures depth and breadth                          |
 | [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
 | [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                                                |
 | [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above                        |

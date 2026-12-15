@@ -1,4 +1,4 @@
-import { GraphModule, SignaturesModule } from "@callidescope/trace";
+import { GraphModule, SignaturesModule } from "@callidescope/core";
 
 import { OutputJsonModule } from "../src/modules/output-json/output-json.module";
 import { OutputMarkdownModule } from "../src/modules/output-markdown/output-markdown.module";

@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { FileFilterService, WorkspaceService } from "@callidescope/core";
 import {
   ConfigurationModule,
   ConfigurationService,
@@ -7,7 +8,6 @@ import {
   ProjectConfigurationMissingError,
   ProjectTsconfigPathRequiredError,
 } from "@callidescope/input";
-import { FileFilterService, WorkspaceService } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -5,10 +5,10 @@
   },
   "dependencies": {
     "@callidescope/cli": "workspace:*",
+    "@callidescope/core": "workspace:*",
     "@callidescope/input": "workspace:*",
     "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
-    "@callidescope/trace": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",

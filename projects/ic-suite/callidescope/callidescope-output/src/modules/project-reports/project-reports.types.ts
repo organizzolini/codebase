@@ -1,5 +1,13 @@
 // 🏷️ Types
 
+import type {
+  BreadthMeasurement,
+  CallGraph,
+  CondensedGraph,
+  DepthMeasurement,
+  DiscoveredCallable,
+  EntryPointCollection,
+} from "@callidescope/core";
 import type { ProjectLimitsLookup } from "@callidescope/input";
 import type {
   CallableId,
@@ -8,14 +16,6 @@ import type {
   ReactResult,
   WideCallableFinding,
 } from "@callidescope/interface";
-import type {
-  BreadthMeasurement,
-  CallGraph,
-  CondensedGraph,
-  DepthMeasurement,
-  DiscoveredCallable,
-  EntryPointCollection,
-} from "@callidescope/trace";
 
 /** Arguments for scoping a run's findings to each project that produced them. */
 export interface BuildProjectReportsArguments {
