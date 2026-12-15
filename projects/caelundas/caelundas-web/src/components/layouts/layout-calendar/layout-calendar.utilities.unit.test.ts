@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createLoadedGroup } from "../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../testing/calendar/calendar-records";
 
-import {
-  listGroupIds,
-  toBandedGroups,
-  toDayGroups,
-} from "./layout-calendar.utilities";
+import { toBandedGroups, toDayGroups } from "./layout-calendar.utilities";
 
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
@@ -228,24 +224,23 @@ describe("layout calendar utilities", () => {
     });
   });
 
-  describe(listGroupIds, () => {
-    it("lists a group's id and those nested beneath it", () => {
-      const [node] = toDayGroups(
-        [
-          createLoadedGroup("Parent", {
-            children: [
-              createLoadedGroup("Child", { days: { [DAY]: 1 }, level: 1 }),
-            ],
-            days: { [DAY]: 1 },
+  it("opens a group on its own day alone", () => {
+    const groups = [
+      createLoadedGroup("Parent", {
+        children: [
+          createLoadedGroup("Child", {
+            days: { "2026-03-04": 1, [DAY]: 1 },
+            level: 1,
           }),
         ],
-        DAY,
-        { ...VIEW, expanded: new Set(["/0:Parent"]) },
-      );
+        days: { "2026-03-04": 1, [DAY]: 1 },
+      }),
+    ];
+    const view = { ...VIEW, expanded: new Set([`${DAY}/0:Parent`]) };
 
-      expect(
-        listGroupIds(node === undefined ? [] : [node]).toSorted(),
-      ).toStrictEqual(["/0:Parent", "/1:Child"]);
-    });
+    expect(toDayGroups(groups, DAY, view)[0]?.children).toHaveLength(1);
+    expect(toDayGroups(groups, "2026-03-04", view)[0]?.children).toHaveLength(
+      0,
+    );
   });
 });

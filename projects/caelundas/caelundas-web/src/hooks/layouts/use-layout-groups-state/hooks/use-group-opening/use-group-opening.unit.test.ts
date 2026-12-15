@@ -18,6 +18,7 @@ describe(useGroupOpening, () => {
 
     expect(result.current).toStrictEqual({
       openGroups: expect.any(Function),
+      placeGroups: expect.any(Function),
       pruneGroups: expect.any(Function),
       toggleGroup: expect.any(Function),
     });
@@ -30,6 +31,7 @@ describe(useGroupOpening, () => {
     rerender();
 
     expect(result.current.openGroups).toBe(first.openGroups);
+    expect(result.current.placeGroups).toBe(first.placeGroups);
     expect(result.current.pruneGroups).toBe(first.pruneGroups);
     expect(result.current.toggleGroup).toBe(first.toggleGroup);
   });

@@ -1,5 +1,9 @@
 import { use, useCallback, useMemo, useReducer } from "react";
 
+import {
+  listReadGroups,
+  readOpenEntry,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 import { useLayoutGroupsState } from "../../../use-layout-groups-state/use-layout-groups-state";
 import {
   INITIAL_LAYOUT_GROUPS,
@@ -11,9 +15,9 @@ import type { UseLayoutOpenResult } from "./use-layout-open.types";
 // 🧩 Hook
 
 /**
- * The open groups of a layout: the state shared under one provider, or its own without one, and what drops ids no level holds.
+ * A layout's open groups, shared or its own, those to read (the days' too when asked), and what drops ids no level holds.
  */
-export function useLayoutOpen(): UseLayoutOpenResult {
+export function useLayoutOpen(hasDays = false): UseLayoutOpenResult {
   // 🪝 Hooks
   const { reduceLayoutGroups } = useLayoutGroupsState();
   const shared = use(LayoutGroupsContext);
@@ -27,6 +31,12 @@ export function useLayoutOpen(): UseLayoutOpenResult {
     ? shared
     : { dispatch: dispatchOwn, state: own };
 
+  const { expanded } = state;
+  const read = useMemo(
+    () => listReadGroups(expanded, hasDays),
+    [expanded, hasDays],
+  );
+
   // 💪 Handlers
   const open = useCallback(
     (ids: readonly string[]): void => {
@@ -36,17 +46,28 @@ export function useLayoutOpen(): UseLayoutOpenResult {
   );
 
   const prune = useCallback(
-    (ids: string[]): void => {
+    (kept: string[]): void => {
+      const ids: string[] = [];
+
+      // The levels were given the groups to read, so only one of those they left out goes, in every place.
+      for (const id of expanded) {
+        const { groupId } = readOpenEntry(id);
+
+        if (!read.has(groupId) || kept.includes(groupId)) {
+          ids.push(id);
+        }
+      }
+
       dispatch({ ids, type: "prune" });
     },
-    [dispatch],
+    [dispatch, expanded, read],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return useMemo(
-    () => ({ dispatch, open, prune, state }),
-    [dispatch, open, prune, state],
+    () => ({ dispatch, open, prune, read, state }),
+    [dispatch, open, prune, read, state],
   );
 }

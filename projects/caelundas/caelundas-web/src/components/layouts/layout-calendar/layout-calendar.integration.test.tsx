@@ -114,7 +114,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     ).toStrictEqual(expect.arrayContaining(["/0:tag-mercury"]));
   });
 
-  it("opens a group when its pill is pressed, in every cell at once", async () => {
+  it("opens a group when its pill is pressed, in its own day alone", async () => {
     await renderCalendarRoute(
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
@@ -130,10 +130,16 @@ describe("calendar layouts read their groups one level at a time", () => {
       expect(within(early).getAllByTestId("calendar-event-pill")).toHaveLength(
         1,
       );
-      expect(within(late).getAllByTestId("calendar-event-pill")).toHaveLength(
-        1,
-      );
     }, BUILDER_WAIT);
+
+    expect(within(late).queryAllByTestId("calendar-event-pill")).toHaveLength(
+      0,
+    );
+
+    // A shared link opens that day's group again, and no other's.
+    await waitFor(() => {
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:tag-mercury"]);
+    });
   });
 
   it("offers a Retry when an opened group's events could not be read, and Retry draws them", async () => {
@@ -366,7 +372,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       expect(readServedApi().requests.groupPages).toHaveLength(0);
     });
 
-    it("opens every group on entering Expanded, and restores what was open on leaving it", async () => {
+    it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
       const venusRetrograde: FixtureEvent = {
         end: "2026-03-06T19:00:00.000Z",
         id: "event-venus-retrograde",
@@ -406,7 +412,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       // Expanded is written to the link, so a shared link reproduces it.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:tag-mercury", "/0:tag-venus"]),
+          expect.arrayContaining(["/0:tag-venus", "a2026-03-04/*"]),
         );
       });
 
@@ -433,10 +439,13 @@ describe("calendar layouts read their groups one level at a time", () => {
 
       await waitFor(() => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
-        expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("true");
+        expect(pillOf("Venus")?.getAttribute("aria-expanded")).toBe("false");
       }, BUILDER_WAIT);
+      // Venus stays open everywhere but this week's days.
       await waitFor(() => {
-        expect(readOpenLink()).toStrictEqual(["/0:tag-venus"]);
+        expect(readOpenLink()).toStrictEqual(
+          expect.arrayContaining(["/0:tag-venus", "!a2026-03-04/*"]),
+        );
       });
     });
   });

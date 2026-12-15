@@ -11,6 +11,7 @@ describe(useLayoutOpen, () => {
       dispatch: expect.any(Function),
       open: expect.any(Function),
       prune: expect.any(Function),
+      read: new Set(),
       state: expect.anything(),
     });
   });
@@ -42,5 +43,33 @@ describe(useLayoutOpen, () => {
     });
 
     expect(result.current.state.expanded.size).toBe(0);
+  });
+
+  it("reads a group open on a day only for a layout that draws days, and drops it there too once its level lacks it", () => {
+    const { result } = renderHook(() => ({
+      month: useLayoutOpen(true),
+      table: useLayoutOpen(),
+    }));
+
+    for (const layout of ["month", "table"] as const) {
+      act(() => {
+        result.current[layout].dispatch({
+          id: "/0:a",
+          place: "2026-12-15",
+          type: "toggle",
+        });
+      });
+    }
+
+    expect([...result.current.month.read]).toStrictEqual(["/0:a"]);
+    expect(result.current.table.read.size).toBe(0);
+
+    act(() => {
+      result.current.month.prune([]);
+      result.current.table.prune([]);
+    });
+
+    expect(result.current.month.state.expanded.size).toBe(0);
+    expect(result.current.table.state.expanded.size).toBe(1);
   });
 });

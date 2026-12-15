@@ -1,6 +1,8 @@
 import { use, useMemo } from "react";
 
+import { usePlaceMode } from "../../../../../../../hooks/layout-calendar/use-place-mode/use-place-mode";
 import { toKeyedGroups } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { toPlace } from "../../../../../../querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarAllDayControl } from "../../../calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/calendar-all-day-icons";
@@ -16,7 +18,7 @@ import type { ReactNode } from "react";
 export interface CalendarMonthBandProperties {
   className?: string;
   /**
-   * The span's first day as `YYYY-MM-DD`, which its events are listed under.
+   * The span's first day as `YYYY-MM-DD`, which names the place its groups open in.
    */
   day: string;
   events: readonly CalendarEventRecord[];
@@ -69,6 +71,13 @@ export function CalendarMonthBand(
       toKeyedGroups(events, { colorOf, colors: groupColors, fields, grouping }),
     [colorOf, events, fields, groupColors, grouping],
   );
+  const place = toPlace(kind, day);
+  // A span nothing runs through draws no bar, so it has nothing to open.
+  const { changeMode } = usePlaceMode({
+    mode,
+    onModeChange,
+    places: groups.length === 0 ? [] : [place],
+  });
 
   // 🏗 Setup
 
@@ -94,21 +103,20 @@ export function CalendarMonthBand(
         className="w-24 shrink-0"
         label={label}
         mode={mode}
-        onModeChange={onModeChange}
+        onModeChange={changeMode}
         onSetAll={onSetAll}
       />
       <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
         {mode === "contracted" ? (
           <CalendarAllDayIcons
-            day={day}
             groups={groups}
+            place={place}
             timeZone={timeZone}
           />
         ) : (
           <CalendarOpenGroups
-            allOpen={mode === "expanded"}
-            day={day}
             groups={groups}
+            place={place}
             showTime={false}
             timeZone={timeZone}
           />

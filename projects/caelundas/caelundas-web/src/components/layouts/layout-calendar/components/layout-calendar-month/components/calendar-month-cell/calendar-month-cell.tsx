@@ -114,8 +114,8 @@ export function CalendarMonthCell(
         )}
       </div>
       <CalendarOpenGroups
-        day={day}
         groups={groups.slice(0, MONTH_GROUP_CAP)}
+        place={day}
         timeZone={timeZone}
       />
       {hidden > 0 ? (
@@ -135,8 +135,8 @@ export function CalendarMonthCell(
             className="w-80"
           >
             <CalendarOpenGroups
-              day={day}
               groups={groups.slice(MONTH_GROUP_CAP)}
+              place={day}
               timeZone={timeZone}
             />
           </PopoverContent>

@@ -1,6 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { CalendarGroupsContext } from "../../src/components/layouts/layout-calendar/layout-calendar.constants";
+import {
+  isOpenAt,
+  setOpenAt,
+  setPlaces,
+} from "../../src/components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 
 import type { EventGroupField } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { LoadedGroup } from "../../src/components/querying/query-bar/components/query-data/components/data-api/events-api.types";
@@ -49,10 +54,12 @@ export function CalendarGroupsHarness(
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(open),
   );
-  // Stable, as the layout's is, or what opens groups on a change would open them again.
-  const openGroups = useCallback(
-    (ids: readonly string[], base?: ReadonlySet<string>) => {
-      setExpanded((previous) => new Set([...(base ?? previous), ...ids]));
+  // Stable, as the layout's is, or what opens a bar's places on a change would open them again.
+  const changePlaces = useCallback(
+    (places: readonly string[], isOpen: boolean, isFilling?: boolean) => {
+      setExpanded((previous) =>
+        setPlaces(previous, places, { isFilling, isOpen }),
+      );
     },
     [],
   );
@@ -64,22 +71,14 @@ export function CalendarGroupsHarness(
       groupColors: undefined,
       grouping,
       groups,
-      open: openGroups,
-      toggle: (id: string) => {
-        setExpanded((previous) => {
-          const next = new Set(previous);
-
-          if (next.has(id)) {
-            next.delete(id);
-          } else {
-            next.add(id);
-          }
-
-          return next;
-        });
+      setPlaces: changePlaces,
+      toggle: (place: string, id: string) => {
+        setExpanded((previous) =>
+          setOpenAt(previous, `${place}${id}`, !isOpenAt(previous, place, id)),
+        );
       },
     }),
-    [expanded, fields, grouping, groups, openGroups],
+    [expanded, fields, grouping, groups, changePlaces],
   );
 
   return (

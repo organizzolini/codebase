@@ -26,6 +26,13 @@ export interface UseGroupOpeningResult {
     action: Extract<LayoutGroupsAction, { type: "open" }>,
   ) => LayoutGroupsState;
   /**
+   * The state after whole places open or close.
+   */
+  placeGroups: (
+    state: LayoutGroupsState,
+    action: Extract<LayoutGroupsAction, { type: "place" }>,
+  ) => LayoutGroupsState;
+  /**
    * The state with only the open ids a loaded level still holds.
    */
   pruneGroups: (

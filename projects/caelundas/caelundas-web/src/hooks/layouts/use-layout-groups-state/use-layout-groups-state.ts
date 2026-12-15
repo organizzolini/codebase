@@ -25,10 +25,9 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
     setLevelsExpanded,
     toggleExpanded,
   } = useExpandedGroupChanges();
-  const { openGroups, pruneGroups, toggleGroup } = useGroupOpening({
-    keepPickedGroups,
-    toggleExpanded,
-  });
+  const { openGroups, placeGroups, pruneGroups, toggleGroup } = useGroupOpening(
+    { keepPickedGroups, toggleExpanded },
+  );
 
   // 🏗 Setup
   // The shared state after a change, the same state when nothing changes, so nothing draws again.
@@ -43,6 +42,10 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
 
       if (action.type === "open") {
         return openGroups(state, action);
+      }
+
+      if (action.type === "place") {
+        return placeGroups(state, action);
       }
 
       // The open ids a loaded level still holds are all that stay open, which the link then follows.
@@ -63,6 +66,7 @@ export function useLayoutGroupsState(): UseLayoutGroupsStateResult {
     },
     [
       openGroups,
+      placeGroups,
       pruneGroups,
       registerLayoutGroups,
       resetLayoutGroups,

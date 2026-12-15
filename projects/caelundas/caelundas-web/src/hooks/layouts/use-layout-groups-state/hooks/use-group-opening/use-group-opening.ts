@@ -1,5 +1,11 @@
 import { useCallback } from "react";
 
+import {
+  isOpenAt,
+  setOpenAt,
+  setPlaces,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
+
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
@@ -70,13 +76,35 @@ export function useGroupOpening(
     },
     [keepPickedGroups],
   );
+  // The state after whole places open or close; the same state when filling finds none to fill.
+  const placeGroups = useCallback(
+    (
+      state: LayoutGroupsState,
+      action: Extract<LayoutGroupsAction, { type: "place" }>,
+    ): LayoutGroupsState => {
+      const expanded = setPlaces(state.expanded, action.places, action);
+
+      return action.isFilling === true && expanded.size === state.expanded.size
+        ? state
+        : { ...state, expanded, touched: true };
+    },
+    [],
+  );
   // The state after a group opens, or closes again if it was open, which the user has touched.
   const toggleGroup = useCallback(
     (
       state: LayoutGroupsState,
       action: Extract<LayoutGroupsAction, { type: "toggle" }>,
     ): LayoutGroupsState => {
-      const expanded = toggleExpanded(action.base ?? state.expanded, action.id);
+      const base = action.base ?? state.expanded;
+      const expanded =
+        action.place === undefined
+          ? toggleExpanded(base, action.id)
+          : setOpenAt(
+              base,
+              `${action.place}${action.id}`,
+              !isOpenAt(base, action.place, action.id),
+            );
 
       return {
         ...state,
@@ -93,5 +121,5 @@ export function useGroupOpening(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { openGroups, pruneGroups, toggleGroup };
+  return { openGroups, placeGroups, pruneGroups, toggleGroup };
 }

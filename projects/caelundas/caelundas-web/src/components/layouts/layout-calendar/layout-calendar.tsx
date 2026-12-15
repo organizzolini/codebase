@@ -55,11 +55,11 @@ export function LayoutCalendar(
 
   // 🪝 Hooks
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the calendar.
-  const open = useLayoutOpen();
+  const open = useLayoutOpen(layout === "month");
   const query = toCalendarQuery({ anchor, filter, grouping, layout, sort });
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const levels = useGroupLevels(query, open.read, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
-  useLayoutPaging({ ...levels, open: open.state.expanded });
+  useLayoutPaging({ ...levels, open: open.read });
   // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
   const { groups } = useKeptGroups(levels.groups);
   const shared = useLayoutCalendarGroups({

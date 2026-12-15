@@ -53,7 +53,6 @@ function renderGroups(
 
     return (
       <CalendarOpenGroups
-        day={DAY}
         groups={toDayGroups(groups, DAY, {
           banded: new Map(),
           colorOf: undefined,
@@ -61,6 +60,7 @@ function renderGroups(
           expanded,
           timeZone: "UTC",
         })}
+        place={DAY}
         timeZone="UTC"
       />
     );

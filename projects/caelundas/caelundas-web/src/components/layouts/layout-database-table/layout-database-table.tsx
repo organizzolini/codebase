@@ -48,7 +48,7 @@ export function LayoutDatabaseTable(
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
   const { query } = useTableQuery(properties, columns);
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const levels = useGroupLevels(query, open.read, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
   const tableRows = useTableRows(properties, { levels, open });
   const { levelIcons, more, rows, toggle } = tableRows;

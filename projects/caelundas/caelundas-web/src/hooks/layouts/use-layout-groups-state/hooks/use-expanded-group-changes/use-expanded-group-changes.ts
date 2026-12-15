@@ -1,5 +1,10 @@
 import { useCallback } from "react";
 
+import {
+  clearPlaces,
+  findPlaces,
+} from "../../../../../components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
+
 import type {
   LayoutGroupsAction,
   LayoutGroupsState,
@@ -22,6 +27,7 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
       state: Pick<LayoutGroupsState, "expanded" | "groupIds" | "groupLevels">,
       levels: readonly number[],
     ): { canCollapse: boolean; canExpand: boolean } => {
+      const { hasClosed, hasOpen } = findPlaces(state.expanded, levels);
       let open = 0;
       let total = 0;
 
@@ -32,7 +38,10 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
         }
       }
 
-      return { canCollapse: open > 0, canExpand: open < total };
+      return {
+        canCollapse: hasOpen || open > 0,
+        canExpand: hasClosed || open < total,
+      };
     },
     [],
   );
@@ -81,7 +90,12 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
         { type: "collapse-all" | "expand-all" }
       >,
     ): LayoutGroupsState => {
-      const expanded = new Set(action.base ?? state.expanded);
+      // What a place chose for itself goes too, or its groups would stay as they were.
+      const expanded = clearPlaces(
+        action.base ?? state.expanded,
+        action.levels,
+        action.type === "expand-all",
+      );
 
       for (const [index, id] of state.groupIds.entries()) {
         if (action.levels.includes(state.groupLevels[index] ?? -1)) {

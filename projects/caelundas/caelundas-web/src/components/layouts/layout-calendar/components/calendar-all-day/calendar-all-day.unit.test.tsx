@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarGroupsHarness } from "../../../../../../testing/calendar/calendar-groups";
@@ -72,6 +73,13 @@ function renderNested(mode: AllDayMode): void {
   );
 }
 
+/** The row keeping the state its button sets, as the link does. */
+function Stepped(): ReactNode {
+  const [mode, setMode] = useState<AllDayMode>("grouped");
+
+  return ui({ mode, onModeChange: setMode, segments: SEGMENTS });
+}
+
 /** The all-day row under the layout's shared groups, which it opens through. */
 function ui(
   properties: Readonly<{
@@ -80,7 +88,6 @@ function ui(
     grouping?: readonly EventGroupLevelInput[];
     mode: AllDayMode;
     onModeChange?: (mode: AllDayMode) => void;
-    open?: readonly string[];
     segments: readonly EventCalendarSegment<CalendarEventRecord>[];
   }>,
 ): ReactNode {
@@ -90,7 +97,6 @@ function ui(
     <CalendarGroupsHarness
       grouping={grouping}
       groups={[]}
-      {...(properties.open === undefined ? {} : { open: properties.open })}
     >
       <CalendarAllDay
         {...(properties.className === undefined
@@ -105,10 +111,6 @@ function ui(
       />
     </CalendarGroupsHarness>
   );
-}
-
-function view(mode: AllDayMode): ReactNode {
-  return ui({ mode, open: ["/0:id-Sign"], segments: SEGMENTS });
 }
 
 describe(CalendarAllDay, () => {
@@ -335,19 +337,38 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-all-day-more")).toBeNull();
   });
 
-  it("opens every group on entering the expanded state, and restores what was open on leaving it", () => {
-    const { rerender } = render(view("grouped"));
+  it("opens every group on Card, and closes them all on the next state, one opened by hand too", () => {
+    render(<Stepped />);
 
-    expect(opened("Aspect, 1 events")).toStrictEqual(["false"]);
-    expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
-
-    rerender(view("expanded"));
+    fireEvent.click(screen.getByRole("button", { name: "Sign, 1 events" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Name/u }));
 
     expect(opened("Aspect, 1 events")).toStrictEqual(["true"]);
-
-    rerender(view("grouped"));
-
-    expect(opened("Aspect, 1 events")).toStrictEqual(["false"]);
     expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Mar 3: Card/u }));
+
+    expect(opened("Aspect, 1 events")).toStrictEqual([null]);
+    expect(opened("Sign, 1 events")).toStrictEqual([null]);
+  });
+
+  it("opens a group on one day alone, the same group closed on the next", () => {
+    const next = new Date("2026-03-04T00:00:00Z");
+
+    render(
+      ui({
+        days: [DAY, next],
+        mode: "grouped",
+        segments: [
+          ...SEGMENTS,
+          ...SEGMENTS.map((segment) => ({ ...segment, day: next })),
+        ],
+      }),
+    );
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
+    );
+
+    expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
   });
 });

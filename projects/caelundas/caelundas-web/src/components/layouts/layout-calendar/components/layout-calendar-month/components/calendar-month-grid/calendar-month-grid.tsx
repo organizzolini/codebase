@@ -72,7 +72,11 @@ export function CalendarMonthGrid(
     () => indexMonthEvents(spanning, grid, timeZone),
     [grid, indexMonthEvents, spanning, timeZone],
   );
-  const { getBarMode, setAll, setBarMode } = useMonthBands(mode);
+  const { getBarMode, setAll, setBarMode } = useMonthBands(
+    mode,
+    grid.firstDay,
+    index.byWeek,
+  );
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);

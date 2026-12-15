@@ -1,10 +1,11 @@
-import { use, useEffect, useMemo, useRef as useReference } from "react";
+import { use, useMemo } from "react";
 
 import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
+import { usePlaceMode } from "../../../../../hooks/layout-calendar/use-place-mode/use-place-mode";
 import { useCalendarDays } from "../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
 import { toKeyedGroups } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { toPlace } from "../../../../querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { listGroupIds } from "../../layout-calendar.utilities";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
@@ -52,11 +53,7 @@ export function CalendarAllDay(
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
   const { formatAllDayLabel, getAllDayRecords } = useAllDay();
-  const { colorOf, expanded, fields, grouping, open } = use(
-    CalendarGroupsContext,
-  );
-  const before = useReference<null | ReadonlySet<string>>(null);
-  const latest = useReference(expanded);
+  const { colorOf, fields, grouping } = use(CalendarGroupsContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: AllDayColumn[] = [];
@@ -73,6 +70,7 @@ export function CalendarAllDay(
           fields,
           grouping,
         }),
+        place: toPlace("all-day", formatted),
         time: day.getTime(),
       });
     }
@@ -89,26 +87,17 @@ export function CalendarAllDay(
     segments,
     timeZone,
   ]);
+  const { changeMode } = usePlaceMode({
+    mode,
+    onModeChange,
+    places: columns.map((column) => column.place),
+  });
 
   // 🏗 Setup
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    latest.current = expanded;
-  });
-
-  // Entering the expanded state opens every group, as the link then holds them; leaving it opens what was open before.
-  useEffect(() => {
-    if (mode === "expanded") {
-      before.current ??= latest.current;
-      open(columns.flatMap((column) => listGroupIds(column.groups)));
-    } else if (before.current !== null) {
-      open([], before.current);
-      before.current = null;
-    }
-  }, [before, columns, latest, mode, open]);
 
   // 🏁 Early Returns
 
@@ -127,7 +116,7 @@ export function CalendarAllDay(
           className="w-full"
           label={formatAllDayLabel(columns.map((column) => column.day))}
           mode={mode}
-          onModeChange={onModeChange}
+          onModeChange={changeMode}
         />
       </div>
       <div
@@ -144,14 +133,14 @@ export function CalendarAllDay(
           >
             {mode === "contracted" ? (
               <CalendarAllDayIcons
-                day={column.day}
                 groups={column.groups}
+                place={column.place}
                 timeZone={timeZone}
               />
             ) : (
               <CalendarOpenGroups
-                day={column.day}
                 groups={column.groups}
+                place={column.place}
                 showTime={false}
                 timeZone={timeZone}
               />

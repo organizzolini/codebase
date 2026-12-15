@@ -1,4 +1,5 @@
 import { MAXIMUM_OPEN_GROUPS } from "./open-groups.constants";
+import { isOpenAt, readOpenEntry } from "./open-places.utilities";
 
 // 🌎 Public Functions
 
@@ -25,17 +26,18 @@ export function capOpenGroups(ids: readonly string[]): string[] {
 }
 
 /**
- * The ids whose parent is open too, the top level always open: a child of a closed group is dropped with its own children.
+ * The ids whose parent is open in the same place, the top level always; what a place closes stays.
  */
 export function keepOpenGroups(ids: readonly string[]): string[] {
   const open = new Set(ids);
 
   return capOpenGroups(
     ids.filter((id) => {
-      let parent = parentOfGroupId(id);
+      const { groupId, isClosed, isEveryGroup, place } = readOpenEntry(id);
+      let parent = isClosed || isEveryGroup ? "" : parentOfGroupId(groupId);
 
       // A loop rather than a recursion keeps the call stacks shallow.
-      while (parent !== "" && open.has(parent)) {
+      while (parent !== "" && isOpenAt(open, place, parent)) {
         parent = parentOfGroupId(parent);
       }
 

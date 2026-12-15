@@ -40,7 +40,7 @@ export function LayoutDatabaseCharts(
   const read = useLayoutMetrics({ ...properties, metrics });
   const query = toMetricQuery({ ...properties, ...read });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
-  const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
+  const levels = useGroupLevels(query, shared.read, shared.prune);
   useLayoutSync({ levels, onPageChange, open: shared, query });
 
   const grouped = useLayoutMetricGroups(levels, {

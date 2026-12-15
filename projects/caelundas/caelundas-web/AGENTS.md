@@ -231,7 +231,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   groups through `useGroupLevels` with the `metrics` extra (`toMetricQuery`), one level at a time
   and none open at first: a closed group draws its own bar or card from its `values`,
   stacked by the child tags it `previews`, and opening it (`LayoutGroupsContext`, written to
-  the link's `open`, so open groups carry across every layout) reads its subgroups, which
+  the link's `open`, so groups open everywhere carry across every layout) reads its subgroups, which
   `useLayoutMetricGroups` takes in the group's place; a group the API has no values for
   draws as having no data. The loader reads no events for a grouped Charts or Totals.
   The metric
@@ -376,13 +376,18 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
   a whole group tree. A group takes the scheme's color for its
   key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
-  and open in place. The week and day's all-day row
+  and open in place, each card on its own: an entry of the link's `open` names the place it is open
+  in (`open-places.utilities.ts`), a month's day (`2026-12-15`), a column of the all-day row
+  (`a2026-12-15`), a week's bar (`w` and its Sunday) or the month's (`m` and its first day), then the
+  group, with `!` before one closed there and `/*` for the whole place. An entry with no place, as
+  Expand all and the other layouts write, is open everywhere a place has no choice of its own.
+  The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
   every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
-  checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. In Icon a pill that is pressed opens its
+  checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; pills that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested
@@ -458,7 +463,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each level by its parent id, and reads `eventPage` with a `parent` for an open leaf's events; it
   sends no whole-tree request (`eventGroups` is gone from the web's operations). Nothing is open
   at first: the open ids live in `LayoutGroupsContext`, written to the link's `open` and shared by every
-  layout (`useLayoutOpen`), and `useLayoutSync` registers the groups read, answers Expand all with one read of
+  layout (`useLayoutOpen`, whose `read` names the groups to read, with no place), and `useLayoutSync` registers the groups read, answers Expand all with one read of
   every level beneath the top, and hands the top level's page to the page strip. A failed read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
   what is drawn. Each layout reads what it draws: the table's rows and the timeline's bars from the

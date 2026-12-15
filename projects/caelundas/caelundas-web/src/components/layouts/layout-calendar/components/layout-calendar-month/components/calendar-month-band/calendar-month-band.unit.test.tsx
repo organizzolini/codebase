@@ -92,6 +92,46 @@ describe(CalendarMonthBand, () => {
     expect(screen.queryByTestId("calendar-all-day-icons")).toBeNull();
   });
 
+  it("opens a group in its bar alone, the same group closed in another", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={[]}
+      >
+        <CalendarMonthBand {...createProperties({ mode: "grouped" })} />
+        <CalendarMonthBand
+          {...createProperties({ kind: "week", mode: "grouped" })}
+        />
+      </CalendarGroupsHarness>,
+    );
+
+    const [first] = screen.getAllByRole("button", { name: "Aspect, 2 events" });
+
+    fireEvent.click(first as Element);
+
+    expect(
+      screen
+        .getAllByRole("button", { name: "Aspect, 2 events" })
+        .map((pill) => pill.getAttribute("aria-expanded")),
+    ).toStrictEqual(["true", "false"]);
+  });
+
+  it("closes one group of a bar whose every group is open", () => {
+    render(<Band {...createProperties({ mode: "expanded" })} />);
+
+    const pill = screen.getByRole("button", { name: "Aspect, 2 events" });
+
+    expect(pill.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(pill);
+
+    expect(
+      screen
+        .getByRole("button", { name: "Aspect, 2 events" })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+  });
+
   it("draws an event that carries two roots in the group of each", () => {
     render(
       <Band

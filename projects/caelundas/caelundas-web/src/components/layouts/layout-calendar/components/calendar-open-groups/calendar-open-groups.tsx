@@ -1,6 +1,7 @@
 import { use } from "react";
 
 import { EventGroupCalendar } from "../../../../event-groups/event-group-calendar/event-group-calendar";
+import { isOpenAt } from "../../../../querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
@@ -13,15 +14,7 @@ import type { ReactNode } from "react";
  * A day's groups, which open in place as cards holding their events.
  */
 export interface CalendarOpenGroupsProperties {
-  /**
-   * Whether every group is drawn open, as a band in its expanded state does; only the open ones are when absent.
-   */
-  allOpen?: boolean;
   className?: string;
-  /**
-   * The day as `YYYY-MM-DD` in the data's zone.
-   */
-  day: string;
   /**
    * The groups to draw; an open one nests its own children as cards.
    */
@@ -30,6 +23,10 @@ export interface CalendarOpenGroupsProperties {
    * Whether the list sits inside an open card.
    */
   nested?: boolean;
+  /**
+   * Where the groups open on their own, as `toPlace` names it.
+   */
+  place: string;
   /**
    * Whether each listed event shows its start and end; its start alone when absent.
    */
@@ -44,17 +41,16 @@ export interface CalendarOpenGroupsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as pills; an open one, by the layout's shared state, is a tinted card holding its events or subgroups.
+ * Draws a day's groups as pills; an open one, by its place's own state, is a tinted card holding its events or subgroups.
  */
 export function CalendarOpenGroups(
   properties: Readonly<CalendarOpenGroupsProperties>,
 ): ReactNode {
   const {
-    allOpen = false,
     className,
-    day,
     groups,
     nested,
+    place,
     showRange = false,
     showTime = true,
     timeZone,
@@ -70,7 +66,7 @@ export function CalendarOpenGroups(
   const cards: { group: EventGroupNode; isOpen: boolean }[] = [];
 
   for (const group of groups) {
-    cards.push({ group, isOpen: allOpen || expanded.has(group.id) });
+    cards.push({ group, isOpen: isOpenAt(expanded, place, group.id) });
   }
 
   // 💪 Handlers
@@ -93,16 +89,15 @@ export function CalendarOpenGroups(
             isOpen,
             nested: group.level > 0,
             onToggle: () => {
-              toggle(group.id);
+              toggle(place, group.id);
             },
             variant: "card",
           }}
         >
           {group.children.length > 0 ? (
             <CalendarOpenGroups
-              allOpen={allOpen}
-              day={day}
               groups={group.children}
+              place={place}
               showRange={showRange}
               showTime={showTime}
               timeZone={timeZone}

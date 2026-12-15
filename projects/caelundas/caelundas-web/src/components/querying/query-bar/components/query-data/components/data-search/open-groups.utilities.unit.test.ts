@@ -62,6 +62,21 @@ describe("open group ids", () => {
       );
     });
 
+    it("keeps a child open in a place whose parent is open there, or everywhere", () => {
+      const kept = [
+        "2026-12-15/0:Body",
+        "2026-12-15/0:Body/1:Sign",
+        "/0:Type",
+        "2026-12-15/0:Type/1:Sign",
+        "w2026-12-13/*",
+        "!2026-12-15/0:Body/1:Gone",
+      ];
+
+      expect(
+        keepOpenGroups([...kept, "2026-12-14/0:Body/1:Sign"]),
+      ).toStrictEqual(kept);
+    });
+
     it("keeps the order the ids were given in", () => {
       expect(
         keepOpenGroups(["/0:Body/1:Sign", "/0:Type", "/0:Body"]),

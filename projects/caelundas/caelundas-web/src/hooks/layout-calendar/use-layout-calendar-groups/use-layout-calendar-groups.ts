@@ -20,16 +20,15 @@ export function useLayoutCalendarGroups(
 
   // 🪝 Hooks
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  // What is open changes when groups open, so neither handler follows it, or what opens groups on a change would open them again.
-  const open = useCallback(
-    (ids: readonly string[], base?: ReadonlySet<string>): void => {
-      dispatch({ base, ids, type: "open" });
+  const setPlaces = useCallback(
+    (places: readonly string[], isOpen: boolean, isFilling = false): void => {
+      dispatch({ isFilling, isOpen, places, type: "place" });
     },
     [dispatch],
   );
   const toggle = useCallback(
-    (id: string): void => {
-      dispatch({ id, type: "toggle" });
+    (place: string, id: string): void => {
+      dispatch({ id, place, type: "toggle" });
     },
     [dispatch],
   );
@@ -41,10 +40,19 @@ export function useLayoutCalendarGroups(
       groupColors,
       grouping,
       groups,
-      open,
+      setPlaces,
       toggle,
     }),
-    [colorOf, expanded, fields, groupColors, grouping, groups, open, toggle],
+    [
+      colorOf,
+      expanded,
+      fields,
+      groupColors,
+      grouping,
+      groups,
+      setPlaces,
+      toggle,
+    ],
   );
 
   // 🏗 Setup

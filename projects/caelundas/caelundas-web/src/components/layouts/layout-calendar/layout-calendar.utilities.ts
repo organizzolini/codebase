@@ -1,4 +1,5 @@
 import { formatCalendarDate } from "../../querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { isOpenAt } from "../../querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { LoadedGroup } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
@@ -6,22 +7,6 @@ import type { CalendarEventRecord } from "../../querying/query-bar/components/qu
 import type { BandedGroups, DayGroupsView } from "./layout-calendar.types";
 
 // 🌎 Public Functions
-
-/**
- * The ids of the groups, and of every group nested beneath them.
- */
-export function listGroupIds(groups: readonly EventGroupNode[]): string[] {
-  const ids: string[] = [];
-  const pending = [...groups];
-
-  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
-  for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
-    ids.push(group.id);
-    pending.push(...group.children);
-  }
-
-  return ids;
-}
 
 /**
  * The events the bars' groups hold, by the id of every group at any level, which is the id the API gives it too.
@@ -42,8 +27,7 @@ export function toBandedGroups(
 }
 
 /**
- * The groups with events on a day, as the cells' nodes: each counts that day's events, and an open one holds its children.
- * One with no color of its own takes its parent's.
+ * A day's groups as the cells' nodes, each counting that day's events; an open one holds its children, colored by it unless by themselves.
  */
 export function toDayGroups(
   groups: readonly LoadedGroup[],
@@ -65,7 +49,7 @@ export function toDayGroups(
     const count = countOnDay(group, day) - countBanded(group, day, view);
 
     if (count > 0) {
-      const isOpen = view.expanded.has(group.id);
+      const isOpen = isOpenAt(view.expanded, day, group.id);
       const node: EventGroupNode = {
         children: [],
         color: colorGroup(group, view, parentColor),

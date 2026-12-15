@@ -137,4 +137,54 @@ describe(CalendarMonthGrid, () => {
 
     expect(pills).toStrictEqual([["2026-03-17", "id-Aspect, 1 events"]]);
   });
+
+  it("sets every bar from the menu, a group opened by hand closing with the rest", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        groups={[]}
+      >
+        <CalendarMonthGrid
+          anchor={MARCH}
+          groupColors={undefined}
+          spanning={[
+            createRecord(
+              "week",
+              "2026-03-08T00:00:00Z",
+              "2026-03-17T23:00:00Z",
+            ),
+            createRecord(
+              "month",
+              "2026-03-01T00:00:00Z",
+              "2026-03-31T23:00:00Z",
+            ),
+          ]}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
+    );
+
+    const read = (): (null | string)[] =>
+      screen
+        .getAllByRole("button", { name: "Aspect, 1 events" })
+        .map((pill) => pill.getAttribute("aria-expanded"));
+    const setAllTo = (name: string): void => {
+      fireEvent.contextMenu(screen.getByRole("button", { name: /^March: /u }));
+      fireEvent.click(screen.getByRole("menuitem", { name }));
+    };
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Aspect, 1 events" })[0] as Element,
+    );
+
+    expect(read()).toStrictEqual(["true", "false"]);
+
+    setAllTo("Name");
+
+    expect(read()).toStrictEqual(["false", "false"]);
+
+    setAllTo("Card");
+
+    expect(read()).toStrictEqual(["true", "true"]);
+  });
 });

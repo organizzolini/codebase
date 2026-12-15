@@ -120,9 +120,9 @@ export function LayoutTimeline(
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the timeline.
   const open = useLayoutOpen();
   const query = toTimelineQuery({ anchor, filter, grouping, scale, sort });
-  const levels = useGroupLevels(query, open.state.expanded, open.prune);
+  const levels = useGroupLevels(query, open.read, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
-  useLayoutPaging({ ...levels, open: open.state.expanded });
+  useLayoutPaging({ ...levels, open: open.read });
   const timelineRows = useLayoutTimelineRows({
     colorOf,
     events,

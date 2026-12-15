@@ -25,7 +25,7 @@ describe(useLayoutCalendarGroups, () => {
         groupColors: undefined,
         grouping: [],
         groups: null,
-        open: expect.any(Function),
+        setPlaces: expect.any(Function),
         toggle: expect.any(Function),
       },
     });
@@ -48,28 +48,29 @@ describe(useLayoutCalendarGroups, () => {
         useLayoutCalendarGroups({ ...OPTIONS, expanded }),
       { initialProps: new Set<string>() },
     );
-    const first = result.current.value.open;
+    const first = result.current.value.setPlaces;
 
     rerender(new Set(["/0:tag-mars"]));
 
-    expect(result.current.value.open).toBe(first);
+    expect(result.current.value.setPlaces).toBe(first);
   });
 
-  it("opens groups on top of a set, and toggles one, through the dispatch", () => {
+  it("opens places, and toggles one group in one place, through the dispatch", () => {
     const { result } = renderHook(() => useLayoutCalendarGroups(OPTIONS));
-    const before = new Set(["/0:tag-sun"]);
 
-    result.current.value.toggle("/0:tag-mars");
-    result.current.value.open(["/0:tag-venus"], before);
+    result.current.value.toggle("2026-12-15", "/0:tag-mars");
+    result.current.value.setPlaces(["a2026-12-15"], true);
 
     expect(OPTIONS.dispatch).toHaveBeenNthCalledWith(1, {
       id: "/0:tag-mars",
+      place: "2026-12-15",
       type: "toggle",
     });
     expect(OPTIONS.dispatch).toHaveBeenNthCalledWith(2, {
-      base: before,
-      ids: ["/0:tag-venus"],
-      type: "open",
+      isFilling: false,
+      isOpen: true,
+      places: ["a2026-12-15"],
+      type: "place",
     });
   });
 });

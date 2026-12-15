@@ -67,6 +67,24 @@ describe(useLayoutGroupsState, () => {
       ).toStrictEqual({ canCollapse: false, canExpand: false });
     });
 
+    it("offers closing a group open in one place, and opening one closed there", () => {
+      expect(
+        getCollapseActions(
+          { ...groups, expanded: new Set(["2026-12-15/0:a"]) },
+          both,
+        ).canCollapse,
+      ).toBe(true);
+      expect(
+        getCollapseActions(
+          {
+            ...groups,
+            expanded: new Set([...groups.groupIds, "!2026-12-15/0:a"]),
+          },
+          both,
+        ).canExpand,
+      ).toBe(true);
+    });
+
     it("ignores an open id that is no group", () => {
       expect(
         getCollapseActions({ ...groups, expanded: new Set(["gone"]) }, both),
@@ -440,6 +458,63 @@ describe(useLayoutGroupsState, () => {
       getCollapseActions: expect.any(Function),
       reduceLayoutGroups: expect.any(Function),
       toggleExpanded: expect.any(Function),
+    });
+  });
+
+  describe("places", () => {
+    const start: LayoutGroupsState = {
+      ...INITIAL_LAYOUT_GROUPS,
+      expanded: new Set(["/0:a"]),
+      groupIds: ["/0:a", "/0:b"],
+      groupLevels: [0, 0],
+    };
+
+    it("closes one group in one place, and every level's Expand all opens it again", () => {
+      const closed = reduceLayoutGroups(start, {
+        id: "/0:a",
+        place: "2026-12-15",
+        type: "toggle",
+      });
+
+      expect([...closed.expanded]).toStrictEqual(["/0:a", "!2026-12-15/0:a"]);
+
+      const opened = reduceLayoutGroups(closed, {
+        levels: [0],
+        type: "expand-all",
+      });
+
+      expect([...opened.expanded]).toStrictEqual(["/0:a", "/0:b"]);
+    });
+
+    it("opens whole places, and Collapse all closes them", () => {
+      const opened = reduceLayoutGroups(start, {
+        isOpen: true,
+        places: ["w2026-12-13"],
+        type: "place",
+      });
+
+      expect([...opened.expanded]).toStrictEqual(["/0:a", "w2026-12-13/*"]);
+      expect(opened.touched).toBe(true);
+      expect(
+        reduceLayoutGroups(opened, { levels: [0], type: "collapse-all" })
+          .expanded.size,
+      ).toBe(0);
+    });
+
+    it("is the same state when filling finds every place chosen", () => {
+      const chosen = {
+        ...start,
+        expanded: new Set(["!w2026-12-13/0:a"]),
+      };
+
+      expect(
+        reduceLayoutGroups(chosen, {
+          isFilling: true,
+          isOpen: true,
+          places: ["w2026-12-13"],
+          type: "place",
+        }),
+      ).toBe(chosen);
     });
   });
 });

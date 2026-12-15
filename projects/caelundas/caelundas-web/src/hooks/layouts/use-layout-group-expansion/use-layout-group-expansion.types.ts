@@ -23,7 +23,20 @@ export type LayoutGroupsAction =
        * The group's name, kept while it is open, so the Group strip can list it.
        */
       picked?: PickedGroup | undefined;
+      /**
+       * Where the group opens, as `toPlace` names it; everywhere when absent.
+       */
+      place?: string | undefined;
       type: "toggle";
+    }
+  | {
+      /**
+       * Whether only places with no choice of their own change.
+       */
+      isFilling?: boolean | undefined;
+      isOpen: boolean;
+      places: readonly string[];
+      type: "place";
     }
   | {
       base?: ReadonlySet<string> | undefined;
@@ -64,7 +77,7 @@ export type LayoutGroupsAction =
  */
 export interface LayoutGroupsState {
   /**
-   * The groups whose contents show; the rest show only their headers.
+   * The groups whose contents show, everywhere or in one place (see `toPlace`).
    */
   expanded: ReadonlySet<string>;
   /**

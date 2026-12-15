@@ -23,7 +23,7 @@ import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.
 export type BandedGroups = ReadonlyMap<string, readonly CalendarEventRecord[]>;
 
 /**
- * The groups the cells draw, and what opens them on every day.
+ * The groups the cells draw, and what opens them in each place.
  */
 export interface CalendarGroupsValue {
   /**
@@ -31,7 +31,7 @@ export interface CalendarGroupsValue {
    */
   colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
   /**
-   * The ids of the open groups, shared with the link.
+   * The open groups, everywhere or in one place; `isOpenAt` reads them.
    */
   expanded: ReadonlySet<string>;
   /**
@@ -51,13 +51,17 @@ export interface CalendarGroupsValue {
    */
   groups: null | readonly LoadedGroup[];
   /**
-   * Opens the groups, on top of those that are open or of the set given.
+   * Opens or closes whole places; only those with no choice when filling.
    */
-  open: (ids: readonly string[], base?: ReadonlySet<string>) => void;
+  setPlaces: (
+    places: readonly string[],
+    isOpen: boolean,
+    isFilling?: boolean,
+  ) => void;
   /**
-   * Opens a closed group, or closes an open one.
+   * Opens a closed group in one place, or closes an open one there.
    */
-  toggle: (id: string) => void;
+  toggle: (place: string, id: string) => void;
 }
 
 /**

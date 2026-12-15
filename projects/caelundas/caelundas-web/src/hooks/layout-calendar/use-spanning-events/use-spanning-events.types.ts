@@ -3,7 +3,7 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 // 🏷️ Types
 
 /**
- * The events that run through a whole week, and how their read went.
+ * The events running through a whole week, and how their read went.
  */
 export interface UseSpanningEventsResult {
   /** Why the last read failed; none once one answers. */

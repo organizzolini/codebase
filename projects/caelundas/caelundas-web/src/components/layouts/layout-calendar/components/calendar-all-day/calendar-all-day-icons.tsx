@@ -22,11 +22,11 @@ import type { ReactNode } from "react";
  * One day's groups as the slim row of icons and counts.
  */
 export interface CalendarAllDayIconsProperties {
-  /**
-   * The day as `YYYY-MM-DD` in the data's zone.
-   */
-  day: string;
   groups: readonly EventGroupNode[];
+  /**
+   * Where the groups open on their own, as `toPlace` names it.
+   */
+  place: string;
   timeZone: string;
 }
 
@@ -38,7 +38,7 @@ export interface CalendarAllDayIconsProperties {
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,
 ): ReactNode {
-  const { day, groups, timeZone } = properties;
+  const { groups, place, timeZone } = properties;
 
   // 🪝 Hooks
   const { partitionGroups } = useAllDay();
@@ -47,7 +47,7 @@ export function CalendarAllDayIcons(
   const { expanded, toggle } = use(CalendarGroupsContext);
 
   // 🏗 Setup
-  const { closed, opened } = partitionGroups(groups, expanded);
+  const { closed, opened } = partitionGroups(groups, expanded, place);
   const { count: fitting } = useLayoutCalendarFittingCount(row, closed.length);
   const hidden = closed.slice(fitting);
 
@@ -87,7 +87,7 @@ export function CalendarAllDayIcons(
                   count: group.count,
                   dense: true,
                   onToggle: () => {
-                    toggle(group.id);
+                    toggle(place, group.id);
                   },
                 })}
               />
@@ -117,7 +117,7 @@ export function CalendarAllDayIcons(
                       color: group.color,
                       count: group.count,
                       onToggle: () => {
-                        toggle(group.id);
+                        toggle(place, group.id);
                       },
                     })}
                   />
@@ -130,8 +130,8 @@ export function CalendarAllDayIcons(
       {opened.map((group) => (
         <CalendarOpenGroups
           key={group.id}
-          day={day}
           groups={[group]}
+          place={place}
           showTime={false}
           timeZone={timeZone}
         />
