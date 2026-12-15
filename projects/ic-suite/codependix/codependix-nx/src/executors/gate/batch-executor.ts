@@ -1,36 +1,78 @@
 // 🛠️ Utilities
 
+import { RunService } from "@codependix/core";
+
+import { BatchService } from "../../modules/batch/batch.service";
 import { describeError } from "../../modules/batch/batch.utilities";
-import {
-  resolveBatchService,
-  resolveGateService,
-} from "../../modules/plugin/plugin-context.utilities";
+import { GateService } from "../../modules/gate/gate.service";
+import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 
 import type {
-  GateBatchTaskResult,
+  PlannedBatch,
   RunGateBatchTask,
 } from "../../modules/batch/batch.types";
-import type { GateService } from "../../modules/gate/gate.service";
+import type { GateVerdict } from "../../modules/gate/gate.types";
 import type {
   GateBatchExecutorArguments,
   GateExecutorOptions,
 } from "./executor.types";
 
 /** What resolving one task's configuration came to: a task, or its failure. */
-type ResolvedTask =
-  | { failure: GateBatchTaskResult }
-  | { task: RunGateBatchTask };
+type ResolvedTask = { failure: GateVerdict } | { task: RunGateBatchTask };
 
 /**
- * Judges every batched gate task from as few command line runs as possible.
+ * Judges every batched gate task from as few runs as possible, all in this process.
  * Each task still passes, fails and is cached alone.
  */
 export default async function gateBatchExecutor(
-  ...[taskGraph, options, overrides, context]: GateBatchExecutorArguments
-): Promise<Record<string, GateBatchTaskResult>> {
-  const batchService = await resolveBatchService();
-  const gateService = await resolveGateService();
-  const results: Record<string, GateBatchTaskResult> = {};
+  ...args: GateBatchExecutorArguments
+): Promise<Record<string, GateVerdict>> {
+  const runContext = await openRunContext();
+  const results: Record<string, GateVerdict> = {};
+
+  try {
+    const batchService = runContext.get(BatchService);
+    const { runs, settled } = planBatch({
+      arguments: args,
+      batchService,
+      gateService: runContext.get(GateService),
+    });
+
+    Object.assign(results, settled);
+
+    // The run is called from here, not through a helper: every frame between
+    // this and the analysis deepens the call stack the gate measures.
+    for (const planned of runs) {
+      Object.assign(
+        results,
+        batchService.settleRun({
+          planned,
+          run: await runContext
+            .get(RunService)
+            .mapGraphs(planned.options, args[3].root),
+        }),
+      );
+    }
+  } finally {
+    await runContext.close();
+  }
+
+  printFailures(results);
+
+  return results;
+}
+
+/**
+ * Plans the runs that judge a batch. A task whose configuration cannot be resolved fails alone,
+ * costing its peers nothing.
+ */
+function planBatch(args: {
+  arguments: GateBatchExecutorArguments;
+  batchService: BatchService;
+  gateService: GateService;
+}): PlannedBatch {
+  const [taskGraph, options, overrides, context] = args.arguments;
+  const failures: Record<string, GateVerdict> = {};
   const tasks: RunGateBatchTask[] = [];
 
   for (const [id, task] of Object.entries(taskGraph.tasks)) {
@@ -39,7 +81,7 @@ export default async function gateBatchExecutor(
         context.projectGraph.nodes[task.target.project]?.data.targets?.[
           task.target.target
         ]?.cache === true,
-      gateService,
+      gateService: args.gateService,
       id,
       options: options[id] ?? overrides,
       project: task.target.project,
@@ -47,25 +89,24 @@ export default async function gateBatchExecutor(
     });
 
     if ("failure" in resolved) {
-      results[id] = resolved.failure;
+      failures[id] = resolved.failure;
     } else {
       tasks.push(resolved.task);
     }
   }
 
-  Object.assign(
-    results,
-    await batchService.runBatch({ tasks, workspaceRoot: context.root }),
-  );
-  printFailures(results);
+  const planned = args.batchService.planRuns({
+    tasks,
+    workspaceRoot: context.root,
+  });
 
-  return results;
+  return { runs: planned.runs, settled: { ...failures, ...planned.settled } };
 }
 
 /**
  * Prints each failed task's findings under its id, since Nx does not print batch output.
  */
-function printFailures(results: Record<string, GateBatchTaskResult>): void {
+function printFailures(results: Record<string, GateVerdict>): void {
   for (const [taskId, result] of Object.entries(results)) {
     if (!result.success) {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);
@@ -74,8 +115,7 @@ function printFailures(results: Record<string, GateBatchTaskResult>): void {
 }
 
 /**
- * Resolves one task's configuration path, or the failure that earns it. A failing task
- * fails alone, costing its peers nothing.
+ * Resolves one task's configuration path, or the failure that earns it.
  */
 function resolveTask(args: {
   cached: boolean;

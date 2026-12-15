@@ -2,11 +2,8 @@
 
 // 🔑 Public Constants
 
-/** CLI loader: `tsx` and esbuild omit decorator metadata; use swc. */
-export const LOADER_SPECIFIER = "@codependix/nx/loader";
-
-/** CLI entry, via `@codependix/cli`'s exports, so its own build loads. */
-export const CLI_ENTRY_SPECIFIER = "@codependix/cli/main";
+/** The check a gate runs: broken boundary rules. */
+export const BOUNDARIES_CHECK = "boundaries";
 
 /** Registration file for `configurationPath`; plugin options reach only `createNodes`. */
 export const NX_CONFIGURATION_FILENAME = "nx.json";

@@ -153,12 +153,21 @@ export class NestjsProjectService {
     return moduleFiles.toSorted((first, second) => first.localeCompare(second));
   }
 
+  /**
+   * Imports a module file by path. A CommonJS host turns `import()` into `require()`, which takes
+   * no file URL; only Windows needs one for a native import.
+   */
+  private async importModuleFile(
+    file: string,
+  ): Promise<Record<string, Type<unknown> | undefined>> {
+    return (await import(
+      process.platform === "win32" ? pathToFileURL(file).href : file
+    )) as Record<string, Type<unknown> | undefined>;
+  }
+
   /** Imports a module file and returns every module class it exports. */
   private async loadModuleClasses(file: string): Promise<Type<unknown>[]> {
-    const loaded = (await import(pathToFileURL(file).href)) as Record<
-      string,
-      Type<unknown> | undefined
-    >;
+    const loaded = await this.importModuleFile(file);
 
     return Object.entries(loaded)
       .filter(
@@ -173,10 +182,7 @@ export class NestjsProjectService {
     rootModuleFile: string,
     rootModuleExport: string,
   ): Promise<Type<unknown>> {
-    const loaded = (await import(pathToFileURL(rootModuleFile).href)) as Record<
-      string,
-      Type<unknown> | undefined
-    >;
+    const loaded = await this.importModuleFile(rootModuleFile);
     const rootModule = loaded[rootModuleExport];
 
     if (typeof rootModule !== "function") {

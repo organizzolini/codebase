@@ -478,13 +478,15 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-nx"] },
         kind: "allow",
         message:
-          "The codependix chain points one way, and the Nx plugin sits on top of it so `@nx/devkit` never reaches a package that builds or judges a graph. It runs the command-line host rather than importing the analyzers, and imports the configuration layer for the one check that a configuration path was given, so nothing below may depend back on it.",
+          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
         name: "codependix-nx-layer",
         to: {
           tags: [
             "name:configuration",
-            "name:codependix-cli",
+            "name:codependix-core",
             "name:codependix-input",
+            "name:codependix-interface",
+            "name:codependix-output",
             "name:testing",
           ],
         },

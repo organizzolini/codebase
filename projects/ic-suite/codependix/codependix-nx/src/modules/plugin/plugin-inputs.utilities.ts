@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 import {
-  CLI_PACKAGE_NAME,
+  CORE_PACKAGE_NAME,
   TOOL_PACKAGE_GLOBS,
   WORKSPACE_PROTOCOL,
 } from "./plugin.constants";
@@ -48,33 +48,33 @@ export function readDependencies(directory: string): [string, unknown][] {
 }
 
 /**
- * Cache inputs tying a gate to the command line it runs. Nothing here throws, since
+ * Cache inputs tying a gate to the analysis it runs. Nothing here throws, since
  * a throw would stop every command in the workspace.
  */
 export function resolveToolInputs(
   args: ResolveToolInputsArguments,
 ): InferredInput[] {
   try {
-    const cliDirectory = locatePackage({
+    const coreDirectory = locatePackage({
       fromFile: args.resolveFrom ?? import.meta.url,
-      name: CLI_PACKAGE_NAME,
+      name: CORE_PACKAGE_NAME,
     });
 
-    if (cliDirectory === undefined) {
-      warnUnresolved({ logger: args.logger, names: [CLI_PACKAGE_NAME] });
+    if (coreDirectory === undefined) {
+      warnUnresolved({ logger: args.logger, names: [CORE_PACKAGE_NAME] });
 
       return [];
     }
 
     return isInsideWorkspace({
-      directory: cliDirectory,
+      directory: coreDirectory,
       workspaceRoot: args.workspaceRoot,
     })
-      ? resolveWorkspaceInputs({ ...args, cliDirectory })
-      : resolveExternalInputs(cliDirectory);
+      ? resolveWorkspaceInputs({ ...args, coreDirectory })
+      : resolveExternalInputs(coreDirectory);
   } catch (error) {
     args.logger.warn(
-      `🕸️ Skipped the cache inputs of ${CLI_PACKAGE_NAME}, so a change to it will not invalidate a cached codependix gate: ${String(error)}`,
+      `🕸️ Skipped the cache inputs of ${CORE_PACKAGE_NAME}, so a change to it will not invalidate a cached codependix gate: ${String(error)}`,
     );
 
     return [];
@@ -87,10 +87,10 @@ export function resolveToolInputs(
  * Collects a workspace package and every workspace package it reaches. One that cannot be
  * resolved is skipped alone.
  */
-function collectWorkspacePackages(cliDirectory: string): WorkspacePackages {
-  const directories = new Set([cliDirectory]);
+function collectWorkspacePackages(coreDirectory: string): WorkspacePackages {
+  const directories = new Set([coreDirectory]);
   const unresolved = new Set<string>();
-  const pending = [cliDirectory];
+  const pending = [coreDirectory];
 
   for (
     let current = pending.pop();
@@ -171,29 +171,31 @@ function readManifest(directory: string): Record<string, unknown> {
 }
 
 /**
- * Pins an installed command line by version, with its codependix packages. Nx hashes
+ * Pins an installed analysis by version, with its codependix packages. Nx hashes
  * their dependencies too.
  */
-function resolveExternalInputs(cliDirectory: string): InferredInput[] {
-  const packages = readDependencies(cliDirectory)
+function resolveExternalInputs(coreDirectory: string): InferredInput[] {
+  const packages = readDependencies(coreDirectory)
     .map(([name]) => name)
     .filter((name) => name.startsWith("@codependix/"));
 
-  return [{ externalDependencies: [CLI_PACKAGE_NAME, ...packages].toSorted() }];
+  return [
+    { externalDependencies: [CORE_PACKAGE_NAME, ...packages].toSorted() },
+  ];
 }
 
 /**
- * Globs over the sources and manifest of the command line and of every
+ * Globs over the sources and manifest of the analysis and of every
  * workspace package it reaches, sorted so the cache key is stable.
  */
 function resolveWorkspaceInputs(args: {
-  cliDirectory: string;
+  coreDirectory: string;
   logger: ToolInputsLogger;
   workspaceRoot: string;
 }): InferredInput[] {
   const realWorkspaceRoot = realpathSync(args.workspaceRoot);
   const { directories, unresolved } = collectWorkspacePackages(
-    args.cliDirectory,
+    args.coreDirectory,
   );
 
   if (unresolved.length > 0) {

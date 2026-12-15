@@ -316,6 +316,19 @@ describe(NestjsProjectService, () => {
       );
     });
 
+    it("imports a root module file by file URL on Windows, which takes no bare path", async () => {
+      mockApplicationContext();
+      vi.spyOn(process, "platform", "get").mockReturnValue("win32");
+      containerModules = [["MainModule", []]];
+
+      await expect(
+        service.exploreProject(
+          buildProject("testing/codependix-nestjs-modules.module.ts"),
+        ),
+      ).resolves.toHaveLength(1);
+      expect(exploredRootModules).toHaveLength(1);
+    });
+
     it("rejects a root module file that does not export the configured class", async () => {
       mockApplicationContext();
 
