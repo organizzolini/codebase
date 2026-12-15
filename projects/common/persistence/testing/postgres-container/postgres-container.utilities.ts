@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import path from "node:path";
+
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
 
@@ -8,6 +11,7 @@ import {
 } from "../../src/modules/postgresql/postgresql.utilities";
 
 import {
+  builtDockerfileImages,
   POSTGRES_CONTAINER_IMAGES,
   POSTGRES_CONTAINER_INITIALIZATION_PATH,
 } from "./postgres-container.constants";
@@ -20,6 +24,39 @@ import type {
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 
 // 🌎 Public Functions
+
+/**
+ * Builds the Dockerfile on `base` once per process and base, so concurrent callers
+ * share one build; a rejected build is retried.
+ */
+export async function buildDockerfileImage(
+  dockerfile: string,
+  base: string,
+): Promise<string> {
+  const key = JSON.stringify([dockerfile, base]);
+  let image = builtDockerfileImages.get(key);
+
+  if (image === undefined) {
+    // Named uniquely: Testcontainers removes a built image when the process exits.
+    const name = `localhost/${randomUUID()}:latest`;
+    image = PostgreSqlContainer.fromDockerfile(
+      path.dirname(dockerfile),
+      path.basename(dockerfile),
+    )
+      .withBuildArgs({ BASE_IMAGE: base })
+      .build(name)
+      .then(
+        () => name,
+        (error: unknown) => {
+          builtDockerfileImages.delete(key);
+          throw error;
+        },
+      );
+    builtDockerfileImages.set(key, image);
+  }
+
+  return image;
+}
 
 /**
  * The SQL the image runs on first start: the role, database, and schema the
@@ -49,6 +86,7 @@ export function postgresInitializationSql(
  * migrations. Resolves with the role's connection, never the admin login.
  */
 export async function startPostgresContainer({
+  dockerfile,
   extensions = [],
   images = POSTGRES_CONTAINER_IMAGES,
   migrations,
@@ -60,7 +98,9 @@ export async function startPostgresContainer({
   });
   const database = `${project}_testing`;
   const container = await startFirstAvailableImage(
-    images,
+    dockerfile === undefined
+      ? images
+      : [await buildFirstAvailableImage(dockerfile, images)],
     { ...layout, database },
     extensions,
   );
@@ -100,6 +140,32 @@ export async function startPostgresContainer({
 }
 
 // 🔏 Private Functions
+
+/**
+ * Builds the Dockerfile from the first base in `bases` that builds, so a
+ * Docker Hub failure falls through to the mirror.
+ */
+async function buildFirstAvailableImage(
+  dockerfile: string,
+  bases: readonly string[],
+): Promise<string> {
+  const failures: string[] = [];
+  const errors: unknown[] = [];
+
+  for (const base of bases) {
+    try {
+      return await buildDockerfileImage(dockerfile, base);
+    } catch (error) {
+      failures.push(`${base}: ${String(error)}`);
+      errors.push(error);
+    }
+  }
+
+  throw new Error(
+    `Unable to build a Postgres test image. ${failures.join("; ")}`,
+    { cause: new AggregateError(errors, "Every base failed to build.") },
+  );
+}
 
 /**
  * Starts the first image that will start, so a Docker Hub rate limit falls

@@ -41,6 +41,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
 - **relabelled**:
+- **roaringbitmap**: The pg_roaringbitmap extension, whose compressed bitmap types the Postgres image in `postgres-roaringbitmap.Dockerfile` installs.
+- **rolsuper**: The `pg_roles` column that is true for a superuser role, which the roaringbitmap integration test reads for an extension's owner.
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
   `postgresql-erd.constants.ts`.

@@ -19,6 +19,7 @@ confrelid
 conkey
 conname
 conrelid
+containerimage
 contype
 cves
 datname
@@ -33,6 +34,8 @@ endgroup
 enochange
 ensurepath
 esockettimedout
+extowner
+extversion
 fairwindsops
 fkey
 fluentbit
@@ -105,9 +108,12 @@ readyz
 recordset
 regclass
 regconfig
+regtype
 resolv
 retag
 rhysd
+roaringbitmap
+rolsuper
 schemaname
 SEARCHPATH
 seccomp

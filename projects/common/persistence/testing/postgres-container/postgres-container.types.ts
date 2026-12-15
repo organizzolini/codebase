@@ -7,10 +7,16 @@ import type {
 
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
+  /**
+   * Absolute path of a Dockerfile, built once per process from `images` in order as
+   * `BASE_IMAGE`; the first base that builds is used.
+   */
+  readonly dockerfile?: string;
+
   /** Extensions created in the project's schema as admin, such as `vector`. */
   readonly extensions?: readonly string[];
 
-  /** Overrides the images tried, in order; mainly for a private mirror. */
+  /** The images tried, in order: pulled, or the bases a `dockerfile` builds on; mainly for a private mirror. */
   readonly images?: readonly string[];
 
   /** The project's real migrations, which build its schema. */
