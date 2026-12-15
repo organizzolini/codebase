@@ -113,6 +113,6 @@ describe(EventGroupCalendarBlock, () => {
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-block-group")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(3);
   });
 });

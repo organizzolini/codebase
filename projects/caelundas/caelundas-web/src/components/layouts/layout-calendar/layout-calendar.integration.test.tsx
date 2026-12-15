@@ -48,16 +48,12 @@ async function pickBodyAction(name: string): Promise<void> {
 }
 
 /**
- * Whether each group pill on the page is open, once; an hour-grid block's own pill names no state.
+ * Whether each group pill on the page is open, once.
  */
 function readOpenStates(): Set<null | string> {
   return new Set(
     screen
       .getAllByTestId("calendar-group-pill")
-      .filter(
-        (pill) =>
-          pill.closest('[data-testid="event-group-calendar-block"]') === null,
-      )
       .map((pill) => pill.getAttribute("aria-expanded")),
   );
 }
@@ -537,6 +533,21 @@ describe("calendar layouts read their groups one level at a time", () => {
             .getAllByTestId("calendar-group-pill")
             .map((pill) => pill.textContent),
         ).toStrictEqual(["Mars3", "Simple3"]);
+      }, BUILDER_WAIT);
+
+      // Each level opens by its own caret, and the block's own stays open.
+      expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
+
+      fireEvent.click(screen.getByRole("button", { name: "Simple, 3 events" }));
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(3);
+      }, BUILDER_WAIT);
+
+      fireEvent.click(screen.getByRole("button", { name: "Mars, 3 events" }));
+
+      await waitFor(() => {
+        expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
       }, BUILDER_WAIT);
     });
   });

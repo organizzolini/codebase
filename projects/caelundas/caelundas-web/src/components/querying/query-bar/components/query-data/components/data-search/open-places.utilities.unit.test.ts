@@ -8,6 +8,7 @@ import {
   readOpenEntry,
   setOpenAt,
   setPlaces,
+  toBlockPlace,
   toPlace,
 } from "./open-places.utilities";
 
@@ -237,5 +238,12 @@ describe("open places", () => {
     it("reads only what is open everywhere when no day draws read groups", () => {
       expect([...listReadGroups(open, false)]).toStrictEqual(["/0:Leo"]);
     });
+  });
+
+  it("names an hour-grid block by its first event", () => {
+    expect(toBlockPlace([{ id: "first" }, { id: "second" }])).toBe(
+      toPlace("block", "first"),
+    );
+    expect(toBlockPlace(undefined)).toBe(toPlace("block", ""));
   });
 });

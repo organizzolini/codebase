@@ -9,6 +9,11 @@ import type { CalendarEventRecord } from "../../querying/query-bar/components/qu
 // 🏷️ Types
 
 /**
+ * The time a group card fills: a block, or a subgroup's span.
+ */
+export type CalendarCardBox = "block" | "span";
+
+/**
  * A hour-grid block of the events that run together.
  */
 export interface EventGroupCalendarBlockDrawing {

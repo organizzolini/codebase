@@ -7,7 +7,7 @@ import {
 } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.constants";
 import {
   isOpenAt,
-  toPlace,
+  toBlockPlace,
 } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/open-places.utilities";
 
 import type { Span } from "../../../../../components/event-groups/event-group-calendar/event-group-calendar.types";
@@ -37,7 +37,7 @@ export function useOpenBlocks(
     for (const [id, group] of groups) {
       named.set(id, {
         groupId: group.id,
-        place: toPlace("block", members.get(id)?.[0]?.id ?? id),
+        place: toBlockPlace(members.get(id)),
       });
     }
 

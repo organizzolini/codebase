@@ -1,6 +1,9 @@
-import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
-import { Pill } from "../../../../controls/pill/pill";
+import { use } from "react";
+
+import { CalendarGroupsContext } from "../../../../layouts/layout-calendar/layout-calendar.constants";
 import { toKeyedGroups } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+import { toBlockPlace } from "../../../../querying/query-bar/components/query-data/components/data-search/open-places.utilities";
+import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group-calendar-card";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
@@ -38,7 +41,7 @@ export interface EventGroupCalendarBlockProperties {
 // 🧩 Component
 
 /**
- * Draws a group's events that run together: its pill and, open, a card per event or subgroup.
+ * Draws a group's events that run together as the group's card: its pill and, open, a card per event or subgroup.
  */
 export function EventGroupCalendarBlock(
   properties: Readonly<EventGroupCalendarBlockProperties>,
@@ -55,7 +58,7 @@ export function EventGroupCalendarBlock(
   } = properties;
 
   // 🪝 Hooks
-  const { getGroupPillProperties } = usePill();
+  const { toggle } = use(CalendarGroupsContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const tree = expanded
     ? toKeyedGroups(members, {
@@ -75,72 +78,47 @@ export function EventGroupCalendarBlock(
   }
 
   // 🏗 Setup
+  const place = toBlockPlace(members);
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // The box of the event carries the group's color; the pill is bare inside it.
-  if (!expanded) {
-    return (
-      <span
-        className={`@container block h-full w-full ${className ?? ""}`}
-        data-group-block="closed"
-        data-testid="event-group-calendar-block"
-      >
-        <span
-          className="sticky top-0 block"
-          data-testid="calendar-group-block-label"
-        >
-          <Pill
-            {...getGroupPillProperties(group, {
-              bare: true,
-              className: "h-6!",
-              count: members.length,
-              expanded: false,
-            })}
-          />
-        </span>
-      </span>
-    );
-  }
 
   // 🎨 Markup
   return (
-    <span
-      className={`@container flex h-full w-full min-w-0 flex-col gap-1 bg-inherit ${className ?? ""}`}
-      data-group-block="open"
+    <div
+      className={`h-full w-full bg-inherit ${className ?? ""}`}
+      data-group-block={expanded ? "open" : "closed"}
       data-testid="event-group-calendar-block"
     >
-      {/* The block's own color, so what scrolls beneath the sticky header stays hidden without a color of its own. */}
-      <span
-        className="sticky top-0 z-10 block shrink-0 bg-inherit"
-        data-testid="calendar-group-block-label"
-      >
-        <Pill
-          {...getGroupPillProperties(group, {
-            bare: true,
-            className: "h-6!",
-            count: members.length,
-            expanded: true,
-          })}
-        />
-      </span>
-      <span
-        className="relative block min-h-0 min-w-0 flex-1"
-        data-testid="calendar-group-block-body"
-        // A click on a card opens or closes that card, never the whole block.
-        onClick={(event) => {
-          event.stopPropagation();
+      <EventGroupCalendarCard
+        box="block"
+        group={{ ...group, count: members.length }}
+        isOpen={expanded}
+        nested={false}
+        onToggle={() => {
+          toggle(place, group.id);
         }}
-        role="presentation"
       >
-        <CalendarBlockSpans
-          groups={nested}
-          members={members}
-          timeZone={timeZone}
-        />
-      </span>
-    </span>
+        <div
+          className="relative min-h-0 min-w-0 flex-1"
+          data-testid="calendar-group-block-body"
+          // A press on a card opens or closes that card, never the whole block.
+          onClick={(event) => {
+            event.stopPropagation();
+          }}
+          role="presentation"
+        >
+          <CalendarBlockSpans
+            groups={nested}
+            members={members}
+            place={place}
+            timeZone={timeZone}
+          />
+        </div>
+      </EventGroupCalendarCard>
+    </div>
   );
 }

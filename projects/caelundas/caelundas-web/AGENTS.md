@@ -444,8 +444,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text
   truncated, with the start and end in the card when it fits and always in its
-  title. Nested subgroup cards span their events' time and hold theirs the same
-  way, padded and spaced as the month's open cards are. The block grows downward
+  title. The block and each subgroup in it are the all-day row's card
+  (`EventGroupCalendarCard` with a `box`): each opens by its own caret, starts closed, and is
+  kept in `open` at the block's place. Their pills press as spans (`PillInlineButton`), since the
+  vendored block is a button already. A subgroup's card spans its events' time, open or closed. The block grows downward
   only by what a legible card (1.5rem) and its header need, never past ten hours
   or its day. Its color is the same closed, open and clicked
   (`GROUP_BLOCK_CLASS_NAMES`); only a closed block brightens under the pointer.

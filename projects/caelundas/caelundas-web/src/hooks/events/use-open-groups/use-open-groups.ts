@@ -1,10 +1,12 @@
 import { useCallback } from "react";
 
+import { CARD_BOX_CLASS_NAMES } from "../../../components/event-groups/event-group-calendar/event-group-calendar.constants";
 import { useNameTint } from "../use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 
 import { useEventOutline } from "./hooks/use-event-outline/use-event-outline";
 
+import type { CalendarCardBox } from "../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { UseOpenGroupsResult } from "./use-open-groups.types";
 import type { CSSProperties } from "react";
 
@@ -20,7 +22,11 @@ export function useOpenGroups(): UseOpenGroupsResult {
 
   // 🏗 Setup
   const getCardClassName = useCallback(
-    (isOpen: boolean, nested: boolean): string => {
+    (isOpen: boolean, nested: boolean, box?: CalendarCardBox): string => {
+      if (box !== undefined) {
+        return CARD_BOX_CLASS_NAMES[box];
+      }
+
       if (!isOpen) {
         return "max-w-full min-w-0";
       }
@@ -38,12 +44,26 @@ export function useOpenGroups(): UseOpenGroupsResult {
     [getEventOutline, getNameTint],
   );
 
+  const getCalendarCardStyle = useCallback(
+    (
+      isOpen: boolean,
+      color: string | undefined,
+      box?: CalendarCardBox,
+    ): CSSProperties =>
+      // The calendar's own box colors a whole block.
+      box === "span" || (isOpen && box === undefined)
+        ? getCardStyle(color ?? null)
+        : {},
+    [getCardStyle],
+  );
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
+    getCalendarCardStyle,
     getCardClassName,
     getCardStyle,
   };
