@@ -1,10 +1,10 @@
-import { MeasureModule as CodometerMeasureModule } from "@codometer/core";
-import { ConfigurationModule } from "@codometer/input";
 import {
-  DeliveryModule,
+  MeasureModule as CodometerMeasureModule,
   DestinationsModule,
   ReportModule,
-} from "@codometer/output";
+} from "@codometer/core";
+import { ConfigurationModule } from "@codometer/input";
+import { DeliveryModule } from "@codometer/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";

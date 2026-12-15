@@ -1,4 +1,3 @@
-import { DiscoveryService } from "@codometer/core";
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
@@ -7,12 +6,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "../render/render-format.service";
+import { DiscoveryService } from "../../discovery.service";
 
 import { ConfigurationListingService } from "./configuration-listing.service";
 
+import type { DiscoveryResult } from "../../discovery.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { DiscoveryResult } from "@codometer/core";
 import type {
   LoadedConfiguration,
   ResolvedCodometerConfiguration,
@@ -60,7 +59,6 @@ function buildDiscovery(files: string[]): DiscoveryResult {
 /** What the ConfigurationListingService is built with. */
 const DEPENDENCIES = {
   mocks: [CodometerConfigurationService, DiscoveryService],
-  providers: [RenderFormatService],
 } satisfies TestingModuleOptions;
 
 describe(ConfigurationListingService, () => {
@@ -267,52 +265,6 @@ describe(ConfigurationListingService, () => {
       });
 
       expect(rootError).toBe("exploded");
-    });
-  });
-
-  describe("toLimitRows", () => {
-    it("renders a size limit as bytes and a count limit as a count", () => {
-      const rows = service.toLimitRows([
-        {
-          configuration: buildConfiguration({
-            limits: [
-              {
-                label: undefined,
-                metric: "Compiled JavaScript.size",
-                severity: "fail",
-                value: 6000,
-              },
-              {
-                label: "Lines",
-                metric: "codebase.linesOfCode",
-                severity: "warn",
-                value: 20,
-              },
-            ],
-          }),
-          directory: "packages/logging",
-          error: undefined,
-          path: "packages/logging/codometer.config.ts",
-        },
-      ]);
-
-      expect(rows.map((row) => [row.label, row.value])).toStrictEqual([
-        ["—", "6.00 kB"],
-        ["Lines", "20"],
-      ]);
-    });
-
-    it("contributes no rows for a configuration that failed to load", () => {
-      expect(
-        service.toLimitRows([
-          {
-            configuration: undefined,
-            directory: "packages/broken",
-            error: "Cannot find module",
-            path: "packages/broken/codometer.config.ts",
-          },
-        ]),
-      ).toStrictEqual([]);
     });
   });
 });

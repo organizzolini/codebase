@@ -1,8 +1,6 @@
+import { ConfigurationListingService } from "@codometer/core";
 import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
-import {
-  ConfigurationListingService,
-  RenderConfigurationService,
-} from "@codometer/output";
+import { RenderConfigurationService } from "@codometer/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
@@ -48,7 +46,7 @@ describe(ConfigurationCommand, () => {
       described: [],
       rootError: undefined,
     });
-    vi.mocked(configurationService.toLimitRows).mockReturnValue([]);
+    vi.mocked(renderConfigurationService.toLimitRows).mockReturnValue([]);
     vi.mocked(renderConfigurationService.render).mockReturnValue("rendered");
     output = captureOutput();
   });

@@ -18,11 +18,11 @@ import type {
   BuildAnchorHelpersArguments,
   RenderBadgesArguments,
   RenderDocumentArguments,
+  ResolvedMarkdownDestination,
   SyncAnchoredBlockArguments,
   SyncMarkdownArguments,
   WrapInAnchorsArguments,
 } from "./markdown.types";
-import type { ResolvedCodometerMarkdownOutput } from "@codometer/input";
 import type {
   CodeStatisticsResult,
   MarkdownAnchorHelpers,
@@ -134,7 +134,7 @@ export class MarkdownService {
    */
   private scopeCustomStatistics(
     statistics: CodeStatisticsResult,
-    destination: ResolvedCodometerMarkdownOutput,
+    destination: ResolvedMarkdownDestination,
   ): CodeStatisticsResult {
     const labels = new Set(
       destination.custom.map((statistic) => statistic.label),

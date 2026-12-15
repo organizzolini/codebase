@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { METRIC_NAME_SEPARATOR, SIZE_METRIC_PATH } from "./report.constants";
 
+import type { EvaluatedLimit, TargetMetricIndex } from "../limits/limits.types";
 import type { BuildReportArguments } from "./report.types";
-import type { EvaluatedLimit, TargetMetricIndex } from "@codometer/core";
 import type {
   CodometerReport,
   MetricUnit,

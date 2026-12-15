@@ -1,15 +1,19 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+
+import { RenderFormatService } from "../render/render-format.service";
 
 import {
+  ABSENT_LABEL,
   CONFIGURATION_HEADING,
   LIMIT_TABLE_COLUMNS,
-} from "./configuration-listing.constants";
+  SIZE_METRIC_SUFFIX,
+} from "./render-configuration.constants";
 
 import type {
   ConfiguredDirectory,
   ConfiguredLimitRow,
   RenderConfigurationArguments,
-} from "./configuration-listing.types";
+} from "./render-configuration.types";
 
 /**
  * Turns a resolved configuration listing into the document a reader gets: markdown by default, JSON when a tool parses it.
@@ -20,13 +24,25 @@ import type {
 export class RenderConfigurationService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(RenderFormatService)
+    private readonly formatService: RenderFormatService,
+  ) {}
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Renders a limit with its metric's unit. Only size analysis produces a `.size` metric, so the suffix is a sound test.
+   */
+  private formatLimitValue(metric: string, value: number): string {
+    return metric.endsWith(SIZE_METRIC_SUFFIX)
+      ? this.formatService.formatBytes(value)
+      : this.formatService.formatCount(value);
+  }
 
   /** Renders everything one configuration file resolved to. */
   private renderDirectory(entry: ConfiguredDirectory): string {
@@ -138,5 +154,21 @@ export class RenderConfigurationService {
       "",
       this.renderLimitsTable(args.limitRows),
     ].join("\n");
+  }
+
+  /** Flattens every configured limit into one row per limit, in walk order. */
+  public toLimitRows(
+    described: readonly ConfiguredDirectory[],
+  ): ConfiguredLimitRow[] {
+    return described.flatMap((entry) =>
+      (entry.configuration?.limits ?? []).map((limit) => ({
+        directory: entry.directory,
+        label: limit.label ?? ABSENT_LABEL,
+        metric: limit.metric,
+        path: entry.path,
+        severity: limit.severity,
+        value: this.formatLimitValue(limit.metric, limit.value),
+      })),
+    );
   }
 }

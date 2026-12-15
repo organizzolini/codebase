@@ -24,6 +24,15 @@ export const CHECK_WEIGH = "weigh";
 /** Everything `--check` accepts, in error-message order. */
 export const CHECK_NAMES = [CHECK_LIMITS, CHECK_WEIGH, CHECK_REPORTS];
 
+/** Spaces used to indent the JSON report when a configuration names none. */
+export const DEFAULT_JSON_INDENTATION = 2;
+
+/** Closing marker of the generated badge block. */
+export const DEFAULT_MARKDOWN_END_MARKER = "<!-- codometer:end -->";
+
+/** Opening marker of the generated badge block. */
+export const DEFAULT_MARKDOWN_START_MARKER = "<!-- codometer:start -->";
+
 /** Analyses an input may ask to have run over it. */
 export const CODOMETER_ANALYSES = [
   "language",

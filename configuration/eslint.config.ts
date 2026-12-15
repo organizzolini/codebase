@@ -326,6 +326,7 @@ const MODULE_BOUNDARIES = {
         "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
+        "name:codometer-output",
         "name:observability",
         "name:testing",
       ],
@@ -333,8 +334,6 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-core",
-        "name:codometer-input",
         "name:codometer-interface",
         "name:observability",
         "name:testing",

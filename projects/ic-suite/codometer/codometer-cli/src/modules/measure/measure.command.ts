@@ -1,13 +1,13 @@
 import path from "node:path";
 
-import { MeasureService } from "@codometer/core";
+import {
+  DestinationsService,
+  MeasureService,
+  ReportService,
+} from "@codometer/core";
 import { ConfigurationService } from "@codometer/input";
 import { FORMAT_NAMES } from "@codometer/interface";
-import {
-  DeliveryService,
-  DestinationsService,
-  ReportService,
-} from "@codometer/output";
+import { DeliveryService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

@@ -2,13 +2,15 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderFormatService } from "../render/render-format.service";
+
 import { RenderConfigurationService } from "./render-configuration.service";
 
 import type {
   ConfiguredDirectory,
   ConfiguredLimitRow,
-} from "./configuration-listing.types";
-import type { ResolvedCodometerConfiguration } from "@codometer/input";
+  ListedConfiguration,
+} from "./render-configuration.types";
 
 const LIMIT_ROW: ConfiguredLimitRow = {
   directory: "packages/logging",
@@ -30,13 +32,17 @@ describe(RenderConfigurationService, () => {
   let service: RenderConfigurationService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(RenderConfigurationService);
+    const { instance } = await buildTestingModule(RenderConfigurationService, {
+      providers: [RenderFormatService],
+    });
 
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RenderConfigurationService);
+    const { instance } = await buildTestingModule(RenderConfigurationService, {
+      providers: [RenderFormatService],
+    });
 
     expect(instance).toBeInstanceOf(RenderConfigurationService);
   });
@@ -85,48 +91,13 @@ describe(RenderConfigurationService, () => {
       described: [
         {
           configuration: {
-            custom: [
-              {
-                color: "166534",
-                comment: undefined,
-                group: "typescript",
-                label: "Service Files",
-                patterns: ["**/*.service.ts"],
-              },
-            ],
-            defaultInput: undefined,
+            custom: [{ label: "Service Files" }],
             exclude: [],
             excludeFrom: [".codometerignore"],
-            format: "json",
-            inputs: [
-              {
-                analyses: ["size"],
-                compression: "gzip",
-                directory: "../..",
-                exclude: [],
-                include: ["dist/**/*.js"],
-                name: "Compiled JavaScript",
-              },
-            ],
+            inputs: [{ name: "Compiled JavaScript" }],
             limits: [],
-            outputs: [
-              {
-                custom: [
-                  {
-                    color: "166534",
-                    comment: undefined,
-                    group: "typescript",
-                    label: "Service Files",
-                    patterns: ["**/*.service.ts"],
-                  },
-                ],
-                indentation: 2,
-                path: "codometer-report.json",
-                type: "json",
-              },
-            ],
             python: { command: "uv run python" },
-          } satisfies ResolvedCodometerConfiguration,
+          } satisfies ListedConfiguration,
           directory: "packages/logging",
           error: undefined,
           path: "packages/logging/codometer.config.ts",
@@ -217,15 +188,12 @@ describe(RenderConfigurationService, () => {
         {
           configuration: {
             custom: [],
-            defaultInput: undefined,
             exclude: [],
             excludeFrom: [],
-            format: "markdown",
             inputs: [],
             limits: [],
-            outputs: [],
             python: { command: "python3" },
-          } satisfies ResolvedCodometerConfiguration,
+          } satisfies ListedConfiguration,
           directory: "packages/bare",
           error: undefined,
           path: "packages/bare/codometer.config.ts",
@@ -254,5 +222,56 @@ describe(RenderConfigurationService, () => {
     });
 
     expect(document).toContain("Could not be read: unknown error");
+  });
+
+  describe("toLimitRows", () => {
+    it("renders a size limit as bytes and a count limit as a count", () => {
+      const rows = service.toLimitRows([
+        {
+          configuration: {
+            custom: [],
+            exclude: [],
+            excludeFrom: [],
+            inputs: [],
+            limits: [
+              {
+                label: undefined,
+                metric: "Compiled JavaScript.size",
+                severity: "fail",
+                value: 6000,
+              },
+              {
+                label: "Lines",
+                metric: "codebase.linesOfCode",
+                severity: "warn",
+                value: 20,
+              },
+            ],
+            python: { command: "python" },
+          },
+          directory: "packages/logging",
+          error: undefined,
+          path: "packages/logging/codometer.config.ts",
+        },
+      ]);
+
+      expect(rows.map((row) => [row.label, row.value])).toStrictEqual([
+        ["—", "6.00 kB"],
+        ["Lines", "20"],
+      ]);
+    });
+
+    it("contributes no rows for a configuration that failed to load", () => {
+      expect(
+        service.toLimitRows([
+          {
+            configuration: undefined,
+            directory: "packages/broken",
+            error: "Cannot find module",
+            path: "packages/broken/codometer.config.ts",
+          },
+        ]),
+      ).toStrictEqual([]);
+    });
   });
 });

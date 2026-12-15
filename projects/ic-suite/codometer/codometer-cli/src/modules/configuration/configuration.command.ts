@@ -1,10 +1,8 @@
 import path from "node:path";
 
+import { ConfigurationListingService } from "@codometer/core";
 import { ConfigurationService as CodometerConfigurationService } from "@codometer/input";
-import {
-  ConfigurationListingService,
-  RenderConfigurationService,
-} from "@codometer/output";
+import { RenderConfigurationService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -140,7 +138,7 @@ export class ConfigurationCommand extends CommandRunner {
     const document = this.renderConfigurationService.render({
       described,
       format,
-      limitRows: this.configurationService.toLimitRows(described),
+      limitRows: this.renderConfigurationService.toLimitRows(described),
       limitsOnly: options.limits === true,
       rootError,
     });

@@ -1,27 +1,20 @@
 import path from "node:path";
 
-import { DiscoveryService } from "@codometer/core";
 import {
   ConfigurationService as CodometerConfigurationService,
   DEFAULT_EXCLUDE_GLOBS,
 } from "@codometer/input";
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
-import { RenderFormatService } from "../render/render-format.service";
-
-import {
-  ABSENT_LABEL,
-  SIZE_METRIC_SUFFIX,
-} from "./configuration-listing.constants";
+import { DiscoveryService } from "../../discovery.service";
 
 import type {
-  ConfiguredDirectory,
-  ConfiguredLimitRow,
   ConfiguredTree,
   DescribeConfigurationsArguments,
   DiscoveredConfigurationFiles,
   WalkExclusions,
 } from "./configuration-listing.types";
+import type { ConfiguredDirectory } from "@codometer/output";
 
 /**
  * Finds every codometer configuration in a tree and what each one holds. Never measures, so it runs in milliseconds.
@@ -35,8 +28,6 @@ export class ConfigurationListingService {
   constructor(
     private readonly configurationService: CodometerConfigurationService,
     private readonly discoveryService: DiscoveryService,
-    @Inject(RenderFormatService)
-    private readonly formatService: RenderFormatService,
   ) {}
 
   // 🔐 Private Fields
@@ -73,15 +64,6 @@ export class ConfigurationListingService {
         path: args.file,
       };
     }
-  }
-
-  /**
-   * Renders a limit with its metric's unit. Only size analysis produces a `.size` metric, so the suffix is a sound test.
-   */
-  private formatLimitValue(metric: string, value: number): string {
-    return metric.endsWith(SIZE_METRIC_SUFFIX)
-      ? this.formatService.formatBytes(value)
-      : this.formatService.formatCount(value);
   }
 
   /**
@@ -155,21 +137,5 @@ export class ConfigurationListingService {
         .toSorted((first, second) => first.localeCompare(second)),
       rootError: exclusions.error,
     };
-  }
-
-  /** Flattens every configured limit into one row per limit, in walk order. */
-  public toLimitRows(
-    described: readonly ConfiguredDirectory[],
-  ): ConfiguredLimitRow[] {
-    return described.flatMap((entry) =>
-      (entry.configuration?.limits ?? []).map((limit) => ({
-        directory: entry.directory,
-        label: limit.label ?? ABSENT_LABEL,
-        metric: limit.metric,
-        path: entry.path,
-        severity: limit.severity,
-        value: this.formatLimitValue(limit.metric, limit.value),
-      })),
-    );
   }
 }

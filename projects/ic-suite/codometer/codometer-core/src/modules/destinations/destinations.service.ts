@@ -1,24 +1,26 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { REPOSITORY_ROOT_MARKERS } from "@codometer/input";
 import {
   DEFAULT_JSON_INDENTATION,
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
-  REPOSITORY_ROOT_MARKERS,
-} from "@codometer/input";
+} from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
-import type { MeasurementScope } from "../markdown/markdown.types";
 import type {
   ListOutputPathsArguments,
   ResolveDestinationsArguments,
   ResolveDestinationsResult,
+} from "./destinations.types";
+import type { ResolvedCodometerOutput } from "@codometer/input";
+import type {
+  MeasurementScope,
   ResolvedJsonDestination,
   ResolvedMarkdownDestination,
   RunDestinations,
-} from "./destinations.types";
-import type { ResolvedCodometerOutput } from "@codometer/input";
+} from "@codometer/output";
 
 /**
  * Resolves which file each of a run's outputs lands in. Kept apart from the command so it can be tested without a measurement.
@@ -118,7 +120,6 @@ export class DestinationsService {
         endMarker: configured?.endMarker ?? DEFAULT_MARKDOWN_END_MARKER,
         path: this.resolvePath(args.workingDirectory, outputMarkdown),
         startMarker: configured?.startMarker ?? DEFAULT_MARKDOWN_START_MARKER,
-        type: "markdown",
         write: configured?.write,
       };
     }
@@ -144,7 +145,6 @@ export class DestinationsService {
       endMarker: configured.endMarker,
       path: this.resolvePath(args.workingDirectory, configured.path),
       startMarker: configured.startMarker,
-      type: "markdown",
       write: configured.write,
     };
   }

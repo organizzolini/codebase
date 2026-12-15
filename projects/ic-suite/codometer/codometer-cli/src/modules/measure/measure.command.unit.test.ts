@@ -1,16 +1,16 @@
 import path from "node:path";
 
-import { MeasureService } from "@codometer/core";
+import {
+  DestinationsService,
+  MeasureService,
+  ReportService,
+} from "@codometer/core";
 import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import {
   buildCodeStatistics,
   throwUnknown,
 } from "@codometer/interface/testing";
-import {
-  DeliveryService,
-  DestinationsService,
-  ReportService,
-} from "@codometer/output";
+import { DeliveryService } from "@codometer/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { Test } from "@nestjs/testing";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";

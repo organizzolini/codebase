@@ -44,6 +44,15 @@ const markdownOutput = {
   write: undefined,
 };
 
+/** What `markdownOutput` resolves to, before its path is made absolute. */
+const markdownDestination = {
+  custom: [],
+  description: "Repository statistics.",
+  endMarker: "<!-- END -->",
+  startMarker: "<!-- START -->",
+  write: undefined,
+};
+
 const jsonOutput = {
   custom: [],
   indentation: 4,
@@ -95,7 +104,7 @@ describe(DestinationsService, () => {
       expect(errors).toStrictEqual([]);
       expect(destinations).toStrictEqual({
         json: undefined,
-        markdown: { ...markdownOutput, path: "/repo/README.md" },
+        markdown: { ...markdownDestination, path: "/repo/README.md" },
       });
     });
 
@@ -235,7 +244,7 @@ describe(DestinationsService, () => {
       });
 
       expect(consoleMarkdown).toStrictEqual({
-        ...markdownOutput,
+        ...markdownDestination,
         path: "/repo/README.md",
       });
     });

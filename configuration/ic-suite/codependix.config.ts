@@ -549,6 +549,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codometer-core",
             "name:codometer-input",
             "name:codometer-interface",
+            "name:codometer-output",
             "name:configuration",
             "name:observability",
             "name:testing",
@@ -563,8 +564,6 @@ const codependixConfiguration: CodependixConfiguration = {
         name: "codometer-output-layer",
         to: {
           tags: [
-            "name:codometer-core",
-            "name:codometer-input",
             "name:codometer-interface",
             "name:configuration",
             "name:observability",

@@ -3,6 +3,9 @@ import path from "node:path";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
   InvalidConfigurationError,
   InvalidLimitValueError,
   UnknownConfigurationFileTypeError,
@@ -17,10 +20,7 @@ import {
   DEFAULT_INPUT_COMPRESSION,
   DEFAULT_INPUT_DIRECTORY,
   DEFAULT_INPUT_NAME,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_LIMIT_SEVERITY,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_PYTHON_COMMAND,
 } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";

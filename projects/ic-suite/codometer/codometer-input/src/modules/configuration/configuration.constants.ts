@@ -75,15 +75,6 @@ export const LIMIT_UNIT_MULTIPLIERS: ReadonlyMap<string, number> = new Map([
 /** Splits a limit into number and unit, rejecting trailing text. */
 export const LIMIT_VALUE_PATTERN = /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i;
 
-/** Spaces used to indent the JSON report when a configuration names none. */
-export const DEFAULT_JSON_INDENTATION = 2;
-
-/** Closing marker of the generated badge block. */
-export const DEFAULT_MARKDOWN_END_MARKER = "<!-- codometer:end -->";
-
-/** Opening marker of the generated badge block. */
-export const DEFAULT_MARKDOWN_START_MARKER = "<!-- codometer:start -->";
-
 /** Python interpreter when none is named; managed environments override it. */
 export const DEFAULT_PYTHON_COMMAND = "python3";
 
