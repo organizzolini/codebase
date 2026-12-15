@@ -13,7 +13,7 @@ export interface OpenEntry {
    */
   isClosed: boolean;
   /**
-   * Whether it speaks for every group of the place.
+   * Whether it speaks for every group of the place, or of one level there.
    */
   isEveryGroup: boolean;
   /**
@@ -25,4 +25,4 @@ export interface OpenEntry {
 /**
  * The kinds of place whose groups open on their own.
  */
-export type PlaceKind = "all-day" | "day" | "month" | "week";
+export type PlaceKind = "all-day" | "block" | "day" | "month" | "week";

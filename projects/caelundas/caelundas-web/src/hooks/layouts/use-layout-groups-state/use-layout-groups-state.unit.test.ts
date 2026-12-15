@@ -495,10 +495,16 @@ describe(useLayoutGroupsState, () => {
 
       expect([...opened.expanded]).toStrictEqual(["/0:a", "w2026-12-13/*"]);
       expect(opened.touched).toBe(true);
-      expect(
-        reduceLayoutGroups(opened, { levels: [0], type: "collapse-all" })
-          .expanded.size,
-      ).toBe(0);
+
+      const closed = reduceLayoutGroups(opened, {
+        levels: [0],
+        type: "collapse-all",
+      });
+
+      expect(getCollapseActions(closed, [0])).toStrictEqual({
+        canCollapse: false,
+        canExpand: true,
+      });
     });
 
     it("is the same state when filling finds every place chosen", () => {

@@ -11,6 +11,7 @@ import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
 } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { LAYOUT_NAMES } from "../../../../../hooks/layouts/use-layout-parameters/layout-names.constants";
 
 import { GroupStrip } from "./group-strip";
 
@@ -334,7 +335,7 @@ describe(GroupStrip, () => {
     },
   );
 
-  it.each(["table", "timeline"] as const)(
+  it.each(LAYOUT_NAMES)(
     "puts Collapse all and Expand all in each facet's menu in the %s, as the groups allow",
     async (layout) => {
       const collapseAll = vi.fn();

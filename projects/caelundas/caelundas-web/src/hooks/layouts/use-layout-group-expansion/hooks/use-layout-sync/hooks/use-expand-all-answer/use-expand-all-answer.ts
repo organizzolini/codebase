@@ -30,6 +30,12 @@ export function useExpandAllAnswer(
     }
 
     answered.current = expansion.serial;
+
+    // A layout that reads no groups has every one it draws registered, and open already.
+    if (levelCount === 0) {
+      return;
+    }
+
     void expandAll(TOP_LEVEL, expandDepth(levelCount, TOP_LEVEL)).then(
       (ids) => {
         // The level of a group is its number of `/<n>:` segments less one.

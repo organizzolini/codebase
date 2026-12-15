@@ -31,6 +31,29 @@ describe(useExpandAllAnswer, () => {
     expect(expandAll).toHaveBeenCalledWith("", 4);
   });
 
+  it("reads nothing for a layout that reads no groups, then or once it reads them", () => {
+    const expandAll = vi
+      .fn<(parent: string, depth: number) => Promise<string[]>>()
+      .mockResolvedValue([]);
+    const open = vi.fn<(ids: readonly string[]) => void>();
+    const { rerender } = renderHook(
+      (shown: { expansion: ExpansionRequest | null; levelCount: number }) => {
+        useExpandAllAnswer({ expandAll, open, ...shown });
+      },
+      {
+        initialProps: {
+          expansion: null as ExpansionRequest | null,
+          levelCount: 0,
+        },
+      },
+    );
+
+    rerender({ expansion: { levels: [0], serial: 1 }, levelCount: 0 });
+    rerender({ expansion: { levels: [0], serial: 1 }, levelCount: 2 });
+
+    expect(expandAll).not.toHaveBeenCalled();
+  });
+
   it("does not answer an Expand all made before it mounted", () => {
     const expandAll = vi
       .fn<(parent: string, depth: number) => Promise<string[]>>()

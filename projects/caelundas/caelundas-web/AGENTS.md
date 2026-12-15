@@ -378,9 +378,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   key (`groupColors`), else its parent's, and none when neither has one. Pills show the group's icon, name and count
   and open in place, each card on its own: an entry of the link's `open` names the place it is open
   in (`open-places.utilities.ts`), a month's day (`2026-12-15`), a column of the all-day row
-  (`a2026-12-15`), a week's bar (`w` and its Sunday) or the month's (`m` and its first day), then the
-  group, with `!` before one closed there and `/*` for the whole place. An entry with no place, as
+  (`a2026-12-15`), an hour-grid block (`b` and its first event's id), a week's bar (`w` and its Sunday) or the month's (`m` and its first day), then the
+  group, with `!` before one closed there, `/*` for the whole place and `/1:*` for one level of it. An entry with no place, as
   Expand all and the other layouts write, is open everywhere a place has no choice of its own.
+  Expand all and Collapse all are in each Group facet's menu in every layout, for that facet's level:
+  a layout registers the groups it draws (`useLayoutSync`; the week and day, which read none, make theirs from
+  their events), and the menu offers what those allow, so no layout is named there.
   The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,
@@ -437,7 +440,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   event in several groups is drawn in each group's block, except that one alone in
   a group's run but merged with others in another group's run is drawn only in the
   merged block (`useMergeRuns`). Open
-  in place (`EventGroupCalendarBlock`; closed is the default), its events are drawn as a
+  in place (`EventGroupCalendarBlock`; closed is the default, and the link's `open` keeps it as `b` and its first event's id), its events are drawn as a
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text
   truncated, with the start and end in the card when it fits and always in its
@@ -463,7 +466,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each level by its parent id, and reads `eventPage` with a `parent` for an open leaf's events; it
   sends no whole-tree request (`eventGroups` is gone from the web's operations). Nothing is open
   at first: the open ids live in `LayoutGroupsContext`, written to the link's `open` and shared by every
-  layout (`useLayoutOpen`, whose `read` names the groups to read, with no place), and `useLayoutSync` registers the groups read, answers Expand all with one read of
+  layout (`useLayoutOpen`, whose `read` names the groups to read, with no place), and `useLayoutSync` registers the groups drawn, answers Expand all with one read of
   every level beneath the top, and hands the top level's page to the page strip. A failed read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
   what is drawn. Each layout reads what it draws: the table's rows and the timeline's bars from the

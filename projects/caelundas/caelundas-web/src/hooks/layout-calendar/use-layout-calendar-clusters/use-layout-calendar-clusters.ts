@@ -29,6 +29,7 @@ export function useLayoutCalendarClusters(
     groupColors,
     grouping,
     layout,
+    opening,
     timeZone,
     tuning,
   } = properties;
@@ -86,9 +87,11 @@ export function useLayoutCalendarClusters(
 
   const { expanded, handleEventClick, shown } = useOpenBlocks({
     events: clustered.events,
+    groups: clustered.groups,
     // Each level a link names past the first nests a header inside the block.
     levels: Math.max(grouping.length - 1, 0),
     members: clustered.members,
+    opening,
     placeSpans,
   });
 

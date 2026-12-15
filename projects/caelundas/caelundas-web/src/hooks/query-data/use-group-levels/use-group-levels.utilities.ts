@@ -20,6 +20,7 @@ import type {
   GroupLevelsStore,
   LoadedEvents,
   LoadedLevel,
+  RegisteredGroup,
 } from "./use-group-levels.types";
 
 // 🌎 Public Functions
@@ -123,9 +124,9 @@ export function findMissing(
 }
 
 /**
- * The id and level of every group loaded, at every level, in the order of the tree.
+ * The id and level of every group a layout draws, at every level, in the order of the tree.
  */
-export function listLoadedGroups(groups: readonly LoadedGroup[]): {
+export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   ids: string[];
   levels: number[];
 } {

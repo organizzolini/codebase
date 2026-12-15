@@ -1,6 +1,8 @@
 import {
   CLOSED_PREFIX,
   EVERY_GROUP,
+  EVERY_GROUP_ENTRY,
+  GROUP_LEVEL,
   OPEN_ENTRY,
   PLACE_PREFIXES,
 } from "./open-places.constants";
@@ -10,7 +12,7 @@ import type { OpenEntry, PlaceKind } from "./open-places.types";
 // 🌎 Public Functions
 
 /**
- * The open ids with every place's own choices at some levels dropped, and its whole-place choice when it says the opposite.
+ * The open ids once every place opens or closes some levels; a whole place that says the opposite keeps its others.
  */
 export function clearPlaces(
   open: ReadonlySet<string>,
@@ -18,15 +20,23 @@ export function clearPlaces(
   isOpen: boolean,
 ): Set<string> {
   const kept = new Set<string>();
+  const prefix = isOpen ? "" : CLOSED_PREFIX;
 
   // The ids are read here rather than by readOpenEntry, which keeps the call stacks shallow.
   for (const id of open) {
-    const isCleared = id.endsWith(EVERY_GROUP)
-      ? id.startsWith(CLOSED_PREFIX) === isOpen
-      : levels.includes(id.split(/\/\d+:/u).length - 2);
+    const place = id.replace(OPEN_ENTRY, "$2");
 
-    if (id.replace(OPEN_ENTRY, "$2") === "" || !isCleared) {
+    if (
+      place === "" ||
+      !levels.includes(Number(id.replace(GROUP_LEVEL, "$1")))
+    ) {
       kept.add(id);
+    }
+
+    if (id.endsWith(EVERY_GROUP) && id.startsWith(CLOSED_PREFIX) === isOpen) {
+      for (const level of levels) {
+        kept.add(`${prefix}${place}/${String(level)}:*`);
+      }
     }
   }
 
@@ -40,27 +50,31 @@ export function findPlaces(
   open: ReadonlySet<string>,
   levels: readonly number[],
 ): { hasClosed: boolean; hasOpen: boolean } {
-  let hasClosed = false;
-  let hasOpen = false;
+  const found = new Set<boolean>();
 
+  // One loop rather than a helper, which keeps the call stacks shallow.
   for (const id of open) {
-    const isWithin =
-      id.endsWith(EVERY_GROUP) ||
-      levels.includes(id.split(/\/\d+:/u).length - 2);
+    const isClosed = id.startsWith(CLOSED_PREFIX);
+    const place = id.replace(OPEN_ENTRY, "$2");
 
-    if (isWithin && id.replace(OPEN_ENTRY, "$2") !== "") {
-      const isClosed = id.startsWith(CLOSED_PREFIX);
+    for (const level of levels) {
+      const entry = `${isClosed ? "" : CLOSED_PREFIX}${place}/${String(level)}:*`;
+      // A whole place speaks for the levels it has no opposite entry for.
+      const isWithin = id.endsWith(EVERY_GROUP)
+        ? !open.has(entry)
+        : Number(id.replace(GROUP_LEVEL, "$1")) === level;
 
-      hasClosed ||= isClosed;
-      hasOpen ||= !isClosed;
+      if (isWithin && place !== "") {
+        found.add(isClosed);
+      }
     }
   }
 
-  return { hasClosed, hasOpen };
+  return { hasClosed: found.has(true), hasOpen: found.has(false) };
 }
 
 /**
- * Whether a group is open in a place: by its own choice there, else the whole place's, else everywhere's.
+ * Whether a group is open in a place: by its own choice there, else its level's, else the whole place's, else everywhere's.
  */
 export function isOpenAt(
   open: ReadonlySet<string>,
@@ -68,7 +82,11 @@ export function isOpenAt(
   groupId: string,
 ): boolean {
   if (place !== "") {
-    for (const id of [groupId, EVERY_GROUP]) {
+    for (const id of [
+      groupId,
+      groupId.replace(GROUP_LEVEL, "/$1:*"),
+      EVERY_GROUP,
+    ]) {
       if (open.has(`${place}${id}`)) {
         return true;
       }
@@ -115,7 +133,7 @@ export function readOpenEntry(id: string): OpenEntry {
   return {
     groupId,
     isClosed: closed !== "",
-    isEveryGroup: groupId === EVERY_GROUP,
+    isEveryGroup: EVERY_GROUP_ENTRY.test(groupId),
     place,
   };
 }
@@ -168,10 +186,10 @@ export function setPlaces(
 }
 
 /**
- * The name of a place whose groups open on their own: a day's cell or all-day column, a week's bar or a month's.
+ * The name of a place whose groups open on their own; an hour-grid block goes by its first event.
  */
-export function toPlace(kind: PlaceKind, day: string): string {
-  return `${PLACE_PREFIXES[kind]}${day}`;
+export function toPlace(kind: PlaceKind, name: string): string {
+  return `${PLACE_PREFIXES[kind]}${name}`;
 }
 
 // 🔏 Private Functions

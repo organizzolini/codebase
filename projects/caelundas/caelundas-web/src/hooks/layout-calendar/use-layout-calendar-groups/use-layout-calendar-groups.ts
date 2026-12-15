@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import { createEventGroupFields } from "../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { useKeptGroups } from "../../query-data/use-kept-groups/use-kept-groups";
 
 import type {
   UseLayoutCalendarGroupsProperties,
@@ -15,10 +16,12 @@ import type {
 export function useLayoutCalendarGroups(
   properties: Readonly<UseLayoutCalendarGroupsProperties>,
 ): UseLayoutCalendarGroupsResult {
-  const { colorOf, dispatch, expanded, facets, groupColors, grouping, groups } =
+  const { colorOf, dispatch, expanded, facets, groupColors, grouping } =
     properties;
 
   // 🪝 Hooks
+  // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
+  const { groups } = useKeptGroups(properties.groups);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const setPlaces = useCallback(
     (places: readonly string[], isOpen: boolean, isFilling = false): void => {

@@ -38,6 +38,31 @@ function openGroups(...ids: string[]): string {
 }
 
 /**
+ * Picks an action of the Body facet's menu in the Group strip.
+ */
+async function pickBodyAction(name: string): Promise<void> {
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Body options" }, BUILDER_WAIT),
+  );
+  fireEvent.click(await screen.findByRole("menuitem", { name }, BUILDER_WAIT));
+}
+
+/**
+ * Whether each group pill on the page is open, once; an hour-grid block's own pill names no state.
+ */
+function readOpenStates(): Set<null | string> {
+  return new Set(
+    screen
+      .getAllByTestId("calendar-group-pill")
+      .filter(
+        (pill) =>
+          pill.closest('[data-testid="event-group-calendar-block"]') === null,
+      )
+      .map((pill) => pill.getAttribute("aria-expanded")),
+  );
+}
+
+/**
  * What a cell's group pills say, in order.
  */
 function readPills(cell: HTMLElement): (null | string)[] {
@@ -514,5 +539,50 @@ describe("calendar layouts read their groups one level at a time", () => {
         ).toStrictEqual(["Mars3", "Simple3"]);
       }, BUILDER_WAIT);
     });
+  });
+
+  describe("the Group menu's Expand all and Collapse all", () => {
+    it.each(["month", "week", "day"])(
+      "open and close every card on the page in the %s",
+      async (layout) => {
+        await renderCalendarRoute(
+          `/?layout=${layout}&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+          {
+            api: {
+              events: [
+                ...FIXTURE_EVENTS,
+                ...createBusyEvents("2026-03-04T14:00:00.000Z", 12),
+              ],
+            },
+          },
+        );
+        await screen.findAllByTestId(
+          "calendar-group-pill",
+          undefined,
+          BUILDER_WAIT,
+        );
+
+        await pickBodyAction("Expand all");
+        await waitFor(() => {
+          expect(readOpenStates()).toStrictEqual(new Set(["true"]));
+        }, BUILDER_WAIT);
+
+        // The hour grid's blocks are cards too.
+        expect(
+          screen.queryAllByTestId("calendar-group-block-body"),
+        ).toHaveLength(
+          screen.queryAllByTestId("event-group-calendar-block").length,
+        );
+
+        await pickBodyAction("Collapse all");
+        await waitFor(() => {
+          expect(readOpenStates()).toStrictEqual(new Set(["false"]));
+        }, BUILDER_WAIT);
+
+        expect(
+          screen.queryAllByTestId("calendar-group-block-body"),
+        ).toHaveLength(0);
+      },
+    );
   });
 });

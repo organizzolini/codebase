@@ -4,6 +4,7 @@ import type { CalendarEventRecord } from "../../../components/querying/query-bar
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { ClusterTuning } from "./calendar-clusters.types";
+import type { UseOpenBlocksProperties } from "./hooks/use-open-blocks/use-open-blocks.types";
 import type { EventCalendarOccurrence } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -27,6 +28,10 @@ export interface UseLayoutCalendarClustersProperties {
    */
   grouping: readonly EventGroupLevelInput[];
   layout: LayoutName;
+  /**
+   * The open groups the calendar shares, and what toggles one in a place.
+   */
+  opening: UseOpenBlocksProperties["opening"];
   timeZone: string;
   /**
    * How close, and how many, events merge; none when the layout merges nothing, as the month does.

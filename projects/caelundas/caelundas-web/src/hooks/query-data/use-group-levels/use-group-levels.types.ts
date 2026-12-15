@@ -68,6 +68,15 @@ export interface LoadedLevel {
 }
 
 /**
+ * What the open groups' state needs of a group a layout draws.
+ */
+export interface RegisteredGroup {
+  children: null | readonly RegisteredGroup[];
+  id: string;
+  level: number;
+}
+
+/**
  * The loaded group tree and what a layout needs to load more.
  */
 export interface UseGroupLevelsResult {

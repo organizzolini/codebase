@@ -6,8 +6,8 @@ import { INITIAL_LAYOUT_GROUPS } from "../../use-layout-group-expansion.constant
 import { useLayoutSync } from "./use-layout-sync";
 
 import type { PageData } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
-import type { UseGroupLevelsResult } from "../../../../query-data/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../use-layout-group-expansion.types";
+import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
 
 const PAGE: PageData = { count: 2, limit: 1, page: 1, total: 2 };
 const QUERY = { days: ["2026-03-01", "2026-03-31"] } as const;
@@ -16,15 +16,10 @@ describe(useLayoutSync, () => {
   it("registers the groups read, and hands up the top level's page", () => {
     const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
     const onPageChange = vi.fn<(page: PageData) => void>();
-    const levels: UseGroupLevelsResult = {
-      error: null,
+    const levels: UseLayoutSyncProperties["levels"] = {
       expandAll: vi.fn(),
       groups: [],
-      isLoading: false,
-      loadMore: vi.fn(),
-      loadMoreEvents: vi.fn(),
       pages: new Map([["", PAGE]]),
-      retry: vi.fn(),
     };
 
     renderHook(() => {
@@ -48,14 +43,9 @@ describe(useLayoutSync, () => {
     renderHook(() => {
       useLayoutSync({
         levels: {
-          error: null,
           expandAll: vi.fn(),
           groups: null,
-          isLoading: true,
-          loadMore: vi.fn(),
-          loadMoreEvents: vi.fn(),
           pages: new Map(),
-          retry: vi.fn(),
         },
         onPageChange,
         open: {

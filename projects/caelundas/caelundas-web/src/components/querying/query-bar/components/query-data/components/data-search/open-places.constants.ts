@@ -15,6 +15,16 @@ export const CLOSED_PREFIX = "!";
 export const EVERY_GROUP = "/*";
 
 /**
+ * What tells a whole place's entries: of every level, or of one.
+ */
+export const EVERY_GROUP_ENTRY = /\/(?:\d+:)?\*$/u;
+
+/**
+ * A group's level, read from its id's last part.
+ */
+export const GROUP_LEVEL = /^.*\/(\d+):.*$/u;
+
+/**
  * An open id's parts: whether it closes, its place, then its group.
  */
 export const OPEN_ENTRY = /^(!?)(.*?)(\/(?:\d+:.*|\*))$/u;
@@ -24,6 +34,7 @@ export const OPEN_ENTRY = /^(!?)(.*?)(\/(?:\d+:.*|\*))$/u;
  */
 export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
   "all-day": "a",
+  block: "b",
   day: "",
   month: "m",
   week: "w",

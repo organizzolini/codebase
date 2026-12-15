@@ -27,10 +27,11 @@ function toggleAt(
 
 describe("open places", () => {
   it("names each kind of place apart for the same day", () => {
-    const kinds = ["all-day", "day", "month", "week"] as const;
+    const kinds = ["all-day", "block", "day", "month", "week"] as const;
 
     expect(kinds.map((kind) => toPlace(kind, DAY))).toStrictEqual([
       "a2026-12-15",
+      "b2026-12-15",
       "2026-12-15",
       "m2026-12-15",
       "w2026-12-15",
@@ -58,6 +59,14 @@ describe("open places", () => {
 
     it("reads a whole place", () => {
       expect(readOpenEntry(`${DAY}/*`)).toMatchObject({
+        isEveryGroup: true,
+        place: DAY,
+      });
+    });
+
+    it("reads a whole level of a place", () => {
+      expect(readOpenEntry(`!${DAY}/1:*`)).toMatchObject({
+        isClosed: true,
         isEveryGroup: true,
         place: DAY,
       });
@@ -132,16 +141,67 @@ describe("open places", () => {
       ARIES,
     ]);
 
-    it("drops what would keep a group closed when all open", () => {
+    it("drops or overrules what would keep a group closed when all open", () => {
       expect(clearPlaces(open, [0], true)).toStrictEqual(
-        new Set([`${DAY}${SATURN}`, `${OTHER_DAY}/*`, ARIES]),
+        new Set([
+          `!${DAY}/*`,
+          `${DAY}${SATURN}`,
+          `${DAY}/0:*`,
+          `${OTHER_DAY}/*`,
+          ARIES,
+        ]),
       );
     });
 
-    it("drops what would keep a group open when all close", () => {
+    it("drops or overrules what would keep a group open when all close", () => {
       expect(clearPlaces(open, [0, 1], false)).toStrictEqual(
-        new Set([`!${DAY}/*`, ARIES]),
+        new Set([
+          `!${DAY}/*`,
+          `!${OTHER_DAY}/0:*`,
+          `!${OTHER_DAY}/1:*`,
+          `${OTHER_DAY}/*`,
+          ARIES,
+        ]),
       );
+    });
+  });
+
+  describe("a whole place, one level at a time", () => {
+    it("closes the groups of one level and leaves the others open", () => {
+      const closed = clearPlaces(new Set([`${DAY}/*`]), [1], false);
+
+      expect(isOpenAt(closed, DAY, ARIES)).toBe(true);
+      expect(isOpenAt(closed, DAY, SATURN)).toBe(false);
+      expect(findPlaces(closed, [1])).toStrictEqual({
+        hasClosed: true,
+        hasOpen: false,
+      });
+      expect(findPlaces(closed, [0])).toStrictEqual({
+        hasClosed: false,
+        hasOpen: true,
+      });
+    });
+
+    it("opens the groups of one level and leaves the others closed", () => {
+      const open = clearPlaces(new Set([`!${DAY}/*`]), [0], true);
+
+      expect(isOpenAt(open, DAY, ARIES)).toBe(true);
+      expect(isOpenAt(open, DAY, SATURN)).toBe(false);
+    });
+
+    it("goes back to the whole place's choice, keeping no more than one entry a level", () => {
+      const closed = clearPlaces(new Set([`${DAY}/*`]), [0, 1], false);
+
+      expect(clearPlaces(closed, [0, 1], false)).toStrictEqual(closed);
+      expect(clearPlaces(closed, [0, 1], true)).toStrictEqual(
+        new Set([`${DAY}/*`]),
+      );
+    });
+
+    it("lets one group open after its level closed", () => {
+      const closed = clearPlaces(new Set([`${DAY}/*`]), [0], false);
+
+      expect(isOpenAt(toggleAt(closed, DAY, ARIES), DAY, ARIES)).toBe(true);
     });
   });
 

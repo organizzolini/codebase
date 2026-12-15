@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+
 import { useLayoutCalendarGroups } from "../../../hooks/layout-calendar/use-layout-calendar-groups/use-layout-calendar-groups";
 import { useLayoutCalendar } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar";
 import { toCalendarQuery } from "../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.utilities";
@@ -5,8 +7,8 @@ import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion
 import { useLayoutPaging } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
-import { useKeptGroups } from "../../../hooks/query-data/use-kept-groups/use-kept-groups";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
+import { toKeyedGroups } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
@@ -40,6 +42,7 @@ export function LayoutCalendar(
     anchor,
     className,
     colorOf,
+    events,
     facets = NO_FACETS,
     filter,
     groupColors,
@@ -58,22 +61,40 @@ export function LayoutCalendar(
   const open = useLayoutOpen(layout === "month");
   const query = toCalendarQuery({ anchor, filter, grouping, layout, sort });
   const levels = useGroupLevels(query, open.read, open.prune);
-  useLayoutSync({ levels, onPageChange, open, query });
   useLayoutPaging({ ...levels, open: open.read });
-  // The groups last read stay drawn while a changed query reads its top level again, so the cells stay in place.
-  const { groups } = useKeptGroups(levels.groups);
-  const shared = useLayoutCalendarGroups({
+  const { value: shared } = useLayoutCalendarGroups({
     colorOf,
     dispatch: open.dispatch,
     expanded: open.state.expanded,
     facets,
     groupColors,
     grouping,
-    groups,
+    groups: levels.groups,
+  });
+  const { fields, groups } = shared;
+  // The week and day read no groups: theirs are made from the events they draw.
+  const drawn = useMemo(
+    () =>
+      layout === "month"
+        ? (groups ?? [])
+        : toKeyedGroups(events, {
+            colorOf: undefined,
+            colors: undefined,
+            fields,
+            grouping,
+          }),
+    [events, fields, grouping, groups, layout],
+  );
+  useLayoutSync({
+    levels: { ...levels, groups: drawn },
+    onPageChange,
+    open,
+    query,
   });
   const calendar = useLayoutCalendar({
     ...properties,
-    fields: shared.value.fields,
+    fields,
+    opening: shared,
   });
 
   // 🏗 Setup
@@ -99,7 +120,7 @@ export function LayoutCalendar(
         onRetry={levels.retry}
         subject="calendar"
       />
-      <CalendarGroupsContext value={shared.value}>
+      <CalendarGroupsContext value={shared}>
         {layout === "month" ? (
           <LayoutCalendarMonth
             anchor={anchor}

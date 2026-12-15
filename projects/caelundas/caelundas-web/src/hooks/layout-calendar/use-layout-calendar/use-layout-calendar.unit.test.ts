@@ -8,6 +8,7 @@ import type { UseLayoutCalendarProperties } from "./use-layout-calendar.types";
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const NO_FIELDS: UseLayoutCalendarProperties["fields"] = [];
 const EVENTS: UseLayoutCalendarProperties["events"] = [];
+const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
 const GROUPING: NonNullable<UseLayoutCalendarProperties["grouping"]> = [];
 
 function setup(
@@ -27,6 +28,7 @@ function setup(
       fields: NO_FIELDS,
       grouping: GROUPING,
       layout,
+      opening: OPENING,
       timeZone: "UTC",
     }),
   );
@@ -42,6 +44,7 @@ describe(useLayoutCalendar, () => {
         fields: NO_FIELDS,
         grouping: GROUPING,
         layout: "week",
+        opening: OPENING,
         timeZone: "UTC",
       }),
     );
