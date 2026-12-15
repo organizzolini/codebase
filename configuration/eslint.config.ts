@@ -553,6 +553,7 @@ const MODULE_BOUNDARIES = {
     // intra-package import that no rule polices; accepted.
     {
       onlyDependOnLibsWithTags: [
+        "name:conformetry-core",
         "name:conformetry-input",
         "name:conformetry-interface",
         "name:conformetry-output",
