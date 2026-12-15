@@ -78,9 +78,15 @@ export class LimitsCommand extends CommandRunner {
     options: LimitsCommandOptions,
   ): Promise<void> {
     try {
-      const rows = await this.limitsService.list({
-        config: options.config,
-        workspaceRoot: process.cwd(),
+      const { declaringProjectCount, projectCount, rows } =
+        await this.limitsService.list({
+          config: options.config,
+          workspaceRoot: process.cwd(),
+        });
+
+      this.logger.info("🔬 Listed every project's limits", undefined, {
+        declaringProjectCount,
+        projectCount,
       });
 
       process.stdout.write(`${this.renderLimitsService.render(rows)}\n`);

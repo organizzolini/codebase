@@ -9,6 +9,15 @@ export type LimitName =
   | "maximumDomBreadth"
   | "maximumDomDepth";
 
+/** What listing the limits found: every row, and how many projects it walked and read. */
+export interface LimitsListing {
+  /** Projects whose own configuration file declared anything. */
+  readonly declaringProjectCount: number;
+  /** Projects the walk found. */
+  readonly projectCount: number;
+  readonly rows: readonly ProjectLimitRow[];
+}
+
 /** Arguments for listing every project's limits. */
 export interface ListLimitsArguments {
   /** Path to the workspace configuration file. */

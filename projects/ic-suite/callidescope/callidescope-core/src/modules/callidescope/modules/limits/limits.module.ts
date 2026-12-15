@@ -1,8 +1,6 @@
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
-import { LoggerModule } from "@codebase/observability";
-
 import { WorkspaceModule } from "../../../workspace/workspace.module";
 
 import { LimitsService } from "./limits.service";
@@ -17,7 +15,7 @@ import { LimitsService } from "./limits.service";
 @Module({
   controllers: [],
   exports: [LimitsService],
-  imports: [ConfigurationModule, LoggerModule, WorkspaceModule],
+  imports: [ConfigurationModule, WorkspaceModule],
   providers: [LimitsService],
 })
 export class LimitsModule {}

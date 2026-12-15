@@ -23,6 +23,9 @@ import type {
 /** The workspace configuration every run must be pointed at with `--config`. */
 const CONFIGURATION_PATH = "callidescope.config.ts";
 
+/** A listing that found nothing, for tests that care about what the command does with it. */
+const EMPTY_LISTING = { declaringProjectCount: 0, projectCount: 0, rows: [] };
+
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
   imports: [ConfigurationModule],
@@ -47,9 +50,10 @@ describe(LimitsCommand, () => {
   });
 
   beforeEach(() => {
-    vi.mocked(limitsService.list).mockResolvedValue([]);
+    vi.mocked(limitsService.list).mockResolvedValue(EMPTY_LISTING);
     vi.mocked(renderLimitsService.render).mockReturnValue("rendered");
     vi.mocked(logger.error).mockClear();
+    vi.mocked(logger.info).mockClear();
     output = captureOutput();
     exitCode = captureExitCode();
   });
@@ -65,6 +69,25 @@ describe(LimitsCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(LimitsCommand, COMMAND_MODULE);
+  });
+
+  it("logs the projects it walked and read before it prints the listing", async () => {
+    vi.mocked(limitsService.list).mockResolvedValue({
+      declaringProjectCount: 1,
+      projectCount: 2,
+      rows: [],
+    });
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Listed every project's limits",
+      undefined,
+      { declaringProjectCount: 1, projectCount: 2 },
+    );
+    expect(logger.info).toHaveBeenCalledBefore(
+      vi.mocked(renderLimitsService.render),
+    );
   });
 
   it("writes the rendered listing to standard output", async () => {
@@ -84,7 +107,7 @@ describe(LimitsCommand, () => {
       },
     ];
 
-    vi.mocked(limitsService.list).mockResolvedValue(rows);
+    vi.mocked(limitsService.list).mockResolvedValue({ ...EMPTY_LISTING, rows });
 
     await command.run([], { config: CONFIGURATION_PATH });
 

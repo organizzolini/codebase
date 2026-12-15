@@ -31,6 +31,7 @@ export type { LocatedWorkspace } from "./modules/callidescope/modules/address-lo
 export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
 export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";
 export type {
+  LimitsListing,
   ListLimitsArguments,
   ProjectLimitRow,
 } from "./modules/callidescope/modules/limits/limits.types";

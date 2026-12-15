@@ -3,8 +3,6 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
-
 import { FileFilterService } from "../../../workspace/file-filter.service";
 import { WorkspaceService } from "../../../workspace/workspace.service";
 
@@ -12,6 +10,7 @@ import { LIMIT_NAMES } from "./limits.constants";
 
 import type {
   LimitName,
+  LimitsListing,
   ListLimitsArguments,
   ProjectLimitRow,
 } from "./limits.types";
@@ -34,10 +33,7 @@ export class LimitsService {
     private readonly configurationService: ConfigurationService,
     private readonly fileFilterService: FileFilterService,
     private readonly workspaceService: WorkspaceService,
-    private readonly logger: LoggerService,
-  ) {
-    this.logger.setContext(LimitsService.name);
-  }
+  ) {}
 
   // 🔐 Private Fields
 
@@ -121,7 +117,7 @@ export class LimitsService {
    * Resolves every project's limits, workspace default first. Writes and gates nothing;
    * a refused project config still ends the run.
    */
-  public async list(args: ListLimitsArguments): Promise<ProjectLimitRow[]> {
+  public async list(args: ListLimitsArguments): Promise<LimitsListing> {
     const { workspaceRoot } = args;
     // The file-aware load, with `authored` alongside the resolved object: the listing names
     // the file each number was written in, so it must know which file is the workspace's own
@@ -153,16 +149,15 @@ export class LimitsService {
       workspaceConfigurationPath: configurationPath,
     });
 
-    this.logger.info("🔬 Listed every project's limits", undefined, {
+    return {
       declaringProjectCount: projectConfigurations.length,
       projectCount: projects.length,
-    });
-
-    return [
-      ...this.toWorkspaceRows({ limits: limits.workspace, workspaceRoot }),
-      ...[...limits.byProject].flatMap(([project, projectLimits]) =>
-        this.toProjectRows({ limits: projectLimits, project, workspaceRoot }),
-      ),
-    ];
+      rows: [
+        ...this.toWorkspaceRows({ limits: limits.workspace, workspaceRoot }),
+        ...[...limits.byProject].flatMap(([project, projectLimits]) =>
+          this.toProjectRows({ limits: projectLimits, project, workspaceRoot }),
+        ),
+      ],
+    };
   }
 }

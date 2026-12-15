@@ -28,7 +28,6 @@ import type {
   CallidescopeLimits,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
-import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { MockInstance } from "vitest";
 
 /** The workspace configuration `--config` must name. */
@@ -154,7 +153,6 @@ describe(LimitsService, () => {
       args: LoadConfigurationArguments,
     ) => Promise<LoadedCallidescopeConfiguration>
   >;
-  let logger: BuiltTestingModule<unknown>["logger"];
   let service: LimitsService;
   let fileFilterService: ReturnType<typeof createMock<FileFilterService>>;
   let workspaceService: ReturnType<typeof createMock<WorkspaceService>>;
@@ -187,7 +185,6 @@ describe(LimitsService, () => {
     });
 
     service = built.instance;
-    logger = built.logger;
     // The real facade, with only its two file reads stubbed. The project
     // loader behind it reads through the facade it was handed, so stubbing
     // this one object is stubbing the whole layer's view of the disk — and
@@ -208,7 +205,6 @@ describe(LimitsService, () => {
   beforeEach(() => {
     configurationFileExists.mockReset();
     loadConfigurationFile.mockReset();
-    logger.info.mockClear();
     fileFilterService.buildFileFilter.mockReset();
     workspaceService.discoverProjects.mockReset();
 
@@ -270,7 +266,7 @@ describe(LimitsService, () => {
   it("names the workspace's own numbers, in the file they are written in", async () => {
     discover([]);
 
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -310,7 +306,7 @@ describe(LimitsService, () => {
       }),
     );
 
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -336,7 +332,7 @@ describe(LimitsService, () => {
   });
 
   it("names the quiet project's own file, the defaults having been spread into it", async () => {
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -385,7 +381,7 @@ describe(LimitsService, () => {
       maximumCallableDepth: 10,
     });
 
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -420,7 +416,7 @@ describe(LimitsService, () => {
       maximumComponentDepth: 3,
     });
 
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -511,7 +507,7 @@ describe(LimitsService, () => {
   });
 
   it("lists the workspace default ahead of every project it walked", async () => {
-    const rows = await service.list({
+    const { rows } = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -626,15 +622,14 @@ describe(LimitsService, () => {
   it("counts the projects it walked and the ones that declared anything", async () => {
     declareProjectLimits({ maximumCallableDepth: 10 });
 
-    await service.list({
+    const listing = await service.list({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
 
-    expect(logger.info).toHaveBeenCalledWith(
-      "🔬 Listed every project's limits",
-      undefined,
-      { declaringProjectCount: 2, projectCount: 2 },
-    );
+    expect(listing).toMatchObject({
+      declaringProjectCount: 2,
+      projectCount: 2,
+    });
   });
 });
