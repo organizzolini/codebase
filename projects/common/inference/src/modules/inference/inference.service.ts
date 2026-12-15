@@ -126,8 +126,11 @@ export class InferenceService {
   }
 
   /** The per-call timeout, joined with the caller's abort signal when given. */
-  private signalFor(signal: AbortSignal | undefined): AbortSignal {
-    const timeout = AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS);
+  private signalFor(
+    signal: AbortSignal | undefined,
+    timeoutMilliseconds = INFERENCE_TIMEOUT_MILLISECONDS,
+  ): AbortSignal {
+    const timeout = AbortSignal.timeout(timeoutMilliseconds);
 
     return signal ? AbortSignal.any([timeout, signal]) : timeout;
   }
@@ -254,7 +257,7 @@ export class InferenceService {
   async generateStructured<Output extends Record<string, unknown>>(
     tier: InferenceTier,
     schema: z.ZodType<Output>,
-    { input, signal }: StructuredRequest,
+    { input, signal, timeoutMilliseconds }: StructuredRequest,
   ): Promise<InferenceResult<Output>> {
     // LangChain types `parsed` as always present, but its parser reports a
     // miss as `null` or `undefined`, so the runnable is typed for what it really returns.
@@ -270,7 +273,7 @@ export class InferenceService {
         await this.rateLimiter.acquire();
 
         const { parsed, raw } = await runnable.invoke(input, {
-          signal: this.signalFor(signal),
+          signal: this.signalFor(signal, timeoutMilliseconds),
         });
 
         if (parsed === null || parsed === undefined) {
