@@ -2,10 +2,10 @@
 
 // 🔑 Public Constants
 
-/** How many levels of the tree a query opens when it names no depth. */
+/** Levels a query opens when it names no depth. */
 export const DEFAULT_GROUP_DEPTH = 1;
 
-/** Most parents one query may name, as many as the web's open link keeps. */
+/** Most parents one query may name, matching the web's open link. */
 export const MAXIMUM_GROUP_PARENTS = 256;
 
 /** What the depth argument opens, written once. */

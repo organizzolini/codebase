@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import type { GroupNode } from "../grouping/grouping.types";
-import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
+import type { GroupNode } from "../../../grouping/grouping.types";
+import type { MetricGroupEntity } from "../../../metrics/modules/results/metric-group.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -24,7 +24,7 @@ export class GroupPagesMetricsService {
    * A group the events lack, as a group of no events: one only the previous days had.
    */
   private empty(group: GraphQLData<MetricGroupEntity>): GroupNode {
-    const children = this.merge([], group.children);
+    const children = this.joinMetricGroups([], group.children);
 
     return {
       children,
@@ -43,25 +43,10 @@ export class GroupPagesMetricsService {
   // 🌎 Public Methods
 
   /**
-   * Each group's values by its id, through every level.
-   */
-  public index(
-    groups: readonly GraphQLData<MetricGroupEntity>[],
-    found = new Map<string, GraphQLData<MetricGroupEntity>>(),
-  ): ReadonlyMap<string, GraphQLData<MetricGroupEntity>> {
-    for (const group of groups) {
-      found.set(group.id, group);
-      this.index(group.children, found);
-    }
-
-    return found;
-  }
-
-  /**
    * The nodes with the groups the metrics hold and the events lack, each
    * placed after the group that precedes it among the metrics' groups.
    */
-  public merge(
+  public joinMetricGroups(
     nodes: readonly GroupNode[],
     groups: readonly GraphQLData<MetricGroupEntity>[],
   ): GroupNode[] {
@@ -70,7 +55,10 @@ export class GroupPagesMetricsService {
 
       return group === undefined
         ? node
-        : { ...node, children: this.merge(node.children, group.children) };
+        : {
+            ...node,
+            children: this.joinMetricGroups(node.children, group.children),
+          };
     });
     let anchor = -1;
 
@@ -90,5 +78,20 @@ export class GroupPagesMetricsService {
     }
 
     return merged;
+  }
+
+  /**
+   * Each group's values by its id, through every level.
+   */
+  public valuesById(
+    groups: readonly GraphQLData<MetricGroupEntity>[],
+    found = new Map<string, GraphQLData<MetricGroupEntity>>(),
+  ): ReadonlyMap<string, GraphQLData<MetricGroupEntity>> {
+    for (const group of groups) {
+      found.set(group.id, group);
+      this.valuesById(group.children, found);
+    }
+
+    return found;
   }
 }

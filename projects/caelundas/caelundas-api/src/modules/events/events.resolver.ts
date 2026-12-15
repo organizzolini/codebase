@@ -23,6 +23,7 @@ import {
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
 import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
+import { EventsReadService } from "./modules/events-read/events-read.service";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -34,6 +35,7 @@ export class EventsResolver {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly eventsReadService: EventsReadService,
     private readonly eventsService: EventsService,
     private readonly filteringReadService: FilteringReadService,
     private readonly groupableService: GroupableService,
@@ -125,34 +127,19 @@ export class EventsResolver {
       nullable: true,
       type: () => ID,
     })
-    parent?: null | string,
+    parent: null | string = null,
   ): Promise<GraphQLData<EventPageEntity>> {
-    const index = await this.tagsService.index();
-    const levels = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
-    const { dates, filter } = this.filteringReadService.read(query, index, {
-      required: true,
-    });
-    const cleanGrouping = this.groupableService.sanitize(
-      index,
-      query.grouping?.levels,
-      query.grouping?.colorBy,
-    );
-    const page = this.pagingService.sanitize(query.page);
-    const under = parent ?? null;
-    // A flat page counts events, so it needs no group tree; a parent needs it.
-    const ordered = await this.eventsService.readOrdered({ dates }, filter, {
-      grouping: cleanGrouping,
-      index,
-      sort: levels,
-      withGroups: under !== null || page.flat !== true,
-    });
+    // A parent needs the group tree even when the page is flat.
+    const { ordered, page, selection } =
+      await this.eventsReadService.readSanitized(query, {
+        groupsRequired: parent !== null,
+      });
     const scope =
-      under === null
+      parent === null
         ? ordered
         : {
             events:
-              this.groupingService.locate(ordered.groups, under)?.events ?? [],
+              this.groupingService.locate(ordered.groups, parent)?.events ?? [],
             groups: [],
           };
     const paged = this.pagingService.apply(scope.events, scope.groups, page);

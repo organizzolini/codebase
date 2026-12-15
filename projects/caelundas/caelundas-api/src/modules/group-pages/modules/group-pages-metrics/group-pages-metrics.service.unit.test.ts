@@ -4,8 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 
-import type { GroupNode } from "../grouping/grouping.types";
-import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
+import type { GroupNode } from "../../../grouping/grouping.types";
+import type { MetricGroupEntity } from "../../../metrics/modules/results/metric-group.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 /** A metric group, a preview or not, with the groups beneath it. */
@@ -62,7 +62,7 @@ describe(GroupPagesMetricsService, () => {
   it("indexes every group by id through every level", () => {
     expect.hasAssertions();
 
-    const index = service.index([
+    const index = service.valuesById([
       toGroup("a", [toGroup("a/1:b")]),
       toGroup("c"),
     ]);
@@ -73,7 +73,7 @@ describe(GroupPagesMetricsService, () => {
   it("adds a group the events lack after the one before it, with no events", () => {
     expect.hasAssertions();
 
-    const merged = service.merge(
+    const merged = service.joinMetricGroups(
       [toNode("a"), toNode("c")],
       [toGroup("a"), toGroup("b", [toGroup("b/1:x")]), toGroup("c")],
     );
@@ -90,7 +90,7 @@ describe(GroupPagesMetricsService, () => {
   it("puts a group that comes first among the metrics' groups first, and merges beneath a shared group", () => {
     expect.hasAssertions();
 
-    const merged = service.merge(
+    const merged = service.joinMetricGroups(
       [toNode("b", [toNode("b/1:y")])],
       [toGroup("a"), toGroup("b", [toGroup("b/1:x")])],
     );
@@ -105,7 +105,7 @@ describe(GroupPagesMetricsService, () => {
   it("gives an added group an empty rank when the metrics leave its rank null", () => {
     expect.hasAssertions();
 
-    const merged = service.merge(
+    const merged = service.joinMetricGroups(
       [toNode("a")],
       [toGroup("a"), { ...toGroup("b"), rank: null }],
     );
@@ -116,7 +116,7 @@ describe(GroupPagesMetricsService, () => {
   it("leaves previews out of the tree", () => {
     expect.hasAssertions();
 
-    const merged = service.merge(
+    const merged = service.joinMetricGroups(
       [toNode("a")],
       [toGroup("a", [toGroup("a/1:p", [], true)])],
     );

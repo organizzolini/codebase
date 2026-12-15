@@ -297,7 +297,7 @@ export class EventsService {
   }
 
   /**
-   * The events that meet a filter in the sort's order, with the group tree they fall in, a level each, when the options ask for it.
+   * The events that meet a filter in sort order, with their group tree when the options ask for it.
    */
   public async readOrdered(
     range: EventsRange,

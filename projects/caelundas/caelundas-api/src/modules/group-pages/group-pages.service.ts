@@ -1,26 +1,22 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
-import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
+import { EventsReadService } from "../events/modules/events-read/events-read.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
-import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { MetricsService } from "../metrics/metrics.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
-import { SortingService } from "../sorting/sorting.service";
-import { TagsService } from "../tags/tags.service";
 
-import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 import {
   DEFAULT_GROUP_DEPTH,
   MAXIMUM_GROUP_PARENTS,
 } from "./group-pages.constants";
+import { GroupPagesMetricsService } from "./modules/group-pages-metrics/group-pages-metrics.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
 import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
-import type { Page } from "../paging/paging.types";
 import type {
   EventGroupPageNodeEntity,
   EventGroupPageNumberedEntity,
@@ -39,17 +35,14 @@ export class GroupPagesService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly eventsReadService: EventsReadService,
     private readonly eventsService: EventsService,
-    private readonly filteringReadService: FilteringReadService,
-    private readonly groupableService: GroupableService,
     private readonly groupingExtrasService: GroupingExtrasService,
     private readonly groupingService: GroupingService,
     private readonly metricsService: MetricsService,
     private readonly groupPagesMetricsService: GroupPagesMetricsService,
     private readonly pagingService: PagingService,
     private readonly selectingService: SelectingService,
-    private readonly sortingService: SortingService,
-    private readonly tagsService: TagsService,
   ) {}
 
   // 🔐 Private Fields
@@ -115,24 +108,9 @@ export class GroupPagesService {
   }
 
   /**
-   * The values of a group and its child-tag previews, as the metrics query measured them; null for a group it has no entry for.
-   */
-  private metrics(
-    node: GroupNode,
-    groups: NonNullable<GroupPagesContext["metricGroups"]>,
-  ): Pick<GraphQLData<EventGroupPageNodeEntity>, "previews" | "values"> {
-    const group = groups.get(node.id);
-
-    return {
-      previews: group?.children.filter(({ isPreview }) => isPreview) ?? null,
-      values: group?.values ?? null,
-    };
-  }
-
-  /**
    * The groups the metrics query measures over the same filter and grouping, none when no metrics are asked for.
    */
-  private async metricTree(
+  private async measuredGroups(
     query: GraphQLData<EventGroupPagesArguments>,
   ): Promise<GraphQLData<MetricGroupEntity>[]> {
     const metrics = query.extras?.metrics ?? [];
@@ -185,7 +163,7 @@ export class GroupPagesService {
         dayCounts: this.groupingExtrasService.countDays(node),
       }),
       ...(context.metricGroups !== null &&
-        this.metrics(node, context.metricGroups)),
+        this.valuesAndPreviews(node, context.metricGroups)),
       ...(depth < context.depth && this.contents(node, context, depth)),
     };
   }
@@ -239,42 +217,41 @@ export class GroupPagesService {
     return dataset?.timezone ?? "UTC";
   }
 
+  /**
+   * The values of a group and its child-tag previews, as the metrics query measured them; null for a group it has no entry for.
+   */
+  private valuesAndPreviews(
+    node: GroupNode,
+    groups: NonNullable<GroupPagesContext["metricGroups"]>,
+  ): Pick<GraphQLData<EventGroupPageNodeEntity>, "previews" | "values"> {
+    const group = groups.get(node.id);
+
+    return {
+      previews: group?.children.filter(({ isPreview }) => isPreview) ?? null,
+      values: group?.values ?? null,
+    };
+  }
+
   // 🌎 Public Methods
 
   /**
-   * One page of groups for each parent asked for, or for the top level when
-   * none is, built the way the eventPage query builds its tree.
+   * One page of groups for each parent asked for, or the top level when none
+   * is.
    */
   public async read(
     query: GraphQLData<EventGroupPagesArguments>,
   ): Promise<GraphQLData<EventGroupPageNumberedEntity>[]> {
     const depth = this.depth(query.depth);
     const parents = this.parents(query.parents);
-    const index = await this.tagsService.index();
-    const sort = this.sortingService.sanitize(query.sort, index);
-    const selection = this.selectingService.sanitize(query.select, index);
-    const { dates, filter } = this.filteringReadService.read(query, index, {
-      required: true,
-    });
-    const cleanGrouping = this.groupableService.sanitize(
-      index,
-      query.grouping?.levels,
-      query.grouping?.colorBy,
-    );
-    const page: Page = this.pagingService.sanitize(query.page);
-    const [ordered, metricTree] = await Promise.all([
-      this.eventsService.readOrdered({ dates }, filter, {
-        grouping: cleanGrouping,
-        index,
-        sort,
-        withGroups: true,
-      }),
-      this.metricTree(query),
-    ]);
+    const [{ index, ordered, page, selection }, measuredGroups] =
+      await Promise.all([
+        this.eventsReadService.readSanitized(query, { groupsRequired: true }),
+        this.measuredGroups(query),
+      ]);
     const columns = query.extras?.columns ?? [];
-    const groups = this.groupPagesMetricsService.merge(
+    const groups = this.groupPagesMetricsService.joinMetricGroups(
       ordered.groups,
-      metricTree,
+      measuredGroups,
     );
     const context: GroupPagesContext = {
       columns,
@@ -282,7 +259,7 @@ export class GroupPagesService {
       depth,
       index,
       metricGroups: this.hasMetrics(query)
-        ? this.groupPagesMetricsService.index(metricTree)
+        ? this.groupPagesMetricsService.valuesById(measuredGroups)
         : null,
       page,
       selection,

@@ -78,8 +78,8 @@ export class GroupingExtrasService {
   }
 
   /**
-   * What one event shows in a column: its start, end or duration, or the labels
-   * of the tags beneath the column's tag path, none for a column the graph lacks.
+   * What an event shows in a column: its start, end or duration, or its tags'
+   * labels beneath the column's path; none if absent.
    */
   private valuesOf(
     event: EventRecord,

@@ -5,7 +5,7 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** How a column's cells read an event: times in a zone, and the tag graph. */
+/** How a column's cells read an event: zone times, tag graph. */
 export interface CellReader {
   format: Intl.DateTimeFormat;
   index: TagIndex;
@@ -41,7 +41,7 @@ export interface GroupLabels {
   names: ReadonlyMap<string, string>;
 }
 
-/** The children of one parent, or the top level, as a depth allows. */
+/** One parent's children, or the top level, as the depth allows. */
 export interface GroupLevel {
   nodes: GroupNode[];
   /** The parent's id, or null for the top level. */
@@ -54,7 +54,7 @@ export interface GroupLevelContext extends GroupLabels {
   level: EventGroupLevel;
 }
 
-/** A group of the tree a grouping makes, with the events it holds. */
+/** A group of a grouping's tree, with its events. */
 export interface GroupNode {
   children: GroupNode[];
   /** How many distinct events the group holds. */

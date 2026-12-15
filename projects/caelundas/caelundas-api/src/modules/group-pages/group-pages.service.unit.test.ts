@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
+import { EventsReadService } from "../events/modules/events-read/events-read.service";
 import { FilteringReadService } from "../filtering/modules/read/filtering-read.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
@@ -16,9 +17,9 @@ import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
-import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 import { MAXIMUM_GROUP_PARENTS } from "./group-pages.constants";
 import { GroupPagesService } from "./group-pages.service";
+import { GroupPagesMetricsService } from "./modules/group-pages-metrics/group-pages-metrics.service";
 
 import type { GroupNode } from "../grouping/grouping.types";
 import type { TagIndex } from "../tags/tags.types";
@@ -66,6 +67,7 @@ describe(GroupPagesService, () => {
     index = await createTagIndex([]);
     ({ instance: service } = await buildTestingModule(GroupPagesService, {
       providers: [
+        EventsReadService,
         GroupPagesMetricsService,
         GroupingExtrasService,
         PagingService,
@@ -133,17 +135,14 @@ describe(GroupPagesService, () => {
 
     const { instance } = await buildTestingModule(GroupPagesService, {
       providers: [
+        { provide: EventsReadService, useValue: {} },
         { provide: EventsService, useValue: {} },
-        { provide: FilteringReadService, useValue: {} },
-        { provide: GroupableService, useValue: {} },
         { provide: GroupingExtrasService, useValue: {} },
         { provide: GroupingService, useValue: {} },
         { provide: GroupPagesMetricsService, useValue: {} },
         { provide: MetricsService, useValue: {} },
         { provide: PagingService, useValue: {} },
         { provide: SelectingService, useValue: {} },
-        { provide: SortingService, useValue: {} },
-        { provide: TagsService, useValue: {} },
       ],
     });
 

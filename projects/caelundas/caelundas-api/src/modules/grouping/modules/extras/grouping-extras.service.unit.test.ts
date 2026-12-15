@@ -16,7 +16,7 @@ const PLANET = "0199b1a0-0000-7000-8000-000000000003";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const RETROGRADE = "0199b1a0-0000-7000-8000-000000000004";
 
-/** The graph the tag columns read: Body / Planet / Mars / Retrograde. */
+/** The tag columns' graph: Body / Planet / Mars / Retrograde. */
 const INDEX = createTagIndex([
   {
     children: [
@@ -37,7 +37,7 @@ const INDEX = createTagIndex([
   },
 ]);
 
-/** The tag entry an event carries for Mars, and for Retrograde beneath it. */
+/** An event's tag entry for Mars, and Retrograde beneath it. */
 const MARS_TAG = Object.assign(new CalendarEventTagEntity(), {
   depth: 2,
   id: MARS,

@@ -25,6 +25,7 @@ import { TagsService } from "../tags/tags.service";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
+import { EventsReadService } from "./modules/events-read/events-read.service";
 
 import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import type { GroupNode } from "../grouping/grouping.types";
@@ -95,6 +96,7 @@ describe(EventsResolver, () => {
     index = await createTagIndex([]);
     ({ instance: resolver } = await buildTestingModule(EventsResolver, {
       providers: [
+        EventsReadService,
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         FilteringService,
@@ -145,6 +147,7 @@ describe(EventsResolver, () => {
 
     const { instance } = await buildTestingModule(EventsResolver, {
       providers: [
+        { provide: EventsReadService, useValue: {} },
         { provide: EventsService, useValue: {} },
         { provide: FilteringReadService, useValue: {} },
         { provide: GroupableService, useValue: {} },

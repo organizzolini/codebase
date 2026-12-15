@@ -9,13 +9,13 @@ import {
   seedFilterTags,
   startEventsApplication,
   tagCalendarEvent,
-} from "../../../testing/events-application";
-import { tagRepository } from "../../../testing/tag-repository";
+} from "../../../../../testing/events-application";
+import { tagRepository } from "../../../../../testing/tag-repository";
 
 import type {
   EventsApplication,
   FilterTags,
-} from "../../../testing/events-application";
+} from "../../../../../testing/events-application";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** One group of the metrics query. */

@@ -30,8 +30,8 @@ export class FilteringReadService {
   // 🌎 Public Methods
 
   /**
-   * The filter cleaned of what the menus leave out, with the days its date
-   * rule names; a missing date rule is a bad request when one is required.
+   * The cleaned filter with the days its date rule names; a missing required
+   * date rule is a bad request.
    */
   public read(
     query: Readonly<{

@@ -73,8 +73,8 @@ export class PagingService {
   }
 
   /**
-   * One page of any list of rows, in the order they came in, with the counts
-   * of the whole list; a place past the last page is read as the last.
+   * One page of rows in their order, with the whole list's counts; a place
+   * past the last page reads as the last.
    */
   public cut<Row>(rows: readonly Row[], page: Page): CutRows<Row> {
     const count = Math.max(1, Math.ceil(rows.length / page.limit));

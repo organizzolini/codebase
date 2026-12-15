@@ -6,7 +6,7 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** What building the pages of one query reads, the same at every level. */
+/** What building one query's pages reads, the same at every level. */
 export interface GroupPagesContext {
   /** The columns whose distinct values each group counts; none when empty. */
   columns: readonly string[];

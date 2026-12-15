@@ -1,6 +1,8 @@
 import type { DateRange } from "../filtering/filtering.types";
 import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
+import type { Page } from "../paging/paging.types";
+import type { EventSelection } from "../selecting/selecting.types";
 import type { SortLevel } from "../sorting/sorting.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventRecord } from "./events.types";
@@ -20,13 +22,13 @@ export interface EventsReadOptions {
   index: TagIndex;
 }
 
-/** The events of a read in the sort's order, and the tree of groups they fall in. */
+/** The events of a read in sort order, and their group tree. */
 export interface OrderedEvents {
   events: EventRecord[];
   groups: GroupNode[];
 }
 
-/** What an ordered read takes: the grouping, the sort, and whether to build the tree. */
+/** An ordered read's grouping, sort, and whether to build the tree. */
 export interface OrderedReadOptions {
   grouping: SanitizedGrouping;
   index: TagIndex;
@@ -35,8 +37,22 @@ export interface OrderedReadOptions {
   withGroups: boolean;
 }
 
-/** A grouping after it is sanitized: its levels, and the color level last. */
+/** A sanitized grouping: its levels, and the color level last. */
 export interface SanitizedGrouping {
   colorBy?: GraphQLData<EventGroupLevelEntity> | null | undefined;
   levels?: GraphQLData<EventGroupLevelEntity>[] | null | undefined;
+}
+
+/** A paged query's cleaned pieces and its ordered events. */
+export interface SanitizedRead {
+  index: TagIndex;
+  ordered: OrderedEvents;
+  page: Page;
+  selection: EventSelection;
+}
+
+/** What a sanitized read takes beyond the query. */
+export interface SanitizedReadOptions {
+  /** Whether to build the group tree even when the page is flat. */
+  groupsRequired: boolean;
 }

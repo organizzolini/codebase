@@ -4,7 +4,7 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** One page cut from a list of rows, with the counts of the whole list. */
+/** One page of rows, with the counts of the whole list. */
 export interface CutRows<Row> {
   /** How many pages the whole list takes: at least one. */
   count: number;
