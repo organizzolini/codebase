@@ -4,7 +4,7 @@
 export interface SpanBoundaryRule {
   /** The edge of the span the instant sits on. */
   edge: SpanEdge;
-  /** Raw tags, any of which marks an instant that can bound the span. */
+  /** Raw tags of instants that can bound the span. */
   instants: readonly string[];
   /** What the family is called. */
   name: string;

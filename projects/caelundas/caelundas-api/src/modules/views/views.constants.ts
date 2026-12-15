@@ -12,7 +12,7 @@ const WITHOUT_THE_MOON: ViewRule = {
   root: "Body",
 };
 
-/** Moments a span starts or ends on, and stations: the spans show those periods, so the views leave them out. */
+/** Boundary moments and stations, which the spans show instead. */
 const WITHOUT_BOUNDARIES: ViewRule = {
   operator: TAG_OPERATORS.isNoneOf,
   paths: ["Perfective / Boundary"],
@@ -60,7 +60,7 @@ const SIGN_STAYS: ViewRule = {
 /** View the calendar opens on when its link names none. */
 export const DEFAULT_VIEW_ID = "highlights";
 
-/** Views in menu order, before {@link WITHOUT_BOUNDARIES} is added to each. */
+/** Views before the boundary exclusion is added. */
 const VIEW_DEFINITIONS: readonly View[] = [
   {
     description:
@@ -182,7 +182,7 @@ const VIEW_DEFINITIONS: readonly View[] = [
   },
 ];
 
-/** Views in menu order; missing tags are skipped, not fatal. Each leaves out the boundary moments. */
+/** Views in menu order; each leaves out the boundary moments. */
 export const VIEWS: readonly View[] = VIEW_DEFINITIONS.map((view) => ({
   ...view,
   filter: {

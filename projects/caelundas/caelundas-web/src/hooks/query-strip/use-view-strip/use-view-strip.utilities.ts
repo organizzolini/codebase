@@ -7,7 +7,7 @@ import type {
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
-/** The filter a view writes: its kept tags, with each omitted tag left out alongside them; the opening filter for none. */
+/** A view's filter: its kept tags, and each omitted tag left out. */
 export function toViewFilter(
   id: string,
   rules: EventFilterNode[],

@@ -18,7 +18,7 @@ const SIGNS: readonly string[] = [
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
 
-/** Moments a span starts or ends on, and stations: the spans show those periods, so the views leave them out. */
+/** Boundary moments and stations, which the spans show instead. */
 const WITHOUT_BOUNDARIES: ViewTagsReference = {
   paths: ["Perfective / Boundary"],
   root: "Temporality",

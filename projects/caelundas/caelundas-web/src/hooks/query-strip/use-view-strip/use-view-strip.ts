@@ -288,7 +288,7 @@ function resolveGroup(
   return group.length === 0 ? undefined : group;
 }
 
-/** The nodes that leave out the definition's omitted tags, one for each root that has some in the data. */
+/** The nodes leaving out a definition's omitted tags, per root. */
 function resolveOmissions(
   definition: Readonly<ViewDefinition>,
   facets: readonly FacetFieldsFragment[],

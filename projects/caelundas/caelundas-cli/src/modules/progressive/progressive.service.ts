@@ -132,7 +132,7 @@ export class ProgressiveService {
 
   // 🔏 Private Span Boundary Helpers
 
-  /** Whether the instant is of the rule's family and sits on an edge of one of its spans. */
+  /** Whether an instant of the rule's family sits on a span edge. */
   private isBoundary(
     instant: DetectedCalendarEvent,
     rule: SpanBoundaryRule,

@@ -69,7 +69,7 @@ export class CaelundasCommand extends CommandRunner {
     await this.storeInChunks(boundaryEvents, store);
   }
 
-  /** Stores each day's perfective events as it is detected, and returns them all. */
+  /** Stores each day's perfective events as detected, returning them all. */
   private async storeByDay(
     input: Input,
     store: (events: DetectedCalendarEvent[]) => Promise<void>,

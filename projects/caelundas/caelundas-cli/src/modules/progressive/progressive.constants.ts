@@ -7,13 +7,13 @@ import type { SpanBoundaryRule } from "./progressive.types";
 /** Token for the finders of boundaries a window cuts off. */
 export const EDGE_EVENTS_FINDERS_TOKEN = "EDGE_EVENTS_FINDERS_TOKEN";
 
-/** Raw tag a moment carries when a span starts or ends on it, or it is a station: the built-in views leave these out. */
+/** Raw tag of boundary moments, which built-in views omit. */
 export const BOUNDARY_TAG = "Boundary";
 
-/** Raw tags of instants that only build spans, so they are always boundaries: the stations. */
+/** Raw tags of stations, which only build spans. */
 export const SPAN_ONLY_INSTANT_TAGS: readonly string[] = ["Direction"];
 
-/** Instants of these families are boundaries when a stored span of the family starts or ends on them. */
+/** Families whose instants bound a stored span. */
 export const SPAN_BOUNDARY_RULES: readonly SpanBoundaryRule[] = [
   {
     edge: "start",
