@@ -43,7 +43,6 @@ describe(LayoutGroupsProvider, () => {
     expect(shared.current).toMatchObject({ provided: true });
     expect(shared.current?.canCollapse([0])).toBe(false);
     expect(shared.current?.canExpand([0])).toBe(false);
-    expect(shared.current?.state.limits.size).toBe(0);
   });
 
   it("opens no group at first, and every group or none on request", () => {
@@ -51,7 +50,6 @@ describe(LayoutGroupsProvider, () => {
 
     act(() => {
       shared.current?.dispatch({
-        firstPath: ["a", "a|a1"],
         groupIds: ["a", "b", "a|a1"],
         groupLevels: [0, 0, 1],
         type: "reset",
@@ -94,7 +92,6 @@ describe(LayoutGroupsProvider, () => {
 
     act(() => {
       shared.current?.dispatch({
-        firstPath: [],
         groupIds: ["a", "b"],
         groupLevels: [0, 0],
         type: "reset",
@@ -147,7 +144,6 @@ describe(LayoutGroupsProvider, () => {
 
     act(() => {
       shared.current?.dispatch({
-        firstPath: [],
         groupIds: ["a", "b", "c"],
         groupLevels: [0, 0, 0],
         type: "reset",
@@ -204,7 +200,6 @@ describe(LayoutGroupsProvider, () => {
 
     act(() => {
       shared.current?.dispatch({
-        firstPath: [],
         groupIds: ["a", "b"],
         groupLevels: [0, 0],
         type: "register",
@@ -221,17 +216,5 @@ describe(LayoutGroupsProvider, () => {
     });
 
     expect(onOpenChange).toHaveBeenLastCalledWith([]);
-  });
-
-  it("shares how far a group's list has loaded", () => {
-    const shared = renderShared();
-
-    act(() => {
-      shared.current?.dispatch({ listId: "a", shown: 100, type: "more" });
-    });
-
-    expect([...(shared.current?.state.limits ?? [])]).toStrictEqual([
-      ["a", 200],
-    ]);
   });
 });

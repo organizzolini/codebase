@@ -4,7 +4,7 @@ import { TOP_LEVEL } from "../../../../query-data/use-group-levels/use-group-lev
 import { countGroupLevels } from "../../../../query-data/use-group-levels/use-group-levels.utilities";
 import { useGroupRegistration } from "../../../../query/use-group-query/hooks/use-group-registration/use-group-registration";
 
-import { useLayoutExpansion } from "./hooks/use-layout-expansion/use-layout-expansion";
+import { useExpandAllAnswer } from "./hooks/use-expand-all-answer/use-expand-all-answer";
 
 import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
 
@@ -24,7 +24,7 @@ export function useLayoutSync(
     groups: levels.groups ?? [],
     query,
   });
-  useLayoutExpansion({
+  useExpandAllAnswer({
     expandAll: levels.expandAll,
     expansion: open.state.expansion,
     levelCount: countGroupLevels(query.grouping),

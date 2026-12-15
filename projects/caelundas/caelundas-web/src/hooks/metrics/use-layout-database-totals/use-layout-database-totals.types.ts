@@ -1,7 +1,6 @@
 import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
 import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseMetricReadResult } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read.types";
 import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
@@ -12,7 +11,7 @@ import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-me
 export interface UseLayoutDatabaseTotalsData {
   grouped: UseLayoutMetricGroupsResult;
   levels: UseGroupLevelsResult;
-  read: UseMetricReadResult["read"];
+  read: UseLayoutMetricsResult;
 }
 
 /**

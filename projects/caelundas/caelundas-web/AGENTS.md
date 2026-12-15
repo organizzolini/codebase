@@ -366,7 +366,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   metric layouts and the month's cells read group pages through `useGroupLevels`
   a level at a time (see below), while an All day or All week bar and the
   week and day's all-day row group the events they hold from each event's own
-  keys (`toKeyedGroups`), and an event falls in
+  keys (`toKeyedGroups`, in the event group tree utilities), and an event falls in
   every group it has a key for, so a pill's count is its group's distinct events
   and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
@@ -375,7 +375,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   rank: the API orders each level a group page returns, and the keyed bars and
   all-day row rank the groups they build themselves (`rankKeyed`); no layout reads
   a whole group tree. A group takes the scheme's color for its
-  key (`groupColors`), else its events' most common color. Pills show the group's icon, name and count
+  key (`groupColors`), and none when the scheme has none. Pills show the group's icon, name and count
   and open in place. The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count pills; none Name, pills with icon, name and count; `e` Card,

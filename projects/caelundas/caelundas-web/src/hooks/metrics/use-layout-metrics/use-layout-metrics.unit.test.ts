@@ -2,8 +2,6 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
-import { useRangeDates } from "../../query-data/use-range-dates/use-range-dates";
-import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useLayoutMetrics } from "./use-layout-metrics";
 
@@ -34,9 +32,7 @@ describe(useLayoutMetrics, () => {
     serveCalendarApi();
 
     const options = createOptions();
-    const { result } = renderHook(() =>
-      useLayoutMetrics(options, { ...useMetricTree(), ...useRangeDates() }),
-    );
+    const { result } = renderHook(() => useLayoutMetrics(options));
 
     expect(result.current).toStrictEqual({
       data: undefined,
@@ -58,9 +54,7 @@ describe(useLayoutMetrics, () => {
     serveCalendarApi();
 
     const options = createOptions({ compare: true });
-    const { result } = renderHook(() =>
-      useLayoutMetrics(options, { ...useMetricTree(), ...useRangeDates() }),
-    );
+    const { result } = renderHook(() => useLayoutMetrics(options));
 
     await waitFor(() => {
       expect(result.current.data?.total[0]?.previous).toBe(9);
@@ -75,9 +69,7 @@ describe(useLayoutMetrics, () => {
       metrics: ["unique-names"],
       sort: [{ sortDirection: "ASC", sortKey: "COUNT" }],
     });
-    const { result } = renderHook(() =>
-      useLayoutMetrics(options, { ...useMetricTree(), ...useRangeDates() }),
-    );
+    const { result } = renderHook(() => useLayoutMetrics(options));
 
     await waitFor(() => {
       expect(result.current.status).toBe("ready");
@@ -101,12 +93,7 @@ describe(useLayoutMetrics, () => {
 
     const api = serveCalendarApi();
 
-    renderHook(() =>
-      useLayoutMetrics(createOptions(), {
-        ...useMetricTree(),
-        ...useRangeDates(),
-      }),
-    );
+    renderHook(() => useLayoutMetrics(createOptions()));
 
     await waitFor(() => {
       expect(api.requests.metrics).toHaveLength(1);
@@ -129,13 +116,10 @@ describe(useLayoutMetrics, () => {
     const api = serveCalendarApi();
 
     renderHook(() =>
-      useLayoutMetrics(
-        {
-          ...createOptions({ compare: true }),
-          lastDay: "2026-03-07",
-        },
-        { ...useMetricTree(), ...useRangeDates() },
-      ),
+      useLayoutMetrics({
+        ...createOptions({ compare: true }),
+        lastDay: "2026-03-07",
+      }),
     );
 
     await waitFor(() => {
@@ -162,27 +146,24 @@ describe(useLayoutMetrics, () => {
     const api = serveCalendarApi();
 
     renderHook(() =>
-      useLayoutMetrics(
-        {
-          ...createOptions(),
-          filter: {
-            combinator: "and",
-            id: "root",
-            rules: [
-              {
-                id: "rule",
-                operator: "is_any_of",
-                path: ["tag:body"],
-                type: "rule",
-                value: ["tag-sun"],
-              },
-            ],
-            type: "group",
-          },
-          grouping: [],
+      useLayoutMetrics({
+        ...createOptions(),
+        filter: {
+          combinator: "and",
+          id: "root",
+          rules: [
+            {
+              id: "rule",
+              operator: "is_any_of",
+              path: ["tag:body"],
+              type: "rule",
+              value: ["tag-sun"],
+            },
+          ],
+          type: "group",
         },
-        { ...useMetricTree(), ...useRangeDates() },
-      ),
+        grouping: [],
+      }),
     );
 
     await waitFor(() => {
@@ -200,5 +181,17 @@ describe(useLayoutMetrics, () => {
         },
       ],
     });
+  });
+
+  it("reports the toolbar's navigation by days", () => {
+    serveCalendarApi();
+
+    const options = createOptions();
+
+    renderHook(() => useLayoutMetrics(options));
+
+    expect(options.onNavigationChange).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
+    );
   });
 });

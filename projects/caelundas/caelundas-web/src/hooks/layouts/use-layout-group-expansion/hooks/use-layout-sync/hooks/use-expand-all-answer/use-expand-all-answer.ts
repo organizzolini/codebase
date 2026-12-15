@@ -3,15 +3,15 @@ import { useEffect, useRef as useReference } from "react";
 import { TOP_LEVEL } from "../../../../../../query-data/use-group-levels/use-group-levels.constants";
 import { expandDepth } from "../../../../../../query-data/use-group-levels/use-group-levels.utilities";
 
-import type { UseLayoutExpansionProperties } from "./use-layout-expansion.types";
+import type { UseExpandAllAnswerProperties } from "./use-expand-all-answer.types";
 
 // 🧩 Hook
 
 /**
  * Answers each Expand all with one read of every level beneath the top, then opens the groups of the asked levels.
  */
-export function useLayoutExpansion(
-  properties: Readonly<UseLayoutExpansionProperties>,
+export function useExpandAllAnswer(
+  properties: Readonly<UseExpandAllAnswerProperties>,
 ): void {
   const { expandAll, expansion, levelCount, open } = properties;
 

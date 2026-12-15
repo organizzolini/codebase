@@ -37,7 +37,6 @@ describe(useLayoutGroupExpansion, () => {
 
     act(() => {
       result.current.groups.dispatch({
-        firstPath: ["a"],
         groupIds: ["a", "b", "a|a1"],
         groupLevels: [0, 0, 1],
         type: "reset",

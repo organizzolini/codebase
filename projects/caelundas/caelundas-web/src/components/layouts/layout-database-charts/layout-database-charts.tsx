@@ -3,7 +3,8 @@ import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion
 import { useChartMetrics } from "../../../hooks/metrics/use-layout-database-charts/hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "../../../hooks/metrics/use-layout-database-charts/use-layout-database-charts";
 import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
-import { useMetricRead } from "../../../hooks/metrics/use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
+import { toMetricQuery } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
@@ -36,7 +37,8 @@ export function LayoutDatabaseCharts(
   const { metrics } = useChartMetrics(properties.metrics);
   // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
   const shared = useLayoutOpen();
-  const { query, read } = useMetricRead({ ...properties, metrics });
+  const read = useLayoutMetrics({ ...properties, metrics });
+  const query = toMetricQuery({ ...properties, ...read });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
   useLayoutSync({ levels, onPageChange, open: shared, query });
@@ -49,6 +51,22 @@ export function LayoutDatabaseCharts(
     useLayoutDatabaseCharts(properties, { grouped, levels, metrics, read });
 
   // 🏗 Setup
+  const chartList: ReactNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stack shallow.
+  for (const { bars, metric, onSort, sortDirection } of charts) {
+    chartList.push(
+      <MetricChart
+        key={metric.slug}
+        bars={bars}
+        metric={metric}
+        onOpen={open}
+        onSort={onSort}
+        onToggle={toggle}
+        sortDirection={sortDirection}
+      />,
+    );
+  }
 
   // 💪 Handlers
 
@@ -71,17 +89,7 @@ export function LayoutDatabaseCharts(
       ) : null}
       {notice === undefined ? (
         <div className="grid h-full grid-cols-1 content-start gap-4 overflow-y-auto p-4 lg:grid-cols-2">
-          {charts.map(({ bars, metric, onSort, sortDirection }) => (
-            <MetricChart
-              key={metric.slug}
-              bars={bars}
-              metric={metric}
-              onOpen={open}
-              onSort={onSort}
-              onToggle={toggle}
-              sortDirection={sortDirection}
-            />
-          ))}
+          {chartList}
         </div>
       ) : (
         <ChartsNotice

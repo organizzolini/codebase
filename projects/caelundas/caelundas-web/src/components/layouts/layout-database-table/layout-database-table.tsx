@@ -1,11 +1,11 @@
 import { Table as TableRoot } from "@codebase/presentation";
 
 import { useLayoutDatabaseTable } from "../../../hooks/layout-database-table/use-layout-database-table/use-layout-database-table";
+import { useTableQuery } from "../../../hooks/layout-database-table/use-table-query/use-table-query";
 import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../../hooks/query/use-group-query/hooks/use-table-columns/use-table-columns";
-import { useTableQuery } from "../../../hooks/query/use-group-query/hooks/use-table-query/use-table-query";
 import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
@@ -47,7 +47,7 @@ export function LayoutDatabaseTable(
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
-  const query = useTableQuery(properties, columns);
+  const { query } = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
   const tableRows = useTableRows(properties, { levels, open });
@@ -58,10 +58,6 @@ export function LayoutDatabaseTable(
   // 🏗 Setup
 
   // 💪 Handlers
-  const handleRetry = (): void => {
-    levels.retry(open.state.expanded);
-  };
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -86,7 +82,7 @@ export function LayoutDatabaseTable(
       <div className="flex h-full flex-col border-t">
         <LayoutGroupsError
           error={levels.error}
-          onRetry={handleRetry}
+          onRetry={levels.retry}
           subject="table"
         />
         <TableHeadStrip

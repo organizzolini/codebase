@@ -6,7 +6,7 @@ import {
   toLowerText,
 } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_KEYS } from "../../../../../../../hooks/page/use-skyfield-parameters/use-skyfield-parameters.constants";
-import { capOpenGroups } from "../../../../../../../hooks/query/use-open-query/use-open-query.utilities";
+import { capOpenGroups } from "../../../../../../../hooks/query-data/use-group-levels/open-groups.utilities";
 import { FOLDABLE_STRIPS } from "../../../../../../controls/query-strip/query-strip.constants";
 import { parseCalendarSymbols } from "../../../../../../events/event-glyphs/calendar-symbols.utilities";
 import {

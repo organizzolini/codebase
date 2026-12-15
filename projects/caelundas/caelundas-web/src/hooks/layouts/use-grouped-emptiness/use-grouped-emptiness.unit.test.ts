@@ -28,6 +28,15 @@ describe(useGroupedEmptiness, () => {
     });
   });
 
+  it("keeps its handler across a rerender", () => {
+    const { rerender, result } = renderHook(() => useGroupedEmptiness(SETTLE));
+    const { onTopPageChange } = result.current;
+
+    rerender();
+
+    expect(result.current.onTopPageChange).toBe(onTopPageChange);
+  });
+
   it("names the empty days once the top level holds no group, and nothing while it holds some", async () => {
     const { result } = renderHook(() => useGroupedEmptiness(SETTLE));
 

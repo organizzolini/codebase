@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  toEventFilterInput,
+  toEventGroupingInput,
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+
+import {
   applyEvents,
   applyPages,
   countGroupLevels,
   emptyStore,
   expandDepth,
   findMissing,
+  listLoadedGroups,
   mergePages,
   readOpened,
   toError,
@@ -20,6 +26,7 @@ import type {
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
+  LoadedGroup,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 
@@ -306,41 +313,30 @@ describe("use-group-levels utilities", () => {
 
   describe(toGroupLevelsQuery, () => {
     const base = {
-      columns: [
-        { id: "group", kind: "group", label: "Group" },
-        { id: "name", kind: "name", label: "Name" },
-      ] as const,
       days: ["2026-03-01", "2026-03-31"] as const,
+      extras: { columns: ["group"] },
       grouping: [{ field: "year" }],
-      isColored: false,
+      pageSize: 50,
+      select: { columns: ["name"] },
       sort: undefined,
     };
 
-    it("selects every tag when colors are on, and only the tags a column shows when they are off", () => {
-      const columns = [...base.columns];
-
-      expect(
-        toGroupLevelsQuery({ ...base, columns, isColored: true }).select,
-      ).toStrictEqual({ columns: ["name", "start", "end"] });
-      expect(
-        toGroupLevelsQuery({ ...base, columns, isColored: false }).select,
-      ).toStrictEqual({ columns: ["name", "start", "end"], tags: [] });
-    });
-
-    it("reads the days with the columns' ids as the extras, and the page of the top level", () => {
-      expect(
-        toGroupLevelsQuery({
-          ...base,
-          columns: [...base.columns],
-          page: { limit: 50, page: 2 },
-        }),
-      ).toMatchObject({
+    it("reads what it is given, the top page by default", () => {
+      expect(toGroupLevelsQuery(base)).toStrictEqual({
         days: ["2026-03-01", "2026-03-31"],
         disabled: false,
-        extras: { columns: ["group", "name"] },
-        page: 2,
+        extras: { columns: ["group"] },
+        filter: toEventFilterInput(undefined),
+        grouping: toEventGroupingInput([{ field: "year" }]),
+        page: 1,
         pageSize: 50,
+        select: { columns: ["name"] },
+        sort: undefined,
       });
+    });
+
+    it("reads the page of the top level it is asked for", () => {
+      expect(toGroupLevelsQuery({ ...base, page: 2 }).page).toBe(2);
     });
 
     it("leaves out a metric sort, and a sort altogether when none is left", () => {
@@ -348,19 +344,44 @@ describe("use-group-levels utilities", () => {
         { direction: "DESC", sortKey: "METRIC" } as unknown as QuerySortLevel,
       ];
 
-      expect(
-        toGroupLevelsQuery({ ...base, columns: [...base.columns], sort }).sort,
-      ).toBeUndefined();
+      expect(toGroupLevelsQuery({ ...base, sort }).sort).toBeUndefined();
     });
 
     it("is disabled without a grouping", () => {
+      expect(toGroupLevelsQuery({ ...base, grouping: [] }).disabled).toBe(true);
+    });
+  });
+
+  describe(listLoadedGroups, () => {
+    const group = (
+      id: string,
+      level: number,
+      children: LoadedGroup[],
+    ): LoadedGroup => ({
+      children,
+      count: 1,
+      events: null,
+      hasChildren: children.length > 0,
+      id,
+      key: id,
+      label: id,
+      level,
+    });
+
+    it("lists every group loaded at every level, with its level, in the tree's order", () => {
       expect(
-        toGroupLevelsQuery({
-          ...base,
-          columns: [...base.columns],
-          grouping: [],
-        }).disabled,
-      ).toBe(true);
+        listLoadedGroups([
+          group("a", 0, [group("a-x", 1, []), group("a-y", 1, [])]),
+          group("b", 0, []),
+        ]),
+      ).toStrictEqual({
+        ids: ["a", "a-x", "a-y", "b"],
+        levels: [0, 1, 1, 0],
+      });
+    });
+
+    it("lists nothing when no group is loaded", () => {
+      expect(listLoadedGroups([])).toStrictEqual({ ids: [], levels: [] });
     });
   });
 });

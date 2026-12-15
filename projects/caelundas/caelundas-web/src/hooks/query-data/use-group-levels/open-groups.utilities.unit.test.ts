@@ -4,7 +4,7 @@ import {
   keepOpenGroups,
   parentOfGroupId,
   pruneOpenChildren,
-} from "./use-open-query.utilities";
+} from "./open-groups.utilities";
 
 describe("open group ids", () => {
   describe(parentOfGroupId, () => {

@@ -2,8 +2,9 @@ import { use, useEffect, useMemo, useRef as useReference } from "react";
 
 import { useAllDay } from "../../../../../hooks/layout-calendar/use-layout-calendar-fitting-count/hooks/use-all-day/use-all-day";
 import { useCalendarDays } from "../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
+import { toKeyedGroups } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { listGroupIds, toKeyedGroups } from "../../layout-calendar.utilities";
+import { listGroupIds } from "../../layout-calendar.utilities";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  listLoadedGroups,
-  toGroupNodes,
-  toLevelRows,
-} from "./use-table-rows.utilities";
+import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";
 
 import type {
   LoadedGroup,
@@ -58,29 +54,25 @@ const TREE = [
 ];
 
 describe("use-table-rows utilities", () => {
-  describe(listLoadedGroups, () => {
-    it("lists every group loaded at every level, with its level, in the tree's order", () => {
-      expect(listLoadedGroups(TREE)).toStrictEqual({
-        ids: ["a", "a-x", "a-y", "b"],
-        levels: [0, 1, 1, 0],
-      });
-    });
+  describe(toFlatRows, () => {
+    it("lists the events at the top, in order, numbered from 1", () => {
+      const rows = toFlatRows([record("e1"), record("e2")]);
 
-    it("lists nothing when no group is loaded", () => {
-      expect(listLoadedGroups([])).toStrictEqual({ ids: [], levels: [] });
-    });
-  });
-
-  describe(toGroupNodes, () => {
-    it("makes a node of each group, indexed by its id, with the nodes of its children", () => {
-      const { index, roots } = toGroupNodes(TREE);
-
-      expect(roots.map((node) => node.id)).toStrictEqual(["a", "b"]);
-      expect(index.get("a")?.children.map((node) => node.id)).toStrictEqual([
-        "a-x",
-        "a-y",
+      expect(rows.map((row) => [row.kind, row.depth, row.id])).toStrictEqual([
+        ["event", 0, "e1"],
+        ["event", 0, "e2"],
       ]);
-      expect(index.get("a-y")).toMatchObject({ count: 2, level: 1 });
+      expect(
+        rows.map((row) => row.kind === "event" && row.position),
+      ).toStrictEqual([1, 2]);
+    });
+
+    it("numbers the events from where the page starts", () => {
+      const rows = toFlatRows([record("e1"), record("e2")], 101);
+
+      expect(
+        rows.map((row) => row.kind === "event" && row.position),
+      ).toStrictEqual([101, 102]);
     });
   });
 
@@ -94,7 +86,6 @@ describe("use-table-rows utilities", () => {
       const rows = toLevelRows(TREE, {
         ...view,
         expanded: new Set(),
-        nodes: toGroupNodes(TREE).index,
       });
 
       expect(rows.map((row) => `${row.kind}:${row.id}`)).toStrictEqual([
@@ -109,7 +100,6 @@ describe("use-table-rows utilities", () => {
       const rows = toLevelRows(groups, {
         ...view,
         expanded: new Set(["a", "c"]),
-        nodes: toGroupNodes(groups).index,
       });
 
       expect(rows.map((row) => [row.id, row.depth])).toStrictEqual([
@@ -131,7 +121,6 @@ describe("use-table-rows utilities", () => {
       const rows = toLevelRows([leaf], {
         ...view,
         expanded: new Set(["leaf"]),
-        nodes: toGroupNodes([leaf]).index,
       });
 
       expect(rows.map((row) => row.id)).toStrictEqual([
@@ -152,7 +141,6 @@ describe("use-table-rows utilities", () => {
       const rows = toLevelRows(TREE, {
         ...view,
         expanded: new Set(["a"]),
-        nodes: toGroupNodes(TREE).index,
         pages: new Map([["a", ONE_OF_TWO]]),
       });
 

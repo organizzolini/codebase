@@ -6,7 +6,8 @@ import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion
 import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useLayoutDatabaseTotals } from "../../../hooks/metrics/use-layout-database-totals/use-layout-database-totals";
 import { useLayoutMetricGroups } from "../../../hooks/metrics/use-layout-metric-groups/use-layout-metric-groups";
-import { useMetricRead } from "../../../hooks/metrics/use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutMetrics } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics";
+import { toMetricQuery } from "../../../hooks/metrics/use-layout-metrics/use-layout-metrics.utilities";
 import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
 import { EventDatabaseTotals } from "../../events/event-database-totals/event-database-totals";
 import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
@@ -38,7 +39,8 @@ export function LayoutDatabaseTotals(
   // 🪝 Hooks
   // The shared open groups are read beside the metrics, so the stacks of the two stay shallow.
   const shared = useLayoutOpen();
-  const { query, read } = useMetricRead(properties);
+  const read = useLayoutMetrics(properties);
+  const query = toMetricQuery({ ...properties, ...read });
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the layout.
   const levels = useGroupLevels(query, shared.state.expanded, shared.prune);
   useLayoutSync({ levels, onPageChange, open: shared, query });

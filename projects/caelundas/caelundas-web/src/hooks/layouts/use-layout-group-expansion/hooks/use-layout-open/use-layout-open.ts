@@ -1,6 +1,6 @@
 import { use, useCallback, useMemo, useReducer } from "react";
 
-import { useRowBuilders } from "../../../../query/use-group-query/hooks/use-row-builders/use-row-builders";
+import { useLayoutGroupsState } from "../../../use-layout-groups-state/use-layout-groups-state";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
@@ -15,7 +15,7 @@ import type { UseLayoutOpenResult } from "./use-layout-open.types";
  */
 export function useLayoutOpen(): UseLayoutOpenResult {
   // 🪝 Hooks
-  const { reduceLayoutGroups } = useRowBuilders();
+  const { reduceLayoutGroups } = useLayoutGroupsState();
   const shared = use(LayoutGroupsContext);
   const [own, dispatchOwn] = useReducer(
     reduceLayoutGroups,

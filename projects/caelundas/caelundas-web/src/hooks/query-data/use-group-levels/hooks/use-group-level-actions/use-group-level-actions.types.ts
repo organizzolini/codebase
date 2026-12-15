@@ -23,5 +23,5 @@ export interface UseGroupLevelActionsResult {
   /** Reads the next page of a group's events. */
   loadMoreEvents: (parent: string) => Promise<void>;
   /** Reads again what failed for the parents still open, and names them. */
-  retry: (open: ReadonlySet<string>) => string[];
+  retry: () => string[];
 }

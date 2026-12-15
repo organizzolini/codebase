@@ -28,20 +28,16 @@ export function toTimelineQuery(
   const { anchor, filter, grouping, scale, sort } = options;
   const { read } = getLayoutDays("timeline", anchor, { scale });
 
-  return {
-    ...toGroupLevelsQuery({
-      columns: [],
-      days: toDays(read),
-      filter,
-      grouping,
-      isColored: false,
-      sort,
-    }),
+  return toGroupLevelsQuery({
+    days: toDays(read),
     // The bars are drawn from every event, so the events are read as the loader reads them, without a selection or counts.
     extras: undefined,
+    filter,
+    grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
-  };
+    sort,
+  });
 }
 
 // 🔏 Private Functions

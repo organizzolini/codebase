@@ -107,12 +107,7 @@ export async function findEventPage(
     events.push(toEventRecord(event));
   }
 
-  const { count, limit, page } = eventPage.pageInfo;
-
-  return {
-    events,
-    page: { count, limit, page, total: eventPage.totalCount },
-  };
+  return toEventPageRead(eventPage, events);
 }
 
 /**
@@ -229,6 +224,21 @@ export function toEventGroupingInput(
   }
 
   return { levels };
+}
+
+/**
+ * A page of events as the page read: the records, and where the page sits among its pages.
+ */
+export function toEventPageRead(
+  eventPage: Pick<EventPageQuery["eventPage"], "pageInfo" | "totalCount">,
+  events: CalendarEventRecord[],
+): EventPageRead {
+  const { count, limit, page } = eventPage.pageInfo;
+
+  return {
+    events,
+    page: { count, limit, page, total: eventPage.totalCount },
+  };
 }
 
 /**

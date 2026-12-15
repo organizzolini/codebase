@@ -1,11 +1,11 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useLayoutExpansion } from "./use-layout-expansion";
+import { useExpandAllAnswer } from "./use-expand-all-answer";
 
 import type { ExpansionRequest } from "../../../../use-layout-group-expansion.types";
 
-describe(useLayoutExpansion, () => {
+describe(useExpandAllAnswer, () => {
   it("asks once, with the depth of every level beneath the top, and opens the ids of the asked levels", async () => {
     const expandAll = vi
       .fn<(parent: string, depth: number) => Promise<string[]>>()
@@ -13,7 +13,7 @@ describe(useLayoutExpansion, () => {
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender } = renderHook(
       ({ expansion }: { expansion: ExpansionRequest | null }) => {
-        useLayoutExpansion({ expandAll, expansion, levelCount: 3, open });
+        useExpandAllAnswer({ expandAll, expansion, levelCount: 3, open });
       },
       { initialProps: { expansion: null as ExpansionRequest | null } },
     );
@@ -37,7 +37,7 @@ describe(useLayoutExpansion, () => {
       .mockResolvedValue([]);
 
     renderHook(() => {
-      useLayoutExpansion({
+      useExpandAllAnswer({
         expandAll,
         expansion: { levels: [0], serial: 3 },
         levelCount: 2,

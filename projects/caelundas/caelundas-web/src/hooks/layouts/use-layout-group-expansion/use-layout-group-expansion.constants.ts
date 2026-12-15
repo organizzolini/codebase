@@ -10,14 +10,13 @@ import type {
 // 🔑 Public Constants
 
 /**
- * Nothing known yet: no groups, none open, no list loaded further.
+ * Nothing known yet: no groups, none open.
  */
 export const INITIAL_LAYOUT_GROUPS: LayoutGroupsState = {
   expanded: new Set(),
   expansion: null,
   groupIds: [],
   groupLevels: [],
-  limits: new Map(),
   picked: [],
   seen: new Set(),
   touched: false,

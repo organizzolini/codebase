@@ -26,7 +26,7 @@ export function retryLevels(
   levels: Pick<UseGroupLevelsResult, "expandAll" | "pages" | "retry">,
   expanded: ReadonlySet<string>,
 ): void {
-  const retried = levels.retry(expanded);
+  const retried = levels.retry();
 
   for (const parent of listUnreadLevels(expanded, levels.pages)) {
     if (!retried.includes(parent)) {

@@ -1,8 +1,9 @@
 import { useMemo } from "react";
 
-import { useRowBuilders } from "../use-row-builders/use-row-builders";
+import { useEventColors } from "../../../../query-data/use-event-colors/use-event-colors";
+import { useLevelIcons } from "../../../../query-data/use-level-icons/use-level-icons";
 
-import { toGroupNodes, toLevelRows } from "./use-table-rows.utilities";
+import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";
 
 import type {
   UseTableRowsData,
@@ -25,7 +26,8 @@ export function useTableRows(
   const { error, groups, loadMore, loadMoreEvents, pages } = levels;
 
   // 🪝 Hooks
-  const { colorEvents, getLevelIcons, toTableRows } = useRowBuilders();
+  const { colorEvents } = useEventColors();
+  const { getLevelIcons } = useLevelIcons();
 
   // 🏗 Setup
   const levelsKey = grouping.map((level) => level.field).join("|");
@@ -36,17 +38,11 @@ export function useTableRows(
   const rows = useMemo(
     () =>
       grouping.length === 0
-        ? toTableRows([], events, {
-            expanded: state.expanded,
-            firstPosition,
-            isOrdered: true,
-            limits: state.limits,
-          })
+        ? toFlatRows(events, firstPosition)
         : toLevelRows(groups ?? [], {
             colorEvents: (list) =>
               colorEvents(list, colorOf !== undefined, colorOf),
             expanded: state.expanded,
-            nodes: toGroupNodes(groups ?? []).index,
             pages,
           }),
     [
@@ -58,8 +54,6 @@ export function useTableRows(
       grouping.length,
       pages,
       state.expanded,
-      state.limits,
-      toTableRows,
     ],
   );
 

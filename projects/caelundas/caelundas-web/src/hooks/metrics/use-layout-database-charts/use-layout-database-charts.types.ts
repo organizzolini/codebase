@@ -9,7 +9,7 @@ import type {
 } from "../../../graphql/generated/operations";
 import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
-import type { UseMetricReadResult } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read.types";
+import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
 
@@ -33,7 +33,7 @@ export interface UseLayoutDatabaseChartsData {
   grouped: UseLayoutMetricGroupsResult;
   levels: UseGroupLevelsResult;
   metrics: readonly string[];
-  read: UseMetricReadResult["read"];
+  read: UseLayoutMetricsResult;
 }
 
 /**

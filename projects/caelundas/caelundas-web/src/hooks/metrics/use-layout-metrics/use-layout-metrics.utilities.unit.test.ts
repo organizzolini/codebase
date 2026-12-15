@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  toEventFilterInput,
+  toEventGroupingInput,
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+
 import { toMetricQuery } from "./use-layout-metrics.utilities";
 
 const OPTIONS = {
@@ -12,6 +17,20 @@ const OPTIONS = {
 } as const;
 
 describe(toMetricQuery, () => {
+  it("asks for the whole query", () => {
+    expect(toMetricQuery(OPTIONS)).toStrictEqual({
+      days: ["2026-03-01", "2026-03-31"],
+      disabled: false,
+      extras: { compareToPrevious: false, metrics: ["events", "duration"] },
+      filter: toEventFilterInput(undefined),
+      grouping: toEventGroupingInput(OPTIONS.grouping),
+      page: 1,
+      pageSize: 500,
+      select: undefined,
+      sort: undefined,
+    });
+  });
+
   it("reads the days, grouping and metrics, with no events and no selection", () => {
     expect(toMetricQuery(OPTIONS)).toMatchObject({
       days: ["2026-03-01", "2026-03-31"],

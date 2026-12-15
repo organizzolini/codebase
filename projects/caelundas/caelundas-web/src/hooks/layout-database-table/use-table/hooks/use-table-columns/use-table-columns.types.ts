@@ -19,14 +19,6 @@ export interface UseTableColumnsResult {
    */
   getColumnWidth: (column: TableColumn) => string;
   /**
-   * How many events a list shows.
-   */
-  getListLimit: (
-    listId: string,
-    count: number,
-    limits: ReadonlyMap<string, number>,
-  ) => number;
-  /**
    * The width of the table, the whole of its room.
    */
   getTableWidth: (columns: readonly TableColumn[]) => string;

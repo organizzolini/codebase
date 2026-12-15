@@ -1,4 +1,4 @@
-import { MAXIMUM_OPEN_GROUPS } from "./use-open-query.constants";
+import { MAXIMUM_OPEN_GROUPS } from "./use-group-levels.constants";
 
 // 🌎 Public Functions
 

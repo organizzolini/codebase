@@ -109,8 +109,7 @@ export function useGroupLevelActions(
   );
 
   const retry = useCallback(
-    (open: ReadonlySet<string>): string[] =>
-      retryFailed(open, { loadMore, loadMoreEvents, readParents }),
+    (): string[] => retryFailed({ loadMore, loadMoreEvents, readParents }),
     [loadMore, loadMoreEvents, readParents, retryFailed],
   );
 

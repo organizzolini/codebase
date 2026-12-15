@@ -48,22 +48,19 @@ export type LayoutGroupsAction =
       type: "expand-all";
     }
   | {
-      firstPath: readonly string[];
       groupIds: readonly string[];
       groupLevels: readonly number[];
       type: "register";
     }
   | {
-      firstPath: readonly string[];
       groupIds: readonly string[];
       groupLevels: readonly number[];
       type: "reset";
     }
-  | { ids: readonly string[]; type: "prune" }
-  | { listId: string; shown: number; type: "more" };
+  | { ids: readonly string[]; type: "prune" };
 
 /**
- * What the toolbar and layouts share: open groups and list loading.
+ * What the toolbar and layouts share: open groups.
  */
 export interface LayoutGroupsState {
   /**
@@ -79,10 +76,6 @@ export interface LayoutGroupsState {
    * The level of each group id, in the ids' order.
    */
   groupLevels: readonly number[];
-  /**
-   * How far a list has been loaded by its own Show more row, by the list's id.
-   */
-  limits: ReadonlyMap<string, number>;
   /**
    * The groups opened by name, in the order they were, while they stay open.
    */
@@ -136,7 +129,7 @@ export interface PickedGroup {
  */
 export interface UseLayoutGroupExpansionResult {
   /**
-   * Which groups are open and how far each list has loaded, with what to do to them; one object until the state changes.
+   * Which groups are open, with what to do to them; one object until the state changes.
    */
   groups: LayoutGroupsValue;
 }

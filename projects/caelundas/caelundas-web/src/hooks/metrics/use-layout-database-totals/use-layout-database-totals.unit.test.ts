@@ -7,14 +7,15 @@ import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/us
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useMetricRead } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
+import { toMetricQuery } from "../use-layout-metrics/use-layout-metrics.utilities";
 
 import { useLayoutDatabaseTotals } from "./use-layout-database-totals";
 
-import type { UseMetricReadOptions } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read.types";
+import type { UseLayoutMetricsOptions } from "../use-layout-metrics/use-layout-metrics.types";
 import type { UseLayoutDatabaseTotalsData } from "./use-layout-database-totals.types";
 
-function createOptions(): UseMetricReadOptions {
+function createOptions(): UseLayoutMetricsOptions {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
@@ -28,9 +29,12 @@ function createOptions(): UseMetricReadOptions {
 }
 
 /** What the layout's component reads and hands down, in its order. */
-function useData(options: UseMetricReadOptions): UseLayoutDatabaseTotalsData {
+function useData(
+  options: UseLayoutMetricsOptions,
+): UseLayoutDatabaseTotalsData {
   const open = useLayoutOpen();
-  const { query, read } = useMetricRead(options);
+  const read = useLayoutMetrics(options);
+  const query = toMetricQuery({ ...options, ...read });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
   useLayoutSync({ levels, open, query });

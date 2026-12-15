@@ -28,21 +28,17 @@ export function toCalendarQuery(
   const { anchor, filter, grouping, layout, sort } = options;
   const { read } = getLayoutDays(layout, anchor);
 
-  return {
-    ...toGroupLevelsQuery({
-      columns: [],
-      days: toDays(read),
-      filter,
-      // The week and day read every event for the hour grid, and group the all-day ones themselves, so they read no groups.
-      grouping: layout === "month" ? grouping : [],
-      isColored: false,
-      sort,
-    }),
+  return toGroupLevelsQuery({
+    days: toDays(read),
     // Each group counts its events on every day, which draws its pill in each cell; an open one reads its events whole, without a selection.
     extras: { days: true },
+    filter,
+    // The week and day read every event for the hour grid, and group the all-day ones themselves, so they read no groups.
+    grouping: layout === "month" ? grouping : [],
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
-  };
+    sort,
+  });
 }
 
 // 🔏 Private Functions

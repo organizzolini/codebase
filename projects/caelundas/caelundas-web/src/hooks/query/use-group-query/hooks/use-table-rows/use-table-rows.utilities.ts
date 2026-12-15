@@ -10,60 +10,25 @@ import type { Pending } from "./use-table-rows.types";
 // 🌎 Public Functions
 
 /**
- * The id and level of every group loaded, at every level, in the order of the tree.
+ * The rows of a table that is not grouped: its page's events, numbered from where the page starts.
  */
-export function listLoadedGroups(groups: readonly LoadedGroup[]): {
-  ids: string[];
-  levels: number[];
-} {
-  const ids: string[] = [];
-  const levels: number[] = [];
-  const pending = [...groups].toReversed();
+export function toFlatRows(
+  events: readonly CalendarEventRecord[],
+  firstPosition = 1,
+): TableRowModel[] {
+  const rows: TableRowModel[] = [];
 
-  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
-  for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
-    ids.push(group.id);
-    levels.push(group.level);
-    pending.push(...(group.children ?? []).toReversed());
+  for (const [index, record] of events.entries()) {
+    rows.push({
+      depth: 0,
+      id: record.id,
+      kind: "event",
+      position: firstPosition + index,
+      record,
+    });
   }
 
-  return { ids, levels };
-}
-
-/**
- * The groups loaded as the nodes the table's rows and colors read, indexed by id; a group whose children are unloaded has none.
- */
-export function toGroupNodes(groups: readonly LoadedGroup[]): {
-  index: ReadonlyMap<string, EventGroupNode>;
-  roots: EventGroupNode[];
-} {
-  const index = new Map<string, EventGroupNode>();
-  const roots: EventGroupNode[] = [];
-  const pending = groups.map((group) => ({ group, into: roots })).toReversed();
-
-  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
-    const { group, into } = item;
-    const node: EventGroupNode = {
-      children: [],
-      count: group.count,
-      events: [],
-      id: group.id,
-      key: group.key ?? group.label,
-      label: group.label,
-      level: group.level,
-      path: [group.label],
-    };
-
-    index.set(node.id, node);
-    into.push(node);
-    pending.push(
-      ...(group.children ?? [])
-        .map((child) => ({ group: child, into: node.children }))
-        .toReversed(),
-    );
-  }
-
-  return { index, roots };
+  return rows;
 }
 
 /**
@@ -76,7 +41,6 @@ export function toLevelRows(
       events: readonly CalendarEventRecord[],
     ) => CalendarEventRecord[];
     expanded: ReadonlySet<string>;
-    nodes: ReadonlyMap<string, EventGroupNode>;
     pages: ReadonlyMap<string, PageData>;
   }>,
 ): TableRowModel[] {
@@ -93,12 +57,7 @@ export function toLevelRows(
     }
 
     const { depth, group } = item;
-    const node = view.nodes.get(group.id);
     const expanded = view.expanded.has(group.id);
-
-    if (node === undefined) {
-      continue;
-    }
 
     rows.push({
       columnCounts: group.columnCounts ?? [],
@@ -106,7 +65,7 @@ export function toLevelRows(
       expanded,
       id: group.id,
       kind: "group",
-      node,
+      node: toGroupNode(group),
     });
 
     if (expanded) {
@@ -205,4 +164,20 @@ function listEvents(
   }
 
   return items;
+}
+
+/**
+ * A group as the node its row and colors read; its children are not part of it.
+ */
+function toGroupNode(group: LoadedGroup): EventGroupNode {
+  return {
+    children: [],
+    count: group.count,
+    events: [],
+    id: group.id,
+    key: group.key ?? group.label,
+    label: group.label,
+    level: group.level,
+    path: [group.label],
+  };
 }

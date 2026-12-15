@@ -2,7 +2,7 @@ import { useEffect } from "react";
 
 import { useLayoutGroupExpansion } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion";
 import { LayoutGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { keepOpenGroups } from "../../../../../hooks/query/use-open-query/use-open-query.utilities";
+import { keepOpenGroups } from "../../../../../hooks/query-data/use-group-levels/open-groups.utilities";
 
 import type { ReactNode } from "react";
 

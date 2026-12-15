@@ -1,7 +1,7 @@
 import { use, useMemo } from "react";
 
+import { toKeyedGroups } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { toKeyedGroups } from "../../../../layout-calendar.utilities";
 import { CalendarAllDayControl } from "../../../calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";

@@ -264,7 +264,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(open, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",
@@ -275,7 +274,6 @@ describe(useLayoutGroupsState, () => {
     it("is untouched until a group is toggled or opened or closed in bulk, and again after a reset", () => {
       const levels = [0];
       const data = {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
       };
@@ -312,28 +310,10 @@ describe(useLayoutGroupsState, () => {
       );
     });
 
-    it("loads a list a page past what shows, by its own id", () => {
-      const more = reduceLayoutGroups(state, {
-        listId: "a",
-        shown: 100,
-        type: "more",
-      });
-
-      expect([...more.limits]).toStrictEqual([["a", 200]]);
-    });
-
     it("keeps the open groups when the data is reset, and opens none new", () => {
       const reset = reduceLayoutGroups(
-        reduceLayoutGroups(
-          reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
-          {
-            listId: "a",
-            shown: 100,
-            type: "more",
-          },
-        ),
+        reduceLayoutGroups(state, { levels: [0, 1], type: "expand-all" }),
         {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",
@@ -341,12 +321,10 @@ describe(useLayoutGroupsState, () => {
       );
 
       expect([...reset.expanded].toSorted()).toStrictEqual(["a", "b"]);
-      expect(reset.limits.size).toBe(0);
     });
 
     it("keeps which groups are open when a layout registers the groups already known", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -355,7 +333,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(opened, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "register",
@@ -365,7 +342,6 @@ describe(useLayoutGroupsState, () => {
 
     it("registers groups it does not know without opening any, keeping the open ones", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -373,7 +349,6 @@ describe(useLayoutGroupsState, () => {
       const registered = reduceLayoutGroups(
         reduceLayoutGroups(first, { id: "b", type: "toggle" }),
         {
-          firstPath: ["x"],
           groupIds: ["x", "y"],
           groupLevels: [0, 1],
           type: "register",
@@ -386,20 +361,17 @@ describe(useLayoutGroupsState, () => {
 
     it("keeps the open groups as they are when another layout registers and the groups come back", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
       });
       const closed = reduceLayoutGroups(first, { id: "a", type: "toggle" });
       const away = reduceLayoutGroups(closed, {
-        firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
         type: "register",
       });
       const back = reduceLayoutGroups(away, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "register",
@@ -411,7 +383,6 @@ describe(useLayoutGroupsState, () => {
 
     it("takes the groups of the new data on a reset", () => {
       const reset = reduceLayoutGroups(state, {
-        firstPath: ["x"],
         groupIds: ["x", "y"],
         groupLevels: [0, 1],
         type: "reset",
@@ -423,7 +394,6 @@ describe(useLayoutGroupsState, () => {
 
     it("is the same state when a reset or the sizes change nothing", () => {
       const first = reduceLayoutGroups(state, {
-        firstPath: ["a"],
         groupIds: ["a", "b"],
         groupLevels: [0, 1],
         type: "reset",
@@ -431,7 +401,6 @@ describe(useLayoutGroupsState, () => {
 
       expect(
         reduceLayoutGroups(first, {
-          firstPath: ["a"],
           groupIds: ["a", "b"],
           groupLevels: [0, 1],
           type: "reset",

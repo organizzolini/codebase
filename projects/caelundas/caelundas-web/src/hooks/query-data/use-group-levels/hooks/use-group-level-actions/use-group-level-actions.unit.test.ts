@@ -126,11 +126,16 @@ describe(useGroupLevelActions, () => {
       },
     } as unknown as Parameters<typeof useGroupLevelActions>[0];
 
+    // The open ids are what the latest render held: "P" unless a test names others.
     const setup = (
       readers: GroupLevelReaders,
       holder: Parameters<typeof useGroupLevelActions>[0] = held,
-    ): RenderHookResult<UseGroupLevelActionsResult, unknown> =>
-      renderHook(() => useGroupLevelActions(holder, readers));
+      open: string[] = ["P"],
+    ): RenderHookResult<UseGroupLevelActionsResult, unknown> => {
+      holder.latest.current.open = open;
+
+      return renderHook(() => useGroupLevelActions(holder, readers));
+    };
 
     it("reads the next page of a level again, and clears the failure it left", async () => {
       const readLevels = vi
@@ -148,7 +153,7 @@ describe(useGroupLevelActions, () => {
       let retried: string[] = [];
 
       await act(async () => {
-        retried = result.current.retry(new Set(["P"]));
+        retried = result.current.retry();
         await Promise.resolve();
       });
 
@@ -171,7 +176,7 @@ describe(useGroupLevelActions, () => {
         await result.current.loadMoreEvents("P");
       });
       await act(async () => {
-        result.current.retry(new Set(["P"]));
+        result.current.retry();
         await Promise.resolve();
       });
 
@@ -216,7 +221,7 @@ describe(useGroupLevelActions, () => {
         await result.current.expandAll("P", 2);
       });
       await act(async () => {
-        result.current.retry(new Set(["P"]));
+        result.current.retry();
         await Promise.resolve();
       });
 
@@ -230,7 +235,7 @@ describe(useGroupLevelActions, () => {
       const readLevels = vi
         .fn<GroupLevelReaders["readLevels"]>()
         .mockRejectedValueOnce(new Error("levels failed"));
-      const { result } = setup({ readEvents: vi.fn(), readLevels });
+      const { result } = setup({ readEvents: vi.fn(), readLevels }, held, []);
 
       await act(async () => {
         await result.current.expandAll("P", 1);
@@ -239,7 +244,7 @@ describe(useGroupLevelActions, () => {
       let retried: string[] = ["unset"];
 
       act(() => {
-        retried = result.current.retry(new Set());
+        retried = result.current.retry();
       });
 
       expect(retried).toStrictEqual([]);
@@ -268,7 +273,10 @@ describe(useGroupLevelActions, () => {
       const readLevels = vi
         .fn<GroupLevelReaders["readLevels"]>()
         .mockResolvedValueOnce([]);
-      const { result } = setup({ readEvents: vi.fn(), readLevels });
+      const { result } = setup({ readEvents: vi.fn(), readLevels }, held, [
+        "a",
+        "b",
+      ]);
 
       act(() => {
         result.current.fail(new Error("batch failed"), ["a", "b"], {
@@ -281,7 +289,7 @@ describe(useGroupLevelActions, () => {
       let retried: string[] = [];
 
       await act(async () => {
-        retried = result.current.retry(new Set(["a", "b"]));
+        retried = result.current.retry();
         await Promise.resolve();
       });
 
@@ -306,7 +314,7 @@ describe(useGroupLevelActions, () => {
         });
       });
       await act(async () => {
-        result.current.retry(new Set());
+        result.current.retry();
         await Promise.resolve();
       });
 
@@ -319,7 +327,7 @@ describe(useGroupLevelActions, () => {
     it("has nothing to retry without a failure", () => {
       const { result } = setup({ readEvents: vi.fn(), readLevels: vi.fn() });
 
-      expect(result.current.retry(new Set(["P"]))).toStrictEqual([]);
+      expect(result.current.retry()).toStrictEqual([]);
     });
   });
 });

@@ -5,7 +5,7 @@ import { useGroupLevelFailure } from "./use-group-level-failure";
 
 import type { GroupLevelRetries } from "./use-group-level-failure.types";
 
-const latest = { current: { key: "k" } } as unknown as Parameters<
+const latest = { current: { key: "k", open: ["P"] } } as unknown as Parameters<
   typeof useGroupLevelFailure
 >[0]["latest"];
 
@@ -60,7 +60,7 @@ describe(useGroupLevelFailure, () => {
       result.current.fail("boom", ["P"], { kind: "events" });
     });
     act(() => {
-      result.current.retry(new Set(["P"]), reads);
+      result.current.retry(reads);
     });
 
     expect(reads.loadMoreEvents).toHaveBeenCalledWith("P");

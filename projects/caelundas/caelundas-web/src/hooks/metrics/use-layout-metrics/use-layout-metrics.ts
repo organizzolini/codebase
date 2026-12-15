@@ -4,12 +4,13 @@ import {
   toEventFilterInput,
   withDateRule,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { useRangeNavigation } from "../../layout-database-table/use-range-navigation/use-range-navigation";
+import { useRangeDates } from "../../query-data/use-range-dates/use-range-dates";
+import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricsRead } from "./hooks/use-metrics-read/use-metrics-read";
 import { useMetrics } from "./hooks/use-metrics/use-metrics";
 
-import type { UseRangeDatesResult } from "../../query-data/use-range-dates/use-range-dates.types";
-import type { UseMetricTreeResult } from "../use-metric-tree/use-metric-tree.types";
 import type {
   UseLayoutMetricsOptions,
   UseLayoutMetricsResult,
@@ -18,18 +19,28 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the whole set's metrics over the days shown, with their change against the period before.
+ * Reads the whole set's metrics over the days shown, with their change against the period before, and gives the toolbar its steps by days.
  */
 export function useLayoutMetrics(
   options: Readonly<UseLayoutMetricsOptions>,
-  tools: Pick<UseMetricTreeResult, "getSortMetric"> &
-    Pick<UseRangeDatesResult, "getRangeDates">,
 ): UseLayoutMetricsResult {
-  // The toolbar's steps are reported beside this read, by `useMetricRead`, so the stack of a read stays shallow.
   const { sort, ...query } = options;
 
   // 🪝 Hooks
-  const read = useMetricsRead({ ...query, sort }, tools);
+  useRangeNavigation({
+    anchor: query.anchor,
+    lastDay: query.lastDay,
+    onNavigationChange: query.onNavigationChange,
+    onRangeChange: query.onRangeChange,
+    timeZone: query.timeZone,
+  });
+  // The tree and the range are read beside the metrics, not within them, so the stack of a read stays shallow.
+  const { getSortMetric } = useMetricTree();
+  const { getRangeDates } = useRangeDates();
+  const read = useMetricsRead(
+    { ...query, sort },
+    { getRangeDates, getSortMetric },
+  );
   const metrics = useMetrics({
     compareToPrevious: query.compare,
     filter: withDateRule(toEventFilterInput(query.filter), read.days),

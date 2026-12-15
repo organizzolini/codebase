@@ -111,17 +111,6 @@ export interface TableLayoutProperties {
 }
 
 /**
- * How much of each group's list shows, and where the table starts.
- */
-export interface TablePaging {
-  /**
-   * The place of the first event of the table's page when it is not grouped, from 1.
-   */
-  firstPosition?: number | undefined;
-  limits?: ReadonlyMap<string, number> | undefined;
-}
-
-/**
  * A table row: a group, an event, or a row showing more.
  */
 export type TableRowModel =

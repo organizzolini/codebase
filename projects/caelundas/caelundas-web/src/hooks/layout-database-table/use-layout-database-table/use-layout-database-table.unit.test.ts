@@ -8,8 +8,8 @@ import {
 import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useTableColumns } from "../../query/use-group-query/hooks/use-table-columns/use-table-columns";
-import { useTableQuery } from "../../query/use-group-query/hooks/use-table-query/use-table-query";
 import { useTableRows } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows";
+import { useTableQuery } from "../use-table-query/use-table-query";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
@@ -59,7 +59,7 @@ function useTableParts(
 ): UseLayoutDatabaseTableData {
   const columns = useTableColumns(properties);
   const open = useLayoutOpen();
-  const query = useTableQuery(properties, columns);
+  const { query } = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
   return { columns, tableRows: useTableRows(properties, { levels, open }) };

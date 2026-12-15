@@ -1,7 +1,12 @@
 import { GroupPagesDocument } from "../../../../../../../graphql/generated/operations";
 import { toSortLevelInputs } from "../../../sort-strip/sort-strip.utilities";
 
-import { queryApi, toEventRecord, withDateRule } from "./events-api.utilities";
+import {
+  queryApi,
+  toEventPageRead,
+  toEventRecord,
+  withDateRule,
+} from "./events-api.utilities";
 
 import type { CalendarEventRecord } from "../data-loader/calendar-records.types";
 import type {
@@ -77,10 +82,7 @@ function toEventsRead(node: GroupNodeAnswered): EventPageRead | null {
     events.push(toEventRecord(event));
   }
 
-  return {
-    events,
-    page: { ...eventPage.pageInfo, total: eventPage.totalCount },
-  };
+  return toEventPageRead(eventPage, events);
 }
 
 /**

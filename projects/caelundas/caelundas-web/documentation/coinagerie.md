@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **autumnal**: Names the September equinox in the Yearly cycle tags, when the Sun crosses the celestial equator southward.
 - **average**:
 - **away**:
-- **band**:
+- **band**: The bar above the month, or above each of its weeks, that lists as groups the events running through every day of its span, so no day cell repeats them.
 - **beltane**: Cross-quarter festival date, which the calendar marks with a flower glyph and its own icon image.
 - **beneath**:
 - **benefic**:
@@ -184,7 +184,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **semisquare**:
 - **septile**: The 51.43-degree aspect, a seventh harmonic, mapped to its own PNG icon in the glyph set.
 - **septuple**: Stellium label for a cluster of seven bodies, mapped to a symbol in the stellium constants.
-- **serial**:
+- **serial**: The counter on an Expand all request, so a repeated ask is told from the one before it and answered again.
 - **sesquiquadrate**:
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.
@@ -212,6 +212,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
 - **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
+- **unasked**:
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:

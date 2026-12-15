@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 
-import { pruneOpenChildren } from "../../../../query/use-open-query/use-open-query.utilities";
+import { pruneOpenChildren } from "../../open-groups.utilities";
 
 import type { GroupPageRead } from "../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";

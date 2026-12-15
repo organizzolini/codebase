@@ -1,8 +1,6 @@
-import { DEFAULT_PAGE_SIZE } from "../../../components/querying/query-bar/components/page-strip/page-strip.constants";
 import {
   toEventFilterInput,
   toEventGroupingInput,
-  toEventSelectInput,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 
 import { TOP_LEVEL } from "./use-group-levels.constants";
@@ -14,7 +12,6 @@ import type {
   GroupPageRead,
   LoadedGroup,
   PageData,
-  PageQuery,
 } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../components/querying/query-bar/components/sort-strip/sort-strip.types";
 import type { EventGroupLevelInput } from "../../../graphql/generated/operations";
@@ -126,6 +123,27 @@ export function findMissing(
 }
 
 /**
+ * The id and level of every group loaded, at every level, in the order of the tree.
+ */
+export function listLoadedGroups(groups: readonly LoadedGroup[]): {
+  ids: string[];
+  levels: number[];
+} {
+  const ids: string[] = [];
+  const levels: number[] = [];
+  const pending = [...groups].toReversed();
+
+  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
+  for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
+    ids.push(group.id);
+    levels.push(group.level);
+    pending.push(...(group.children ?? []).toReversed());
+  }
+
+  return { ids, levels };
+}
+
+/**
  * The store with pages added: a later page of a level follows those kept, an older one changes nothing, and events keep their groups.
  */
 export function mergePages(
@@ -188,17 +206,18 @@ export function toError(reason: unknown): Error {
 }
 
 /**
- * What a layout's groups are read by: the days, filter, grouping, sort without a metric sort, the columns counted, the select, top page.
+ * What a layout's groups are read by: days, filter, grouping and sort without a metric sort, plus what each layout asks for.
  */
 export function toGroupLevelsQuery(
   options: Readonly<{
-    columns: readonly { id: string }[];
     days: readonly [string, string];
+    extras: GroupLevelsQuery["extras"];
     filter?: EventFilterQuery | undefined;
     grouping: readonly EventGroupLevelInput[];
-    isColored: boolean;
-    page?: PageQuery | undefined;
-    selected?: readonly string[] | undefined;
+    /** The top level's page, from 1; the first when absent. */
+    page?: number | undefined;
+    pageSize: number;
+    select: GroupLevelsQuery["select"];
     sort: readonly QuerySortLevel[] | undefined;
   }>,
 ): GroupLevelsQuery {
@@ -207,32 +226,14 @@ export function toGroupLevelsQuery(
   return {
     days: options.days,
     disabled: options.grouping.length === 0,
-    extras: { columns: toColumnIds(options.columns) },
+    extras: options.extras,
     filter: toEventFilterInput(options.filter),
     grouping: toEventGroupingInput(options.grouping),
-    // The first page by default, so a page strip that arrives later does not make it another read.
-    page: options.page?.page ?? 1,
-    pageSize: options.page?.limit ?? DEFAULT_PAGE_SIZE,
-    select: toEventSelectInput(options.selected, options.isColored),
+    page: options.page ?? 1,
+    pageSize: options.pageSize,
+    select: options.select,
     sort: sort.length > 0 ? sort : undefined,
   };
-}
-
-/**
- * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
- */
-export function toGroupSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
-
-  for (const level of sort ?? []) {
-    if (level.sortKey !== "METRIC") {
-      levels.push(level);
-    }
-  }
-
-  return levels;
 }
 
 /**
@@ -306,16 +307,20 @@ function isLastLevel(id: string, levelCount: number): boolean {
 }
 
 /**
- * The ids of the columns, in order.
+ * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
  */
-function toColumnIds(columns: readonly { id: string }[]): string[] {
-  const ids: string[] = [];
+function toGroupSort(
+  sort: readonly QuerySortLevel[] | undefined,
+): QuerySortLevel[] {
+  const levels: QuerySortLevel[] = [];
 
-  for (const column of columns) {
-    ids.push(column.id);
+  for (const level of sort ?? []) {
+    if (level.sortKey !== "METRIC") {
+      levels.push(level);
+    }
   }
 
-  return ids;
+  return levels;
 }
 
 /**

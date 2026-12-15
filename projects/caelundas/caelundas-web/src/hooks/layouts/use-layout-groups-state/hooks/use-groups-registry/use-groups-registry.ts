@@ -57,7 +57,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
       state: LayoutGroupsState,
       data: Readonly<GroupsData>,
     ): LayoutGroupsState => {
-      const expanded = state.expanded;
       const seen = new Set(state.seen);
 
       for (const id of data.groupIds) {
@@ -70,7 +69,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
           state.groupLevels.map(String),
           data.groupLevels.map(String),
         ) &&
-        expanded.size === state.expanded.size &&
         seen.size === state.seen.size
       ) {
         return state;
@@ -78,7 +76,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
 
       return {
         ...state,
-        expanded,
         groupIds: data.groupIds,
         groupLevels: data.groupLevels,
         seen,
@@ -100,7 +97,7 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
         ) &&
         hasSameMembers(state.seen, data.groupIds) &&
         !state.touched &&
-        state.picked.length + state.limits.size === 0
+        state.picked.length === 0
       ) {
         return state;
       }
@@ -109,7 +106,6 @@ export function useGroupsRegistry(): UseGroupsRegistryResult {
         ...state,
         groupIds: data.groupIds,
         groupLevels: data.groupLevels,
-        limits: new Map(),
         picked: [],
         seen: new Set(data.groupIds),
         touched: false,

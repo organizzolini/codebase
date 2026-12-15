@@ -7,7 +7,8 @@ import { useLayoutOpen } from "../../layouts/use-layout-group-expansion/hooks/us
 import { useLayoutSync } from "../../layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { useGroupLevels } from "../../query-data/use-group-levels/use-group-levels";
 import { useLayoutMetricGroups } from "../use-layout-metric-groups/use-layout-metric-groups";
-import { useMetricRead } from "../use-layout-metrics/hooks/use-metric-read/use-metric-read";
+import { useLayoutMetrics } from "../use-layout-metrics/use-layout-metrics";
+import { toMetricQuery } from "../use-layout-metrics/use-layout-metrics.utilities";
 
 import { useChartMetrics } from "./hooks/use-chart-metrics/use-chart-metrics";
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
@@ -39,7 +40,8 @@ function useData(
 ): UseLayoutDatabaseChartsData {
   const { metrics } = useChartMetrics(options.metrics);
   const open = useLayoutOpen();
-  const { query, read } = useMetricRead({ ...options, metrics });
+  const read = useLayoutMetrics({ ...options, metrics });
+  const query = toMetricQuery({ ...options, ...read });
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
 
   useLayoutSync({ levels, onPageChange: options.onPageChange, open, query });

@@ -55,5 +55,5 @@ export interface UseGroupLevelFailureResult {
   /** The failure held, if any. */
   failure: GroupLevelFailure | null;
   /** Reads again what failed, for the parents still open, and names them. */
-  retry: (open: ReadonlySet<string>, reads: GroupLevelRetries) => string[];
+  retry: (reads: GroupLevelRetries) => string[];
 }

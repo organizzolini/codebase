@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef as useReference } from "react";
 
-import { listLoadedGroups } from "../use-table-rows/use-table-rows.utilities";
+import { listLoadedGroups } from "../../../../query-data/use-group-levels/use-group-levels.utilities";
 
 import type { UseGroupRegistrationProperties } from "./use-group-registration.types";
 
@@ -30,7 +30,6 @@ export function useGroupRegistration(
 
     seenKey.current = queryKey;
     dispatch({
-      firstPath: [],
       groupIds: ids,
       groupLevels: levels,
       type: isSameData ? "register" : "reset",

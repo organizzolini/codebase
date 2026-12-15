@@ -59,40 +59,11 @@ const ALL_MENUS = {
 } as const;
 
 import type { TableColumn } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type {
-  EventGroupField,
-  EventGroupNode,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
-const {
-  getCellText,
-  getColumnWidth,
-  getTableWidth,
-  resolveColumns,
-  toTableRows,
-} = renderHook(() => useTable()).result.current;
-
-function group(
-  id: string,
-  options: Readonly<{
-    children?: EventGroupNode[];
-    events?: CalendarEventRecord[];
-  }>,
-): EventGroupNode {
-  const events = options.events ?? [];
-
-  return {
-    children: options.children ?? [],
-    count: events.length,
-    events,
-    id,
-    key: id,
-    label: id,
-    level: 0,
-    path: [id],
-  };
-}
+const { getCellText, getColumnWidth, getTableWidth, resolveColumns } =
+  renderHook(() => useTable()).result.current;
 
 function record(id: string, start: string): CalendarEventRecord {
   const at = new Date(start);
@@ -252,184 +223,6 @@ describe(useTable, () => {
     });
   });
 
-  describe(toTableRows, () => {
-    const early = record("early", "2026-03-01T10:00:00.000Z");
-    const late = record("late", "2026-03-09T10:00:00.000Z");
-
-    it("lists the events by start when there are no groups", () => {
-      const rows = toTableRows([], [late, early], { expanded: new Set() });
-
-      expect(rows.map((row) => row.id)).toStrictEqual(["early", "late"]);
-      expect(rows.every((row) => row.kind === "event" && row.depth === 0)).toBe(
-        true,
-      );
-    });
-
-    it("lists each group, then its events one deeper", () => {
-      const rows = toTableRows(
-        [group("a", { events: [early] }), group("b", { events: [late] })],
-        [early, late],
-        { expanded: new Set(["a", "b"]) },
-      );
-
-      expect(rows.map((row) => [row.kind, row.depth, row.id])).toStrictEqual([
-        ["group", 0, "a"],
-        ["event", 1, "a|early"],
-        ["group", 0, "b"],
-        ["event", 1, "b|late"],
-      ]);
-    });
-
-    it("lists the sub-groups of a group, depth first, in order", () => {
-      const rows = toTableRows(
-        [
-          group("a", {
-            children: [
-              group("a1", { events: [early] }),
-              group("a2", { events: [late] }),
-            ],
-          }),
-        ],
-        [early, late],
-        { expanded: new Set(["a", "a1", "a2"]) },
-      );
-
-      expect(rows.map((row) => row.id)).toStrictEqual([
-        "a",
-        "a1",
-        "a1|early",
-        "a2",
-        "a2|late",
-      ]);
-      expect(rows.map((row) => row.depth)).toStrictEqual([0, 1, 2, 1, 2]);
-    });
-
-    it("adds only the header of a group that is not open, and no row beneath it", () => {
-      const rows = toTableRows(
-        [group("a", { events: [early] }), group("b", { events: [late] })],
-        [early, late],
-        { expanded: new Set(["b"]) },
-      );
-
-      expect(rows.map((row) => row.id)).toStrictEqual(["a", "b", "b|late"]);
-      expect(rows[0]).toMatchObject({ expanded: false, kind: "group" });
-    });
-  });
-
-  describe("paging", () => {
-    const many = Array.from({ length: 250 }, (_value, index) =>
-      record(`e${String(index)}`, "2026-03-04T10:00:00.000Z"),
-    );
-    const positions = (rows: ReturnType<typeof toTableRows>): number[] =>
-      rows.flatMap((row) => (row.kind === "event" ? [row.position] : []));
-
-    it("shows every event of an ungrouped list: the API cut it to a page", () => {
-      const rows = toTableRows([], many, { expanded: new Set() });
-
-      expect(rows).toHaveLength(250);
-      expect(rows.every((row) => row.kind === "event")).toBe(true);
-    });
-
-    it("numbers an ungrouped list from where its page starts", () => {
-      const rows = toTableRows([], many.slice(0, 3), {
-        expanded: new Set(),
-        firstPosition: 101,
-      });
-
-      expect(positions(rows)).toStrictEqual([101, 102, 103]);
-    });
-
-    it("numbers each event by its place in its group, from 1", () => {
-      const rows = toTableRows(
-        [
-          group("a", { events: many.slice(0, 3) }),
-          group("b", { events: many.slice(3, 5) }),
-        ],
-        many,
-        { expanded: new Set(["a", "b"]), firstPosition: 101 },
-      );
-
-      expect(positions(rows)).toStrictEqual([1, 2, 3, 1, 2]);
-    });
-
-    it("shows a page of each leaf group, a row at the depth of its events for the rest", () => {
-      const rows = toTableRows(
-        [
-          group("a", { events: many.slice(0, 130) }),
-          group("b", { events: many.slice(130, 250) }),
-        ],
-        many,
-        { expanded: new Set(["a", "b"]) },
-      );
-
-      expect(rows.filter((row) => row.kind === "more")).toStrictEqual([
-        {
-          depth: 1,
-          groupId: "a",
-          id: "a|more",
-          kind: "more",
-          next: 30,
-          remaining: 30,
-          shown: 100,
-          total: 130,
-        },
-        {
-          depth: 1,
-          groupId: "b",
-          id: "b|more",
-          kind: "more",
-          next: 20,
-          remaining: 20,
-          shown: 100,
-          total: 120,
-        },
-      ]);
-      expect(rows.filter((row) => row.kind === "event")).toHaveLength(200);
-    });
-
-    it("counts what the more row has left from the group's own count, which the API gave", () => {
-      const rows = toTableRows(
-        [{ ...group("a", { events: many.slice(0, 120) }), count: 130 }],
-        many,
-        { expanded: new Set(["a"]) },
-      );
-
-      expect(rows.find((row) => row.kind === "more")).toMatchObject({
-        remaining: 30,
-        total: 130,
-      });
-    });
-
-    it("shows what a group's own Show more row loaded, and no row when all show", () => {
-      const rows = toTableRows([group("a", { events: many })], many, {
-        expanded: new Set(["a"]),
-        limits: new Map([["a", 250]]),
-      });
-
-      expect(rows.filter((row) => row.kind === "event")).toHaveLength(250);
-      expect(rows.some((row) => row.kind === "more")).toBe(false);
-    });
-
-    it("pages the leaves of nested groups, not the groups holding them", () => {
-      const rows = toTableRows(
-        [group("a", { children: [group("a1", { events: many })] })],
-        many,
-        {
-          expanded: new Set(["a", "a1"]),
-        },
-      );
-
-      expect(
-        rows.map((row) => row.kind).filter((kind) => kind !== "event"),
-      ).toStrictEqual(["group", "group", "more"]);
-      expect(rows.at(-1)).toMatchObject({
-        depth: 2,
-        groupId: "a1",
-        remaining: 150,
-      });
-    });
-  });
-
   describe(getColumnWidth, () => {
     it("gives each kind of column its width in rem", () => {
       expect(
@@ -474,7 +267,6 @@ describe(useTable, () => {
     expect(result.current.formatEventDuration).toBe(first.formatEventDuration);
     expect(result.current.getCellText).toBe(first.getCellText);
     expect(result.current.getDayListing).toBe(first.getDayListing);
-    expect(result.current.toTableRows).toBe(first.toTableRows);
 
     replaced.formatDurationSpan = () => "long";
     replaced.formatCalendarDate = () => "2026-03-04";
@@ -482,7 +274,6 @@ describe(useTable, () => {
     try {
       rerender();
 
-      expect(result.current.toTableRows).toBe(first.toTableRows);
       expect(result.current.getCellText).not.toBe(first.getCellText);
       expect(
         result.current.getCellText(
@@ -516,7 +307,6 @@ describe(useTable, () => {
       isPositionColumn: expect.any(Function),
       isTimeColumn: expect.any(Function),
       resolveColumns: expect.any(Function),
-      toTableRows: expect.any(Function),
     });
   });
 });

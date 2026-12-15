@@ -1,10 +1,35 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  toEventFilterInput,
+  toEventGroupingInput,
+} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
+
 import { toTimelineQuery } from "./use-layout-timeline.utilities";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 
 describe(toTimelineQuery, () => {
+  it("asks for the whole query", () => {
+    expect(
+      toTimelineQuery({
+        anchor: ANCHOR,
+        grouping: [{ field: "year" }],
+        scale: "month",
+      }),
+    ).toStrictEqual({
+      days: ["2026-02-28", "2026-04-01"],
+      disabled: false,
+      extras: undefined,
+      filter: toEventFilterInput(undefined),
+      grouping: toEventGroupingInput([{ field: "year" }]),
+      page: 1,
+      pageSize: 500,
+      select: undefined,
+      sort: undefined,
+    });
+  });
+
   it("reads the days around the month the timeline shows", () => {
     const query = toTimelineQuery({
       anchor: ANCHOR,

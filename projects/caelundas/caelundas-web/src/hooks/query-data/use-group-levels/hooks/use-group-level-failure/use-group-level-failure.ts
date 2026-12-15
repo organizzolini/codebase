@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { TOP_LEVEL } from "../../use-group-levels.constants";
 import { toError } from "../../use-group-levels.utilities";
 
+import { askAgain } from "./use-group-level-failure.utilities";
+
 import type {
   FailedRead,
   GroupLevelFailure,
@@ -74,12 +76,13 @@ export function useGroupLevelFailure(
 
   // A retry reads again what failed for the parents still open, in the one read it was, and names them.
   const retry = useCallback(
-    (open: ReadonlySet<string>, reads: GroupLevelRetries): string[] => {
+    (reads: GroupLevelRetries): string[] => {
       if (failure?.key !== latest.current.key) {
         return [];
       }
 
       const { read } = failure;
+      const open = new Set(latest.current.open);
       const parents = failure.parents.filter(
         (parent) => parent === TOP_LEVEL || open.has(parent),
       );
@@ -101,27 +104,4 @@ export function useGroupLevelFailure(
 
   // 🎁 Result
   return { clear, fail, failure, retry };
-}
-
-// 🔏 Private Functions
-
-/**
- * Asks again the read that failed, of the kind it was.
- */
-function askAgain(
-  read: FailedRead,
-  parents: readonly string[],
-  reads: GroupLevelRetries,
-): void {
-  if (read.kind === "levels") {
-    void reads.readParents(parents, read.depth, read.page);
-
-    return;
-  }
-
-  for (const parent of parents) {
-    void (read.kind === "page"
-      ? reads.loadMore(parent)
-      : reads.loadMoreEvents(parent));
-  }
 }

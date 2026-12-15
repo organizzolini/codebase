@@ -1,15 +1,11 @@
 import type {
-  EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../graphql/generated/operations";
 import type { GridLayoutName } from "../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { ToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type {
-  EventGroupField,
-  EventGroupNode,
-} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   LoadedGroup,
   PageData,
@@ -125,36 +121,6 @@ export interface DayGroupsView extends Pick<
    */
   colors: ReadonlyMap<string, string> | undefined;
   timeZone: string;
-}
-
-/**
- * A level's events in one group, and its key.
- */
-export interface KeyedBucket {
-  events: CalendarEventRecord[];
-  key: EventGroupKeyFieldsFragment | null;
-}
-
-/**
- * What groups loaded events by their keys: grouping, fields, colors.
- */
-export interface KeyedGroupsView extends Pick<
-  CalendarGroupsValue,
-  "colorOf" | "fields" | "grouping"
-> {
-  colors: ReadonlyMap<string, string> | undefined;
-}
-
-/**
- * A group, or the root, whose events a level splits.
- */
-export interface KeyedParent {
-  children: EventGroupNode[];
-  events: readonly CalendarEventRecord[];
-  id: string;
-  key: null | string;
-  label?: string;
-  tagPath?: null | string;
 }
 
 /**

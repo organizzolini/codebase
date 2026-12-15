@@ -1,6 +1,6 @@
 import { usePill } from "../../../../../hooks/controls/use-pill/use-pill";
 import { Pill } from "../../../../controls/pill/pill";
-import { toKeyedGroups } from "../../../../layouts/layout-calendar/layout-calendar.utilities";
+import { toKeyedGroups } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 

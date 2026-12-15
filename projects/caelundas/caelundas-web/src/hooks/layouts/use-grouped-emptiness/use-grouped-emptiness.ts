@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { describeEmptiness } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 
@@ -33,10 +33,10 @@ export function useGroupedEmptiness(
   const isEmpty = isCurrent && topPage?.total === 0;
 
   // 💪 Handlers
-  const onTopPageChange = (page: PageData): void => {
+  const onTopPageChange = useCallback((page: PageData): void => {
     setTopPage(page);
     setIsCurrent(true);
-  };
+  }, []);
 
   // ♻️ Lifecycle
   useEffect(() => {

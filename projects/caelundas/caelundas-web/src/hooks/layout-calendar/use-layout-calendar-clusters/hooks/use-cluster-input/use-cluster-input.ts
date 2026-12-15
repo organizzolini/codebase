@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { nameKeyless } from "../../../../../components/layouts/layout-calendar/layout-calendar.utilities";
 import { KEY_FORMATS_BY_FIELD } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.constants";
+import { nameKeyless } from "../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import type { CalendarGroupReference } from "../../../../../components/querying/query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";

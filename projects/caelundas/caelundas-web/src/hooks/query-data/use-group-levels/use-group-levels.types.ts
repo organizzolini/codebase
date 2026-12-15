@@ -85,6 +85,6 @@ export interface UseGroupLevelsResult {
   loadMoreEvents: (parent: string) => Promise<void>;
   /** Where each loaded level sits among its pages, by its parent's id: the empty id is the top level. */
   pages: ReadonlyMap<string, PageData>;
-  /** Reads again what failed for the parents still open, and names them. */
-  retry: (open: ReadonlySet<string>) => string[];
+  /** Reads again what failed for the parents still open in the latest render, and names them. */
+  retry: () => string[];
 }

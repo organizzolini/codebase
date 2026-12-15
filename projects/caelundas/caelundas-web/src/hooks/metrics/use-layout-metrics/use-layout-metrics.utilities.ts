@@ -1,9 +1,5 @@
-import {
-  toEventFilterInput,
-  toEventGroupingInput,
-} from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { toGroupSort } from "../../query-data/use-group-levels/use-group-levels.utilities";
+import { toGroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.utilities";
 
 import type { GroupLevelsQuery } from "../../query-data/use-group-levels/use-group-levels.types";
 import type {
@@ -23,19 +19,16 @@ export function toMetricQuery(
   >,
 ): GroupLevelsQuery {
   const { compare, days, filter, grouping, readMetrics, sort } = options;
-  const sorts = toGroupSort(sort);
 
-  return {
+  return toGroupLevelsQuery({
     days,
-    disabled: grouping.length === 0,
     extras: { compareToPrevious: compare, metrics: [...readMetrics] },
-    filter: toEventFilterInput(filter),
-    grouping: toEventGroupingInput(grouping),
-    page: 1,
+    filter,
+    grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
-    sort: sorts.length > 0 ? sorts : undefined,
-  };
+    sort,
+  });
 }
 
 // 🔏 Private Functions
