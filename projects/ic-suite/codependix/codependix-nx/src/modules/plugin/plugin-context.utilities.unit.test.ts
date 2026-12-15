@@ -78,6 +78,20 @@ describe("plugin context", () => {
     expect(transpiler.unregister).toHaveBeenCalledExactlyOnceWith();
   });
 
+  it("releases each overlapping run context's hold on the hooks once", async () => {
+    expect.hasAssertions();
+
+    const first = await openRunContext();
+    const second = await openRunContext();
+
+    expect(transpiler.register).toHaveBeenCalledTimes(2);
+
+    await first.close();
+    await second.close();
+
+    expect(transpiler.unregister).toHaveBeenCalledTimes(2);
+  });
+
   it("unregisters the transpiler hooks when the run context cannot boot", async () => {
     expect.hasAssertions();
 

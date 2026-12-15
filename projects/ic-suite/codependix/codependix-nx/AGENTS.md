@@ -15,8 +15,12 @@ in `finally`, a failed run included. Nothing spawns: findings come back as a
 TypeScript, and constructor injection there needs decorator metadata, which
 Nx's own transpiler hook no longer provides once the plugin is loaded. So
 `openRunContext` (`plugin-context.utilities.ts`) registers the
-`@swc-node/register` hooks (`gate-transpiler.utilities.ts`) for the life of
-the context and unregisters the CommonJS one when it closes. `tsx` and esbuild
+`@swc-node/register` hooks (`gate-transpiler.utilities.ts`). The ESM loader
+(`module.register`) is registered once per process, flagged on `globalThis`, and
+cannot be undone: it stays for the rest of that Nx process, also applies to
+other `.ts` imports in it, and Node prints one DEP0205 warning per process. The
+CommonJS hook is reference-counted, so overlapping contexts share one
+registration and the last to close unregisters it. `tsx` and esbuild
 silently break the metadata.
 
 The run builds over the project's Nx dependency closure and fails
@@ -29,7 +33,8 @@ depends on `@codependix/core`, `-input`, `-interface` and `-output`, never on
 The executor is also a **batch executor**: `executors.json` names a
 `batchImplementation` and sets `preferBatch`, so `nx affected -t codependix-bound`
 hands Nx's whole batch to `BatchService` in one process, with one context for
-the batch, closed once even when a project fails. `planRuns` groups the tasks
+the batch, closed once even when a project fails. Configuration groups run
+sequentially in that one context. `planRuns` groups the tasks
 that judge only their own project by configuration and dependencies, so each
 group is one `mapGraphs` run; a task judging other projects or tags runs on
 its own. A task fails only when a finding is charged to its own project — one
@@ -45,7 +50,7 @@ Each task is still hashed, cached and replayed on its own.
   cached on `globalThis` for plugin inference, and opened afresh for each executor run
 - **Nx**: `@nx/devkit` — `createNodes`, an executor, and
   Nx's `logger` for warnings
-- **Transpiler**: `@swc-node/register`, registered for the life of a run context
+- **Transpiler**: `@swc-node/register`, ESM loader once per process, CommonJS hook per run
 - **Language**: Strict TypeScript
 
 This plugin departs from the other NestJS packages in one way: it has no environment schema, no bootstrap file, and no logger module. Nx calls plugins from bare module-level functions, which bootstrap the context and hand back a service.

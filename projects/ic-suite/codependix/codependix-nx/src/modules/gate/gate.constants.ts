@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** `globalThis` key for what this process registered of the swc hooks. */
+export const TRANSPILER_GLOBAL_KEY = "__codependixTranspiler";
+
 /** The check a gate runs: broken boundary rules. */
 export const BOUNDARIES_CHECK = "boundaries";
 

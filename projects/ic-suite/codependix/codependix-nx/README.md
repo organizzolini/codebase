@@ -51,8 +51,12 @@ Register it in `nx.json`:
 The gate runs `@codependix/core`'s run in the Nx process, so the workspace
 installs nothing but this plugin. The run imports each NestJS project's
 TypeScript sources and constructor injection there reads decorator metadata,
-so for the length of a run this plugin registers the `@swc-node/register`
-hooks it depends on, and unregisters them when the run ends. The workspace
+so this plugin registers swc's ESM loader (`@swc-node/register/esm`) once per
+process to load the analyzed NestJS modules with decorator metadata. That loader
+stays for the rest of the Nx process and also applies to other `.ts` imports in
+it, and Node prints one DEP0205 deprecation warning per process. The CommonJS
+hook is registered for each run and unregistered when the last overlapping run
+ends. The batch executor runs its configuration groups sequentially. The workspace
 root does need a `tsconfig.json` that emits decorator metadata: the hooks read
 it from the working directory.
 

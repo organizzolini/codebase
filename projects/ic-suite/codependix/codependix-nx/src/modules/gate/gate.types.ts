@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { TRANSPILER_GLOBAL_KEY } from "./gate.constants";
 import type { BoundaryCheckOutcome } from "@codependix/output";
 
 /** Arguments for building the run options one gate hands the codependix run. */
@@ -59,7 +60,19 @@ export type RunReview =
   | { readonly outcome: BoundaryCheckOutcome }
   | { readonly problem: string };
 
+/** `globalThis`, widened with the slot the transpiler state lives in. */
+export type TranspilerGlobal = typeof globalThis & {
+  [TRANSPILER_GLOBAL_KEY]?: TranspilerState;
+};
+
 /** What `@swc-node/register/register` hands back: a hook that registers, and undoes itself. */
 export interface TranspilerHooks {
   readonly register: () => () => void;
+}
+
+/** What this process has registered: the ESM loader, and the runs holding the CommonJS hooks. */
+export interface TranspilerState {
+  esmRegistered: boolean;
+  openRuns: number;
+  unregisterCommonJs: (() => void) | undefined;
 }
