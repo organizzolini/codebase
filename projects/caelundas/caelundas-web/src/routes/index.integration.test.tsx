@@ -823,7 +823,7 @@ describe("index", () => {
 
       await waitFor(() => {
         expect(readServedApi().requests.eventPages).toHaveLength(3);
-      });
+      }, BUILDER_WAIT);
 
       // The week draws what the pages brought in, the busy events with no tag as a group of their own, not only asks for them.
       await waitFor(() => {

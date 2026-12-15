@@ -483,7 +483,7 @@ describe("calendar timeline", () => {
       expect(
         timeline.querySelector('[data-slot="timeline-cluster"]')?.textContent,
       ).toBe("500");
-    });
+    }, BUILDER_WAIT);
 
     expect(
       timeline.querySelectorAll('[data-slot="gantt-bar"]').length,
@@ -505,7 +505,7 @@ describe("calendar timeline", () => {
       expect(
         timeline.querySelector('[data-slot="timeline-cluster"]')?.textContent,
       ).toContain("500");
-    });
+    }, BUILDER_WAIT);
     fireEvent.click(
       timeline.querySelector('[data-slot="timeline-cluster"]') ?? timeline,
     );

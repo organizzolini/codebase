@@ -9,7 +9,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 export const BUILDER_TEST = { timeout: 30_000 };
 
 /**
- * Time each step of a builder test may wait.
+ * Time a step may wait for a builder's renders or several pages.
  */
 export const BUILDER_WAIT = { timeout: 10_000 };
 

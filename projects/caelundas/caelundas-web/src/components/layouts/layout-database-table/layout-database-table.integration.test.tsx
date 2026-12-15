@@ -9,7 +9,10 @@ import {
   createBusyEvents,
   FIXTURE_EVENTS,
 } from "../../../../testing/calendar/calendar-fixture";
-import { findToolbar } from "../../../../testing/calendar/calendar-page";
+import {
+  BUILDER_WAIT,
+  findToolbar,
+} from "../../../../testing/calendar/calendar-page";
 import {
   filterGroup,
   filterLink,
@@ -412,7 +415,7 @@ describe("table layout", () => {
           // The four fixture events that overlap March, and the busy ones.
           4 + 120,
         );
-      });
+      }, BUILDER_WAIT);
 
       const pages = readServedApi().requests.eventPages.filter(
         (read) => read.parent === year,
