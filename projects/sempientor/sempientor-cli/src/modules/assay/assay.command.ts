@@ -47,7 +47,7 @@ export class AssayCommand extends CommandRunner {
     flags: "-b, --judge-batch-size <count>",
   })
   parseJudgeBatchSize(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--limit`, the readings this invocation may process across the phases. */

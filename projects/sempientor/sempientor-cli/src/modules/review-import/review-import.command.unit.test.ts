@@ -33,9 +33,9 @@ async function build(): Promise<Built> {
   vi.mocked(readFile).mockResolvedValue("# review\n");
   service.importReview.mockResolvedValue({
     approved: { ...NONE, updated: 2 },
-    awaitingDefinition: [{ candidateId: "a", form: "unnew", row: 1 }],
+    awaitingDefinition: [{ coinageId: "a", form: "unnew", row: 1 }],
     changed: true,
-    errors: [{ candidateId: "b", line: 12, message: "bad", row: 3 }],
+    errors: [{ coinageId: "b", line: 12, message: "bad", row: 3 }],
     rejected: NONE,
     rows: 4,
     skipped: 1,

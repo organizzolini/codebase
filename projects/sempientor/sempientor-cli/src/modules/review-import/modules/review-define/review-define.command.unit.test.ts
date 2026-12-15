@@ -12,7 +12,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const MOCKS = [SempientorDefineCoinagesService];
 
-const FAILURE = { candidateId: "c", form: "unnew", reason: "empty" };
+const FAILURE = { coinageId: "c", form: "unnew", reason: "empty" };
 const SUMMARY: DefineCoinagesSummary = {
   failed: [FAILURE],
   finished: true,

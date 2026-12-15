@@ -4,7 +4,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-import { SempientorExportCandidatesService } from "@codebase/sempientor-core";
+import { SempientorExportCoinagesService } from "@codebase/sempientor-core";
 
 import type { ReviewExportCommandOptions } from "./review-export.types";
 
@@ -25,8 +25,8 @@ export class ReviewExportCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
-    @Inject(SempientorExportCandidatesService)
-    private readonly exportService: SempientorExportCandidatesService,
+    @Inject(SempientorExportCoinagesService)
+    private readonly exportService: SempientorExportCoinagesService,
   ) {
     super();
     this.logger.setContext(ReviewExportCommand.name);
@@ -103,9 +103,10 @@ export class ReviewExportCommand extends CommandRunner {
   ): Promise<void> {
     const [surveyId] = passedParameters;
     const { output, overwrite, ...input } = options;
-    const { exported, text, total } = await this.exportService.exportCandidates(
-      { ...input, surveyId: surveyId ?? "" },
-    );
+    const { exported, text, total } = await this.exportService.exportCoinages({
+      ...input,
+      surveyId: surveyId ?? "",
+    });
 
     try {
       await writeFile(output, text, {

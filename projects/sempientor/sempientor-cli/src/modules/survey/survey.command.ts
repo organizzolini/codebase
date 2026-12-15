@@ -5,11 +5,16 @@ import { LoggerService } from "@codebase/observability";
 import {
   parseSempientorAxis,
   parseSempientorProbeExpression,
-  SempientorComposeCandidatesService,
+  SempientorComposeCoinagesService,
   SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
+
+import {
+  positiveNumberSchema,
+  wholeNumberSchema,
+} from "../../sempientor-cli.constants";
 
 import { KIND_OPTIONS, toFlag, TOP_GAPS } from "./survey.constants";
 
@@ -33,8 +38,8 @@ export class SurveyCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
-    @Inject(SempientorComposeCandidatesService)
-    private readonly composeService: SempientorComposeCandidatesService,
+    @Inject(SempientorComposeCoinagesService)
+    private readonly composeService: SempientorComposeCoinagesService,
     @Inject(SempientorScoreCoinagesService)
     private readonly scoreService: SempientorScoreCoinagesService,
     @Inject(SempientorSurveyPhonotacticService)
@@ -118,7 +123,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--bins <count>",
   })
   parseBins(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--form`, the one affix spelling to survey, passed through unchanged. */
@@ -146,16 +151,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--limit <count>",
   })
   parseLimit(value: string): number {
-    return Number.parseInt(value, 10);
-  }
-
-  /** Parses `--maximum-candidates-per-sense`, the most bases per sense. */
-  @Option({
-    description: "Most roots one affix sense is applied to",
-    flags: "-c, --maximum-candidates-per-sense <count>",
-  })
-  parseMaximumCandidatesPerSense(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-coda`, the most consonants closing a syllable. */
@@ -164,7 +160,16 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-coda <count>",
   })
   parseMaximumCoda(value: string): number {
-    return Number.parseInt(value, 10);
+    return wholeNumberSchema.parse(value);
+  }
+
+  /** Parses `--maximum-coinages-per-sense`, the most bases per sense. */
+  @Option({
+    description: "Most roots one affix sense is applied to",
+    flags: "-c, --maximum-coinages-per-sense <count>",
+  })
+  parseMaximumCoinagesPerSense(value: string): number {
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-nucleus`, the most vowel segments in a syllable. */
@@ -173,7 +178,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-nucleus <count>",
   })
   parseMaximumNucleus(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-onset`, the most consonants opening a syllable. */
@@ -182,7 +187,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-onset <count>",
   })
   parseMaximumOnset(value: string): number {
-    return Number.parseInt(value, 10);
+    return wholeNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-count`, the fewest occurrences that make a position or pair legal. */
@@ -192,7 +197,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--minimum-count <count>",
   })
   parseMinimumCount(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-productivity`, the fewest members a sense needs. */
@@ -202,7 +207,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "-p, --minimum-productivity <count>",
   })
   parseMinimumProductivity(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--part-of-speech`, to keep a semantic domain to one. */
@@ -220,7 +225,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--size <count>",
   })
   parseSize(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Surveys the kind asked for and logs the summary; rejects any other kind. */
@@ -258,7 +263,7 @@ export class SurveyCommand extends CommandRunner {
 
     this.rejectStrayOptions(kind, options);
 
-    const summary = await this.composeService.composeCandidates(options);
+    const summary = await this.composeService.composeCoinages(options);
     const readingsScored = await this.scoreService.rescore(summary.surveyId);
 
     this.logger.log("🗺️ Surveyed the morphological gaps", undefined, {

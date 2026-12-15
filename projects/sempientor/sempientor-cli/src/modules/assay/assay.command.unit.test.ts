@@ -62,6 +62,9 @@ describe(AssayCommand, () => {
     expect(instance.parseLimit("100")).toBe(100);
 
     expect(() => instance.parseLimit("0")).toThrow("Too small");
+    expect(() => instance.parseJudgeBatchSize("5abc")).toThrow(
+      "expected number",
+    );
   });
 
   it("assays the survey with the options and logs what the run did", async () => {
