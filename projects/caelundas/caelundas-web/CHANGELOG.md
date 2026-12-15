@@ -1,3 +1,9 @@
+## 0.0.39 (2026-12-15)
+
+### 🚀 Features
+
+- **caelundas:** ✨ load every layout's groups one level at a time ([#3196](https://github.com/organizzolini/codebase/pull/3196), [#3121](https://github.com/organizzolini/codebase/issues/3121))
+
 ## 0.0.38 (2026-12-14)
 
 ### 💅 Refactors
