@@ -4,6 +4,10 @@ import {
   CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS,
   startCheckpointerDatabase,
 } from "../../../testing/checkpointer-database.fixture";
+import {
+  removeLineFiles,
+  writeLineFile,
+} from "../../../testing/line-files.fixture";
 import { DailyQuotaExhaustedError } from "../rate-limiter/rate-limiter.constants";
 import { ThreadService } from "../thread/thread.service";
 
@@ -69,6 +73,7 @@ describe(GraphRunsService, () => {
   }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -167,6 +172,65 @@ describe(GraphRunsService, () => {
     expect(thread.values).toStrictEqual({
       batch: { budget: null, cursor: "5", processed: 5 },
       finished: true,
+    });
+  });
+
+  describe("runFile", () => {
+    it("commits the file's lines a batch at a time, in order", async () => {
+      expect.hasAssertions();
+
+      const file = await writeLineFile("one\ntwo\nthree\n");
+      const outcome = await graphRuns.runFile({
+        batchSize: 2,
+        command: "read",
+        commit: async (lines) => {
+          await Promise.resolve();
+
+          return lines;
+        },
+        file,
+      });
+
+      expect(outcome).toStrictEqual({
+        results: [["one", "two"], ["three"]],
+        resumedFrom: 0,
+      });
+    });
+
+    it("throws a failed batch's error, then resumes at that batch", async () => {
+      expect.hasAssertions();
+
+      const file = await writeLineFile("one\ntwo\nthree\n");
+      const committed: string[] = [];
+      let failing = true;
+      const input = {
+        arguments: { language: "la" },
+        batchSize: 1,
+        command: "read-failing",
+        commit: async (lines: readonly string[]): Promise<number> => {
+          await Promise.resolve();
+
+          if (failing && lines[0] === "two") {
+            failing = false;
+
+            throw new Error("The database went away");
+          }
+
+          committed.push(...lines);
+
+          return lines.length;
+        },
+        file,
+      };
+
+      await expect(graphRuns.runFile(input)).rejects.toThrow(
+        "The database went away",
+      );
+      await expect(graphRuns.runFile(input)).resolves.toStrictEqual({
+        results: [1, 1],
+        resumedFrom: 1,
+      });
+      expect(committed).toStrictEqual(["one", "two", "three"]);
     });
   });
 
