@@ -7,6 +7,16 @@ export type {
   CheckpointerModuleOptions,
   ThreadStart,
 } from "./modules/checkpointer/checkpointer.types";
+export { GraphRunsModule } from "./modules/graph-runs/graph-runs.module";
+export { GraphRunsService } from "./modules/graph-runs/graph-runs.service";
+export type {
+  BatchResult,
+  BatchState,
+  GraphRun,
+  GraphRunKey,
+  GraphRunOptions,
+  GraphRunOutcome,
+} from "./modules/graph-runs/graph-runs.types";
 export {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,

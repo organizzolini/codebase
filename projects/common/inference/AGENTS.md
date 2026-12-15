@@ -87,7 +87,14 @@ imports `CheckpointerModule.forRoot({ project })`.
   SQL over the checkpoint table because the saver can only list one thread's
   checkpoints; it goes through a TypeORM `DataSource` because `pg` ships no
   types here.
+- `graph-runs`: `GraphRunsModule` provides `GraphRunsService`, a resumable
+  batch-loop with `batchLoop`, `run`, `runFile` (resumes by byte offset) and
+  `recordOnce`. Like `ThreadModule` it keeps a `CheckpointerService` and
+  `ThreadService` of its own, so the bare module resolves for `codependix-bound`;
+  it takes the project from the global `CheckpointerModule.forRoot`, which
+  exports `CHECKPOINTER_OPTIONS` for that, so the application calls it once. A thread's metadata is `{ command, argumentsKey: stableHash(arguments) }`
+  and its state `{ batch, finished }`; changing either orphans saved threads.
 
-Tests mock `ChatOpenRouter`; nothing touches the network. The checkpointer and
-thread tests run on a real Postgres through testcontainers
+Tests mock `ChatOpenRouter`; nothing touches the network. The checkpointer,
+thread and graph-run tests run on a real Postgres through testcontainers
 (`testing/checkpointer-database.fixture.ts`).
