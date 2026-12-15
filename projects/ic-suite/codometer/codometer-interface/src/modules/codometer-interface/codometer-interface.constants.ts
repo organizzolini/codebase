@@ -36,6 +36,7 @@ export class InvalidLimitValueError extends Error {
   }
 }
 import type {
+  CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,
@@ -71,6 +72,18 @@ export const CODOMETER_STATISTIC_GROUPS = [
   "yaml",
 ] as const satisfies readonly CodometerStatisticGroup[];
 
+/** Languages a `comment` selector may narrow itself to. */
+export const CODOMETER_COMMENT_LANGUAGES = [
+  "css",
+  "hcl",
+  "python",
+  "shell",
+  "sql",
+  "toml",
+  "typescript",
+  "yaml",
+] as const satisfies readonly CodometerCommentLanguage[];
+
 /** Severities a limit may declare for the breach it would report. */
 export const CODOMETER_SEVERITIES = [
   "fail",
@@ -105,3 +118,19 @@ export const CODOMETER_SYMBOL_MODIFIERS = [
   "readonly",
   "static",
 ] as const satisfies readonly CodometerSymbolModifier[];
+
+/**
+ * Raised when a run names no configuration path.
+ *
+ * Codometer never searches for a configuration or assumes one, so the path is
+ * always the caller's to supply; the message names the surface that failed to
+ * supply it, such as the `--config` flag.
+ */
+export class ConfigurationPathRequiredError extends Error {
+  constructor(surface: string) {
+    super(
+      `${surface} is required: codometer never searches for or assumes a configuration file. Pass the path to a codometer configuration file, such as codometer.config.ts.`,
+    );
+    this.name = "ConfigurationPathRequiredError";
+  }
+}

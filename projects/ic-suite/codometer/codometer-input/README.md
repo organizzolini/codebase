@@ -10,11 +10,12 @@ anything about a particular repository; `@codometer/cli` measures whatever the
 configuration describes.
 
 ```bash
-npm install --save-dev @codometer/input
+npm install --save-dev @codometer/interface
 ```
 
-Install it directly when you are typing a configuration file. `@codometer/cli`
-already depends on it.
+Install `@codometer/interface` when you are typing a configuration file: it
+holds the `CodometerConfiguration` type. `@codometer/cli` already depends on
+`@codometer/input`.
 
 ## Configuration File
 
@@ -25,7 +26,7 @@ field every configuration must set â€” there is no code-level fallback for it â€
 and every other field is optional.
 
 ```ts
-import { type CodometerConfiguration } from "@codometer/input";
+import { type CodometerConfiguration } from "@codometer/interface";
 
 const codometerConfiguration: CodometerConfiguration = {
   // Which report shape this run produces. Required; no default.

@@ -1,28 +1,41 @@
+import { spawn } from "node:child_process";
+import path from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
-import { FAKE_COMMAND } from "../../../testing/fake-command-line";
-import { createFakeWorkspace } from "../../../testing/fake-workspace";
+import { spyOnRun } from "../../../testing/run-spies";
 
 import measureExecutor from "./executor";
 
-import type { FakeWorkspace } from "../../../testing/fake-workspace";
+import type { RunSpies } from "../../../testing/run-spies";
 import type { MeasureExecutorContext } from "./executor.types";
+import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
+import type * as ChildProcessModule from "node:child_process";
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const { mockChildProcess } =
+    await vi.importActual<typeof Testing>("@codebase/testing");
+
+  return mockChildProcess(await importOriginal<typeof ChildProcessModule>());
+});
 
 const OPTIONS = {
   check: "limits",
-  command: FAKE_COMMAND,
   config: "codometer.config.ts",
   outputJson: true,
 };
+/** Options as an older registration left them, still naming the command. */
+const LEGACY_OPTIONS = { ...OPTIONS, command: "codometer" };
+const ROOT = "/workspace";
 
 describe(measureExecutor, () => {
   let output: CapturedOutput;
-  let workspace: FakeWorkspace;
+  let spies: RunSpies;
 
-  /** A context for the named project, which the workspace knows as `a` and `bad-b`. */
+  /** A context for the named project, which the workspace knows by the names below. */
   function contextFor(projectName: string | undefined): MeasureExecutorContext {
     return {
       projectName,
@@ -30,34 +43,58 @@ describe(measureExecutor, () => {
         projects: {
           a: { root: "packages/a" },
           "bad-b": { root: "packages/bad-b" },
+          "crash-c": { root: "packages/crash-c" },
+          "refused-d": { root: "packages/refused-d" },
         },
       },
-      root: workspace.root,
+      root: ROOT,
     };
   }
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     output = captureOutput();
-    workspace = createFakeWorkspace({
-      "packages/a/.keep": "",
-      "packages/bad-b/.keep": "",
-    });
+    spies = spyOnRun();
+    await Promise.resolve();
   });
 
   afterEach(() => {
-    workspace.remove();
+    vi.restoreAllMocks();
   });
 
-  it("passes a project the command line passes", async () => {
+  it("passes a project the run passes, from the project's own directory", async () => {
     expect.hasAssertions();
 
     await expect(
       measureExecutor(OPTIONS, contextFor("a")),
     ).resolves.toStrictEqual({ success: true });
+
+    const directory = path.join(ROOT, "packages/a");
+
+    expect(spies.plan).toHaveBeenCalledExactlyOnceWith(
+      {
+        check: "limits",
+        config: path.join(directory, "codometer.config.ts"),
+        outputJson: true,
+        outputMarkdown: undefined,
+      },
+      directory,
+    );
+    expect(spies.run).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      directory,
+    );
   });
 
-  it("fails a project the command line fails, and prints why", async () => {
+  it("calls the run in this process and never starts one", async () => {
+    expect.hasAssertions();
+
+    await measureExecutor(OPTIONS, contextFor("a"));
+
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("fails a project the run fails, and prints why", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -66,12 +103,56 @@ describe(measureExecutor, () => {
     expect(output.stdout()).toContain("limit breached");
   });
 
+  it("fails a project the run refuses, and prints the reason", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measureExecutor(OPTIONS, contextFor("refused-d")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("no such configuration");
+    expect(spies.run).not.toHaveBeenCalled();
+  });
+
+  it("fails a project whose run throws, and prints the error", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measureExecutor(OPTIONS, contextFor("crash-c")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("something broke");
+  });
+
+  it.each([
+    ["passes", "a"],
+    ["fails", "bad-b"],
+    ["throws", "crash-c"],
+  ])("closes the context it opened once when the run %s", async (_name, id) => {
+    expect.hasAssertions();
+
+    await measureExecutor(OPTIONS, contextFor(id));
+
+    expect(spies.opened()).toBe(1);
+    expect(spies.closed()).toBe(1);
+  });
+
+  it("refuses the removed command option before opening a context", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measureExecutor(LEGACY_OPTIONS, contextFor("a")),
+    ).rejects.toThrow(
+      'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
+    );
+    expect(spies.opened()).toBe(0);
+  });
+
   it("refuses to run with no project", async () => {
     expect.hasAssertions();
 
     await expect(
       measureExecutor(OPTIONS, contextFor(undefined)),
     ).rejects.toThrow("must be run against a project");
+    expect(spies.opened()).toBe(0);
   });
 
   it("refuses a project the workspace does not know", async () => {
@@ -80,5 +161,6 @@ describe(measureExecutor, () => {
     await expect(measureExecutor(OPTIONS, contextFor("zzz"))).rejects.toThrow(
       "Unknown project: zzz",
     );
+    expect(spies.opened()).toBe(0);
   });
 });

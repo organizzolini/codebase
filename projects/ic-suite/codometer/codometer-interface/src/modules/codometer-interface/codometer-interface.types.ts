@@ -26,6 +26,17 @@ export interface CodeStatisticsResult {
   yaml: YamlStatistics;
 }
 
+/** Language a `comment` selector narrows to; JSDoc goes by `kind`. */
+export type CodometerCommentLanguage =
+  | "css"
+  | "hcl"
+  | "python"
+  | "shell"
+  | "sql"
+  | "toml"
+  | "typescript"
+  | "yaml";
+
 /** One run's metrics and failures, each with a stable name. */
 export interface CodometerReport {
   /**

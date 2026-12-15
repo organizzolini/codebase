@@ -1,4 +1,7 @@
 import {
+  DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
   InvalidConfigurationError,
   InvalidLimitValueError,
 } from "@codometer/interface";
@@ -14,26 +17,13 @@ import {
   DEFAULT_INPUT_COMPRESSION,
   DEFAULT_INPUT_DIRECTORY,
   DEFAULT_INPUT_NAME,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_LIMIT_SEVERITY,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_PYTHON_COMMAND,
   LIMIT_UNIT_MULTIPLIERS,
   LIMIT_VALUE_PATTERN,
   NEGATION_PREFIX,
 } from "../../configuration.constants";
 
-import type {
-  CodometerConfiguration,
-  CodometerCustomStatistic,
-  CodometerInput,
-  CodometerJsonOutput,
-  CodometerLimit,
-  CodometerMarkdownOutput,
-  CodometerOutput,
-  CodometerTreeSelector,
-} from "../../configuration.types";
 import type {
   ResolvedCodometerConfiguration,
   ResolvedCodometerCustomStatistic,
@@ -44,7 +34,17 @@ import type {
   ResolvedCodometerOutput,
   ResolvedCodometerTreeSelector,
 } from "./resolved.types";
-import type { CodometerStatisticGroup } from "@codometer/interface";
+import type {
+  CodometerConfiguration,
+  CodometerCustomStatistic,
+  CodometerInput,
+  CodometerJsonOutput,
+  CodometerLimit,
+  CodometerMarkdownOutput,
+  CodometerOutput,
+  CodometerStatisticGroup,
+  CodometerTreeSelector,
+} from "@codometer/interface";
 
 /**
  * Fills a validated configuration in, field by field, with what it left out. Not exported; `ConfigurationService` states what the layer answers, and this class holds how each default is arrived at.

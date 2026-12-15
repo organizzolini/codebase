@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [python guide](./README.md).
 /** Python reached through a virtual environment, such as `uv run python`. */

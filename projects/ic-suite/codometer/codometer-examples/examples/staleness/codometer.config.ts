@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [staleness guide](./README.md).
 /** `--check reports` re-measures sizes, which differ across Node releases' zlib. */

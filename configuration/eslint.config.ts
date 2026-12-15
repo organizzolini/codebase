@@ -308,11 +308,11 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "name:callidescope-nx",
     },
-    // Codometer package graph, on the ic-suite five-layer spine:
-    // `core <- configuration <- measurement <- output <- cli`. Contracts is the
-    // leaf; configuration resolves the config file and command line; analyzers
-    // and measurement do the measuring; output owns every render target; the
-    // command-line host wires them together.
+    // Codometer package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. Interface is the leaf;
+    // input resolves the config file and command line; output owns every
+    // render target; core does the measuring and owns the whole run; the
+    // command-line host only parses, prints, logs, and sets the exit code.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:codometer-interface",
@@ -323,28 +323,18 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
+        "name:codometer-output",
         "name:observability",
         "name:testing",
       ],
-      sourceTag: "name:codometer-languages",
+      sourceTag: "name:codometer-core",
     },
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-languages",
-        "name:observability",
-        "name:testing",
-      ],
-      sourceTag: "name:codometer-measurement",
-    },
-    {
-      onlyDependOnLibsWithTags: [
-        "name:codometer-input",
-        "name:codometer-interface",
-        "name:codometer-measurement",
         "name:observability",
         "name:testing",
       ],
@@ -352,24 +342,23 @@ const MODULE_BOUNDARIES = {
     },
     {
       onlyDependOnLibsWithTags: [
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
         "name:testing",
       ],
       sourceTag: "name:codometer-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which keeps `@nx/devkit` out of
-    // every package that measures a codebase.
+    // The Nx plugin wraps codometer-core in-process and never reaches the
+    // cli, and nothing in the chain may depend back on it, which keeps
+    // `@nx/devkit` out of every package that measures a codebase.
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-cli",
+        "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",
-        "name:codometer-measurement",
         "name:codometer-output",
         "name:observability",
         "name:testing",

@@ -1,12 +1,8 @@
 import type {
-  CodometerAnalysis,
-  CodometerCommentLanguage,
   CodometerCompression,
-  CodometerDocumentationUnit,
-  CodometerFormat,
   CodometerInput,
-} from "./configuration.types";
-import type { CodometerSeverity } from "@codometer/interface";
+  CodometerSeverity,
+} from "@codometer/interface";
 
 // 🔐 Private Constants
 
@@ -79,15 +75,6 @@ export const LIMIT_UNIT_MULTIPLIERS: ReadonlyMap<string, number> = new Map([
 /** Splits a limit into number and unit, rejecting trailing text. */
 export const LIMIT_VALUE_PATTERN = /^(\d+(?:\.\d+)?)\s*([a-z]*)$/i;
 
-/** Spaces used to indent the JSON report when a configuration names none. */
-export const DEFAULT_JSON_INDENTATION = 2;
-
-/** Closing marker of the generated badge block. */
-export const DEFAULT_MARKDOWN_END_MARKER = "<!-- codometer:end -->";
-
-/** Opening marker of the generated badge block. */
-export const DEFAULT_MARKDOWN_START_MARKER = "<!-- codometer:start -->";
-
 /** Python interpreter when none is named; managed environments override it. */
 export const DEFAULT_PYTHON_COMMAND = "python3";
 
@@ -97,44 +84,6 @@ export const NEGATION_PREFIX = "!";
 /** Repository root marker for upward search, skipping package manifests. */
 export const REPOSITORY_ROOT_MARKERS = [".git", "pnpm-workspace.yaml"] as const;
 
-/** Analyses an input may ask to have run over it. */
-export const CODOMETER_ANALYSES = [
-  "language",
-  "size",
-] as const satisfies readonly CodometerAnalysis[];
-
-/** Languages a `comment` selector may narrow itself to. */
-export const CODOMETER_COMMENT_LANGUAGES = [
-  "css",
-  "hcl",
-  "python",
-  "shell",
-  "sql",
-  "toml",
-  "typescript",
-  "yaml",
-] as const satisfies readonly CodometerCommentLanguage[];
-
-/** Compressions an input may ask its size to be measured under. */
-export const CODOMETER_COMPRESSIONS = [
-  "brotli",
-  "gzip",
-  "none",
-] as const satisfies readonly CodometerCompression[];
-
 /** Message for a configuration with no `format`, not the schema's. */
 export const MISSING_FORMAT_MESSAGE =
   'A codometer configuration must name a `format` of "json" or "markdown", and nothing supplies one for it. Set it in this file, or spread a shared default object that sets it — every run has to be told which report shape it produces, and a configuration without one fails here rather than measuring with a format nobody chose.';
-
-/** Report shapes a run may produce. */
-export const CODOMETER_FORMATS = [
-  "json",
-  "markdown",
-] as const satisfies readonly CodometerFormat[];
-
-/** Units a documentation limit may measure a comment's length in. */
-export const CODOMETER_DOCUMENTATION_UNITS = [
-  "characters",
-  "lines",
-  "words",
-] as const satisfies readonly CodometerDocumentationUnit[];

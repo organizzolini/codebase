@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [output guide](./README.md).
 /** The same splice between renamed markers, since prose can hold defaults. */

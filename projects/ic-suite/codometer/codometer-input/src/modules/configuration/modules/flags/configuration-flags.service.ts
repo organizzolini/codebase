@@ -1,5 +1,3 @@
-import { Injectable } from "@nestjs/common";
-
 import {
   CHECK_LIMITS,
   CHECK_NAMES,
@@ -9,15 +7,16 @@ import {
   ConfigurationPathRequiredError,
   FORMAT_MARKDOWN,
   FORMAT_NAMES,
-} from "./configuration-flags.constants";
+} from "@codometer/interface";
+import { Injectable } from "@nestjs/common";
 
 import type {
-  CodometerFormat,
   MeasureCommandOptions,
   MeasureFormat,
   ModeSelection,
   RunMode,
 } from "../../configuration.types";
+import type { CodometerFormat } from "@codometer/interface";
 
 /**
  * Reads the command-line flags `ConfigurationService` answers a run from. Commander passes a valueless flag as `true` without calling its parser, so flags shared by several commands follow one rule; a flag only one command takes keeps its own parser.

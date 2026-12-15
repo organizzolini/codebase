@@ -1,9 +1,9 @@
 import {
   DEFAULT_MARKDOWN_END_MARKER,
   DEFAULT_MARKDOWN_START_MARKER,
-} from "@codometer/input";
+} from "@codometer/interface";
 
-import type { ResolvedMarkdownDestination } from "../destinations/destinations.types";
+import type { ResolvedMarkdownDestination } from "../markdown/markdown.types";
 
 // 🔐 Private Constants
 
@@ -16,6 +16,5 @@ export const DEFAULT_MARKDOWN_DESTINATION: ResolvedMarkdownDestination = {
   endMarker: DEFAULT_MARKDOWN_END_MARKER,
   path: undefined,
   startMarker: DEFAULT_MARKDOWN_START_MARKER,
-  type: "markdown",
   write: undefined,
 };

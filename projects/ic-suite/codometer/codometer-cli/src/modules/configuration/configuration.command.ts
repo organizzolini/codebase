@@ -1,21 +1,15 @@
-import path from "node:path";
-
-import { ConfigurationService as CodometerConfigurationService } from "@codometer/input";
 import {
-  ConfigurationListingService,
-  RenderConfigurationService,
-} from "@codometer/output";
+  CONFIGURATION_FORMATS,
+  DEFAULT_CONFIGURATION_FORMAT,
+  RunService,
+} from "@codometer/core";
+import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  CONFIGURATION_FORMATS,
-  DEFAULT_CONFIGURATION_FORMAT,
-} from "./configuration.constants";
-
-import type { ConfigurationCommandOptions } from "./configuration.types";
+import type { ConfigurationRunOptions } from "@codometer/core";
 
 /**
  * CLI entry point for listing a repository's configuration. Reads configuration only, never measurement: no build is needed and no limit is evaluated, so the limits can be read together without waiting on builds.
@@ -29,9 +23,8 @@ export class ConfigurationCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly codometerConfigurationService: CodometerConfigurationService,
-    private readonly configurationService: ConfigurationListingService,
-    private readonly renderConfigurationService: RenderConfigurationService,
+    private readonly configurationService: ConfigurationService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -67,7 +60,7 @@ export class ConfigurationCommand extends CommandRunner {
     flags: "-d, --directory [directory]",
   })
   public parseDirectory(value: unknown): string {
-    return this.codometerConfigurationService.parseDirectoryOption(value);
+    return this.configurationService.parseDirectoryOption(value);
   }
 
   /** Parse the output format the listing is rendered in. */
@@ -76,7 +69,7 @@ export class ConfigurationCommand extends CommandRunner {
     flags: "-f, --format [format]",
   })
   public parseFormat(value: unknown): string {
-    return this.codometerConfigurationService.parseDefaultedOption(
+    return this.configurationService.parseDefaultedOption(
       value,
       DEFAULT_CONFIGURATION_FORMAT,
     );
@@ -96,55 +89,30 @@ export class ConfigurationCommand extends CommandRunner {
    */
   async run(
     _passedParameters: string[],
-    options: ConfigurationCommandOptions = {},
+    options: ConfigurationRunOptions = {},
   ): Promise<void> {
-    const format = options.format ?? DEFAULT_CONFIGURATION_FORMAT;
-
-    if (!(CONFIGURATION_FORMATS as readonly string[]).includes(format)) {
-      throw new Error(
-        `--format does not accept "${format}". It takes one of ${CONFIGURATION_FORMATS.join(" and ")}.`,
-      );
-    }
-
-    const configurationPath =
-      this.codometerConfigurationService.requireConfigurationPath(
-        options.config,
-        "--config",
-      );
-
-    const workingDirectory = path.resolve(options.directory ?? process.cwd());
-    const { described, rootError } =
-      await this.configurationService.describeConfigurations({
-        configurationPath,
-        workingDirectory,
-      });
+    const listing = await this.runService.listConfigurations(
+      options,
+      process.cwd(),
+    );
 
     this.logger.info("🔧 Listed the codometer configuration", undefined, {
-      configurationCount: described.length,
-      unreadableCount: described.filter((entry) => entry.error !== undefined)
-        .length,
+      configurationCount: listing.configurationCount,
+      unreadableCount: listing.unreadableCount,
     });
 
     // The listing survives a walk root nothing answers for, but the run does
     // not pass: a zero exit code would say the repository's configuration was
     // read when the exclusions it declares were never consulted.
-    if (rootError !== undefined) {
+    if (listing.rootError !== undefined) {
       this.logger.error(
         "🔧 Found no configuration answering for the walk root",
         undefined,
-        { reason: rootError },
+        { reason: listing.rootError },
       );
       process.exitCode = 1;
     }
 
-    const document = this.renderConfigurationService.render({
-      described,
-      format,
-      limitRows: this.configurationService.toLimitRows(described),
-      limitsOnly: options.limits === true,
-      rootError,
-    });
-
-    process.stdout.write(`${document}\n`);
+    process.stdout.write(`${listing.document}\n`);
   }
 }

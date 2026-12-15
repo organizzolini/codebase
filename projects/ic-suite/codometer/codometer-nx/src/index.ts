@@ -14,7 +14,6 @@ import type {
 export { MainModule } from "./codometer-nx.module";
 export {
   CODOMETER_NX_PLUGIN_NAME,
-  DEFAULT_COMMAND,
   DEFAULT_LIMIT_TARGET_NAME,
   DEFAULT_WEIGH_TARGET_NAME,
 } from "./modules/options/options.constants";

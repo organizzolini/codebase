@@ -11,7 +11,7 @@
     "@codebase/observability": "workspace:*",
     "@codependix/interface": "workspace:*",
     "@codependix/nx": "workspace:*",
-    "@codometer/input": "workspace:*",
+    "@codometer/interface": "workspace:*",
     "@codometer/nx": "workspace:*",
     "@coinagerie/interface": "workspace:*",
     "@coinagerie/nx": "workspace:*",

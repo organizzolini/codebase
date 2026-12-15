@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/input";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [limits guide](./README.md).
 /** A value nothing can read, such as `8 K`, is refused. */

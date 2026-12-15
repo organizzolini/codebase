@@ -3,6 +3,9 @@ import path from "node:path";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
   InvalidConfigurationError,
   InvalidLimitValueError,
   UnknownConfigurationFileTypeError,
@@ -17,10 +20,7 @@ import {
   DEFAULT_INPUT_COMPRESSION,
   DEFAULT_INPUT_DIRECTORY,
   DEFAULT_INPUT_NAME,
-  DEFAULT_JSON_INDENTATION,
   DEFAULT_LIMIT_SEVERITY,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_PYTHON_COMMAND,
 } from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
@@ -28,8 +28,8 @@ import { ConfigurationFlagsService } from "./modules/flags/configuration-flags.s
 import { ConfigurationLoaderService } from "./modules/loader/configuration-loader.service";
 import { ConfigurationResolverService } from "./modules/resolver/configuration-resolver.service";
 
-import type { CodometerConfiguration } from "./configuration.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 /** The minimal configuration every test builds on: only `format` is required. */
 const BASE_CONFIGURATION = {

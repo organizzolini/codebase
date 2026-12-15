@@ -1,21 +1,23 @@
 // 📤 Exports
 
 export {
+  CODOMETER_COMMENT_LANGUAGES,
   CODOMETER_SEVERITIES,
   CODOMETER_STATISTIC_GROUPS,
   CODOMETER_SYMBOL_KINDS,
   CODOMETER_SYMBOL_MODIFIERS,
   ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
   InvalidConfigurationError,
   InvalidLimitValueError,
   UnknownConfigurationFileTypeError,
 } from "./modules/codometer-interface/codometer-interface.constants";
-
 export { CodometerInterfaceModule } from "./modules/codometer-interface/codometer-interface.module";
-
 export { CodometerInterfaceService } from "./modules/codometer-interface/codometer-interface.service";
+
 export type {
   CodeStatisticsResult,
+  CodometerCommentLanguage,
   CodometerReport,
   CodometerSeverity,
   CodometerStatisticGroup,
@@ -42,3 +44,41 @@ export type {
   TypescriptStatistics,
   YamlStatistics,
 } from "./modules/codometer-interface/codometer-interface.types";
+
+export {
+  CHECK_LIMITS,
+  CHECK_NAMES,
+  CHECK_REPORTS,
+  CHECK_SEPARATOR,
+  CHECK_WEIGH,
+  CODOMETER_ANALYSES,
+  CODOMETER_COMPRESSIONS,
+  CODOMETER_DOCUMENTATION_UNITS,
+  CODOMETER_FORMATS,
+  DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
+  FORMAT_JSON,
+  FORMAT_MARKDOWN,
+  FORMAT_NAMES,
+} from "./modules/codometer-interface/configuration.constants";
+export type {
+  CodometerAnalysis,
+  CodometerCommentSelector,
+  CodometerCompression,
+  CodometerConfiguration,
+  CodometerCustomStatistic,
+  CodometerDocumentationUnit,
+  CodometerFormat,
+  CodometerInput,
+  CodometerJsonOutput,
+  CodometerLimit,
+  CodometerMarkdownOutput,
+  CodometerOutput,
+  CodometerPythonConfiguration,
+  CodometerSymbolMatcher,
+  CodometerTreeSelector,
+  MarkdownAnchorHelpers,
+  WriteMarkdownOutput,
+  WriteMarkdownOutputArguments,
+} from "./modules/codometer-interface/configuration.types";

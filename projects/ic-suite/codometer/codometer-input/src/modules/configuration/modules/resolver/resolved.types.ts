@@ -10,13 +10,11 @@ import type {
   CodometerCommentLanguage,
   CodometerCompression,
   CodometerFormat,
-  CodometerSymbolMatcher,
-} from "../../configuration.types";
-import type { WriteMarkdownOutput } from "../../output.types";
-import type {
   CodometerSeverity,
   CodometerStatisticGroup,
   CodometerSymbolKind,
+  CodometerSymbolMatcher,
+  WriteMarkdownOutput,
 } from "@codometer/interface";
 
 /** A resolved configuration and the absolute `path` it came from. */
