@@ -1,6 +1,6 @@
-import type { UseCalendarViewportResult } from "./hooks/use-calendar-viewport/use-calendar-viewport.types";
 import type { UseLayoutNamesResult } from "./hooks/use-layout-names/use-layout-names.types";
 import type { UseLayoutsResult } from "./hooks/use-layouts/use-layouts.types";
+import type { UseWideViewportResult } from "./hooks/use-wide-viewport/use-wide-viewport.types";
 
 // 🏷️ Types
 
@@ -13,15 +13,15 @@ export interface UseIndexPartsResult {
    */
   getDefaultLayout: UseLayoutNamesResult["getDefaultLayout"];
   /**
-   * The isWideViewport of useCalendarViewport.
+   * The isWideViewport of useWideViewport.
    */
-  isWideViewport: UseCalendarViewportResult["isWideViewport"];
+  isWideViewport: UseWideViewportResult["isWideViewport"];
   /**
    * The readTimeZone of useLayouts.
    */
   readTimeZone: UseLayoutsResult["readTimeZone"];
   /**
-   * The subscribeToViewport of useCalendarViewport.
+   * The subscribeToViewport of useWideViewport.
    */
-  subscribeToViewport: UseCalendarViewportResult["subscribeToViewport"];
+  subscribeToViewport: UseWideViewportResult["subscribeToViewport"];
 }

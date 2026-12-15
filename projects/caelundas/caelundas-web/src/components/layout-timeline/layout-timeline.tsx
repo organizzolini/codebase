@@ -1,6 +1,8 @@
 import { Gantt, GanttView } from "@codebase/presentation";
 
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
+import { useLayoutTimelineRows } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows";
+import { useLayoutTimelineTree } from "./hooks/use-layout-timeline-tree/use-layout-timeline-tree";
 import { useLayoutTimeline } from "./hooks/use-layout-timeline/use-layout-timeline";
 import {
   DAY_VIEW_CLASS,
@@ -19,7 +21,7 @@ import type {
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
 import type { TimelineScale } from "../../hooks/use-layout-parameters/layout-names.types";
-import type { CalendarNavigation } from "../layouts/hooks/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../layouts/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type {
   CalendarEventRecord,
   GroupOrder,
@@ -64,7 +66,7 @@ export interface LayoutTimelineProperties {
    * Called with how the timeline moves, whenever that changes, for the
    * toolbar that sits above it.
    */
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.
@@ -97,15 +99,19 @@ export function LayoutTimeline(
   } = properties;
 
   // 🪝 Hooks
-  const timeline = useLayoutTimeline({
-    compact,
+  const timelineRows = useLayoutTimelineRows({
     events,
     facets,
     groupColors,
     grouping,
     groupOrder,
-    scale,
-    timeZone,
+  });
+  const timeline = useLayoutTimeline({ scale, timelineRows, timeZone });
+  const timelineTree = useLayoutTimelineTree({
+    compact,
+    grouping,
+    resources: timeline.resources,
+    rows: timelineRows.rows,
   });
 
   // 🏗 Setup
@@ -122,13 +128,13 @@ export function LayoutTimeline(
       ref={timeline.setContainer}
       className={className}
       data-testid="layout-timeline"
-      style={timeline.treeStyle}
+      style={timelineTree.style}
     >
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
         className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
-        columns={timeline.columns}
-        {...timeline.groups}
+        columns={timelineRows.columns}
+        {...timelineTree.groups}
         date={anchor}
         events={timeline.shownBars}
         onDateChange={onDateChange}
@@ -140,7 +146,7 @@ export function LayoutTimeline(
         resources={timeline.resources}
         scale={scale}
         timeZone={timeZone}
-        treePanel={timeline.treePanel}
+        treePanel={timelineTree.panel}
         zoom={timeline.zoom}
         zoomRange={timeline.zoomRange}
       >

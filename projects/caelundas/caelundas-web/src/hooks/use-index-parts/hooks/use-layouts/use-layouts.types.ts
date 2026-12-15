@@ -1,4 +1,4 @@
-import type { CreateDatePicker } from "../../../../components/layouts/hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters.types";
+import type { CreateDatePicker } from "../../../../components/layouts/hooks/use-toolbar-filters/use-toolbar-filters.types";
 import type { EventsDataset } from "../../../../components/query-bar/components/query-data/components/data-loader/calendar-records.types";
 
 // 🏷️ Types

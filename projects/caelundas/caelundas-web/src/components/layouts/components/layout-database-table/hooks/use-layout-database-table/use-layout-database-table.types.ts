@@ -1,20 +1,28 @@
-import type { LayoutDatabaseTableProperties } from "../../layout-database-table";
-import type { TableColumn } from "../../layout-database-table.types";
-import type { UseTableRowsResult } from "./hooks/use-table-rows/use-table-rows.types";
+import type { EventGroupField } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type {
+  TableColumn,
+  TableLayoutProperties,
+} from "../../layout-database-table.types";
+import type { UseTableRowsResult } from "../use-table-rows/use-table-rows.types";
 import type { RefObject as ReferenceObject, UIEvent } from "react";
 
 // 🏷️ Types
 
 /**
- * The table's data and scroll wiring, from its properties.
+ * The table's properties, its group fields, and its rows.
  */
-export type UseLayoutDatabaseTableOptions =
-  Readonly<LayoutDatabaseTableProperties>;
+export interface UseLayoutDatabaseTableOptions extends Readonly<TableLayoutProperties> {
+  /**
+   * The group fields the table's facets give, the tag columns' choices.
+   */
+  fields: readonly EventGroupField[];
+  tableRows: UseTableRowsResult;
+}
 
 /**
- * The table's columns, rows, colors, scroll refs and handlers.
+ * The table's columns, colors, scroll refs and handlers.
  */
-export interface UseLayoutDatabaseTableResult extends UseTableRowsResult {
+export interface UseLayoutDatabaseTableResult {
   /**
    * The scroller of the body, whose horizontal position the head follows.
    */

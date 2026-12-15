@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
+import { useRangeDates } from "../../../../../../../../hooks/use-range-dates/use-range-dates";
 
 import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
 import type {
@@ -20,7 +20,7 @@ export function useMetricsRead(
   const { anchor, lastDay, metrics, sort } = options;
 
   // 🪝 Hooks
-  const { getRangeDates } = useCalendarDays();
+  const { getRangeDates } = useRangeDates();
   // A sort by a metric not shown still needs its numbers, so they are read too.
   const read = useMemo(() => {
     const wanted = new Set(metrics);

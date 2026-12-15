@@ -34,7 +34,7 @@ import {
 } from "../components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
 import { QueryBar } from "../components/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
-import { useCalendarPages } from "../hooks/use-calendar-pages/use-calendar-pages";
+import { useEventPages } from "../hooks/use-event-pages/use-event-pages";
 import { useFilterQuery } from "../hooks/use-filter-query/use-filter-query";
 import { useGroupQuery } from "../hooks/use-group-query/use-group-query";
 import { useIndexParts } from "../hooks/use-index-parts/use-index-parts";
@@ -51,7 +51,7 @@ import type { CalendarData } from "../components/query-bar/components/query-data
 import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
 import type { ResolvedView } from "../components/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
-import type { UseCalendarPagesResult } from "../hooks/use-calendar-pages/use-calendar-pages.types";
+import type { UseEventPagesResult } from "../hooks/use-event-pages/use-event-pages.types";
 import type { LayoutName } from "../hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/use-layout-parameters/use-layout-parameters.types";
 
@@ -96,7 +96,7 @@ function IndexCalendar(
     isWide: boolean;
     layout: LayoutName;
     layoutHandlers: UseLayoutParametersResult;
-    loaded: UseCalendarPagesResult<CalendarData>;
+    loaded: UseEventPagesResult<CalendarData>;
     timeZone: string;
   }>,
 ): ReactNode {
@@ -275,7 +275,7 @@ function IndexPage(): ReactNode {
     readTimeZone,
     subscribeToViewport,
   } = useIndexParts();
-  const loaded = useCalendarPages(Route.useLoaderData());
+  const loaded = useEventPages(Route.useLoaderData());
   const filter = Route.useSearch({ select: (search) => search.filter });
   const group = Route.useSearch({ select: (search) => search.group });
   const columns = Route.useSearch({

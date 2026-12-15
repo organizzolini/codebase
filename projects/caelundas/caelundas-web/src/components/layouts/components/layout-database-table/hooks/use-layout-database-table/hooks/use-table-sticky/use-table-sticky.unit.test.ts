@@ -181,4 +181,16 @@ describe(useTableSticky, () => {
       planStickyRows: expect.any(Function),
     });
   });
+
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTableSticky());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.clipUnderStickyStack).toBe(
+      first.clipUnderStickyStack,
+    );
+    expect(result.current.planStickyRows).toBe(first.planStickyRows);
+  });
 });

@@ -21,6 +21,23 @@ const INPUT: MetricsInput = {
 };
 
 describe(useMetrics, () => {
+  it("returns the same refetch across a rerender", async () => {
+    expect.hasAssertions();
+
+    serveCalendarApi();
+
+    const { rerender, result } = renderHook(() => useMetrics(INPUT));
+    const { refetch } = result.current;
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    rerender();
+
+    expect(result.current.refetch).toBe(refetch);
+  });
+
   it("returns its result", async () => {
     expect.hasAssertions();
 
@@ -61,6 +78,19 @@ describe(useMetrics, () => {
       "/0:alpha",
       "/0:beta",
     ]);
+  });
+
+  it("asks the API for the input it was given", async () => {
+    expect.hasAssertions();
+
+    const api = serveCalendarApi();
+    const { result } = renderHook(() => useMetrics(INPUT));
+
+    await waitFor(() => {
+      expect(result.current.status).toBe("ready");
+    });
+
+    expect(api.requests.metrics).toStrictEqual([INPUT]);
   });
 
   it("keeps the last answer on screen while the next loads", async () => {

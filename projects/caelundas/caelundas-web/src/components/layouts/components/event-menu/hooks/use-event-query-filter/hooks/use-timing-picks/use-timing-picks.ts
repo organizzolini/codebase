@@ -5,7 +5,7 @@ import {
   WEEKDAYS,
 } from "../../../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
-import { useCalendarFormat } from "../../../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";
 
 import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -20,7 +20,7 @@ import type { UseTimingPicksResult } from "./use-timing-picks.types";
 export function useTimingPicks(): UseTimingPicksResult {
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { formatDuration } = useCalendarFormat();
+  const { formatDuration } = useEventFormat();
   const { readLocalHour, readLocalWeekday } = useEventQueryMenu();
 
   // 🏗 Setup

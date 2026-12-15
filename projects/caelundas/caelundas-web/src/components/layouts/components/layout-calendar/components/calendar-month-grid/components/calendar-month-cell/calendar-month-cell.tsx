@@ -7,7 +7,7 @@ import {
 } from "@codebase/presentation";
 
 import { CellGroupOrderingContext } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.constants";
-import { useCalendarFormat } from "../../../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useEventGroups } from "../../../../../../hooks/use-event-groups/use-event-groups";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import { EventOverflowList } from "../../../event-overflow-list/event-overflow-list";
@@ -60,7 +60,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useCalendarFormat();
+  const { formatDayHeading } = useEventFormat();
   const { buildCalendarGroups } = useEventGroups();
   const ordering = use(CellGroupOrderingContext);
   const groups = useMemo(

@@ -5,7 +5,7 @@ import {
   toEventGroupingInput,
   withDateRule,
 } from "../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
-import { useTableNavigation } from "../../../../hooks/use-table-navigation/use-table-navigation";
+import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricsRead } from "./hooks/use-metrics-read/use-metrics-read";
@@ -28,7 +28,7 @@ export function useLayoutMetrics(
   const { anchor, lastDay, timeZone } = query;
 
   // 🪝 Hooks
-  useTableNavigation({
+  useRangeNavigation({
     anchor,
     lastDay,
     onNavigationChange,

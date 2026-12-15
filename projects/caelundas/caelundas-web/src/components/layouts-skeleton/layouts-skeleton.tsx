@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-import { useCalendarViewport } from "../../hooks/use-index-parts/hooks/use-calendar-viewport/use-calendar-viewport";
 import { useLayoutNames } from "../../hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
+import { useWideViewport } from "../../hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
 
 import { REDUCED_MOTION } from "./components/layout-skeleton/layout-skeleton.constants";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
@@ -33,7 +33,7 @@ export function LayoutsSkeleton(
   const { className, layout } = properties;
 
   // 🪝 Hooks
-  const { isWideViewport, subscribeToViewport } = useCalendarViewport();
+  const { isWideViewport, subscribeToViewport } = useWideViewport();
   const { isWideOnServer } = useSkeletonWidth();
   // The skeleton is the pending component, so the build's shell page renders
   // it with no window to measure; it is drawn wide there, and settles on the

@@ -1,5 +1,6 @@
 import { createElement, useCallback, useMemo } from "react";
 
+import { useTable } from "../../../../../../../layouts/components/layout-database-table/hooks/use-table/use-table";
 import { DEFAULT_COLUMN_IDS } from "../../../../../../../layouts/components/layout-database-table/layout-database-table.constants";
 import { TagLead } from "../../../../../../../layouts/components/tag-lead/tag-lead";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
@@ -33,7 +34,10 @@ export function useSelectColumns(
   const { fields, fold, onChange, tags, value: columns } = properties;
 
   // 🪝 Hooks
-  const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts();
+  const table = useTable();
+  const { isOfferedRow, moveListItem, resolveColumns } = useSelectParts({
+    table,
+  });
   const { createFacetMenu, createMenuModel } = useQueryStripFacet();
   const items = useMemo(() => createColumnItems(tags), [tags]);
   const isColumnChoice = useCallback(

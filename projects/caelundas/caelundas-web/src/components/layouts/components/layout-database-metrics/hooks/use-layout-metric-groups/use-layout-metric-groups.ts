@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { useLayoutGroupExpansion } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
@@ -25,6 +26,7 @@ export function useLayoutMetricGroups(
   // 🪝 Hooks
   const { describeMetricGroups, flattenMetricGroups, sortMetricGroups } =
     useMetricTree();
+  const groupExpansion = useLayoutGroupExpansion();
   // Every group the API returns, empty ones too: none is ever left out.
   const colorGroups = useMemo(
     () => sortMetricGroups(metrics?.groups ?? [], sort),
@@ -35,11 +37,11 @@ export function useLayoutMetricGroups(
       metrics === undefined ? undefined : { ...metrics, groups: colorGroups },
     [colorGroups, metrics],
   );
-  const { expanded, open, toggle } = useMetricExpansion(
-    data,
-    rootsUntilTouched,
+  const { expanded, open, toggle } = useMetricExpansion(data, {
     describeMetricGroups,
-  );
+    groupExpansion,
+    rootsUntilTouched,
+  });
   const { rows } = useMetricGroupRows(data, expanded, flattenMetricGroups);
 
   // 🏗 Setup

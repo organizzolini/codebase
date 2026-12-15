@@ -3,7 +3,7 @@ import type { DateRangeValue } from "../../../../../query-bar/components/filter-
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { MetricsData } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
-import type { CalendarNavigation } from "../../../../hooks/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
 
@@ -20,7 +20,7 @@ export interface UseLayoutMetricsOptions {
    */
   lastDay?: string | undefined;
   metrics: readonly string[];
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   sort: readonly QuerySortLevel[] | undefined;
   timeZone: string;

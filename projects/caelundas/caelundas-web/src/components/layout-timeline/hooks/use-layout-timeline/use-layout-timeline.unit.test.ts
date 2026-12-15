@@ -1,10 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useLayoutTimelineRows } from "../use-layout-timeline-rows/use-layout-timeline-rows";
+
 import { useLayoutTimeline } from "./use-layout-timeline";
 
 import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { UseLayoutTimelineOptions } from "./use-layout-timeline.types";
+import type {
+  UseLayoutTimelineOptions,
+  UseLayoutTimelineResult,
+} from "./use-layout-timeline.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
@@ -19,14 +24,20 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
   tags: [],
   timezone: "UTC",
 }));
-const OPTIONS: UseLayoutTimelineOptions = {
-  compact: false,
-  events: EVENTS,
-  facets: [],
-  grouping: [],
+const ROWS_OPTIONS = { events: EVENTS, facets: [], grouping: [] };
+const OPTIONS: Omit<UseLayoutTimelineOptions, "timelineRows"> = {
   scale: "month",
   timeZone: "UTC",
 };
+
+// The component calls both hooks, rows first, and passes the rows in.
+function useRowsAndTimeline(
+  options: Readonly<typeof OPTIONS>,
+): UseLayoutTimelineResult {
+  const timelineRows = useLayoutTimelineRows(ROWS_OPTIONS);
+
+  return useLayoutTimeline({ ...options, timelineRows });
+}
 
 describe(useLayoutTimeline, () => {
   afterEach(() => {
@@ -34,26 +45,27 @@ describe(useLayoutTimeline, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { result: rows } = renderHook(() =>
+      useLayoutTimelineRows(ROWS_OPTIONS),
+    );
+    const { result } = renderHook(() =>
+      useLayoutTimeline({ ...OPTIONS, timelineRows: rows.current }),
+    );
 
     expect(result.current).toStrictEqual({
-      columns: expect.any(Array) as unknown[],
       dialog: expect.anything(),
-      groups: expect.any(Object) as object,
       handleEventClick: expect.any(Function) as () => void,
       handleZoomChange: expect.any(Function) as () => void,
       resources: expect.any(Array) as unknown[],
       setContainer: expect.any(Function) as () => void,
       shownBars: expect.any(Array) as unknown[],
-      treePanel: expect.any(Object) as object,
-      treeStyle: expect.any(Object) as object,
       zoom: 1,
       zoomRange: expect.any(Object) as object,
     });
   });
 
   it("clusters the markers of one row and draws the one row of an ungrouped timeline", () => {
-    const { result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { result } = renderHook(() => useRowsAndTimeline(OPTIONS));
 
     expect(result.current.resources.map((row) => row.title)).toStrictEqual([
       "All events",
@@ -64,22 +76,20 @@ describe(useLayoutTimeline, () => {
 
   it("keeps the markers apart at a day zoomed in", () => {
     const { result } = renderHook(() =>
-      useLayoutTimeline({ ...OPTIONS, scale: "day" }),
+      useRowsAndTimeline({ ...OPTIONS, scale: "day" }),
     );
 
     expect(result.current.zoomRange.max).toBe(15);
   });
 
   it("keeps what it gives across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
     const first = result.current;
 
     rerender();
 
-    expect(result.current.columns).toBe(first.columns);
     expect(result.current.resources).toBe(first.resources);
     expect(result.current.shownBars).toBe(first.shownBars);
-    expect(result.current.treePanel).toBe(first.treePanel);
     expect(result.current.handleZoomChange).toBe(first.handleZoomChange);
   });
 
@@ -97,7 +107,7 @@ describe(useLayoutTimeline, () => {
         public observe = vi.fn();
       },
     );
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
 
     act(() => {
       result.current.setContainer(document.createElement("div"));
@@ -111,18 +121,12 @@ describe(useLayoutTimeline, () => {
   });
 
   it("keeps its handlers across a rerender", () => {
-    const { rerender, result } = renderHook(() => useLayoutTimeline(OPTIONS));
+    const { rerender, result } = renderHook(() => useRowsAndTimeline(OPTIONS));
     const first = result.current;
 
     rerender();
 
     expect(result.current.handleEventClick).toBe(first.handleEventClick);
-    expect(result.current.groups.onCollapsedGroupsChange).toBe(
-      first.groups.onCollapsedGroupsChange,
-    );
     expect(result.current.dialog).toBe(first.dialog);
-    expect(result.current.groups.renderResourceLabel).toBe(
-      first.groups.renderResourceLabel,
-    );
   });
 });

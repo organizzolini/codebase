@@ -1,4 +1,3 @@
-import type { UseMetricValuesResult } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/use-metric-values.types";
 import type { UseFacetMenuResult } from "../../../../../../../../hooks/use-facet-menu/use-facet-menu.types";
 import type { UseGroupStripItemsResult } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 
@@ -16,8 +15,4 @@ export interface UseSortPartsResult {
    * The moveListItem of useFacetMenu.
    */
   moveListItem: UseFacetMenuResult["moveListItem"];
-  /**
-   * The resolveMetrics of useMetricValues.
-   */
-  resolveMetrics: UseMetricValuesResult["resolveMetrics"];
 }

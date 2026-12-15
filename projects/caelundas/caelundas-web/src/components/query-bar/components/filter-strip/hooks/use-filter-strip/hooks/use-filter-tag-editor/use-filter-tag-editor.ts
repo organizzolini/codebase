@@ -1,4 +1,4 @@
-import { useTagOption } from "../../../../../../../layouts/hooks/use-calendar-colorings/hooks/use-calendar-color-schemes/hooks/use-tag-option/use-tag-option";
+import { useTagOption } from "../../../../../../../layouts/hooks/use-group-colorings/hooks/use-color-schemes/hooks/use-tag-option/use-tag-option";
 
 import type { EventFilterOption } from "../../../../components/event-filter-model/event-filters.types";
 import type {

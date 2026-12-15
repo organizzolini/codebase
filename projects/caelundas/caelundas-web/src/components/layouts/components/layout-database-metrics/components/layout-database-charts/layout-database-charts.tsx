@@ -1,5 +1,12 @@
+import { useMemo } from "react";
+
+import { useLayoutMetricGroups } from "../../hooks/use-layout-metric-groups/use-layout-metric-groups";
+import { useLayoutMetrics } from "../../hooks/use-layout-metrics/use-layout-metrics";
+import { useMetricCatalog } from "../../hooks/use-metric-catalog/use-metric-catalog";
+
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
+import { useChartParts } from "./hooks/use-chart-parts/use-chart-parts";
 import { useLayoutDatabaseCharts } from "./hooks/use-layout-database-charts/use-layout-database-charts";
 
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
@@ -25,8 +32,21 @@ export function LayoutDatabaseCharts(
   const { className } = properties;
 
   // 🪝 Hooks
+  const parts = useChartParts();
+  const { listChartMetrics } = parts;
+  const { catalog } = useMetricCatalog();
+  // Dates cannot be charted, so a link that names them draws the rest.
+  const metrics = useMemo(
+    () => listChartMetrics(catalog, properties.metrics),
+    [catalog, properties.metrics, listChartMetrics],
+  );
+  const read = useLayoutMetrics({ ...properties, metrics });
+  const groups = useLayoutMetricGroups(read.data, {
+    rootsUntilTouched: true,
+    sort: properties.sort,
+  });
   const { charts, error, notice, open, refetch, status, toggle } =
-    useLayoutDatabaseCharts(properties);
+    useLayoutDatabaseCharts({ ...properties, groups, metrics, parts, read });
 
   // 🏗 Setup
 

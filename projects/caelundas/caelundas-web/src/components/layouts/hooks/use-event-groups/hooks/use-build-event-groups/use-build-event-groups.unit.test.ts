@@ -11,7 +11,7 @@ import {
   createEventGroupFields,
   getDefaultGrouping,
 } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { useEventGroupLabels } from "../../../use-calendar-colorings/hooks/use-calendar-color-schemes/hooks/use-paint-values/hooks/use-event-group-labels/use-event-group-labels";
+import { useEventGroupLabels } from "../../../use-group-colorings/hooks/use-color-schemes/hooks/use-paint-values/hooks/use-event-group-labels/use-event-group-labels";
 import { useEventGroups } from "../../use-event-groups";
 
 import { useBuildEventGroups } from "./use-build-event-groups";

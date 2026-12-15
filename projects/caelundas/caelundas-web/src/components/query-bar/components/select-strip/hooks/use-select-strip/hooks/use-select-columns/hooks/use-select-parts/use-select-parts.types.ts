@@ -5,6 +5,13 @@ import type { UseGroupStripItemsResult } from "../../../../../../../../hooks/use
 // 🏷️ Types
 
 /**
+ * The table's parts, which the columns resolve through.
+ */
+export interface UseSelectPartsProperties {
+  table: UseTableResult;
+}
+
+/**
  * What select parts gives.
  */
 export interface UseSelectPartsResult {

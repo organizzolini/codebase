@@ -1,4 +1,4 @@
-import { useCalendarFormat } from "../../../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useNameTint } from "../../../../../../hooks/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-name-tint.constants";
 import { useEventOutline } from "../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";
@@ -32,7 +32,7 @@ export function EventCalendarBlock(
   const { className, event, style, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatEventRange } = useCalendarFormat();
+  const { formatEventRange } = useEventFormat();
   const { getEventOutline } = useEventOutline();
   const { getNameTint } = useNameTint();
 

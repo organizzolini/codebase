@@ -6,7 +6,7 @@ import {
   serveCalendarApi,
 } from "../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
-import { useEventColors } from "../../../../../layouts/hooks/use-calendar-colorings/hooks/use-event-colors/use-event-colors";
+import { useEventColors } from "../../../../../layouts/hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { findEventPage } from "../data-api/events-api.utilities";
 import {

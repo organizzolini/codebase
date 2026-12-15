@@ -91,4 +91,22 @@ describe(useOverflowRows, () => {
 
     expect(rows).toMatchObject([{ ongoing: true, record: { id: "long" } }]);
   });
+
+  it("ranges the one day, through the day after it", () => {
+    const rows = listDayEvents(
+      [
+        event("before", "Before", "2026-03-03T23:59:00.000Z"),
+        event("first", "First", "2026-03-04T00:00:00.000Z"),
+        event("last", "Last", "2026-03-04T23:59:00.000Z"),
+        event("after", "After", "2026-03-05T00:00:00.000Z"),
+      ],
+      "2026-03-04",
+      "UTC",
+    );
+
+    expect(rows.map(({ record }) => record.id)).toStrictEqual([
+      "first",
+      "last",
+    ]);
+  });
 });

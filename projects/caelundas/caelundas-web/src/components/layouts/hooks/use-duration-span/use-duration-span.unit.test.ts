@@ -103,4 +103,14 @@ describe(useDurationSpan, () => {
       formatDurationSpan: expect.any(Function),
     });
   });
+
+  it("keeps its function across a rerender", () => {
+    const { rerender, result } = renderHook(() => useDurationSpan());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current).toStrictEqual(first);
+    expect(result.current.formatDurationSpan).toBe(first.formatDurationSpan);
+  });
 });

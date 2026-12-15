@@ -1,7 +1,9 @@
 import type { CellGroupOrdering } from "../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { LayoutCalendarProperties } from "../../layout-calendar";
-import type { LayoutCalendarGeometry } from "../../layout-calendar.types";
+import type {
+  CalendarLayoutProperties,
+  LayoutCalendarGeometry,
+} from "../../layout-calendar.types";
 import type { UseCalendarGridRenderersResult } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types";
 import type {
   CalendarEvent,
@@ -37,7 +39,7 @@ export interface LayoutCalendarGrid extends UseCalendarGridRenderersResult {
  * What the calendar layout draws from.
  */
 export type UseLayoutCalendarProperties = Pick<
-  LayoutCalendarProperties,
+  CalendarLayoutProperties,
   | "allDayMode"
   | "anchor"
   | "compact"
@@ -57,13 +59,13 @@ export type UseLayoutCalendarProperties = Pick<
  */
 export interface UseLayoutCalendarResult {
   /**
+   * How the groups of a cell are ordered.
+   */
+  cellGroupOrdering: CellGroupOrdering;
+  /**
    * The class names of the calendar's content, which scrolls on a phone's week.
    */
   contentClassName: string | undefined;
   frame: LayoutCalendarFrame;
   grid: LayoutCalendarGrid;
-  /**
-   * How the groups of a cell are ordered.
-   */
-  groupSort: CellGroupOrdering;
 }

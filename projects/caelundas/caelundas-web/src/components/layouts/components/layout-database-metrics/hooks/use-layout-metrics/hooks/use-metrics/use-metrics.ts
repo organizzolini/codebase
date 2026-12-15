@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
-import { useEventsApi } from "./hooks/use-events-api/use-events-api";
+import { MetricsDocument } from "../../../../../../../../graphql/generated/operations";
+import { queryApi } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+
 import {
   CACHED_METRIC_READS,
   METRICS_CACHE,
@@ -19,7 +21,6 @@ import type { SettledMetrics, UseMetricsResult } from "./use-metrics.types";
  */
 export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
   // 🪝 Hooks
-  const { findMetrics } = useEventsApi();
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState<MetricsData | undefined>();
   const [settled, setSettled] = useState<SettledMetrics>(NOTHING_SETTLED);
@@ -29,12 +30,25 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
   const key = JSON.stringify(input);
   const readKey = `${key}#${String(attempt)}`;
 
-  // 💪 Handlers
-  const refetch = (): void => {
-    // Forgets the answer kept, so the next read asks the API again.
+  // Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
+  const findMetrics = useCallback(
+    async (metricsInput: MetricsInput): Promise<MetricsData> => {
+      const { metrics } = await queryApi(MetricsDocument, {
+        input: metricsInput,
+      });
+
+      return metrics;
+    },
+    [],
+  );
+
+  // Forgets the answer kept, so the next read asks the API again.
+  const refetch = useCallback((): void => {
     METRICS_CACHE.delete(key);
     setAttempt((count) => count + 1);
-  };
+  }, [key]);
+
+  // 💪 Handlers
 
   // ♻️ Lifecycle
   useEffect(() => {
@@ -80,7 +94,7 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
     return () => {
       isCurrent = false;
     };
-  }, [key, readKey]);
+  }, [findMetrics, key, readKey]);
 
   // 🎁 Result
   return {

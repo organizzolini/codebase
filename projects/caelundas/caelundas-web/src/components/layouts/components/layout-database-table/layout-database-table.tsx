@@ -1,58 +1,25 @@
+import { useMemo } from "react";
+
 import { Table as TableRoot } from "@codebase/presentation";
+
+import { createEventGroupFields } from "../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
 import { useLayoutDatabaseTable } from "./hooks/use-layout-database-table/use-layout-database-table";
+import { useTableRows } from "./hooks/use-table-rows/use-table-rows";
 
-import type {
-  EventGroupLevelInput,
-  FacetFieldsFragment,
-} from "../../../../graphql/generated/operations";
-import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type {
-  CalendarEventRecord,
-  GroupOrder,
-} from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
-import type { CalendarNavigation } from "../../hooks/use-calendar-navigation/use-calendar-navigation.types";
+import type { TableLayoutProperties } from "./layout-database-table.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
-export interface LayoutDatabaseTableProperties {
-  anchor: Date;
+/**
+ * The table's query, columns and handlers, and its class name.
+ */
+export interface LayoutDatabaseTableProperties extends TableLayoutProperties {
   className?: string;
-  /**
-   * The columns to show, as the link names them; the defaults when absent.
-   */
-  columns?: readonly string[] | undefined;
-  events: readonly CalendarEventRecord[];
-  facets: readonly FacetFieldsFragment[];
-  /**
-   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
-   */
-  firstPosition?: number | undefined;
-  /**
-   * Colors by tag key for the group pills; none when colors are off.
-   */
-  groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
-  /**
-   * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
-   */
-  groupOrder?: null | readonly GroupOrder[] | undefined;
-  /**
-   * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
-   */
-  lastDay?: string | undefined;
-  onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
-  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-  sort?: readonly QuerySortLevel[] | undefined;
-  timeZone: string;
 }
 
 // 🧩 Component
@@ -67,18 +34,24 @@ export function LayoutDatabaseTable(
     properties;
 
   // 🪝 Hooks
+  const fields = useMemo(
+    () => createEventGroupFields(properties.facets),
+    [properties.facets],
+  );
+  const tableRows = useTableRows({
+    ...properties,
+    fields,
+    sort: properties.sort,
+  });
+  const { levelIcons, more, rows, toggle } = tableRows;
   const {
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
-  } = useLayoutDatabaseTable(properties);
+  } = useLayoutDatabaseTable({ ...properties, fields, tableRows });
 
   // 🏗 Setup
 

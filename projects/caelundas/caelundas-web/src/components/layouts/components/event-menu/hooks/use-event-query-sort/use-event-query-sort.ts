@@ -7,7 +7,7 @@ import {
   TAG_SORT_PREFIX,
 } from "../../../../../query-bar/components/sort-strip/sort-strip.constants";
 import { TagIcon } from "../../../../../query-bar/components/tag-icon/tag-icon";
-import { useCalendarFormat } from "../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../hooks/use-event-format/use-event-format";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
@@ -31,7 +31,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   // 🪝 Hooks
   const { buildTagItems } = useEventQueryTags();
   const { listEventTags } = useEventQueryMenu();
-  const { formatDuration, formatEventStamp } = useCalendarFormat();
+  const { formatDuration, formatEventStamp } = useEventFormat();
   const { flipSortAt, toSorts, toSortValue } = useSortLevels();
 
   // 🏗 Setup

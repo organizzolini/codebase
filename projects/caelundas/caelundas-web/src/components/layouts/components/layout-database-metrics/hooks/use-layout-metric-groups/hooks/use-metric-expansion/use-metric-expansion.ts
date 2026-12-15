@@ -1,13 +1,14 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
-import { useLayoutGroupExpansion } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion";
 import { NONE_OPEN } from "../../use-layout-metric-groups.constants";
 
 import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
 import type { MetricsData } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
-import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
+import type {
+  UseMetricExpansionOptions,
+  UseMetricExpansionResult,
+} from "./use-metric-expansion.types";
 
 // 🧩 Hook
 
@@ -16,35 +17,41 @@ import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
  */
 export function useMetricExpansion(
   data: MetricsData | undefined,
-  rootsUntilTouched: boolean,
-  describeMetricGroups: UseMetricTreeResult["describeMetricGroups"],
+  options: Readonly<UseMetricExpansionOptions>,
 ): UseMetricExpansionResult {
+  const { describeMetricGroups, groupExpansion, rootsUntilTouched } = options;
+
   // 🪝 Hooks
-  const { groups } = useLayoutGroupExpansion();
   const { findPickedGroup } = usePickedGroup();
-  const { dispatch, state } = groups;
+  const { dispatch, state } = groupExpansion.groups;
 
   // 🏗 Setup
   // Until someone opens or closes a group, the state holds the table's lazy first path, which a chart would draw as dozens of bars.
   const base = rootsUntilTouched && !state.touched ? NONE_OPEN : undefined;
-  const tree = data?.groups ?? [];
+  const tree = useMemo(() => data?.groups ?? [], [data]);
+  const open = useCallback(
+    (parent: string, id: string, color?: string): void => {
+      const picked = findPickedGroup(tree, id, color);
+
+      if (picked !== undefined) {
+        dispatch({ base, ids: [parent, id], picked, type: "open" });
+      }
+    },
+    [base, dispatch, findPickedGroup, tree],
+  );
+  const toggle = useCallback(
+    (id: string, color?: string): void => {
+      dispatch({
+        base,
+        id,
+        picked: findPickedGroup(tree, id, color),
+        type: "toggle",
+      });
+    },
+    [base, dispatch, findPickedGroup, tree],
+  );
 
   // 💪 Handlers
-  const open = (parent: string, id: string, color?: string): void => {
-    const picked = findPickedGroup(tree, id, color);
-
-    if (picked !== undefined) {
-      dispatch({ base, ids: [parent, id], picked, type: "open" });
-    }
-  };
-  const toggle = (id: string, color?: string): void => {
-    dispatch({
-      base,
-      id,
-      picked: findPickedGroup(tree, id, color),
-      type: "toggle",
-    });
-  };
 
   // ♻️ Lifecycle
   useEffect(() => {

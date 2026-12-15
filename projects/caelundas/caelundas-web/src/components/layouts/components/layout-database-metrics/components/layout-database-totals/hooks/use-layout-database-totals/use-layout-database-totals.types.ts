@@ -6,9 +6,12 @@ import type { TotalsCardEntry } from "../../layout-database-totals.types";
 // 🏷️ Types
 
 /**
- * The totals' metrics, sorts, groups and colors, from the layout's properties.
+ * The layout's properties, and what it read and grouped.
  */
-export type UseLayoutDatabaseTotalsOptions = Readonly<MetricLayoutProperties>;
+export interface UseLayoutDatabaseTotalsOptions extends Readonly<MetricLayoutProperties> {
+  groups: UseLayoutMetricGroupsResult;
+  read: UseLayoutMetricsResult;
+}
 
 /**
  * Each metric's total card, over the groups, and which are open.

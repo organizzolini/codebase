@@ -1,4 +1,4 @@
-import { useCalendarFormat } from "../../../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { EventMenu } from "../../../../../event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
@@ -32,8 +32,7 @@ export function EventCalendarList(
   const { className, event, time, timeZone } = properties;
 
   // 🪝 Hooks
-  const { describeEvent, formatEventRange, formatEventTime } =
-    useCalendarFormat();
+  const { describeEvent, formatEventRange, formatEventTime } = useEventFormat();
 
   // 🏗 Setup
   const isRange = time === "range";

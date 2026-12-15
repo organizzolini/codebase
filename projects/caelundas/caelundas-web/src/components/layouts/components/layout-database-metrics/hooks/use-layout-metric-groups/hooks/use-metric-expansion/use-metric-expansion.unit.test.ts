@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useLayoutGroupExpansion } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion";
 import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./use-metric-expansion";
@@ -37,9 +38,29 @@ const DATA: MetricsData = {
 };
 
 describe(useMetricExpansion, () => {
+  it("returns the same functions across a rerender", () => {
+    const { rerender, result } = renderHook(() =>
+      useMetricExpansion(DATA, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: true,
+      }),
+    );
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.open).toBe(first.open);
+    expect(result.current.toggle).toBe(first.toggle);
+  });
+
   it("shows nothing open until a group is opened or closed, when asked", () => {
     const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
+      useMetricExpansion(DATA, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: true,
+      }),
     );
 
     expect(result.current.expanded.size).toBe(0);
@@ -53,7 +74,11 @@ describe(useMetricExpansion, () => {
 
   it("opens a group and the one above it", () => {
     const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
+      useMetricExpansion(DATA, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: true,
+      }),
     );
 
     act(() => {
@@ -68,7 +93,11 @@ describe(useMetricExpansion, () => {
 
   it("opens nothing for a group the tree does not hold", () => {
     const { result } = renderHook(() =>
-      useMetricExpansion(DATA, true, useMetricTree().describeMetricGroups),
+      useMetricExpansion(DATA, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: true,
+      }),
     );
 
     act(() => {
@@ -80,11 +109,11 @@ describe(useMetricExpansion, () => {
 
   it("opens nothing before the tree arrives", () => {
     const { result } = renderHook(() =>
-      useMetricExpansion(
-        undefined,
-        false,
-        useMetricTree().describeMetricGroups,
-      ),
+      useMetricExpansion(undefined, {
+        describeMetricGroups: useMetricTree().describeMetricGroups,
+        groupExpansion: useLayoutGroupExpansion(),
+        rootsUntilTouched: false,
+      }),
     );
 
     act(() => {

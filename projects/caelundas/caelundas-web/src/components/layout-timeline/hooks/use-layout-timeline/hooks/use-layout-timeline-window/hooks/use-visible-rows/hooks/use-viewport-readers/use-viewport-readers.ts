@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { TimelineRowBox } from "../../../use-timeline-window/use-timeline-window.types";
+import type { TimelineRowBox } from "../../../use-window-rows/use-window-rows.types";
 import type { UseViewportReadersResult } from "./use-viewport-readers.types";
 
 // 🧩 Hook

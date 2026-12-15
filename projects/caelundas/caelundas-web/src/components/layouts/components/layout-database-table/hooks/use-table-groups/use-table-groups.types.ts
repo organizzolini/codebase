@@ -39,7 +39,7 @@ export interface UseTableGroupsResult {
     listed: null | readonly GroupOrder[] | undefined,
   ) => EventGroupNode[];
   /**
-   * The ids of the first path through the groups: the first.
+   * The ids of the first path through the groups, top down.
    */
   listFirstPath: (groups: readonly EventGroupNode[]) => string[];
   /**
@@ -47,11 +47,11 @@ export interface UseTableGroupsResult {
    */
   listGroupIds: (groups: readonly EventGroupNode[]) => string[];
   /**
-   * The level of every group of the tree, in the order.
+   * The level of every group, in the order of their ids.
    */
   listGroupLevels: (groups: readonly EventGroupNode[]) => number[];
   /**
-   * The table's data by value, so the pages loaded stay.
+   * The table's data by value, so loaded pages are kept.
    */
   toResetKey: (
     data: Readonly<{

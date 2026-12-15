@@ -1,4 +1,16 @@
+import type { UseLayoutGroupExpansionResult } from "../../../../../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { UseMetricTreeResult } from "../../../use-metric-tree/use-metric-tree.types";
+
 // 🏷️ Types
+
+/**
+ * The groups' describer, their shared state, and the roots-only flag.
+ */
+export interface UseMetricExpansionOptions {
+  describeMetricGroups: UseMetricTreeResult["describeMetricGroups"];
+  groupExpansion: UseLayoutGroupExpansionResult;
+  rootsUntilTouched: boolean;
+}
 
 /**
  * The open groups, and how to open or close one.

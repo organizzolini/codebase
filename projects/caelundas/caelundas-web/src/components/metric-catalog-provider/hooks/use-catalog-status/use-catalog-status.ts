@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
-import { useEventsApi } from "../../../layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/hooks/use-events-api/use-events-api";
+import { MetricCatalogDocument } from "../../../../graphql/generated/operations";
+import { queryApi } from "../../../query-bar/components/query-data/components/data-api/events-api.utilities";
 import {
   CATALOG_CACHE,
   CATALOG_KEY,
@@ -21,13 +22,36 @@ import type { UseCatalogStatusResult } from "./use-catalog-status.types";
  */
 export function useCatalogStatus(): UseCatalogStatusResult {
   // 🪝 Hooks
-  const { findMetricCatalog } = useEventsApi();
   const { buildMetricCatalog } = useBuildMetricCatalog();
 
   // 🏗 Setup
+  // Forgets the catalog kept, so the next read asks the API again.
+  const forgetMetricCatalog = useCallback((): void => {
+    CATALOG_CACHE.delete(CATALOG_KEY);
+  }, []);
 
-  // 💪 Handlers
-  // Both stay the same function while the API reader does, so an effect that reads does not run again each render.
+  // How a read stands: ready with the catalog, an error without it but with a cause, else loading.
+  const toCatalogStatus = useCallback(
+    (settled: Readonly<SettledCatalog>): UseMetricCatalogResult["status"] => {
+      if (settled.catalog !== undefined) {
+        return "ready";
+      }
+
+      return settled.error === undefined ? "loading" : "error";
+    },
+    [],
+  );
+
+  // Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
+  const findMetricCatalog = useCallback(async (): Promise<
+    MetricCatalogQuery["metricCatalog"]
+  > => {
+    const { metricCatalog } = await queryApi(MetricCatalogDocument, {});
+
+    return metricCatalog;
+  }, []);
+
+  // Stays the same function while findMetricCatalog does, so an effect that reads does not run again each render.
   // Asks the API for the catalog once and keeps the answer; a failed read is forgotten.
   const askMetricCatalog = useCallback(async (): Promise<
     MetricCatalogQuery["metricCatalog"]
@@ -46,7 +70,7 @@ export function useCatalogStatus(): UseCatalogStatusResult {
     });
 
     return read;
-  }, [findMetricCatalog]);
+  }, [findMetricCatalog, forgetMetricCatalog]);
 
   // Reads the catalog, asking the API only the first time.
   const readMetricCatalog = useCallback(
@@ -54,6 +78,8 @@ export function useCatalogStatus(): UseCatalogStatusResult {
       buildMetricCatalog(await askMetricCatalog()),
     [askMetricCatalog, buildMetricCatalog],
   );
+
+  // 💪 Handlers
 
   // ♻️ Lifecycle
 
@@ -64,26 +90,4 @@ export function useCatalogStatus(): UseCatalogStatusResult {
     readMetricCatalog,
     toCatalogStatus,
   };
-}
-
-// 🔏 Private Functions
-
-/**
- * Forgets the catalog kept, so the next read asks the API again.
- */
-function forgetMetricCatalog(): void {
-  CATALOG_CACHE.delete(CATALOG_KEY);
-}
-
-/**
- * How a read stands: ready with the catalog, an error without it but with a cause, else loading.
- */
-function toCatalogStatus(
-  settled: Readonly<SettledCatalog>,
-): UseMetricCatalogResult["status"] {
-  if (settled.catalog !== undefined) {
-    return "ready";
-  }
-
-  return settled.error === undefined ? "loading" : "error";
 }

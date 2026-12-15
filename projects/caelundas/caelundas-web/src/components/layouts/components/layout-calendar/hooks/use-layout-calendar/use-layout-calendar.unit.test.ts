@@ -44,10 +44,10 @@ describe(useLayoutCalendar, () => {
     );
 
     expect(result.current).toStrictEqual({
+      cellGroupOrdering: expect.anything(),
       contentClassName: undefined,
       frame: expect.objectContaining({ view: "week", views: ["week"] }),
       grid: expect.objectContaining({ events: [] }),
-      groupSort: expect.anything(),
     });
   });
 
@@ -59,7 +59,7 @@ describe(useLayoutCalendar, () => {
 
     expect(result.current.frame).toBe(first.frame);
     expect(result.current.grid).toBe(first.grid);
-    expect(result.current.groupSort).toBe(first.groupSort);
+    expect(result.current.cellGroupOrdering).toBe(first.cellGroupOrdering);
     expect(result.current.contentClassName).toBe(first.contentClassName);
   });
 

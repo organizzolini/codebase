@@ -2,6 +2,7 @@ import { createElement, useCallback } from "react";
 
 import { isMetricLayout } from "../../../../../../../../hooks/use-layout-parameters/layout-names.utilities";
 import { useSelectStripScope } from "../../../../../../../../hooks/use-select-query/hooks/use-select-strip-scope/use-select-strip-scope";
+import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
 import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
 import { TagIcon } from "../../../../../tag-icon/tag-icon";
 import {
@@ -31,7 +32,8 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useSortLevels(): UseSortLevelsResult {
   // 🪝 Hooks
-  const { isOfferedRow, moveListItem, resolveMetrics } = useSortParts();
+  const { isOfferedRow, moveListItem } = useSortParts();
+  const { resolveMetrics } = useMetricOptions();
   const { getSelectedColumnIds, restrictSortKeys } = useSelectStripScope();
 
   // 🏗 Setup
@@ -63,7 +65,7 @@ export function useSortLevels(): UseSortLevelsResult {
 
       return createSortItems(context.tags, restrictSortKeys(selected));
     },
-    [createSortItems, getSelectedColumnIds, restrictSortKeys],
+    [createSortItems, getSelectedColumnIds, resolveMetrics, restrictSortKeys],
   );
   const createSortFacetActions = useCallback<
     UseSortLevelsResult["createSortFacetActions"]

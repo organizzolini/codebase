@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/use-metric-values";
+import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
 import { METRIC_BRANCHES } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 import { parseMetrics } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.utilities";
 import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
@@ -28,7 +28,7 @@ export function useSelectMetrics(
   const { fold, layout, onChange, value: linked } = properties;
 
   // 🪝 Hooks
-  const { getMetricOptions, resolveMetrics } = useMetricValues();
+  const { getMetricOptions, resolveMetrics } = useMetricOptions();
   const { catalog } = useMetricCatalog();
   const { moveListItem } = useFacetMenu();
 

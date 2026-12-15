@@ -1,4 +1,3 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -9,12 +8,10 @@ import {
   EventGroupsDocument,
   EventPageDocument,
   EventsDocument,
-  MetricsDocument,
   SkyfieldDocument,
   TagRootsDocument,
   ViewsDocument,
 } from "../../../../../../graphql/generated/operations";
-import { useEventsApi } from "../../../../../layouts/components/layout-database-metrics/hooks/use-layout-metrics/hooks/use-metrics/hooks/use-events-api/use-events-api";
 
 import {
   describeDataset,
@@ -24,8 +21,6 @@ import {
   findViews,
   queryApi,
 } from "./events-api.utilities";
-
-const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
@@ -86,45 +81,6 @@ describe("events api", () => {
       events: [],
     });
     expect(received).toStrictEqual(variables);
-  });
-
-  it("reads the metrics of the dates, grouped, with the previous days'", async () => {
-    expect.hasAssertions();
-
-    let received: unknown;
-    const values = [{ metric: "events" as const, previous: 4, value: 5 }];
-    const answer = {
-      groups: [
-        {
-          children: [],
-          id: "/0:2026",
-          isPreview: false,
-          key: "2026",
-          label: "2026",
-          level: 0,
-          path: null,
-          rank: "2026",
-          values,
-        },
-      ],
-      timezone: "UTC",
-      total: values,
-    };
-    serveGraphqlApi(
-      caelundasApi.query(MetricsDocument, ({ variables }) => {
-        received = variables;
-        return HttpResponse.json({ data: { metrics: answer } });
-      }),
-    );
-    const input = {
-      compareToPrevious: true,
-      filter: DATE_FILTER,
-      grouping: [{ field: "year" }],
-      metrics: ["events" as const],
-    };
-
-    await expect(findMetrics(input)).resolves.toStrictEqual(answer);
-    expect(received).toStrictEqual({ input });
   });
 
   it("reads the tag roots", async () => {

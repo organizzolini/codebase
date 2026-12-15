@@ -2,7 +2,7 @@ import { LayoutDatabaseCharts } from "./components/layout-database-charts/layout
 import { LayoutDatabaseTotals } from "./components/layout-database-totals/layout-database-totals";
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 import { useMetricCatalog } from "./hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricValues } from "./hooks/use-metric-values/use-metric-values";
+import { useMetricOptions } from "./hooks/use-metric-options/use-metric-options";
 
 import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { MetricLayoutProperties } from "./layout-database-metrics.types";
@@ -40,7 +40,7 @@ export function LayoutDatabaseMetrics(
   const { className, compare = false, layout, metrics, ...rest } = properties;
 
   // 🪝 Hooks
-  const { resolveMetrics } = useMetricValues();
+  const { resolveMetrics } = useMetricOptions();
   const { catalog, error, retry, status } = useMetricCatalog();
 
   // 🏗 Setup

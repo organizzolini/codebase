@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
 import { useEventLabel } from "../../../../hooks/use-event-label/use-event-label";
-import { useCalendarFormat } from "../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../hooks/use-event-format/use-event-format";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { TagPills } from "../tag-pills/tag-pills";
@@ -29,7 +29,7 @@ export function EventCard(
   const { className, event, label } = properties;
 
   // 🪝 Hooks
-  const { formatEventWhen } = useCalendarFormat();
+  const { formatEventWhen } = useEventFormat();
   const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
   const eventLabel = getEventLabel(event);

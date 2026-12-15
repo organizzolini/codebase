@@ -1,7 +1,7 @@
 import { createElement, useCallback } from "react";
 
 import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
-import { useCalendarFormat } from "../../../../../../hooks/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { EventCalendar } from "../../../../components/event-calendar/event-calendar";
 import { EventGroupCalendar } from "../../../../components/event-group-calendar/event-group-calendar";
 import { TimeLabel } from "../../../../components/time-label/time-label";
@@ -38,7 +38,7 @@ export function useCalendarGridRenderers(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
-  const { describeEvent, formatDayHeading } = useCalendarFormat();
+  const { describeEvent, formatDayHeading } = useEventFormat();
   const { isEdgeId } = useWeekEdges();
   const { renderAllDaySection, renderMoreContent } = useGridSections({
     allDayMode,

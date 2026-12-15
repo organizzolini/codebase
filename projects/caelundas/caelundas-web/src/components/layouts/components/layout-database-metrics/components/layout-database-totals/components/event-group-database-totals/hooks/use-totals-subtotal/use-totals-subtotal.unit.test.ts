@@ -24,6 +24,15 @@ const GROUP: MetricGroup = {
 };
 
 describe(useTotalsSubtotal, () => {
+  it("returns the same function across a rerender", () => {
+    const { rerender, result } = renderHook(() => useTotalsSubtotal());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.readRowFigures).toBe(first.readRowFigures);
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useTotalsSubtotal());
 

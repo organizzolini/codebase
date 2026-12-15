@@ -13,9 +13,9 @@ import { CalendarToolbar } from "./components/calendar-toolbar/calendar-toolbar"
 import { LayoutCalendar } from "./components/layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "./components/layout-database-metrics/layout-database-metrics";
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
-import { useCalendarColorings } from "./hooks/use-calendar-colorings/use-calendar-colorings";
-import { useCalendarNavigation } from "./hooks/use-calendar-navigation/use-calendar-navigation";
-import { useCalendarToolbarFilters } from "./hooks/use-calendar-toolbar-filters/use-calendar-toolbar-filters";
+import { useGroupColorings } from "./hooks/use-group-colorings/use-group-colorings";
+import { useToolbarFilters } from "./hooks/use-toolbar-filters/use-toolbar-filters";
+import { useToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation";
 
 import type {
   EventGroupLevelInput,
@@ -163,20 +163,20 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
-  const { handleNavigationChange, navigation } = useCalendarNavigation({
+  const { handleNavigationChange, navigation } = useToolbarNavigation({
     ...properties,
     layout,
     scale,
   });
   const { createDatePicker, getLayoutClassName } = useLayouts();
-  const { toolbarFilters } = useCalendarToolbarFilters({
+  const { toolbarFilters } = useToolbarFilters({
     ...properties,
     createDatePicker,
     layout,
     navigation,
     scale,
   });
-  const { events, groupColors } = useCalendarColorings({
+  const { events, groupColors } = useGroupColorings({
     colors,
     events: loadedEvents,
     facets,

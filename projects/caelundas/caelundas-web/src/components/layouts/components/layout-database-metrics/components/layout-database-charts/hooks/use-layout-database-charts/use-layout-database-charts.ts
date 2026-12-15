@@ -1,10 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-groups/use-layout-metric-groups";
-import { useLayoutMetrics } from "../../../../hooks/use-layout-metrics/use-layout-metrics";
 import { useMetricCatalog } from "../../../../hooks/use-metric-catalog/use-metric-catalog";
-
-import { useChartParts } from "./hooks/use-chart-parts/use-chart-parts";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
@@ -21,9 +17,16 @@ import type {
 export function useLayoutDatabaseCharts(
   options: UseLayoutDatabaseChartsOptions,
 ): UseLayoutDatabaseChartsResult {
-  const { compare, groupColors, onSortChange, sort } = options;
-
-  // 🪝 Hooks
+  const {
+    compare,
+    groupColors,
+    groups,
+    metrics,
+    onSortChange,
+    parts,
+    read,
+    sort,
+  } = options;
   const {
     buildChartBars,
     colorMetricGroups,
@@ -31,19 +34,11 @@ export function useLayoutDatabaseCharts(
     findChartsNotice,
     findMetricSortDirection,
     formatMetricValueCompact,
-    listChartMetrics,
-  } = useChartParts();
+  } = parts;
+  const { colorGroups, data, open, rows, toggle } = groups;
+
+  // 🪝 Hooks
   const { catalog } = useMetricCatalog();
-  // Dates cannot be charted, so a link that names them draws the rest.
-  const metrics = useMemo(
-    () => listChartMetrics(catalog, options.metrics),
-    [catalog, options.metrics, listChartMetrics],
-  );
-  const read = useLayoutMetrics({ ...options, metrics });
-  const { colorGroups, data, open, rows, toggle } = useLayoutMetricGroups(
-    read.data,
-    { rootsUntilTouched: true, sort },
-  );
   const colors = useMemo(
     () => colorMetricGroups(colorGroups, groupColors),
     [colorGroups, groupColors, colorMetricGroups],
@@ -53,8 +48,11 @@ export function useLayoutDatabaseCharts(
   const notice = findChartsNotice({ data, rows, status: read.status });
   const timeZone = data?.timezone ?? options.timeZone;
   const charts: LayoutChart[] = [];
-  const format = (metric: MetricFieldsFragment, value: null | number): string =>
-    formatMetricValueCompact(metric, value, timeZone);
+  const format = useCallback(
+    (metric: MetricFieldsFragment, value: null | number): string =>
+      formatMetricValueCompact(metric, value, timeZone),
+    [formatMetricValueCompact, timeZone],
+  );
 
   // A loop rather than a map keeps the call stack shallow.
   for (const slug of metrics) {

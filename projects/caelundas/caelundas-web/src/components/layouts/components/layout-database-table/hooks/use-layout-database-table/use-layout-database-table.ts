@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
-import { createEventGroupFields } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { useTableNavigation } from "../../../../hooks/use-table-navigation/use-table-navigation";
+import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import {
   GROUP_COLUMN,
   NO_COLUMNS,
@@ -10,7 +9,6 @@ import {
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
 import { useTable } from "../use-table/use-table";
 
-import { useTableRows } from "./hooks/use-table-rows/use-table-rows";
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
 
 import type {
@@ -30,24 +28,22 @@ export function useLayoutDatabaseTable(
   const {
     anchor,
     columns: columnIds = NO_COLUMNS,
-    events,
-    facets,
-    firstPosition,
+    fields,
     groupColors,
     grouping,
-    groupOrder,
     lastDay,
     onNavigationChange,
     onRangeChange,
-    sort,
+    tableRows,
     timeZone,
   } = options;
+  const { rows } = tableRows;
 
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
   const { getTableWidth, resolveColumns } = useTable();
-  useTableNavigation({
+  useRangeNavigation({
     anchor,
     lastDay,
     onNavigationChange,
@@ -55,26 +51,13 @@ export function useLayoutDatabaseTable(
     timeZone,
   });
   const grouped = grouping.length > 0;
-  const { columns, fields } = useMemo(() => {
-    const groupFields = createEventGroupFields(facets);
-    const picked = resolveColumns(columnIds, groupFields);
-
-    return {
-      columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
-      fields: groupFields,
-    };
-  }, [columnIds, facets, grouped, resolveColumns]);
-  const { levelIcons, more, rows, toggle } = useTableRows({
-    anchor,
-    events,
-    fields,
-    firstPosition,
-    grouping,
-    groupOrder,
-    lastDay,
-    sort,
-    timeZone,
-  });
+  const columns = useMemo(
+    () => [
+      grouped ? GROUP_COLUMN : NUMBER_COLUMN,
+      ...resolveColumns(columnIds, fields),
+    ],
+    [columnIds, fields, grouped, resolveColumns],
+  );
   const nodeColors = useMemo(
     () => createRowColors(rows, groupColors),
     [groupColors, rows, createRowColors],
@@ -104,12 +87,8 @@ export function useLayoutDatabaseTable(
     bodyReference,
     columns,
     headReference,
-    levelIcons,
-    more,
     nodeColors,
-    rows,
     syncScroll,
     tableStyle,
-    toggle,
   };
 }
