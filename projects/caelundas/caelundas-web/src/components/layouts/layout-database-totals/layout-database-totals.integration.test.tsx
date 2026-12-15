@@ -128,6 +128,12 @@ describe("totals layout", () => {
       );
 
       await screen.findByRole("button", { name: /2026/u }, BUILDER_WAIT);
+      // The loaded group registers in an effect after it draws, so the count is taken once it has.
+      await waitFor(() => {
+        expect(onDispatch).toHaveBeenCalledWith(
+          expect.objectContaining({ groupIds: ["/0:2026"], type: "register" }),
+        );
+      });
 
       const written = onDispatch.mock.calls.length;
       const read = readServedApi().requests.groupPages.length;
