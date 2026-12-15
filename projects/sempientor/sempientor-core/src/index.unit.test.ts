@@ -11,7 +11,7 @@ import {
 } from "./index";
 
 describe("sempientor-core public API", () => {
-  it("wires the core module over the database, ingestion, morphemize, pronunciation backfill modules", () => {
+  it("wires the core module over the database, ingestion, morphemize and pronunciation backfill modules", () => {
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCoreModule,
