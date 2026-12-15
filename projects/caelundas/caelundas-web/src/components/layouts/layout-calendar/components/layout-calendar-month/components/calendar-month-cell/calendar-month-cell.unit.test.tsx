@@ -11,6 +11,7 @@ import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type { LoadedGroup } from "../../../../../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
+import type { BandedGroups } from "../../../../layout-calendar.types";
 
 const DAY = "2026-03-10";
 const NOON = "2026-03-10T10:00:00Z";
@@ -23,7 +24,7 @@ const GROUPS = [
   createLoadedGroup("Body", { days: { "2026-03-11": 3 } }),
 ];
 
-const NO_BANDS: ReadonlySet<string> = new Set();
+const NO_BANDS: BandedGroups = new Map();
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {

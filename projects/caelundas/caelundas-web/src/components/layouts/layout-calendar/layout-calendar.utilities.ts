@@ -3,7 +3,7 @@ import { formatCalendarDate } from "../../querying/query-bar/components/query-da
 import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { LoadedGroup } from "../../querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
-import type { DayGroupsView } from "./layout-calendar.types";
+import type { BandedGroups, DayGroupsView } from "./layout-calendar.types";
 
 // 🌎 Public Functions
 
@@ -24,24 +24,21 @@ export function listGroupIds(groups: readonly EventGroupNode[]): string[] {
 }
 
 /**
- * The events the loaded groups hold, each once: those of the open last-level groups.
+ * The events the bars' groups hold, by the id of every group at any level, which is the id the API gives it too.
  */
-export function listLoadedEvents(
-  groups: readonly LoadedGroup[],
-): CalendarEventRecord[] {
-  const found = new Map<string, CalendarEventRecord>();
+export function toBandedGroups(
+  groups: readonly EventGroupNode[],
+): BandedGroups {
+  const banded = new Map<string, readonly CalendarEventRecord[]>();
   const pending = [...groups];
 
   // A loop rather than recursion keeps the call stack flat however deep the tree goes.
   for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
-    pending.push(...(group.children ?? []));
-
-    for (const event of group.events?.events ?? []) {
-      found.set(event.id, event);
-    }
+    banded.set(group.id, group.events);
+    pending.push(...group.children);
   }
 
-  return [...found.values()];
+  return banded;
 }
 
 /**
@@ -92,27 +89,22 @@ export function toDayGroups(
 // 🔏 Private Functions
 
 /**
- * How many events a band draws that a group holds, loaded under it, that run through a day.
+ * How many events that run through a day a band draws out of a group, open or closed.
  */
 function countBanded(
   group: LoadedGroup,
   day: string,
   view: Readonly<DayGroupsView>,
 ): number {
-  const found = new Set<string>();
-  const pending = [group];
+  let count = 0;
 
-  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
-    pending.push(...(item.children ?? []));
-
-    for (const event of item.events?.events ?? []) {
-      if (view.banded.has(event.id) && isOnDay(event, day, view.timeZone)) {
-        found.add(event.id);
-      }
+  for (const event of view.banded.get(group.id) ?? []) {
+    if (isOnDay(event, day, view.timeZone)) {
+      count += 1;
     }
   }
 
-  return found.size;
+  return count;
 }
 
 /**
@@ -151,10 +143,11 @@ function listDayEvents(
   day: string,
   view: Readonly<DayGroupsView>,
 ): CalendarEventRecord[] {
+  const banded = new Set((view.banded.get(group.id) ?? []).map(({ id }) => id));
   const events: CalendarEventRecord[] = [];
 
   for (const event of group.events?.events ?? []) {
-    if (isOnDay(event, day, view.timeZone) && !view.banded.has(event.id)) {
+    if (isOnDay(event, day, view.timeZone) && !banded.has(event.id)) {
       events.push(
         view.colorOf === undefined
           ? event

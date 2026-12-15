@@ -109,6 +109,7 @@ export function LayoutCalendar(
             onDateChange={onDateChange}
             onNavigationChange={onNavigationChange}
             onOpenDay={onOpenDay}
+            query={query}
             timeZone={timeZone}
           />
         ) : (

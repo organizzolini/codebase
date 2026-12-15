@@ -20,6 +20,7 @@ function renderMonth(onOpenDay?: DayOpener): void {
         anchor={MARCH}
         groupColors={undefined}
         onOpenDay={onOpenDay}
+        spanning={[]}
         timeZone="UTC"
       />
     </CalendarGroupsHarness>,
@@ -34,6 +35,7 @@ describe(CalendarMonthGrid, () => {
           anchor={MARCH}
           className="calendar-month-grid"
           groupColors={undefined}
+          spanning={[]}
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,
@@ -88,33 +90,32 @@ describe(CalendarMonthGrid, () => {
     expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-12");
   });
 
-  it("draws a loaded event that runs through a week in its week's bar, and one through the month in the month's", () => {
+  it("draws an event through a week in its week's bar, and one through the month in the month's, with every group closed", () => {
     render(
       <CalendarGroupsHarness
         grouping={[{ field: "tag:*", tags: ["a"] }]}
         groups={[
           createLoadedGroup("id-Aspect", {
-            days: { "2026-03-10": 2 },
-            events: [
-              createRecord(
-                "week",
-                "2026-03-08T00:00:00Z",
-                "2026-03-14T23:00:00Z",
-              ),
-              createRecord(
-                "month",
-                "2026-03-01T00:00:00Z",
-                "2026-03-31T23:00:00Z",
-              ),
-            ],
+            days: { "2026-03-10": 2, "2026-03-17": 2 },
           }),
         ]}
-        open={["/0:id-Aspect"]}
       >
         <CalendarMonthGrid
           anchor={MARCH}
           groupColors={undefined}
           mode="expanded"
+          spanning={[
+            createRecord(
+              "week",
+              "2026-03-08T00:00:00Z",
+              "2026-03-17T23:00:00Z",
+            ),
+            createRecord(
+              "month",
+              "2026-03-01T00:00:00Z",
+              "2026-03-31T23:00:00Z",
+            ),
+          ]}
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,
@@ -123,16 +124,17 @@ describe(CalendarMonthGrid, () => {
     expect(screen.getByTestId("calendar-all-month-bar").dataset["mode"]).toBe(
       "expanded",
     );
-    expect(
-      screen.getAllByTestId("calendar-all-week-bar").length,
-    ).toBeGreaterThan(0);
-    // Both events are drawn by bars, so the day cell draws no pill for the group.
-    expect(
-      screen
-        .getAllByTestId("calendar-month-cell")
-        .flatMap((cell) => [
-          ...cell.querySelectorAll("[data-testid=calendar-event-pill]"),
-        ]),
-    ).toHaveLength(0);
+    expect(screen.getAllByTestId("calendar-all-week-bar")).toHaveLength(1);
+
+    // Bars draw both events on the tenth, so its cell has no group; only the month's runs the whole week of the seventeenth.
+    const pills = screen
+      .getAllByTestId("calendar-month-cell")
+      .flatMap((cell) =>
+        [...cell.querySelectorAll("[data-testid=calendar-group-pill]")].map(
+          (pill) => [cell.dataset["day"], pill.ariaLabel],
+        ),
+      );
+
+    expect(pills).toStrictEqual([["2026-03-17", "id-Aspect, 1 events"]]);
   });
 });

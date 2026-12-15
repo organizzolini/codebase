@@ -17,6 +17,7 @@ import {
 } from "../../layout-calendar-month.constants";
 
 import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
+import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,9 +27,9 @@ import type { ReactNode } from "react";
  */
 export interface CalendarMonthCellProperties {
   /**
-   * The ids of the events a week or month bar draws, which the cell leaves out of its groups.
+   * The events a week or month bar draws, by group, which the cell leaves out of its groups.
    */
-  banded: ReadonlySet<string>;
+  banded: BandedGroups;
   className?: string;
   day: string;
   groupColors: ReadonlyMap<string, string> | undefined;

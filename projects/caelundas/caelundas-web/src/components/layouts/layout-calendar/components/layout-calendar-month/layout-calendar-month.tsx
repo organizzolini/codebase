@@ -3,12 +3,15 @@ import {
   EventCalendar as ReuiEventCalendar,
 } from "@codebase/presentation";
 
+import { useSpanningEvents } from "../../../../../hooks/layout-calendar/use-spanning-events/use-spanning-events";
+import { LayoutGroupsError } from "../../../../layout-states/layout-groups-error/layout-groups-error";
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
 import { CalendarMonthGrid } from "./components/calendar-month-grid/calendar-month-grid";
 
 import type { UseLayoutCalendarResult } from "../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types";
 import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { GroupLevelsQuery } from "../../../../../hooks/query-data/use-group-levels/use-group-levels.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
@@ -31,6 +34,10 @@ export interface LayoutCalendarMonthProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onOpenDay?: DayOpener | undefined;
+  /**
+   * What the groups are read by, which the bars' events are read by too.
+   */
+  query: GroupLevelsQuery;
   timeZone: string;
 }
 
@@ -51,10 +58,12 @@ export function LayoutCalendarMonth(
     onDateChange,
     onNavigationChange,
     onOpenDay,
+    query,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
+  const { error, events, retry } = useSpanningEvents(query, anchor);
 
   // 🏗 Setup
 
@@ -71,6 +80,11 @@ export function LayoutCalendarMonth(
       data-testid="layout-calendar-month"
       style={{ display: "contents" }}
     >
+      <LayoutGroupsError
+        error={error}
+        onRetry={retry}
+        subject="month's bars"
+      />
       <ReuiEventCalendar<CalendarEventRecord>
         {...calendar.frame}
         {...calendar.grid}
@@ -84,6 +98,7 @@ export function LayoutCalendarMonth(
             groupColors={groupColors}
             mode={mode}
             onOpenDay={onOpenDay}
+            spanning={events}
             timeZone={timeZone}
           />
         </EventCalendarContent>

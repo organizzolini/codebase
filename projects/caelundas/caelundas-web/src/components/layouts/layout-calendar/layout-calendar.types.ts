@@ -18,6 +18,11 @@ import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.
 // 🏷️ Types
 
 /**
+ * The events the bars draw, by the id of every group that holds them.
+ */
+export type BandedGroups = ReadonlyMap<string, readonly CalendarEventRecord[]>;
+
+/**
  * The groups the cells draw, and what opens them on every day.
  */
 export interface CalendarGroupsValue {
@@ -113,9 +118,9 @@ export interface DayGroupsView extends Pick<
   "colorOf" | "expanded"
 > {
   /**
-   * The ids of the events a week or month band draws, which the day's groups leave out.
+   * The events a week or month band draws, by group, which the day's groups leave out.
    */
-  banded: ReadonlySet<string>;
+  banded: BandedGroups;
   /**
    * The groups' colors by tag id; none when colors are off.
    */

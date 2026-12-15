@@ -5,13 +5,15 @@ import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import {
   listGroupIds,
-  listLoadedEvents,
+  toBandedGroups,
   toDayGroups,
 } from "./layout-calendar.utilities";
 
+import type { CalendarEventRecord } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
+
 const DAY = "2026-03-10";
 const VIEW = {
-  banded: new Set<string>(),
+  banded: new Map<string, CalendarEventRecord[]>(),
   colorOf: undefined,
   colors: undefined,
   expanded: new Set<string>(),
@@ -89,7 +91,6 @@ describe("layout calendar utilities", () => {
         DAY,
         {
           ...VIEW,
-          banded: new Set<string>(),
           colorOf: () => "red",
           expanded: new Set(["/0:Aspect"]),
         },
@@ -123,12 +124,29 @@ describe("layout calendar utilities", () => {
         DAY,
         {
           ...VIEW,
-          banded: new Set(["band"]),
+          banded: new Map([["/0:Aspect", [band]]]),
           expanded: new Set(["/0:Aspect"]),
         },
       );
 
       expect(node).toMatchObject({ count: 1, events: [{ id: "other" }] });
+    });
+
+    it("leaves a banded event out of a closed group's count on the days it runs through alone", () => {
+      const band = createRecord(
+        "band",
+        "2026-03-08T00:00:00Z",
+        "2026-03-14T00:00:00Z",
+      );
+      const groups = [
+        createLoadedGroup("Aspect", { days: { "2026-03-16": 2, [DAY]: 2 } }),
+      ];
+      const view = { ...VIEW, banded: new Map([["/0:Aspect", [band]]]) };
+
+      expect(toDayGroups(groups, DAY, view)).toMatchObject([{ count: 1 }]);
+      expect(toDayGroups(groups, "2026-03-16", view)).toMatchObject([
+        { count: 2 },
+      ]);
     });
 
     it("draws no group whose events the bands all draw", () => {
@@ -142,33 +160,42 @@ describe("layout calendar utilities", () => {
         toDayGroups(
           [createLoadedGroup("Aspect", { days: { [DAY]: 1 }, events: [band] })],
           DAY,
-          { ...VIEW, banded: new Set(["band"]) },
+          { ...VIEW, banded: new Map([["/0:Aspect", [band]]]) },
         ),
       ).toStrictEqual([]);
     });
   });
 
-  describe(listLoadedEvents, () => {
-    it("lists the events of every loaded group, each once", () => {
-      const shared = createRecord("shared", "2026-03-10T10:00:00Z");
-      const only = createRecord("only", "2026-03-11T10:00:00Z");
-      const child = createLoadedGroup("Child", { events: [only], level: 1 });
-      const parent = createLoadedGroup("Parent", {
-        children: [child],
-        events: null,
-      });
-      const twin = createLoadedGroup("Twin", { events: [shared] });
-      const again = createLoadedGroup("Again", { events: [shared] });
+  describe(toBandedGroups, () => {
+    it("lists a group's events by its id, at every level", () => {
+      const band = createRecord("band", "2026-03-10T10:00:00Z");
+      const [parent] = toDayGroups(
+        [
+          createLoadedGroup("Parent", {
+            children: [
+              createLoadedGroup("Child", {
+                days: { [DAY]: 1 },
+                events: [band],
+                level: 1,
+              }),
+            ],
+            days: { [DAY]: 1 },
+          }),
+        ],
+        DAY,
+        { ...VIEW, expanded: new Set(["/0:Parent", "/1:Child"]) },
+      );
 
-      expect(
-        listLoadedEvents([parent, twin, again])
-          .map(({ id }) => id)
-          .toSorted(),
-      ).toStrictEqual(["only", "shared"]);
+      expect([
+        ...toBandedGroups(parent === undefined ? [] : [parent]),
+      ]).toStrictEqual([
+        ["/0:Parent", []],
+        ["/1:Child", [band]],
+      ]);
     });
 
-    it("lists nothing for groups that have read no events", () => {
-      expect(listLoadedEvents([createLoadedGroup("Aspect")])).toStrictEqual([]);
+    it("holds nothing for no groups", () => {
+      expect(toBandedGroups([]).size).toBe(0);
     });
   });
 

@@ -55,7 +55,7 @@ function renderGroups(
       <CalendarOpenGroups
         day={DAY}
         groups={toDayGroups(groups, DAY, {
-          banded: new Set(),
+          banded: new Map(),
           colorOf: undefined,
           colors: undefined,
           expanded,

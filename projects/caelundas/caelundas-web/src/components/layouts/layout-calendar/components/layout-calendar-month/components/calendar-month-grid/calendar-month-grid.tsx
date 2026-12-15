@@ -4,13 +4,19 @@ import { useMonthBands } from "../../../../../../../hooks/layout-calendar/use-mo
 import { useMonth } from "../../../../../../../hooks/layout-calendar/use-month/use-month";
 import { useWeekNumber } from "../../../../../../../hooks/layout-calendar/use-week-number/use-week-number";
 import { useCalendarDays } from "../../../../../../../hooks/query-data/use-calendar-days/use-calendar-days";
+import { toKeyedGroups } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { listLoadedEvents } from "../../../../layout-calendar.utilities";
-import { MONTH_CLASS_NAME } from "../../layout-calendar-month.constants";
+import { toBandedGroups } from "../../../../layout-calendar.utilities";
+import {
+  MONTH_CLASS_NAME,
+  NO_BANDED,
+} from "../../layout-calendar-month.constants";
 import { CalendarMonthBand } from "../calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "../calendar-month-cell/calendar-month-cell";
 
+import type { CalendarEventRecord } from "../../../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../../../../../time-labels/time-label/time-label.types";
+import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -31,6 +37,10 @@ export interface CalendarMonthGridProperties {
    */
   mode?: AllDayMode | undefined;
   onOpenDay?: DayOpener | undefined;
+  /**
+   * The events that run through a whole week or more, which the bars draw.
+   */
+  spanning: readonly CalendarEventRecord[];
   timeZone: string;
 }
 
@@ -48,6 +58,7 @@ export function CalendarMonthGrid(
     groupColors,
     mode = "grouped",
     onOpenDay,
+    spanning,
     timeZone,
   } = properties;
 
@@ -55,11 +66,11 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getMonthGrid, indexMonthEvents } = useMonth();
   const { getWeekNumber } = useWeekNumber();
-  const { groups } = use(CalendarGroupsContext);
+  const { fields, grouping } = use(CalendarGroupsContext);
   const grid = useMemo(() => getMonthGrid(anchor), [anchor, getMonthGrid]);
   const index = useMemo(
-    () => indexMonthEvents(listLoadedEvents(groups ?? []), grid, timeZone),
-    [grid, groups, indexMonthEvents, timeZone],
+    () => indexMonthEvents(spanning, grid, timeZone),
+    [grid, indexMonthEvents, spanning, timeZone],
   );
   const { getBarMode, setAll, setBarMode } = useMonthBands(mode);
 
@@ -72,16 +83,24 @@ export function CalendarMonthGrid(
     ...monthOptions,
     year: "numeric",
   });
-  // The events a bar draws are left out of the cells, which count them still.
-  const banded = useMemo(
-    () =>
-      new Set(
-        [...index.allMonth, ...[...index.byWeek.values()].flat()].map(
-          ({ id }) => id,
+  // What the month's and a week's bars draw is left out of that week's cells alone: another week may hold part of it.
+  const banded = useMemo(() => {
+    const byWeek = new Map<string, BandedGroups>();
+
+    for (const [sunday = ""] of grid.weeks) {
+      byWeek.set(
+        sunday,
+        toBandedGroups(
+          toKeyedGroups(
+            [...index.allMonth, ...(index.byWeek.get(sunday) ?? [])],
+            { colorOf: undefined, colors: undefined, fields, grouping },
+          ),
         ),
-      ),
-    [index],
-  );
+      );
+    }
+
+    return byWeek;
+  }, [fields, grid, grouping, index]);
 
   // 💪 Handlers
 
@@ -137,7 +156,7 @@ export function CalendarMonthGrid(
               {week.map((day) => (
                 <CalendarMonthCell
                   key={day}
-                  banded={banded}
+                  banded={banded.get(sunday) ?? NO_BANDED}
                   day={day}
                   groupColors={groupColors}
                   isOutside={day < grid.firstDay || day > grid.lastDay}

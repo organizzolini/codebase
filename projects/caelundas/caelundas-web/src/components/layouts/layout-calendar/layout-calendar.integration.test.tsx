@@ -50,25 +50,28 @@ function readPills(cell: HTMLElement): (null | string)[] {
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("calendar layouts read their groups one level at a time", () => {
-  it("draws a month's day as pills with that day's counts and no events, reading no flat page and no whole tree", async () => {
+  it("draws a month's day as pills with that day's counts and no events, reading flat only what fills a week and no whole tree", async () => {
     await renderCalendarRoute(
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     const cell = await findDayCell("2026-03-04");
 
-    expect(readPills(cell)).toStrictEqual([
-      "Mars, 1 events",
-      "Mercury, 1 events",
-      "Venus, 1 events",
-    ]);
+    await waitFor(() => {
+      expect(readPills(cell)).toStrictEqual([
+        "Mars, 1 events",
+        "Venus, 1 events",
+      ]);
+    }, BUILDER_WAIT);
+
     expect(within(cell).queryAllByTestId("calendar-event-pill")).toHaveLength(
       0,
     );
 
     const { eventPages, groupPages } = readServedApi().requests;
 
-    expect(eventPages).toHaveLength(0);
+    expect(eventPages).toHaveLength(1);
+    expect(eventPages[0]?.page).toMatchObject({ flat: true });
     expect(groupPages).toHaveLength(1);
     expect(groupPages[0]).toMatchObject({ depth: 1, parents: [] });
   });
@@ -78,9 +81,9 @@ describe("calendar layouts read their groups one level at a time", () => {
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
-    // Mercury's retrograde runs from February to March 20th, so it counts on every day between.
-    const early = await findDayCell("2026-03-02");
-    const late = await findDayCell("2026-03-10");
+    // Mercury's retrograde runs from February to March 20th, so it counts on every day of the week it ends in.
+    const early = await findDayCell("2026-03-16");
+    const late = await findDayCell("2026-03-18");
 
     expect(readPills(early)).toStrictEqual(["Mercury, 1 events"]);
     expect(readPills(late)).toStrictEqual(["Mercury, 1 events"]);
@@ -108,7 +111,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(readPills(busy)).toContain("Venus, 1 events");
     expect(
       readServedApi().requests.eventPages.map(({ parent }) => parent),
-    ).toStrictEqual(["/0:tag-mercury"]);
+    ).toStrictEqual(expect.arrayContaining(["/0:tag-mercury"]));
   });
 
   it("opens a group when its pill is pressed, in every cell at once", async () => {
@@ -116,23 +119,19 @@ describe("calendar layouts read their groups one level at a time", () => {
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
-    const early = await findDayCell("2026-03-02");
-    const late = await findDayCell("2026-03-10");
+    const early = await findDayCell("2026-03-16");
+    const late = await findDayCell("2026-03-18");
 
     fireEvent.click(
       within(early).getByRole("button", { name: "Mercury, 1 events" }),
     );
 
-    // Opened, its events are read and, running through the weeks, drawn as their bands.
     await waitFor(() => {
-      expect(
-        screen.getAllByTestId("calendar-all-week-bar").length,
-      ).toBeGreaterThan(0);
-      expect(
-        within(early).queryAllByTestId("calendar-event-pill"),
-      ).toHaveLength(0);
-      expect(within(late).queryAllByTestId("calendar-event-pill")).toHaveLength(
-        0,
+      expect(within(early).getAllByTestId("calendar-event-pill")).toHaveLength(
+        1,
+      );
+      expect(within(late).getAllByTestId("calendar-event-pill")).toHaveLength(
+        1,
       );
     }, BUILDER_WAIT);
   });
@@ -142,7 +141,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
-    const early = await findDayCell("2026-03-02");
+    const early = await findDayCell("2026-03-16");
 
     readServedApi().fail("blip");
     fireEvent.click(
@@ -155,9 +154,9 @@ describe("calendar layouts read their groups one level at a time", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     await waitFor(() => {
-      expect(
-        screen.getAllByTestId("calendar-all-week-bar").length,
-      ).toBeGreaterThan(0);
+      expect(within(early).getAllByTestId("calendar-event-pill")).toHaveLength(
+        1,
+      );
     }, BUILDER_WAIT);
   });
 
@@ -217,6 +216,70 @@ describe("calendar layouts read their groups one level at a time", () => {
   });
 
   describe("the month's bands", () => {
+    it("draws the week bands with every group closed, and leaves their events out of the days' counts", async () => {
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      );
+
+      // Mercury's retrograde fills the weeks of the first and the eighth, then ends within the third.
+      await waitFor(() => {
+        expect(screen.getAllByTestId("calendar-all-week-bar")).toHaveLength(2);
+      }, BUILDER_WAIT);
+
+      const [band] = screen.getAllByTestId("calendar-all-week-bar");
+
+      expect(readPills(first(band === undefined ? [] : [band]))).toStrictEqual([
+        "Mercury, 1 events",
+      ]);
+      expect(readPills(await findDayCell("2026-03-04"))).toStrictEqual([
+        "Mars, 1 events",
+        "Venus, 1 events",
+      ]);
+    });
+
+    it("keeps an event that fills one week in the days of a week it only partly covers", async () => {
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      );
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId("calendar-all-week-bar")).toHaveLength(2);
+      }, BUILDER_WAIT);
+
+      // The retrograde ends on Friday the 20th, so the third week's bar does not draw it.
+      expect(readPills(await findDayCell("2026-03-16"))).toStrictEqual([
+        "Mercury, 1 events",
+      ]);
+    });
+
+    it("draws an event through every day of the month once, in the month's band", async () => {
+      const transit: FixtureEvent = {
+        end: "2026-06-01T00:00:00.000Z",
+        id: "event-long-transit",
+        name: "Long Transit",
+        note: "Mars runs through the spring",
+        start: "2026-01-01T00:00:00.000Z",
+        tagIds: ["tag-mars"],
+        timezone: "America/New_York",
+      };
+
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        { api: { events: [...FIXTURE_EVENTS, transit] } },
+      );
+
+      const band = await screen.findByTestId(
+        "calendar-all-month-bar",
+        {},
+        BUILDER_WAIT,
+      );
+
+      expect(readPills(band)).toStrictEqual(["Mars, 1 events"]);
+      expect(readPills(await findDayCell("2026-03-25"))).toStrictEqual([
+        "Venus, 1 events",
+      ]);
+    });
+
     it("draws an open group's whole-week event as a week band, and not in the days it runs through", async () => {
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:tag-mercury")}`,
