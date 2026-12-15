@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "../graph-runs/graph-runs.module";
+import { GraphRunsModule } from "@codebase/inference";
+
 import { ModelModule } from "../model/model.module";
 
 import { EmbedSensesService } from "./embed-senses.service";

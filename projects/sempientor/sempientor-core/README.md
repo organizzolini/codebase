@@ -393,6 +393,6 @@ This project was generated from the [nestjs-service-project](../../configuration
 
 ## Rerun to resume
 
-Long-running commands are graph runs: each batch of work is one checkpoint in the standard Postgres saver, so a stopped run keeps every finished batch. A run stopped by its `--limit` budget or by the daily quota leaves its thread unfinished. Rerunning the same command with the same arguments resumes the newest unfinished thread at the batch where it stopped, and redoes no finished batch. Each invocation gets a fresh budget.
+Long-running commands are graph runs, through `GraphRunsService` from `@codebase/inference` (the CLI registers `CheckpointerModule.forRoot({ project: "sempientor" })` once): each batch of work is one checkpoint in the standard Postgres saver, so a stopped run keeps every finished batch. A run stopped by its `--limit` budget or by the daily quota leaves its thread unfinished. Rerunning the same command with the same arguments resumes the newest unfinished thread at the batch where it stopped, and redoes no finished batch. Each invocation gets a fresh budget.
 
 `embed`, `induce`, `assay`, `review-define`, `ingest`, `morphemize`, `backfill-pronunciations` and `load-frequencies` are resumable runs. `semant` and `syntax` record one thread per query and never resume one. `embed` and `assay` no longer take `--offset`, because a rerun resumes; `semant` keeps `--offset` to read further down its ranked readings.

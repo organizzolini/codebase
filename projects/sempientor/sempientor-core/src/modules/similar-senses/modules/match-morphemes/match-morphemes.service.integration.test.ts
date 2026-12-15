@@ -14,6 +14,7 @@ import {
 } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -174,7 +175,12 @@ describe(MatchMorphemesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+        MorphemizeModule,
+        ClusterAffixSensesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

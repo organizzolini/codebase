@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { MatchMorphemesService } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { ComposeCandidatesFromMatchesService } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.service";
 import { isConfigurationFailure } from "../../../semant/semant.utilities";

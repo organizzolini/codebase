@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { GraphRunsModule } from "@codebase/inference";
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
-
-import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 
 import { IngestionService } from "./ingestion.service";
 

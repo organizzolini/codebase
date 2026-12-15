@@ -1,10 +1,10 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { MODEL } from "../model/model.constants";
 
 import { EmbedSensesService } from "./embed-senses.service";

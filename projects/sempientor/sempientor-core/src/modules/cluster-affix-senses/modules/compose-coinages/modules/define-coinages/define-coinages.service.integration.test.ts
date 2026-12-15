@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { InferenceMissError } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  GraphRunsModule,
+  GraphRunsService,
+  InferenceMissError,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -16,8 +21,6 @@ import {
 } from "../../../../../../../testing/coinages";
 import { DraftingModel } from "../../../../../../../testing/drafting-model";
 import { forgetRuns } from "../../../../../../../testing/forget-runs";
-import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { NO_USAGE } from "../../../../../model/model.constants";
 
 import { FAILURE_REASONS } from "./define-coinages.constants";
@@ -134,7 +137,11 @@ describe(DefineCoinagesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [GraphRunsModule, DefineCoinagesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        GraphRunsModule,
+        DefineCoinagesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });

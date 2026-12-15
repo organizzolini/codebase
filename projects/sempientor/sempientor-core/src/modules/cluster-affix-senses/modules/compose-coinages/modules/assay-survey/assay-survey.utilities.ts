@@ -1,7 +1,7 @@
 import { ASSAY_PHASES } from "./assay-survey.constants";
 
-import type { BatchResult } from "../../../../../graph-runs/graph-runs.types";
 import type { AssayState } from "./assay-survey.types";
+import type { BatchResult } from "@codebase/inference";
 
 // 🌎 Public Functions
 

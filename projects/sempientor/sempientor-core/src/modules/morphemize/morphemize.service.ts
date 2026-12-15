@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
+import { GraphRunsService } from "@codebase/inference";
 import {
   DataSource,
   Morpheme,
   Word,
   WordMorpheme,
 } from "@codebase/sempientor-db";
-
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
 import { EMPTY_MORPHEMIZE_SUMMARY } from "./morphemize.constants";
 import {

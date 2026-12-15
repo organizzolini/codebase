@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { InferenceMissError } from "@codebase/inference";
+import { GraphRunsService, InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
 import {
@@ -9,7 +9,6 @@ import {
   morphemeCursorSchema,
 } from "../cluster-affix-senses/cluster-affix-senses.constants";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { MODEL } from "../model/model.constants";
 
 import {
@@ -31,7 +30,6 @@ import type {
   PlannedCluster,
   SenseDefinition,
 } from "../cluster-affix-senses/cluster-affix-senses.types";
-import type { BatchResult, BatchState } from "../graph-runs/graph-runs.types";
 import type { Model } from "../model/model.types";
 import type {
   AffixEvidence,
@@ -40,6 +38,7 @@ import type {
   InduceDefinitionsSummary,
   Tally,
 } from "./induce-definitions.types";
+import type { BatchResult, BatchState } from "@codebase/inference";
 
 /**
  * Clusters each morpheme's words into senses, merges near-duplicates, and

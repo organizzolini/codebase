@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -113,6 +114,7 @@ describe(LearnPhonotacticsService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
         LearnPhonotacticsModule,
         PronunciationBackfillModule,

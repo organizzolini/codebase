@@ -2,11 +2,13 @@ import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  DailyQuotaExhaustedError,
+  GraphRunsService,
+} from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GraphRunsService } from "../../../../../../../graph-runs/graph-runs.service";
 import { MatchMorphemesService } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { ComposeCandidatesFromMatchesService } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.service";
 import {

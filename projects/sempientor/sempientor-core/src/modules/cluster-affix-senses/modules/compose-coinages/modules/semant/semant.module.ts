@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
+import { GraphRunsModule } from "@codebase/inference";
+
 import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
 import { SynthesizeDefinitionsModule } from "../synthesize-definitions/synthesize-definitions.module";
 

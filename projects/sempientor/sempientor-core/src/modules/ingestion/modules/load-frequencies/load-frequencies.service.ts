@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
-
-import { GraphRunsService } from "../../../graph-runs/graph-runs.service";
 
 import {
   EMPTY_LOAD_SUMMARY,

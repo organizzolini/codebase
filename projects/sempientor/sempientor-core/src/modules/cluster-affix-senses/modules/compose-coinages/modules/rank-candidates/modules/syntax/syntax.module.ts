@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { GraphRunsModule } from "../../../../../../../graph-runs/graph-runs.module";
+import { GraphRunsModule } from "@codebase/inference";
+
 import { MatchMorphemesModule } from "../../../../../../../similar-senses/modules/match-morphemes/match-morphemes.module";
 import { ComposeCandidatesFromMatchesModule } from "../../../compose-candidates-from-matches/compose-candidates-from-matches.module";
 import { RankCandidatesModule } from "../../rank-candidates.module";

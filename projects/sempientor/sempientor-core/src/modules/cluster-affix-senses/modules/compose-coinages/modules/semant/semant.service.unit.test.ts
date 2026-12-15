@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  DailyQuotaExhaustedError,
+  GraphRunsService,
+} from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import {
   SynthesisConfigurationError,

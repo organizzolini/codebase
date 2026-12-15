@@ -1,12 +1,12 @@
 import { describe, it } from "vitest";
 
+import { GraphRunsModule } from "@codebase/inference";
 import {
   expectModuleExports,
   expectModuleImports,
 } from "@codebase/testing/nestjs";
 
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
-import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 import { ModelModule } from "../model/model.module";
 
 import { InduceDefinitionsModule } from "./induce-definitions.module";

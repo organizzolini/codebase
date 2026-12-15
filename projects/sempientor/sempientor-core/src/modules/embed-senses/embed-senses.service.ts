@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { MODEL } from "../model/model.constants";
 
 import {
@@ -18,7 +18,6 @@ import {
   vectorLiteral,
 } from "./embed-senses.utilities";
 
-import type { BatchResult, BatchState } from "../graph-runs/graph-runs.types";
 import type { Model } from "../model/model.types";
 import type {
   BatchOptions,
@@ -27,6 +26,7 @@ import type {
   PendingSense,
   Tally,
 } from "./embed-senses.types";
+import type { BatchResult, BatchState } from "@codebase/inference";
 
 /**
  * Embeds each sense, from its word, part of speech and gloss, as a graph run

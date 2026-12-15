@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
+import { GraphRunsService } from "@codebase/inference";
 import {
   DataSource,
   Pronunciation,
@@ -8,8 +9,6 @@ import {
   Sense,
   Word,
 } from "@codebase/sempientor-db";
-
-import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
 import { EMPTY_SUMMARY } from "./ingestion.constants";
 import { addSummaries, parseLexiconLine, sum } from "./ingestion.utilities";

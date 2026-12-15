@@ -8,7 +8,12 @@ import {
   vi,
 } from "vitest";
 
-import { CheckpointerService } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  CheckpointerService,
+  GraphRunsModule,
+  GraphRunsService,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -18,8 +23,6 @@ import {
 
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../../../deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../../../deterministic-model/deterministic-model.service";
-import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
-import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
 import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 import { SynthesizeDefinitionsService } from "../synthesize-definitions/synthesize-definitions.service";
@@ -175,7 +178,11 @@ describe(SemantService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [MorphemizeWordModule, GraphRunsModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        MorphemizeWordModule,
+        GraphRunsModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
