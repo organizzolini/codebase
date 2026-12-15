@@ -12,6 +12,7 @@ import { LayoutTimeline } from "../layout-timeline/layout-timeline";
 
 import {
   EDGE_CLASS_NAMES,
+  GROUP_BLOCK_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
@@ -214,7 +215,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
       data-testid="layouts"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${GROUP_BLOCK_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         <CalendarToolbar
           compact={compact}

@@ -2,8 +2,11 @@
 
 // 🔑 Public Constants
 
-/** Minutes a group's header takes in an open block: 1.75rem. */
-export const HEADER_MINUTES = 26;
+/** Minutes a group's header, padding and border take: 2.4rem. */
+export const HEADER_MINUTES = 36;
+
+/** The space between cards side by side in a block. */
+export const LANE_GAP = "0.25rem";
 
 /** The fewest minutes an event card is drawn for: 1.5rem. */
 export const CARD_MINIMUM_MINUTES = 23;

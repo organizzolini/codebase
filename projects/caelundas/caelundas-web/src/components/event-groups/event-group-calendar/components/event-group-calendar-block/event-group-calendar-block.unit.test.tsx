@@ -79,6 +79,28 @@ describe(EventGroupCalendarBlock, () => {
     expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(1);
   });
 
+  it.each([
+    [true, "open"],
+    [false, "closed"],
+  ])(
+    "marks itself for the calendar to keep its color when expanded is %s",
+    (expanded, state) => {
+      render(
+        <EventGroupCalendarBlock
+          expanded={expanded}
+          fields={[]}
+          group={GROUP}
+          members={[EVENT]}
+          timeZone="UTC"
+        />,
+      );
+
+      expect(
+        screen.getByTestId("event-group-calendar-block").dataset["groupBlock"],
+      ).toBe(state);
+    },
+  );
+
   it("draws the subgroups of its own group as blocks when open, whatever other groups its events fall in", () => {
     render(
       <EventGroupCalendarBlock

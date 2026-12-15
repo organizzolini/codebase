@@ -43,7 +43,7 @@ export function EventGroupCalendar(
     <div
       className={className}
       data-testid="event-group-calendar"
-      style={{ display: "contents" }}
+      style={{ backgroundColor: "inherit", display: "contents" }}
     >
       {drawing.variant === "card" ? (
         <EventGroupCalendarCard

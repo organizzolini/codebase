@@ -64,7 +64,7 @@ export function CalendarBlockSpans(
       {groupLayout.placed.map((placed) => (
         <div
           key={placed.item.group.id}
-          className="@container absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
+          className="@container absolute flex min-w-0 flex-col gap-1 overflow-hidden rounded-md border p-1"
           data-testid="calendar-block-group"
           style={{
             ...getSpanStyle(placed, groupLayout.minutes),

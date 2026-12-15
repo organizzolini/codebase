@@ -179,11 +179,11 @@ describe(useOpenBlocks, () => {
 
     it("is the header and the room the events take, so a short span still fits its cards", () => {
       // Two overlapping short events side by side need one card's height.
-      expect(grownMinutes(0, SHORT)).toBe(26 + 23);
+      expect(grownMinutes(0, SHORT)).toBe(36 + 23);
     });
 
     it("adds a header for each nested level, and stops at the cap", () => {
-      expect(grownMinutes(1, SHORT)).toBe(26 * 2 + 23);
+      expect(grownMinutes(1, SHORT)).toBe(36 * 2 + 23);
 
       const long = [
         createRecord("l", "2026-03-04T10:00:00Z", "2026-03-04T23:00:00Z"),

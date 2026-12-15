@@ -85,6 +85,7 @@ export function EventGroupCalendarBlock(
     return (
       <span
         className={`@container block h-full w-full ${className ?? ""}`}
+        data-group-block="closed"
         data-testid="event-group-calendar-block"
       >
         <span
@@ -107,11 +108,13 @@ export function EventGroupCalendarBlock(
   // 🎨 Markup
   return (
     <span
-      className={`@container flex h-full w-full min-w-0 flex-col gap-1 ${className ?? ""}`}
+      className={`@container flex h-full w-full min-w-0 flex-col gap-1 bg-inherit ${className ?? ""}`}
+      data-group-block="open"
       data-testid="event-group-calendar-block"
     >
+      {/* The block's own color, so what scrolls beneath the sticky header stays hidden without a color of its own. */}
       <span
-        className="bg-background/70 sticky top-0 z-10 block shrink-0 rounded-md"
+        className="sticky top-0 z-10 block shrink-0 bg-inherit"
         data-testid="calendar-group-block-label"
       >
         <Pill

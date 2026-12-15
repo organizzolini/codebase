@@ -445,8 +445,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   it runs, in lanes side by side where they overlap, clipped to the block, text
   truncated, with the start and end in the card when it fits and always in its
   title. Nested subgroup cards span their events' time and hold theirs the same
-  way. The block grows downward only by what a legible card (1.5rem) and its
-  header need, never past ten hours or its day.
+  way, padded and spaced as the month's open cards are. The block grows downward
+  only by what a legible card (1.5rem) and its header need, never past ten hours
+  or its day. Its color is the same closed, open and clicked
+  (`GROUP_BLOCK_CLASS_NAMES`); only a closed block brightens under the pointer.
 - A long event also draws, in the hour grid, a block from its start to midnight
   on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`); the days between show it in the all-day row alone. The
