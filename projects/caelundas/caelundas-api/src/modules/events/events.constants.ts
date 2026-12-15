@@ -23,7 +23,7 @@ export const EVENT_PAGE_ARGUMENT_DESCRIPTION =
 
 /** What the select argument keeps, written once for both queries. */
 export const EVENT_SELECT_ARGUMENT_DESCRIPTION =
-  "The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.";
+  "The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroupPages uses it only for the events it opens.";
 
 /** What the sort argument orders, written once for both queries. */
 export const EVENT_SORT_ARGUMENT_DESCRIPTION =

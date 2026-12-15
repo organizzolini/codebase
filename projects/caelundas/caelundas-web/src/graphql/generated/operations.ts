@@ -60,7 +60,7 @@ export type EventGroupingInput = {
 
 /** The page of top-level rows wanted: groups when grouped, events otherwise. A page holds 1 to 1000 rows, 100 when no limit is given, and one past the last page is read as the last. */
 export type EventPageInput = {
-  /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys. */
+  /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, and each event keeps its group keys. */
   flat?: boolean | null | undefined;
   /** The most rows a page holds; the API's default when absent. */
   limit?: number | null | undefined;

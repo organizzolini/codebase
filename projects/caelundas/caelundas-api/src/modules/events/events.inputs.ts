@@ -19,7 +19,7 @@ import {
 // 📥 Arguments
 
 /**
- * What the events and eventGroups queries read: the filter, with its date
+ * What the events and eventGroupPages queries read: the filter, with its date
  * facet, then the grouping, sort and selection that shape the events.
  */
 @ArgumentsType()

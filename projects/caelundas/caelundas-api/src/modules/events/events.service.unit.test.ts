@@ -334,26 +334,6 @@ describe(EventsService, () => {
       ).toStrictEqual(["a", "b"]);
     });
 
-    it("finds the groups as a tree ordered by the sort, counting each group's events", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build([
-        row("a", "2026-03-02T00:00:00Z"),
-        row("b", "2026-04-03T00:00:00Z"),
-        row("c", "2026-04-04T00:00:00Z"),
-      ]);
-      const groups = await service.findGroups({}, null, {
-        grouping: [{ field: "month", tags: [] }],
-        index,
-        sort: [{ direction: "desc", key: "count" }],
-      });
-
-      expect(groups.map(({ count, key }) => [key, count])).toStrictEqual([
-        ["2026-04", 2],
-        ["2026-03", 1],
-      ]);
-    });
-
     it("reads the events in the sort's order with their group tree, and no tree when asked not to", async () => {
       expect.hasAssertions();
 
@@ -384,15 +364,11 @@ describe(EventsService, () => {
       expect(flat.groups).toStrictEqual([]);
     });
 
-    it("finds no groups, and reads nothing, for no grouping", async () => {
+    it("finds no groups for no grouping", async () => {
       expect.hasAssertions();
 
-      const { eventFind, index, service } = await build([]);
+      const { index, service } = await build([]);
 
-      await expect(
-        service.findGroups({}, null, { grouping: [], index, sort: [] }),
-      ).resolves.toStrictEqual([]);
-      expect(eventFind).not.toHaveBeenCalled();
       expect(service.orderGroups([], [], { index })).toStrictEqual([]);
     });
   });

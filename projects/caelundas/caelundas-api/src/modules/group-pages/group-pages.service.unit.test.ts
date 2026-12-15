@@ -188,7 +188,7 @@ describe(GroupPagesService, () => {
 
     expect(page?.parent).toBeNull();
     expect(page?.totalCount).toBe(1);
-    expect(page?.nodes[0]).toMatchObject({ children: [], hasChildren: true });
+    expect(page?.nodes[0]).toMatchObject({ hasChildren: true });
     expect(page?.nodes[0]?.childPage).toBeUndefined();
     expect(page?.nodes[0]?.eventPage).toBeUndefined();
   });

@@ -77,7 +77,6 @@ export class GroupPagesService {
 
     return {
       eventPage: {
-        groups: [],
         nodes: this.selectingService.apply(cut.rows, context.selection),
         pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
         totalCount: cut.total,
@@ -145,7 +144,6 @@ export class GroupPagesService {
     depth: number,
   ): GraphQLData<EventGroupPageNodeEntity> {
     return {
-      children: [],
       count: node.count,
       hasChildren: node.hasChildren,
       id: node.id,

@@ -262,47 +262,8 @@ input EventGroupLevelInput {
   tags: [String!]
 }
 
-type EventGroupNode {
-  """The groups of the next level inside this one, in order."""
-  children: [EventGroupNode!]!
-
-  """
-  How many distinct values the group shows in each column the query named, in that order; absent when none were named.
-  """
-  columnCounts: [Int!]
-
-  """How many distinct events the group holds."""
-  count: Int!
-
-  """
-  How many of the group's events fall on each local day, days ascending; absent unless the query asked for days.
-  """
-  dayCounts: [EventGroupDayCount!]
-
-  """
-  Whether the group has children in the whole tree, even where the children are left out.
-  """
-  hasChildren: Boolean!
-
-  """
-  Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
-  """
-  id: ID!
-
-  """
-  The group's own key: a tag's id or a derived value; null for the events with no value at its level.
-  """
-  key: String
-
-  """The group's name: a tag's own, the key, or No <field>."""
-  label: String!
-
-  """The group's depth in the tree: 0 for the top level."""
-  level: Int!
-}
-
 """
-One page of the groups of one level of the tree. Each group's children stay empty: its next level is its childPage.
+One page of the groups of one level of the tree. The next level of each group is its childPage.
 """
 type EventGroupPage {
   """The page's nodes."""
@@ -319,16 +280,13 @@ type EventGroupPage {
 }
 
 """
-One group of a page. Its children are always empty: ask again with the group as a parent for its pages of children.
+One group of a page. A closed one says only whether it has children: ask again with the group as a parent for its pages of them.
 """
 type EventGroupPageNode {
   """
   The first page of the group's own groups, the next level; set while the query's depth reaches the group and it has children.
   """
   childPage: EventGroupPage
-
-  """The groups of the next level inside this one, in order."""
-  children: [EventGroupNode!]!
 
   """
   How many distinct values the group shows in each column the query named, in that order; absent when none were named.
@@ -348,9 +306,7 @@ type EventGroupPageNode {
   """
   eventPage: EventPage
 
-  """
-  Whether the group has children in the whole tree, even where the children are left out.
-  """
+  """Whether the group has children, even where its child page is left out."""
   hasChildren: Boolean!
 
   """
@@ -396,11 +352,6 @@ input EventGroupingInput {
 One page of the list. Its rows are groups when grouped and events otherwise, and its nodes are the events of those rows.
 """
 type EventPage {
-  """
-  The page's top-level groups with the groups beneath them, each counting its distinct events; none when ungrouped.
-  """
-  groups: [EventGroupNode!]!
-
   """The page's nodes."""
   nodes: [CalendarEvent!]!
 
@@ -416,7 +367,7 @@ The page of top-level rows wanted: groups when grouped, events otherwise. A page
 """
 input EventPageInput {
   """
-  Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.
+  Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, and each event keeps its group keys.
   """
   flat: Boolean
 
@@ -762,7 +713,7 @@ type Query {
     parents: [ID!]
 
     """
-    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroupPages uses it only for the events it opens.
     """
     select: EventSelectionInput
 
@@ -773,32 +724,7 @@ type Query {
   ): [EventGroupPage!]!
 
   """
-  The tree of groups the events that meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.
-  """
-  eventGroups(
-    """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-
-    """
-    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
-    """
-    grouping: EventGroupingInput
-
-    """
-    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
-    """
-    select: EventSelectionInput
-
-    """
-    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.
-    """
-    sort: [EventSortLevelInput!]
-  ): [EventGroupNode!]!
-
-  """
-  One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.
+  One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, and the events in its rows.
   """
   eventPage(
     """
@@ -822,7 +748,7 @@ type Query {
     parent: ID
 
     """
-    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroupPages uses it only for the events it opens.
     """
     select: EventSelectionInput
 
@@ -847,7 +773,7 @@ type Query {
     grouping: EventGroupingInput
 
     """
-    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
+    The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroupPages uses it only for the events it opens.
     """
     select: EventSelectionInput
 
