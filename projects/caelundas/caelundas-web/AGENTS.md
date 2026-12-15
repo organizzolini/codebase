@@ -108,7 +108,8 @@ src/
   hooks/                         # What the route calls: use-layout-parameters and the four
                                  # use*Query hooks (filter, group, select, sort), use-event-pages,
                                  # use-index-parts, use-unoffered-tags, and the hooks several
-                                 # subtrees share (use-event-label, use-cluster-events, use-display-strip)
+                                 # subtrees share (use-event-label, use-cluster-events, use-display-strip,
+                                 # use-range-dates)
 testing/
   api/graphql-api.ts             # Serves handlers on the typed link over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
