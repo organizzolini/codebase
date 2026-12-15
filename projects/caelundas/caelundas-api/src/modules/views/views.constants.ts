@@ -12,6 +12,13 @@ const WITHOUT_THE_MOON: ViewRule = {
   root: "Body",
 };
 
+/** Boundary moments and stations, which the spans show instead. */
+const WITHOUT_BOUNDARIES: ViewRule = {
+  operator: TAG_OPERATORS.isNoneOf,
+  paths: ["Perfective / Boundary"],
+  root: "Temporality",
+};
+
 /** Long cycles, few enough to read without a filter, across four roots. */
 const LONG_CYCLES: ViewGroup = {
   combinator: EventFilterCombinator.OR,
@@ -53,8 +60,8 @@ const SIGN_STAYS: ViewRule = {
 /** View the calendar opens on when its link names none. */
 export const DEFAULT_VIEW_ID = "highlights";
 
-/** Views in menu order; missing tags are skipped, not fatal. */
-export const VIEWS: readonly View[] = [
+/** Views before the boundary exclusion is added. */
+const VIEW_DEFINITIONS: readonly View[] = [
   {
     description:
       "Major aspects between the planets, planets in signs, eclipses and the long cycles, without the Moon's fast changes. About ten events a day.",
@@ -154,7 +161,7 @@ export const VIEWS: readonly View[] = [
   },
   {
     description:
-      "Directions, planetary phases, eclipses, and the monthly lunar, annual solar and apsis cycles.",
+      "Retrograde and direct periods, planetary phases, eclipses, and the monthly lunar, annual solar and apsis cycles.",
     filter: { combinator: EventFilterCombinator.AND, rules: [LONG_CYCLES] },
     id: "planetary-cycles",
     name: "Planetary cycles",
@@ -174,3 +181,12 @@ export const VIEWS: readonly View[] = [
     name: "Daily cycles",
   },
 ];
+
+/** Views in menu order; each leaves out the boundary moments. */
+export const VIEWS: readonly View[] = VIEW_DEFINITIONS.map((view) => ({
+  ...view,
+  filter: {
+    combinator: EventFilterCombinator.AND,
+    rules: [view.filter, WITHOUT_BOUNDARIES],
+  },
+}));

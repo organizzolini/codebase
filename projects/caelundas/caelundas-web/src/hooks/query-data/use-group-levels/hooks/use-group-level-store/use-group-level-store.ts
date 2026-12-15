@@ -1,4 +1,9 @@
-import { useEffect, useMemo, useRef as useReference, useState } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef as useReference,
+  useState,
+} from "react";
 
 import { emptyStore } from "../../use-group-levels.utilities";
 
@@ -40,7 +45,8 @@ export function useGroupLevelStore(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
+  // Before paint, so a press on rows just drawn reads the store they were drawn from.
+  useLayoutEffect(() => {
     latest.current = { key, onOpenChange, open: openIds, query, store };
   });
 
