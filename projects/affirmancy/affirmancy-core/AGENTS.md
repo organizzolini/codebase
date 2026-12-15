@@ -237,9 +237,9 @@ written`).
   the subject validator rejects lines written for invented facets. `write_facets` only writes the `facets` channel.
 - `assign_facets` (`FacetAssignmentService.assignFacets`, analytical tier, `facetAssignmentSchema`) writes `grammarFacets`. The prompt (`affirmationsAssignFacets`)
   numbers the grammars from 1 in id order, with their names and specifiers, and the facets from 1; it asks for exactly 3 facets per
-  grammar that read naturally in the grammar's form, every facet used before any is used twice, a repeated facet given to grammars far apart in
-  form, and no two grammars sharing more than one facet (two grammars with the same two facets say the same two things). The answer is numbers
-  only. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar, anything past 3 and a facet that would give
+  grammar that read naturally in the grammar's form, every facet used before any is used twice, and a repeated facet given to grammars far apart in
+  form. The answer is numbers only. The prompt leaves out the rule that no two grammars share more than one facet (two grammars with the same
+  two facets say the same two things): with it, the free model's call timed out every attempt, so code enforces it alone. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar, anything past 3 and a facet that would give
   a grammar a second one in common with an earlier grammar are dropped, and a grammar listed twice keeps its first entry. Every missing slot
   gets the least-used facet so far, first in facet order, never one the grammar has and, while another will do, none that would share a second
   facet with any grammar (`reserveFacets`, which `DistinctnessService` also uses for rewrites). A call that fails past `InferenceService`'s
