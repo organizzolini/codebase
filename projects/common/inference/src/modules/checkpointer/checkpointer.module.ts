@@ -15,8 +15,8 @@ import type { DynamicModule } from "@nestjs/common";
  * ```
  *
  * Global, so the graph modules of the application find the checkpointer, and
- * its options, without importing it. Reads `<PROJECT>_POSTGRES_*`, so `ConfigModule` must
- * be global.
+ * its options, without importing it. Reads `<PROJECT>_POSTGRES_*`, so
+ * `ConfigModule` must be global.
  */
 @Module({
   controllers: [],

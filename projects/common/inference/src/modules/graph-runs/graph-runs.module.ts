@@ -7,8 +7,8 @@ import { GraphRunsService } from "./graph-runs.service";
 
 /**
  * Registers the graph runs service with a checkpointer and thread reader of its
- * own, connected as the project the application's `CheckpointerModule.forRoot`
- * names, so importing it needs no project.
+ * own. Needs the application's `CheckpointerModule.forRoot`, which names the
+ * project; without it the first run fails, not the boot.
  */
 @Module({
   controllers: [],

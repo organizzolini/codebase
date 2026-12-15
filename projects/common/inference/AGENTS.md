@@ -92,8 +92,9 @@ imports `CheckpointerModule.forRoot({ project })`.
   `recordOnce`. Like `ThreadModule` it keeps a `CheckpointerService` and
   `ThreadService` of its own, so the bare module resolves for `codependix-bound`;
   it takes the project from the global `CheckpointerModule.forRoot`, which
-  exports `CHECKPOINTER_OPTIONS` for that, so the application calls it once. A thread's metadata is `{ command, argumentsKey: stableHash(arguments) }`
-  and its state `{ batch, finished }`; changing either orphans saved threads.
+  exports `CHECKPOINTER_OPTIONS` for that, so the application calls it once. A
+  thread's metadata is `{ command, argumentsKey: stableHash(arguments) }` and its
+  state `{ batch, finished }`; changing either orphans saved threads.
 
 Tests mock `ChatOpenRouter`; nothing touches the network. The checkpointer,
 thread and graph-run tests run on a real Postgres through testcontainers

@@ -14,15 +14,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **generative**:
 - **how**: The parameter of `runThread` in `thread.service.integration.test.ts` that picks how the test graph ends: `complete`, `fail` or `interrupt`.
 - **interrupt**: To stop a graph before a named node with `interruptBefore`; the thread tests use it to leave an `incomplete` thread.
-- **invoke**:
+- **invoke**: To run a compiled graph once: `GraphRunsService.run` invokes the batch loop with a fresh state on a new thread, or with `null` to continue the saved one.
 - **jitter**: Randomness taken off each embedding retry delay (down to half of it) so concurrent callers do not retry in step; chat retries use none.
 - **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadService` reads the channels and pending writes it records.
 - **pace**: To make chat and embedding requests wait for a free slot in `RateLimiterService` before they go out, so a run stays inside the free-model ceilings.
 - **quota**: The free-model request allowance `RateLimiterService` enforces: 20 requests a minute and 1,000 a day, and every embedding and chat request takes a slot from it.
 - **refill**: The steady return of one token every three seconds to `RateLimiterService`'s bucket, computed from elapsed time on each `acquire`.
-- **runnable**:
+- **runnable**: A LangChain unit that can be invoked, such as the model piped to a structured-output parser in `InferenceService`; `RunnableConfig` carries a thread's id and metadata.
 - **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.
-- **spend**:
+- **spend**: To use up an item budget or the daily request quota; a graph run whose budget or quota is spent stops with its thread unfinished.
 - **temperature**: How freely the model samples, fixed per tier in `INFERENCE_TIER_TEMPERATURES` in `inference.constants.ts`: 0.06 validator, 0.12 analytical, 0.24 generative, 0.48 creative.
 
 <!-- coinagerie:end -->
