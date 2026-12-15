@@ -50,12 +50,10 @@ export interface RetryPolicy {
   readonly shouldRetry: (error: unknown) => boolean;
 }
 
-/** A structured call's messages, abort signal and optional per-attempt timeout. */
+/** The messages for a structured call and the caller's abort signal. */
 export interface StructuredRequest {
   readonly input: BaseLanguageModelInput;
   readonly signal?: AbortSignal | undefined;
-  /** Milliseconds per attempt, in place of the two-minute default. */
-  readonly timeoutMilliseconds?: number | undefined;
 }
 
 /** Token counts for one call, ready to persist. */

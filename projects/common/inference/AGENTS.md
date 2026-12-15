@@ -23,8 +23,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   model is built with `maxRetries: 0` because LangChain's own caller retries
   429 and 5xx six times by default, which would nest inside this loop. Each
   attempt carries `AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS)` (two
-  minutes, in `inference.constants.ts`; a `generateStructured` request may set its own
-  `timeoutMilliseconds` for a call known to run longer), so a stalled request throws a
+  minutes, in `inference.constants.ts`), so a stalled request throws a
   `TimeoutError`, which the loop retries.
 - `embeddings`: `EmbeddingsService.request(model, texts, { dimensions? })` makes
   one `POST /api/v1/embeddings` (`encoding_format` `float`, plain text, no

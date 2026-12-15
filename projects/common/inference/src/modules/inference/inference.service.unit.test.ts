@@ -419,24 +419,6 @@ describe(InferenceService, () => {
       });
     });
 
-    it("gives a structured attempt the timeout the request asks for", async () => {
-      expect.hasAssertions();
-
-      const timeout = vi.spyOn(AbortSignal, "timeout");
-
-      structured.invoke.mockResolvedValue({
-        parsed: { value: 1 },
-        raw: messageWithUsage("raw"),
-      });
-      await service.generateStructured(
-        "analytical",
-        z.object({ value: z.number() }),
-        { input: "prompt", timeoutMilliseconds: 300_000 },
-      );
-
-      expect(timeout).toHaveBeenCalledWith(300_000);
-    });
-
     it("does not retry once the caller's signal has aborted", async () => {
       expect.hasAssertions();
 
