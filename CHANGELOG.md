@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.40.0](https://github.com/organizzolini/codebase/compare/v6.39.0...v6.40.0) (2026-12-15)
+
+### ✨ Features
+
+* **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/issues/3198)) ([e323a01](https://github.com/organizzolini/codebase/commit/e323a015316df88ccee0d6146b6abf449f97de38)), closes [#3197](https://github.com/organizzolini/codebase/issues/3197) [#3199](https://github.com/organizzolini/codebase/issues/3199) [#3200](https://github.com/organizzolini/codebase/issues/3200)
+
 ## [6.39.0](https://github.com/organizzolini/codebase/compare/v6.38.5...v6.39.0) (2026-12-15)
 
 ### ✨ Features
