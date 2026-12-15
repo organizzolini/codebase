@@ -575,12 +575,15 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   facets, so a view that names a tag the data lacks applies to the ones it
   has, and an `and` that loses a condition is dropped whole. A link with no
   `filter` opens on the default view, Highlights: major aspects and sign ingresses without the Moon,
-  plus stations, eclipses, and the long cycles. "No filter" is therefore
+  plus eclipses and the long cycles, never the boundary moments (below). "No filter" is therefore
   written to the link as an empty group, never left out.
 - The View strip's views (`view-strip.constants.ts`: Body Signs, Major
   Aspects, Retrogrades, Daily Cycles, Lunar Phases, Planetary Cycles, Eclipses,
   All Events) are the web's own, written by tag names and resolved against the
-  facets (a view whose tags the data lacks is left out). Each sets three link
+  facets (a view whose tags the data lacks is left out). Every view but All Events
+  also omits the boundary moments (`omit`: `Temporality / Perfective / Boundary`,
+  a moment a span starts or ends on, and each station), which a view ANDs beside its
+  tags whatever their root; a missing boundary tag omits nothing. Each sets three link
   parameters at once: `filter` to its tags, `group` to the tag's children, and
   `sort` by its tag order. The date, layout and display are untouched, and the
   facet reads Custom once the three stop matching one view.
