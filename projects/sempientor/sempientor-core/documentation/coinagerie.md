@@ -124,6 +124,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pole**: One end of a named axis, a probe expression whose point the axis runs to or from.
 - **positional**: Describes a template argument given by its place, numbered from 1, not by a name.
 - **probability**: The share of a position's, or a preceding segment's, occurrences that one segment accounts for, so the shares of each position or segment sum to one.
+- **product**: A component of one vector times the same component of another; their sum is the dot product.
 - **productivity**: How many attested words realize an affix sense, the data-derived weight that keeps rare specialist affixes out of a survey. Not the `affixUsage` that ranks a word's sequences, which counts the decomposition parts using an affix.
 - **pronunciation**: One IPA transcription of a word with the accent it is for and where it came from.
 - **queen**: A fixture sense in the probe test, placed exactly where the analogy king minus man plus woman points.
