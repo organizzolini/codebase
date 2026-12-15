@@ -9,7 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with the edge markers `^` and `$` standing before the first and after the last; a PhonotacticBiphone row counts one.
 - **checkpoint**: A row that recorded how many lines of a lexicon stream were committed; the table is dropped, and only old migrations name it.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.
-- **coinage**: One reading of a composed form, held in `coinages`: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
+- **coinage**: One stored composed form, a row of `coinages`, as against the in-memory `Reading` composition forms first: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
 - **corpus**: The word counts a user supplies, loaded into `corpus_frequencies` for each base word's familiarity term in a reading's score.
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **creatable**: Base entity of rows written once and never updated, so it carries a created time and no updated time.

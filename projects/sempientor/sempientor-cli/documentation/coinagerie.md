@@ -10,7 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable, which `--maximum-coda` bounds in the phonotactic survey.
-- **coinage**: One reading of a composed form, held in `coinages`: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
+- **coinage**: One stored composed form, a row of `coinages`, as against the in-memory `Reading` composition forms first: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
 - **commentary**: The sentence or two a `semant` reading carries on how its morphemes' senses compose into the inferred definition.
 - **coordinate**: A sense's position along one named axis, which the reduce command lists per point, with the poles at +1 and -1.
 - **corpus**: The word counts a user supplies, loaded into `corpus_frequencies` for each base word's familiarity term in a reading's score.

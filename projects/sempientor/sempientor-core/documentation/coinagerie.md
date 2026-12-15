@@ -25,7 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **centroid**: The sum of the unit vectors of the senses in a cluster, whose direction is the cluster's meaning when senses are compared to it.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.
 - **coda**: The consonants that close a syllable after its vowel.
-- **coinage**: One reading of a composed form, held in `coinages`: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
+- **coinage**: One stored composed form, a row of `coinages`, as against the in-memory `Reading` composition forms first: a spelling built from morphemes, with its parts, score and flags. It may already be a word, which `word_id` and `new_sense` say, and once reviewed it carries the definition a person approved.
 - **commentary**: The short note a synthesis carries on how the senses of a word's morphemes compose into its meaning, capped in length.
 - **composable**: Describes an affix kind, prefix or suffix, that attaches to a base by concatenation, so composition can apply it.
 - **composition**: Applying affix senses to the roots they select, then to the forms reached, to generate a morphological survey's readings (`composeDerivations`).
@@ -36,7 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cosine**: Similarity of two vectors by the angle between them, one for the same direction and zero for unrelated ones; it ranks every search here.
 - **cut**: Of a definition, ended early by a line that starts a new section, which the review import reports instead of recording.
 - **db**: Suffix of the sempientor-db library, which the core module imports for its TypeORM entities and data source.
-- **decision**: A reviewer's mark on a candidate in an exported review file: approved, rejected or still pending.
+- **decision**: A reviewer's mark on a coinage in an exported review file: approved, rejected or still pending.
 - **degenerate**: Describes an axis on which every sense of the domain has the same coordinate, so it has one bin and no gaps.
 - **derivation**: A reading's form with its parts in word order and the parts of speech it offers the next affix; a form keeps the first derivation that reaches it.
 - **determinism**: The same input giving the same scores, so a rerun's output matches.
