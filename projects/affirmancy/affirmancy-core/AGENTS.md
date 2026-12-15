@@ -238,13 +238,11 @@ written`).
 - `assign_facets` (`FacetAssignmentService.assignFacets`, analytical tier, `facetAssignmentSchema`) writes `grammarFacets`. The prompt (`affirmationsAssignFacets`)
   numbers the grammars from 1 in id order, with their names and specifiers, and the facets from 1; it asks for exactly 3 facets per
   grammar that read naturally in the grammar's form, every facet used before any is used twice, and a repeated facet given to grammars far apart in
-  form. Each attempt may take 5 minutes (`FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS`) instead of the default 2, because
-  the free model often needs longer for this call. The answer is numbers only. The prompt leaves out the rule that no two grammars share more than one facet (two grammars with the same
-  two facets say the same two things), which keeps the model's task to fit alone; code enforces it. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar, anything past 3 and a facet that would give
-  a grammar a second one in common with an earlier grammar are dropped, and a grammar listed twice keeps its first entry. Every missing slot
-  gets the least-used facet so far, first in facet order, never one the grammar has and, while another will do, none that would share a second
-  facet with any grammar (`reserveFacets`, which `DistinctnessService` also uses for rewrites). A call that fails past `InferenceService`'s
-  retries fills every grammar the same way from nothing and is recorded in `validationFailures` (`Facet assignment failed: message`); it rethrows only when the run has already aborted. Each grammar's facets go in its `write_grammar` input and into the
+  form. The answer is numbers only. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar and anything past 3 are dropped, a grammar listed twice
+  keeps its first entry, and every missing slot gets the least-used facet so far, first in facet order, never one the grammar has
+  (`reserveFacets`, which `DistinctnessService` also uses for rewrites). A call that fails past `InferenceService`'s retries falls back to
+  round-robin (line `i` of the run gets facet `i % facets.length`, so a short list reuses facets) and is recorded in `validationFailures`
+  (`Facet assignment failed: message`); it rethrows only when the run has already aborted. Each grammar's facets go in its `write_grammar` input and into the
   generation prompt.
 - `write_grammar` is one node per grammar, run as a `Send` fan-out. `GrammarBranchService.writeGrammar`
   runs the service's one write loop (`writeUntilDone`: generate, then both validators

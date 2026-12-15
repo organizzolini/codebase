@@ -5,10 +5,7 @@ import { InferenceService } from "@codebase/inference";
 import { facetAssignmentSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
 import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
-import {
-  AFFIRMATIONS_PER_GRAMMAR,
-  FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS,
-} from "../../affirmation-graph.constants";
+import { AFFIRMATIONS_PER_GRAMMAR } from "../../affirmation-graph.constants";
 
 import type { Facet } from "../../../prompt/prompt.types";
 import type {
@@ -32,6 +29,28 @@ export class FacetAssignmentService {
 
   // 🔏 Private Methods
 
+  /** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
+  private assignRoundRobin(
+    facets: readonly Facet[],
+    grammarCount: number,
+  ): Facet[][] {
+    if (facets.length === 0) {
+      throw new Error("There are no facets to assign");
+    }
+
+    const cycled = Array.from(
+      { length: grammarCount * AFFIRMATIONS_PER_GRAMMAR },
+      (_line, line) => line % facets.length,
+    ).flatMap((position) => facets.slice(position, position + 1));
+
+    return Array.from({ length: grammarCount }, (_grammar, grammar) =>
+      cycled.slice(
+        grammar * AFFIRMATIONS_PER_GRAMMAR,
+        (grammar + 1) * AFFIRMATIONS_PER_GRAMMAR,
+      ),
+    );
+  }
+
   /** The facets a number list names: numbers count from 1, and an unknown number or a repeat is dropped, and only three stay. */
   private facetsOfLabels(
     labels: readonly number[],
@@ -44,31 +63,28 @@ export class FacetAssignmentService {
     return [...new Set(named)].slice(0, AFFIRMATIONS_PER_GRAMMAR);
   }
 
-  /** Fills each grammar to three with the least-used facets, never letting two grammars share a second facet while another facet will do. */
+  /** Fills each grammar up to three facets with the least-used ones, counting every grammar's facets so far. */
   private fillMissing(
     kept: readonly (readonly Facet[])[],
     facets: readonly Facet[],
   ): Facet[][] {
-    if (facets.length === 0) {
-      throw new Error("There are no facets to assign");
-    }
-
-    const grammars = kept.map((own) => [...own]);
     const usage = facets.map(({ name }) => ({
-      count: grammars.flat().filter((facet) => facet.name === name).length,
+      count: kept.flat().filter((facet) => facet.name === name).length,
       facetName: name,
     }));
 
-    for (const [index, filled] of grammars.entries()) {
+    return kept.map((own) => {
+      const filled = [...own];
+
       while (filled.length < AFFIRMATIONS_PER_GRAMMAR) {
-        const own = filled.map(({ name }) => name);
-        const name =
-          this.reserveFacets(usage, 1, [
-            ...own,
-            ...this.sharingFacets(grammars, index),
-          ])[0] ??
-          this.reserveFacets(usage, 1, own)[0] ??
-          this.reserveFacets(usage, 1)[0];
+        const [fresh] = this.reserveFacets(
+          usage,
+          1,
+          filled.map((candidate) => candidate.name),
+        );
+        // With every facet already in the grammar, the least-used one repeats.
+        const [name] =
+          fresh === undefined ? this.reserveFacets(usage, 1) : [fresh];
         const facet = facets.find((candidate) => candidate.name === name);
         const entry = usage.find(({ facetName }) => facetName === name);
 
@@ -79,65 +95,31 @@ export class FacetAssignmentService {
         filled.push(facet);
         entry.count += 1;
       }
-    }
 
-    return grammars;
+      return filled;
+    });
   }
 
-  /** Maps the answer's numbers back to facets per grammar, dropping one that would share a second facet with an earlier grammar. */
+  /** Maps the answer's numbers back to facets, one list per grammar; a grammar the answer missed or listed again gets nothing from the repeat. */
   private keptFacets(
     assignments: readonly { facetLabels: number[]; grammarLabel: number }[],
     facets: readonly Facet[],
     grammarCount: number,
   ): Facet[][] {
-    const kept: Facet[][] = [];
-
-    for (let grammar = 1; grammar <= grammarCount; grammar += 1) {
+    return Array.from({ length: grammarCount }, (_grammar, index) => {
       const first = assignments.find(
-        ({ grammarLabel }) => grammarLabel === grammar,
+        ({ grammarLabel }) => grammarLabel === index + 1,
       );
-      const own: Facet[] = [];
 
-      for (const facet of this.facetsOfLabels(
-        first?.facetLabels ?? [],
-        facets,
-      )) {
-        const candidate = new Set([...own, facet]);
-
-        if (
-          kept.every(
-            (earlier) =>
-              earlier.filter((shared) => candidate.has(shared)).length < 2,
-          )
-        ) {
-          own.push(facet);
-        }
-      }
-
-      kept.push(own);
-    }
-
-    return kept;
-  }
-
-  /** The facets of every other grammar that already shares one with this grammar: taking any of them would share a second. */
-  private sharingFacets(
-    grammars: readonly (readonly Facet[])[],
-    index: number,
-  ): string[] {
-    const own = grammars[index] ?? [];
-
-    return grammars
-      .filter(
-        (other, position) =>
-          position !== index && other.some((facet) => own.includes(facet)),
-      )
-      .flatMap((other) => other.map(({ name }) => name));
+      return first === undefined
+        ? []
+        : this.facetsOfLabels(first.facetLabels, facets);
+    });
   }
 
   // 🌎 Public Methods
 
-  /** The `assign_facets` node: asks which facets each grammar gets, repairs the answer, and fills every grammar by least use when the call fails. */
+  /** The `assign_facets` node: asks which facets each grammar gets, repairs the answer, and falls back to round-robin when the call fails. */
   async assignFacets(
     state: AffirmationGraphState,
     signal?: AbortSignal,
@@ -153,11 +135,7 @@ export class FacetAssignmentService {
       const result = await this.inference.generateStructured(
         "analytical",
         facetAssignmentSchema,
-        {
-          input: messages,
-          signal,
-          timeoutMilliseconds: FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS,
-        },
+        { input: messages, signal },
       );
 
       return {
@@ -186,9 +164,9 @@ export class FacetAssignmentService {
       }
 
       return {
-        grammarFacets: this.fillMissing(
-          state.grammars.map(() => []),
+        grammarFacets: this.assignRoundRobin(
           state.facets,
+          state.grammars.length,
         ),
         tokenUsage: NO_TOKEN_USAGE,
         validationFailures: [

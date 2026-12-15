@@ -213,7 +213,6 @@ describe(PromptService, () => {
     expect(both).toContain("reads naturally");
     expect(both).toContain("before any facet is used twice");
     expect(both).toContain("far apart in form");
-    expect(both).not.toContain("more than one facet");
     expect(both).toContain("paraphrases");
   });
 

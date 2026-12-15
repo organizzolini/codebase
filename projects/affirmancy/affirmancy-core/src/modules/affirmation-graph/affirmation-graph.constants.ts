@@ -23,9 +23,6 @@ export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 /** Affirmations kept per grammar: the generation prompt asks for exactly three. */
 export const AFFIRMATIONS_PER_GRAMMAR = 3;
 
-/** Milliseconds per facet-matching attempt: the free model often needs over two minutes. */
-export const FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS = 300_000;
-
 /** Grammars written at once; the rest wait. */
 export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 

@@ -137,11 +137,6 @@ describe(FacetAssignmentService, () => {
     ]);
     expect(update.tokenUsage).toStrictEqual(USAGE);
     expect(update.validationFailures).toBeUndefined();
-    expect(mock(InferenceService).generateStructured).toHaveBeenCalledWith(
-      "analytical",
-      expect.anything(),
-      expect.objectContaining({ timeoutMilliseconds: 300_000 }),
-    );
   });
 
   it.each([
@@ -199,28 +194,6 @@ describe(FacetAssignmentService, () => {
       ],
     ],
     [
-      "drops a facet that would make two grammars share a second one",
-      [
-        { facetLabels: [1, 2, 3], grammarLabel: 1 },
-        { facetLabels: [1, 2, 4], grammarLabel: 2 },
-      ],
-      [
-        [1, 2, 3],
-        [1, 4, 5],
-      ],
-    ],
-    [
-      "rebuilds a grammar given the same facets as an earlier one",
-      [
-        { facetLabels: [1, 2, 3], grammarLabel: 1 },
-        { facetLabels: [1, 2, 3], grammarLabel: 2 },
-      ],
-      [
-        [1, 2, 3],
-        [1, 4, 5],
-      ],
-    ],
-    [
       "keeps the first entry of a grammar listed twice",
       [
         { facetLabels: [1, 2, 3], grammarLabel: 1 },
@@ -261,28 +234,6 @@ describe(FacetAssignmentService, () => {
     ]);
   });
 
-  it("assignFacets fills so that no two grammars share more than one facet", async () => {
-    expect.hasAssertions();
-
-    const { instance, mock } = await buildTestingModule(
-      FacetAssignmentService,
-      moduleOptions,
-    );
-
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: { assignments: [] },
-      usage: USAGE,
-    });
-
-    const update = await instance.assignFacets(stateOf(3, facetsOf(7)));
-
-    expect(numbersOf(update)).toStrictEqual([
-      [1, 2, 3],
-      [4, 5, 6],
-      [7, 1, 4],
-    ]);
-  });
-
   it("assignFacets repeats the least-used facet when the grammar has every facet already", async () => {
     expect.hasAssertions();
 
@@ -301,7 +252,7 @@ describe(FacetAssignmentService, () => {
     expect(numbersOf(update)).toStrictEqual([[2, 1, 1]]);
   });
 
-  it("assignFacets fills every grammar by least use and records the failure when the call fails", async () => {
+  it("assignFacets falls back to round-robin and records the failure when the call fails", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -313,12 +264,11 @@ describe(FacetAssignmentService, () => {
       new Error("boom"),
     );
 
-    const update = await instance.assignFacets(stateOf(3, facetsOf(7)));
+    const update = await instance.assignFacets(stateOf(2, facetsOf(4)));
 
     expect(numbersOf(update)).toStrictEqual([
       [1, 2, 3],
-      [4, 5, 6],
-      [7, 1, 4],
+      [4, 1, 2],
     ]);
     expect(update.validationFailures).toStrictEqual([
       "Facet assignment failed: boom",
