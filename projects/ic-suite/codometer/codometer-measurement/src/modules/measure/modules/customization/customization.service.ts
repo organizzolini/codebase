@@ -5,7 +5,10 @@ import { Injectable } from "@nestjs/common";
 import { TreeService } from "./modules/tree/tree.service";
 
 import type { CustomizationInput } from "./customization.types";
-import type { ResolvedCodometerCustomStatistic } from "@codometer/configuration";
+import type {
+  ResolvedCodometerCustomStatistic,
+  ResolvedCodometerTreeSelector,
+} from "@codometer/configuration";
 import type { CustomStatisticResult } from "@codometer/core";
 import type {
   CommentCounter,
@@ -55,9 +58,9 @@ export class CustomizationService {
   /** Turn a `tree`-selector statistic's breaching directories into its result. */
   private buildTreeResult(
     statistic: ResolvedCodometerCustomStatistic,
+    tree: ResolvedCodometerTreeSelector,
     files: string[],
   ): CustomStatisticResult {
-    const { tree } = statistic;
     const judged =
       statistic.patterns.length === 0
         ? files
@@ -67,13 +70,13 @@ export class CustomizationService {
             ),
           );
     const breaches =
-      tree?.maximumBreadth === undefined
+      tree.maximumBreadth === undefined
         ? this.treeService.measureDepth({
-            exclude: tree?.exclude ?? [],
-            exempt: tree?.exempt ?? [],
-            exemptHolding: tree?.exemptHolding ?? [],
+            exclude: tree.exclude,
+            exempt: tree.exempt,
+            exemptHolding: tree.exemptHolding,
             files: judged,
-            maximum: tree?.maximumDepth ?? 0,
+            maximum: tree.maximumDepth ?? 0,
           })
         : this.treeService.measureBreadth({
             exclude: tree.exclude,
@@ -119,7 +122,7 @@ export class CustomizationService {
       }
 
       if (statistic.tree !== undefined) {
-        return this.buildTreeResult(statistic, files);
+        return this.buildTreeResult(statistic, statistic.tree, files);
       }
 
       return {
