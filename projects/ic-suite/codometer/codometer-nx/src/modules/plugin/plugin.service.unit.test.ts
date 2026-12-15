@@ -236,7 +236,6 @@ describe(PluginService, () => {
         executor: "@codometer/nx:measure",
         options: {
           check: "limits",
-          command: "codometer",
           config: "codometer.config.ts",
         },
         outputs: [],
@@ -262,7 +261,6 @@ describe(PluginService, () => {
           "!{projectRoot}/codometer-report.json",
         ],
         options: {
-          command: "codometer",
           config: "codometer.config.ts",
           outputJson: true,
         },
@@ -297,11 +295,10 @@ describe(PluginService, () => {
       }
     });
 
-    it("honors registered target names, command and configuration path", () => {
+    it("honors registered target names and configuration path", () => {
       expect.hasAssertions();
 
       const targets = inferAlpha({
-        command: "pnpm exec codometer",
         limitTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
         weighTargetName: "heavy",
@@ -309,7 +306,6 @@ describe(PluginService, () => {
 
       expect(Object.keys(targets ?? {})).toStrictEqual(["fast", "heavy"]);
       expect(targets?.["fast"]?.options).toMatchObject({
-        command: "pnpm exec codometer",
         config: "configuration/codometer.config.ts",
       });
     });

@@ -1,33 +1,47 @@
+import { spawn } from "node:child_process";
+import path from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
-import { FAKE_COMMAND } from "../../../testing/fake-command-line";
-import { createFakeWorkspace } from "../../../testing/fake-workspace";
+import { spyOnRun } from "../../../testing/run-spies";
 
 import measureBatchExecutor from "./batch-executor";
 
-import type { FakeWorkspace } from "../../../testing/fake-workspace";
+import type { RunSpies } from "../../../testing/run-spies";
 import type {
   MeasureBatchExecutorArguments,
   MeasureExecutorOptions,
 } from "./executor.types";
+import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
+import type * as ChildProcessModule from "node:child_process";
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const { mockChildProcess } =
+    await vi.importActual<typeof Testing>("@codebase/testing");
+
+  return mockChildProcess(await importOriginal<typeof ChildProcessModule>());
+});
 
 const OPTIONS: MeasureExecutorOptions = {
-  command: FAKE_COMMAND,
   config: "codometer.config.ts",
   outputJson: true,
 };
+/** Options as an older registration left them, still naming the command. */
+const LEGACY_OPTIONS = { ...OPTIONS, command: "codometer" };
+const ROOT = "/workspace";
 
 describe(measureBatchExecutor, () => {
   let output: CapturedOutput;
-  let workspace: FakeWorkspace;
+  let spies: RunSpies;
 
   /** A batch of one `codometer-limit` task per project, each rooted at `packages/<name>`. */
   function buildArguments(
     names: string[],
     options: Record<string, MeasureExecutorOptions> = {},
+    overrides: MeasureExecutorOptions = OPTIONS,
   ): MeasureBatchExecutorArguments {
     return [
       {
@@ -39,39 +53,30 @@ describe(measureBatchExecutor, () => {
         ),
       },
       options,
-      OPTIONS,
+      overrides,
       {
         projectGraph: {
           nodes: Object.fromEntries(
             names.map((name) => [name, { data: { root: `packages/${name}` } }]),
           ),
         },
-        root: workspace.root,
+        root: ROOT,
       },
     ];
-  }
-
-  /** Makes the workspace hold a folder for each project. */
-  function build(names: string[]): void {
-    workspace = createFakeWorkspace(
-      Object.fromEntries(names.map((name) => [`packages/${name}/.keep`, ""])),
-    );
   }
 
   beforeEach(() => {
     vi.clearAllMocks();
     output = captureOutput();
-    workspace = createFakeWorkspace({});
+    spies = spyOnRun();
   });
 
   afterEach(() => {
-    workspace.remove();
+    vi.restoreAllMocks();
   });
 
-  it("judges every task from one process, each by its own verdict and report", async () => {
+  it("judges every task by its own verdict and report, in this process", async () => {
     expect.hasAssertions();
-
-    build(["a", "bad-b", "c"]);
 
     const results = await measureBatchExecutor(
       ...buildArguments(["a", "bad-b", "c"]),
@@ -85,12 +90,26 @@ describe(measureBatchExecutor, () => {
       },
       "c:codometer-limit": { success: true, terminalOutput: "" },
     });
+    expect(spies.run).toHaveBeenCalledTimes(3);
+
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("measures each task from its own project directory", async () => {
+    expect.hasAssertions();
+
+    await measureBatchExecutor(...buildArguments(["a", "b"]));
+
+    expect(
+      spies.plan.mock.calls.map(([, directory]) => directory),
+    ).toStrictEqual([
+      path.join(ROOT, "packages/a"),
+      path.join(ROOT, "packages/b"),
+    ]);
   });
 
   it("prints a failed task's report under its id, and nothing for a passing one", async () => {
     expect.hasAssertions();
-
-    build(["a", "bad-b"]);
 
     await measureBatchExecutor(...buildArguments(["a", "bad-b"]));
 
@@ -102,67 +121,56 @@ describe(measureBatchExecutor, () => {
     expect(printed).not.toContain("a:codometer-limit");
   });
 
-  it("measures tasks that ask for different things in processes of their own", async () => {
+  it("hands each task the options it asks for", async () => {
     expect.hasAssertions();
 
-    build(["a", "bad-b"]);
-
-    const results = await measureBatchExecutor(
-      ...buildArguments(["a", "bad-b"], {
+    await measureBatchExecutor(
+      ...buildArguments(["a", "b"], {
         "a:codometer-limit": { ...OPTIONS, check: "limits" },
       }),
     );
 
-    expect(results["a:codometer-limit"]?.success).toBe(true);
-    expect(results["bad-b:codometer-limit"]?.success).toBe(false);
+    expect(
+      spies.plan.mock.calls.map(([options]) => options.check),
+    ).toStrictEqual(["limits", undefined]);
   });
 
-  it("fails a task the process gave no verdict, without losing its peers", async () => {
+  it("closes its context once for the batch even when a project fails", async () => {
     expect.hasAssertions();
 
-    build(["a", "silent-b"]);
-
     const results = await measureBatchExecutor(
-      ...buildArguments(["a", "silent-b"]),
+      ...buildArguments(["a", "bad-b", "crash-c", "refused-d"]),
     );
 
-    expect(results["a:codometer-limit"]?.success).toBe(true);
-    expect(results["silent-b:codometer-limit"]).toStrictEqual({
-      success: false,
-      terminalOutput: expect.stringContaining("No verdict") as string,
-    });
+    expect(Object.values(results).map(({ success }) => success)).toStrictEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(results["crash-c:codometer-limit"]?.terminalOutput).toBe(
+      "something broke",
+    );
+    expect(results["refused-d:codometer-limit"]?.terminalOutput).toBe(
+      "no such configuration",
+    );
+    expect(spies.opened()).toBe(1);
+    expect(spies.closed()).toBe(1);
   });
 
-  it.each([
-    [
-      "a run that crashed before printing verdicts",
-      "crash-b",
-      "something broke",
-    ],
-    ["verdicts that are no list", "object-b", "No verdict"],
-    ["a list holding something that is no verdict", "junk-b", "No verdict"],
-  ])(
-    "fails every task of a group after %s, saying what it printed",
-    async (_name, project, text) => {
-      expect.hasAssertions();
+  it("reports a run that rejects with something that is no error", async () => {
+    expect.hasAssertions();
 
-      build(["a", project]);
+    spies.plan.mockRejectedValue("not an error");
 
-      const results = await measureBatchExecutor(
-        ...buildArguments(["a", project]),
-      );
+    const results = await measureBatchExecutor(...buildArguments(["a"]));
 
-      expect(
-        Object.values(results).map((result) => result.success),
-      ).toStrictEqual([false, false]);
-      expect(results["a:codometer-limit"]?.terminalOutput).toContain(text);
-    },
-  );
+    expect(results["a:codometer-limit"]?.terminalOutput).toBe("not an error");
+    expect(spies.closed()).toBe(1);
+  });
 
   it("fails a task whose project the graph does not know without losing its peers", async () => {
     expect.hasAssertions();
-
-    build(["a", "b"]);
 
     const [taskGraph, options, overrides, context] = buildArguments(["a", "b"]);
     const results = await measureBatchExecutor(taskGraph, options, overrides, {
@@ -175,29 +183,37 @@ describe(measureBatchExecutor, () => {
     expect(results["b:codometer-limit"]?.success).toBe(true);
   });
 
-  it("measures a lone task from its own root and judges it by the exit code", async () => {
-    expect.hasAssertions();
-
-    build(["a", "bad-b"]);
-
-    const passed = await measureBatchExecutor(...buildArguments(["a"]));
-    const failed = await measureBatchExecutor(...buildArguments(["bad-b"]));
-
-    expect(passed["a:codometer-limit"]).toStrictEqual({
-      success: true,
-      terminalOutput: "",
-    });
-    expect(failed["bad-b:codometer-limit"]).toStrictEqual({
-      success: false,
-      terminalOutput: expect.stringContaining("limit breached") as string,
-    });
-  });
-
-  it("starts nothing for a batch of no tasks", async () => {
+  it("opens no context for a batch of no tasks", async () => {
     expect.hasAssertions();
 
     await expect(
       measureBatchExecutor(...buildArguments([])),
     ).resolves.toStrictEqual({});
+    expect(spies.opened()).toBe(0);
   });
+
+  it.each([
+    [
+      "the overrides",
+      (): ReturnType<typeof buildArguments> =>
+        buildArguments(["a"], {}, LEGACY_OPTIONS),
+    ],
+    [
+      "a task's own options",
+      (): ReturnType<typeof buildArguments> =>
+        buildArguments(["a"], {
+          "a:codometer-limit": LEGACY_OPTIONS,
+        }),
+    ],
+  ])(
+    "refuses the removed command option in %s before opening a context",
+    async (_name, build) => {
+      expect.hasAssertions();
+
+      await expect(measureBatchExecutor(...build())).rejects.toThrow(
+        'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
+      );
+      expect(spies.opened()).toBe(0);
+    },
+  );
 });

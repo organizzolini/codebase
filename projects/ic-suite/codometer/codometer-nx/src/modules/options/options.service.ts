@@ -2,7 +2,7 @@ import { ConfigurationPathRequiredError } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
-  DEFAULT_COMMAND,
+  CommandOptionRemovedError,
   DEFAULT_LIMIT_TARGET_NAME,
   DEFAULT_WEIGH_TARGET_NAME,
 } from "./options.constants";
@@ -75,11 +75,16 @@ export class OptionsService {
 
   /**
    * Resolves the effective plugin options from an untrusted value, throwing
-   * when the registration names no `projectConfigurationPath`.
+   * when the registration names no `projectConfigurationPath` or still sets
+   * the removed `command`.
    */
   public resolvePluginOptions(options: unknown): CodometerPluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
+
+    if (record["command"] !== undefined) {
+      throw new CommandOptionRemovedError();
+    }
 
     const projectConfigurationPath = this.readString({
       key: "projectConfigurationPath",
@@ -93,8 +98,6 @@ export class OptionsService {
     }
 
     return {
-      command:
-        this.readString({ key: "command", options: record }) ?? DEFAULT_COMMAND,
       inputs: this.readInputs(record),
       limitTargetName:
         this.readString({ key: "limitTargetName", options: record }) ??

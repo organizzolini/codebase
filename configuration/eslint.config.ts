@@ -351,12 +351,11 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "name:codometer-cli",
     },
-    // The Nx plugin sits on top of the whole chain and nothing in the
-    // chain may depend back on it, which keeps `@nx/devkit` out of
-    // every package that measures a codebase.
+    // The Nx plugin wraps codometer-core in-process and never reaches the
+    // cli, and nothing in the chain may depend back on it, which keeps
+    // `@nx/devkit` out of every package that measures a codebase.
     {
       onlyDependOnLibsWithTags: [
-        "name:codometer-cli",
         "name:codometer-core",
         "name:codometer-input",
         "name:codometer-interface",

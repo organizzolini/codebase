@@ -4,8 +4,6 @@ import type { TargetConfiguration } from "@nx/devkit";
 
 /** Options accepted from this plugin's `nx.json` registration. */
 export interface CodometerPluginOptions {
-  /** The shell command that starts codometer, before `measure`. */
-  readonly command: string;
   /** Extra cache inputs for every inferred target, in Nx's syntax. */
   readonly inputs: readonly PluginInput[];
   /** Name of the inferred per-project source-only limit target. */

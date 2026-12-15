@@ -5,14 +5,15 @@
 An Nx plugin that infers a source-only limit target and a packaged-size target for every project that holds a codometer configuration at a configured path.
 
 ```bash
-npm install --save-dev @codometer/nx @codometer/cli
+npm install --save-dev @codometer/nx
 ```
 
 ## Usage
 
 An Nx plugin that gives every project holding a codometer configuration two
 targets, so `nx affected` measures only where something it reads has changed.
-The `codometer` command works without it.
+The `codometer` command works without it, and the plugin does not
+need it: the measurement runs in-process.
 
 Register it in `nx.json`:
 
@@ -52,7 +53,6 @@ request reads. Both read the project's one configuration.
 | `projectConfigurationPath` | required          | Each project's configuration, relative to its root        |
 | `limitTargetName`          | `codometer-limit` | Name of the source-only target                            |
 | `weighTargetName`          | `codometer-weigh` | Name of the packaged-size target                          |
-| `command`                  | `codometer`       | What runs; `measure` and its flags are appended           |
 | `inputs`                   | none              | Extra cache inputs added to every inferred target (below) |
 
 Every project file is a cache input of `codometer-limit`, and `production` plus
@@ -61,15 +61,21 @@ configuration reads, such as a shared configuration or an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.
 
-The targets run the installed `codometer` binary, so `@codometer/cli` must be
-installed, or `command` must name another way to run it. To re-run every
-measurement when the tool changes, declare it as an input, for example
-`{ "externalDependencies": ["@codometer/cli"] }`.
+The targets run codometer in this process, as `codometer measure` does. The
+measurement also depends on the analysis itself: to re-run every measurement
+when it changes, declare it as an input, for example
+`{ "externalDependencies": ["@codometer/core"] }`. This workspace links
+`@codometer/core` rather than installing it, which Nx refuses as an external
+dependency, so its registration lists core's source files instead.
 
 The executor, `@codometer/nx:measure`, is batched: Nx hands it every project of a
-run, and it measures them from one `codometer measure` process, which prints a verdict
-and the failing lines for each project. A breach fails only its own
+run, and it measures them in one process and one context, judging each project
+by its own verdict and the failing lines it reports. A breach fails only its own
 project, and nothing is measured twice.
+
+The `command` option, which named the binary to run, was removed in 0.1.0:
+setting it, in the registration or on a target, fails with
+`The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.`
 
 ## Test
 

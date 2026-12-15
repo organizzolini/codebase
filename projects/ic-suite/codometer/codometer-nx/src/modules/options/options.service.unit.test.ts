@@ -27,14 +27,12 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          command: "node codometer.mjs",
           inputs: ["{workspaceRoot}/a.json"],
           limitTargetName: "fast",
           projectConfigurationPath: "configuration/codometer.config.ts",
           weighTargetName: "heavy",
         }),
       ).toStrictEqual({
-        command: "node codometer.mjs",
         inputs: ["{workspaceRoot}/a.json"],
         limitTargetName: "fast",
         projectConfigurationPath: "configuration/codometer.config.ts",
@@ -63,14 +61,8 @@ describe(OptionsService, () => {
     );
 
     it.each([
-      [
-        "non-string names",
-        { command: false, limitTargetName: 7, weighTargetName: null },
-      ],
-      [
-        "blank names",
-        { command: "", limitTargetName: "  ", weighTargetName: "" },
-      ],
+      ["non-string names", { limitTargetName: 7, weighTargetName: null }],
+      ["blank names", { limitTargetName: "  ", weighTargetName: "" }],
     ])("falls back to the default names given %s", (_description, options) => {
       expect.hasAssertions();
       // A typo in a name must not stop the project graph being built.
@@ -80,7 +72,6 @@ describe(OptionsService, () => {
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
-        command: "codometer",
         inputs: [],
         limitTargetName: "codometer-limit",
         projectConfigurationPath: PATH,
@@ -93,16 +84,30 @@ describe(OptionsService, () => {
 
       expect(
         service.resolvePluginOptions({
-          command: "pnpm exec codometer",
+          limitTargetName: "fast",
           projectConfigurationPath: PATH,
         }),
       ).toStrictEqual({
-        command: "pnpm exec codometer",
         inputs: [],
-        limitTargetName: "codometer-limit",
+        limitTargetName: "fast",
         projectConfigurationPath: PATH,
         weighTargetName: "codometer-weigh",
       });
+    });
+
+    it.each([
+      ["a command", "pnpm exec codometer"],
+      ["a blank command", ""],
+    ])("refuses a registration that still sets %s", (_description, command) => {
+      expect.hasAssertions();
+      expect(() =>
+        service.resolvePluginOptions({
+          command,
+          projectConfigurationPath: PATH,
+        }),
+      ).toThrow(
+        'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
+      );
     });
 
     it.each([

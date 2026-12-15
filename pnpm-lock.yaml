@@ -3638,6 +3638,9 @@ importers:
 
   projects/ic-suite/codometer/codometer-nx:
     dependencies:
+      '@codometer/core':
+        specifier: workspace:*
+        version: link:../codometer-core
       '@codometer/interface':
         specifier: workspace:*
         version: link:../codometer-interface

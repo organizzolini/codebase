@@ -19,7 +19,6 @@ describe("the codometer plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@codometer"],
     packages: [
-      "@codometer/cli",
       "@codometer/input",
       "@codometer/interface",
       "@codometer/core",
@@ -64,7 +63,7 @@ describe("the codometer plugin installed from a registry", () => {
   beforeAll(async () => {
     workspace = await registry.runner.createWorkspace({
       dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
-      packages: ["@codometer/cli", "@codometer/nx"],
+      packages: ["@codometer/nx"],
     });
     workspace.registerPlugin("@codometer/nx", {
       projectConfigurationPath: "codometer.config.mjs",

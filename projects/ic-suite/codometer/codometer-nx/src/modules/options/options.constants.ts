@@ -11,5 +11,17 @@ export const DEFAULT_LIMIT_TARGET_NAME = "codometer-limit";
 /** Default packaged-size target name; prefixed so Nx lists group it. */
 export const DEFAULT_WEIGH_TARGET_NAME = "codometer-weigh";
 
-/** Default command: the published binary in `node_modules/.bin`. */
-export const DEFAULT_COMMAND = "codometer";
+// 🚨 Errors
+
+/**
+ * Raised when a registration or a target still sets `command`, which ran the
+ * `codometer` binary before this plugin ran codometer in-process.
+ */
+export class CommandOptionRemovedError extends Error {
+  constructor() {
+    super(
+      'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
+    );
+    this.name = "CommandOptionRemovedError";
+  }
+}
