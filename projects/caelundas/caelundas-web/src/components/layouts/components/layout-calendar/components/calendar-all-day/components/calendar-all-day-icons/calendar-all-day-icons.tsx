@@ -10,7 +10,7 @@ import { usePill } from "../../../../../../hooks/use-pill/use-pill";
 import { Pill } from "../../../../../pill/pill";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import { useAllDay } from "../../hooks/use-all-day/use-all-day";
-import { useLayoutCalendarFittingCount } from "../../hooks/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
+import { useLayoutCalendarFittingCount } from "./hooks/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 
 import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";

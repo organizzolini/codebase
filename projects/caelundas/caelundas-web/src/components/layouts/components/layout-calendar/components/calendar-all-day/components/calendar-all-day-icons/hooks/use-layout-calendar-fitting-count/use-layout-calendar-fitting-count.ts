@@ -1,7 +1,10 @@
 import { useLayoutEffect, useState } from "react";
 
-import { FIT_GAP, FIT_MORE_WIDTH } from "../../calendar-all-day.constants";
-import { useAllDay } from "../use-all-day/use-all-day";
+import {
+  FIT_GAP,
+  FIT_MORE_WIDTH,
+} from "../../../../calendar-all-day.constants";
+import { useAllDay } from "../../../../hooks/use-all-day/use-all-day";
 
 import type { UseLayoutCalendarFittingCountResult } from "./use-layout-calendar-fitting-count.types";
 import type { RefObject as ReferenceObject } from "react";
