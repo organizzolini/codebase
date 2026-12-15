@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
-import { ResumableLinesModule } from "./modules/resumable-lines/resumable-lines.module";
-
 import {
   SempientorCoreModule,
   SempientorCoreService,
@@ -13,7 +11,7 @@ import {
 } from "./index";
 
 describe("sempientor-core public API", () => {
-  it("wires the core module over the database, ingestion, morphemize, pronunciation backfill and resumable lines modules", () => {
+  it("wires the core module over the database, ingestion, morphemize, pronunciation backfill modules", () => {
     const imports: unknown = Reflect.getMetadata(
       "imports",
       SempientorCoreModule,
@@ -24,7 +22,6 @@ describe("sempientor-core public API", () => {
       SempientorIngestionModule,
       SempientorMorphemizeModule,
       SempientorPronunciationBackfillModule,
-      ResumableLinesModule,
     ]);
   });
 

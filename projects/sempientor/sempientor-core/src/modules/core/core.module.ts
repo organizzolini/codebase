@@ -2,8 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
-
 import { CoreService } from "./core.service";
 import { IngestionModule } from "./modules/ingestion/ingestion.module";
 import { MorphemizeModule } from "./modules/morphemize/morphemize.module";
@@ -26,7 +24,6 @@ import { PronunciationBackfillModule } from "./modules/pronunciation-backfill/pr
     IngestionModule,
     MorphemizeModule,
     PronunciationBackfillModule,
-    ResumableLinesModule,
   ],
   providers: [CoreService],
 })
