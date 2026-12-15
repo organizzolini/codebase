@@ -1,3 +1,29 @@
+## 0.0.38 (2026-12-14)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ name the hooks the #3042 review flagged ([#3185](https://github.com/organizzolini/codebase/pull/3185), [#3042](https://github.com/organizzolini/codebase/issues/3042), [#3184](https://github.com/organizzolini/codebase/issues/3184))
+
+## 0.0.37 (2026-12-14)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ finish the hook rules the layouts rebuild deferred ([#3183](https://github.com/organizzolini/codebase/pull/3183), [#3042](https://github.com/organizzolini/codebase/issues/3042))
+
+## 0.0.36 (2026-12-13)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.35 (2026-12-13)
+
+### 📦 Build
+
+- **dependencies,lexico,caelundas:** ⬆️ adopt msw 3 and drop the typescript-msw codegen plugin ([#3138](https://github.com/organizzolini/codebase/pull/3138), [#3052](https://github.com/organizzolini/codebase/issues/3052))
+
+## 0.0.34 (2026-12-13)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.33 (2026-12-12)
 
 ### 🚀 Features

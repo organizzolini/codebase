@@ -1,11 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useTimelineWindow } from "../use-timeline-window/use-timeline-window";
+import { useWindowRows } from "../use-window-rows/use-window-rows";
 
 import { useVisibleRows } from "./use-visible-rows";
 
-const { getVisibleTimelineRows } = renderHook(() => useTimelineWindow()).result
+const { getVisibleTimelineRows } = renderHook(() => useWindowRows()).result
   .current;
 
 const VIEWPORT_HTML =

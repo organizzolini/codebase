@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarFormat } from "../../../../../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../../../../../hooks/query-data/use-event-format/use-event-format";
 import { useEventGroups } from "../../../../../../../hooks/query-data/use-event-groups/use-event-groups";
 import { EventOverflowList } from "../../../../../../events/event-overflow-list/event-overflow-list";
 import { CellGroupOrderingContext } from "../../../../../../querying/query-bar/components/query-data/components/data-groups/calendar-groups.constants";
@@ -60,7 +60,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { formatDayHeading } = useCalendarFormat();
+  const { formatDayHeading } = useEventFormat();
   const { buildCalendarGroups } = useEventGroups();
   const ordering = use(CellGroupOrderingContext);
   const groups = useMemo(

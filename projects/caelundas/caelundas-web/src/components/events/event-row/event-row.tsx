@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
 import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
-import { useCalendarFormat } from "../../../hooks/query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../../hooks/query-data/use-event-format/use-event-format";
 import { TagPills } from "../../tags/tag-pills/tag-pills";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
@@ -35,8 +35,7 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
   const { className, ongoing = false, record, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatDuration, formatEventSpan, formatEventTime } =
-    useCalendarFormat();
+  const { formatDuration, formatEventSpan, formatEventTime } = useEventFormat();
   const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
 

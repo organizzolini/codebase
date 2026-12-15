@@ -1,3 +1,24 @@
+## 0.0.128 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.128
+- Updated codometer-core to 0.0.128
+
+## 0.0.127 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.127
+- Updated codometer-core to 0.0.127
+
+## 0.0.126 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.126
+- Updated codometer-core to 0.0.126
+
 ## 0.0.125 (2026-12-12)
 
 ### 🧱 Updated Dependencies

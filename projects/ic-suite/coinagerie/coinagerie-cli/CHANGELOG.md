@@ -1,3 +1,30 @@
+## 0.0.67 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.67
+- Updated coinagerie-vocabulary to 0.0.67
+- Updated coinagerie-output to 0.0.67
+- Updated coinagerie-core to 0.0.67
+
+## 0.0.66 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.66
+- Updated coinagerie-vocabulary to 0.0.66
+- Updated coinagerie-output to 0.0.66
+- Updated coinagerie-core to 0.0.66
+
+## 0.0.65 (2026-12-13)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.65
+- Updated coinagerie-vocabulary to 0.0.65
+- Updated coinagerie-output to 0.0.65
+- Updated coinagerie-core to 0.0.65
+
 ## 0.0.64 (2026-12-12)
 
 ### 🧱 Updated Dependencies

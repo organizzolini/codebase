@@ -57,9 +57,10 @@ overrides:
   glob@>=9.0.0 <=14.0.5: ^14.0.6
   ip-address@<=10.7.3: ^10.7.4
   js-yaml@>=4.0.0 <4.3.1: ^4.3.1
+  katex@>=0.11.0 <0.18.2: ^0.18.2
   lodash@<=4.17.23: ^4.18.0
   markdown-it@<=14.1.1: ^14.2.0
-  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  minimatch@>=7.0.0 <11.0.10: ^11.0.10
   multer@<2.5.0: ^2.5.0
   re2js@<2.8.7: ^2.8.7
   tar@>=7.5.22 <8.0.2: ^8.0.2
@@ -80,7 +81,6 @@ catalog:
   "@graphql-codegen/cli": ^8.0.0
   "@graphql-codegen/typed-document-node": ^8.0.0
   "@graphql-codegen/typescript": ^7.0.1
-  "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.3
   "@graphql-typed-document-node/core": ^3.2.0
   "@langchain/core": ^1.5.1
@@ -181,7 +181,7 @@ catalog:
   lodash: ^4.18.1
   lucide-react: ^1.84.0
   markdownlint-cli2: ^0.24.2
-  msw: ^2.15.0
+  msw: ^3
   mdast: ^3.0.0
   mdast-util-to-string: ^4.0.0
   mustache: ^4.2.0

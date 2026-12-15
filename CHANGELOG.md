@@ -2,6 +2,53 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.38.5](https://github.com/organizzolini/codebase/compare/v6.38.4...v6.38.5) (2026-12-14)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ name the hooks the [#3042](https://github.com/organizzolini/codebase/issues/3042) review flagged ([#3185](https://github.com/organizzolini/codebase/issues/3185)) ([258f60e](https://github.com/organizzolini/codebase/commit/258f60e72c9f6e092e7b65cc9296d50f5c662011)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3184](https://github.com/organizzolini/codebase/issues/3184)
+
+## [6.38.4](https://github.com/organizzolini/codebase/compare/v6.38.3...v6.38.4) (2026-12-14)
+
+### 📝 Documentation
+
+* **documentation:** 📝 add ACCESSIBILITY.md ([#3181](https://github.com/organizzolini/codebase/issues/3181)) ([b7dadca](https://github.com/organizzolini/codebase/commit/b7dadcadd758038755852cd6e9438998caee1113)), closes [#3182](https://github.com/organizzolini/codebase/issues/3182)
+* **documentation:** 📝 name the accessibility owner left as a template placeholder ([#3187](https://github.com/organizzolini/codebase/issues/3187)) ([a591252](https://github.com/organizzolini/codebase/commit/a591252d282d7641d2d1e6cd581f7985291e9ce8)), closes [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3186](https://github.com/organizzolini/codebase/issues/3186) [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ finish the hook rules the layouts rebuild deferred ([#3183](https://github.com/organizzolini/codebase/issues/3183)) ([3584997](https://github.com/organizzolini/codebase/commit/3584997773740cc0459e305d2c98db9f36a8149c)), closes [#3042](https://github.com/organizzolini/codebase/issues/3042) [#3086](https://github.com/organizzolini/codebase/issues/3086) [#3099](https://github.com/organizzolini/codebase/issues/3099) [#3043](https://github.com/organizzolini/codebase/issues/3043) [#3046](https://github.com/organizzolini/codebase/issues/3046)
+
+## [6.38.3](https://github.com/organizzolini/codebase/compare/v6.38.2...v6.38.3) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override katex to its patched 0.18.2 ([#3173](https://github.com/organizzolini/codebase/issues/3173)) ([4e89f88](https://github.com/organizzolini/codebase/commit/4e89f88c7e5de31886fc4e076308bc4a04ffea16)), closes [#3172](https://github.com/organizzolini/codebase/issues/3172)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record msw link, eslint cache, and commit-order lessons ([#3176](https://github.com/organizzolini/codebase/issues/3176)) ([066cbf1](https://github.com/organizzolini/codebase/commit/066cbf1abbc0a8623197315a27c53faaaa752583)), closes [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138) [#3048](https://github.com/organizzolini/codebase/issues/3048) [Organizzolini/codebase#3138](https://github.com/Organizzolini/codebase/issues/3138)
+
+## [6.38.2](https://github.com/organizzolini/codebase/compare/v6.38.1...v6.38.2) (2026-12-13)
+
+### 📝 Documentation
+
+* **documentation:** 📝 simplify the root readme project tree and rename its software header ([#3160](https://github.com/organizzolini/codebase/issues/3160)) ([bb89aeb](https://github.com/organizzolini/codebase/commit/bb89aebe5d267c3f7659e6e5a24c0dbfe7549f01)), closes [#3153](https://github.com/organizzolini/codebase/issues/3153)
+
+### 📦 Build System
+
+* **dependencies,lexico,caelundas:** ⬆️ adopt msw 3 and drop the typescript-msw codegen plugin ([#3138](https://github.com/organizzolini/codebase/issues/3138)) ([21e88a9](https://github.com/organizzolini/codebase/commit/21e88a9071ff9a797bf841d1803d7122ea77f0a8)), closes [#3052](https://github.com/organizzolini/codebase/issues/3052) [#3048](https://github.com/organizzolini/codebase/issues/3048) [#2961](https://github.com/organizzolini/codebase/issues/2961)
+
+## [6.38.1](https://github.com/organizzolini/codebase/compare/v6.38.0...v6.38.1) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override minimatch to its patched 11.0.10 ([#3141](https://github.com/organizzolini/codebase/issues/3141)) ([7ea5977](https://github.com/organizzolini/codebase/commit/7ea597780a086dd132733ec2d90bf8d849eb8423)), closes [#3140](https://github.com/organizzolini/codebase/issues/3140)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the numbered-page migration lessons ([#3120](https://github.com/organizzolini/codebase/issues/3120)) ([085781a](https://github.com/organizzolini/codebase/commit/085781a8cb4f1804a7b4d1bbb64ba4aaaf9d1fee)), closes [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3119](https://github.com/organizzolini/codebase/issues/3119) [#2998](https://github.com/organizzolini/codebase/issues/2998) [#3051](https://github.com/organizzolini/codebase/issues/3051)
+
 ## [6.38.0](https://github.com/organizzolini/codebase/compare/v6.37.1...v6.38.0) (2026-12-12)
 
 ### ✨ Features

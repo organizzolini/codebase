@@ -8,7 +8,6 @@
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",
     "lucide-react": "catalog:",
-    "msw": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "recharts": "catalog:",
@@ -17,7 +16,6 @@
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@graphql-codegen/typed-document-node": "catalog:",
-    "@graphql-codegen/typescript-msw": "catalog:",
     "@graphql-codegen/typescript-operations": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
@@ -28,6 +26,7 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
+    "msw": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -54,5 +53,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.33"
+  "version": "0.0.38"
 }

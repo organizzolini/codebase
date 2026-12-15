@@ -6,17 +6,16 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { graphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
-import {
-  mockLibraryChildrenQuery,
-  mockLibraryFacetsQuery,
-  mockLibraryQuery,
-  mockLibraryWorksQuery,
-  mockTextReaderQuery,
-} from "../graphql/generated/mocks";
+import { lexicoApi } from "../../testing/lexico-api";
 import {
   AuthorEra,
+  LibraryChildrenDocument,
+  LibraryDocument,
+  LibraryFacetsDocument,
   LibrarySortField,
+  LibraryWorksDocument,
   TextCollection,
+  TextReaderDocument,
 } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
@@ -202,7 +201,7 @@ describe("library", () => {
     CHILD_CALLS.length = 0;
     WORK_CALLS.length = 0;
     graphqlMockServer.use(
-      mockLibraryChildrenQuery(({ variables }) => {
+      lexicoApi.query(LibraryChildrenDocument, ({ variables }) => {
         CHILD_CALLS.push(variables);
         const all = CHILDREN[variables.parentTextId] ?? [];
         const page = variables.page ?? 1;
@@ -217,7 +216,7 @@ describe("library", () => {
           },
         });
       }),
-      mockLibraryWorksQuery(({ variables }) => {
+      lexicoApi.query(LibraryWorksDocument, ({ variables }) => {
         WORK_CALLS.push(variables);
         return HttpResponse.json({
           data: {
@@ -229,7 +228,7 @@ describe("library", () => {
           },
         });
       }),
-      mockLibraryFacetsQuery(() =>
+      lexicoApi.query(LibraryFacetsDocument, () =>
         HttpResponse.json({
           data: {
             libraryFacets: {
@@ -240,7 +239,7 @@ describe("library", () => {
           },
         }),
       ),
-      mockLibraryQuery(({ variables }) => {
+      lexicoApi.query(LibraryDocument, ({ variables }) => {
         const page = variables.page ?? 1;
         const search = variables.search ?? "";
         SEARCHES.push({ page, search });
@@ -402,7 +401,7 @@ describe("library", () => {
 
   it("pages in more children with a load more button", async () => {
     graphqlMockServer.use(
-      mockLibraryQuery(() =>
+      lexicoApi.query(LibraryDocument, () =>
         HttpResponse.json({
           data: {
             library: {
@@ -547,7 +546,7 @@ describe("library", () => {
 
   it("opens the work that holds a match nested below the author and marks the child", async () => {
     graphqlMockServer.use(
-      mockLibraryQuery(() =>
+      lexicoApi.query(LibraryDocument, () =>
         HttpResponse.json({
           data: {
             library: {
@@ -558,7 +557,7 @@ describe("library", () => {
           },
         }),
       ),
-      mockLibraryChildrenQuery(() =>
+      lexicoApi.query(LibraryChildrenDocument, () =>
         HttpResponse.json({
           data: {
             libraryChildren: {
@@ -762,7 +761,7 @@ describe("library", () => {
 
   it("opens the Reader from a Text and returns to the Library from its Author", async () => {
     graphqlMockServer.use(
-      mockTextReaderQuery(() =>
+      lexicoApi.query(TextReaderDocument, () =>
         HttpResponse.json({ data: { text: READER_TEXT } }),
       ),
     );

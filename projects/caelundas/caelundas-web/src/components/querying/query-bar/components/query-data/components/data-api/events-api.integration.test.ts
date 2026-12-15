@@ -1,26 +1,17 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
+import { caelundasApi } from "../../../../../../../../testing/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../../testing/graphql-api";
 import {
-  mockDatasetQuery,
-  mockEventGroupsQuery,
-  mockEventPageQuery,
-  mockEventsQuery,
-  mockMetricsQuery,
-  mockSkyfieldQuery,
-  mockTagRootsQuery,
-  mockViewsQuery,
-} from "../../../../../../../graphql/generated/mocks";
-import {
   DatasetDocument,
+  EventGroupsDocument,
+  EventPageDocument,
   EventsDocument,
   SkyfieldDocument,
   TagRootsDocument,
   ViewsDocument,
 } from "../../../../../../../graphql/generated/operations";
-import { useEventsApi } from "../../../../../../../hooks/query-data/use-events-api/use-events-api";
 
 import {
   describeDataset,
@@ -30,8 +21,6 @@ import {
   findViews,
   queryApi,
 } from "./events-api.utilities";
-
-const { findMetrics } = renderHook(() => useEventsApi()).result.current;
 
 const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
@@ -54,7 +43,9 @@ describe("events api", () => {
       timezone: "UTC",
     };
     serveGraphqlApi(
-      mockDatasetQuery(() => HttpResponse.json({ data: { dataset } })),
+      caelundasApi.query(DatasetDocument, () =>
+        HttpResponse.json({ data: { dataset } }),
+      ),
     );
 
     await expect(queryApi(DatasetDocument, {})).resolves.toStrictEqual({
@@ -67,7 +58,7 @@ describe("events api", () => {
 
     let received: unknown;
     serveGraphqlApi(
-      mockEventsQuery(({ variables }) => {
+      caelundasApi.query(EventsDocument, ({ variables }) => {
         received = variables;
         return HttpResponse.json({ data: { events: [] } });
       }),
@@ -92,50 +83,13 @@ describe("events api", () => {
     expect(received).toStrictEqual(variables);
   });
 
-  it("reads the metrics of the dates, grouped, with the previous days'", async () => {
-    expect.hasAssertions();
-
-    let received: unknown;
-    const values = [{ metric: "events" as const, previous: 4, value: 5 }];
-    const answer = {
-      groups: [
-        {
-          children: [],
-          id: "/0:2026",
-          isPreview: false,
-          key: "2026",
-          label: "2026",
-          level: 0,
-          path: null,
-          rank: "2026",
-          values,
-        },
-      ],
-      timezone: "UTC",
-      total: values,
-    };
-    serveGraphqlApi(
-      mockMetricsQuery(({ variables }) => {
-        received = variables;
-        return HttpResponse.json({ data: { metrics: answer } });
-      }),
-    );
-    const input = {
-      compareToPrevious: true,
-      filter: DATE_FILTER,
-      grouping: [{ field: "year" }],
-      metrics: ["events" as const],
-    };
-
-    await expect(findMetrics(input)).resolves.toStrictEqual(answer);
-    expect(received).toStrictEqual({ input });
-  });
-
   it("reads the tag roots", async () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
-      mockTagRootsQuery(() => HttpResponse.json({ data: { tagRoots: [] } })),
+      caelundasApi.query(TagRootsDocument, () =>
+        HttpResponse.json({ data: { tagRoots: [] } }),
+      ),
     );
 
     await expect(
@@ -149,7 +103,9 @@ describe("events api", () => {
     expect.hasAssertions();
 
     const data = { defaultView: null, views: [] };
-    serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
+    serveGraphqlApi(
+      caelundasApi.query(ViewsDocument, () => HttpResponse.json({ data })),
+    );
 
     await expect(queryApi(ViewsDocument, {})).resolves.toStrictEqual(data);
   });
@@ -175,7 +131,9 @@ describe("events api", () => {
       svg: "<svg />",
     };
     serveGraphqlApi(
-      mockSkyfieldQuery(() => HttpResponse.json({ data: { skyfield } })),
+      caelundasApi.query(SkyfieldDocument, () =>
+        HttpResponse.json({ data: { skyfield } }),
+      ),
     );
 
     await expect(
@@ -187,7 +145,7 @@ describe("events api", () => {
     expect.hasAssertions();
 
     serveGraphqlApi(
-      mockDatasetQuery(() =>
+      caelundasApi.query(DatasetDocument, () =>
         HttpResponse.json({
           data: {
             dataset: {
@@ -209,7 +167,9 @@ describe("events api", () => {
     });
 
     serveGraphqlApi(
-      mockDatasetQuery(() => HttpResponse.json({ data: { dataset: null } })),
+      caelundasApi.query(DatasetDocument, () =>
+        HttpResponse.json({ data: { dataset: null } }),
+      ),
     );
 
     await expect(describeDataset()).resolves.toBeNull();
@@ -220,7 +180,7 @@ describe("events api", () => {
 
     let received: unknown;
     serveGraphqlApi(
-      mockEventPageQuery(({ variables }) => {
+      caelundasApi.query(EventPageDocument, ({ variables }) => {
         received = variables;
 
         return HttpResponse.json({
@@ -277,7 +237,7 @@ describe("events api", () => {
 
     let received: unknown;
     serveGraphqlApi(
-      mockEventPageQuery(({ variables }) => {
+      caelundasApi.query(EventPageDocument, ({ variables }) => {
         received = variables;
 
         return HttpResponse.json({
@@ -327,7 +287,7 @@ describe("events api", () => {
     let events: unknown;
     let groups: unknown;
     serveGraphqlApi(
-      mockEventPageQuery(({ variables }) => {
+      caelundasApi.query(EventPageDocument, ({ variables }) => {
         events = variables;
 
         return HttpResponse.json({
@@ -341,7 +301,7 @@ describe("events api", () => {
           },
         });
       }),
-      mockEventGroupsQuery(({ variables }) => {
+      caelundasApi.query(EventGroupsDocument, ({ variables }) => {
         groups = variables;
 
         return HttpResponse.json({
@@ -386,7 +346,7 @@ describe("events api", () => {
 
     const filters: unknown[] = [];
     serveGraphqlApi(
-      mockEventGroupsQuery(({ variables }) => {
+      caelundasApi.query(EventGroupsDocument, ({ variables }) => {
         filters.push(variables.filter);
 
         return HttpResponse.json({ data: { eventGroups: [] } });
@@ -413,7 +373,7 @@ describe("events api", () => {
 
     const filters: unknown[] = [];
     serveGraphqlApi(
-      mockTagRootsQuery(({ variables }) => {
+      caelundasApi.query(TagRootsDocument, ({ variables }) => {
         filters.push(variables.filter);
 
         return HttpResponse.json({ data: { tagRoots: [] } });
@@ -430,7 +390,9 @@ describe("events api", () => {
     expect.hasAssertions();
 
     const data = { defaultView: null, views: [] };
-    serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
+    serveGraphqlApi(
+      caelundasApi.query(ViewsDocument, () => HttpResponse.json({ data })),
+    );
 
     await expect(findViews()).resolves.toStrictEqual(data);
   });

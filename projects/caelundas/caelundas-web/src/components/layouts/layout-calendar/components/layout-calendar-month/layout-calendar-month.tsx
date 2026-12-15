@@ -9,7 +9,7 @@ import { CalendarMonthGrid } from "./components/calendar-month-grid/calendar-mon
 
 import type { EventGroupLevelInput } from "../../../../../graphql/generated/operations";
 import type { UseLayoutCalendarResult } from "../../../../../hooks/layout-calendar/use-layout-calendar/use-layout-calendar.types";
-import type { CalendarNavigation } from "../../../../../hooks/layouts/use-calendar-navigation/use-calendar-navigation.types";
+import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { CalendarEventRecord } from "../../../../querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { DayOpener } from "../../../../time-labels/time-label/time-label.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
@@ -32,7 +32,7 @@ export interface LayoutCalendarMonthProperties {
    */
   mode?: AllDayMode | undefined;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: CalendarNavigation) => void;
+  onNavigationChange: (navigation: ToolbarNavigation) => void;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
