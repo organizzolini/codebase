@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.41.1](https://github.com/organizzolini/codebase/compare/v6.41.0...v6.41.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 rename the filters' period to date where it never ran ([#3221](https://github.com/organizzolini/codebase/issues/3221)) ([b513380](https://github.com/organizzolini/codebase/commit/b5133800379d3405985c9f1e385081ab339aa59a)), closes [#3220](https://github.com/organizzolini/codebase/issues/3220)
+
+### 📦 Build System
+
+* **infrastructure:** 📦️ allow claude haiku 5.5 in the openrouter guardrail ([#3223](https://github.com/organizzolini/codebase/issues/3223)) ([e5910d2](https://github.com/organizzolini/codebase/commit/e5910d27f70d5b59fb5c68dfedc8cb0b0185db9c)), closes [#3222](https://github.com/organizzolini/codebase/issues/3222) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+## [6.41.0](https://github.com/organizzolini/codebase/compare/v6.40.0...v6.41.0) (2026-12-15)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ write distinct affirmations with a facet plan and a distinctness pass ([#3040](https://github.com/organizzolini/codebase/issues/3040)) ([2a808c4](https://github.com/organizzolini/codebase/commit/2a808c44b5df17ff4d6ef99566719676d00ef763)), closes [#2852](https://github.com/organizzolini/codebase/issues/2852) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#2853](https://github.com/organizzolini/codebase/issues/2853) [#2854](https://github.com/organizzolini/codebase/issues/2854) [#2855](https://github.com/organizzolini/codebase/issues/2855) [#2856](https://github.com/organizzolini/codebase/issues/2856) [#2857](https://github.com/organizzolini/codebase/issues/2857) [#2858](https://github.com/organizzolini/codebase/issues/2858) [#2859](https://github.com/organizzolini/codebase/issues/2859) [#2860](https://github.com/organizzolini/codebase/issues/2860)
+
 ## [6.40.0](https://github.com/organizzolini/codebase/compare/v6.39.0...v6.40.0) (2026-12-15)
 
 ### ✨ Features
