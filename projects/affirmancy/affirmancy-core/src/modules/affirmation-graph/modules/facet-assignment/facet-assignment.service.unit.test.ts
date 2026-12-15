@@ -137,6 +137,11 @@ describe(FacetAssignmentService, () => {
     ]);
     expect(update.tokenUsage).toStrictEqual(USAGE);
     expect(update.validationFailures).toBeUndefined();
+    expect(mock(InferenceService).generateStructured).toHaveBeenCalledWith(
+      "analytical",
+      expect.anything(),
+      expect.objectContaining({ timeoutMilliseconds: 300_000 }),
+    );
   });
 
   it.each([

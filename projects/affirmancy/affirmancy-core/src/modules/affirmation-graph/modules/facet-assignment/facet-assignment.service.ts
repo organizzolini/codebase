@@ -5,7 +5,10 @@ import { InferenceService } from "@codebase/inference";
 import { facetAssignmentSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
 import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
-import { AFFIRMATIONS_PER_GRAMMAR } from "../../affirmation-graph.constants";
+import {
+  AFFIRMATIONS_PER_GRAMMAR,
+  FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS,
+} from "../../affirmation-graph.constants";
 
 import type { Facet } from "../../../prompt/prompt.types";
 import type {
@@ -150,7 +153,11 @@ export class FacetAssignmentService {
       const result = await this.inference.generateStructured(
         "analytical",
         facetAssignmentSchema,
-        { input: messages, signal },
+        {
+          input: messages,
+          signal,
+          timeoutMilliseconds: FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS,
+        },
       );
 
       return {

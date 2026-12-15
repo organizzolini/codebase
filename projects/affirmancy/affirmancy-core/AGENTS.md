@@ -238,8 +238,9 @@ written`).
 - `assign_facets` (`FacetAssignmentService.assignFacets`, analytical tier, `facetAssignmentSchema`) writes `grammarFacets`. The prompt (`affirmationsAssignFacets`)
   numbers the grammars from 1 in id order, with their names and specifiers, and the facets from 1; it asks for exactly 3 facets per
   grammar that read naturally in the grammar's form, every facet used before any is used twice, and a repeated facet given to grammars far apart in
-  form. The answer is numbers only. The prompt leaves out the rule that no two grammars share more than one facet (two grammars with the same
-  two facets say the same two things): with it, the free model's call timed out every attempt, so code enforces it alone. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar, anything past 3 and a facet that would give
+  form. Each attempt may take 5 minutes (`FACET_ASSIGNMENT_TIMEOUT_MILLISECONDS`) instead of the default 2, because
+  the free model often needs longer for this call. The answer is numbers only. The prompt leaves out the rule that no two grammars share more than one facet (two grammars with the same
+  two facets say the same two things), which keeps the model's task to fit alone; code enforces it. Code repairs it: a label that names no grammar or facet, a facet repeated within a grammar, anything past 3 and a facet that would give
   a grammar a second one in common with an earlier grammar are dropped, and a grammar listed twice keeps its first entry. Every missing slot
   gets the least-used facet so far, first in facet order, never one the grammar has and, while another will do, none that would share a second
   facet with any grammar (`reserveFacets`, which `DistinctnessService` also uses for rewrites). A call that fails past `InferenceService`'s
