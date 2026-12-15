@@ -1,22 +1,29 @@
-import {
-  CallablesService,
-  ClassesService,
-  EntriesService,
-  ExternalService,
-  FileFilterService,
-  GraphService,
-  ProgramService,
-  ReportBuilderService,
-  WorkspaceService,
-} from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
-import { LoggerService } from "@codebase/observability";
+import { CallablesService } from "../callables/callables.service";
+import { ClassesService } from "../classes/classes.service";
+import { ExternalService } from "../classes/external.service";
+import { EntriesService } from "../entries/entries.service";
+import { GraphService } from "../graph/graph.service";
+import { ProgramService } from "../program/program.service";
+import { FileFilterService } from "../workspace/file-filter.service";
+import { WorkspaceService } from "../workspace/workspace.service";
 
 import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
+import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
+import type {
+  CallableCollection,
+  DiscoveredCallable,
+} from "../callables/callables.types";
+import type { DepthMeasurement, ReactRootGroup } from "../graph/graph.types";
+import type { ProgramSet } from "../program/program.types";
+import type {
+  FileFilter,
+  WorkspaceProject,
+} from "../workspace/workspace.types";
 import type {
   AnalyzeOutcome,
   DiscoveredWorkspace,
@@ -25,15 +32,6 @@ import type {
   TraceArguments,
   TraceOutcome,
 } from "./callidescope.types";
-import type {
-  CallableCollection,
-  DepthMeasurement,
-  DiscoveredCallable,
-  FileFilter,
-  ProgramSet,
-  ReactRootGroup,
-  WorkspaceProject,
-} from "@callidescope/core";
 import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
   CallableId,
@@ -63,10 +61,7 @@ export class CallidescopeService {
     private readonly projectReportsService: ProjectReportsService,
     private readonly reportBuilderService: ReportBuilderService,
     private readonly workspaceService: WorkspaceService,
-    private readonly logger: LoggerService,
-  ) {
-    this.logger.setContext(CallidescopeService.name);
-  }
+  ) {}
 
   // 🔐 Private Fields
 
@@ -372,16 +367,6 @@ export class CallidescopeService {
       unresolvedCallCount: graph.unresolvedCalls.length,
     };
 
-    // `maximumDepthTraced`, never `maximumDepth`. A scoped run traces its dependency
-    // closure, so this number can belong to a project it was never pointed at. Under
-    // the bare name it would read as that project's limit, which would be headroom.
-    this.logger.info("🔬 Finished an analysis", undefined, {
-      callableCount: summary.callableCount,
-      edgeCount: summary.edgeCount,
-      entryPointCount: summary.entryPointCount,
-      maximumDepthTraced: summary.maximumDepth,
-    });
-
     return {
       projectLimits: args.projectLimits,
       result: {
@@ -419,10 +404,6 @@ export class CallidescopeService {
 
   /** Traces a workspace and returns everything the run found. */
   public async trace(args: TraceArguments): Promise<TraceOutcome> {
-    this.logger.info("🔬 Tracing a workspace", undefined, {
-      workspaceRoot: args.workspaceRoot,
-    });
-
     const {
       collection,
       entryPointsByProject,

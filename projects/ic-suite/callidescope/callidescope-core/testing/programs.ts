@@ -10,6 +10,7 @@ import { EdgesService } from "../src/modules/edges/edges.service";
 import { SymbolResolutionService } from "../src/modules/edges/symbol-resolution.service";
 import { CompilerHostService } from "../src/modules/program/compiler-host.service";
 import { ProgramService } from "../src/modules/program/program.service";
+import { FileFilterService } from "../src/modules/workspace/file-filter.service";
 import { WorkspaceService } from "../src/modules/workspace/workspace.service";
 
 import type { ProjectProgram } from "../src/modules/program/program.types";
@@ -31,6 +32,7 @@ export interface FixtureServices {
   readonly callables: CallablesService;
   readonly edges: EdgesService;
   readonly external: ExternalService;
+  readonly fileFilter: FileFilterService;
   readonly hierarchy: ClassesService;
   readonly identity: CallableIdentityService;
   readonly programService: ProgramService;
@@ -130,6 +132,7 @@ export function buildFixtureServices(args: {
       createMock<LoggerService>(),
     ),
     external,
+    fileFilter: new FileFilterService(workspace, createMock<LoggerService>()),
     hierarchy,
     identity,
     programService,

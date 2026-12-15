@@ -1,4 +1,5 @@
 import {
+  AddressLookupService,
   CallableBreadthService,
   ProgramConfigurationError,
 } from "@callidescope/core";
@@ -25,11 +26,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AddressLookupService } from "../address-lookup/address-lookup.service";
-
 import { BreadthCommand } from "./breadth.command";
 
-import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
+import type { LocatedWorkspace } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";

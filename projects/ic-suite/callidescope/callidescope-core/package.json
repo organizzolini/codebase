@@ -4,7 +4,9 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@callidescope/input": "workspace:*",
     "@callidescope/interface": "workspace:*",
+    "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "pino": "catalog:",
     "pino-pretty": "catalog:",

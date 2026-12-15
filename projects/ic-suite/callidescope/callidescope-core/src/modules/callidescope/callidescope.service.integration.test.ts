@@ -1,6 +1,5 @@
 import path from "node:path";
 
-import { ProgramConfigurationError } from "@callidescope/core";
 import { ProjectTsconfigPathRequiredError } from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -11,7 +10,8 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ANALYSIS_MODULES } from "../../../testing/modules";
+import { RUN_MODULES } from "../../../testing/modules";
+import { ProgramConfigurationError } from "../program/program.constants";
 
 import { CallidescopeService } from "./callidescope.service";
 
@@ -19,7 +19,6 @@ import type {
   CallGraphResult,
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
-import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 
 /** A workspace file beside no traced project, so none is skipped. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";
@@ -335,7 +334,6 @@ function writeTestFile(workspaceRoot: string): void {
 describe(`${CallidescopeService.name} (integration)`, () => {
   let result: CallGraphResult;
   let frames: string[];
-  let logger: BuiltTestingModule<unknown>["logger"];
   let service: CallidescopeService;
   let tracedWorkspaceRoot: string;
 
@@ -347,11 +345,10 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     tracedWorkspaceRoot = workspaceRoot;
 
     const built = await buildTestingModule(CallidescopeService, {
-      imports: [...ANALYSIS_MODULES],
+      imports: [...RUN_MODULES],
     });
 
     service = built.instance;
-    logger = built.logger;
 
     const outcome = await service.trace({
       configuration: buildConfiguration(),
@@ -368,26 +365,6 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   it("discovers the project from its tsconfig on disk", () => {
     expect(result.summary.projectCount).toBe(1);
     expect(result.summary.fileCount).toBe(2);
-  });
-
-  it("logs the workspace it traces", async () => {
-    // The global test setup clears mocks before every `it`, so the trace
-    // recorded in `beforeAll` is invisible here — this exercises the same
-    // resolved service again to see its own logger calls.
-    await service.trace({
-      configuration: buildConfiguration(),
-      configurationPath: WORKSPACE_CONFIGURATION_PATH,
-      directories: [],
-      workspaceRoot: tracedWorkspaceRoot,
-    });
-
-    expect(logger.info).toHaveBeenCalledWith(
-      "🔬 Tracing a workspace",
-      undefined,
-      {
-        workspaceRoot: tracedWorkspaceRoot,
-      },
-    );
   });
 
   it("traces a stack from the command down to the repository", () => {

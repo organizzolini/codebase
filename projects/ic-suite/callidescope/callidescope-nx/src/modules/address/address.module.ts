@@ -1,5 +1,4 @@
-import { AddressLookupModule } from "@callidescope/cli";
-import { GraphModule } from "@callidescope/core";
+import { AddressLookupModule, GraphModule } from "@callidescope/core";
 import { AddressReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 

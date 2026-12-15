@@ -1,16 +1,18 @@
 import path from "node:path";
 
-import { FileFilterService, WorkspaceService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { FileFilterService } from "../../../workspace/file-filter.service";
+import { WorkspaceService } from "../../../workspace/workspace.service";
+
 import { LIMIT_NAMES } from "./limits.constants";
 
 import type {
   LimitName,
-  LimitsCommandOptions,
+  ListLimitsArguments,
   ProjectLimitRow,
 } from "./limits.types";
 import type {
@@ -119,8 +121,8 @@ export class LimitsService {
    * Resolves every project's limits, workspace default first. Writes and gates nothing;
    * a refused project config still ends the run.
    */
-  public async list(options: LimitsCommandOptions): Promise<ProjectLimitRow[]> {
-    const workspaceRoot = process.cwd();
+  public async list(args: ListLimitsArguments): Promise<ProjectLimitRow[]> {
+    const { workspaceRoot } = args;
     // The file-aware load, with `authored` alongside the resolved object: the listing names
     // the file each number was written in, so it must know which file is the workspace's own
     // and which numbers that file wrote.
@@ -129,7 +131,7 @@ export class LimitsService {
       configuration,
       path: configurationPath,
     } = await this.configurationService.loadConfigurationFile({
-      configurationPath: options.config,
+      configurationPath: args.config,
     });
     const projects = this.discoverProjects({
       configuration,

@@ -30,7 +30,7 @@ npm install --save-dev @callidescope/interface
 - **`constants`** — the `--check` names, the output format names, the JSON indentation, and the errors
   a configuration or command line can raise
 
-**What belongs here.** A type or value goes in this package only if a user meets it: what they write (the config shape, hook signatures), what they are handed (hook arguments, the JSON result shape, verdicts), or what they see (anchor markers, check names, format names, error classes). Every other type lives in the lowest package that uses it.
+**What belongs here.** A type or value goes in this package only if a user meets it: what they write (the config shape, hook signatures), what they are handed (hook arguments, the JSON result shape, verdicts), or what they see (anchor markers, check names, format names, error classes). It also holds the resolved settings the output layer is handed (the `Resolved*` configuration shapes, `RunMode`, and the call-address types), because `callidescope-output` may import only this package. Every other type lives in the lowest package that uses it.
 
 ## Test
 

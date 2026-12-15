@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { CallablePathsService } from "../graph/modules/callables/callable-paths.service";
-import { SignaturesService } from "../signatures/signatures.service";
+import { CallablePathsService } from "../../../graph/modules/callables/callable-paths.service";
+import { SignaturesService } from "../../../signatures/signatures.service";
 
 import { MINIMUM_STACK_FRAMES } from "./report-builder.constants";
 
-import type { ProjectProgram } from "../program/program.types";
+import type { ProjectProgram } from "../../../program/program.types";
 import type { BuildProjectReportsArguments } from "./report-builder.types";
 import type {
   CallableBreadthReport,

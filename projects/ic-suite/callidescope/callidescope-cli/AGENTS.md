@@ -2,6 +2,8 @@
 
 Traces call stacks through injected dependencies and flags the ones that are too deep, reading the limits it enforces from `callidescope.config.ts` via `@callidescope/input`. ### Run Locally
 
+The run itself lives in `@callidescope/core`; each command here only parses its arguments, calls `CallidescopeService`, `AddressLookupService`, or `LimitsService`, prints, and sets the exit code. The commands keep their own log lines, so the log order is the same packed or from source.
+
 ## Commands
 
 - `breadth` — Print the direct callers and callees of one or more callables, each addressed as `<file>#<qualified-name>`. (`src/modules/breadth/breadth.command.ts`)

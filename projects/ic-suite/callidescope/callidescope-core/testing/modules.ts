@@ -1,4 +1,13 @@
+import { ConfigurationModule } from "@callidescope/input";
+import {
+  OutputJsonModule,
+  OutputMarkdownModule,
+  ProjectReportsModule,
+  ReportModule,
+} from "@callidescope/output";
+
 import { CallablesModule } from "../src/modules/callables/callables.module";
+import { ReportBuilderModule } from "../src/modules/callidescope/modules/report-builder/report-builder.module";
 import { ClassesModule } from "../src/modules/classes/classes.module";
 import { DocumentationModule } from "../src/modules/documentation/documentation.module";
 import { EdgesModule } from "../src/modules/edges/edges.module";
@@ -21,4 +30,15 @@ export const ANALYSIS_MODULES = [
   SignaturesModule,
   TagsModule,
   WorkspaceModule,
+];
+
+/** Every module a run needs, so its services resolve with real collaborators. */
+export const RUN_MODULES = [
+  ...ANALYSIS_MODULES,
+  ConfigurationModule,
+  OutputJsonModule,
+  OutputMarkdownModule,
+  ProjectReportsModule,
+  ReportBuilderModule,
+  ReportModule,
 ];

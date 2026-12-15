@@ -1,4 +1,4 @@
-import { ProgramConfigurationError } from "@callidescope/core";
+import { LimitsService, ProgramConfigurationError } from "@callidescope/core";
 import { ConfigurationModule, InputError } from "@callidescope/input";
 import {
   ConfigurationPathRequiredError,
@@ -12,7 +12,6 @@ import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LimitsCommand } from "./limits.command";
-import { LimitsService } from "./limits.service";
 import { RenderLimitsService } from "./render-limits.service";
 
 import type { CapturedOutput } from "@codebase/testing";
@@ -97,6 +96,7 @@ describe(LimitsCommand, () => {
 
     expect(limitsService.list).toHaveBeenCalledWith({
       config: "configuration/callidescope.config.ts",
+      workspaceRoot: process.cwd(),
     });
   });
 

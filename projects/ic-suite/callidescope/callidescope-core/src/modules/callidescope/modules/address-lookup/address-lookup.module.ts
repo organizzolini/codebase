@@ -1,8 +1,8 @@
-import { CallablesModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
-import { CallidescopeModule } from "../callidescope/callidescope.module";
+import { CallablesModule } from "../../../callables/callables.module";
+import { CallidescopeModule } from "../../callidescope.module";
 
 import { AddressLookupService } from "./address-lookup.service";
 

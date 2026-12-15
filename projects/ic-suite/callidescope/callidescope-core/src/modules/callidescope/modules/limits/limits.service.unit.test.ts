@@ -1,6 +1,5 @@
 import path from "node:path";
 
-import { FileFilterService, WorkspaceService } from "@callidescope/core";
 import {
   ConfigurationModule,
   ConfigurationService,
@@ -14,6 +13,9 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { FileFilterService } from "../../../workspace/file-filter.service";
+import { WorkspaceService } from "../../../workspace/workspace.service";
 
 import { LimitsService } from "./limits.service";
 
@@ -268,7 +270,10 @@ describe(LimitsService, () => {
   it("names the workspace's own numbers, in the file they are written in", async () => {
     discover([]);
 
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(
       rows.filter((row) =>
@@ -305,7 +310,10 @@ describe(LimitsService, () => {
       }),
     );
 
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(
       rows.filter((row) =>
@@ -328,7 +336,10 @@ describe(LimitsService, () => {
   });
 
   it("names the quiet project's own file, the defaults having been spread into it", async () => {
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(
       rows.filter(
@@ -360,9 +371,12 @@ describe(LimitsService, () => {
     // number that project never wrote.
     configurationFileExists.mockReturnValue(false);
 
-    await expect(service.list({ config: CONFIGURATION_PATH })).rejects.toThrow(
-      ProjectConfigurationMissingError,
-    );
+    await expect(
+      service.list({
+        config: CONFIGURATION_PATH,
+        workspaceRoot: process.cwd(),
+      }),
+    ).rejects.toThrow(ProjectConfigurationMissingError);
   });
 
   it("names a project that declared both limits as declaring them, in its own file", async () => {
@@ -371,7 +385,10 @@ describe(LimitsService, () => {
       maximumCallableDepth: 10,
     });
 
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(
       rows.filter(
@@ -403,7 +420,10 @@ describe(LimitsService, () => {
       maximumComponentDepth: 3,
     });
 
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(
       rows.filter((row) =>
@@ -491,7 +511,10 @@ describe(LimitsService, () => {
   });
 
   it("lists the workspace default ahead of every project it walked", async () => {
-    const rows = await service.list({ config: CONFIGURATION_PATH });
+    const rows = await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(rows.slice(0, 6).map((row) => row.limit)).toStrictEqual([
       "maximumCallableDepth",
@@ -534,7 +557,10 @@ describe(LimitsService, () => {
       path: WORKSPACE_CONFIGURATION_PATH,
     });
 
-    await service.list({ config: CONFIGURATION_PATH });
+    await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(workspaceService.discoverProjects).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -552,15 +578,21 @@ describe(LimitsService, () => {
       path: WORKSPACE_CONFIGURATION_PATH,
     });
 
-    await expect(service.list({ config: CONFIGURATION_PATH })).rejects.toThrow(
-      ProjectTsconfigPathRequiredError,
-    );
+    await expect(
+      service.list({
+        config: CONFIGURATION_PATH,
+        workspaceRoot: process.cwd(),
+      }),
+    ).rejects.toThrow(ProjectTsconfigPathRequiredError);
   });
 
   it("reads the configuration file the command line named", async () => {
     discover([]);
 
-    await service.list({ config: "configuration/callidescope.config.ts" });
+    await service.list({
+      config: "configuration/callidescope.config.ts",
+      workspaceRoot: process.cwd(),
+    });
 
     expect(loadConfigurationFile).toHaveBeenCalledWith({
       configurationPath: "configuration/callidescope.config.ts",
@@ -579,7 +611,10 @@ describe(LimitsService, () => {
       path: WORKSPACE_CONFIGURATION_PATH,
     });
 
-    await service.list({ config: CONFIGURATION_PATH });
+    await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(fileFilterService.buildFileFilter).toHaveBeenCalledWith({
       exclude: ["packages/ignored/**"],
@@ -591,7 +626,10 @@ describe(LimitsService, () => {
   it("counts the projects it walked and the ones that declared anything", async () => {
     declareProjectLimits({ maximumCallableDepth: 10 });
 
-    await service.list({ config: CONFIGURATION_PATH });
+    await service.list({
+      config: CONFIGURATION_PATH,
+      workspaceRoot: process.cwd(),
+    });
 
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Listed every project's limits",

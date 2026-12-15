@@ -3,10 +3,13 @@ import { describe, expect, it } from "vitest";
 import * as core from "./index";
 
 describe("callidescope-core index", () => {
-  it("exports the analysis components of the folded packages", () => {
+  it("exports the analysis components and the run", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "ADDRESS_NOT_FOUND_ADVICE",
         "ANONYMOUS_MEMBER_NAME",
+        "AddressLookupModule",
+        "AddressLookupService",
         "AddressService",
         "BARREL_FILE_SUFFIX",
         "BOOTSTRAP_FILE_SUFFIX",
@@ -22,6 +25,8 @@ describe("callidescope-core index", () => {
         "CallablePathsService",
         "CallablesModule",
         "CallablesService",
+        "CallidescopeModule",
+        "CallidescopeService",
         "ClassesModule",
         "ClassesService",
         "CompilerHostService",
@@ -53,6 +58,8 @@ describe("callidescope-core index", () => {
         "GraphService",
         "INITIAL_LOW_LINK",
         "LIFECYCLE_METHOD_NAMES",
+        "LimitsModule",
+        "LimitsService",
         "MAXIMUM_CALL_ADDRESS_STACKS",
         "MAXIMUM_IMPLEMENTATION_CANDIDATES",
         "NO_IMPLEMENTATION_CALL",

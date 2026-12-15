@@ -1,11 +1,9 @@
-import { GraphModule } from "@callidescope/core";
+import { AddressLookupModule, GraphModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { AddressReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { AddressLookupModule } from "../address-lookup/address-lookup.module";
 
 import { BreadthCommand } from "./breadth.command";
 

@@ -6,12 +6,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { buildDiscoveredCallable } from "../../../testing/discovered-callable";
-import { ANALYSIS_MODULES } from "../../../testing/modules";
+import { buildDiscoveredCallable } from "../../../../../testing/discovered-callable";
+import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 
 import { ReportBuilderService } from "./report-builder.service";
 
-import type { DiscoveredCallable } from "../callables/callables.types";
+import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { BuildProjectReportsArguments } from "./report-builder.types";
 import type { CallableId } from "@callidescope/interface";
 

@@ -1,24 +1,3 @@
-import {
-  AddressService,
-  CallableBreadthService,
-  CallableGraphService,
-  CallablePathsService,
-  ComponentChildrenService,
-  ComponentGraphService,
-  ComponentMeasurementService,
-  ComponentTemplatesService,
-  ComponentTreeService,
-  DocumentationService,
-  DomGraphService,
-  DomMeasurementService,
-  DomTreeService,
-  EntriesService,
-  GraphDepthService,
-  GraphService,
-  ReportBuilderService,
-  SignaturesService,
-  StronglyConnectedComponentsService,
-} from "@callidescope/core";
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import { ProjectReportsService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
@@ -26,15 +5,34 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ANALYSIS_MODULES } from "../../../testing/modules";
+import { RUN_MODULES } from "../../../testing/modules";
 import {
   buildFixtureProgram,
   buildFixtureServices,
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
+import { AddressService } from "../callables/address.service";
+import { DocumentationService } from "../documentation/documentation.service";
+import { EntriesService } from "../entries/entries.service";
+import { GraphDepthService } from "../graph/graph-depth.service";
+import { GraphService } from "../graph/graph.service";
+import { CallableBreadthService } from "../graph/modules/callables/callable-breadth.service";
+import { CallableGraphService } from "../graph/modules/callables/callable-graph.service";
+import { CallablePathsService } from "../graph/modules/callables/callable-paths.service";
+import { ComponentChildrenService } from "../graph/modules/components/component-children.service";
+import { ComponentGraphService } from "../graph/modules/components/component-graph.service";
+import { ComponentMeasurementService } from "../graph/modules/components/component-measurement.service";
+import { ComponentTemplatesService } from "../graph/modules/components/component-templates.service";
+import { ComponentTreeService } from "../graph/modules/components/component-tree.service";
+import { DomGraphService } from "../graph/modules/dom/dom-graph.service";
+import { DomMeasurementService } from "../graph/modules/dom/dom-measurement.service";
+import { DomTreeService } from "../graph/modules/dom/dom-tree.service";
+import { StronglyConnectedComponentsService } from "../graph/strongly-connected-components.service";
+import { SignaturesService } from "../signatures/signatures.service";
 
 import { CallidescopeService } from "./callidescope.service";
+import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";
 import type { LoadedProjectConfiguration } from "@callidescope/input";
@@ -46,7 +44,6 @@ import type {
   ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
-import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** The real configuration facade, resolved once by `beforeAll` below. */
 let configurationService: ConfigurationService;
@@ -119,7 +116,6 @@ function buildConfiguration(
 function buildSubject(args: {
   entryPointsService?: EntriesService;
   fixture: FixtureServices;
-  logger?: DeepMocked<LoggerService>;
 }): CallidescopeService {
   const stronglyConnectedComponentsService =
     new StronglyConnectedComponentsService();
@@ -170,7 +166,6 @@ function buildSubject(args: {
       new SignaturesService(),
     ),
     args.fixture.workspace,
-    args.logger ?? createMock<LoggerService>(),
   );
 }
 
@@ -194,7 +189,7 @@ function resolveLimits(args: {
 describe(CallidescopeService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(CallidescopeService, {
-      imports: [...ANALYSIS_MODULES, ConfigurationModule],
+      imports: [...RUN_MODULES, ConfigurationModule],
     });
 
     // The real facade, wired by its own module, so `resolveLimits` below runs
@@ -207,82 +202,10 @@ describe(CallidescopeService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(CallidescopeService, {
-      imports: [...ANALYSIS_MODULES, ConfigurationModule],
+      imports: [...RUN_MODULES, ConfigurationModule],
     });
 
     expect(instance).toBeInstanceOf(CallidescopeService);
-  });
-
-  it("logs a summary when the analysis finishes", () => {
-    const projectProgram = buildFixtureProgram({
-      "packages/example/src/index.ts": "export function one(): void {}",
-    });
-    const fixture = buildFixtureServices({ projectProgram });
-    const collection = collectFixtureCallables({
-      projectProgram,
-      services: fixture,
-    });
-    const logger = createMock<LoggerService>();
-
-    buildSubject({ fixture, logger }).analyze({
-      callablesById: collection.byId,
-      collection,
-      configuration: buildConfiguration(),
-      entryPointsByProject: new Map(),
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: 1,
-      projectLimits: resolveLimits({}),
-      projectNames: ["example"],
-      workspaceRoot: FIXTURE_ROOT,
-    });
-
-    expect(logger.info).toHaveBeenCalledWith(
-      "🔬 Finished an analysis",
-      undefined,
-      {
-        callableCount: 1,
-        edgeCount: 0,
-        entryPointCount: 1,
-        maximumDepthTraced: 1,
-      },
-    );
-  });
-
-  it("names the logged depth for the trace rather than for one project", () => {
-    // A scoped run traces its dependency closure, so this number can belong to a
-    // project it was never pointed at. Under a bare `maximumCallableDepth` it would read as
-    // that project's limit, which would be headroom. The name is the fix.
-    const projectProgram = buildFixtureProgram({
-      "packages/example/src/index.ts": `
-        function inner(): void {}
-        export function outer(): void { inner(); }
-      `,
-    });
-    const fixture = buildFixtureServices({ projectProgram });
-    const collection = collectFixtureCallables({
-      projectProgram,
-      services: fixture,
-    });
-    const logger = createMock<LoggerService>();
-
-    buildSubject({ fixture, logger }).analyze({
-      callablesById: collection.byId,
-      collection,
-      configuration: buildConfiguration(),
-      entryPointsByProject: new Map(),
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: 1,
-      projectLimits: resolveLimits({}),
-      projectNames: ["example"],
-      workspaceRoot: FIXTURE_ROOT,
-    });
-
-    const fields = logger.info.mock.calls[0]?.[2];
-
-    expect(fields).toHaveProperty("maximumDepthTraced");
-    expect(fields).not.toHaveProperty("maximumDepth");
   });
 
   it("reports a stack deeper than the configured limit", () => {

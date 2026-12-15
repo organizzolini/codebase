@@ -1,16 +1,16 @@
-import { AddressService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { CallidescopeService } from "../callidescope/callidescope.service";
+import { AddressService } from "../../../callables/address.service";
+import { CallidescopeService } from "../../callidescope.service";
 
 import { ADDRESS_NOT_FOUND_ADVICE } from "./address-lookup.constants";
 
+import type { CallableAddressResolution } from "../../../callables/address.types";
 import type {
   LocatedWorkspace,
-  ResolveAddressArguments,
+  ResolveLocatedAddressArguments,
 } from "./address-lookup.types";
-import type { CallableAddressResolution } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";
 
 /**
@@ -98,7 +98,9 @@ export class AddressLookupService {
   }
 
   /** Matches an address against a workspace already traced. */
-  public resolve(args: ResolveAddressArguments): CallableAddressResolution {
+  public resolve(
+    args: ResolveLocatedAddressArguments,
+  ): CallableAddressResolution {
     return this.addressService.resolve({
       address: args.address,
       callablesById: args.workspace.located.callablesById,

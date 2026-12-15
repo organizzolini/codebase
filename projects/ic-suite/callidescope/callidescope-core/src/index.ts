@@ -17,6 +17,26 @@ export type {
   DescribeCallableArguments,
   DiscoveredCallable,
 } from "./modules/callables/callables.types";
+export { CallidescopeModule } from "./modules/callidescope/callidescope.module";
+export { CallidescopeService } from "./modules/callidescope/callidescope.service";
+export type {
+  LocateOutcome,
+  TraceArguments,
+  TraceOutcome,
+} from "./modules/callidescope/callidescope.types";
+export { ADDRESS_NOT_FOUND_ADVICE } from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
+export { AddressLookupModule } from "./modules/callidescope/modules/address-lookup/address-lookup.module";
+export { AddressLookupService } from "./modules/callidescope/modules/address-lookup/address-lookup.service";
+export type { LocatedWorkspace } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
+export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
+export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";
+export type {
+  ListLimitsArguments,
+  ProjectLimitRow,
+} from "./modules/callidescope/modules/limits/limits.types";
+export { ReportBuilderModule } from "./modules/callidescope/modules/report-builder/report-builder.module";
+export { ReportBuilderService } from "./modules/callidescope/modules/report-builder/report-builder.service";
+export type { BuildProjectReportsArguments } from "./modules/callidescope/modules/report-builder/report-builder.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";
 export { ClassesModule } from "./modules/classes/classes.module";
 export { ClassesService } from "./modules/classes/classes.service";
@@ -138,9 +158,6 @@ export type {
   ProgramSet,
   ProjectProgram,
 } from "./modules/program/program.types";
-export { ReportBuilderModule } from "./modules/report-builder/report-builder.module";
-export { ReportBuilderService } from "./modules/report-builder/report-builder.service";
-export type { BuildProjectReportsArguments } from "./modules/report-builder/report-builder.types";
 export { SIGNATURE_FORMAT_FLAGS } from "./modules/signatures/signatures.constants";
 export { SignaturesModule } from "./modules/signatures/signatures.module";
 export { SignaturesService } from "./modules/signatures/signatures.service";

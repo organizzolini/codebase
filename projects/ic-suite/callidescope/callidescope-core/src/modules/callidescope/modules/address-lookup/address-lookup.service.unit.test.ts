@@ -1,15 +1,15 @@
-import { AddressService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CallidescopeService } from "../callidescope/callidescope.service";
+import { AddressService } from "../../../callables/address.service";
+import { CallidescopeService } from "../../callidescope.service";
 
 import { AddressLookupService } from "./address-lookup.service";
 
-import type { LocateOutcome } from "../callidescope/callidescope.types";
+import type { LocateOutcome } from "../../callidescope.types";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */

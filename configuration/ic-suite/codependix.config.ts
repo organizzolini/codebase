@@ -341,6 +341,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:callidescope-core",
             "name:callidescope-input",
             "name:callidescope-interface",
+            "name:callidescope-output",
             "name:observability",
             "name:testing",
           ],
@@ -388,7 +389,6 @@ const codependixConfiguration: CodependixConfiguration = {
         to: {
           tags: [
             "name:configuration",
-            "name:callidescope-cli",
             "name:callidescope-input",
             "name:callidescope-interface",
             "name:callidescope-core",

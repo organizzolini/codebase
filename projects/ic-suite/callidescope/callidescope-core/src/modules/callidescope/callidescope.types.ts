@@ -2,10 +2,10 @@
 
 import type {
   CallableCollection,
-  CallGraph,
   DiscoveredCallable,
-  UnresolvedEntryPointAddress,
-} from "@callidescope/core";
+} from "../callables/callables.types";
+import type { UnresolvedEntryPointAddress } from "../entries/entries.types";
+import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
 import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
   CallableId,

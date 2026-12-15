@@ -4,7 +4,7 @@ import {
 } from "@callidescope/interface";
 import { describe, expect, it } from "vitest";
 
-import { isRefusedProjectConfiguration } from "./address-lookup.constants";
+import { isRefusedProjectConfiguration } from "./callidescope.constants";
 
 describe(isRefusedProjectConfiguration, () => {
   // A lookup traces before it matches, so it loads every reached project's

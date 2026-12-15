@@ -1,5 +1,5 @@
-import { AddressLookupService } from "@callidescope/cli";
 import {
+  AddressLookupService,
   CallableBreadthService,
   CallableDepthService,
 } from "@callidescope/core";
@@ -11,8 +11,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AddressService } from "./address.service";
 
-import type { LocatedWorkspace } from "@callidescope/cli";
-import type { DiscoveredCallable } from "@callidescope/core";
+import type { DiscoveredCallable, LocatedWorkspace } from "@callidescope/core";
 import type { CallableId } from "@callidescope/interface";
 
 /** The workspace configuration every run must name. */

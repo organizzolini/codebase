@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { LocateOutcome } from "../callidescope/callidescope.types";
+import type { LocateOutcome } from "../../callidescope.types";
 import type {
   CallidescopeOutputFormat,
   ResolvedCallidescopeConfiguration,
@@ -16,7 +16,7 @@ export interface LocatedWorkspace {
 }
 
 /** Arguments for matching an address against an already-traced workspace. */
-export interface ResolveAddressArguments {
+export interface ResolveLocatedAddressArguments {
   readonly address: string;
   readonly workspace: LocatedWorkspace;
 }

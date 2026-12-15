@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { GraphModule } from "../graph/graph.module";
-import { SignaturesModule } from "../signatures/signatures.module";
+import { GraphModule } from "../../../graph/graph.module";
+import { SignaturesModule } from "../../../signatures/signatures.module";
 
 import { ReportBuilderService } from "./report-builder.service";
 

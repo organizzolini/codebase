@@ -4,7 +4,6 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@callidescope/cli": "workspace:*",
     "@callidescope/core": "workspace:*",
     "@callidescope/input": "workspace:*",
     "@callidescope/interface": "workspace:*",

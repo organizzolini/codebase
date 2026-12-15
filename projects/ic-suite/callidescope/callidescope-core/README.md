@@ -26,8 +26,8 @@ npm install --save-dev @callidescope/core
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
-- **`report-builder`** — scopes a run's graph and measurements to one report per traced project
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
+- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace) and `limits` (lists every project's resolved limits) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
 
 ## React tree measurements
 

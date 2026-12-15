@@ -1,6 +1,6 @@
 # callidescope-interface
 
-The contracts leaf of the callidescope package graph: the types every other package speaks, covering call graphs, stacks, frames, findings, entry points, the configuration shape and hook types a user writes, the resolved configuration and limits every renderer is handed, the `--check` and format names, and the configuration errors. Keep it to types, constants, and error classes; logic belongs in the package that owns the behavior. The service and module beside the types are the generator's unused placeholder, with a `TODO` for their JSDoc. It depends on no other workspace package.
+The contracts leaf of the callidescope package graph: the types every other package speaks, covering call graphs, stacks, frames, findings, entry points, the configuration shape and hook types a user writes, the resolved configuration and limits every renderer is handed, the `--check` and format names, and the configuration errors. Keep it to types, constants, and error classes; logic belongs in the package that owns the behavior. A type is here when a user meets it, and also when the output layer's signatures name it: the `Resolved*` configuration shapes, `RunMode`, and the call-address types, since `callidescope-output` may import only this package. The service and module beside the types are the generator's unused placeholder, with a `TODO` for their JSDoc. It depends on no other workspace package.
 
 ## Modules
 

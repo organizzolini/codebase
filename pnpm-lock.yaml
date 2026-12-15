@@ -2516,9 +2516,15 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-core:
     dependencies:
+      '@callidescope/input':
+        specifier: workspace:*
+        version: link:../callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:../callidescope-interface
+      '@callidescope/output':
+        specifier: workspace:*
+        version: link:../callidescope-output
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -2694,9 +2700,6 @@ importers:
 
   projects/ic-suite/callidescope/callidescope-nx:
     dependencies:
-      '@callidescope/cli':
-        specifier: workspace:*
-        version: link:../callidescope-cli
       '@callidescope/core':
         specifier: workspace:*
         version: link:../callidescope-core
