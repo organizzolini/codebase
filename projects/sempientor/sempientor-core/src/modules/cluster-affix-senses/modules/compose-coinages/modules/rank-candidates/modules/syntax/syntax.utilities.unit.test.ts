@@ -330,6 +330,51 @@ describe("syntax utilities", () => {
         0.65 * 0.2,
       ]);
     });
+
+    it("gives a candidate no reading covers the unread default", () => {
+      const order = rankByReading(
+        [ranked({ form: "kinder" }), ranked({ form: "fairer" })],
+        [{ ...UNREAD, score: 0.2 }],
+      );
+
+      expect(order.map(({ candidate }) => candidate.form)).toStrictEqual([
+        "fairer",
+        "kinder",
+      ]);
+      expect(order.map(({ score }) => score)).toStrictEqual([
+        0.65 * 0.5,
+        0.65 * 0.2,
+      ]);
+    });
+
+    it("breaks a tie by spelling in either order, then by fewer parts", () => {
+      const order = (entries: SyntaxRanked[]): string[] =>
+        rankByReading(
+          entries,
+          entries.map(() => UNREAD),
+        ).map(
+          ({ candidate }) =>
+            `${candidate.form}/${String(candidate.parts.length)}`,
+        );
+      const short = ranked({
+        form: "fairer",
+        parts: ranked().candidate.parts.slice(0, 1),
+      });
+
+      expect(
+        order([ranked({ form: "wraper" }), ranked({ form: "fairer" })]),
+      ).toStrictEqual(["fairer/2", "wraper/2"]);
+      expect(
+        order([ranked({ form: "fairer" }), ranked({ form: "wraper" })]),
+      ).toStrictEqual(["fairer/2", "wraper/2"]);
+      expect(order([ranked({ form: "fairer" }), short])).toStrictEqual([
+        "fairer/1",
+        "fairer/2",
+      ]);
+      expect(
+        order([ranked({ form: "fairer" }), ranked({ form: "fairer" })]),
+      ).toStrictEqual(["fairer/2", "fairer/2"]);
+    });
   });
 
   describe(selectShown, () => {
@@ -395,6 +440,37 @@ describe("syntax utilities", () => {
       expect(result.eligible).toHaveLength(4);
       expect(result.shown.map(({ candidate }) => candidate.form)).toStrictEqual(
         ["unkind", "unkinder", "unfair"],
+      );
+    });
+
+    it("varies an affix with no applied sense by its own morpheme", () => {
+      const affixed = (base: string, affix: string): SyntaxRanked => {
+        const { candidate } = ranked();
+
+        return ranked({
+          form: `${affix}${base}`,
+          parts: candidate.parts.map((part) =>
+            part.kind === "root"
+              ? { ...part, morphemeId: base }
+              : { ...part, appliedSenseId: null, morphemeId: affix },
+          ),
+        });
+      };
+      const sameAffix = Array.from({ length: DIVERSITY_CAP + 1 }, (_, index) =>
+        affixed(`base${String(index)}`, "un"),
+      );
+      const result = selectShown([...sameAffix, affixed("do", "re")], {
+        includeDictionary: false,
+        limit: DIVERSITY_CAP + 1,
+      });
+
+      expect(result.shown.map(({ candidate }) => candidate.form)).toStrictEqual(
+        [
+          ...sameAffix
+            .slice(0, DIVERSITY_CAP)
+            .map(({ candidate }) => candidate.form),
+          "redo",
+        ],
       );
     });
   });

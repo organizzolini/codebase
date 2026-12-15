@@ -276,6 +276,32 @@ describe(ImportReviewService, () => {
     });
   });
 
+  it("reports each section whose reading id is unreadable, none as a repeat", async () => {
+    expect.hasAssertions();
+
+    const summary = await service.importReview({
+      text: reviewOf(surveyId, [
+        {
+          decision: "approved",
+          definition: "A",
+          form: "unnew",
+          id: "not-an-id",
+        },
+        {
+          decision: "approved",
+          definition: "B",
+          form: "unold",
+          id: "nor-this",
+        },
+      ]),
+    });
+
+    expect(summary.errors).toHaveLength(2);
+    expect(summary.errors.map(({ message }) => message)).not.toContainEqual(
+      expect.stringContaining("already appears"),
+    );
+  });
+
   it("re-imports an unedited decided export unchanged, a rejected row and a multi-line definition included", async () => {
     expect.hasAssertions();
 

@@ -79,6 +79,15 @@ describe("cluster affix senses utilities", () => {
       ]);
     });
 
+    it("merges tied pairs lowest first, so equal centroids all end up as one group", () => {
+      const same = [sense("c", "w3", 0, [1, 0])];
+      const other = [sense("d", "w4", 0, [1, 0])];
+
+      expect(mergeSimilarSenses([first, same, other], 0.5)).toStrictEqual([
+        [...first, ...same, ...other],
+      ]);
+    });
+
     it("keeps apart senses below the threshold, and merges again from the merged centroid", () => {
       const far = [sense("c", "w3", 0, [0.5, Math.sqrt(1 - 0.25)])];
       const near = [sense("d", "w4", 0, [0.95, Math.sqrt(1 - 0.95 ** 2)])];

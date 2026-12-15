@@ -4,6 +4,7 @@ import { removeLineFiles, writeTextFile } from "../../../testing/line-files";
 
 import {
   batchRecursionLimit,
+  isBatchSnapshot,
   readLinesFrom,
   stableHash,
 } from "./graph-runs.utilities";
@@ -42,6 +43,30 @@ describe("graph-runs utilities", () => {
 
     it("changes with a key", () => {
       expect(stableHash({ a: 1 })).not.toBe(stableHash({ b: 1 }));
+    });
+  });
+
+  describe(isBatchSnapshot, () => {
+    it("accepts a snapshot whose values hold a batch and a finished flag", () => {
+      expect(
+        isBatchSnapshot({
+          values: { batch: { cursor: null }, finished: false },
+        }),
+      ).toBe(true);
+    });
+
+    it("rejects a snapshot that is not an object, or whose values are not one", () => {
+      expect(isBatchSnapshot(null)).toBe(false);
+      expect(isBatchSnapshot({ values: "batch" })).toBe(false);
+    });
+
+    it("rejects values with no batch object or no boolean finished flag", () => {
+      expect(
+        isBatchSnapshot({ values: { batch: "none", finished: false } }),
+      ).toBe(false);
+      expect(isBatchSnapshot({ values: { batch: {}, finished: "no" } })).toBe(
+        false,
+      );
     });
   });
 

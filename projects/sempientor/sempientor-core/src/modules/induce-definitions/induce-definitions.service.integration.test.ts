@@ -609,6 +609,61 @@ describe(InduceDefinitionsService, () => {
     });
   });
 
+  it("finishes at once, needing no model, when no sense has an embedding", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update senses set embedding = null, embedding_model = null",
+    );
+
+    const summary = await serviceWith(recording()).induceDefinitions({
+      form: "un",
+    });
+
+    expect(summary).toMatchObject({ finished: true, induced: 0, model: null });
+  });
+
+  it("counts no morpheme that clustering leaves alone for want of an embedding", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `update senses set embedding = null, embedding_model = null
+         from words w where w.id = senses.word_id and w.lemma like 'un%'`,
+    );
+
+    const summary = await serviceWith(recording()).induceDefinitions({
+      form: "un",
+    });
+
+    expect(summary).toMatchObject({ finished: true, induced: 0, morphemes: 0 });
+  });
+
+  it("asks for an embedding model when the senses were embedded by several", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update senses set embedding_model = 'other/model' where id = $1",
+      [senseIds[0]?.id],
+    );
+
+    await expect(
+      serviceWith(recording()).induceDefinitions({ form: "un" }),
+    ).rejects.toThrow("pass --embedding-model to choose one");
+  });
+
+  it("induces only the morphemes of the kind it is given", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const summary = await serviceWith(recording()).induceDefinitions({
+      form: "un",
+      kind: "prefix",
+    });
+
+    expect(summary).toMatchObject({ finished: true, induced: 2 });
+  });
+
   it("refuses unknown or invalid input", async () => {
     expect.hasAssertions();
 

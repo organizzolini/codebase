@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { ZodError } from "zod";
 
+import { InferenceMissError } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -16,17 +18,69 @@ import { DraftingModel } from "../../../../../../../testing/drafting-model";
 import { forgetRuns } from "../../../../../../../testing/forget-runs";
 import { GraphRunsModule } from "../../../../../graph-runs/graph-runs.module";
 import { GraphRunsService } from "../../../../../graph-runs/graph-runs.service";
+import { NO_USAGE } from "../../../../../model/model.constants";
 
+import { FAILURE_REASONS } from "./define-coinages.constants";
 import { DefineCoinagesModule } from "./define-coinages.module";
 import { DefineCoinagesService } from "./define-coinages.service";
 
+import type { ModelResult } from "../../../../../model/model.types";
+import type { InferenceTier } from "@codebase/inference";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { DataSource } from "typeorm";
+import type { z } from "zod";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** A definition a person wrote, which a run must never replace. */
 const HUMAN = "Not new in the way that matters: worn into familiarity.";
+
+/** A writer that has a person define the reading in the database before it replies. */
+class DefinedDuringReply extends DraftingModel {
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly definition: string,
+  ) {
+    super();
+  }
+
+  override async generateStructured<Output extends Record<string, unknown>>(
+    tier: InferenceTier,
+    schema: z.ZodType<Output>,
+    prompt: string,
+  ): Promise<ModelResult<Output>> {
+    await this.dataSource.query(
+      "update coinages set definition = $1 where form = 'unruly'",
+      [this.definition],
+    );
+
+    return super.generateStructured(tier, schema, prompt);
+  }
+}
+
+/** A writer that throws its error on the first call, then answers as a draft does. */
+class FailingOnce extends DraftingModel {
+  constructor(private readonly error: Error) {
+    super();
+  }
+
+  private thrown = false;
+
+  override async generateStructured<Output extends Record<string, unknown>>(
+    tier: InferenceTier,
+    schema: z.ZodType<Output>,
+    prompt: string,
+  ): Promise<ModelResult<Output>> {
+    if (!this.thrown) {
+      this.thrown = true;
+
+      throw this.error;
+    }
+
+    return super.generateStructured(tier, schema, prompt);
+  }
+}
 
 describe(DefineCoinagesService, () => {
   let database: DatabaseTestingModule;
@@ -200,6 +254,119 @@ describe(DefineCoinagesService, () => {
       unfirst: "Describes what unfirst would be.",
       unsecond: "Describes what unsecond would be.",
     });
+  });
+
+  it("stops at the limit, leaving the rest for a run to come", async () => {
+    expect.hasAssertions();
+
+    await approved("unsold");
+    await approved("unopened");
+
+    const summary = await serviceFor().service.defineCoinages({ limit: 1 });
+
+    expect(summary).toMatchObject({ finished: false, written: 1 });
+    expect(Object.values(await definitions())).toContain("-");
+  });
+
+  it("fails every reading of a reply that fits no schema, and writes none", async () => {
+    expect.hasAssertions();
+
+    await approved("unsafe");
+
+    const summary = await serviceFor(
+      new FailingOnce(new ZodError([])),
+    ).service.defineCoinages({});
+
+    expect(summary.written).toBe(0);
+    expect(summary.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unsafe",
+        reason: FAILURE_REASONS.badReply,
+      }),
+    ]);
+    await expect(definitions()).resolves.toStrictEqual({ unsafe: "-" });
+  });
+
+  it("fails an empty definition, and writes none", async () => {
+    expect.hasAssertions();
+
+    await approved("unfilled");
+
+    const blank = new DraftingModel();
+
+    blank.raw["unfilled"] = "";
+
+    const summary = await serviceFor(blank).service.defineCoinages({});
+
+    expect(summary.written).toBe(0);
+    expect(summary.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unfilled",
+        reason: FAILURE_REASONS.empty,
+      }),
+    ]);
+  });
+
+  it("counts a definition that is not text as missing, and writes none", async () => {
+    expect.hasAssertions();
+
+    await approved("unnamed");
+
+    const malformed = new DraftingModel();
+
+    malformed.raw["unnamed"] = 42;
+
+    const summary = await serviceFor(malformed).service.defineCoinages({});
+
+    expect(summary.written).toBe(0);
+    expect(summary.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unnamed",
+        reason: FAILURE_REASONS.missing,
+      }),
+    ]);
+  });
+
+  it("fails a reply the model could not produce, and tries the reading again next run", async () => {
+    expect.hasAssertions();
+
+    await approved("unwanted");
+
+    const summary = await serviceFor(
+      new FailingOnce(
+        new InferenceMissError("The model returned blank text", NO_USAGE),
+      ),
+    ).service.defineCoinages({});
+
+    expect(summary.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unwanted",
+        reason: FAILURE_REASONS.badReply,
+      }),
+    ]);
+
+    const retried = await serviceFor().service.defineCoinages({});
+
+    expect(retried.written).toBe(1);
+  });
+
+  it("counts a reading a person defined during the reply as changed, and keeps theirs", async () => {
+    expect.hasAssertions();
+
+    await approved("unruly");
+
+    const summary = await serviceFor(
+      new DefinedDuringReply(database.dataSource, HUMAN),
+    ).service.defineCoinages({});
+
+    expect(summary.written).toBe(0);
+    expect(summary.failed).toStrictEqual([
+      expect.objectContaining({
+        form: "unruly",
+        reason: FAILURE_REASONS.changed,
+      }),
+    ]);
+    await expect(definitions()).resolves.toStrictEqual({ unruly: HUMAN });
   });
 
   it("defines only the readings of the survey it is given", async () => {

@@ -426,6 +426,24 @@ describe(AssaySurveyService, () => {
     ).toBe(true);
   });
 
+  it("places a reading against no word when no sense is embedded to compare it with", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      "update senses set embedding = null, embedding_model = null",
+    );
+
+    const summary = await serviceWith(new JudgingModel()).assaySurvey({
+      surveyId,
+    });
+
+    expect(summary.placed).toBeGreaterThan(0);
+
+    const stored = await readings();
+
+    expect(stored.get("unkind")?.nearest_word_id).toBeNull();
+  });
+
   it("marks a reading spelled as a word new_sense when its gloss is far from every sense of that word", async () => {
     expect.hasAssertions();
 
