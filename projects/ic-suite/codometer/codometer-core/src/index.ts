@@ -19,13 +19,6 @@ export { YamlCommentsService } from "./modules/comments/modules/yaml/yaml-commen
 export { CustomizationModule } from "./modules/customization/customization.module";
 export { CustomizationService } from "./modules/customization/customization.service";
 export type { CustomizationInput } from "./modules/customization/customization.types";
-export { DestinationsModule } from "./modules/destinations/destinations.module";
-export { DestinationsService } from "./modules/destinations/destinations.service";
-export type {
-  ListOutputPathsArguments,
-  ResolveDestinationsArguments,
-  ResolveDestinationsResult,
-} from "./modules/destinations/destinations.types";
 export { DiscoveryModule } from "./modules/discovery/discovery.module";
 export { DiscoveryService } from "./modules/discovery/discovery.service";
 export type {
@@ -147,8 +140,33 @@ export type {
   MeasureArguments,
   MeasurementResult,
 } from "./modules/measure/measure.types";
-export { ReportModule } from "./modules/report/report.module";
-export { ReportService } from "./modules/report/report.service";
+export { DestinationsModule } from "./modules/run/modules/destinations/destinations.module";
+export { DestinationsService } from "./modules/run/modules/destinations/destinations.service";
+export type {
+  ListOutputPathsArguments,
+  ResolveDestinationsArguments,
+  ResolveDestinationsResult,
+} from "./modules/run/modules/destinations/destinations.types";
+export { ReportModule } from "./modules/run/modules/report/report.module";
+export { ReportService } from "./modules/run/modules/report/report.service";
+export {
+  CONFIGURATION_FORMATS,
+  DEFAULT_CONFIGURATION_FORMAT,
+  UnsupportedConfigurationFormatError,
+} from "./modules/run/run.constants";
+export { RunModule } from "./modules/run/run.module";
+export { RunService } from "./modules/run/run.service";
+export type {
+  ChangesRunOptions,
+  ConfigurationRun,
+  ConfigurationRunOptions,
+  MeasureFindings,
+  MeasurementRun,
+  MeasurementStart,
+  ReportFindingsArguments,
+  RunPlan,
+  RunRejection,
+} from "./modules/run/run.types";
 export { UnreadableTargetFileError } from "./modules/size/size.constants";
 export { SizeModule } from "./modules/size/size.module";
 export { SizeService } from "./modules/size/size.service";

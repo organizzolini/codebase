@@ -308,11 +308,11 @@ const MODULE_BOUNDARIES = {
       ],
       sourceTag: "name:callidescope-nx",
     },
-    // Codometer package graph, on the ic-suite five-layer spine:
-    // `core <- configuration <- measurement <- output <- cli`. Contracts is the
-    // leaf; configuration resolves the config file and command line; analyzers
-    // and measurement do the measuring; output owns every render target; the
-    // command-line host wires them together.
+    // Codometer package graph, on the ic-suite spine:
+    // `interface <- input, output <- core <- cli, nx`. Interface is the leaf;
+    // input resolves the config file and command line; output owns every
+    // render target; core does the measuring and owns the whole run; the
+    // command-line host only parses, prints, logs, and sets the exit code.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:codometer-interface",

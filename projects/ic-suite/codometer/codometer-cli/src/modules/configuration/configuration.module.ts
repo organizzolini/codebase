@@ -1,6 +1,5 @@
-import { ConfigurationListingModule } from "@codometer/core";
+import { RunModule } from "@codometer/core";
 import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
-import { RenderConfigurationModule } from "@codometer/output";
 import { Module } from "@nestjs/common";
 
 import { ConfigurationCommand } from "./configuration.command";
@@ -8,18 +7,13 @@ import { ConfigurationCommand } from "./configuration.command";
 /**
  * Wires the command that lists what a repository configures.
  *
- * Nothing but wiring. Reading the tree belongs to `@codometer/core` and
- * rendering what it found to `@codometer/output`; this module hands the
- * command the two it needs.
+ * Nothing but wiring. Reading the tree and rendering what it found belong to
+ * `@codometer/core`; this module hands the command the run it asks for.
  */
 @Module({
   controllers: [],
   exports: [ConfigurationCommand],
-  imports: [
-    CodometerConfigurationModule,
-    ConfigurationListingModule,
-    RenderConfigurationModule,
-  ],
+  imports: [CodometerConfigurationModule, RunModule],
   providers: [ConfigurationCommand],
 })
 export class ConfigurationModule {}

@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { EvaluatedLimit, TargetMetricIndex } from "../limits/limits.types";
+import type {
+  EvaluatedLimit,
+  TargetMetricIndex,
+} from "../../../limits/limits.types";
 import type { ReportFailure } from "@codometer/interface";
 
 /** Arguments accepted when building the report from one measurement. */

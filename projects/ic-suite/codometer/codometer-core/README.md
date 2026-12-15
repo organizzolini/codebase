@@ -6,6 +6,8 @@ Codometer's analysis, in one package. It parses every language a repository hold
 
 It is one package rather than several because its parts only ever run together. Discovery, size, customization, and limits are a handful of files that never import another, and the language analyzers feed the measurement that a run is had to join, so that join lives here rather than in the command-line host that used to hold it.
 
+The run lives here too. `run/` resolves the configuration, measures, renders through `@codometer/output`, and writes, for `measure`, `changes`, and `configuration` alike. It takes the working directory as an argument and never logs; `@codometer/cli` logs what it returns, prints, and sets the exit code.
+
 ## Test
 
 ```bash

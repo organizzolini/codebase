@@ -520,7 +520,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-interface"] },
         kind: "forbid",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The interface package is the leaf: it holds what a user writes, is handed, and sees, and imports nothing in the toolchain.",
         name: "codometer-interface-is-a-leaf",
         to: { id: ["!(configuration|testing)"] },
       },
@@ -528,7 +528,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-input"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The input package resolves the config file and the command line over the interface, and reaches nothing above it.",
         name: "codometer-input-layer",
         to: {
           tags: [
@@ -542,7 +542,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-core"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The core package holds every analysis and the whole run: it reads the interface, the input, and the output it renders and writes through, and never reaches the hosts above it.",
         name: "codometer-core-layer",
         to: {
           tags: [
@@ -560,7 +560,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-output"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The output package owns every render target, including report diffing, reads only the interface, and never reaches core or the hosts above it.",
         name: "codometer-output-layer",
         to: {
           tags: [
@@ -575,7 +575,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-cli"] },
         kind: "allow",
         message:
-          "The codometer chain is the ic-suite five-layer spine: `core <- configuration <- measurement <- output <- cli`. Core is the contracts leaf, configuration resolves the config file and the command line, measurement counts, output owns every render target including report diffing, and the command-line host composes all of them.",
+          "The codometer chain points one way: `interface <- input, output <- core <- cli, nx`. The command-line host only parses options, prints, logs, and sets the exit code over the four packages below it; the run itself is core's.",
         name: "codometer-cli-layer",
         to: {
           tags: [
@@ -593,7 +593,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-nx"] },
         kind: "allow",
         message:
-          "The codometer Nx plugin sits on top of the spine `core <- configuration <- measurement <- output <- cli`, so `@nx/devkit` never reaches a package that measures a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The codometer Nx plugin sits on top of the spine `interface <- input, output <- core <- cli, nx`, so `@nx/devkit` never reaches a package that measures a codebase. Nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "codometer-nx-layer",
         to: {
           tags: [

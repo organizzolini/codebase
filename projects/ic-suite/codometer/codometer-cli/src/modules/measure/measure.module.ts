@@ -1,10 +1,4 @@
-import {
-  MeasureModule as CodometerMeasureModule,
-  DestinationsModule,
-  ReportModule,
-} from "@codometer/core";
-import { ConfigurationModule } from "@codometer/input";
-import { DeliveryModule } from "@codometer/output";
+import { RunModule } from "@codometer/core";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -12,23 +6,15 @@ import { LoggerModule } from "@codebase/observability";
 import { MeasureCommand } from "./measure.command";
 
 /**
- * NestJS module wiring the measure command to its layers.
+ * NestJS module wiring the measure command to the run.
  *
- * Only wiring. Configuration reads the command line and file, measurement
- * counts, and output resolves, builds, and delivers reports. The command sets
- * the exit code.
+ * Only wiring. Core resolves, measures, and delivers the run; the command
+ * parses its options, logs what the run found, and sets the exit code.
  */
 @Module({
   controllers: [],
   exports: [MeasureCommand],
-  imports: [
-    CodometerMeasureModule,
-    ConfigurationModule,
-    DeliveryModule,
-    DestinationsModule,
-    LoggerModule,
-    ReportModule,
-  ],
+  imports: [LoggerModule, RunModule],
   providers: [MeasureCommand],
 })
 export class MeasureModule {}

@@ -1,18 +1,6 @@
-import path from "node:path";
-
-import {
-  DestinationsService,
-  MeasureService,
-  ReportService,
-} from "@codometer/core";
-import { ConfigurationModule, ConfigurationService } from "@codometer/input";
-import {
-  buildCodeStatistics,
-  throwUnknown,
-} from "@codometer/interface/testing";
-import { DeliveryService } from "@codometer/output";
+import { RunService } from "@codometer/core";
+import { throwUnknown } from "@codometer/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
-import { Test } from "@nestjs/testing";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -24,20 +12,14 @@ import { MeasureCommand } from "./measure.command";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { EvaluatedLimit, MeasureArguments } from "@codometer/core";
 import type {
-  MeasureCommandOptions,
-  ResolvedCodometerConfiguration,
-  ResolvedCodometerInput,
-  ResolvedCodometerLimit,
-} from "@codometer/input";
-import type {
-  JsonService,
-  MarkdownService,
-  ResolvedMarkdownDestination,
-} from "@codometer/output";
-
-const statistics = buildCodeStatistics();
+  EvaluatedLimit,
+  MeasureFindings,
+  MeasurementRun,
+  MeasurementStart,
+  RunPlan,
+} from "@codometer/core";
+import type { MeasureCommandOptions } from "@codometer/input";
 
 /** Builds a limit that came out over its value. */
 function buildBreach(severity: EvaluatedLimit["severity"]): EvaluatedLimit {
@@ -52,113 +34,66 @@ function buildBreach(severity: EvaluatedLimit["severity"]): EvaluatedLimit {
   };
 }
 
-/** Builds a resolved configuration with the given output destinations. */
-function buildConfiguration(
-  outputs: ResolvedCodometerConfiguration["outputs"] = [],
-): ResolvedCodometerConfiguration {
+/** Builds what a measurement found, with nothing to log by default. */
+function buildFindings(found: Partial<MeasureFindings> = {}): MeasureFindings {
   return {
-    custom: [],
-    defaultInput: undefined,
-    exclude: ["**/node_modules/**"],
-    excludeFrom: [],
-    format: "markdown",
-    inputs: [
-      {
-        analyses: ["language"],
-        compression: "none",
-        directory: ".",
-        exclude: [],
-        include: ["**/*"],
-        name: "codebase",
-      },
-    ],
-    limits: [],
-    outputs,
-    python: { command: "python3" },
+    breachCount: 0,
+    failing: [],
+    failures: [],
+    inputCount: 0,
+    stalePaths: [],
+    warnings: [],
+    ...found,
   };
 }
 
-const markdownOutput = {
-  custom: [],
-  description: undefined,
-  endMarker: "<!-- codometer:end -->",
-  path: "README.md",
-  startMarker: "<!-- codometer:start -->",
-  type: "markdown" as const,
-  write: undefined,
-};
+/** Builds a measurement that passed, unless told otherwise. */
+function buildRun(found: Partial<MeasurementRun> = {}): MeasurementRun {
+  return { failed: false, findings: buildFindings(), report: "", ...found };
+}
 
-const jsonOutput = {
-  custom: [],
-  indentation: 2,
-  path: "codometer-report.json",
-  type: "json" as const,
-};
-
-const customStatistic = {
-  color: "7c3aed",
-  comment: undefined,
-  group: "conventions" as const,
-  label: "Comment Budget",
-  patterns: [],
-};
-
-/**
- * Resolves the real configuration service, since its flag reader is not exported.
- */
-async function buildConfigurationService(): Promise<ConfigurationService> {
-  const module = await Test.createTestingModule({
-    imports: [ConfigurationModule],
-  }).compile();
-
-  return module.resolve(ConfigurationService);
+/** Builds a plan ready to measure, writing the given files. */
+function buildStart(outputPaths: string[] = []): MeasurementStart {
+  return {
+    configurationPath: "codometer.config.ts",
+    plan: createMock<RunPlan>({ outputPaths }),
+    rejection: undefined,
+  };
 }
 
 /** What the MeasureCommand is built with. */
 const DEPENDENCIES = {
-  mocks: [ConfigurationService, MeasureService, DeliveryService],
-  providers: [
-    { provide: ReportService, useValue: new ReportService() },
-    { provide: DestinationsService, useValue: new DestinationsService() },
-  ],
+  mocks: [RunService],
 } satisfies TestingModuleOptions;
 
 describe(MeasureCommand, () => {
-  let configurationService: ConfigurationService;
-  let measureService: MeasureService;
+  let runService: RunService;
   let loggerService: LoggerService;
-  let jsonService: JsonService;
-  let markdownService: MarkdownService;
   let command: MeasureCommand;
   let output: CapturedOutput;
   let readExitCode: () => typeof process.exitCode;
 
-  /** Builds a command whose measurement and output are mocked. */
+  /** Builds a command over the mocked run. */
   function buildCommand(): MeasureCommand {
-    return new MeasureCommand(
-      configurationService,
-      measureService,
-      new DeliveryService(jsonService, markdownService),
-      new ReportService(),
-      new DestinationsService(),
-      loggerService,
-    );
+    return new MeasureCommand(runService, loggerService);
   }
 
-  /** Runs the command over the mocked configuration. */
+  /** Runs the command over the mocked run. */
   async function run(options: MeasureCommandOptions = {}): Promise<void> {
     await buildCommand().run([], { config: "codometer.config.ts", ...options });
   }
 
-  /** Reports the limits the measurement found breached. */
-  function measured(limits: EvaluatedLimit[]): void {
-    vi.mocked(measureService.measure).mockReturnValue({
-      failures: [],
-      indexes: new Map(),
-      inputs: [],
-      limits,
-      statistics,
-    });
+  /** Records every message the logger is given, in the order it was given. */
+  function recordLogs(): string[] {
+    const messages: string[] = [];
+
+    for (const level of ["debug", "error", "info", "warn"] as const) {
+      vi.mocked(loggerService[level]).mockImplementation((message) => {
+        messages.push(`${level}: ${message}`);
+      });
+    }
+
+    return messages;
   }
 
   beforeAll(async () => {
@@ -168,23 +103,14 @@ describe(MeasureCommand, () => {
     ));
   });
 
-  beforeEach(async () => {
+  beforeEach(() => {
     readExitCode = captureExitCode();
     process.exitCode = 0;
-    configurationService = await buildConfigurationService();
-    measureService = createMock<MeasureService>();
+    runService = createMock<RunService>();
     loggerService = createMock<LoggerService>();
-    jsonService = createMock<JsonService>();
-    markdownService = createMock<MarkdownService>();
     output = captureOutput();
-    vi.spyOn(configurationService, "loadConfiguration").mockResolvedValue(
-      buildConfiguration(),
-    );
-    measured([]);
-    vi.mocked(jsonService.render).mockReturnValue("{}\n");
-    vi.mocked(jsonService.sync).mockReturnValue(true);
-    vi.mocked(markdownService.renderBlock).mockReturnValue("block");
-    vi.mocked(markdownService.sync).mockReturnValue(true);
+    vi.mocked(runService.planMeasurement).mockResolvedValue(buildStart());
+    vi.mocked(runService.runMeasurement).mockReturnValue(buildRun());
   });
 
   it("resolves with its dependencies", async () => {
@@ -203,89 +129,60 @@ describe(MeasureCommand, () => {
         config: "codometer.config.ts",
       });
 
-      expect(configurationService.loadConfiguration).toHaveBeenNthCalledWith(
+      expect(runService.planMeasurement).toHaveBeenNthCalledWith(
         1,
-        { configurationPath: "/a/codometer.config.ts" },
+        { config: "/a/codometer.config.ts" },
+        "/a",
       );
-      expect(configurationService.loadConfiguration).toHaveBeenNthCalledWith(
+      expect(runService.planMeasurement).toHaveBeenNthCalledWith(
         2,
-        { configurationPath: "/b/codometer.config.ts" },
-      );
-      expect(measureService.measure).toHaveBeenNthCalledWith(
-        1,
-        expect.objectContaining({ workingDirectory: "/a" }),
-      );
-      expect(measureService.measure).toHaveBeenNthCalledWith(
-        2,
-        expect.objectContaining({ workingDirectory: "/b" }),
+        { config: "/b/codometer.config.ts" },
+        "/b",
       );
       expect(readExitCode()).toBe(0);
     });
 
-    it("fails the run when one directory breaches a limit but still measures the rest", async () => {
-      vi.mocked(measureService.measure)
-        .mockReturnValueOnce({
-          failures: [],
-          indexes: new Map(),
-          inputs: [],
-          limits: [buildBreach("fail")],
-          statistics,
-        })
-        .mockReturnValueOnce({
-          failures: [],
-          indexes: new Map(),
-          inputs: [],
-          limits: [],
-          statistics,
-        });
+    it("leaves a run that names no --config to refuse itself", async () => {
+      await buildCommand().run(["/a"], {});
+
+      expect(runService.planMeasurement).toHaveBeenCalledExactlyOnceWith(
+        {},
+        "/a",
+      );
+    });
+
+    it("fails the run when one directory fails but still measures the rest", async () => {
+      vi.mocked(runService.runMeasurement)
+        .mockReturnValueOnce(buildRun({ failed: true, report: "Breached" }))
+        .mockReturnValueOnce(buildRun());
 
       await buildCommand().run(["/a", "/b"], {
         check: "limits",
         config: "codometer.config.ts",
       });
 
-      expect(measureService.measure).toHaveBeenCalledTimes(2);
+      expect(runService.runMeasurement).toHaveBeenCalledTimes(2);
       expect(readExitCode()).toBe(1);
     });
 
     it("prints a verdict and the failing lines for each directory", async () => {
-      vi.mocked(measureService.measure)
-        .mockReturnValueOnce({
-          failures: [],
-          indexes: new Map(),
-          inputs: [],
-          limits: [buildBreach("fail")],
-          statistics,
-        })
-        .mockReturnValueOnce({
-          failures: [],
-          indexes: new Map(),
-          inputs: [],
-          limits: [],
-          statistics,
-        });
+      vi.mocked(runService.runMeasurement)
+        .mockReturnValueOnce(
+          buildRun({ failed: true, report: "Breached size: measured 2" }),
+        )
+        .mockReturnValueOnce(buildRun());
 
       await buildCommand().run(["/a", "/b"], {
         check: "limits",
         config: "codometer.config.ts",
       });
 
-      const verdicts = JSON.parse(
-        output.stdout().trim().split("\n").at(-1) ?? "",
-      ) as {
-        directory: string;
-        ok: boolean;
-        report: string;
-      }[];
-
       expect(
-        verdicts.map(({ directory, ok }) => ({ directory, ok })),
+        JSON.parse(output.stdout().trim().split("\n").at(-1) ?? ""),
       ).toStrictEqual([
-        { directory: "/a", ok: false },
-        { directory: "/b", ok: true },
+        { directory: "/a", ok: false, report: "Breached size: measured 2" },
+        { directory: "/b", ok: true, report: "" },
       ]);
-      expect(verdicts[0]?.report).toContain("Breached");
-      expect(verdicts[1]?.report).toBe("");
     });
 
     it("prints no verdict for a single directory, keeping standard output for its report", async () => {
@@ -295,7 +192,7 @@ describe(MeasureCommand, () => {
     });
 
     it("fails the run when a measurement throws and still measures the rest", async () => {
-      vi.mocked(measureService.measure).mockImplementationOnce(() => {
+      vi.mocked(runService.runMeasurement).mockImplementationOnce(() => {
         throw new Error("empty target");
       });
 
@@ -303,7 +200,7 @@ describe(MeasureCommand, () => {
         config: "codometer.config.ts",
       });
 
-      expect(measureService.measure).toHaveBeenCalledTimes(2);
+      expect(runService.runMeasurement).toHaveBeenCalledTimes(2);
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Failed to measure /a",
@@ -313,7 +210,7 @@ describe(MeasureCommand, () => {
     });
 
     it("reports a thrown non-Error as a plain string", async () => {
-      vi.mocked(measureService.measure).mockImplementationOnce(() => {
+      vi.mocked(runService.runMeasurement).mockImplementationOnce(() => {
         throwUnknown("not an Error");
       });
 
@@ -325,379 +222,104 @@ describe(MeasureCommand, () => {
         { reason: "not an Error" },
       );
     });
+  });
 
-    it("still refuses a run that names no --config", async () => {
-      await buildCommand().run(["/a"], {});
+  describe("the working directory", () => {
+    it("measures the process's working directory when none is named", async () => {
+      await run();
 
-      expect(measureService.measure).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
+      expect(runService.planMeasurement).toHaveBeenCalledExactlyOnceWith(
+        { config: "codometer.config.ts" },
+        process.cwd(),
+      );
+      expect(loggerService.debug).toHaveBeenCalledWith(
+        "🚀 Started the measurement run",
+        undefined,
+        { directory: process.cwd() },
+      );
     });
   });
 
-  describe("the command line", () => {
-    it("refuses an unknown --check value and never measures", async () => {
-      await run({ check: "bogus" });
+  describe("a refusal", () => {
+    it("logs a refused command line, measures nothing, and fails", async () => {
+      vi.mocked(runService.planMeasurement).mockResolvedValue({
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: { kind: "command-line", reasons: ["bad --check"] },
+      });
 
-      expect(measureService.measure).not.toHaveBeenCalled();
+      await run();
+
+      expect(runService.runMeasurement).not.toHaveBeenCalled();
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Rejected the command line",
         undefined,
-        expect.objectContaining({
-          reasons: [expect.stringContaining('does not accept "bogus"')],
-        }),
+        { reasons: ["bad --check"] },
       );
     });
 
-    it("refuses --check reports together with --output-json", async () => {
-      await run({ check: "reports", outputJson: true });
+    it("logs a refused configuration with its reason, and fails", async () => {
+      vi.mocked(runService.planMeasurement).mockResolvedValue({
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: { kind: "configuration", reason: "malformed" },
+      });
 
-      expect(measureService.measure).not.toHaveBeenCalled();
+      await run();
+
+      expect(runService.runMeasurement).not.toHaveBeenCalled();
       expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "📊 Rejected the configuration",
+        undefined,
+        { reason: "malformed" },
+      );
     });
 
-    it("refuses a run that names no --config, naming the flag", async () => {
-      await buildCommand().run([], {});
+    it("logs the configuration it read before refusing the command line", async () => {
+      const messages = recordLogs();
 
-      expect(configurationService.loadConfiguration).not.toHaveBeenCalled();
-      expect(measureService.measure).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-      expect(loggerService.error).toHaveBeenCalledTimes(1);
+      vi.mocked(runService.planMeasurement).mockResolvedValue({
+        configurationPath: "codometer.config.ts",
+        plan: undefined,
+        rejection: { kind: "command-line", reasons: ["--output-json"] },
+      });
+
+      await run();
+
+      expect(messages).toStrictEqual([
+        "debug: 🚀 Started the measurement run",
+        "debug: 🗂️ Loaded the configuration",
+        "error: 📊 Rejected the command line",
+      ]);
+    });
+
+    it("reports the reasons of a refusal as the directory's verdict", async () => {
+      vi.mocked(runService.planMeasurement).mockResolvedValue({
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: { kind: "command-line", reasons: ["one", "two"] },
+      });
+
+      await buildCommand().run(["/a", "/b"], {});
+
       expect(
-        JSON.stringify(vi.mocked(loggerService.error).mock.calls[0]),
-      ).toContain("--config is required");
-    });
-
-    it("loads exactly the configuration it was named", async () => {
-      await run({ config: "configuration/codometer.config.ts" });
-
-      expect(configurationService.loadConfiguration).toHaveBeenCalledWith({
-        configurationPath: "configuration/codometer.config.ts",
-      });
-    });
-
-    it("refuses a configuration nothing can read", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockRejectedValue(
-        new Error("malformed configuration"),
-      );
-
-      await run();
-
-      expect(measureService.measure).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "📊 Rejected the configuration",
-        undefined,
-        { reason: "malformed configuration" },
-      );
-    });
-
-    it("reports a non-Error thrown value as a plain string", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockImplementation(
-        () => {
-          throwUnknown("not an Error");
-        },
-      );
-
-      await run();
-
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "📊 Rejected the configuration",
-        undefined,
-        { reason: "not an Error" },
-      );
-    });
-
-    it("refuses a bare --output-json when the configuration names no json output", async () => {
-      await run({ outputJson: true });
-
-      expect(measureService.measure).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "📊 Rejected the command line",
-        undefined,
-        expect.objectContaining({
-          reasons: [expect.stringContaining("--output-json needs a path")],
-        }),
-      );
-    });
-
-    it("refuses an unknown --format value", async () => {
-      await run({ format: "yaml" });
-
-      expect(measureService.measure).not.toHaveBeenCalled();
-      expect(readExitCode()).toBe(1);
-    });
-  });
-
-  describe("--inputs", () => {
-    it("replaces every configured input with the given globs", async () => {
-      await run({ inputs: ["dist/**/*.js", "!dist/**/*.map.js"] });
-
-      expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining<Partial<MeasureArguments>>({
-          configuration: expect.objectContaining<
-            Partial<ResolvedCodometerConfiguration>
-          >({
-            inputs: [
-              expect.objectContaining<Partial<ResolvedCodometerInput>>({
-                analyses: ["language"],
-                include: ["dist/**/*.js", "!dist/**/*.map.js"],
-              }),
-            ],
-          }),
-        }),
-      );
-    });
-
-    it("leaves the configured inputs alone when the flag is never passed", async () => {
-      await run();
-
-      expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining<Partial<MeasureArguments>>({
-          configuration: expect.objectContaining<
-            Partial<ResolvedCodometerConfiguration>
-          >({
-            inputs: buildConfiguration().inputs,
-          }),
-        }),
-      );
-    });
-  });
-
-  describe("which inputs a check measures", () => {
-    const compiledInput: ResolvedCodometerInput = {
-      analyses: ["size"],
-      compression: "gzip",
-      directory: ".",
-      exclude: [],
-      include: ["dist/**/*.js"],
-      name: "compiled",
-    };
-
-    const sourceLimit: ResolvedCodometerLimit = {
-      label: "Comments",
-      metric: "custom.Comments",
-      severity: "fail",
-      value: 0,
-    };
-    const buildLimit: ResolvedCodometerLimit = {
-      label: "Size",
-      metric: "compiled.size",
-      severity: "fail",
-      value: 10,
-    };
-
-    /** A configuration with the source tree and a build, each with a limit. */
-    function buildTwoInputs(): ResolvedCodometerConfiguration {
-      const configuration = buildConfiguration();
-
-      return {
-        ...configuration,
-        defaultInput: "codebase",
-        inputs: [...configuration.inputs, compiledInput],
-        limits: [sourceLimit, buildLimit],
-      };
-    }
-
-    beforeEach(() => {
-      vi.spyOn(configurationService, "loadConfiguration").mockResolvedValue(
-        buildTwoInputs(),
-      );
-    });
-
-    it("measures only the source tree for --check limits, leaving out a build and its limits", async () => {
-      await run({ check: "limits" });
-
-      expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining<Partial<MeasureArguments>>({
-          configuration: expect.objectContaining<
-            Partial<ResolvedCodometerConfiguration>
-          >({
-            inputs: buildConfiguration().inputs,
-            limits: [sourceLimit],
-          }),
-        }),
-      );
-    });
-
-    it.each([["weigh"], ["limits,weigh"], [undefined]])(
-      "measures every input for --check %s",
-      async (check) => {
-        await run({ check });
-
-        expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
-          expect.objectContaining<Partial<MeasureArguments>>({
-            configuration: expect.objectContaining<
-              Partial<ResolvedCodometerConfiguration>
-            >({
-              inputs: buildTwoInputs().inputs,
-              limits: buildTwoInputs().limits,
-            }),
-          }),
-        );
-      },
-    );
-
-    it("keeps an unqualified limit on the default input when scoping to the source tree", async () => {
-      await run({ check: "limits" });
-
-      expect(measureService.measure).toHaveBeenCalledWith(
-        expect.objectContaining<Partial<MeasureArguments>>({
-          configuration: expect.objectContaining<
-            Partial<ResolvedCodometerConfiguration>
-          >({
-            limits: [expect.objectContaining({ metric: "custom.Comments" })],
-          }),
-        }),
-      );
-    });
-  });
-
-  describe("--format", () => {
-    it("prints the badges when the run touches no file", async () => {
-      await run();
-
-      expect(output.stdout()).toBe("block\n");
-    });
-
-    it("falls back to the resolved configuration's format when omitted", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue({
-        ...buildConfiguration(),
-        format: "json",
-      });
-
-      await run();
-
-      expect(jsonService.render).toHaveBeenCalledWith({
-        indentation: 2,
-        report: { failures: [], targets: [] },
-      });
-    });
-
-    it("prints what --format asked for over the configured value", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue({
-        ...buildConfiguration(),
-        format: "json",
-      });
-
-      await run({ format: "markdown" });
-
-      expect(output.stdout()).toBe("block\n");
-      expect(jsonService.render).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("--output-json and --output-markdown", () => {
-    it("writes the badge block where --output-markdown named", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([markdownOutput]),
-      );
-
-      await run({ outputMarkdown: true });
-
-      expect(markdownService.sync).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining<
-          Partial<Parameters<MarkdownService["sync"]>[0]>
-        >({
-          destination: expect.objectContaining<
-            Partial<ResolvedMarkdownDestination>
-          >({
-            path: path.resolve(process.cwd(), "README.md"),
-          }),
-        }),
-      );
-    });
-
-    it("writes the report where --output-json named, without writing markdown too", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([jsonOutput, markdownOutput]),
-      );
-
-      await run({ outputJson: true });
-
-      expect(jsonService.sync).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ indentation: 2 }),
-      );
-      expect(markdownService.sync).not.toHaveBeenCalled();
-    });
-
-    it("produces only the sink the command line named", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([jsonOutput, markdownOutput]),
-      );
-
-      await run({ format: "json", outputJson: true });
-
-      expect(output.stdout()).toBe("{}\n");
-      expect(jsonService.sync).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ indentation: 2 }),
-      );
-      expect(markdownService.sync).not.toHaveBeenCalled();
-    });
-
-    // The regression this exists for: `--output-json` alone used to make the
-    // console fall back to the empty default markdown destination, silently
-    // dropping every configured custom counter's badge and instance section.
-    it("keeps a configured custom counter in the console badges when only --output-json was passed", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([
-          jsonOutput,
-          { ...markdownOutput, custom: [customStatistic] },
-        ]),
-      );
-
-      await run({ outputJson: true });
-
-      expect(markdownService.renderBlock).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining<
-          Partial<Parameters<MarkdownService["renderBlock"]>[0]>
-        >({
-          destination: expect.objectContaining<
-            Partial<ResolvedMarkdownDestination>
-          >({ custom: [customStatistic] }),
-        }),
-      );
-    });
-
-    it("names a stale report the run was checking", async () => {
-      vi.mocked(jsonService.sync).mockReturnValue(false);
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([jsonOutput]),
-      );
-
-      await run({ check: "reports" });
-
-      expect(readExitCode()).toBe(1);
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "📊 Found stale reports",
-        undefined,
-        expect.objectContaining({
-          paths: [expect.stringContaining("codometer-report.json")],
-        }),
-      );
+        JSON.parse(output.stdout().trim().split("\n").at(-1) ?? ""),
+      ).toStrictEqual([
+        { directory: "/a", ok: false, report: "one\ntwo" },
+        { directory: "/b", ok: false, report: "one\ntwo" },
+      ]);
     });
   });
 
   describe("what it excludes from measurement", () => {
-    it("keeps every file it writes out of what it measures", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([jsonOutput]),
-      );
-
-      await run({ outputJson: true });
-
-      expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ outputPaths: ["codometer-report.json"] }),
-      );
-    });
-
     it("says on the console which files it left out", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration([jsonOutput]),
+      vi.mocked(runService.planMeasurement).mockResolvedValue(
+        buildStart(["codometer-report.json"]),
       );
 
-      await run({ outputJson: true });
+      await run();
 
       expect(loggerService.info).toHaveBeenCalledWith(
         "📊 Excluded the files codometer writes from what it measures",
@@ -719,9 +341,16 @@ describe(MeasureCommand, () => {
 
   describe("what it reports", () => {
     it("reports a warn breach without touching the exit code", async () => {
-      measured([buildBreach("warn")]);
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({
+          findings: buildFindings({
+            breachCount: 1,
+            warnings: [buildBreach("warn")],
+          }),
+        }),
+      );
 
-      await run({ check: "limits" });
+      await run();
 
       expect(readExitCode()).toBe(0);
       expect(loggerService.warn).toHaveBeenCalledWith(
@@ -731,93 +360,129 @@ describe(MeasureCommand, () => {
       );
     });
 
-    it("fails a run that gates limits on a failing breach", async () => {
-      measured([buildBreach("fail")]);
-
-      await run({ check: "limits" });
-
-      expect(readExitCode()).toBe(1);
-    });
-
-    it("fails a run that weighs on a failing breach in a declared input, and not one that only checks limits", async () => {
-      measured([{ ...buildBreach("fail"), target: "compiled" }]);
-
-      await run({ check: "limits" });
-
-      expect(readExitCode()).toBe(0);
-
-      await run({ check: "weigh" });
-
-      expect(readExitCode()).toBe(1);
-    });
-
-    it("does not fail a weigh run on a failing breach in the source tree", async () => {
-      measured([buildBreach("fail")]);
-
-      await run({ check: "weigh" });
-
-      expect(readExitCode()).toBe(0);
-    });
-
-    it("fails a run that checks both on a breach in either", async () => {
-      measured([{ ...buildBreach("fail"), target: "compiled" }]);
-
-      await run({ check: "limits,weigh" });
-
-      expect(readExitCode()).toBe(1);
-    });
-
-    it("does not fail a run that gates nothing on a failing breach", async () => {
-      measured([buildBreach("fail")]);
+    it("reports a failing breach and fails the run when the run says so", async () => {
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({
+          failed: true,
+          findings: buildFindings({
+            breachCount: 1,
+            failing: [buildBreach("fail")],
+          }),
+        }),
+      );
 
       await run();
-
-      expect(readExitCode()).toBe(0);
-    });
-
-    it("reports what it could not measure and fails a gating run", async () => {
-      vi.mocked(measureService.measure).mockReturnValue({
-        failures: [{ kind: "input", reason: "gone", subject: "compiled" }],
-        indexes: new Map(),
-        inputs: [],
-        limits: [],
-        statistics,
-      });
-
-      await run({ check: "limits" });
 
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
-        "📊 Failed to measure part of the run",
+        "📊 Breached a failing limit",
         undefined,
-        { failures: [{ kind: "input", reason: "gone", subject: "compiled" }] },
+        { limits: [buildBreach("fail")] },
       );
     });
 
-    it("reports what it could not measure without failing a bare run", async () => {
-      vi.mocked(measureService.measure).mockReturnValue({
-        failures: [{ kind: "input", reason: "gone", subject: "compiled" }],
-        indexes: new Map(),
-        inputs: [],
-        limits: [],
-        statistics,
-      });
+    it("reports what it could not measure", async () => {
+      const failures = [
+        { kind: "input" as const, reason: "gone", subject: "compiled" },
+      ];
+
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({ findings: buildFindings({ failures }) }),
+      );
 
       await run();
 
-      expect(readExitCode()).toBe(0);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "📊 Failed to measure part of the run",
+        undefined,
+        { failures },
+      );
+    });
+
+    it("reports the stale reports it found", async () => {
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({
+          failed: true,
+          findings: buildFindings({ stalePaths: ["codometer-report.json"] }),
+        }),
+      );
+
+      await run();
+
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "📊 Found stale reports",
+        undefined,
+        { paths: ["codometer-report.json"] },
+      );
     });
 
     it("logs completion with the input count and breach count", async () => {
-      measured([buildBreach("warn")]);
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({
+          findings: buildFindings({ breachCount: 1, inputCount: 2 }),
+        }),
+      );
 
       await run();
 
       expect(loggerService.info).toHaveBeenCalledWith(
         "✅ Finished the measurement run",
         undefined,
-        { breachCount: 1, inputCount: 0 },
+        { breachCount: 1, inputCount: 2 },
       );
+    });
+  });
+
+  describe("the order of its logs", () => {
+    it("logs a full run in the order the run weighs it", async () => {
+      const messages = recordLogs();
+
+      vi.mocked(runService.planMeasurement).mockResolvedValue(
+        buildStart(["codometer-report.json"]),
+      );
+      vi.mocked(runService.runMeasurement).mockReturnValue(
+        buildRun({
+          failed: true,
+          findings: buildFindings({
+            breachCount: 2,
+            failing: [buildBreach("fail")],
+            failures: [{ kind: "input", reason: "gone", subject: "compiled" }],
+            stalePaths: ["codometer-report.json"],
+            warnings: [buildBreach("warn")],
+          }),
+        }),
+      );
+
+      await run();
+
+      expect(messages).toStrictEqual([
+        "debug: 🚀 Started the measurement run",
+        "debug: 🗂️ Loaded the configuration",
+        "info: 📊 Excluded the files codometer writes from what it measures",
+        "error: 📊 Failed to measure part of the run",
+        "error: 📊 Found stale reports",
+        "warn: 📊 Breached a warning limit",
+        "error: 📊 Breached a failing limit",
+        "info: ✅ Finished the measurement run",
+      ]);
+    });
+
+    it("logs the files it left out before it measures, so a throw keeps that line", async () => {
+      const messages = recordLogs();
+
+      vi.mocked(runService.planMeasurement).mockResolvedValue(
+        buildStart(["codometer-report.json"]),
+      );
+      vi.mocked(runService.runMeasurement).mockImplementation(() => {
+        throw new Error("empty target");
+      });
+
+      await expect(run()).rejects.toThrow("empty target");
+      expect(messages).toStrictEqual([
+        "debug: 🚀 Started the measurement run",
+        "debug: 🗂️ Loaded the configuration",
+        "info: 📊 Excluded the files codometer writes from what it measures",
+      ]);
     });
   });
 

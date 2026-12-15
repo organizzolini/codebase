@@ -1,58 +1,29 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
-
+import { RunService } from "@codometer/core";
 import { ConfigurationModule as CodometerConfigurationModule } from "@codometer/input";
-import {
-  ChangesService,
-  DocumentsService,
-  RenderFormatService,
-  RenderService,
-} from "@codometer/output";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ChangesCommand } from "./changes.command";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { MetricCollection, MetricRow } from "@codometer/output";
+import type { MetricCollection } from "@codometer/output";
 
-const row: MetricRow = {
-  baseValue: undefined,
-  breach: undefined,
-  empty: false,
-  label: "Compiled JavaScript",
-  limit: 2000,
-  measured: true,
-  name: "Compiled JavaScript.size",
-  project: "logger",
-  removed: false,
-  unit: "bytes",
-  value: 1000,
-};
-
-const collect = vi.fn<() => MetricCollection>(() => ({
-  failures: [],
-  rows: [row],
-}));
+const collection: MetricCollection = { failures: [], rows: [] };
 
 /** What the ChangesCommand is built with. */
 const DEPENDENCIES = {
   imports: [CodometerConfigurationModule],
-  providers: [
-    DocumentsService,
-    RenderFormatService,
-    RenderService,
-    { provide: ChangesService, useValue: { collect } },
-  ],
+  mocks: [RunService],
 } satisfies TestingModuleOptions;
 
 describe(ChangesCommand, () => {
   let command: ChangesCommand;
   let logger: LoggerService;
+  let runService: RunService;
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(
@@ -62,10 +33,12 @@ describe(ChangesCommand, () => {
 
     command = instance;
     logger = await module.resolve(LoggerService);
+    runService = module.get(RunService);
   });
 
-  afterEach(() => {
-    collect.mockClear();
+  beforeEach(() => {
+    vi.mocked(runService.collectChanges).mockReturnValue(collection);
+    vi.mocked(runService.emitChanges).mockResolvedValue();
   });
 
   it("resolves with its dependencies", async () => {
@@ -97,28 +70,27 @@ describe(ChangesCommand, () => {
     expect(command.parseDirectory(undefined)).toBe(process.cwd());
   });
 
-  it("prints the section when given no destination", async () => {
-    const output = captureOutput();
+  it("hands its options and the working directory to the run", async () => {
+    const options = { baseline: ".baseline", output: "section.md" };
 
-    await command.run([], {});
-    const printed = output.stdout();
+    await command.run([], options);
 
-    expect(printed).toContain("## ⏲️ Codometer");
+    expect(runService.collectChanges).toHaveBeenCalledExactlyOnceWith(
+      options,
+      process.cwd(),
+    );
+    expect(runService.emitChanges).toHaveBeenCalledExactlyOnceWith(
+      options,
+      collection,
+    );
   });
 
-  it("ignores a valueless baseline URL rather than rendering it as text", async () => {
-    const output = path.join(createTemporaryDirectory("changes"), "section.md");
+  it("logs how many rows and failures it collected, before it emits them", async () => {
+    vi.mocked(runService.collectChanges).mockReturnValue({
+      failures: [],
+      rows: [createMock<MetricCollection["rows"][number]>()],
+    });
 
-    // Commander reports `--baseline-url` with no value as `true`, without
-    // calling the option's parser.
-    await command.run([], { baselineUrl: true, output });
-
-    const written = readFileSync(output, "utf8");
-
-    expect(written).not.toContain("(true)");
-  });
-
-  it("logs how many rows and failures it collected", async () => {
     await command.run([], {});
 
     expect(logger.info).toHaveBeenCalledWith(
@@ -126,74 +98,8 @@ describe(ChangesCommand, () => {
       undefined,
       { failures: 0, rows: 1 },
     );
-  });
-
-  it("writes the section alone to an output file", async () => {
-    const output = path.join(createTemporaryDirectory("changes"), "section.md");
-
-    await command.run([], { output });
-
-    const written = readFileSync(output, "utf8");
-
-    expect(written).toContain("<!-- codometer-changes:start -->");
-    // With no baseline, nothing is compared, and the section says so.
-    expect(written).toContain("No `main` baseline was found");
-  });
-
-  it("splices the section into a markdown file, keeping its prose", async () => {
-    const markdown = path.join(
-      createTemporaryDirectory("changes"),
-      "description.md",
-    );
-    writeFileSync(markdown, "## 🌰 Summary\n\nProse.\n", "utf8");
-
-    await command.run([], { markdown });
-
-    const written = readFileSync(markdown, "utf8");
-
-    expect(written).toContain("## 🌰 Summary");
-    expect(written.indexOf("## 🌰 Summary")).toBeLessThan(
-      written.indexOf("## ⏲️ Codometer"),
-    );
-  });
-
-  it("replaces the section rather than appending on a second run", async () => {
-    const markdown = path.join(
-      createTemporaryDirectory("changes"),
-      "description.md",
-    );
-    writeFileSync(markdown, "## 🌰 Summary\n", "utf8");
-
-    await command.run([], { markdown });
-    await command.run([], { markdown });
-
-    const written = readFileSync(markdown, "utf8");
-
-    expect(written.split("<!-- codometer-changes:start -->")).toHaveLength(2);
-  });
-
-  it("passes the baseline through to collection", async () => {
-    await command.run([], {
-      baseline: ".baseline",
-      output: path.join(createTemporaryDirectory("changes"), "section.md"),
-    });
-
-    expect(collect).toHaveBeenCalledWith({
-      baselineDirectory: ".baseline",
-      workingDirectory: process.cwd(),
-    });
-  });
-
-  it("threads the baseline url into the rendered comparison", async () => {
-    const output = path.join(createTemporaryDirectory("changes"), "section.md");
-
-    await command.run([], {
-      baselineUrl: "https://example.test/actions/runs/1",
-      output,
-    });
-
-    expect(readFileSync(output, "utf8")).toContain(
-      "https://example.test/actions/runs/1",
+    expect(logger.info).toHaveBeenCalledBefore(
+      vi.mocked(runService.emitChanges),
     );
   });
 });

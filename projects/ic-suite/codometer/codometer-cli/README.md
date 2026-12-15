@@ -630,7 +630,8 @@ the flag table promises.
 
 | Package                                                  | Role                                                                                                                    |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`@codometer/cli`](README.md)                            | Measures the repository and writes the reports. Knows nothing about any particular repository                           |
+| [`@codometer/cli`](README.md)                            | Parses the command line, prints, logs, and sets the exit code. Knows nothing about any particular repository            |
+| [`@codometer/core`](../codometer-core/README.md)         | Measures the repository and runs everything behind `measure`, `changes`, and `configuration`                            |
 | [`@codometer/input`](../codometer-input/README.md)       | Reads `codometer.config.ts` and resolves exclusions, output destinations, custom statistics, and the Python interpreter |
 | [`@codometer/examples`](../codometer-examples/README.md) | A sample corpus with known contents and one runnable example per behavior above, each asserted by a test                |
 
