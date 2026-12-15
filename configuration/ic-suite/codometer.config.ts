@@ -144,7 +144,7 @@ const TREE_EXCLUSIONS = [
   "**/assets",
   "**/components/reui",
   "**/components/ui",
-  "**/configuration",
+  "configuration",
   "**/migrations",
 ];
 

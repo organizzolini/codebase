@@ -66,6 +66,28 @@ describe(TreeService, () => {
       ).toStrictEqual([{ directory: ".", measured: 3 }]);
     });
 
+    it("exempts a root-anchored folder but still judges one of the same name nested deeper", () => {
+      const configurationFiles = [
+        ...Array.from({ length: 3 }, (_, index) => `configuration/${index}.ts`),
+        ...Array.from(
+          { length: 3 },
+          (_, index) => `src/modules/configuration/${index}.ts`,
+        ),
+      ];
+
+      expect(
+        service.measureBreadth({
+          exclude: ["configuration"],
+          exempt: [],
+          exemptHolding: [],
+          files: configurationFiles,
+          maximum: 2,
+        }),
+      ).toStrictEqual([
+        { directory: "src/modules/configuration", measured: 3 },
+      ]);
+    });
+
     it("exempts a root named by a dot but still judges its descendants", () => {
       expect(
         service.measureBreadth({
