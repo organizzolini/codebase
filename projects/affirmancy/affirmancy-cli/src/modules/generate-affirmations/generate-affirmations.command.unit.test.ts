@@ -26,6 +26,7 @@ const moduleOptions = {
 /** A finished thread over two grammars that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
 function resultOf(threadId: string, exhausted: number): AffirmationGraphRun {
   return {
+    distinctness: { knownRepeats: [], rewrittenCount: 0, rounds: 1 },
     outcomes: [4, 3].map((keptCount, index) => ({
       attempts: index < exhausted ? 6 : 1,
       exhausted: index < exhausted,
@@ -172,6 +173,78 @@ describe(GenerateAffirmationsCommand, () => {
         "✅ Generated Astrology Planet / Venus (astrology-planet/venus): thread thread-2, 7 affirmations kept, 1 grammar exhausted, 4321 tokens (3000 input, 1321 output)",
         undefined,
         expect.objectContaining({ exhaustedGrammars: 1 }),
+      );
+    });
+
+    it("reports the lines rewritten for distinctness and the known repeats in the summary", async () => {
+      expect.hasAssertions();
+
+      graph.run.mockResolvedValue({
+        ...resultOf("thread-1", 0),
+        distinctness: {
+          knownRepeats: [{ texts: ["I am steady", "I am steady"] }],
+          rewrittenCount: 2,
+          rounds: 3,
+        },
+      });
+
+      await command.run([], { subject: ["mercury"] });
+
+      expect(built.logger.info).toHaveBeenCalledWith(
+        "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 7 affirmations kept, 2 rewritten for distinctness, 1 known repeat, 4321 tokens (3000 input, 1321 output)",
+        undefined,
+        expect.objectContaining({ threadId: "thread-1" }),
+      );
+    });
+
+    it("prints each known repeat group on one row, its lines joined, below the summary", async () => {
+      expect.hasAssertions();
+
+      input.generateAffirmationsInput.mockResolvedValue({
+        subjects: [mercury],
+      });
+      graph.run.mockResolvedValue({
+        ...resultOf("thread-1", 0),
+        distinctness: {
+          knownRepeats: [
+            { texts: ["I am steady", "I am steady"] },
+            { texts: ["I begin anew", "I begin anew"] },
+          ],
+          rewrittenCount: 0,
+          rounds: 4,
+        },
+      });
+
+      await command.run([], { subject: ["mercury"] });
+
+      const printed = built.logger.info.mock.calls.map(([message]) => message);
+      const summaryIndex = printed.findIndex(
+        (message) => typeof message === "string" && message.startsWith("✅"),
+      );
+
+      expect(printed.slice(summaryIndex + 1)).toStrictEqual([
+        '🔁 Stayed as written: "I am steady" / "I am steady"',
+        '🔁 Stayed as written: "I begin anew" / "I begin anew"',
+      ]);
+    });
+
+    it("prints nothing extra when there are no known repeats", async () => {
+      expect.hasAssertions();
+
+      input.generateAffirmationsInput.mockResolvedValue({
+        subjects: [mercury],
+      });
+      graph.run.mockResolvedValue(resultOf("thread-1", 0));
+
+      await command.run([], { subject: ["mercury"] });
+
+      expect(built.logger.info).toHaveBeenCalledTimes(2);
+      expect(built.logger.info).toHaveBeenLastCalledWith(
+        expect.stringMatching(
+          /^✅ Generated .*thread thread-1, 7 affirmations kept, 4321 tokens/,
+        ),
+        undefined,
+        expect.any(Object),
       );
     });
 

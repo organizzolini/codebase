@@ -125,7 +125,7 @@ describe(ModelService, () => {
     expect(inference.generateStructured).toHaveBeenCalledWith(
       "analytical",
       schema,
-      "hi",
+      { input: "hi" },
     );
   });
 });

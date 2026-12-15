@@ -18,7 +18,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   attempt is still billed. Both retry up to six attempts with exponential
   backoff of one to ten seconds, as the Python `tenacity` loop did, but only
   transient failures: HTTP 429 and 5xx, network and timeout errors, an
-  unparsable structured response, and blank generated text. Any other failure
+  unparsable or empty structured response, and blank generated text. Any other failure
   (a rejected key, exhausted credit, a bad request) is thrown at once. The
   model is built with `maxRetries: 0` because LangChain's own caller retries
   429 and 5xx six times by default, which would nest inside this loop. Each
@@ -48,7 +48,8 @@ imports `CheckpointerModule.forRoot({ project })`.
   free-model bounds, 20 requests a minute and 1,000 a day. It queues callers in
   order, makes them wait for a refilled token, and throws
   `DailyQuotaExhaustedError` once 1,000 requests went out in the last 24 hours.
-  Only embedding requests pass through it; chat calls do not.
+  Every request passes through it: each `generate` and `generateStructured`
+  attempt, and each embedding batch.
 - `checkpointer`: `CheckpointerModule.forRoot({ project })` (global, like
   `PostgresqlModule.forRoot`) provides `CheckpointerService`. It connects with
   `<PROJECT>_POSTGRES_*` through `postgresConnection` from

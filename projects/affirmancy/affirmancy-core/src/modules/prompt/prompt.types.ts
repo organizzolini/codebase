@@ -1,5 +1,12 @@
 // 🏷️ Types
 
+/** A subject facet: an image, lesson or tension to draw on. */
+export interface Facet {
+  readonly imagery: string;
+  readonly lesson: string;
+  readonly name: string;
+}
+
 /** A grammar as the prompts quote it, derived from its axis values. */
 export interface GrammarDescription {
   /** The examples joined with `; `, as the prompts quote them. */
@@ -12,6 +19,15 @@ export interface GrammarDescription {
   readonly specifiers: readonly string[];
 }
 
+/** The inputs of the facet matching prompt. */
+export interface PromptAssignFacetsInput {
+  readonly facets: readonly Facet[];
+  /** How many facets each grammar gets. */
+  readonly facetsPerGrammar: number;
+  readonly grammars: readonly PromptGrammar[];
+  readonly subject: PromptSubject;
+}
+
 /** The inputs of the document analysis prompt. */
 export interface PromptDocumentInput {
   readonly document: string;
@@ -21,6 +37,8 @@ export interface PromptDocumentInput {
 /** The inputs of the affirmation generation prompt. */
 export interface PromptGenerateAffirmationsInput {
   readonly documentAnalysis: string;
+  /** The facets this grammar's affirmations draw on, one affirmation each, in order. */
+  readonly facets: readonly Facet[];
   readonly grammar: PromptGrammar;
   readonly subject: PromptSubject;
 }
@@ -61,11 +79,41 @@ export interface PromptGrammarValue {
   readonly note: string;
 }
 
+/** The judge's inputs: the lines, numbered from 1 in order. */
+export interface PromptJudgeDistinctnessInput {
+  /** The lines to judge, each with its assigned facet when it has one. */
+  readonly lines: readonly {
+    readonly facetName?: string | undefined;
+    readonly text: string;
+  }[];
+  readonly subject: PromptSubject;
+}
+
 /** A LangChain chat message; an alias because it needs an index signature. */
 export type PromptMessage = Readonly<{
   content: string;
   role: "system" | "user";
 }>;
+
+/** The inputs of the rewrite prompt. */
+export interface PromptRewriteAffirmationInput {
+  readonly affirmations: readonly {
+    readonly id: string;
+    readonly text: string;
+  }[];
+  /** The facet to write from, or none to pick one used least. */
+  readonly assignedFacetName: string | undefined;
+  /** The other lines of the clash to avoid repeating, as their text. */
+  readonly avoid: readonly string[];
+  readonly documentAnalysis: string;
+  readonly facets: readonly Facet[];
+  /** How many lines each facet has, in facet order. */
+  readonly facetUsage: readonly { count: number; facetName: string }[];
+  readonly grammar: PromptGrammar;
+  /** The text of the line being rewritten. */
+  readonly replacing: string;
+  readonly subject: PromptSubject;
+}
 
 /** The inputs of the document prompts that read a research brief. */
 export interface PromptSourceAnalysisInput {
@@ -102,5 +150,13 @@ export interface PromptValidateGrammarInput {
 export interface PromptValidateSubjectInput {
   readonly affirmationText: string;
   readonly document: string;
+  readonly subject: PromptSubject;
+}
+
+/** The inputs of the facet writing prompt. */
+export interface PromptWriteFacetsInput {
+  readonly documentAnalysis: string;
+  /** How many facets the prompt asks for at least: one per line wanted. */
+  readonly linesWanted: number;
   readonly subject: PromptSubject;
 }

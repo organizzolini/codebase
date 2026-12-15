@@ -8,16 +8,21 @@ import {
 import { describeGrammar, renderTemplate } from "./prompt.utilities";
 
 import type {
+  Facet,
+  PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
   PromptGrammar,
+  PromptJudgeDistinctnessInput,
   PromptMessage,
+  PromptRewriteAffirmationInput,
   PromptSourceAnalysisInput,
   PromptSourcesInput,
   PromptSubject,
   PromptTemplate,
   PromptValidateGrammarInput,
   PromptValidateSubjectInput,
+  PromptWriteFacetsInput,
 } from "./prompt.types";
 
 /**
@@ -35,6 +40,16 @@ export class PromptService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Lists each facet with its number, imagery and lesson, in order. */
+  private describeFacets(facets: readonly Facet[]): string {
+    return facets
+      .map(
+        (facet, index) =>
+          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}`,
+      )
+      .join("\n\n");
+  }
 
   /** The placeholders a grammar fills, as the Python prompts named them. */
   private grammarValues(grammar: PromptGrammar): Record<string, string> {
@@ -88,6 +103,22 @@ export class PromptService {
     });
   }
 
+  /** Asks which facets each numbered grammar should get, matched by fit and spread by form. */
+  affirmationsAssignFacets(input: PromptAssignFacetsInput): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsAssignFacets, {
+      ...this.subjectValues(input.subject),
+      facets: this.describeFacets(input.facets),
+      facetsPerGrammar: String(input.facetsPerGrammar),
+      grammars: input.grammars
+        .map((grammar, index) => {
+          const { name, specifiers } = describeGrammar(grammar);
+
+          return `Grammar ${index + 1}: ${name}\nSpecifiers: ${specifiers.join(", ")}`;
+        })
+        .join("\n\n"),
+    });
+  }
+
   /** Asks for three affirmations in one grammar. */
   affirmationsGenerateAffirmations(
     input: PromptGenerateAffirmationsInput,
@@ -95,7 +126,9 @@ export class PromptService {
     return this.messages(PROMPT_TEMPLATES.affirmationsGenerateAffirmations, {
       ...this.subjectValues(input.subject),
       ...this.grammarValues(input.grammar),
+      affirmationCount: String(input.facets.length),
       documentAnalysis: input.documentAnalysis,
+      facets: this.describeFacets(input.facets),
     });
   }
 
@@ -117,6 +150,45 @@ export class PromptService {
       PROMPT_TEMPLATES.affirmationsGenerateDocumentFromSources,
       { ...this.subjectValues(input.subject), sources: input.sources },
     );
+  }
+
+  /** Asks which numbered affirmations repeat one core message, and which line of each group is the keeper. */
+  affirmationsJudgeDistinctness(
+    input: PromptJudgeDistinctnessInput,
+  ): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
+      ...this.subjectValues(input.subject),
+      affirmations: input.lines
+        .map(
+          ({ facetName, text }, index) =>
+            `- ${index + 1}${facetName === undefined ? "" : ` (facet: ${facetName})`}: ${text}`,
+        )
+        .join("\n"),
+    });
+  }
+
+  /** Asks for one clashing affirmation rewritten, with the facets, their usage and the wording to avoid. */
+  affirmationsRewriteAffirmation(
+    input: PromptRewriteAffirmationInput,
+  ): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsRewriteAffirmation, {
+      ...this.subjectValues(input.subject),
+      ...this.grammarValues(input.grammar),
+      affirmations: input.affirmations
+        .map(({ text }) => `- ${text}`)
+        .join("\n"),
+      avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
+      documentAnalysis: input.documentAnalysis,
+      facetDirection:
+        input.assignedFacetName === undefined
+          ? "Write from a facet used least so far."
+          : `Write from the facet "${input.assignedFacetName}": no other rewrite in this round draws on it.`,
+      facets: this.describeFacets(input.facets),
+      facetUsage: input.facetUsage
+        .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)
+        .join("\n"),
+      replacing: input.replacing,
+    });
   }
 
   /** Asks whether an affirmation matches its grammar. */
@@ -141,6 +213,15 @@ export class PromptService {
         document: input.document,
       },
     );
+  }
+
+  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
+  affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] {
+    return this.messages(PROMPT_TEMPLATES.affirmationsWriteFacets, {
+      ...this.subjectValues(input.subject),
+      documentAnalysis: input.documentAnalysis,
+      linesWanted: String(input.linesWanted),
+    });
   }
 
   /** The web search query for a subject. */

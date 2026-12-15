@@ -37,9 +37,30 @@ Analyze the results above and produce a concise research brief:
 
 Be concise.`,
   },
+  affirmationsAssignFacets: {
+    system: `You are a spiritual subject analyst. Match the facets of a subject to grammars, so that affirmations written from them read naturally and each says something different.
+Give every grammar exactly {facetsPerGrammar} facets. Each facet must be one that reads naturally in that grammar's form: its mood, voice, person, tense and polarity.
+Spread the facets evenly: every facet is used before any facet is used twice. A facet that goes to two grammars must go to grammars far apart in form, so the two lines cannot read as paraphrases of each other.
+Grammars and facets are numbered from 1. Return a JSON object with an "assignments" key: a list with one object per grammar, each with "grammarLabel" (the grammar's number) and "facetLabels" (the numbers of its {facetsPerGrammar} facets). Use numbers only.`,
+    user: `Grammars for "{subjectName}" ({typeName}):
+
+{grammars}
+
+---
+
+Facets of "{subjectName}" ({typeName}):
+
+{facets}
+
+---
+
+Assign exactly {facetsPerGrammar} facets to each grammar. Choose facets that read naturally in the grammar's form, use every facet before any facet is used twice, and when a facet is used twice give it to grammars far apart in form.
+
+Return a JSON object with an "assignments" key, as the system message describes.`,
+  },
   affirmationsGenerateAffirmations: {
     system: `You are an affirmation writer specializing in spirituality and personal growth.
-Generate exactly 3 affirmations for the given tarot card that match a specific grammatical form.
+Generate exactly {affirmationCount} affirmations for the given tarot card that match a specific grammatical form.
 Each affirmation must conform to the grammar's mood, voice, tense, aspect, person, number, polarity, and form.
 Each affirmation must be thematically connected to the card's meaning, symbolism, and spiritual lessons.
 Each affirmation must be 12 words or fewer — be concise and direct.
@@ -57,7 +78,7 @@ Grammar emoji: {grammarEmoji}
 
 ---
 
-Generate exactly 3 affirmations for "{subjectName}" that:
+Generate exactly {affirmationCount} affirmations for "{subjectName}" that:
 1. Match the grammatical form: {grammarName} ({grammarSpecifiers})
 2. Follow every grammar rule listed above — these are hard requirements, not suggestions
 3. Are thematically connected to {subjectName}'s meaning and symbolism
@@ -65,7 +86,12 @@ Generate exactly 3 affirmations for "{subjectName}" that:
 5. Are 12 words or fewer — be concise and direct
 6. Do not end with a period
 
-Return a JSON object with an "affirmations" key containing a list of exactly 3 affirmation strings.`,
+Write one affirmation for each facet below, in the order listed: the first affirmation draws on the first facet, the second on the second, and so on. Use vocabulary specific to each facet's imagery and lesson, and do not reuse another facet's imagery.
+
+Facets:
+{facets}
+
+Return a JSON object with an "affirmations" key containing a list of exactly {affirmationCount} affirmation strings.`,
   },
   affirmationsGenerateDocument: {
     system: `You are a reference document writer for spiritual subjects. Summarize a research brief into a flowing prose reference document.
@@ -113,6 +139,61 @@ The document should thoroughly cover these topics, weaving them together natural
 
 Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
   },
+  affirmationsJudgeDistinctness: {
+    system: `You are a distinctness judge. Find affirmations that say the same thing in different words: paraphrases.
+Two affirmations clash only when either could replace the other with nothing lost: the same image and the same lesson. Affirmations that share a theme, an archetype, a symbol or a key word, but each add their own image or lesson, do not clash. A line's planned facet, when it has one, is shown as "(facet: ...)" after its number; lines written for different facets clash only when they are true paraphrases.
+Most sets of affirmations about one subject have few or no clashes. A group of more than three affirmations is almost always a shared theme, not a clash, so look again before returning one.
+For each group, name the most vivid affirmation as the keeper; the others are the ones to reword.
+Return a JSON object with a "groups" key: a list of objects, each with "affirmationLabels" (the numbers of the group's affirmations), "keeperLabel" (the keeper's number, one of those numbers) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
+    user: `Affirmations for "{subjectName}" ({typeName}):
+
+{affirmations}
+
+---
+
+Which of these affirmations clash? Group only the ones that are paraphrases of each other, where either could replace the other with nothing lost, and name the most vivid affirmation of each group as its keeper. Affirmations that share only a theme, a symbol or a key word do not clash, and most sets have few or no clashes.
+
+Return a JSON object with a "groups" key, as the system message describes.`,
+  },
+  affirmationsRewriteAffirmation: {
+    system: `You are an affirmation writer specializing in spirituality and personal growth.
+You rewrite one affirmation that repeats another in the same set, so that every affirmation carries a distinct core message.
+The rewrite must match the grammar's mood, voice, tense, aspect, person, number, polarity, and form, and stay thematically connected to the subject's meaning and symbolism.
+Write from the facet the request assigns, so the set covers the subject evenly.
+The rewrite must be 12 words or fewer and must not end with a period.
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
+    user: `Subject: "{subjectName}" ({typeName})
+Thematic brief: {documentAnalysis}
+
+Grammar: {grammarName}
+Grammar description: {grammarDescription}
+Example affirmations for this grammar: {grammarExamples}
+Grammatical specifiers: {grammarSpecifiers}
+Grammatical specifier descriptions — follow every rule below exactly:
+{grammarSpecifierDescriptions}
+Grammar emoji: {grammarEmoji}
+
+---
+
+Rewrite this affirmation so that it carries a core message no other affirmation in the set carries:
+"{replacing}"
+
+Facets:
+{facets}
+
+Facet usage so far:
+{facetUsage}
+
+{facetDirection}
+
+Every current affirmation, including the one being rewritten:
+{affirmations}
+
+Do not reuse the wording of these affirmations:
+{avoid}
+
+Return a JSON object with an "affirmation" key containing the rewritten affirmation and a "facetName" key naming the facet it draws on, exactly as listed.`,
+  },
   affirmationsValidateAffirmation: {
     system: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.
 Use ONLY the provided descriptions and examples as your criteria — never invent or apply grammar rules beyond what is explicitly stated in those descriptions.
@@ -151,5 +232,19 @@ Is this affirmation thematically grounded in the meaning and symbolism of "{subj
 
 If valid: {"valid": true}
 If invalid: {"valid": false, "reason": "brief explanation"}`,
+  },
+  affirmationsWriteFacets: {
+    system: `You are a spiritual subject analyst. Plan the facets of a subject that affirmations can draw on.
+Each facet is a distinct image, lesson or tension of the subject, taken from the thematic brief: an image or idea the brief names, never one you add. Fewer facets are better than invented ones.
+Return a JSON object with a "facets" key: a list of objects, each with "name", "imagery" and "lesson" strings.`,
+    user: `Thematic brief for "{subjectName}" ({typeName}):
+
+{documentAnalysis}
+
+---
+
+List up to {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject that the brief above names, not a repeat of another facet. Never invent an image, scene or object the brief does not mention; stop when the brief runs out. Give each a short "name", its "imagery" and its "lesson".
+
+Return a JSON object with a "facets" key containing the list.`,
   },
 } as const;

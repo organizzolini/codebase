@@ -12,6 +12,8 @@ export interface AffirmationGraphOptions {
 
 /** What `AffirmationGraphService.run` made: the thread id and how each grammar went. */
 export interface AffirmationGraphRun {
+  /** What the distinctness pass did to the lines. */
+  readonly distinctness: DistinctnessReport;
   /** One outcome per grammar, in the order they ran. */
   readonly outcomes: readonly GrammarOutcome[];
   /** The LangGraph thread that holds the whole thread; `thread` reads it. */
@@ -42,6 +44,16 @@ export interface CandidateReview {
   readonly usages: readonly TokenUsage[];
 }
 
+/** What the distinctness pass did on a thread. */
+export interface DistinctnessReport {
+  /** Clashing groups still there after the last round, left as written. */
+  readonly knownRepeats: readonly KnownRepeat[];
+  /** Lines the rewrites changed, summed over the rounds. */
+  readonly rewrittenCount: number;
+  /** Distinctness checks run, from 1. */
+  readonly rounds: number;
+}
+
 /** How one grammar ended. */
 export interface GrammarOutcome {
   /** Generation attempts made, from 1 to 6. */
@@ -60,13 +72,30 @@ export interface IdentifiedGrammar extends PromptGrammar {
   readonly id: string;
 }
 
-/** Waits the given time; injected so tests do not sleep. */
-export type RetryDelay = (milliseconds: number) => Promise<void>;
+/** An outcome tagged with its grammar's position, for ordering. */
+export interface IndexedGrammarOutcome extends GrammarOutcome {
+  readonly grammarIndex: number;
+}
+
+/** A group of lines that still clash, by their final texts. */
+export interface KnownRepeat {
+  /** The final texts of the group's lines, in line order. */
+  readonly texts: readonly string[];
+}
 
 /** A validator's answer as the thread keeps it. */
 export interface ReviewVerdict {
   readonly reason: null | string;
   readonly valid: boolean;
+}
+
+/** A stored affirmation with its row id, rank and facet. */
+export interface StoredAffirmation {
+  readonly facetName?: string;
+  readonly grammarId: string;
+  readonly id: string;
+  readonly rank: number;
+  readonly text: string;
 }
 
 /** What a validator judges an affirmation on. */

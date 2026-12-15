@@ -123,6 +123,24 @@ export function parseEmbeddings(
   };
 }
 
+/** Waits out a retry delay, ending early when the caller's signal aborts. */
+export async function pause(
+  delay: number,
+  signal: AbortSignal | undefined,
+): Promise<void> {
+  await new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, delay);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
 // 🔏 Private Functions
 
 /** Whether the error's code or name says the network or a timeout failed. */
