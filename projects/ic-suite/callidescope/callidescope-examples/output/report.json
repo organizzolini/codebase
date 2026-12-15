@@ -2016,48 +2016,6 @@
       "value": 4
     }
   ],
-  "wideCallables": [
-    {
-      "breadth": 3,
-      "callees": [
-        {
-          "displayName": "GatedLeafService.parse",
-          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#660"
-        },
-        {
-          "displayName": "GatedLeafService.normalize",
-          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#526"
-        },
-        {
-          "displayName": "GatedLeafService.finish",
-          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#406"
-        }
-      ],
-      "displayName": "GatedLeafService.read",
-      "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#853",
-      "location": {
-        "column": 3,
-        "filePath": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts",
-        "line": 33
-      },
-      "signature": {
-        "parameters": [
-          {
-            "isOptional": false,
-            "isRest": false,
-            "name": "key",
-            "type": "string"
-          }
-        ],
-        "returnType": "string",
-        "text": "(key: string): string"
-      },
-      "isLowerBound": false,
-      "limit": 2,
-      "metric": "breadth",
-      "value": 3
-    }
-  ],
   "projects": [
     {
       "callableBreadths": [
@@ -13073,27 +13031,27 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.filter(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2544"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2557"
             },
             {
               "displayName": "FlagResolutionService.map(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2501"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2514"
             },
             {
               "displayName": "FlagResolutionService.describeAcceptedCheckNames",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#949"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#962"
             },
             {
               "displayName": "FlagResolutionService.validateCheckNames",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2836"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2849"
             }
           ],
           "displayName": "FlagResolutionService.readCheckNames",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2215",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2228",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-            "line": 70
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+            "line": 69
           },
           "signature": {
             "parameters": [
@@ -13119,23 +13077,23 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.readCheckNames",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2215"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2228"
             },
             {
               "displayName": "FlagResolutionService.emptyMode",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#1277"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#1290"
             },
             {
               "displayName": "FlagResolutionService.promptForMode",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#1554"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#1567"
             }
           ],
           "displayName": "FlagResolutionService.selectMode",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#3405",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#3418",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-            "line": 118
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+            "line": 117
           },
           "signature": {
             "parameters": [
@@ -13155,7 +13113,7 @@
           "callees": [
             {
               "displayName": "ConfigurationLoaderService.readAuthoredConfiguration",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2665"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2673"
             },
             {
               "displayName": "OverrideResolutionService.applyOverrides",
@@ -13163,11 +13121,11 @@
             },
             {
               "displayName": "ConfigurationService.resolveConfiguration",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10011"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10064"
             }
           ],
           "displayName": "ConfigurationService.loadConfiguration",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6144",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6197",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13191,7 +13149,7 @@
           "callees": [
             {
               "displayName": "ConfigurationLoaderService.resolveProjectConfigurationFile",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#3453"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#3461"
             },
             {
               "displayName": "UnknownConfigurationFileTypeError.constructor",
@@ -13199,11 +13157,11 @@
             },
             {
               "displayName": "ConfigurationLoaderService.loadConfigurationModule",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1510"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1518"
             }
           ],
           "displayName": "ConfigurationService.loadProjectConfiguration",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6696",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6749",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13263,14 +13221,14 @@
             },
             {
               "displayName": "ConfigurationLoaderService.loadConfigurationModule",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1510"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1518"
             }
           ],
           "displayName": "ConfigurationLoaderService.parseConfigurationFile",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2003",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2011",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
             "line": 69
           },
           "signature": {
@@ -13291,18 +13249,18 @@
           "callees": [
             {
               "displayName": "ConfigurationLoaderService.parseConfigurationFile",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2003"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2011"
             },
             {
               "displayName": "ConfigurationLoaderService.resolveConfigurationPath",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2996"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#3004"
             }
           ],
           "displayName": "ConfigurationLoaderService.readAuthoredConfiguration",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2665",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2673",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
             "line": 89
           },
           "signature": {
@@ -13323,15 +13281,15 @@
           "callees": [
             {
               "displayName": "ConfigurationService.matchesAnyName",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2701"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2754"
             },
             {
               "displayName": "ConfigurationService.some(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2351"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2404"
             }
           ],
           "displayName": "ConfigurationService.isProjectNamedOnCommandLine",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2054",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2107",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13355,15 +13313,15 @@
           "callees": [
             {
               "displayName": "ConfigurationService.filter(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4895"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4948"
             },
             {
               "displayName": "ConfigurationService.map(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4856"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4909"
             }
           ],
           "displayName": "ConfigurationService.splitSelectionArgument",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4710",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4763",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13387,15 +13345,15 @@
           "callees": [
             {
               "displayName": "ConfigurationService.matchesAnyName",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2701"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2754"
             },
             {
               "displayName": "ConfigurationService.isProjectNamedOnCommandLine",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2054"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2107"
             }
           ],
           "displayName": "ConfigurationService.isProjectIncluded",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5099",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5152",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13419,15 +13377,15 @@
           "callees": [
             {
               "displayName": "ConfigurationService.resolveBoundaries",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3114"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3167"
             },
             {
               "displayName": "ConfigurationService.resolveSelection",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4310"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4363"
             }
           ],
           "displayName": "ConfigurationService.resolveConfiguration",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10011",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10064",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13457,15 +13415,15 @@
           "callees": [
             {
               "displayName": "ConfigurationService.isProjectIncluded",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5099"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5152"
             },
             {
               "displayName": "ConfigurationService.resolveGraphOutput",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3598"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3651"
             }
           ],
           "displayName": "ConfigurationService.resolveForProject",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10896",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10949",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13685,14 +13643,14 @@
           "callees": [
             {
               "displayName": "ConfigurationLoaderService.readDefaultExport",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1052"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1060"
             }
           ],
           "displayName": "ConfigurationLoaderService.loadConfigurationModule",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1510",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1518",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
             "line": 53
           },
           "signature": {
@@ -13717,10 +13675,10 @@
             }
           ],
           "displayName": "ConfigurationLoaderService.resolveConfigurationPath",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2996",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#3004",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
             "line": 98
           },
           "signature": {
@@ -13741,15 +13699,15 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.map(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#1095"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#1108"
             }
           ],
           "displayName": "FlagResolutionService.describeAcceptedCheckNames",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#949",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#962",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-            "line": 35
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+            "line": 34
           },
           "signature": {
             "parameters": [
@@ -13773,11 +13731,11 @@
             }
           ],
           "displayName": "FlagResolutionService.promptForMode",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#1554",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#1567",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-            "line": 48
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+            "line": 47
           },
           "signature": {
             "parameters": [],
@@ -13790,15 +13748,15 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.describeAcceptedCheckNames",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#949"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#962"
             }
           ],
           "displayName": "FlagResolutionService.validateCheckNames",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#2836",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#2849",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-            "line": 95
+            "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+            "line": 94
           },
           "signature": {
             "parameters": [
@@ -13824,11 +13782,11 @@
           "callees": [
             {
               "displayName": "ConfigurationService.some(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2573"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2626"
             }
           ],
           "displayName": "ConfigurationService.matchesAnyGlob",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2479",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2532",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13858,11 +13816,11 @@
           "callees": [
             {
               "displayName": "ConfigurationService.matchesAnyGlob",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2479"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2532"
             }
           ],
           "displayName": "ConfigurationService.matchesAnyName",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2701",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2754",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13898,11 +13856,11 @@
           "callees": [
             {
               "displayName": "ConfigurationService.splitSelectionArgument",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4710"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4763"
             }
           ],
           "displayName": "ConfigurationService.resolveSelection",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4310",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#4363",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13926,11 +13884,11 @@
           "callees": [
             {
               "displayName": "ConfigurationService.isProjectNamedOnCommandLine",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2054"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2107"
             }
           ],
           "displayName": "ConfigurationService.isProjectSelected",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5715",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5768",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13958,7 +13916,7 @@
             }
           ],
           "displayName": "ConfigurationService.parseCommaDelimitedOption",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7750",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7803",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -13986,7 +13944,7 @@
             }
           ],
           "displayName": "ConfigurationService.parseFlagOption",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7965",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8018",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14014,7 +13972,7 @@
             }
           ],
           "displayName": "ConfigurationService.parseOptionalOption",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8155",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8208",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14042,7 +14000,7 @@
             }
           ],
           "displayName": "ConfigurationService.parsePathOption",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8367",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8420",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14070,7 +14028,7 @@
             }
           ],
           "displayName": "ConfigurationService.requireConfigurationPath",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8617",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8670",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14104,7 +14062,7 @@
             }
           ],
           "displayName": "ConfigurationService.requireProjectConfigurationPath",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9044",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9097",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14138,7 +14096,7 @@
             }
           ],
           "displayName": "ConfigurationService.requireProjectTsconfigPath",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9542",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9595",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14168,11 +14126,11 @@
           "callees": [
             {
               "displayName": "ConfigurationService.resolveGraphOutput",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3598"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3651"
             }
           ],
           "displayName": "ConfigurationService.resolveForWorkspace",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#11687",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#11740",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14202,11 +14160,11 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.selectMode",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#3405"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#3418"
             }
           ],
           "displayName": "ConfigurationService.selectMode",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12097",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12150",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14230,11 +14188,11 @@
           "callees": [
             {
               "displayName": "FlagResolutionService.touchesFiles",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#4403"
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#4416"
             }
           ],
           "displayName": "ConfigurationService.touchesFiles",
-          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12325",
+          "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12378",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts",
@@ -14267,7 +14225,7 @@
                 "summary": "Reads the flags into what the run writes and what it fails on. See `FlagResolutionService.selectMode` for which combinations are refused and why.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12097",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12150",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14294,12 +14252,12 @@
                 "summary": "Reads the flags into what the run writes and fails on. `--write --check reports` is refused: nothing is stale right after being written.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#3405",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#3418",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-                "line": 118
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+                "line": 117
               },
               "signature": {
                 "parameters": [
@@ -14321,12 +14279,12 @@
                 "summary": "Asks what a run with no flags should do. Nothing is inferred: an unanswerable session fails rather than writing something nobody requested.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#1554",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#1567",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-                "line": 48
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+                "line": 47
               },
               "signature": {
                 "parameters": [],
@@ -14451,7 +14409,7 @@
                 "summary": "Resolves one project's export configuration for one graph type. An excluded project, or one without its own file, resolves to `target: \"none\"`.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10896",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#10949",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14478,7 +14436,7 @@
                 "summary": "Whether a project takes part in graph export: matched by `include` or the command line, and not claimed by `exclude`. `exclude` wins over flags.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5099",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5152",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14505,7 +14463,7 @@
                 "summary": "Whether `--projects` or `--tags` names a project.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2054",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2107",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14532,7 +14490,7 @@
                 "summary": "Whether a project's name or its root matches at least one glob.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2701",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2754",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14571,7 +14529,7 @@
                 "summary": "Whether a project's name matches at least one of a list of globs.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2479",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2532",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14599,7 +14557,7 @@
             },
             {
               "displayName": "ConfigurationService.some(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2573",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2626",
               "isCycle": false,
               "location": {
                 "column": 23,
@@ -14633,7 +14591,7 @@
                 "summary": "Whether a project is in the command line's selection. Naming none selects every project. `include` never reaches the graph or gate, only selections do.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5715",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#5768",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14660,7 +14618,7 @@
                 "summary": "Whether `--projects` or `--tags` names a project.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2054",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2107",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14687,7 +14645,7 @@
                 "summary": "Whether a project's name or its root matches at least one glob.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2701",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2754",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14726,7 +14684,7 @@
                 "summary": "Whether a project's name matches at least one of a list of globs.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2479",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2532",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14754,7 +14712,7 @@
             },
             {
               "displayName": "ConfigurationService.some(…)",
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2573",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#2626",
               "isCycle": false,
               "location": {
                 "column": 23,
@@ -14788,7 +14746,7 @@
                 "summary": "Loads and validates a configuration file. The path must exist; nothing is searched for, so a typo fails rather than resolving to nothing.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6144",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6197",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14815,11 +14773,11 @@
                 "summary": "Reads the main configuration file at the given path. The path is required: a missing file is an error, never an empty configuration.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2665",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2673",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 89
               },
               "signature": {
@@ -14842,11 +14800,11 @@
                 "summary": "Loads and validates one configuration file at a resolved path.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#2003",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#2011",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 69
               },
               "signature": {
@@ -14869,11 +14827,11 @@
                 "summary": "Loads a configuration module, choosing the reader by extension.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1510",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1518",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 53
               },
               "signature": {
@@ -14896,11 +14854,11 @@
                 "summary": "Reads what a configuration module exported, through either interop shape.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1052",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1060",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 38
               },
               "signature": {
@@ -14930,7 +14888,7 @@
                 "summary": "Loads one project's own configuration file, or `undefined`. Read only at the configured path under its root, never inherited.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6696",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#6749",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -14957,11 +14915,11 @@
                 "summary": "Loads a configuration module, choosing the reader by extension.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1510",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1518",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 53
               },
               "signature": {
@@ -14984,11 +14942,11 @@
                 "summary": "Reads what a configuration module exported, through either interop shape.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts#1052",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts#1060",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration-loader.service.ts",
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/configuration-loader/configuration-loader.service.ts",
                 "line": 38
               },
               "signature": {
@@ -15018,7 +14976,7 @@
                 "summary": "Parses a comma-separated list, dropping blanks. Forwarded here, since `ConfigurationService` is the one public service.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7750",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7803",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15101,7 +15059,7 @@
                 "summary": "Parses a path option that falls back to the working directory.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8367",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8420",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15240,7 +15198,7 @@
                 "summary": "Parses a valueless boolean flag, which is present or it is not.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#7965",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8018",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15301,7 +15259,7 @@
                 "summary": "Trims an optional string option, treating blank as absent.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8155",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8208",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15362,7 +15320,7 @@
                 "summary": "Returns the main configuration path, refusing a missing or blank one. `surface` names its source in the refusal.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8617",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#8670",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15424,7 +15382,7 @@
                 "summary": "Returns the per-project configuration path, refusing a missing or blank one. `surface` names its source in the refusal.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9044",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9097",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15486,7 +15444,7 @@
                 "summary": "Returns the per-project TypeScript configuration path, refusing a missing or blank one. `surface` names its source in the refusal.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9542",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#9595",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15548,7 +15506,7 @@
                 "summary": "Resolves the Workspace Graph's export for one graph type. `include` and `exclude` never apply to it.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#11687",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#11740",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15581,7 +15539,7 @@
                 "summary": "Applies defaults to one graph type's export configuration.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3598",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#3651",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15615,7 +15573,7 @@
                 "summary": "Whether a run reads or rewrites the files its exports live in.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12325",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/configuration.service.ts#12378",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -15642,12 +15600,12 @@
                 "summary": "Whether a run reads or rewrites its exports. `--check boundaries` alone touches no file, so it is safe on a branch.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts#4403",
+              "id": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts#4416",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/flag-resolution.service.ts",
-                "line": 153
+                "filePath": "projects/ic-suite/codependix/codependix-configuration/src/modules/configuration/modules/flag-resolution/flag-resolution.service.ts",
+                "line": 152
               },
               "signature": {
                 "parameters": [
@@ -15671,7 +15629,7 @@
         "cyclicComponentCount": 0,
         "edgeCount": 63,
         "entryPointCount": 15,
-        "fileCount": 23,
+        "fileCount": 25,
         "maximumDepth": 7,
         "projectCount": 1,
         "unresolvedCallCount": 6
@@ -16103,11 +16061,11 @@
           "callees": [
             {
               "displayName": "custom(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#853"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#860"
             }
           ],
           "displayName": "callbackSchema",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#783",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#790",
           "location": {
             "column": 24,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16124,11 +16082,11 @@
           "callees": [
             {
               "displayName": "some(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4356"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4363"
             }
           ],
           "displayName": "superRefine(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4286",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4293",
           "location": {
             "column": 16,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16158,11 +16116,11 @@
           "callees": [
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6191"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6198"
             }
           ],
           "displayName": "refine(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6142",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6149",
           "location": {
             "column": 9,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16186,11 +16144,11 @@
           "callees": [
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6906"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6913"
             }
           ],
           "displayName": "refine(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6865",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6872",
           "location": {
             "column": 9,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16214,11 +16172,11 @@
           "callees": [
             {
               "displayName": "find(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8172"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8179"
             }
           ],
           "displayName": "superRefine(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8097",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8104",
           "location": {
             "column": 20,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16248,11 +16206,11 @@
           "callees": [
             {
               "displayName": "findIndex(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8221"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8228"
             }
           ],
           "displayName": "find(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8172",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8179",
           "location": {
             "column": 11,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -16282,11 +16240,11 @@
           "callees": [
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#9016"
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#9023"
             }
           ],
           "displayName": "superRefine(…)",
-          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8911",
+          "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8918",
           "location": {
             "column": 16,
             "filePath": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts",
@@ -17691,7 +17649,7 @@
           "frames": [
             {
               "displayName": "superRefine(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8097",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8104",
               "isCycle": false,
               "location": {
                 "column": 20,
@@ -17719,7 +17677,7 @@
             },
             {
               "displayName": "find(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8172",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8179",
               "isCycle": false,
               "location": {
                 "column": 11,
@@ -17747,7 +17705,7 @@
             },
             {
               "displayName": "findIndex(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8221",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8228",
               "isCycle": false,
               "location": {
                 "column": 31,
@@ -18083,7 +18041,7 @@
                 "summary": "Accepts a configured callback, checked only for being a function.",
                 "tags": []
               },
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#783",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#790",
               "isCycle": false,
               "location": {
                 "column": 24,
@@ -18098,7 +18056,7 @@
             },
             {
               "displayName": "custom(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#853",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#860",
               "isCycle": false,
               "location": {
                 "column": 26,
@@ -18127,7 +18085,7 @@
           "frames": [
             {
               "displayName": "superRefine(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4286",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4293",
               "isCycle": false,
               "location": {
                 "column": 16,
@@ -18155,7 +18113,7 @@
             },
             {
               "displayName": "some(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4356",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#4363",
               "isCycle": false,
               "location": {
                 "column": 7,
@@ -18184,7 +18142,7 @@
           "frames": [
             {
               "displayName": "refine(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6142",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6149",
               "isCycle": false,
               "location": {
                 "column": 9,
@@ -18206,7 +18164,7 @@
             },
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6191",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6198",
               "isCycle": false,
               "location": {
                 "column": 34,
@@ -18235,7 +18193,7 @@
           "frames": [
             {
               "displayName": "refine(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6865",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6872",
               "isCycle": false,
               "location": {
                 "column": 9,
@@ -18257,7 +18215,7 @@
             },
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6906",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#6913",
               "isCycle": false,
               "location": {
                 "column": 30,
@@ -18286,7 +18244,7 @@
           "frames": [
             {
               "displayName": "superRefine(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8911",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#8918",
               "isCycle": false,
               "location": {
                 "column": 16,
@@ -18314,7 +18272,7 @@
             },
             {
               "displayName": "map(…)",
-              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#9016",
+              "id": "projects/ic-suite/codometer/codometer-configuration/src/modules/configuration/configuration-schema.constants.ts#9023",
               "isCycle": false,
               "location": {
                 "column": 40,
@@ -18404,7 +18362,7 @@
         "cyclicComponentCount": 0,
         "edgeCount": 65,
         "entryPointCount": 13,
-        "fileCount": 20,
+        "fileCount": 19,
         "maximumDepth": 9,
         "projectCount": 1,
         "unresolvedCallCount": 1
@@ -18772,22 +18730,22 @@
           "callees": [
             {
               "displayName": "YamlService.isInsideBlock",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#915"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#908"
             },
             {
               "displayName": "YamlService.readLine",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#1677"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#1670"
             },
             {
               "displayName": "YamlService.filter(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#2554"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#2547"
             }
           ],
           "displayName": "YamlService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#2225",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#2218",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
             "line": 85
           },
           "signature": {
@@ -18808,18 +18766,18 @@
           "callees": [
             {
               "displayName": "ScannerService.matchAt",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382"
             },
             {
               "displayName": "ScannerService.isKey",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#585"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#585"
             }
           ],
           "displayName": "ScannerService.readToken",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
             "line": 66
           },
           "signature": {
@@ -18852,18 +18810,18 @@
           "callees": [
             {
               "displayName": "YamlService.indentOf",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#743"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#736"
             },
             {
               "displayName": "YamlService.matchRule",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#1163"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#1156"
             }
           ],
           "displayName": "YamlService.readLine",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#1677",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#1670",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
             "line": 60
           },
           "signature": {
@@ -18890,14 +18848,14 @@
           "callees": [
             {
               "displayName": "ScannerService.readToken",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641"
             }
           ],
           "displayName": "ScannerService.scan",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
             "line": 104
           },
           "signature": {
@@ -18924,14 +18882,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "CssService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/css/css.service.ts#939",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/css/css.service.ts#932",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/css/css.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/css/css.service.ts",
             "line": 34
           },
           "signature": {
@@ -18952,14 +18910,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "HclService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/hcl/hcl.service.ts#961",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/hcl/hcl.service.ts#954",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/hcl/hcl.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/hcl/hcl.service.ts",
             "line": 34
           },
           "signature": {
@@ -18980,14 +18938,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "JsonService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/json/json.service.ts#954",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/json/json.service.ts#947",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/json/json.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/json/json.service.ts",
             "line": 34
           },
           "signature": {
@@ -19008,14 +18966,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "PythonService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/python/python.service.ts#868",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/python/python.service.ts#861",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/python/python.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/python/python.service.ts",
             "line": 33
           },
           "signature": {
@@ -19036,14 +18994,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "ShellService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/shell/shell.service.ts#876",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/shell/shell.service.ts#869",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/shell/shell.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/shell/shell.service.ts",
             "line": 33
           },
           "signature": {
@@ -19064,14 +19022,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "SqlService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/sql/sql.service.ts#870",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/sql/sql.service.ts#863",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/sql/sql.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/sql/sql.service.ts",
             "line": 33
           },
           "signature": {
@@ -19092,14 +19050,14 @@
           "callees": [
             {
               "displayName": "ScannerService.scan",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553"
             }
           ],
           "displayName": "TomlService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/toml/toml.service.ts#879",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/toml/toml.service.ts#872",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/toml/toml.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/toml/toml.service.ts",
             "line": 33
           },
           "signature": {
@@ -19120,14 +19078,14 @@
           "callees": [
             {
               "displayName": "findIndex(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts#1611"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts#1611"
             }
           ],
           "displayName": "reduce(…)",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts#1405",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts#1405",
           "location": {
             "column": 21,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts",
             "line": 45
           },
           "signature": {
@@ -19154,14 +19112,14 @@
           "callees": [
             {
               "displayName": "TypescriptService.isQuotedName",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#975"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#968"
             }
           ],
           "displayName": "TypescriptService.readIdentifier",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#1310",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#1303",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
             "line": 46
           },
           "signature": {
@@ -19182,14 +19140,14 @@
           "callees": [
             {
               "displayName": "TypescriptService.visit",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#2010"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#2003"
             }
           ],
           "displayName": "TypescriptService.tokenize",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#1700",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#1693",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
             "line": 63
           },
           "signature": {
@@ -19216,14 +19174,14 @@
           "callees": [
             {
               "displayName": "TypescriptService.readIdentifier",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#1310"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#1303"
             }
           ],
           "displayName": "TypescriptService.visit",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#2010",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#2003",
           "location": {
             "column": 19,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
             "line": 73
           },
           "signature": {
@@ -19244,14 +19202,14 @@
           "callees": [
             {
               "displayName": "YamlService.indentOf",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#743"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#736"
             }
           ],
           "displayName": "YamlService.isInsideBlock",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#915",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#908",
           "location": {
             "column": 3,
-            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+            "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
             "line": 33
           },
           "signature": {
@@ -19278,11 +19236,11 @@
           "callees": [
             {
               "displayName": "LanguagesService.set(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1599"
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1662"
             }
           ],
           "displayName": "LanguagesService.constructor",
-          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#945",
+          "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1008",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts",
@@ -19363,11 +19321,11 @@
                 "summary": "Every identifier in a CSS stylesheet, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/css/css.service.ts#939",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/css/css.service.ts#932",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/css/css.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/css/css.service.ts",
                 "line": 34
               },
               "signature": {
@@ -19390,11 +19348,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -19423,11 +19381,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -19462,11 +19420,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -19508,11 +19466,11 @@
                 "summary": "Every identifier in an HCL file, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/hcl/hcl.service.ts#961",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/hcl/hcl.service.ts#954",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/hcl/hcl.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/hcl/hcl.service.ts",
                 "line": 34
               },
               "signature": {
@@ -19535,11 +19493,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -19568,11 +19526,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -19607,11 +19565,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -19653,11 +19611,11 @@
                 "summary": "Every key in a JSON document, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/json/json.service.ts#954",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/json/json.service.ts#947",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/json/json.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/json/json.service.ts",
                 "line": 34
               },
               "signature": {
@@ -19680,11 +19638,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -19713,11 +19671,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -19752,11 +19710,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -19798,11 +19756,11 @@
                 "summary": "Every identifier in a Python file, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/python/python.service.ts#868",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/python/python.service.ts#861",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/python/python.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/python/python.service.ts",
                 "line": 33
               },
               "signature": {
@@ -19825,11 +19783,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -19858,11 +19816,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -19897,11 +19855,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -19943,11 +19901,11 @@
                 "summary": "Every identifier in a shell script, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/shell/shell.service.ts#876",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/shell/shell.service.ts#869",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/shell/shell.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/shell/shell.service.ts",
                 "line": 33
               },
               "signature": {
@@ -19970,11 +19928,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -20003,11 +19961,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -20042,11 +20000,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -20088,11 +20046,11 @@
                 "summary": "Every identifier in a SQL script, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/sql/sql.service.ts#870",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/sql/sql.service.ts#863",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/sql/sql.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/sql/sql.service.ts",
                 "line": 33
               },
               "signature": {
@@ -20115,11 +20073,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -20148,11 +20106,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -20187,11 +20145,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -20233,11 +20191,11 @@
                 "summary": "Every identifier in a TOML document, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/toml/toml.service.ts#879",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/toml/toml.service.ts#872",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/toml/toml.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/toml/toml.service.ts",
                 "line": 33
               },
               "signature": {
@@ -20260,11 +20218,11 @@
                 "summary": "Every identifier in a file written in the grammar's language, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#2553",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#2553",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 104
               },
               "signature": {
@@ -20293,11 +20251,11 @@
                 "summary": "The token at `index`, or `undefined` when only punctuation is there.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1641",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1641",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 66
               },
               "signature": {
@@ -20332,11 +20290,11 @@
                 "summary": "Whether the text at `index` matches a sticky pattern.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts#1382",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts#1382",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/scanner/scanner.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/scanner/scanner.service.ts",
                 "line": 55
               },
               "signature": {
@@ -20378,11 +20336,11 @@
                 "summary": "Every identifier in a source file, in order, repeats kept. The path only picks the dialect (TSX, JSX, or plain).",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#1700",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#1693",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
                 "line": 63
               },
               "signature": {
@@ -20406,11 +20364,11 @@
             },
             {
               "displayName": "TypescriptService.visit",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#2010",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#2003",
               "isCycle": false,
               "location": {
                 "column": 19,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
                 "line": 73
               },
               "signature": {
@@ -20433,11 +20391,11 @@
                 "summary": "The identifier a node spells, or `undefined` when it spells none.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#1310",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#1303",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
                 "line": 46
               },
               "signature": {
@@ -20460,11 +20418,11 @@
                 "summary": "Whether a node is a string literal naming a key, such as `\"quoted-key\"`.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts#975",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts#968",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.service.ts",
                 "line": 34
               },
               "signature": {
@@ -20494,11 +20452,11 @@
                 "summary": "Every key in a YAML document, in the order written, repeats kept.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#2225",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#2218",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
                 "line": 85
               },
               "signature": {
@@ -20521,11 +20479,11 @@
                 "summary": "Whether a line is text inside the block scalar owned at `owner`.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#915",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#908",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
                 "line": 33
               },
               "signature": {
@@ -20554,11 +20512,11 @@
                 "summary": "How many columns a line is indented.",
                 "tags": []
               },
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts#743",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts#736",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/yaml/yaml.service.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/yaml/yaml.service.ts",
                 "line": 28
               },
               "signature": {
@@ -20583,11 +20541,11 @@
           "frames": [
             {
               "displayName": "reduce(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts#1405",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts#1405",
               "isCycle": false,
               "location": {
                 "column": 21,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts",
                 "line": 45
               },
               "signature": {
@@ -20611,11 +20569,11 @@
             },
             {
               "displayName": "findIndex(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts#1611",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts#1611",
               "isCycle": false,
               "location": {
                 "column": 36,
-                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/typescript/typescript.constants.ts",
+                "filePath": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/modules/typescript/typescript.constants.ts",
                 "line": 48
               },
               "signature": {
@@ -20640,7 +20598,7 @@
           "frames": [
             {
               "displayName": "LanguagesService.constructor",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#945",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1008",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -20710,7 +20668,7 @@
             },
             {
               "displayName": "LanguagesService.set(…)",
-              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1599",
+              "id": "projects/ic-suite/coinagerie/coinagerie-languages/src/modules/languages/languages.service.ts#1662",
               "isCycle": false,
               "location": {
                 "column": 40,
@@ -20757,9 +20715,51 @@
     "cyclicComponentCount": 1,
     "edgeCount": 411,
     "entryPointCount": 178,
-    "fileCount": 256,
+    "fileCount": 257,
     "maximumDepth": 9,
     "projectCount": 13,
     "unresolvedCallCount": 36
-  }
+  },
+  "wideCallables": [
+    {
+      "breadth": 3,
+      "callees": [
+        {
+          "displayName": "GatedLeafService.parse",
+          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#660"
+        },
+        {
+          "displayName": "GatedLeafService.normalize",
+          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#526"
+        },
+        {
+          "displayName": "GatedLeafService.finish",
+          "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#406"
+        }
+      ],
+      "displayName": "GatedLeafService.read",
+      "id": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts#853",
+      "location": {
+        "column": 3,
+        "filePath": "projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf/gated-leaf.ts",
+        "line": 33
+      },
+      "signature": {
+        "parameters": [
+          {
+            "isOptional": false,
+            "isRest": false,
+            "name": "key",
+            "type": "string"
+          }
+        ],
+        "returnType": "string",
+        "text": "(key: string): string"
+      },
+      "isLowerBound": false,
+      "limit": 2,
+      "metric": "breadth",
+      "value": 3
+    }
+  ]
 }

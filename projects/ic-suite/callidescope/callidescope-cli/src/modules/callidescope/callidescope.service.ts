@@ -403,13 +403,19 @@ export class CallidescopeService {
       maximumDepthTraced: summary.maximumDepth,
     });
 
+    const findings = this.findFindings({
+      limits: args.projectLimits,
+      reports: projects,
+    });
+
     return {
       projectLimits: args.projectLimits,
       result: {
-        ...this.findFindings({ limits: args.projectLimits, reports: projects }),
+        deepStacks: findings.deepStacks,
         projects,
         reactResults,
         summary,
+        wideCallables: findings.wideCallables,
       },
       unresolvedAddresses: entryPoints.unresolvedAddresses,
     };

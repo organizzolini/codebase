@@ -5,7 +5,7 @@
 | Measure | Value |
 | --- | --- |
 | Callables | 492 |
-| Files | 256 |
+| Files | 257 |
 | Calls traced | 411 |
 | Call stacks | 178 |
 | Deepest stack | 9 |
@@ -22,11 +22,11 @@
 | `projects/ic-suite/codependix/codependix-configuration` | 7 | 7 | 0 | 4 |
 | `projects/ic-suite/codometer/codometer-configuration` | 9 | 9 | 0 | 4 |
 | `projects/ic-suite/coinagerie/coinagerie-configuration` | 3 | 3 | 0 | 3 |
+| `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 4 | 0 | 3 |
 | `projects/ic-suite/callidescope/callidescope-configuration` | 7 | 8 | 1 | 7 |
 | `projects/ic-suite/codependix/codependix-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
-| `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 |
 | `projects/common/processes` | 3 | 17 | 14 | 7 |
 | `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 |
 
@@ -35,9 +35,9 @@
 | Headroom | Projects |
 | --- | --- |
 | over limit | 3 |
-| 0 — at limit | 3 |
+| 0 — at limit | 4 |
 | 1 | 1 |
-| 2–3 | 1 |
+| 2–3 | 0 |
 | 4+ | 1 |
 | no stacks | 4 |
 
