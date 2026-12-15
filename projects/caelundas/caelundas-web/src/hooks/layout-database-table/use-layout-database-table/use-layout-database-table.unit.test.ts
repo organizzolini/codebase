@@ -14,6 +14,7 @@ import { useTableQuery } from "../use-table-query/use-table-query";
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
 import type { TableLayoutProperties } from "../../../components/layouts/layout-database-table/layout-database-table.types";
+import type { LoadedGroup } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   UseLayoutDatabaseTableData,
@@ -157,6 +158,38 @@ describe(useLayoutDatabaseTable, () => {
     expect(result.current.nodeColors).toBe(first.nodeColors);
     expect(result.current.rows).toBe(first.rows);
     expect(onNavigationChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("tints the groups beneath a top group, closed or open, from its color", () => {
+    const loaded = (
+      id: string,
+      children: LoadedGroup[] | null,
+    ): LoadedGroup => ({
+      children,
+      count: 1,
+      events: null,
+      hasChildren: children !== null,
+      id,
+      key: id,
+      label: id,
+      level: children === null ? 1 : 0,
+    });
+
+    LEVELS.groups = [loaded("Aspect", [loaded("Sun", null)])] as never;
+
+    try {
+      const { result } = renderTable({
+        groupColors: new Map([["Aspect", "#ff0000"]]),
+        grouping: [{ field: "tag:type" }, { field: "tag:body" }],
+      });
+
+      expect(result.current.nodeColors?.get("Aspect")).toBe("#ff0000");
+      expect(result.current.nodeColors?.get("Sun")).toStrictEqual(
+        expect.any(String),
+      );
+    } finally {
+      LEVELS.groups = [] as never;
+    }
   });
 
   it("numbers an ungrouped table and lists a row for each event", () => {

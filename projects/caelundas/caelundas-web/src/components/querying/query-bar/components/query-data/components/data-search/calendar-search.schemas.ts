@@ -6,7 +6,6 @@ import {
   toLowerText,
 } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_KEYS } from "../../../../../../../hooks/page/use-skyfield-parameters/use-skyfield-parameters.constants";
-import { capOpenGroups } from "../../../../../../../hooks/query-data/use-group-levels/open-groups.utilities";
 import { FOLDABLE_STRIPS } from "../../../../../../controls/query-strip/query-strip.constants";
 import { parseCalendarSymbols } from "../../../../../../events/event-glyphs/calendar-symbols.utilities";
 import {
@@ -23,6 +22,8 @@ import {
   MAXIMUM_GROUP_DEPTH,
   MAXIMUM_GROUP_LEVELS,
 } from "../../../group-strip/components/event-group-model/event-groups.constants";
+
+import { capOpenGroups } from "./open-groups.utilities";
 
 import type { SortDirection } from "../../../../../../../graphql/generated/operations";
 import type { FoldableStrip } from "../../../../../../controls/query-strip/query-strip.types";

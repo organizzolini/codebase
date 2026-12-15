@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { keepOpenGroups } from "../../query-data/use-group-levels/open-groups.utilities";
+import { keepOpenGroups } from "../../../components/querying/query-bar/components/query-data/components/data-search/open-groups.utilities";
 
 import { EMPTY_OPEN } from "./use-open-query.constants";
 

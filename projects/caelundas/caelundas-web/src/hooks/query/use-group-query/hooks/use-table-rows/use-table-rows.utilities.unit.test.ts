@@ -95,6 +95,16 @@ describe("use-table-rows utilities", () => {
       expect(rows[0]).toMatchObject({ columnCounts: [0, 2], expanded: false });
     });
 
+    it("holds the loaded children beneath each group's node, for the colors", () => {
+      const rows = toLevelRows(TREE, { ...view, expanded: new Set() });
+      const node = rows[0]?.kind === "group" ? rows[0].node : undefined;
+
+      expect(node?.children.map((child) => child.id)).toStrictEqual([
+        "a-x",
+        "a-y",
+      ]);
+    });
+
     it("lists the children of an open group one level deeper, and nothing of one not loaded", () => {
       const groups = [...TREE, group("c", { hasChildren: true })];
       const rows = toLevelRows(groups, {

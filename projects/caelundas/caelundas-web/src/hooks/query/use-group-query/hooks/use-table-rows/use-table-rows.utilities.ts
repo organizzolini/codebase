@@ -167,9 +167,29 @@ function listEvents(
 }
 
 /**
- * A group as the node its row and colors read; its children are not part of it.
+ * A group as the node its row reads, holding the nodes of its loaded children beneath it, which the colors walk.
  */
 function toGroupNode(group: LoadedGroup): EventGroupNode {
+  const root = toNode(group);
+  const pending = [{ group, node: root }];
+
+  // A queue rather than a recursion keeps the call stack flat.
+  for (const { group: parent, node } of pending) {
+    for (const child of parent.children ?? []) {
+      const next = toNode(child);
+
+      node.children.push(next);
+      pending.push({ group: child, node: next });
+    }
+  }
+
+  return root;
+}
+
+/**
+ * A group as a node with no children yet.
+ */
+function toNode(group: LoadedGroup): EventGroupNode {
   return {
     children: [],
     count: group.count,

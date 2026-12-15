@@ -1,4 +1,4 @@
-import { MAXIMUM_OPEN_GROUPS } from "./use-group-levels.constants";
+import { MAXIMUM_OPEN_GROUPS } from "./open-groups.constants";
 
 // 🌎 Public Functions
 
