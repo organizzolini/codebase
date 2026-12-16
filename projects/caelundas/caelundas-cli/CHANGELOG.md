@@ -1,3 +1,9 @@
+## 0.0.44 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 nest synodic phases under their stage and give each stage an icon ([#3270](https://github.com/organizzolini/codebase/pull/3270), [#3269](https://github.com/organizzolini/codebase/issues/3269))
+
 ## 0.0.43 (2026-12-16)
 
 ### 🩹 Fixes

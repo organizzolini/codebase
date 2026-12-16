@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.2](https://github.com/organizzolini/codebase/compare/v6.43.1...v6.43.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 nest synodic phases under their stage and give each stage an icon ([#3270](https://github.com/organizzolini/codebase/issues/3270)) ([4cd79dd](https://github.com/organizzolini/codebase/commit/4cd79dd1a2c194264fa9fd512bea0014d1f85657)), closes [#3269](https://github.com/organizzolini/codebase/issues/3269)
+
 ## [6.43.1](https://github.com/organizzolini/codebase/compare/v6.43.0...v6.43.1) (2026-12-16)
 
 ### 🐛 Bug Fixes
