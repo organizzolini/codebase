@@ -5,6 +5,7 @@ import {
   affixLabel,
   definitionPrompt,
   inducedVersion,
+  isTimeout,
   shortenGloss,
 } from "./induce-definitions.utilities";
 
@@ -22,6 +23,17 @@ describe("induce definitions utilities", () => {
   describe(inducedVersion, () => {
     it("appends the prompt version to the model's", () => {
       expect(inducedVersion("openrouter-v1")).toBe("openrouter-v1+prompt-2");
+    });
+  });
+
+  describe(isTimeout, () => {
+    it.each([
+      [new DOMException("The operation timed out", "TimeoutError"), true],
+      [new DOMException("The operation was aborted", "AbortError"), false],
+      [new Error("TimeoutError"), false],
+      ["TimeoutError", false],
+    ])("reads %s as a timeout: %s", (error, expected) => {
+      expect(isTimeout(error)).toBe(expected);
     });
   });
 

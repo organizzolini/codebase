@@ -45,6 +45,11 @@ export function inducedVersion(generationVersion: string): string {
   return `${generationVersion}+${INDUCTION_PROMPT_VERSION}`;
 }
 
+/** Whether the request outlasted its time limit. */
+export function isTimeout(error: unknown): boolean {
+  return error instanceof Error && error.name === "TimeoutError";
+}
+
 /** A gloss on one line, cut to `MAX_GLOSS_LENGTH` characters. */
 export function shortenGloss(gloss: string): string {
   const line = gloss.replaceAll(/\s+/gu, " ").trim();

@@ -95,4 +95,7 @@ export interface Tally {
   induced: number;
   morphemes: number;
   skipped: number;
+
+  /** Timeouts since the model last answered. */
+  timeouts: number;
 }
