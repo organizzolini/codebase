@@ -2,7 +2,7 @@ import type { ViewDefinition, ViewTagsReference } from "./view-strip.types";
 
 // 🔐 Private Constants
 
-/** The twelve signs in order beneath Zodiac, which Body Signs keeps. */
+/** The twelve signs in order beneath Zodiac, which Signs groups by. */
 const SIGNS: readonly string[] = [
   "Aries",
   "Taurus",
@@ -17,6 +17,30 @@ const SIGNS: readonly string[] = [
   "Aquarius",
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
+
+/** Every body beneath its class, in rank order, which Signs groups by one at a time. */
+const BODIES: readonly string[] = [
+  "Luminary / Sun",
+  "Luminary / Moon",
+  "Planet / Mercury",
+  "Planet / Venus",
+  "Planet / Mars",
+  "Planet / Jupiter",
+  "Planet / Saturn",
+  "Planet / Uranus",
+  "Planet / Neptune",
+  "Planet / Pluto",
+  "Asteroid / Ceres",
+  "Asteroid / Pallas",
+  "Asteroid / Juno",
+  "Asteroid / Vesta",
+  "Asteroid / Chiron",
+  "Point / Lilith",
+  "Point / North Lunar Node",
+  "Point / South Lunar Node",
+  "Point / Lunar Apogee",
+  "Point / Lunar Perigee",
+];
 
 /** Boundary moments and stations, which the spans show instead. */
 const WITHOUT_BOUNDARIES: ViewTagsReference = {
@@ -43,10 +67,13 @@ export const VIEWS: readonly ViewDefinition[] = [
   {
     description: "Which sign each body is in: its whole stay there.",
     filter: [{ paths: ["Transit / Full"], root: "Sign" }],
-    group: [{ paths: SIGNS, root: "Sign" }, { root: "Body" }],
+    group: [
+      { paths: SIGNS, root: "Sign" },
+      { paths: BODIES, root: "Body" },
+    ],
     icon: "stars",
-    id: "body-signs",
-    name: "Body Signs",
+    id: "signs",
+    name: "Signs",
     omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Sign" }, { root: "Body" }],
   },

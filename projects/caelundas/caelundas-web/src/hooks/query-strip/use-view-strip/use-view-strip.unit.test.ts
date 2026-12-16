@@ -325,7 +325,7 @@ describe(useViewStrip, () => {
           ],
         }),
       ]);
-      const signs = resolved.find((view) => view.id === "body-signs");
+      const signs = resolved.find((view) => view.id === "signs");
 
       expect(signs?.group).toStrictEqual([
         { field: "tag:sign", tags: ["aries"] },
@@ -367,7 +367,7 @@ describe(useViewStrip, () => {
       expect(resolved.map((view) => view.id)).toStrictEqual(["all-events"]);
     });
 
-    it("groups and sorts by a root's own tags when the view names no path", async () => {
+    it("groups the signs by each sign, then by each body, never by a body's class", async () => {
       const resolved = await viewsOf([
         facet({
           id: "zodiac",
@@ -410,16 +410,30 @@ describe(useViewStrip, () => {
             facetValue({
               count: 1,
               depth: 1,
+              id: "luminary",
+              name: "Luminary",
+              path: "Luminary",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
               id: "sun",
               name: "Sun",
-              path: "Sun",
+              path: "Luminary / Sun",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "venus",
+              name: "Venus",
+              path: "Planet / Venus",
             }),
           ],
         }),
       ]);
       const [signs] = resolved;
 
-      expect(signs?.id).toBe("body-signs");
+      expect(signs?.id).toBe("signs");
       expect(signs?.filter).toMatchObject({
         rules: [
           { operator: "is_any_of", path: ["tag:zodiac"], value: ["full"] },
@@ -427,7 +441,7 @@ describe(useViewStrip, () => {
       });
       expect(signs?.group).toStrictEqual([
         { field: "tag:zodiac", tags: ["aries"] },
-        { field: "tag:body" },
+        { field: "tag:body", tags: ["sun", "venus"] },
       ]);
     });
 
