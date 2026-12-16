@@ -71,7 +71,7 @@ export type RenderResult =
   | { readonly failed: false; readonly report: string }
   | { readonly failed: true; readonly rejection: RunRejection };
 
-/** Why a run was refused: which kind of mistake, and every reason at once. */
+/** Why a run was refused: the input at fault and its reasons. */
 export interface RunRejection {
   readonly kind: "command-line" | "configuration";
   readonly reasons: readonly string[];
