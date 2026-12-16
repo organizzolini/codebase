@@ -156,7 +156,7 @@ export class CombinedOutputService {
    * Produces the console print and any JSON or Markdown files a run asked for, even when no
    * graph type is active.
    */
-  run(args: CombinedOutputRunArguments): void {
+  writeCombined(args: CombinedOutputRunArguments): void {
     this.printConsole(args);
 
     if (args.jsonOutputPath !== undefined) {

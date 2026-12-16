@@ -116,10 +116,10 @@ export class GraphRunService {
   /**
    * Runs every configured graph export. Every pass is attempted, since the graph types are independent.
    */
-  async run(context: GraphRunContext): Promise<MapRunResult> {
+  async exportGraphs(context: GraphRunContext): Promise<MapRunResult> {
     const { enabledGraphTypes } = context;
     const nxOutcome = enabledGraphTypes.has(NX_PROJECTS_GRAPH_TYPE)
-      ? this.runNxGraphs(context)
+      ? this.exportNxGraphs(context)
       : EMPTY_GRAPH_TYPE_PASS_OUTCOME;
     const nestjsOutcome = enabledGraphTypes.has(NESTJS_MODULES_GRAPH_TYPE)
       ? await this.runNestjsGraphs(context)
@@ -152,6 +152,28 @@ export class GraphRunService {
         ],
       },
     };
+  }
+
+  /**
+   * Builds and delivers every configured Nx graph export — each included
+   * project's Neighborhood, from `ProjectGraphsService`, and the
+   * whole-workspace Workspace Graph, from `WorkspaceGraphsService`.
+   */
+  exportNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
+    const neighborhoods = this.neighborhoodService.buildNeighborhoods(
+      context.graph,
+      context.projects,
+    );
+    const { failures, results } = this.projectGraphsService.runNxProjectsGraphs(
+      { context, neighborhoods },
+    );
+    const workspaceEntry = this.collectWorkspaceOutcome({
+      build: () => this.workspaceGraphsService.runNxWorkspaceGraph(context),
+      failures,
+      results,
+    });
+
+    return { failures, results, workspaceEntry };
   }
 
   /**
@@ -197,28 +219,6 @@ export class GraphRunService {
         this.collectProjectFailure(WORKSPACE_GRAPH_PROJECT_NAME, error),
       );
     }
-
-    return { failures, results, workspaceEntry };
-  }
-
-  /**
-   * Builds and delivers every configured Nx graph export — each included
-   * project's Neighborhood, from `ProjectGraphsService`, and the
-   * whole-workspace Workspace Graph, from `WorkspaceGraphsService`.
-   */
-  runNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
-    const neighborhoods = this.neighborhoodService.buildNeighborhoods(
-      context.graph,
-      context.projects,
-    );
-    const { failures, results } = this.projectGraphsService.runNxProjectsGraphs(
-      { context, neighborhoods },
-    );
-    const workspaceEntry = this.collectWorkspaceOutcome({
-      build: () => this.workspaceGraphsService.runNxWorkspaceGraph(context),
-      failures,
-      results,
-    });
 
     return { failures, results, workspaceEntry };
   }

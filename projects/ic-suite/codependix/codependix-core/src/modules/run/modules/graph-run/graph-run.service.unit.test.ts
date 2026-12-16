@@ -129,11 +129,11 @@ describe(GraphRunService, () => {
     expect(instance).toBeInstanceOf(GraphRunService);
   });
 
-  describe("runNxGraphs", () => {
+  describe("exportNxGraphs", () => {
     it("builds neighborhoods and delegates the per-project pass to ProjectGraphsService", () => {
       const context = buildContext();
 
-      service.runNxGraphs(context);
+      service.exportNxGraphs(context);
 
       expect(neighborhoodService.buildNeighborhoods).toHaveBeenCalledWith(
         context.graph,
@@ -167,7 +167,7 @@ describe(GraphRunService, () => {
         },
       });
 
-      const outcome = service.runNxGraphs(buildContext());
+      const outcome = service.exportNxGraphs(buildContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -210,7 +210,7 @@ describe(GraphRunService, () => {
         },
       );
 
-      const outcome = service.runNxGraphs(buildContext());
+      const outcome = service.exportNxGraphs(buildContext());
 
       expect(outcome.results).toStrictEqual([
         {
@@ -409,7 +409,7 @@ describe(GraphRunService, () => {
     });
   });
 
-  describe("run", () => {
+  describe("exportGraphs", () => {
     it("aggregates the results and failures from all four passes", async () => {
       vi.mocked(projectGraphsService.runNxProjectsGraphs).mockReturnValue({
         failures: [{ error: "nx-boom", projectName: "a" }],
@@ -451,7 +451,7 @@ describe(GraphRunService, () => {
         ],
       });
 
-      const { outcome } = await service.run(buildContext());
+      const { outcome } = await service.exportGraphs(buildContext());
 
       expect(outcome).toStrictEqual({
         failures: [
@@ -499,7 +499,7 @@ describe(GraphRunService, () => {
         result: undefined,
       });
 
-      const { combinedGraphs } = await service.run(buildContext());
+      const { combinedGraphs } = await service.exportGraphs(buildContext());
 
       expect(combinedGraphs).toStrictEqual({
         fileImports: {
@@ -515,7 +515,7 @@ describe(GraphRunService, () => {
     });
 
     it("drops a graph type from combinedGraphs when its workspace entry is undefined", async () => {
-      const { combinedGraphs } = await service.run(buildContext());
+      const { combinedGraphs } = await service.exportGraphs(buildContext());
 
       expect(combinedGraphs).toStrictEqual({});
     });
@@ -523,7 +523,7 @@ describe(GraphRunService, () => {
     it("hands every pass the context it was given", async () => {
       const context = buildContext({ mode: "check" });
 
-      await service.run(context);
+      await service.exportGraphs(context);
 
       expect(projectGraphsService.runNxProjectsGraphs).toHaveBeenCalledWith({
         context,
@@ -534,7 +534,7 @@ describe(GraphRunService, () => {
     // 🎛️ Graph-type toggles
 
     it("skips the nx pass entirely when nxProjects is disabled", async () => {
-      const { outcome } = await service.run(
+      const { outcome } = await service.exportGraphs(
         buildContext({
           enabledGraphTypes: new Set(["fileImports", "nestjsModules"]),
         }),
@@ -545,7 +545,7 @@ describe(GraphRunService, () => {
     });
 
     it("skips the nestjs pass entirely when nestjsModules is disabled", async () => {
-      await service.run(
+      await service.exportGraphs(
         buildContext({
           enabledGraphTypes: new Set(["fileImports", "nxProjects"]),
         }),
@@ -557,7 +557,7 @@ describe(GraphRunService, () => {
     });
 
     it("skips both import passes entirely when fileImports is disabled", async () => {
-      await service.run(
+      await service.exportGraphs(
         buildContext({
           enabledGraphTypes: new Set(["nestjsModules", "nxProjects"]),
         }),
