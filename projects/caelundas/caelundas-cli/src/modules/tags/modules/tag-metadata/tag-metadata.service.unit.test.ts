@@ -174,7 +174,6 @@ describe(TagMetadataService, () => {
         ["Lunar", "Phase"],
         ["Planetary", "Direction"],
         ["Planetary", "Synodic"],
-        ["Planetary", "Synodic Stage"],
         ["Temporality", "Progressive"],
         ["Sign", "Transit", "Full"],
         ["Yearly", "Quarters"],
@@ -230,6 +229,7 @@ describe(TagMetadataService, () => {
           "Planetary",
           "Synodic",
           "Venusian",
+          "Rise and set",
           "Morning Rise",
         ]).icon,
       ).toBe("sunrise");

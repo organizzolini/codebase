@@ -34,8 +34,8 @@ export function useEventFormat(): UseEventFormatResult {
     const parts: string[] = [];
     let left = minutes;
 
-    for (const { minutes: size, unit } of DURATION_UNITS) {
-      const count = Math.floor(left / size);
+    for (const { maximum = Infinity, minutes: size, unit } of DURATION_UNITS) {
+      const count = Math.min(Math.floor(left / size), maximum);
 
       left -= count * size;
 

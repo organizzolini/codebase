@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.2](https://github.com/organizzolini/codebase/compare/v6.43.1...v6.43.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 nest synodic phases under their stage and give each stage an icon ([#3270](https://github.com/organizzolini/codebase/issues/3270)) ([4cd79dd](https://github.com/organizzolini/codebase/commit/4cd79dd1a2c194264fa9fd512bea0014d1f85657)), closes [#3269](https://github.com/organizzolini/codebase/issues/3269)
+
+## [6.43.1](https://github.com/organizzolini/codebase/compare/v6.43.0...v6.43.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **deployment,caelundas:** 🐛 stop stale images shipping under a new release's version ([#3267](https://github.com/organizzolini/codebase/issues/3267)) ([f4f60cc](https://github.com/organizzolini/codebase/commit/f4f60cc443993ca0d4978a77f04440b95f7277db)), closes [#3263](https://github.com/organizzolini/codebase/issues/3263) [#3265](https://github.com/organizzolini/codebase/issues/3265) [#3263](https://github.com/organizzolini/codebase/issues/3263)
+
+### 📝 Documentation
+
+* **documentation,persistence,sempientor:** 📝 record the lessons from ranking composed words ([#3268](https://github.com/organizzolini/codebase/issues/3268)) ([e6ddde4](https://github.com/organizzolini/codebase/commit/e6ddde4aca42b3ce7053536fa3169b304037fb2c)), closes [#3100](https://github.com/organizzolini/codebase/issues/3100) [#3192](https://github.com/organizzolini/codebase/issues/3192) [#3194](https://github.com/organizzolini/codebase/issues/3194)
+* **documentation:** 📝 record the lessons from shipping date groups ([#3264](https://github.com/organizzolini/codebase/issues/3264)) ([5fd968b](https://github.com/organizzolini/codebase/commit/5fd968b063799dbc82b600af2068687fec6de69d)), closes [#3238](https://github.com/organizzolini/codebase/issues/3238) [#3263](https://github.com/organizzolini/codebase/issues/3263)
+
 ## [6.43.0](https://github.com/organizzolini/codebase/compare/v6.42.2...v6.43.0) (2026-12-16)
 
 ### ✨ Features

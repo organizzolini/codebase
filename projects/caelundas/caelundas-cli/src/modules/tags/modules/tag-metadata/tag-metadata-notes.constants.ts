@@ -4,7 +4,9 @@ import { signs } from "../../../caelundas/caelundas.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
+  MARTIAN_SYNODIC_STAGE_BY_PHASE,
   MODALITY_BY_SIGN,
+  SYNODIC_STAGE_BY_PHASE,
 } from "../../tag-dimensions.constants";
 
 import type { Sign } from "../../../caelundas/caelundas.types";
@@ -203,12 +205,6 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
   "Planetary / Synodic / Mercurian":
     "Mercury's cycle of visibility with the Sun.",
   "Planetary / Synodic / Venusian": "Venus's cycle of visibility with the Sun.",
-  "Planetary / Synodic Stage / Mars":
-    "Mars's stages in its cycle with the Sun.",
-  "Planetary / Synodic Stage / Mercury":
-    "Mercury's stages in its cycle with the Sun.",
-  "Planetary / Synodic Stage / Venus":
-    "Venus's stages in its cycle with the Sun.",
   "Sign / Dignity / Detriment": "The planet sits opposite its home sign: weak.",
   "Sign / Dignity / Domicile": "The planet sits in its home sign: strong.",
   "Sign / Dignity / Exaltation":
@@ -334,19 +330,30 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
     ]),
   ),
   ...Object.fromEntries(
-    ["Mars", "Mercury", "Venus"].flatMap((planet) =>
+    ["Martian", "Mercurian", "Venusian"].flatMap((marker) =>
       Object.entries(STAGE_NOTES).map(
         ([stage, note]) =>
-          [`Planetary / Synodic Stage / ${planet} / ${stage}`, note] as const,
+          [`Planetary / Synodic / ${marker} / ${stage}`, note] as const,
       ),
     ),
   ),
+  // A phase named like its stage is that stage, so its own note replaces the stage's.
   ...Object.fromEntries(
     ["Martian", "Mercurian", "Venusian"].flatMap((marker) =>
-      Object.entries(PHASE_NOTES).map(
-        ([phase, note]) =>
-          [`Planetary / Synodic / ${marker} / ${phase}`, note] as const,
-      ),
+      Object.entries(PHASE_NOTES).map(([phase, note]) => {
+        const key = phase.toLowerCase();
+        const stage =
+          (marker === "Martian"
+            ? MARTIAN_SYNODIC_STAGE_BY_PHASE[key]
+            : undefined) ??
+          SYNODIC_STAGE_BY_PHASE[key] ??
+          phase;
+        const stagePath = `Planetary / Synodic / ${marker} / ${stage}`;
+        return [
+          phase === stage ? stagePath : `${stagePath} / ${phase}`,
+          note,
+        ] as const;
+      }),
     ),
   ),
   ...Object.fromEntries(

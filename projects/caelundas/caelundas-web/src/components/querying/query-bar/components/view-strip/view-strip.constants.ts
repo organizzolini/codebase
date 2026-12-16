@@ -95,7 +95,7 @@ export const VIEWS: readonly ViewDefinition[] = [
   {
     description:
       "The planets' synodic cycles and stages: elongations, brightest, visibility.",
-    filter: [{ paths: ["Synodic", "Synodic Stage"], root: "Planetary" }],
+    filter: [{ paths: ["Synodic"], root: "Planetary" }],
     group: [{ root: "Planetary" }],
     icon: "refresh-cw",
     id: "planetary-cycles",
