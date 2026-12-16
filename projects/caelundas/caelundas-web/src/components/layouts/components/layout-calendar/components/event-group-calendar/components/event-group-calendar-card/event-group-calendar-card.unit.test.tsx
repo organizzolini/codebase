@@ -30,6 +30,24 @@ describe(EventGroupCalendarCard, () => {
     );
   });
 
+  it("passes its block's background down to the label that covers what it holds", () => {
+    render(
+      <div style={{ backgroundColor: "rgb(1, 2, 3)" }}>
+        <EventGroupCalendarCard
+          box="block"
+          group={GROUP}
+          nested={false}
+          onToggle={vi.fn<() => void>()}
+          isOpen
+        />
+      </div>,
+    );
+
+    expect(
+      screen.getByTestId("event-group-calendar-card").style.backgroundColor,
+    ).toBe("inherit");
+  });
+
   it("draws its pill alone when closed, and its content beneath the pill when open", () => {
     const { rerender } = render(
       <EventGroupCalendarCard

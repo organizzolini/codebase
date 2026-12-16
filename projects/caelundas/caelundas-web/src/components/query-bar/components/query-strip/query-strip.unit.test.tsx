@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryStrip } from "./query-strip";
+import { QUERY_FACET_PARTS_CLASS_NAME } from "./query-strip.constants";
 
 import type { StripFold } from "./query-strip.types";
 
@@ -53,6 +54,21 @@ describe(QueryStrip, () => {
     );
 
     expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
+  });
+
+  it("reaches its opener's button through its part, so focus outlines every edge", () => {
+    render(
+      <QueryStrip
+        fold={undefined}
+        names={[]}
+        opener={<button type="button">Sort</button>}
+        title="Sort"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Sort" }).parentElement?.className,
+    ).toContain(QUERY_FACET_PARTS_CLASS_NAME);
   });
 
   it("draws its opener and facets while unfolded", () => {

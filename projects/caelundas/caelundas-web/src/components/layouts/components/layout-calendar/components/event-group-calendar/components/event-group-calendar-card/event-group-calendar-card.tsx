@@ -77,7 +77,7 @@ export function EventGroupCalendarCard(
     <div
       className={className}
       data-testid="event-group-calendar-card"
-      style={{ display: "contents" }}
+      style={{ backgroundColor: "inherit", display: "contents" }}
     >
       <div
         className={getCardClassName(isOpen, nested, box)}

@@ -5,6 +5,7 @@ import { useQueryStrip } from "../../hooks/use-query-strip/use-query-strip";
 import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { useStripLines } from "./hooks/use-strip-lines/use-strip-lines";
 import {
+  QUERY_FACET_PARTS_CLASS_NAME,
   QUERY_STRIP_CLASS_NAME,
   QUERY_STRIP_HEAD_CLASS_NAME,
 } from "./query-strip.constants";
@@ -90,7 +91,12 @@ export function QueryStrip(
           className={QUERY_STRIP_HEAD_CLASS_NAME}
           data-strip-item=""
         >
-          <ButtonGroup data-strip-trigger="">{opener}</ButtonGroup>
+          <ButtonGroup
+            className={QUERY_FACET_PARTS_CLASS_NAME}
+            data-strip-trigger=""
+          >
+            {opener}
+          </ButtonGroup>
           {folded === undefined ? null : (
             <QueryFacetFoldedButton
               names={names}
