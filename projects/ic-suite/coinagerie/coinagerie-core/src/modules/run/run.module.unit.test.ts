@@ -15,14 +15,13 @@ import {
 
 import { VocabularyModule } from "../vocabulary/vocabulary.module";
 
-import { CheckService } from "./check.service";
 import { RunModule } from "./run.module";
 import { RunService } from "./run.service";
 
 describe(RunModule, () => {
-  it("exports and provides CheckService and RunService", () => {
-    expectModuleExports(RunModule, CheckService, RunService);
-    expectModuleProvides(RunModule, CheckService, RunService);
+  it("exports and provides RunService", () => {
+    expectModuleExports(RunModule, RunService);
+    expectModuleProvides(RunModule, RunService);
     expectModuleImports(
       RunModule,
       ComparisonModule,

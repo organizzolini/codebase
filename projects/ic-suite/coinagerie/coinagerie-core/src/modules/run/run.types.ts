@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CheckMode, CheckVerdict } from "./check.types";
+import type { DeliveryService } from "@coinagerie/output";
 
 /** Arguments for running many projects' checks or writes. */
 export interface BatchArguments {
@@ -16,6 +16,18 @@ export interface BatchArguments {
 /** One project's verdict, named by the directory it was asked for. */
 export interface BatchVerdict extends CheckVerdict {
   readonly directory: string;
+}
+
+/** One destination a check found out of step, or a write changed. */
+export type Change = ReturnType<DeliveryService["check"]>[number];
+
+/** Whether a run judges the glossaries against the code or rewrites them. */
+export type CheckMode = Exclude<CollectMode, "print">;
+
+/** One project's verdict: whether it passed, and what to report. */
+export interface CheckVerdict {
+  readonly ok: boolean;
+  readonly report: string;
 }
 
 /** One notice a collect run raises, for its caller to log. */

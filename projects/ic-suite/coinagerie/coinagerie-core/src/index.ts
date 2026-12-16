@@ -42,14 +42,6 @@ export { YamlModule } from "./modules/languages/modules/yaml/yaml.module";
 
 export { YamlService } from "./modules/languages/modules/yaml/yaml.service";
 
-export { CheckService } from "./modules/run/check.service";
-
-export type {
-  CheckMode,
-  CheckVerdict,
-  RunCheckArguments,
-} from "./modules/run/check.types";
-
 export { COLLECT_FORMATS } from "./modules/run/run.constants";
 
 export { RunModule } from "./modules/run/run.module";
@@ -59,6 +51,8 @@ export { RunService } from "./modules/run/run.service";
 export type {
   BatchArguments,
   BatchVerdict,
+  CheckMode,
+  CheckVerdict,
   CollectEntry,
   CollectOptions,
   CollectResult,
