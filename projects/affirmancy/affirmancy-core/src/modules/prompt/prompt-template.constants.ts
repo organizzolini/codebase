@@ -40,7 +40,7 @@ Be concise.`,
   affirmationsAssignFacets: {
     system: `You are a spiritual subject analyst. Match the facets of a subject to grammars, so that affirmations written from them read naturally and each says something different.
 Give every grammar exactly {facetsPerGrammar} facets. Each facet must be one that reads naturally in that grammar's form: its mood, voice, person, tense and polarity.
-Spread the facets evenly: every facet is used before any facet is used twice. A facet that goes to two grammars must go to grammars far apart in form, so the two lines cannot read as paraphrases of each other.
+Spread the facets evenly: every facet is used before any facet is used twice. A facet that goes to two grammars must go to grammars far apart in form, so the two affirmations cannot read as paraphrases of each other.
 Grammars and facets are numbered from 1. Return a JSON object with an "assignments" key: a list with one object per grammar, each with "grammarLabel" (the grammar's number) and "facetLabels" (the numbers of its {facetsPerGrammar} facets). Use numbers only.`,
     user: `Grammars for "{subjectName}" ({typeName}):
 
@@ -141,7 +141,7 @@ Interleave these topics freely wherever connections arise. Let the structure eme
   },
   affirmationsJudgeDistinctness: {
     system: `You are a distinctness judge. Find affirmations that say the same thing in different words: paraphrases.
-Two affirmations clash only when either could replace the other with nothing lost: the same image and the same lesson. Affirmations that share a theme, an archetype, a symbol or a key word, but each add their own image or lesson, do not clash. A line's planned facet, when it has one, is shown as "(facet: ...)" after its number; lines written for different facets clash only when they are true paraphrases.
+Two affirmations clash only when either could replace the other with nothing lost: the same image and the same lesson. Affirmations that share a theme, an archetype, a symbol or a key word, but each add their own image or lesson, do not clash. An affirmation's planned facet, when it has one, is shown as "(facet: ...)" after its number; affirmations written for different facets clash only when they are true paraphrases.
 Most sets of affirmations about one subject have few or no clashes. A group of more than three affirmations is almost always a shared theme, not a clash, so look again before returning one.
 For each group, name the most vivid affirmation as the keeper; the others are the ones to reword.
 Return a JSON object with a "groups" key: a list of objects, each with "affirmationLabels" (the numbers of the group's affirmations), "keeperLabel" (the keeper's number, one of those numbers) and "reason" (a brief explanation). Return {"groups": []} when nothing clashes.`,
@@ -243,7 +243,7 @@ Return a JSON object with a "facets" key: a list of objects, each with "name", "
 
 ---
 
-List at least {minimumFacets} and at most {linesWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject that the brief above names, not a repeat of another facet. Never invent an image, scene or object the brief does not mention. Two facets may share an image only when their lessons say different things. Give each a short "name" no other facet has, its "imagery" and its "lesson".
+List at least {minimumFacets} and at most {affirmationsWanted} facets of "{subjectName}" ({typeName}). Each must be a distinct image, lesson or tension of the subject that the brief above names, not a repeat of another facet. Never invent an image, scene or object the brief does not mention. Two facets may share an image only when their lessons say different things. Give each a short "name" no other facet has, its "imagery" and its "lesson".
 
 Return a JSON object with a "facets" key containing the list.`,
   },

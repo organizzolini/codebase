@@ -130,11 +130,11 @@ describe(PromptService, () => {
     );
   });
 
-  it("asks for a minimum of facets and at most one per line, taken only from the brief", async () => {
+  it("asks for a minimum of facets and at most one per affirmation, taken only from the brief", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsWriteFacets({
+      affirmationsWanted: 48,
       documentAnalysis: "BRIEF TEXT",
-      linesWanted: 48,
       minimumFacets: 24,
       subject: SUBJECT,
     });
@@ -148,7 +148,7 @@ describe(PromptService, () => {
   it("lists each affirmation under a short number, with its facet when it has one", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsJudgeDistinctness({
-      lines: [
+      affirmations: [
         { facetName: "The leap", text: "I trust the unknown" },
         { text: "I will trust the unknown" },
       ],
@@ -166,7 +166,7 @@ describe(PromptService, () => {
   it("tells the judge a clash is a paraphrase, not a shared theme or facet", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsJudgeDistinctness({
-      lines: [{ text: "I trust the unknown" }],
+      affirmations: [{ text: "I trust the unknown" }],
       subject: SUBJECT,
     });
     const both = `${system?.content}\n${user?.content}`;
@@ -219,8 +219,8 @@ describe(PromptService, () => {
     const service = await buildService();
     const [, user] = service.affirmationsRewriteAffirmation({
       affirmations: [
-        { id: "row-1", text: "CURRENT LINE ONE" },
-        { id: "row-2", text: "CURRENT LINE TWO" },
+        { id: "row-1", text: "CURRENT AFFIRMATION ONE" },
+        { id: "row-2", text: "CURRENT AFFIRMATION TWO" },
       ],
       assignedFacetName: "SECOND FACET",
       avoid: ["AVOIDED WORDING"],
@@ -253,7 +253,7 @@ describe(PromptService, () => {
     expect(content).toContain('Write from the facet "SECOND FACET"');
     expect(content).toContain("- SECOND FACET: used 0 times");
     expect(content).toContain("AVOIDED WORDING");
-    expect(content).toContain("CURRENT LINE ONE");
+    expect(content).toContain("CURRENT AFFIRMATION ONE");
     expect(content).toContain('"REPLACED WORDING"');
   });
 

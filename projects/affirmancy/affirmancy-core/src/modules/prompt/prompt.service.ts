@@ -152,13 +152,13 @@ export class PromptService {
     );
   }
 
-  /** Asks which numbered affirmations repeat one core message, and which line of each group is the keeper. */
+  /** Asks which numbered affirmations repeat one core message, and which affirmation of each group is the keeper. */
   affirmationsJudgeDistinctness(
     input: PromptJudgeDistinctnessInput,
   ): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
       ...this.subjectValues(input.subject),
-      affirmations: input.lines
+      affirmations: input.affirmations
         .map(
           ({ facetName, text }, index) =>
             `- ${index + 1}${facetName === undefined ? "" : ` (facet: ${facetName})`}: ${text}`,
@@ -215,12 +215,12 @@ export class PromptService {
     );
   }
 
-  /** Lists a subject's facets from its thematic brief, at most one per line wanted. */
+  /** Lists a subject's facets from its thematic brief, at most one per affirmation wanted. */
   affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsWriteFacets, {
       ...this.subjectValues(input.subject),
+      affirmationsWanted: String(input.affirmationsWanted),
       documentAnalysis: input.documentAnalysis,
-      linesWanted: String(input.linesWanted),
       minimumFacets: String(input.minimumFacets),
     });
   }

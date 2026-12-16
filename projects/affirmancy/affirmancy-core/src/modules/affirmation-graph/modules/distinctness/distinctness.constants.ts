@@ -2,10 +2,10 @@
 
 // 🔑 Public Constants
 
-/** The content-word share two lines need in common to clash. */
+/** The content-word share two affirmations need in common to clash. */
 export const NEAR_DUPLICATE_OVERLAP = 0.6;
 
-/** Stop and grammar words, dropped before lines are compared. */
+/** Stop and grammar words, dropped before affirmations are compared. */
 export const DISTINCTNESS_IGNORED_WORDS: ReadonlySet<string> = new Set([
   "a",
   "all",

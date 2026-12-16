@@ -23,7 +23,7 @@ export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 /** Affirmations kept per grammar: the generation prompt asks for exactly three. */
 export const AFFIRMATIONS_PER_GRAMMAR = 3;
 
-/** Most lines one facet serves: 48 lines need 24 facets. */
+/** Most affirmations one facet serves: 48 affirmations need 24 facets. */
 export const AFFIRMATIONS_PER_FACET = 2;
 
 /** Grammars written at once; the rest wait. */
@@ -68,7 +68,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** The facets each grammar gets, one per line, in grammar order. */
+  /** The facets each grammar gets, one per affirmation, in grammar order. */
   grammarFacets: Annotation<readonly (readonly Facet[])[]>({
     default: () => [],
     reducer: (_current, update) => update,
@@ -98,7 +98,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** How many clashing lines the rewrites have changed, summed over the rounds. */
+  /** How many clashing affirmations the rewrites have changed, summed over the rounds. */
   rewrittenCount: Annotation<number>({
     default: () => 0,
     reducer: (current, update) => current + update,

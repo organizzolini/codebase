@@ -29,7 +29,7 @@ export class FacetAssignmentService {
 
   // 🔏 Private Methods
 
-  /** Hands facets to grammars round-robin: line `i` gets facet `i % facets.length`. */
+  /** Hands facets to grammars round-robin: affirmation `i` gets facet `i % facets.length`. */
   private assignRoundRobin(
     facets: readonly Facet[],
     grammarCount: number,
@@ -40,7 +40,7 @@ export class FacetAssignmentService {
 
     const cycled = Array.from(
       { length: grammarCount * AFFIRMATIONS_PER_GRAMMAR },
-      (_line, line) => line % facets.length,
+      (_affirmation, index) => index % facets.length,
     ).flatMap((position) => facets.slice(position, position + 1));
 
     return Array.from({ length: grammarCount }, (_grammar, grammar) =>

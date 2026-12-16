@@ -176,7 +176,7 @@ describe(GenerateAffirmationsCommand, () => {
       );
     });
 
-    it("reports the lines rewritten for distinctness and the known repeats in the summary", async () => {
+    it("reports the affirmations rewritten for distinctness and the known repeats in the summary", async () => {
       expect.hasAssertions();
 
       graph.run.mockResolvedValue({
@@ -197,7 +197,7 @@ describe(GenerateAffirmationsCommand, () => {
       );
     });
 
-    it("prints each known repeat group on one row, its lines joined, below the summary", async () => {
+    it("prints each known repeat group on one row, its affirmations joined, below the summary", async () => {
       expect.hasAssertions();
 
       input.generateAffirmationsInput.mockResolvedValue({

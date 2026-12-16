@@ -6,7 +6,7 @@ import type { StoredAffirmation } from "../../affirmation-graph.types";
 
 describe("grammar branch utilities", () => {
   describe(upsertStoredAffirmations, () => {
-    /** A stored line of grammar `one` with the given id, rank and text. */
+    /** A stored affirmation of grammar `one` with the given id, rank and text. */
     function stored(id: string, rank: number, text: string): StoredAffirmation {
       return { grammarId: "one", id, rank, text };
     }

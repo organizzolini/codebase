@@ -54,7 +54,7 @@ import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facets, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facets, one parallel branch per grammar, then a distinctness check that rewrites clashing affirmations for up to three rounds. Checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -187,16 +187,18 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Maps each clashing group to the final texts of its lines, in member order; an id with no stored line is skipped. */
+  /** Maps each clashing group to the final texts of its affirmations, in member order; an id with no stored affirmation is skipped. */
   private toKnownRepeats(
     groups: readonly ClashGroup[],
     storedAffirmations: readonly StoredAffirmation[],
   ): KnownRepeat[] {
     return groups.map(({ memberIds }) => ({
       texts: memberIds.flatMap((id) => {
-        const line = storedAffirmations.find((stored) => stored.id === id);
+        const affirmation = storedAffirmations.find(
+          (stored) => stored.id === id,
+        );
 
-        return line === undefined ? [] : [line.text];
+        return affirmation === undefined ? [] : [affirmation.text];
       }),
     }));
   }
@@ -346,7 +348,10 @@ export class AffirmationGraphService {
         this.distinctness.checkDistinctness(state, config.signal),
       )
       .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput, config) =>
-        this.grammarBranch.rewriteLine({ ...input, signal: config.signal }),
+        this.grammarBranch.rewriteAffirmation({
+          ...input,
+          signal: config.signal,
+        }),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
@@ -419,15 +424,15 @@ export class AffirmationGraphService {
     state: AffirmationGraphState,
     signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
-    const linesWanted = AFFIRMATIONS_PER_GRAMMAR * state.grammars.length;
-    // Never fewer than one grammar's lines, so each can have its own facet.
+    const affirmationsWanted = AFFIRMATIONS_PER_GRAMMAR * state.grammars.length;
+    // Never fewer than one grammar's affirmations, so each can have its own facet.
     const minimumFacets = Math.max(
       AFFIRMATIONS_PER_GRAMMAR,
-      Math.ceil(linesWanted / AFFIRMATIONS_PER_FACET),
+      Math.ceil(affirmationsWanted / AFFIRMATIONS_PER_FACET),
     );
     const messages = this.prompts.affirmationsWriteFacets({
+      affirmationsWanted,
       documentAnalysis: state.documentAnalysis,
-      linesWanted,
       minimumFacets,
       subject: state.subject,
     });

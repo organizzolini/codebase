@@ -103,9 +103,9 @@ const THREAD_FACETS = [
   { imagery: "imagery 1", lesson: "lesson 1", name: "facet 1" },
 ];
 
-/** Builds the service over a thread whose grammars wrote the given lines; a rewrite passes only for `rewrittenIds`. */
+/** Builds the service over a thread whose grammars wrote the given affirmations; a rewrite passes only for `rewrittenIds`. */
 async function buildThread(
-  linesByGrammar: Record<string, StoredAffirmation[]>,
+  affirmationsByGrammar: Record<string, StoredAffirmation[]>,
   rewrittenIds: readonly string[] = [],
 ): Promise<BuiltTestingModule<AffirmationGraphService>> {
   const built = await buildTestingModule(
@@ -121,7 +121,7 @@ async function buildThread(
   const inference = built.mock(InferenceService);
 
   grammars.find.mockResolvedValue(
-    Object.keys(linesByGrammar).map((id) => grammarRow(id)),
+    Object.keys(affirmationsByGrammar).map((id) => grammarRow(id)),
   );
   examples.find.mockResolvedValue([]);
   built.mock(ResearchGraphService).beginThread.mockResolvedValue({
@@ -155,7 +155,7 @@ async function buildThread(
     .mock(GrammarBranchService)
     .writeGrammar.mockImplementation(async ({ grammar, grammarIndex }) => {
       await Promise.resolve();
-      const lines = linesByGrammar[grammar.id] ?? [];
+      const affirmations = affirmationsByGrammar[grammar.id] ?? [];
 
       return {
         modelCalls: [],
@@ -165,19 +165,19 @@ async function buildThread(
             exhausted: false,
             grammarId: grammar.id,
             grammarIndex,
-            keptCount: lines.length,
+            keptCount: affirmations.length,
             rejectedCount: 0,
           },
         ],
         reviews: [],
-        storedAffirmations: lines,
+        storedAffirmations: affirmations,
         tokenUsage: THREAD_USAGE,
         validationFailures: [],
       };
     });
   built
     .mock(GrammarBranchService)
-    .rewriteLine.mockImplementation(async ({ replacing }) => {
+    .rewriteAffirmation.mockImplementation(async ({ replacing }) => {
       await Promise.resolve();
       const passed = rewrittenIds.includes(replacing.id);
 
@@ -441,7 +441,7 @@ describe(AffirmationGraphService, () => {
     );
   });
 
-  it("run maps each known repeat to the final texts of its lines, skipping an id with no stored line", async () => {
+  it("run maps each known repeat to the final texts of its affirmations, skipping an id with no stored affirmation", async () => {
     expect.hasAssertions();
 
     const built = await buildThread({
