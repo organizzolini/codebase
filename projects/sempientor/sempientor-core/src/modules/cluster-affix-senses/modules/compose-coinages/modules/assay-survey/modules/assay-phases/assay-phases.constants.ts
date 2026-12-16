@@ -11,8 +11,9 @@ import { EMBEDDING_COLUMN_WIDTH } from "../../../../../../../embed-senses/embed-
 /** Candidates one judging request carries unless a run says otherwise. */
 export const DEFAULT_JUDGE_BATCH_SIZE = 10;
 
+// Measured on -ish and -less words: a gloss meets the sense it paraphrases near 0.64, and a sibling word's sense below 0.5.
 /** Cosine below which no sense carries the composed meaning. */
-export const NEW_SENSE_SIMILARITY = 0.75;
+export const NEW_SENSE_SIMILARITY = 0.5;
 
 /** One judgment, in the shape the provider is told. */
 export const readingJudgmentSchema = z.object({

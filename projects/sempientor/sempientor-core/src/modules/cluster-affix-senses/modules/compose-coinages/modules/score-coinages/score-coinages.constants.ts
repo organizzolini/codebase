@@ -48,15 +48,17 @@ export const RESCORE_SQL = `
     select distinct b.coinage_id, w.part_of_speech
       from bases b
       join words w on w.language = b.language and w.lemma = b.form),
+  affix_words as (
+    select a.coinage_id, a.morpheme_id, max(m.word_count) as word_count
+      from parts a
+      join base_speech s on s.coinage_id = a.coinage_id
+      join morpheme_speech_parts m
+        on m.morpheme_id = a.morpheme_id
+       and m.part_of_speech = s.part_of_speech
+     group by a.coinage_id, a.morpheme_id),
   affix_scores as (
     select a.coinage_id,
-           least(1, greatest(0, ln(1 + coalesce((
-             select max(m.word_count)
-               from morpheme_speech_parts m
-               join base_speech s
-                 on s.coinage_id = a.coinage_id
-                and s.part_of_speech = m.part_of_speech
-              where m.morpheme_id = a.morpheme_id), 0)::float8)
+           least(1, greatest(0, ln(1 + coalesce(w.word_count, 0)::float8)
              / ln(1 + $3::float8))) as productivity,
            least(1, greatest(0, coalesce(
              (select count(*)::float8 from morpheme_sense_members x
@@ -66,6 +68,8 @@ export const RESCORE_SQL = `
                          join morpheme_senses s on s.id = x.sense_id
                         where s.morpheme_id = a.morpheme_id), 0), 0))) as typicality
       from parts a
+      left join affix_words w
+        on w.coinage_id = a.coinage_id and w.morpheme_id = a.morpheme_id
      where a.kind in ('prefix', 'suffix')),
   affix_means as (
     select coinage_id, avg(productivity) as productivity,

@@ -68,7 +68,6 @@ export function TableBodyRows(
               nodeColors={nodeColors}
               onToggle={onToggle}
               row={row}
-              timeZone={timeZone}
             />
           );
         }

@@ -11,6 +11,7 @@ describe(useGroupsRegistry, () => {
 
     expect(result.current).toStrictEqual({
       areSameIds: expect.any(Function),
+      hasSameMembers: expect.any(Function),
       registerLayoutGroups: expect.any(Function),
       resetLayoutGroups: expect.any(Function),
     });
@@ -36,17 +37,26 @@ describe(useGroupsRegistry, () => {
     expect(areSameIds(["a", "b"], ["b", "a"])).toBe(false);
   });
 
-  it("opens the first path of groups not seen, and keeps the state when nothing changes", () => {
+  it("compares a set's members to a list's ids", () => {
+    const { hasSameMembers } = renderHook(() => useGroupsRegistry()).result
+      .current;
+
+    expect(hasSameMembers(new Set(["a", "b"]), ["b", "a"])).toBe(true);
+    expect(hasSameMembers(new Set(["a"]), ["a", "b"])).toBe(false);
+    expect(hasSameMembers(new Set(["a", "c"]), ["a", "b"])).toBe(false);
+  });
+
+  it("remembers the groups seen and keeps which are open, and the state when nothing changes", () => {
     const { registerLayoutGroups } = renderHook(() => useGroupsRegistry())
       .result.current;
     const data = {
-      firstPath: ["a"],
       groupIds: ["a", "b"],
       groupLevels: [0, 1],
     };
     const registered = registerLayoutGroups(INITIAL_LAYOUT_GROUPS, data);
 
-    expect([...registered.expanded]).toStrictEqual(["a"]);
+    expect([...registered.expanded]).toStrictEqual([]);
+    expect([...registered.seen]).toStrictEqual(["a", "b"]);
     expect(registerLayoutGroups(registered, data)).toBe(registered);
   });
 
@@ -54,7 +64,6 @@ describe(useGroupsRegistry, () => {
     const { resetLayoutGroups } = renderHook(() => useGroupsRegistry()).result
       .current;
     const data = {
-      firstPath: ["a"],
       groupIds: ["a", "b"],
       groupLevels: [0, 1],
     };
@@ -63,7 +72,7 @@ describe(useGroupsRegistry, () => {
       data,
     );
 
-    expect([...reset.expanded]).toStrictEqual(["a"]);
+    expect([...reset.expanded]).toStrictEqual(["b"]);
     expect(reset.touched).toBe(false);
     expect(resetLayoutGroups(reset, data)).toBe(reset);
   });

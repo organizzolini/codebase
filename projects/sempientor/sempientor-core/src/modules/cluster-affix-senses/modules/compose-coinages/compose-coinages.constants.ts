@@ -147,6 +147,10 @@ export const READING_PARTS_SQL = `
   where (coinage_parts.morpheme_id, coinage_parts.sense_id)
         is distinct from (excluded.morpheme_id, excluded.sense_id)`;
 
+// Until then the planner knows only earlier surveys, expects no rows of this one, and scoring it never ends.
+/** Gives the planner the size of a survey just written. */
+export const ANALYZE_READINGS_SQL = "analyze coinages, coinage_parts";
+
 // $1 is the survey.
 /** How many readings the survey holds. */
 export const READING_COUNT_SQL = `

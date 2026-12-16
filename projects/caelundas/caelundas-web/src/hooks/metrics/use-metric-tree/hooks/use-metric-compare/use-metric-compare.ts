@@ -60,16 +60,16 @@ export function useMetricCompare(
   );
 
   /**
-   * A group's number for a metric, zero when it has none.
+   * A group's number for a metric, none when it has no data.
    */
   const readValue = useCallback(
-    (group: MetricGroup, metric: string): number =>
-      findMetricValue(group.values, metric)?.value ?? 0,
+    (group: MetricGroup, metric: string): number | undefined =>
+      findMetricValue(group.values, metric)?.value ?? undefined,
     [findMetricValue],
   );
 
   /**
-   * Orders groups by tag rank, name or metric value; missing is zero.
+   * Orders groups by rank, name or metric; no data last.
    */
   const compareMetricGroups = useCallback(
     (
@@ -81,7 +81,16 @@ export function useMetricCompare(
       const metric = getSortMetric(sort);
 
       if (metric !== undefined) {
-        return sign * (readValue(left, metric) - readValue(right, metric));
+        const [first, second] = [
+          readValue(left, metric),
+          readValue(right, metric),
+        ];
+
+        if (first === undefined || second === undefined) {
+          return Number(first === undefined) - Number(second === undefined);
+        }
+
+        return sign * (first - second);
       }
 
       if (sort.sortKey === "NAME") {

@@ -18,9 +18,11 @@ function toGroup(id: string, events: EventRecord[]): GroupNode {
     children: [],
     count: events.length,
     events,
+    hasChildren: false,
     id,
     key: id,
     label: id,
+    level: 0,
     rank: id,
   };
 }
@@ -43,6 +45,33 @@ describe(PagingService, () => {
     const { instance } = await buildTestingModule(PagingService);
 
     expect(instance).toBeInstanceOf(PagingService);
+  });
+
+  describe("cut", () => {
+    it("cuts one page of any rows, with the counts of the whole list", () => {
+      expect(
+        service.cut(["a", "b", "c", "d", "e"], { limit: 2, page: 2 }),
+      ).toStrictEqual({
+        count: 3,
+        limit: 2,
+        page: 2,
+        rows: ["c", "d"],
+        total: 5,
+      });
+    });
+
+    it("reads a page past the last as the last, and no rows as one empty page", () => {
+      expect(
+        service.cut(["a", "b", "c"], { limit: 2, page: 9 }).rows,
+      ).toStrictEqual(["c"]);
+      expect(service.cut([], { limit: 2, page: 1 })).toStrictEqual({
+        count: 1,
+        limit: 2,
+        page: 1,
+        rows: [],
+        total: 0,
+      });
+    });
   });
 
   describe("sanitize", () => {
@@ -95,7 +124,6 @@ describe(PagingService, () => {
       expect(paged.events).toStrictEqual([c, d]);
       expect(paged).toMatchObject({
         count: 3,
-        groups: [],
         limit: 2,
         page: 2,
         total: 5,
@@ -113,7 +141,6 @@ describe(PagingService, () => {
       expect(service.apply([], [], { limit: 10, page: 1 })).toStrictEqual({
         count: 1,
         events: [],
-        groups: [],
         limit: 10,
         page: 1,
         total: 0,
@@ -128,7 +155,6 @@ describe(PagingService, () => {
       ];
       const paged = service.apply(events, groups, { limit: 2, page: 1 });
 
-      expect(paged.groups).toStrictEqual([groups[0], groups[1]]);
       expect(paged).toMatchObject({ count: 2, total: 3 });
     });
 
@@ -147,7 +173,6 @@ describe(PagingService, () => {
       const groups = [toGroup("z", [d]), toGroup("y", [b]), toGroup("x", [a])];
       const paged = service.apply(events, groups, { limit: 2, page: 2 });
 
-      expect(paged.groups.map((group) => group.id)).toStrictEqual(["x"]);
       expect(paged.events).toStrictEqual([a]);
     });
   });

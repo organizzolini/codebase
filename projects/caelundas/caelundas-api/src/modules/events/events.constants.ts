@@ -13,13 +13,17 @@ export const EVENT_FILTER_ARGUMENT_DESCRIPTION =
 export const EVENT_GROUPING_ARGUMENT_DESCRIPTION =
   "The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.";
 
+/** What the parent argument of eventPage names, written once. */
+export const EVENT_PAGE_PARENT_ARGUMENT_DESCRIPTION =
+  "The id of one group to page the events of, instead of the whole list: its events, all levels beneath it, paged as events, with no groups. A group with children still returns the events of every level beneath it; an id the grouping lacks has none.";
+
 /** What the page argument cuts out, written once. */
 export const EVENT_PAGE_ARGUMENT_DESCRIPTION =
   "The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.";
 
 /** What the select argument keeps, written once for both queries. */
 export const EVENT_SELECT_ARGUMENT_DESCRIPTION =
-  "The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.";
+  "The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroupPages uses it only for the events it opens.";
 
 /** What the sort argument orders, written once for both queries. */
 export const EVENT_SORT_ARGUMENT_DESCRIPTION =

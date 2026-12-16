@@ -148,6 +148,7 @@ module "openrouter" {
   refresh_documentation_key_hash      = var.refresh_documentation_key_hash
   models                              = var.models
   guardrail_allowed_models            = var.guardrail_allowed_models
+  guardrail_non_free_models           = var.guardrail_non_free_models
   refresh_documentation_limit_usd     = var.refresh_documentation_limit_usd
   preset_slug                         = var.preset_slug
   sempientor_models                   = var.sempientor_models

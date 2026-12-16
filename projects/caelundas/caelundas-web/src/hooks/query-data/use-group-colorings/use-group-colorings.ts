@@ -35,6 +35,7 @@ export function useGroupColorings(
         : undefined,
     [colors, scheme],
   );
+  const colorOf = colors ? scheme.colorOf : undefined;
   const events = useMemo(
     () => colorEvents(loadedEvents, colors, scheme.colorOf),
     [colorEvents, colors, loadedEvents, scheme],
@@ -45,5 +46,5 @@ export function useGroupColorings(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { events, groupColors, scheme };
+  return { colorOf, events, groupColors, scheme };
 }

@@ -12,7 +12,7 @@ import type { MetricChartProperties } from "./metric-chart";
 vi.mock("@codebase/presentation", async () => {
   const sizing = await import("../../../../../../testing/chart-size");
 
-  return sizing.mockChartContainer();
+  return sizing.mockChartTooltip();
 });
 
 function createProperties(

@@ -57,7 +57,7 @@ export function EventCalendarBlock(
         }}
         title={`${formatEventRange(event, timeZone)} ${event.name}`}
       >
-        <div className="flex h-6 min-w-0 items-center gap-1 px-1">
+        <div className="flex h-6 min-w-0 items-center gap-1 px-1.5">
           <span className="text-muted-foreground shrink-0 whitespace-nowrap tabular-nums @max-[9rem]:hidden">
             {formatEventRange(event, timeZone)}
           </span>

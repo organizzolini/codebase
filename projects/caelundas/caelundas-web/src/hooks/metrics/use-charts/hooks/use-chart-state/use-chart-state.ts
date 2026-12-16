@@ -69,14 +69,14 @@ export function useChartState(): UseChartStateResult {
   // Why there is no chart to draw: a failed read, metrics not read yet, or no group; nothing when there is one.
   const findChartsNotice = useCallback(
     (
-      layout: Pick<UseLayoutMetricGroupsResult, "data" | "rows"> &
-        Pick<UseLayoutMetricsResult, "status">,
+      layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
+        Pick<UseLayoutMetricsResult, "status"> & { isLoaded: boolean },
     ): ChartsNoticeKind | undefined => {
       if (layout.status === "error") {
         return "error";
       }
 
-      if (layout.data === undefined) {
+      if (!layout.isLoaded) {
         return "loading";
       }
 

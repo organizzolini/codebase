@@ -1,15 +1,16 @@
-import type { MetricLayoutProperties } from "../../../components/layouts/layout-database-metrics/metrics-layout.types";
 import type { TotalsCardEntry } from "../../../components/layouts/layout-database-totals/layout-database-totals.types";
+import type { UseGroupLevelsResult } from "../../query-data/use-group-levels/use-group-levels.types";
 import type { UseLayoutMetricGroupsResult } from "../use-layout-metric-groups/use-layout-metric-groups.types";
 import type { UseLayoutMetricsResult } from "../use-layout-metrics/use-layout-metrics.types";
 
 // 🏷️ Types
 
 /**
- * The layout's properties, and what it read and grouped.
+ * What the layout read and grouped: groups and totals.
  */
-export interface UseLayoutDatabaseTotalsOptions extends Readonly<MetricLayoutProperties> {
-  groups: UseLayoutMetricGroupsResult;
+export interface UseLayoutDatabaseTotalsData {
+  grouped: UseLayoutMetricGroupsResult;
+  levels: UseGroupLevelsResult;
   read: UseLayoutMetricsResult;
 }
 
@@ -18,10 +19,18 @@ export interface UseLayoutDatabaseTotalsOptions extends Readonly<MetricLayoutPro
  */
 export interface UseLayoutDatabaseTotalsResult
   extends
-    Pick<UseLayoutMetricGroupsResult, "data" | "expanded" | "toggle">,
-    Pick<UseLayoutMetricsResult, "error" | "refetch" | "status"> {
+    Pick<UseLayoutMetricGroupsResult, "expanded" | "groups" | "toggle">,
+    Pick<UseLayoutMetricsResult, "data" | "error" | "refetch" | "status"> {
   /**
    * Each total paired with its metric, in order.
    */
   cards: readonly TotalsCardEntry[];
+  /**
+   * Whether the top level of groups is still being read for the first time.
+   */
+  isLoading: boolean;
+  /**
+   * The error of a read of groups that failed while others are drawn; none when every read answered.
+   */
+  readError: Error | null;
 }

@@ -3,7 +3,7 @@ import type {
   PendingGroup,
   RowLayout,
 } from "../../../../../../../components/layouts/layout-timeline/layout-timeline.types";
-import type { EventGroupNode } from "../../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { LoadedGroup } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { CalendarEventRecord } from "../../../../../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventLabel } from "../../../../../../events/use-event-label/use-event-label.types";
 import type { GanttEvent } from "@codebase/presentation";
@@ -15,16 +15,19 @@ import type { GanttEvent } from "@codebase/presentation";
  */
 export interface UseGanttEventsResult {
   /**
-   * Adds the row a leaf group's events are drawn on.
-   */
-  addEventsRow: (row: PendingGroup["parent"]) => { id: string };
-  /**
-   * Adds the group's own row under its parent.
+   * Adds the group's own row under its parent, and gives the row its nested row's id.
    */
   placeGroupRow: (
     group: PendingGroup,
     layout: RowLayout,
-  ) => PendingGroup["parent"];
+  ) => { nestedId: string; row: PendingGroup["parent"] };
+  /**
+   * The events an open leaf group has read.
+   */
+  readLeafEvents: (
+    group: LoadedGroup,
+    expanded: ReadonlySet<string>,
+  ) => readonly CalendarEventRecord[];
   /**
    * One event drawn in one row, read-only.
    */
@@ -37,7 +40,7 @@ export interface UseGanttEventsResult {
    * The groups still to lay out under a row.
    */
   toPending: (
-    nodes: readonly EventGroupNode[],
+    groups: readonly LoadedGroup[],
     parent: PendingGroup["parent"],
   ) => PendingGroup[];
 }

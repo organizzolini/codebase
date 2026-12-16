@@ -62,6 +62,26 @@ describe(useTableGroupRow, () => {
       expect(colors.get("p/c")).toMatch(/^oklch\(/u);
     });
 
+    it("colors a group whose level is not read yet, and the groups it has once they are", () => {
+      const colors = createNodeColors(
+        [
+          { children: null, id: "a", key: "a" },
+          {
+            children: [{ children: null, id: "b/c", key: "c" }],
+            id: "b",
+            key: "b",
+          },
+        ],
+        new Map([
+          ["a", "#00ff00"],
+          ["b", "#0000ff"],
+        ]),
+      );
+
+      expect(colors.get("a")).toBe("#00ff00");
+      expect(colors.get("b/c")).toMatch(/^oklch\(/u);
+    });
+
     it("leaves an uncolored top group, and its uncolored children, plain", () => {
       expect(createNodeColors([make("n", null) as never], new Map()).size).toBe(
         0,

@@ -1,4 +1,4 @@
-import { cloneElement, createElement, Fragment, isValidElement } from "react";
+import { createElement, Fragment } from "react";
 import { vi } from "vitest";
 
 import type * as Presentation from "@codebase/presentation";
@@ -10,9 +10,9 @@ import type { TooltipContentProps } from "recharts";
 const SIZE = { height: 300, width: 400 };
 
 /**
- * The presentation module with its chart container giving its chart a size of 400 by 300; use it with stubChartSize.
+ * The presentation module with a tooltip a test can fill; its chart container stays real, so the chart must get its size from it.
  */
-export async function mockChartContainer(
+export async function mockChartTooltip(
   hover?: TooltipContentProps,
 ): Promise<typeof Presentation> {
   const actual = await vi.importActual<typeof Presentation>(
@@ -21,14 +21,6 @@ export async function mockChartContainer(
 
   return {
     ...actual,
-    ChartContainer: (props: ComponentProps<typeof actual.ChartContainer>) =>
-      createElement(
-        actual.ChartContainer,
-        props,
-        isValidElement(props.children)
-          ? cloneElement(props.children, SIZE)
-          : props.children,
-      ),
     // The pointer cannot hover in jsdom, so a test may hand the tooltip the props a hover would give it.
     ChartTooltip: ({ content }: ComponentProps<typeof actual.ChartTooltip>) =>
       createElement(

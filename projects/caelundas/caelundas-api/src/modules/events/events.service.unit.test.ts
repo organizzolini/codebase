@@ -334,35 +334,41 @@ describe(EventsService, () => {
       ).toStrictEqual(["a", "b"]);
     });
 
-    it("finds the groups as a tree ordered by the sort, counting each group's events", async () => {
+    it("reads the events in the sort's order with their group tree, and no tree when asked not to", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([
-        row("a", "2026-03-02T00:00:00Z"),
-        row("b", "2026-04-03T00:00:00Z"),
-        row("c", "2026-04-04T00:00:00Z"),
+        row("b", "2026-03-02T00:00:00Z"),
+        row("a", "2026-03-03T00:00:00Z"),
       ]);
-      const groups = await service.findGroups({}, null, {
-        grouping: [{ field: "month", tags: [] }],
+      const options = {
+        grouping: { levels: [{ field: "month" }] },
         index,
-        sort: [{ direction: "desc", key: "count" }],
+        sort: [{ direction: "desc" as const, key: "name" as const }],
+      };
+      const grouped = await service.readOrdered({}, null, {
+        ...options,
+        withGroups: true,
       });
 
-      expect(groups.map(({ count, key }) => [key, count])).toStrictEqual([
-        ["2026-04", 2],
-        ["2026-03", 1],
-      ]);
+      expect(ids(grouped.events)).toStrictEqual(["b", "a"]);
+      expect(grouped.groups.map(({ key }) => key)).toStrictEqual(["2026-03"]);
+      expect(ids(grouped.groups[0]?.events ?? [])).toStrictEqual(["b", "a"]);
+
+      const flat = await service.readOrdered({}, null, {
+        ...options,
+        withGroups: false,
+      });
+
+      expect(ids(flat.events)).toStrictEqual(["b", "a"]);
+      expect(flat.groups).toStrictEqual([]);
     });
 
-    it("finds no groups, and reads nothing, for no grouping", async () => {
+    it("finds no groups for no grouping", async () => {
       expect.hasAssertions();
 
-      const { eventFind, index, service } = await build([]);
+      const { index, service } = await build([]);
 
-      await expect(
-        service.findGroups({}, null, { grouping: [], index, sort: [] }),
-      ).resolves.toStrictEqual([]);
-      expect(eventFind).not.toHaveBeenCalled();
       expect(service.orderGroups([], [], { index })).toStrictEqual([]);
     });
   });

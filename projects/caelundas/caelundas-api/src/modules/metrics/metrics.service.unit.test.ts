@@ -11,10 +11,12 @@ import { createTags } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
 import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
@@ -46,6 +48,9 @@ const MARCH: EventFilterGroup = {
     },
   ],
 };
+
+const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>();
+const sanitizeGrouping = vi.fn<(index: unknown, levels: unknown) => unknown>();
 
 /** The service over events the fake events service answers, and the real services beside it. */
 async function build(
@@ -79,6 +84,8 @@ async function build(
       MetricsRowsService,
       MetricsTreeService,
       { provide: TagsService, useValue: tags },
+      { provide: FilterableService, useValue: { sanitize: sanitizeFilter } },
+      { provide: GroupableService, useValue: { sanitize: sanitizeGrouping } },
       {
         provide: EventsService,
         useValue: {
@@ -146,8 +153,11 @@ describe(MetricsService, () => {
       providers: [
         { provide: EventsService, useValue: {} },
         { provide: FactsService, useValue: {} },
+        { provide: FilterableService, useValue: {} },
         { provide: FilteringService, useValue: {} },
+        { provide: GroupableService, useValue: {} },
         { provide: GroupingService, useValue: {} },
+        { provide: GroupingLabelsService, useValue: {} },
         { provide: MeasuresService, useValue: {} },
         MeasureRegistryService,
         { provide: TagsService, useValue: {} },
@@ -218,6 +228,29 @@ describe(MetricsService, () => {
     ]);
   });
 
+  it("labels a group only the previous days had as the event tree labels it", async () => {
+    expect.hasAssertions();
+
+    const { findEvents, query, service } = await build([]);
+    const previous = event("a", "02");
+
+    previous.groups = [
+      [{ key: "2026-02", label: null, path: null, rank: null }],
+    ];
+    findEvents.mockResolvedValueOnce([]).mockResolvedValueOnce([previous]);
+
+    const { groups } = await service.findMetrics(
+      query({
+        compareToPrevious: true,
+        grouping: [{ field: "month", tags: [] }],
+      }),
+    );
+
+    expect(groups.map(({ key, label }) => [key, label])).toStrictEqual([
+      ["2026-02", "February 2026"],
+    ]);
+  });
+
   it("measures the days of equal length before when comparing, moving the date rule", async () => {
     expect.hasAssertions();
 
@@ -266,5 +299,53 @@ describe(MetricsService, () => {
     await expect(
       service.findMetrics(query({ metrics: ["nothing"] })),
     ).rejects.toThrow(/Unknown metric "nothing"/u);
+  });
+
+  it("makes the query of an input from the filter and levels the tag flags leave", async () => {
+    expect.hasAssertions();
+
+    const { query, service } = await build([]);
+    const { index } = query();
+
+    sanitizeFilter.mockReturnValue(null);
+    sanitizeGrouping.mockReturnValue({
+      colorBy: null,
+      levels: [{ field: "year" }],
+    });
+
+    await expect(
+      service.toQuery({
+        compareToPrevious: true,
+        grouping: [{ field: "year" }],
+        metrics: ["events"],
+        tagRoot: "root",
+      }),
+    ).resolves.toStrictEqual({
+      compareToPrevious: true,
+      filter: null,
+      grouping: [{ field: "year", tags: [] }],
+      index,
+      metrics: ["events"],
+      tagRoot: "root",
+    });
+    expect(sanitizeFilter).toHaveBeenCalledWith(undefined, index);
+    expect(sanitizeGrouping).toHaveBeenCalledWith(index, [{ field: "year" }]);
+  });
+
+  it("makes a query with no comparison, grouping or root unless the input names them", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build([]);
+
+    sanitizeFilter.mockReturnValue(null);
+    sanitizeGrouping.mockReturnValue({ colorBy: null, levels: undefined });
+
+    await expect(
+      service.toQuery({ metrics: ["events"] }),
+    ).resolves.toMatchObject({
+      compareToPrevious: false,
+      grouping: [],
+      tagRoot: null,
+    });
   });
 });

@@ -14,7 +14,7 @@ import { NumberedPageInput } from "@codebase/interface";
 export class EventPageInputEntity extends NumberedPageInput {
   @Field(() => Boolean, {
     description:
-      "Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.",
+      "Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, and each event keeps its group keys.",
     nullable: true,
   })
   flat?: boolean;

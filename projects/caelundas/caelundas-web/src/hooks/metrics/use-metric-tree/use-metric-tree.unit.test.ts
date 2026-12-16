@@ -5,8 +5,9 @@ import { useMetricTree } from "./use-metric-tree";
 
 import type { MetricGroup } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 
-const { describeMetricGroups, flattenMetricGroups, sortMetricGroups } =
-  renderHook(() => useMetricTree()).result.current;
+const { flattenMetricGroups, sortMetricGroups } = renderHook(() =>
+  useMetricTree(),
+).result.current;
 
 function group(
   id: string,
@@ -38,58 +39,20 @@ const TREE: readonly MetricGroup[] = [
 ];
 
 describe(useMetricTree, () => {
-  describe(describeMetricGroups, () => {
-    it("lists every id sorted, its level, and the first path down", () => {
-      expect(describeMetricGroups(TREE)).toStrictEqual({
-        firstPath: ["/0:b", "/0:b/1:x"],
-        groupIds: [
-          "/0:a",
-          "/0:a/1:x",
-          "/0:a/1:y",
-          "/0:b",
-          "/0:b/1:x",
-          "/0:b/1:y",
-          "/0:none",
-        ],
-        groupLevels: [0, 1, 1, 0, 1, 1, 0],
-      });
-    });
-
-    it("leaves the preview children out, which are no group of the table", () => {
-      const preview = (id: string, label: string): MetricGroup => ({
-        ...group(id, label, 1),
-        isPreview: true,
-      });
-      const tree = [
-        group("/0:a", "A", 3, [group("/0:a/1:x", "X", 1)]),
-        group("/0:c", "C", 2, [
-          preview("/0:c/1:p", "P"),
-          preview("/0:c/1:q", "Q"),
-        ]),
+  describe(flattenMetricGroups, () => {
+    it("marks a group expandable by what it has beneath it, loaded or not", () => {
+      const groups: MetricGroup[] = [
+        { ...group("/0:a", "A", 1), hasChildren: true },
+        { ...group("/0:b", "B", 1), hasChildren: false },
       ];
 
-      expect(describeMetricGroups(tree)).toStrictEqual({
-        firstPath: ["/0:a", "/0:a/1:x"],
-        groupIds: ["/0:a", "/0:a/1:x", "/0:c"],
-        groupLevels: [0, 1, 0],
-      });
       expect(
-        describeMetricGroups([
-          group("/0:c", "C", 2, [preview("/0:c/1:p", "P")]),
-        ]).firstPath,
-      ).toStrictEqual(["/0:c"]);
+        flattenMetricGroups(groups, new Set(["/0:a"])).map(
+          (node) => node.isExpandable,
+        ),
+      ).toStrictEqual([true, false]);
     });
 
-    it("describes no groups as nothing", () => {
-      expect(describeMetricGroups([])).toStrictEqual({
-        firstPath: [],
-        groupIds: [],
-        groupLevels: [],
-      });
-    });
-  });
-
-  describe(flattenMetricGroups, () => {
     it("flattens the open groups to their subgroups", () => {
       const groups = [
         {
@@ -258,7 +221,7 @@ describe(useMetricTree, () => {
       ).toStrictEqual(["/0:a", "/0:b", "/0:none"]);
     });
 
-    it("treats a missing value as zero", () => {
+    it("keeps the order of groups none of which has the value", () => {
       expect(
         ids(
           sortMetricGroups(TREE, [
@@ -288,7 +251,6 @@ describe(useMetricTree, () => {
     const { result } = renderHook(() => useMetricTree());
 
     expect(result.current).toStrictEqual({
-      describeMetricGroups: expect.any(Function),
       flattenMetricGroups: expect.any(Function),
       getSortMetric: expect.any(Function),
       sortMetricGroups: expect.any(Function),
@@ -301,9 +263,6 @@ describe(useMetricTree, () => {
 
     rerender();
 
-    expect(result.current.describeMetricGroups).toBe(
-      first.describeMetricGroups,
-    );
     expect(result.current.flattenMetricGroups).toBe(first.flattenMetricGroups);
     expect(result.current.getSortMetric).toBe(first.getSortMetric);
     expect(result.current.sortMetricGroups).toBe(first.sortMetricGroups);

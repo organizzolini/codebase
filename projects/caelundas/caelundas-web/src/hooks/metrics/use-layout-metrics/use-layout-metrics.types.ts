@@ -31,10 +31,18 @@ export interface UseLayoutMetricsOptions {
  */
 export interface UseLayoutMetricsResult {
   /**
-   * The metrics read, the last answer kept while the next loads; totals of the metrics shown only.
+   * The whole set's metrics, the last answer kept while the next loads; totals of the metrics shown only, and no groups.
    */
   data: MetricsData | undefined;
+  /**
+   * The first and last day read.
+   */
+  days: readonly [string, string];
   error: Error | undefined;
+  /**
+   * The metrics to read for the groups: those shown, and those a sort orders by.
+   */
+  readMetrics: readonly string[];
   refetch: () => void;
   status: "error" | "loading" | "ready";
 }

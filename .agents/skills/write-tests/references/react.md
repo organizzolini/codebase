@@ -35,3 +35,9 @@ describe(UserCard, () => {
 A web application points `createServerFn` at `createServerFunctionStandIn` from its setup file, so a route's server function runs as plain code in the test. `matchMediaStandIn` stands in for `window.matchMedia`, which jsdom lacks. Both come from `@codebase/testing/react`.
 
 The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Its setup file awaits `resetGraphqlMockServer` first in `afterEach`: msw settles a request a few ticks after `fetch`, so the reset waits until no request is pending before it drops the handlers, or a request a test leaves in flight answers with the next test's. Do not scope handlers with msw's `server.boundary`: React's scheduler is one long-lived loop that keeps the async context of the test that started it, so a later test's effects meet the earlier test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
+
+## Stand-Ins That Hide Bugs
+
+Stand in for what jsdom lacks, such as an element's measured size, never for what the component is responsible for. A helper that hands a chart its size directly passes even when the real container never reaches the chart. Render the real parent, give jsdom the measurement, and check that the test fails with the fix removed.
+
+A test and the development server both resolve packages differently from a production build. After changing a dependency, a bundler setting, or a component shared across packages, build the application, serve the build, and look at the page.

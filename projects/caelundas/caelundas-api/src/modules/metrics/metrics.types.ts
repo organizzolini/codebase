@@ -1,17 +1,30 @@
 import type { EventRecord } from "../events/events.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
+import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { CatalogMetric } from "../measures/measures.types";
 import type { TagIndex } from "../tags/tags.types";
+import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type { MetricGroupEntity } from "./modules/results/metric-group.entities";
+import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
+/** The metrics of the whole set and of each group of the grouping. */
+export type MeasuredMetrics = GraphQLData<MetricsResultEntity> & {
+  groups: MetricGroupNode[];
+};
+
+/** One group of the tree, with its subgroups or previews in order. */
+export type MetricGroupNode = GraphQLData<MetricGroupEntity> & {
+  children: MetricGroupNode[];
+};
+
 /** A group in the making: both slots' values. */
 export interface MetricsDraft {
   current: (null | number)[] | undefined;
-  entity: GraphQLData<MetricGroupEntity>;
+  entity: MetricGroupNode;
   parentId: string;
   previous: (null | number)[] | undefined;
 }
@@ -31,11 +44,16 @@ export interface MetricsQuery {
   tagRoot: null | string;
 }
 
+/** The metrics query's input, with the levels the group pages group by. */
+export type MetricsRequest = GraphQLData<MetricsInputEntity> & {
+  grouping?: GraphQLData<EventGroupLevelEntity>[] | null;
+};
+
 /** One group's metrics in one slot. */
 export interface MetricsRow {
   id: string;
   key: null | string;
-  label: null | string;
+  label: string;
   parentId: string;
   path: null | string;
   rank: null | string;
@@ -72,6 +90,5 @@ export interface MetricsTreeSource {
   compare: boolean;
   levels: readonly EventGroupLevel[];
   metrics: readonly CatalogMetric[];
-  names: ReadonlyMap<string, string>;
   rows: readonly (readonly MetricsRow[])[];
 }

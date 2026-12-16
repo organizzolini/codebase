@@ -1,5 +1,12 @@
 // 🏷️ Types
 
+/** A subject facet: an image, lesson or tension to draw on. */
+export interface Facet {
+  readonly imagery: string;
+  readonly lesson: string;
+  readonly name: string;
+}
+
 /** A grammar as the prompts quote it, derived from its axis values. */
 export interface GrammarDescription {
   /** The examples joined with `; `, as the prompts quote them. */
@@ -12,6 +19,15 @@ export interface GrammarDescription {
   readonly specifiers: readonly string[];
 }
 
+/** The inputs of the facet matching prompt. */
+export interface PromptAssignFacetsInput {
+  readonly facets: readonly Facet[];
+  /** How many facets each grammar gets. */
+  readonly facetsPerGrammar: number;
+  readonly grammars: readonly PromptGrammar[];
+  readonly subject: PromptSubject;
+}
+
 /** The inputs of the document analysis prompt. */
 export interface PromptDocumentInput {
   readonly document: string;
@@ -20,7 +36,11 @@ export interface PromptDocumentInput {
 
 /** The inputs of the affirmation generation prompt. */
 export interface PromptGenerateAffirmationsInput {
+  /** Every affirmation stored so far, quoted under its facet. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   readonly documentAnalysis: string;
+  /** The facets this grammar's affirmations draw on, one affirmation each, in order. */
+  readonly facets: readonly Facet[];
   readonly grammar: PromptGrammar;
   readonly subject: PromptSubject;
 }
@@ -61,11 +81,35 @@ export interface PromptGrammarValue {
   readonly note: string;
 }
 
+/** The judge's inputs: the affirmations, numbered from 1 in order. */
+export interface PromptJudgeDistinctnessInput {
+  readonly affirmations: readonly PromptTaggedAffirmation[];
+  readonly subject: PromptSubject;
+}
+
 /** A LangChain chat message; an alias because it needs an index signature. */
 export type PromptMessage = Readonly<{
   content: string;
   role: "system" | "user";
 }>;
+
+/** The inputs of the rewrite prompt. */
+export interface PromptRewriteAffirmationInput {
+  /** Every affirmation as it reads now, the one being rewritten included. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
+  /** The facet to write from, or none to pick one used least. */
+  readonly assignedFacetName: string | undefined;
+  /** The other affirmations of the clash to avoid repeating, as their text. */
+  readonly avoid: readonly string[];
+  readonly documentAnalysis: string;
+  readonly facets: readonly Facet[];
+  /** How many affirmations each facet has, in facet order. */
+  readonly facetUsage: readonly { count: number; facetName: string }[];
+  readonly grammar: PromptGrammar;
+  /** The text of the affirmation being rewritten. */
+  readonly replacing: string;
+  readonly subject: PromptSubject;
+}
 
 /** The inputs of the document prompts that read a research brief. */
 export interface PromptSourceAnalysisInput {
@@ -86,6 +130,12 @@ export interface PromptSubject {
   readonly typeName: string;
 }
 
+/** An affirmation and the facet it was written from, if any. */
+export interface PromptTaggedAffirmation {
+  readonly facetName?: string | undefined;
+  readonly text: string;
+}
+
 /** The system and user text of one prompt. */
 export interface PromptTemplate {
   readonly system: string;
@@ -102,5 +152,14 @@ export interface PromptValidateGrammarInput {
 export interface PromptValidateSubjectInput {
   readonly affirmationText: string;
   readonly document: string;
+  readonly subject: PromptSubject;
+}
+
+/** The inputs of the facet writing prompt. */
+export interface PromptWriteFacetsInput {
+  /** How many facets the prompt asks for at most: one per affirmation wanted. */
+  readonly affirmationsWanted: number;
+  readonly documentAnalysis: string;
+  readonly minimumFacets: number;
   readonly subject: PromptSubject;
 }

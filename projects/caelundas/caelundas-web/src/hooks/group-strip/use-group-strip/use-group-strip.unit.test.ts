@@ -91,7 +91,7 @@ describe(useGroupStrip, () => {
     expect(result.hint).toBe("Colors events by the first group");
   });
 
-  it("offers no Collapse all in a layout with no group rows", async () => {
+  it("offers no Collapse all while no group is loaded", async () => {
     const result = await renderStrip([{ field: "tag:type" }], "month");
 
     expect(result.facets[0]?.ellipsis?.onCollapseAll).toBeUndefined();

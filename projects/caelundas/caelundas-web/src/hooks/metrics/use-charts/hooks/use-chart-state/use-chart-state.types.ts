@@ -21,8 +21,11 @@ export interface UseChartStateResult {
    * Why no chart is drawn, or nothing when one is.
    */
   findChartsNotice: (
-    layout: Pick<UseLayoutMetricGroupsResult, "data" | "rows"> &
-      Pick<UseLayoutMetricsResult, "status">,
+    layout: Pick<UseLayoutMetricGroupsResult, "rows"> &
+      Pick<UseLayoutMetricsResult, "status"> & {
+        /** Whether the first read of every group and total has answered. */
+        isLoaded: boolean;
+      },
   ) => ChartsNoticeKind | undefined;
   /**
    * How a metric's sort orders the groups, if one does.

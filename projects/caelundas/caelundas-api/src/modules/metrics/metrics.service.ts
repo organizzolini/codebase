@@ -3,7 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { EventsService } from "../events/events.service";
 import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
@@ -14,13 +17,13 @@ import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
+  MeasuredMetrics,
   MetricsMeasurer,
   MetricsQuery,
+  MetricsRequest,
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
-import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -33,8 +36,11 @@ export class MetricsService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly factsService: FactsService,
+    private readonly filterableService: FilterableService,
     private readonly filteringService: FilteringService,
+    private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
+    private readonly labelsService: GroupingLabelsService,
     private readonly measuresService: MeasuresService,
     private readonly registry: MeasureRegistryService,
     private readonly tagsService: TagsService,
@@ -84,7 +90,7 @@ export class MetricsService {
           groups.map(({ key, values }) => ({
             id: `/0:${key}`,
             key,
-            label: null,
+            label: this.labelsService.formatDerivedKey(field ?? "", key),
             parentId: "",
             path: null,
             rank: null,
@@ -152,9 +158,7 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(
-    query: MetricsQuery,
-  ): Promise<GraphQLData<MetricsResultEntity>> {
+  public async findMetrics(query: MetricsQuery): Promise<MeasuredMetrics> {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
@@ -196,7 +200,6 @@ export class MetricsService {
         compare: previous !== null,
         levels: query.grouping,
         metrics,
-        names,
         rows: current.rows.levels.map((rows, level) => [
           ...rows,
           ...(previous?.rows.levels[level] ?? []),
@@ -208,6 +211,28 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
+    };
+  }
+
+  /**
+   * What the service measures: the filter and grouping of an input cleaned of what the menus leave out.
+   */
+  public async toQuery(input: MetricsRequest): Promise<MetricsQuery> {
+    const index = await this.tagsService.index();
+    const { levels } = this.groupableService.sanitize(
+      index,
+      input.grouping ?? undefined,
+    );
+
+    return {
+      compareToPrevious: input.compareToPrevious === true,
+      filter: this.filteringService.parse(
+        this.filterableService.sanitize(input.filter, index),
+      ),
+      grouping: this.groupingService.parse({ levels }),
+      index,
+      metrics: input.metrics,
+      tagRoot: input.tagRoot ?? null,
     };
   }
 }

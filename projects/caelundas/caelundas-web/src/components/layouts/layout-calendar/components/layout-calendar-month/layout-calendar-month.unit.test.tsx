@@ -10,6 +10,7 @@ import type { ToolbarNavigation } from "../../../../../hooks/layouts/use-toolbar
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
+const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
 const GROUPING: readonly EventGroupLevelInput[] = [];
 
 function Harness(properties: Readonly<{ className?: string }>): ReactNode {
@@ -17,8 +18,10 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
     anchor: ANCHOR,
     compact: false,
     events: [],
+    fields: [],
     grouping: GROUPING,
     layout: "month",
+    opening: OPENING,
     timeZone: "UTC",
   });
 
@@ -29,11 +32,10 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
       {...(properties.className === undefined
         ? {}
         : { className: properties.className })}
-      events={[]}
       groupColors={undefined}
-      grouping={GROUPING}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+      query={{ days: ["2026-02-22", "2026-04-11"], disabled: true }}
       timeZone="UTC"
     />
   );

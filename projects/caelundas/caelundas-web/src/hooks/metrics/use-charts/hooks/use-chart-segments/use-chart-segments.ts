@@ -34,15 +34,15 @@ export function useChartSegments(
     [],
   );
 
-  // What a group's bar is drawn from: its subgroups for a metric that adds up, else the group whole.
+  // What a group's bar is drawn from: the child tags it previews for a metric that adds up, else the group whole.
   const listParts = useCallback(
     (
       node: MetricNode,
       metric: Readonly<MetricFieldsFragment>,
     ): readonly MetricGroup[] => {
-      const children = node.group.children ?? [];
+      const previews = node.group.previews ?? [];
 
-      return children.length > 0 && metric.additive ? children : [node.group];
+      return previews.length > 0 && metric.additive ? previews : [node.group];
     },
     [],
   );

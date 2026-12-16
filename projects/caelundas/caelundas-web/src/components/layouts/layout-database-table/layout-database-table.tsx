@@ -1,11 +1,15 @@
-import { useMemo } from "react";
-
 import { Table as TableRoot } from "@codebase/presentation";
 
 import { useLayoutDatabaseTable } from "../../../hooks/layout-database-table/use-layout-database-table/use-layout-database-table";
+import { useTableQuery } from "../../../hooks/layout-database-table/use-table-query/use-table-query";
+import { useLayoutOpen } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
+import { useLayoutSync } from "../../../hooks/layouts/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
+import { useGroupLevels } from "../../../hooks/query-data/use-group-levels/use-group-levels";
+import { useTableColumns } from "../../../hooks/query/use-group-query/hooks/use-table-columns/use-table-columns";
 import { useTableRows } from "../../../hooks/query/use-group-query/hooks/use-table-rows/use-table-rows";
-import { createEventGroupFields } from "../../querying/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { LayoutGroupsError } from "../../layout-states/layout-groups-error/layout-groups-error";
 
+import { LayoutDatabaseTableSkeleton } from "./components/layout-database-table-skeleton/layout-database-table-skeleton";
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
@@ -30,36 +34,45 @@ export interface LayoutDatabaseTableProperties extends TableLayoutProperties {
 export function LayoutDatabaseTable(
   properties: Readonly<LayoutDatabaseTableProperties>,
 ): ReactNode {
-  const { className, onColumnsChange, onSortChange, sort, timeZone } =
-    properties;
+  const {
+    className,
+    onColumnsChange,
+    onPageChange,
+    onSortChange,
+    sort,
+    timeZone,
+  } = properties;
 
   // 🪝 Hooks
-  const fields = useMemo(
-    () => createEventGroupFields(properties.facets),
-    [properties.facets],
-  );
-  const tableRows = useTableRows({
-    ...properties,
-    fields,
-    sort: properties.sort,
-  });
+  // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
+  const columns = useTableColumns(properties);
+  const open = useLayoutOpen();
+  const { query } = useTableQuery(properties, columns);
+  const levels = useGroupLevels(query, open.read, open.prune);
+  useLayoutSync({ levels, onPageChange, open, query });
+  const tableRows = useTableRows(properties, { levels, open });
   const { levelIcons, more, rows, toggle } = tableRows;
-  const {
-    bodyReference,
-    columns,
-    headReference,
-    nodeColors,
-    syncScroll,
-    tableStyle,
-  } = useLayoutDatabaseTable({ ...properties, fields, tableRows });
+  const { bodyReference, headReference, nodeColors, syncScroll, tableStyle } =
+    useLayoutDatabaseTable(properties, { columns, tableRows });
 
   // 🏗 Setup
 
   // 💪 Handlers
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (levels.isLoading) {
+    return (
+      <div
+        aria-busy="true"
+        className={className}
+        data-testid="layout-database-table"
+      >
+        <LayoutDatabaseTableSkeleton />
+      </div>
+    );
+  }
+
   // 🎨 Markup
   return (
     <div
@@ -67,6 +80,11 @@ export function LayoutDatabaseTable(
       data-testid="layout-database-table"
     >
       <div className="flex h-full flex-col border-t">
+        <LayoutGroupsError
+          error={levels.error}
+          onRetry={levels.retry}
+          subject="table"
+        />
         <TableHeadStrip
           columns={columns}
           onColumnsChange={onColumnsChange}

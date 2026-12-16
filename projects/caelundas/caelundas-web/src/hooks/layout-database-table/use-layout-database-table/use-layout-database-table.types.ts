@@ -2,22 +2,26 @@ import type {
   TableColumn,
   TableLayoutProperties,
 } from "../../../components/layouts/layout-database-table/layout-database-table.types";
-import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseTableRowsResult } from "../../query/use-group-query/hooks/use-table-rows/use-table-rows.types";
 import type { RefObject as ReferenceObject, UIEvent } from "react";
 
 // 🏷️ Types
 
 /**
- * The table's properties, its group fields, and its rows.
+ * What the table is given: its columns, and its rows.
  */
-export interface UseLayoutDatabaseTableOptions extends Readonly<TableLayoutProperties> {
+export interface UseLayoutDatabaseTableData {
   /**
-   * The group fields the table's facets give, the tag columns' choices.
+   * The first column, then the ones picked.
    */
-  fields: readonly EventGroupField[];
+  columns: readonly TableColumn[];
   tableRows: UseTableRowsResult;
 }
+
+/**
+ * The table's data and scroll wiring, from its properties.
+ */
+export type UseLayoutDatabaseTableOptions = Readonly<TableLayoutProperties>;
 
 /**
  * The table's columns, colors, scroll refs and handlers.

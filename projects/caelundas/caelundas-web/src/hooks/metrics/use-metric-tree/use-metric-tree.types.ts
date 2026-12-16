@@ -1,4 +1,3 @@
-import type { MetricTreeIds } from "../../../components/layouts/layout-database-metrics/layout-database-metrics.types";
 import type {
   MetricGroup,
   MetricNode,
@@ -11,10 +10,6 @@ import type { QuerySortLevel } from "../../../components/querying/query-bar/comp
  * What metric tree gives.
  */
 export interface UseMetricTreeResult {
-  /**
-   * The sorted ids of every group, each one's level.
-   */
-  describeMetricGroups: (groups: readonly MetricGroup[]) => MetricTreeIds;
   /**
    * The groups the tree shows with some open: each open group.
    */

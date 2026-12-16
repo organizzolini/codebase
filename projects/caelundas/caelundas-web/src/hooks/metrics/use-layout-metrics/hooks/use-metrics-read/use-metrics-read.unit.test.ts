@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useRangeDates } from "../../../../query-data/use-range-dates/use-range-dates";
 import { useMetricTree } from "../../../use-metric-tree/use-metric-tree";
 
 import { useMetricsRead } from "./use-metrics-read";
@@ -16,7 +17,7 @@ const OPTIONS: UseMetricsReadOptions = {
 describe(useMetricsRead, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useMetricsRead(OPTIONS, useMetricTree().getSortMetric),
+      useMetricsRead(OPTIONS, { ...useMetricTree(), ...useRangeDates() }),
     );
 
     expect(result.current).toStrictEqual({
@@ -29,7 +30,7 @@ describe(useMetricsRead, () => {
     const { result } = renderHook(() =>
       useMetricsRead(
         { ...OPTIONS, lastDay: "2026-03-07" },
-        useMetricTree().getSortMetric,
+        { ...useMetricTree(), ...useRangeDates() },
       ),
     );
 
@@ -43,7 +44,7 @@ describe(useMetricsRead, () => {
           ...OPTIONS,
           sort: [{ sortDirection: "ASC", sortKey: "COUNT" }],
         },
-        useMetricTree().getSortMetric,
+        { ...useMetricTree(), ...useRangeDates() },
       ),
     );
 

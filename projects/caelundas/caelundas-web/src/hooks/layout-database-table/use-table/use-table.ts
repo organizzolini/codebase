@@ -6,7 +6,6 @@ import { useTableCells } from "../use-table-cells/use-table-cells";
 
 import { useTableCellText } from "./hooks/use-table-cell-text/use-table-cell-text";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
-import { useTableRowList } from "./hooks/use-table-row-list/use-table-row-list";
 
 import type { DayRange } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
@@ -15,7 +14,7 @@ import type { UseTableResult } from "./use-table.types";
 // 🧩 Hook
 
 /**
- * Resolves the table's columns, widths and rows, and writes each event's cell text, time and day listing.
+ * Resolves the table's columns and widths, and writes each event's cell text, time and day listing.
  */
 export function useTable(): UseTableResult {
   // 🪝 Hooks
@@ -28,8 +27,7 @@ export function useTable(): UseTableResult {
     isPositionColumn,
     isTimeColumn,
   } = useTableCells();
-  const { getColumnWidth, getListLimit, getTableWidth, resolveColumns } =
-    useTableColumns();
+  const { getColumnWidth, getTableWidth, resolveColumns } = useTableColumns();
   const { formatEventDuration, getCellText } = useTableCellText({
     formatCellTime,
     formatDurationSpan,
@@ -37,15 +35,6 @@ export function useTable(): UseTableResult {
   });
 
   // 🏗 Setup
-  /**
-   * Orders two events by when they start.
-   */
-  const compareByStart = useCallback(
-    (left: CalendarEventRecord, right: CalendarEventRecord): number =>
-      left.start.getTime() - right.start.getTime(),
-    [],
-  );
-
   /**
    * The listing day and whether the event began earlier; `null` if none.
    */
@@ -69,8 +58,6 @@ export function useTable(): UseTableResult {
     [formatCalendarDate],
   );
 
-  const { toTableRows } = useTableRowList({ compareByStart, getListLimit });
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -87,6 +74,5 @@ export function useTable(): UseTableResult {
     isPositionColumn,
     isTimeColumn,
     resolveColumns,
-    toTableRows,
   };
 }
