@@ -11,6 +11,10 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { PronunciationBackfillModule } from "../../pronunciation-backfill.module";
@@ -22,7 +26,6 @@ import { ScoreWordlikenessModule } from "./score-wordlikeness.module";
 import { ScoreWordlikenessService } from "./score-wordlikeness.service";
 import { scoreTranscription } from "./score-wordlikeness.utilities";
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -40,7 +43,7 @@ describe(ScoreWordlikenessService, () => {
   let load: ScoreWordlikenessService;
 
   /** A stream of a fixture file's lines. */
-  async function streamOf(file: string): Promise<LineChunks> {
+  async function streamOf(file: string): Promise<Readable> {
     const text = await readFile(path.join(FIXTURES, file), "utf8");
 
     return Readable.from(
@@ -71,12 +74,12 @@ describe(ScoreWordlikenessService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      `truncate table ingestion_checkpoints, pronunciations, senses, words,
-         phonotactic_segments, phonotactic_biphones cascade`,
+      `truncate table pronunciations, senses, words, phonotactic_segments, phonotactic_biphones cascade`,
     );
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -103,14 +106,19 @@ describe(ScoreWordlikenessService, () => {
   it("scores against the probabilities learnPhonotactics wrote", async () => {
     expect.hasAssertions();
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: await streamOf("english-lexicon.jsonl"),
-    });
-    await database.module.get(PronunciationBackfillService).backfill({
-      identity: "cmu",
-      stream: await streamOf("pronunciation-dictionary.dict"),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(await streamOf("english-lexicon.jsonl"), "jsonl"),
+      );
+    await database.module
+      .get(PronunciationBackfillService)
+      .backfillFile(
+        await writeStreamFile(
+          await streamOf("pronunciation-dictionary.dict"),
+          "dict",
+        ),
+      );
     const summary = await learn.learnPhonotactics();
     const model = await load.loadModel();
 

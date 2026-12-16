@@ -1,17 +1,17 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorAttestCandidatesModule } from "@codebase/sempientor-core";
+import { SempientorLoadFrequenciesModule } from "@codebase/sempientor-core";
 
 import { LoadFrequenciesCommand } from "./load-frequencies.command";
 
 /**
- * Registers the `load-frequencies` command over the attestation service,
+ * Registers the `load-frequencies` command over the load frequencies service,
  * which reads a local file and calls no model.
  */
 @Module({
   controllers: [],
   exports: [LoadFrequenciesCommand],
-  imports: [SempientorAttestCandidatesModule],
+  imports: [SempientorLoadFrequenciesModule],
   providers: [LoadFrequenciesCommand],
 })
 export class LoadFrequenciesModule {}

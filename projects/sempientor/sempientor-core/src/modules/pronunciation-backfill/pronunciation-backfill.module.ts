@@ -1,17 +1,19 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
+import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+
+import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
 /**
  * Registers the pronunciation backfill service, which reads the dictionary through the
- * resumable lines module.
+ * graph runs module.
  */
 @Module({
   controllers: [],
   exports: [PronunciationBackfillService],
-  imports: [ResumableLinesModule],
+  imports: [GraphRunsModule, SempientorDatabaseModule],
   providers: [PronunciationBackfillService],
 })
 export class PronunciationBackfillModule {}

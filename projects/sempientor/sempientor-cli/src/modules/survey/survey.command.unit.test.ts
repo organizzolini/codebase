@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
-  SempientorComposeCandidatesService,
+  SempientorComposeCoinagesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
@@ -11,7 +12,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SurveyCommand } from "./survey.command";
 
 import type {
-  ComposeCandidatesSummary,
+  ComposeCoinagesSummary,
   SurveyPhonotacticSummary,
   SurveySemanticSummary,
 } from "@codebase/sempientor-core";
@@ -19,45 +20,28 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const MOCKS = [
-  SempientorComposeCandidatesService,
+  SempientorComposeCoinagesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 ];
 
-const SENSE = {
-  affixId: "a",
-  created: 1,
-  depth: 1,
-  existing: 0,
-  form: "un",
-  kind: "prefix",
-  position: 0,
-  produces: [],
-  selects: [],
-  senseId: "s",
-  truncated: true,
-  weight: 2,
-};
-const SUMMARY: ComposeCandidatesSummary = {
-  candidatesCreated: 4,
-  candidatesExisting: 1,
-  candidatesGap: 3,
-  candidatesOccupied: 2,
-  occupanciesCreated: 2,
-  senses: [SENSE],
-  sensesSkipped: 1,
-  sensesUnproductive: 0,
+const SUMMARY: ComposeCoinagesSummary = {
+  coinagesCreated: 6,
+  coinagesTotal: 9,
   surveyId: "survey",
 };
 
+/** Every reading of the survey is scored once it is composed. */
+const READINGS_SCORED = 9;
+
 const GAP = { form: "/swʌst/", score: 0.3, unseen: 0 };
 const PHONOTACTIC_SUMMARY: SurveyPhonotacticSummary = {
-  candidatesCreated: 12,
-  candidatesExisting: 0,
-  candidatesGap: 11,
-  candidatesOccupied: 1,
+  coinagesCreated: 12,
+  coinagesExisting: 0,
+  coinagesGap: 11,
+  coinagesOccupied: 1,
   gaps: Array.from({ length: 12 }, () => GAP),
-  occupanciesCreated: 2,
   occupantsSkipped: 4,
   sequencesAttested: 1,
   sequencesEnumerated: 40,
@@ -83,13 +67,13 @@ const SEMANTIC_SUMMARY: SurveySemanticSummary = {
     { bins: 4, maximum: 1, minimum: -1, name: "size" },
     { bins: 4, maximum: 1, minimum: -1, name: "age" },
   ],
-  candidatesCreated: 12,
-  candidatesExisting: 0,
-  candidatesRecorded: 12,
   cells: Array.from({ length: 12 }, () => CELL),
   cellsEmpty: 8,
   cellsOccupied: 8,
   cellsTotal: 16,
+  coinagesCreated: 12,
+  coinagesExisting: 0,
+  coinagesRecorded: 12,
   domainSize: 9,
   surveyId: "semantic-survey",
   truncated: false,
@@ -97,25 +81,29 @@ const SEMANTIC_SUMMARY: SurveySemanticSummary = {
 
 /** The command's testing module with its mocked services. */
 interface Built extends BuiltTestingModule<SurveyCommand> {
-  compose: DeepMocked<SempientorComposeCandidatesService>;
+  compose: DeepMocked<SempientorComposeCoinagesService>;
   phonotactic: DeepMocked<SempientorSurveyPhonotacticService>;
+  score: DeepMocked<SempientorScoreCoinagesService>;
   semantic: DeepMocked<SempientorSurveySemanticService>;
 }
 
 /** The command built over mocked services that answer with their summaries. */
 async function build(): Promise<Built> {
   const built = await buildTestingModule(SurveyCommand, { mocks: MOCKS });
-  const compose = built.mock(SempientorComposeCandidatesService);
+  const compose = built.mock(SempientorComposeCoinagesService);
+
+  const score = built.mock(SempientorScoreCoinagesService);
 
   const phonotactic = built.mock(SempientorSurveyPhonotacticService);
 
   const semantic = built.mock(SempientorSurveySemanticService);
 
-  compose.composeCandidates.mockResolvedValue(SUMMARY);
+  compose.composeCoinages.mockResolvedValue(SUMMARY);
+  score.rescore.mockResolvedValue(READINGS_SCORED);
   phonotactic.surveyPhonotactic.mockResolvedValue(PHONOTACTIC_SUMMARY);
   semantic.surveySemantic.mockResolvedValue(SEMANTIC_SUMMARY);
 
-  return { ...built, compose, phonotactic, semantic };
+  return { ...built, compose, phonotactic, score, semantic };
 }
 
 describe(SurveyCommand, () => {
@@ -136,8 +124,7 @@ describe(SurveyCommand, () => {
 
     expect(instance.parseForm("un")).toBe("un");
     expect(instance.parseLanguage("fr")).toBe("fr");
-    expect(instance.parseMaximumCandidatesPerSense("9")).toBe(9);
-    expect(instance.parseMaximumDepth("2")).toBe(2);
+    expect(instance.parseMaximumCoinagesPerSense("9")).toBe(9);
     expect(instance.parseMinimumProductivity("3")).toBe(3);
     expect(instance.parseLimit("40")).toBe(40);
     expect(instance.parseMaximumCoda("2")).toBe(2);
@@ -145,6 +132,7 @@ describe(SurveyCommand, () => {
     expect(instance.parseMaximumOnset("3")).toBe(3);
     expect(instance.parseMinimumCount("7")).toBe(7);
     expect(instance.parseBins("4")).toBe(4);
+    expect(() => instance.parseBins("5abc")).toThrow("expected number");
     expect(instance.parseSize("120")).toBe(120);
     expect(instance.parsePartOfSpeech("noun")).toBe("noun");
     expect(instance.parseAxis("a=x vs y")).toStrictEqual(["a=x vs y"]);
@@ -157,24 +145,20 @@ describe(SurveyCommand, () => {
   it("composes through the service with the options and logs the counts", async () => {
     expect.hasAssertions();
 
-    const { compose, instance, logger } = await build();
-    const options = { form: "un", language: "en", maximumDepth: 2 };
+    const { compose, instance, logger, score } = await build();
+    const options = { form: "un", language: "en" };
 
     await instance.run(["morphological"], options);
 
-    expect(compose.composeCandidates).toHaveBeenCalledExactlyOnceWith(options);
+    expect(compose.composeCoinages).toHaveBeenCalledExactlyOnceWith(options);
+    expect(score.rescore).toHaveBeenCalledExactlyOnceWith("survey");
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("Surveyed"),
       undefined,
       {
-        candidatesCreated: 4,
-        candidatesExisting: 1,
-        candidatesGap: 3,
-        candidatesOccupied: 2,
-        occupanciesCreated: 2,
-        sensesSkipped: 1,
-        sensesTruncated: 1,
-        sensesUnproductive: 0,
+        coinagesCreated: 6,
+        coinagesTotal: 9,
+        readingsScored: READINGS_SCORED,
         surveyId: "survey",
       },
     );
@@ -191,16 +175,15 @@ describe(SurveyCommand, () => {
     expect(phonotactic.surveyPhonotactic).toHaveBeenCalledExactlyOnceWith(
       options,
     );
-    expect(compose.composeCandidates).not.toHaveBeenCalled();
+    expect(compose.composeCoinages).not.toHaveBeenCalled();
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("phonotactic"),
       undefined,
       {
-        candidatesCreated: 12,
-        candidatesExisting: 0,
-        candidatesGap: 11,
-        candidatesOccupied: 1,
-        occupanciesCreated: 2,
+        coinagesCreated: 12,
+        coinagesExisting: 0,
+        coinagesGap: 11,
+        coinagesOccupied: 1,
         occupantsSkipped: 4,
         sequencesAttested: 1,
         sequencesEnumerated: 40,
@@ -247,7 +230,7 @@ describe(SurveyCommand, () => {
       ],
       size: 120,
     });
-    expect(compose.composeCandidates).not.toHaveBeenCalled();
+    expect(compose.composeCoinages).not.toHaveBeenCalled();
     expect(logger.log).toHaveBeenCalledWith(
       expect.stringContaining("semantic"),
       undefined,
@@ -256,12 +239,12 @@ describe(SurveyCommand, () => {
           { bins: 4, name: "size" },
           { bins: 4, name: "age" },
         ],
-        candidatesCreated: 12,
-        candidatesExisting: 0,
-        candidatesRecorded: 12,
         cellsEmpty: 8,
         cellsOccupied: 8,
         cellsTotal: 16,
+        coinagesCreated: 12,
+        coinagesExisting: 0,
+        coinagesRecorded: 12,
         domainSize: 9,
         surveyId: "semantic-survey",
         topCells: Array.from({ length: 10 }, () => ({
@@ -301,7 +284,7 @@ describe(SurveyCommand, () => {
     ],
     ["phonotactic", { bins: 4, size: 5 }, "--bins, --size"],
     ["phonotactic", { form: "un" }, "--form"],
-    ["semantic", { maximumDepth: 2 }, "--maximum-depth"],
+    ["semantic", { maximumCoda: 2 }, "--maximum-coda"],
   ])(
     "refuses an option the %s survey does not take, naming the kind and the option, and calls no service",
     async (kind, options, flags) => {
@@ -312,7 +295,7 @@ describe(SurveyCommand, () => {
       await expect(instance.run([kind], options)).rejects.toThrow(
         `The ${kind} survey does not take ${flags}; it takes`,
       );
-      expect(compose.composeCandidates).not.toHaveBeenCalled();
+      expect(compose.composeCoinages).not.toHaveBeenCalled();
       expect(phonotactic.surveyPhonotactic).not.toHaveBeenCalled();
       expect(semantic.surveySemantic).not.toHaveBeenCalled();
     },
@@ -325,7 +308,7 @@ describe(SurveyCommand, () => {
       'Unknown survey kind "phonological"',
     );
     await expect(instance.run([], {})).rejects.toThrow("Unknown survey kind");
-    expect(compose.composeCandidates).not.toHaveBeenCalled();
+    expect(compose.composeCoinages).not.toHaveBeenCalled();
     expect(phonotactic.surveyPhonotactic).not.toHaveBeenCalled();
   });
 });

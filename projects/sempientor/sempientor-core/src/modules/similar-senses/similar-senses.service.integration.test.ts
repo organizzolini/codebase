@@ -12,9 +12,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
 import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
@@ -120,10 +122,14 @@ describe(SimilarSensesService, () => {
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(lines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(lines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
     const rows = await database.dataSource.query<{ id: string }[]>(
       "select id from senses order by id",
     );
@@ -143,6 +149,7 @@ describe(SimilarSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -193,6 +200,7 @@ describe(SimilarSensesService, () => {
     await new EmbedSensesService(
       database.dataSource,
       new DeterministicModelService(),
+      database.module.get(GraphRunsService),
     ).embedSenses();
 
     const [sense] = await database.dataSource.query<
@@ -227,6 +235,7 @@ describe(SimilarSensesService, () => {
         await new EmbedSensesService(
           database.dataSource,
           new DeterministicModelService(),
+          database.module.get(GraphRunsService),
         ).embedSenses();
 
         // Ten senses fan out from the query among hundreds of unrelated hash vectors,
@@ -323,7 +332,11 @@ describe(SimilarSensesService, () => {
 
       const model = new DeterministicModelService();
 
-      await new EmbedSensesService(database.dataSource, model).embedSenses();
+      await new EmbedSensesService(
+        database.dataSource,
+        model,
+        database.module.get(GraphRunsService),
+      ).embedSenses();
       await database.dataSource.query(
         "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
         [ids.slice(0, 30)],

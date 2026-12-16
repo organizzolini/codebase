@@ -64,7 +64,7 @@ export const ROOT_MATCHES_SQL = `
 /** The best sense of each affix, induced or dictionary, best first. */
 export const AFFIX_MATCHES_SQL = `
   with induced as (
-    select m.id as "senseId", m.affix_id,
+    select m.id as "senseId", m.morpheme_id,
            coalesce(m.definition, '') as gloss, m.embedding
       from morpheme_senses m
      where m.embedding is not null and m.embedding_model = $2
@@ -75,12 +75,12 @@ export const AFFIX_MATCHES_SQL = `
     select a.id as "morphemeId", a.form, a.kind::text as kind, i."senseId", i.gloss,
            1 - (i.embedding <=> $1::halfvec(${EMBEDDING_COLUMN_WIDTH})) as similarity
       from induced i
-      join affixes a on a.id = i.affix_id and a.language = $3
+      join morphemes a on a.id = i.morpheme_id and a.language = $3
     union all
     select a.id, a.form, a.kind::text, s.id, s.gloss,
            1 - (s.embedding <=> $1::halfvec(${EMBEDDING_COLUMN_WIDTH}))
       from words w
-      join affixes a
+      join morphemes a
         on a.language = w.language and a.kind::text = w.part_of_speech
        and a.form = lower(trim(both '-' from w.lemma))
       join senses s on s.word_id = w.id
@@ -98,10 +98,11 @@ export const AFFIX_MATCHES_SQL = `
          case when t.gloss = '' then t.form || ' (induced sense)' else t.gloss end as gloss,
          t.similarity, coalesce(c.members, 0)::int as "memberCount"
     from top t
-    left join (select x.affix_id, count(*) as members
+    left join (select s.morpheme_id, count(*) as members
                  from morpheme_sense_members x
-                where x.affix_id in (select "morphemeId" from top)
-                group by x.affix_id) c on c.affix_id = t."morphemeId"
+                 join morpheme_senses s on s.id = x.sense_id
+                where s.morpheme_id in (select "morphemeId" from top)
+                group by s.morpheme_id) c on c.morpheme_id = t."morphemeId"
    order by t.similarity desc, t."senseId"`;
 
 /** Whether any sense carries an embedding by the model and dimensions. */

@@ -1,25 +1,27 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  IngestionCheckpoint,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
   Word,
 } from "@codebase/sempientor-db";
 
+import {
+  healFile,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../testing/line-files";
 import { IngestionModule } from "../ingestion/ingestion.module";
 import { IngestionService } from "../ingestion/ingestion.service";
 
 import { PronunciationBackfillModule } from "./pronunciation-backfill.module";
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -73,24 +75,6 @@ describe(PronunciationBackfillService, () => {
     });
   }
 
-  /** A stream of `lines`, optionally failing once `failAfter` lines were delivered. */
-  function streamOf(
-    lines: string[],
-    failAfter = Number.POSITIVE_INFINITY,
-  ): LineChunks {
-    function* generate(): Generator<string> {
-      for (const [index, line] of lines.entries()) {
-        if (index >= failAfter) {
-          throw new Error("The connection was lost.");
-        }
-
-        yield `${line}\n`;
-      }
-    }
-
-    return Readable.from(generate());
-  }
-
   /** Every pronunciation with its word's key, in a stable order, without generated columns. */
   async function pronunciations(source?: string): Promise<unknown[]> {
     return database.dataSource.query(
@@ -111,15 +95,6 @@ describe(PronunciationBackfillService, () => {
     return Number(rows[0]?.count);
   }
 
-  /** The line count one checkpoint holds, undefined when it has none. */
-  async function committedLines(source: string): Promise<number | undefined> {
-    const checkpoint = await database
-      .repository(IngestionCheckpoint)
-      .findOneBy({ source });
-
-    return checkpoint?.committedLines;
-  }
-
   beforeAll(async () => {
     dictionaryLines = await readLines(DICTIONARY);
     lexiconLines = await readLexiconLines();
@@ -137,26 +112,20 @@ describe(PronunciationBackfillService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, pronunciations, senses, words cascade",
+      "truncate table pronunciations, senses, words cascade",
     );
-    await lexicon.ingest({
-      identity: "lexicon",
-      stream: streamOf(lexiconLines),
-    });
+    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   it("backfills the words the lexicon gave no pronunciation and says what it did", async () => {
     expect.hasAssertions();
 
-    const summary = await backfill.backfill({
-      batchSize: 8,
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
+    const summary = await backfill.backfillFile(DICTIONARY, { batchSize: 8 });
 
     expect(summary).toStrictEqual({
       entriesRead: DICTIONARY_ENTRIES,
@@ -180,9 +149,6 @@ describe(PronunciationBackfillService, () => {
         source: "pronunciation-dictionary",
       })),
     );
-    await expect(
-      committedLines("pronunciation-dictionary:dictionary"),
-    ).resolves.toBe(DICTIONARY_ENTRIES);
   });
 
   it("leaves words with a lexicon pronunciation and words it does not know untouched", async () => {
@@ -191,10 +157,7 @@ describe(PronunciationBackfillService, () => {
     const lexiconBefore = await pronunciations("lexicon");
     const words = await countOf("words");
 
-    await backfill.backfill({
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
+    await backfill.backfillFile(DICTIONARY);
 
     await expect(pronunciations("lexicon")).resolves.toStrictEqual(
       lexiconBefore,
@@ -217,10 +180,7 @@ describe(PronunciationBackfillService, () => {
   it("gives a word with several rows one pronunciation per row that lacks one", async () => {
     expect.hasAssertions();
 
-    await backfill.backfill({
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
+    await backfill.backfillFile(DICTIONARY);
 
     const pies = await database.dataSource.query<
       { etymology_number: number; sources: string[] }[]
@@ -241,29 +201,14 @@ describe(PronunciationBackfillService, () => {
     ]);
   });
 
-  it("changes nothing when it runs again, under the same or a new name", async () => {
+  it("changes nothing when it runs again", async () => {
     expect.hasAssertions();
 
-    await backfill.backfill({
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
+    await backfill.backfillFile(DICTIONARY);
 
     const after = await pronunciations();
-    const finished = await backfill.backfill({
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
-    const again = await backfill.backfill({
-      identity: "dictionary again",
-      stream: streamOf(dictionaryLines),
-    });
+    const again = await backfill.backfillFile(DICTIONARY);
 
-    expect(finished).toMatchObject({
-      entriesRead: 0,
-      pronunciationsWritten: 0,
-      resumedFrom: DICTIONARY_ENTRIES,
-    });
     expect(again).toMatchObject({
       pronunciationsWritten: BACKFILLED.length,
       resumedFrom: 0,
@@ -271,64 +216,80 @@ describe(PronunciationBackfillService, () => {
     await expect(pronunciations()).resolves.toStrictEqual(after);
   });
 
-  it("resumes an interrupted run to the state a clean run leaves", async () => {
+  it("resumes at the committed byte offset and ends as a clean run does", async () => {
     expect.hasAssertions();
 
-    await backfill.backfill({
-      identity: "clean",
-      stream: streamOf(dictionaryLines),
-    });
+    const withEntry = (entry: string): string[] =>
+      dictionaryLines.map((line, index) => (index === 10 ? entry : line));
+
+    await backfill.backfillFile(
+      await writeLinesFile(withEntry("ab0c AE1 B"), "dict"),
+    );
 
     const clean = await pronunciations();
 
     await database.dataSource.query(
       "delete from pronunciations where source = 'pronunciation-dictionary'",
     );
-    await database.dataSource.query(
-      "delete from ingestion_checkpoints where source like 'pronunciation-dictionary:%'",
+
+    const file = await writeLinesFile(withEntry("ab\u0000c AE1 B"), "dict");
+
+    await expect(backfill.backfillFile(file, { batchSize: 4 })).rejects.toThrow(
+      /0x00/u,
     );
 
-    await expect(
-      backfill.backfill({
-        batchSize: 4,
-        identity: "interrupted",
-        stream: streamOf(dictionaryLines, 10),
-      }),
-    ).rejects.toThrow("The connection was lost.");
-    await expect(
-      committedLines("pronunciation-dictionary:interrupted"),
-    ).resolves.toBe(8);
+    await healFile(file);
 
-    const resumed = await backfill.backfill({
-      batchSize: 4,
-      identity: "interrupted",
-      stream: streamOf(dictionaryLines),
-    });
+    const resumed = await backfill.backfillFile(file, { batchSize: 4 });
 
     expect(resumed).toMatchObject({
       linesRead: DICTIONARY_ENTRIES - 8,
       resumedFrom: 8,
     });
     await expect(pronunciations()).resolves.toStrictEqual(clean);
-    await expect(
-      committedLines("pronunciation-dictionary:interrupted"),
-    ).resolves.toBe(DICTIONARY_ENTRIES);
+  });
+
+  it("a changed file size starts a new thread", async () => {
+    expect.hasAssertions();
+
+    const file = await writeLinesFile(
+      dictionaryLines.map((line, index) =>
+        index === 10 ? "ab\u0000c AE1 B" : line,
+      ),
+      "dict",
+    );
+
+    await expect(backfill.backfillFile(file, { batchSize: 4 })).rejects.toThrow(
+      /0x00/u,
+    );
+
+    await healFile(file);
+    await appendFile(file, `${dictionaryLines[0] ?? ""}\n`);
+
+    const grown = await backfill.backfillFile(file, { batchSize: 4 });
+
+    expect(grown).toMatchObject({
+      linesRead: DICTIONARY_ENTRIES + 1,
+      resumedFrom: 0,
+    });
   });
 
   it("skips comments and blank lines, counts malformed ones, and matches any case and layout", async () => {
     expect.hasAssertions();
 
-    const summary = await backfill.backfill({
-      identity: "noisy",
-      stream: streamOf([
-        ";;; A comment from the header of the file",
-        "",
-        "winter",
-        "winter W IH1 N T ER",
-        "WINTER  W IH1 N T ER0",
-        "winter W IH1 N T ER0",
-      ]),
-    });
+    const summary = await backfill.backfillFile(
+      await writeLinesFile(
+        [
+          ";;; A comment from the header of the file",
+          "",
+          "winter",
+          "winter W IH1 N T ER",
+          "WINTER  W IH1 N T ER0",
+          "winter W IH1 N T ER0",
+        ],
+        "dict",
+      ),
+    );
 
     expect(summary).toMatchObject({
       entriesRead: 2,
@@ -345,65 +306,28 @@ describe(PronunciationBackfillService, () => {
   it("commits a batch of comments and blank lines without touching any word", async () => {
     expect.hasAssertions();
 
-    const summary = await backfill.backfill({
-      identity: "notes",
-      stream: streamOf([";;; only a comment", ""]),
-    });
+    const summary = await backfill.backfillFile(
+      await writeLinesFile([";;; only a comment", ""], "dict"),
+    );
 
     expect(summary).toMatchObject({ entriesRead: 0, linesRead: 2 });
     await expect(
       pronunciations("pronunciation-dictionary"),
     ).resolves.toStrictEqual([]);
-    await expect(
-      committedLines("pronunciation-dictionary:notes"),
-    ).resolves.toBe(2);
   });
 
   it("keeps the backfilled rows when the lexicon is read again", async () => {
     expect.hasAssertions();
 
-    await backfill.backfill({
-      identity: "dictionary",
-      stream: streamOf(dictionaryLines),
-    });
+    await backfill.backfillFile(DICTIONARY);
 
     const backfilled = await pronunciations("pronunciation-dictionary");
 
-    await lexicon.ingest({
-      identity: "lexicon again",
-      stream: streamOf(lexiconLines),
-    });
+    await lexicon.ingestFile(await writeLinesFile(lexiconLines));
 
     await expect(
       pronunciations("pronunciation-dictionary"),
     ).resolves.toStrictEqual(backfilled);
     expect(backfilled).toHaveLength(BACKFILLED.length);
-  });
-
-  it("reads a local file under a name of its own", async () => {
-    expect.hasAssertions();
-
-    const first = await backfill.backfillFile(DICTIONARY);
-    const second = await backfill.backfillFile(DICTIONARY);
-
-    expect(first).toMatchObject({
-      entriesRead: DICTIONARY_ENTRIES,
-      pronunciationsWritten: BACKFILLED.length,
-    });
-    expect(second).toMatchObject({
-      entriesRead: 0,
-      resumedFrom: DICTIONARY_ENTRIES,
-    });
-    await expect(
-      database
-        .repository(IngestionCheckpoint)
-        .find()
-        .then((rows) => rows.map(({ source }) => source).toSorted()),
-    ).resolves.toStrictEqual([
-      expect.stringMatching(/^lexicon$/),
-      expect.stringMatching(
-        /^pronunciation-dictionary:pronunciation-dictionary\.dict:\d+$/,
-      ),
-    ]);
   });
 });

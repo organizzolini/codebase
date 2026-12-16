@@ -5,9 +5,6 @@ import type { z } from "zod";
 
 /** What one affix's clustering did. */
 export interface AffixClustering {
-  /** The affix row. */
-  readonly affixId: string;
-
   /** Occurrences placed in a sense. */
   readonly assignedWords: number;
 
@@ -28,6 +25,9 @@ export interface AffixClustering {
 
   /** The affix's kind of position. */
   readonly kind: string;
+
+  /** The morpheme row. */
+  readonly morphemeId: string;
 
   /** Embedded senses in no sense, too few words or no occurrence. */
   readonly outlierSenses: number;
@@ -50,16 +50,16 @@ export interface AffixClustering {
 
 /** An occurrence of the affix in a word. */
 export interface AffixOccurrence {
-  /** The word affix row. */
-  readonly wordAffixId: string;
-
   /** The word the occurrence is in. */
   readonly wordId: string;
+
+  /** The word morpheme row, the affix's place in a split. */
+  readonly wordMorphemeId: string;
 }
 
 /** An occurrence and the word sense that placed it. */
 export interface Assignment {
-  readonly wordAffixId: string;
+  readonly wordMorphemeId: string;
   readonly wordSenseId: string;
 }
 
@@ -79,8 +79,8 @@ export type CheckedClusterAffixSensesInput = z.output<
 export interface Choice {
   readonly index: number | undefined;
   readonly senseId?: string;
-  readonly wordAffixId: string;
   readonly wordId: string;
+  readonly wordMorphemeId: string;
 }
 
 /** What a clustering run may be told. */
@@ -98,6 +98,11 @@ export interface ClusterAffixSensesSummary {
 export interface ClusterOptions {
   readonly minimumWords: number;
   readonly threshold: number;
+}
+
+/** A planned cluster with the definition written for it, if any. */
+export interface DefinedCluster extends PlannedCluster {
+  readonly definition: SenseDefinition | undefined;
 }
 
 /** An embedded sense of a word, as clustering reads it. */
@@ -124,7 +129,7 @@ export interface InducedCluster {
   readonly senses: readonly EmbeddedSense[];
 
   /** Occurrence ids in ascending order. */
-  readonly wordAffixIds: string[];
+  readonly wordMorphemeIds: string[];
 }
 
 /** The kept clusters in position order, and what fell outside them. */
@@ -155,9 +160,78 @@ export interface MergeState {
   readonly similarities: Float64Array;
 }
 
-/** A sense an affix already has, and the word affixes it holds. */
+/** A word split on the morpheme, with its stem and base. */
+export interface MorphemeOccurrence extends AffixOccurrence {
+  /** The part of speech of the base word, null if the split has none. */
+  readonly basePartOfSpeech: null | string;
+
+  /** The word's spelling without the morpheme. */
+  readonly stem: string;
+
+  /** The word spelled as the stem, null if there is none. */
+  readonly stemWordId: null | string;
+}
+
+/** What clustering one morpheme decided, before anything is written. */
+export interface MorphemePlan {
+  readonly morpheme: MorphemeReference;
+  readonly occurrences: readonly MorphemeOccurrence[];
+  readonly planned: readonly PlannedCluster[];
+
+  /** The summary of the clustering; `unchangedClusters` is filled by the write. */
+  readonly stats: AffixClustering;
+}
+
+/** A morpheme to cluster. */
+export interface MorphemeReference {
+  readonly form: string;
+  readonly id: string;
+  readonly kind: string;
+  readonly wordCount: number;
+}
+
+/** A cluster set against the stored senses: kept in place or new. */
+export interface PlannedCluster {
+  readonly cluster: InducedCluster;
+
+  /** The stored sense of identical members, if there is one. */
+  readonly kept: StoredSense | undefined;
+
+  /** The base parts of speech its members select, by share. */
+  readonly partsOfSpeech: string[];
+
+  /** Place of the sense among the morpheme's senses. */
+  readonly position: number;
+
+  /** Its members' word morpheme ids, which identify it. */
+  readonly signature: string;
+}
+
+/** A model's definition of a sense, with what wrote it. */
+export interface SenseDefinition {
+  readonly definition: string;
+  readonly model: string;
+  readonly version: string;
+}
+
+/** A sense a morpheme already has, and the word morphemes it holds. */
 export interface StoredSense {
+  /** Whether the sense has a definition. */
+  readonly defined: boolean;
+
   readonly id: string;
   readonly position: number;
-  readonly wordAffixIds: string[];
+  readonly wordMorphemeIds: string[];
+}
+
+/** Definitions by cluster signature, and whether to replace existing ones. */
+export interface WriteOptions {
+  readonly definitions: ReadonlyMap<string, SenseDefinition>;
+  readonly force: boolean;
+}
+
+/** What a write did: the clustering, and how many definitions it stored. */
+export interface WrittenPlan {
+  readonly clustering: AffixClustering;
+  readonly definitionsWritten: number;
 }

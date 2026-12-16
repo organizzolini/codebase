@@ -1,17 +1,19 @@
 import { Module } from "@nestjs/common";
 
-import { ResumableLinesModule } from "../resumable-lines/resumable-lines.module";
+import { SempientorDatabaseModule } from "@codebase/sempientor-db";
+
+import { GraphRunsModule } from "../graph-runs/graph-runs.module";
 
 import { IngestionService } from "./ingestion.service";
 
 /**
  * Registers the ingestion service, which reads the lexicon through the
- * resumable lines module.
+ * graph runs module.
  */
 @Module({
   controllers: [],
   exports: [IngestionService],
-  imports: [ResumableLinesModule],
+  imports: [GraphRunsModule, SempientorDatabaseModule],
   providers: [IngestionService],
 })
 export class IngestionModule {}

@@ -21,6 +21,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { splitWordsByAffix } from "../../../../../testing/affix-splits";
+import {
+  removeLineFiles,
+  writeStreamFile,
+} from "../../../../../testing/line-files";
 import { ClusterAffixSensesModule } from "../../../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../cluster-affix-senses/cluster-affix-senses.service";
 import { DeterministicModelService } from "../../../deterministic-model/deterministic-model.service";
@@ -30,8 +35,6 @@ import { IngestionModule } from "../../../ingestion/ingestion.module";
 import { IngestionService } from "../../../ingestion/ingestion.service";
 import { NO_USAGE } from "../../../model/model.constants";
 import { ModelService } from "../../../model/model.service";
-import { DiscoverAffixesModule } from "../../../morphemize/modules/discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../../../morphemize/modules/discover-affixes/discover-affixes.service";
 import { MorphemizeModule } from "../../../morphemize/morphemize.module";
 import { MorphemizeService } from "../../../morphemize/morphemize.service";
 import { SimilarSensesService } from "../../similar-senses.service";
@@ -171,12 +174,7 @@ describe(MatchMorphemesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [
-        IngestionModule,
-        MorphemizeModule,
-        DiscoverAffixesModule,
-        ClusterAffixSensesModule,
-      ],
+      imports: [IngestionModule, MorphemizeModule, ClusterAffixSensesModule],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -196,21 +194,28 @@ describe(MatchMorphemesService, () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table morphemes, senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([
-        ...words,
-        ...(await lines("affix-entry-lexicon.jsonl")),
-        ...(await lines("composition-lexicon.jsonl")),
-        SYNTHETIC_ER_ENTRY,
-      ]),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          stream([
+            ...words,
+            ...(await lines("affix-entry-lexicon.jsonl")),
+            ...(await lines("composition-lexicon.jsonl")),
+            SYNTHETIC_ER_ENTRY,
+          ]),
+          "jsonl",
+        ),
+      );
     await database.module
       .get(MorphemizeService)
-      .morphemize({ identity: "lexicon", stream: stream(words) });
-    await database.module.get(DiscoverAffixesService).discoverAffixes();
+      .morphemizeFile(await writeStreamFile(stream(words), "jsonl"));
+    await splitWordsByAffix(database.dataSource, [
+      ["un", "prefix"],
+      ["er", "suffix"],
+    ]);
     // Clustering reads embeddings: one direction per affix gives each one induced sense.
     await database.dataSource.query(
       `update senses set embedding = v.vector::halfvec(${WIDTH}),
@@ -243,6 +248,7 @@ describe(MatchMorphemesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -301,7 +307,7 @@ describe(MatchMorphemesService, () => {
   async function placeCentroids(form: string, angle: number): Promise<void> {
     await database.dataSource.query(
       `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
-         from affixes a where a.id = m.affix_id and a.form = $1`,
+         from morphemes a where a.id = m.morpheme_id and a.form = $1`,
       [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
     );
   }
@@ -315,7 +321,8 @@ describe(MatchMorphemesService, () => {
     const [row] = await database.dataSource.query<{ id: string }[]>(
       `select x.sense_id as id
          from morpheme_sense_members x
-         join affixes a on a.id = x.affix_id
+         join morpheme_senses ms on ms.id = x.sense_id
+         join morphemes a on a.id = ms.morpheme_id
          join senses s on s.id = x.word_sense_id
          join words w on w.id = s.word_id
         where a.form = $1 and w.lemma = $2 and w.part_of_speech = $3
@@ -329,24 +336,24 @@ describe(MatchMorphemesService, () => {
   /** Discovers `zzy`, an affix nothing declares, with one induced sense whose members no word sense places near. */
   async function discoverUnattested(): Promise<string> {
     const [affix] = await database.dataSource.query<{ id: string }[]>(
-      `insert into affixes (form, kind, word_count) values ('zzy', 'suffix', 2) returning id`,
+      `insert into morphemes (form, kind, word_count) values ('zzy', 'suffix', 2) returning id`,
     );
     const [sense] = await database.dataSource.query<{ id: string }[]>(
-      `insert into morpheme_senses (affix_id, position, definition)
-       values ($1, 0, 'in the manner of') returning id`,
+      `insert into morpheme_senses (morpheme_id, position, definition, selected_parts_of_speech)
+       values ($1, 0, 'in the manner of', '{}') returning id`,
       [affix?.id],
     );
 
     await database.dataSource.query(
       `with linked as (
-         insert into word_affixes (word_id, affix_id, stem)
-         select w.id, $1, w.lemma from words w
+         insert into word_morphemes (word_id, split, position, morpheme_id)
+         select w.id, 9, 0, $1 from words w
           where w.part_of_speech not in ('prefix', 'suffix')
             and not exists (select 1 from senses e where e.word_id = w.id and e.embedding is not null)
           order by w.lemma limit 2
          returning id, word_id)
-       insert into morpheme_sense_members (affix_id, word_affix_id, sense_id, word_sense_id)
-       select $1, l.id, $2, (select s.id from senses s where s.word_id = l.word_id and s.position = 0)
+       insert into morpheme_sense_members (word_morpheme_id, sense_id, word_sense_id)
+       select l.id, $2, (select s.id from senses s where s.word_id = l.word_id and s.position = 0)
          from linked l`,
       [affix?.id, sense?.id],
     );
@@ -442,7 +449,7 @@ describe(MatchMorphemesService, () => {
     ]);
     await expect(
       database.dataSource.query(
-        "select attested from affixes where form = 'zzy'",
+        "select in_wiktionary as attested from morphemes where form = 'zzy'",
       ),
     ).resolves.toStrictEqual([{ attested: false }]);
   });
@@ -452,7 +459,7 @@ describe(MatchMorphemesService, () => {
 
     await placeAll();
     await database.dataSource.query(
-      `insert into affixes (form, kind, attested) values ('ish', 'suffix', true)`,
+      `insert into morphemes (form, kind, in_wiktionary) values ('ish', 'suffix', true)`,
     );
     await database.dataSource.query(
       `insert into words (lemma, part_of_speech) values ('-ish', 'suffix')`,
@@ -501,7 +508,7 @@ describe(MatchMorphemesService, () => {
 
     await placeAll();
     await database.dataSource.query(
-      "insert into morphemes (form, kind) values ('qq', 'suffix'), ('un', 'prefix')",
+      "insert into morphemes (form, kind) values ('qq', 'suffix')",
     );
 
     const { affixes } = await service.matchMorphemes({

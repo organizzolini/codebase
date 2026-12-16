@@ -15,7 +15,7 @@ import type { DiscoverAffixesCommandOptions } from "./discover-affixes.types";
  */
 @Command({
   description:
-    "Discover every prefix and suffix that at least --minimum-words single-token lowercase words of a language share (each affix and its remaining stem at least the minimum length), store them with their word counts, link each word to the affixes it bears, and mark as attested the ones an etymology part or Wiktionary declares (after the migration that moved affix parts onto affixes, run morphemize before this command, so the parts exist); deterministic, with no model, and rerunning replaces the earlier result",
+    "Discover every prefix and suffix that at least --minimum-words single-token lowercase words of a language share (each affix and its remaining stem at least the minimum length), store them as prefix and suffix morphemes with their word counts, split each word that bears one into root and affix, and mark as attested the ones an etymology part or Wiktionary declares (run morphemize before this command, so the stated splits exist); deterministic, with no model, and rerunning replaces the earlier result",
   name: "discover-affixes",
 })
 @Injectable()
@@ -76,7 +76,7 @@ export class DiscoverAffixesCommand extends CommandRunner {
     return positiveNumberSchema.parse(value);
   }
 
-  /** Discovers the affixes and logs how many, how many are attested, how many links were made and the ten with most words. */
+  /** Discovers the affixes and logs how many, how many are attested, how many splits were written and the ten with most words. */
   async run(
     _passedParameters: string[],
     options: DiscoverAffixesCommandOptions = {},

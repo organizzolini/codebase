@@ -2,20 +2,20 @@ import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
 import {
+  DataSource,
   Pronunciation,
   pronunciationSource,
   Sense,
   Word,
 } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../resumable-lines/resumable-lines.utilities";
+import { GraphRunsService } from "../graph-runs/graph-runs.service";
 
 import { EMPTY_SUMMARY } from "./ingestion.constants";
 import { addSummaries, parseLexiconLine, sum } from "./ingestion.utilities";
 
 import type {
-  IngestionInput,
+  IngestionOptions,
   IngestionSummary,
   LexiconPronunciation,
   LexiconWord,
@@ -23,15 +23,19 @@ import type {
 import type { EntityManager } from "typeorm";
 
 /**
- * Reads a lexicon stream of Wiktionary-derived entries into words, senses and
- * pronunciations, so it can resume. Words upsert on language, lemma, part of speech
- * and etymology number; when two entries share that key the later one wins.
+ * Reads a lexicon file of Wiktionary-derived entries into words, senses and
+ * pronunciations, a batch per graph checkpoint so it resumes by byte offset.
+ * Words upsert on language, lemma, part of speech and etymology number; when
+ * two entries share that key the later one wins.
  */
 @Injectable()
 export class IngestionService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly resumableLines: ResumableLinesService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -39,7 +43,7 @@ export class IngestionService {
 
   // 🔏 Private Methods
 
-  /** Writes one batch in the transaction that moves the checkpoint, then returns what it wrote. */
+  /** Writes one batch, then returns what it wrote. */
   private async commitBatch(
     lines: string[],
     manager: EntityManager,
@@ -157,32 +161,27 @@ export class IngestionService {
 
   // 🌎 Public Methods
 
-  /** Reads `stream` after the committed lines, skipping blank, malformed and non-English ones. */
-  async ingest({
-    batchSize,
-    identity,
-    stream,
-  }: IngestionInput): Promise<IngestionSummary> {
-    const { batches, resumedFrom } = await this.resumableLines.read({
+  /**
+   * Ingests a local snapshot after the lines already saved, skipping blank,
+   * malformed and non-English lines. A changed file starts afresh.
+   */
+  async ingestFile(
+    file: string,
+    { batchSize }: IngestionOptions = {},
+  ): Promise<IngestionSummary> {
+    const { results, resumedFrom } = await this.graphRuns.runFile({
       batchSize,
-      checkpoint: identity,
-      commit: async (lines, manager) => this.commitBatch(lines, manager),
-      stream,
+      command: "ingest",
+      commit: async (lines) =>
+        this.dataSource.transaction(async (manager) =>
+          this.commitBatch(lines, manager),
+        ),
+      file,
     });
 
-    return batches.reduce((total, batch) => addSummaries(total, batch), {
+    return results.reduce((total, batch) => addSummaries(total, batch), {
       ...EMPTY_SUMMARY,
       resumedFrom,
     });
-  }
-
-  /**
-   * Ingests a local snapshot, named by its file name and size so another
-   * download under the same name starts afresh.
-   */
-  async ingestFile(file: string): Promise<IngestionSummary> {
-    const { identity, stream } = await openLinesFile(file);
-
-    return this.ingest({ identity, stream });
   }
 }

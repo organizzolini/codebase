@@ -5,6 +5,8 @@ import { seededBlobs, seededVectors } from "../../../testing/seeded-vectors";
 import {
   clusterVectors,
   induceClusters,
+  mergeSimilarSenses,
+  selectedPartsOfSpeech,
   unitVector,
 } from "./cluster-affix-senses.utilities";
 
@@ -63,6 +65,51 @@ describe("cluster affix senses utilities", () => {
     it("scales a vector to length one and leaves zero alone", () => {
       expect(unitVector([3, 4])).toStrictEqual([0.6, 0.8]);
       expect(unitVector([0, 0])).toStrictEqual([0, 0]);
+    });
+  });
+
+  describe(mergeSimilarSenses, () => {
+    const first = [sense("a", "w1", 0, [1, 0]), sense("b", "w2", 0, [1, 0])];
+
+    it("merges senses whose centroids reach the threshold, combining their members", () => {
+      const near = [sense("c", "w3", 0, [0.95, Math.sqrt(1 - 0.95 ** 2)])];
+
+      expect(mergeSimilarSenses([first, near], 0.9)).toStrictEqual([
+        [...first, ...near],
+      ]);
+    });
+
+    it("merges tied pairs lowest first, so equal centroids all end up as one group", () => {
+      const same = [sense("c", "w3", 0, [1, 0])];
+      const other = [sense("d", "w4", 0, [1, 0])];
+
+      expect(mergeSimilarSenses([first, same, other], 0.5)).toStrictEqual([
+        [...first, ...same, ...other],
+      ]);
+    });
+
+    it("keeps apart senses below the threshold, and merges again from the merged centroid", () => {
+      const far = [sense("c", "w3", 0, [0.5, Math.sqrt(1 - 0.25)])];
+      const near = [sense("d", "w4", 0, [0.95, Math.sqrt(1 - 0.95 ** 2)])];
+
+      expect(mergeSimilarSenses([first, far], 0.9)).toStrictEqual([first, far]);
+      expect(mergeSimilarSenses([first, far, near], 0.9)).toStrictEqual([
+        [...first, ...near],
+        far,
+      ]);
+    });
+  });
+
+  describe(selectedPartsOfSpeech, () => {
+    it("keeps the parts of speech with at least a quarter of the members, the commonest first", () => {
+      const parts = [
+        ...Array.from({ length: 6 }, () => "noun"),
+        ...Array.from({ length: 3 }, () => "adj"),
+        "verb",
+      ];
+
+      expect(selectedPartsOfSpeech(parts)).toStrictEqual(["noun", "adj"]);
+      expect(selectedPartsOfSpeech([])).toStrictEqual([]);
     });
   });
 
@@ -235,13 +282,13 @@ describe("cluster affix senses utilities", () => {
         sense("f", "w6", 0, [0, 0, 1]),
       ];
       const occurrences = senses.map(({ wordId }, index) => ({
-        wordAffixId: `p${index}`,
         wordId,
+        wordMorphemeId: `p${index}`,
       }));
       const induced = induceClusters(senses, occurrences, options);
 
       expect(
-        induced.clusters.map(({ wordAffixIds }) => wordAffixIds),
+        induced.clusters.map(({ wordMorphemeIds }) => wordMorphemeIds),
       ).toStrictEqual([
         ["p2", "p3", "p4", "p5"],
         ["p0", "p1"],
@@ -264,26 +311,47 @@ describe("cluster affix senses utilities", () => {
         sense("g", "w6", 0, [0.3, 0.6, 1]),
       ];
       const occurrences = ["w1", "w2", "w3", "w4", "w5", "w6", "w7"].map(
-        (wordId) => ({ wordAffixId: `p-${wordId}`, wordId }),
+        (wordId) => ({ wordId, wordMorphemeId: `p-${wordId}` }),
       );
       const { clusters, unassignedWords } = induceClusters(
         senses,
         occurrences,
         options,
       );
-      const choice = (wordAffixId: string): string | undefined =>
+      const choice = (wordMorphemeId: string): string | undefined =>
         clusters
           .flatMap(({ assignments }) => assignments)
-          .find((assignment) => assignment.wordAffixId === wordAffixId)
+          .find((assignment) => assignment.wordMorphemeId === wordMorphemeId)
           ?.wordSenseId;
 
       expect(choice("p-w1")).toBe("a");
       expect(choice("p-w5")).toBe("e");
       expect(choice("p-w6")).toBe("g");
-      expect(clusters[1]?.wordAffixIds).toContain("p-w6");
+      expect(clusters[1]?.wordMorphemeIds).toContain("p-w6");
       // w7 has no embedded sense, so it stays unassigned.
       expect(choice("p-w7")).toBeUndefined();
       expect(unassignedWords).toBe(1);
+    });
+
+    it("gives a word whose only sense is a zero vector that cluster's sense, with no similarity", () => {
+      const senses = [
+        sense("z", "w1", 0, [0, 0, 0]),
+        sense("a", "w2", 0, [1, 0, 0]),
+      ];
+      const occurrences = ["w1", "w2"].map((wordId) => ({
+        wordId,
+        wordMorphemeId: `p-${wordId}`,
+      }));
+      const { clusters } = induceClusters(senses, occurrences, {
+        minimumWords: 1,
+        threshold: 0.7,
+      });
+
+      expect(
+        clusters
+          .flatMap(({ assignments }) => assignments)
+          .find(({ wordMorphemeId }) => wordMorphemeId === "p-w1")?.wordSenseId,
+      ).toBe("z");
     });
 
     it("chooses the word's sense nearest the centroid when the later one is nearer", () => {
@@ -296,15 +364,15 @@ describe("cluster affix senses utilities", () => {
       const { clusters } = induceClusters(
         senses,
         ["w1", "w2", "w3"].map((wordId) => ({
-          wordAffixId: `p-${wordId}`,
           wordId,
+          wordMorphemeId: `p-${wordId}`,
         })),
         options,
       );
 
       expect(clusters).toHaveLength(1);
       expect(clusters[0]?.assignments.at(-1)).toStrictEqual({
-        wordAffixId: "p-w3",
+        wordMorphemeId: "p-w3",
         wordSenseId: "p1",
       });
     });
@@ -321,14 +389,14 @@ describe("cluster affix senses utilities", () => {
       const { clusters } = induceClusters(
         senses,
         ["w1", "w2", "w3"].map((wordId) => ({
-          wordAffixId: `p-${wordId}`,
           wordId,
+          wordMorphemeId: `p-${wordId}`,
         })),
         options,
       );
 
       expect(clusters[0]?.assignments.at(-1)).toStrictEqual({
-        wordAffixId: "p-w3",
+        wordMorphemeId: "p-w3",
         wordSenseId: "z0",
       });
     });
@@ -337,7 +405,7 @@ describe("cluster affix senses utilities", () => {
       const senses = [sense("a", "w1", 0, [1, 0])];
       const { clusters, unassignedWords } = induceClusters(
         senses,
-        [{ wordAffixId: "p1", wordId: "w1" }],
+        [{ wordId: "w1", wordMorphemeId: "p1" }],
         options,
       );
 
@@ -353,12 +421,14 @@ describe("cluster affix senses utilities", () => {
         sense("a", "w4", 0, [1, 0]),
       ];
       const occurrences = senses.map(({ wordId }) => ({
-        wordAffixId: `p-${wordId}`,
         wordId,
+        wordMorphemeId: `p-${wordId}`,
       }));
       const { clusters } = induceClusters(senses, occurrences, options);
 
-      expect(clusters.map(({ wordAffixIds }) => wordAffixIds)).toStrictEqual([
+      expect(
+        clusters.map(({ wordMorphemeIds }) => wordMorphemeIds),
+      ).toStrictEqual([
         ["p-w3", "p-w4"],
         ["p-w1", "p-w2"],
       ]);
@@ -375,16 +445,16 @@ describe("cluster affix senses utilities", () => {
         sense("g", "t", 0, [0, 1]),
       ];
       const occurrences = ["x", "y", "z", "t"].map((wordId) => ({
-        wordAffixId: `p-${wordId}`,
         wordId,
+        wordMorphemeId: `p-${wordId}`,
       }));
       const { clusters } = induceClusters(senses, occurrences, {
         minimumWords: 1,
         threshold: 0.7,
       });
-      const clusterOf = (wordAffixId: string): number =>
+      const clusterOf = (wordMorphemeId: string): number =>
         clusters.findIndex((cluster) =>
-          cluster.wordAffixIds.includes(wordAffixId),
+          cluster.wordMorphemeIds.includes(wordMorphemeId),
         );
 
       expect(clusterOf("p-x")).toBe(clusterOf("p-y"));
@@ -404,13 +474,13 @@ describe("cluster affix senses utilities", () => {
         sense("b2", "w2", 2, [0, 1]),
       ];
       const occurrences = ["w1", "w2"].map((wordId) => ({
-        wordAffixId: `p-${wordId}`,
         wordId,
+        wordMorphemeId: `p-${wordId}`,
       }));
       const induced = induceClusters(senses, occurrences, options);
 
       expect(
-        induced.clusters.map(({ wordAffixIds }) => wordAffixIds),
+        induced.clusters.map(({ wordMorphemeIds }) => wordMorphemeIds),
       ).toStrictEqual([["p-w1", "p-w2"]]);
       expect(induced.droppedForAssignment).toBe(1);
       expect(induced.droppedForWords).toBe(0);
@@ -427,14 +497,14 @@ describe("cluster affix senses utilities", () => {
         sense("c2", "w4", 1, [0, 1]),
       ];
       const occurrences = ["w1", "w2", "w3", "w4"].map((wordId) => ({
-        wordAffixId: `p-${wordId}`,
         wordId,
+        wordMorphemeId: `p-${wordId}`,
       }));
       const induced = induceClusters(senses, occurrences, options);
 
       expect(induced.droppedForAssignment).toBe(1);
       expect(
-        induced.clusters.map(({ wordAffixIds }) => wordAffixIds),
+        induced.clusters.map(({ wordMorphemeIds }) => wordMorphemeIds),
       ).toStrictEqual([["p-w1", "p-w2", "p-w3", "p-w4"]]);
     });
 
@@ -448,8 +518,8 @@ describe("cluster affix senses utilities", () => {
         ),
       );
       const occurrences = Array.from({ length: 8 }, (_, index) => ({
-        wordAffixId: `p${index}`,
         wordId: `w${index}`,
+        wordMorphemeId: `p${index}`,
       }));
 
       for (const minimumWords of [1, 2, 3, 4]) {
@@ -458,8 +528,8 @@ describe("cluster affix senses utilities", () => {
           threshold: 0.9,
         });
 
-        for (const { wordAffixIds } of clusters) {
-          expect(wordAffixIds.length).toBeGreaterThanOrEqual(minimumWords);
+        for (const { wordMorphemeIds } of clusters) {
+          expect(wordMorphemeIds.length).toBeGreaterThanOrEqual(minimumWords);
         }
       }
     });
@@ -468,15 +538,15 @@ describe("cluster affix senses utilities", () => {
       const induced = induceClusters(
         [sense("a", "w1", 0, [1, 0])],
         [
-          { wordAffixId: "p1", wordId: "w1" },
-          { wordAffixId: "p2", wordId: "missing" },
+          { wordId: "w1", wordMorphemeId: "p1" },
+          { wordId: "missing", wordMorphemeId: "p2" },
         ],
         { minimumWords: 1, threshold: 0.7 },
       );
 
       expect(induced.unassignedWords).toBe(1);
       expect(
-        induced.clusters.map(({ wordAffixIds }) => wordAffixIds),
+        induced.clusters.map(({ wordMorphemeIds }) => wordMorphemeIds),
       ).toStrictEqual([["p1"]]);
     });
   });
