@@ -56,7 +56,7 @@ export class MetricsRowsService {
           path: path.path,
           rank: path.rankPath,
           slot: options.slot,
-          values: options.measure(events),
+          values: options.measure(events, node.days),
         });
       }
     }
@@ -120,7 +120,7 @@ export class MetricsRowsService {
       path: isTag ? tagPath : null,
       rank: isTag ? node.rank : null,
       slot: options.slot,
-      values: options.measure(node.events),
+      values: options.measure(node.events, node.days),
     };
   }
 
