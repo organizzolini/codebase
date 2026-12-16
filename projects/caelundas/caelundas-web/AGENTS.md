@@ -646,7 +646,7 @@ remove selections without replacing the facet or unrelated selections.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `src/hooks/query-strip/use-view-strip/use-view-strip.ts`).
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules`, under `useViews` in `src/hooks/query-strip/use-view-strip/hooks/use-views/use-views.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and

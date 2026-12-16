@@ -15,6 +15,7 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../../testing/render-with-search";
+import { useViews } from "../../../../../hooks/query-strip/use-view-strip/hooks/use-views/use-views";
 import { useViewStrip } from "../../../../../hooks/query-strip/use-view-strip/use-view-strip";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 
@@ -42,7 +43,7 @@ const FACETS = [
 
 const LUNAR_LINK = await createSearchWrapper({});
 const { result: LUNAR_STRIP } = renderHook(
-  () => useViewStrip({ facets: FACETS }),
+  () => useViewStrip({ ...useViews({ facets: FACETS }), facets: FACETS }),
   { wrapper: LUNAR_LINK.wrapper },
 );
 

@@ -1,0 +1,399 @@
+import { useMemo } from "react";
+
+import { EMPTY_EVENT_FILTER } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import {
+  OPENING_VIEW_ID,
+  VIEWS,
+} from "../../../../../components/querying/query-bar/components/view-strip/view-strip.constants";
+
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { UrlSort } from "../../../../../components/querying/query-bar/components/query-data/components/data-search/calendar-search.schemas";
+import type {
+  ViewDefinition,
+  ViewLevelReference,
+  ViewMatch,
+  ViewTagsReference,
+} from "../../../../../components/querying/query-bar/components/view-strip/view-strip.types";
+import type {
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../graphql/generated/operations";
+import type { UseViewsProperties, UseViewsResult } from "./use-views.types";
+
+// 🧩 Hook
+
+/**
+ * Resolves the views against the facets: those the data can show, in menu order, and the opening one among them.
+ */
+export function useViews(
+  properties: Readonly<UseViewsProperties>,
+): UseViewsResult {
+  const { facets } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  // Loops rather than callbacks keep the call stacks shallow.
+  const resolved = useMemo(() => {
+    const views: ViewMatch[] = [];
+    let opening: undefined | ViewMatch;
+
+    for (const definition of VIEWS) {
+      const rules = resolveRules(definition, facets);
+
+      if (definition.filter.length === 0 || rules.length > 0) {
+        const view: ViewMatch = {
+          description: definition.description,
+          filter: toViewFilter(
+            definition.id,
+            rules,
+            resolveOmissions(definition, facets),
+          ),
+          group: resolveGroup(definition, facets),
+          icon: definition.icon,
+          id: definition.id,
+          name: definition.name,
+          sort: resolveSort(definition, facets),
+        };
+
+        views.push(view);
+        opening = definition.id === OPENING_VIEW_ID ? view : opening;
+      }
+    }
+
+    return { opening, views };
+  }, [facets]);
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return resolved;
+}
+
+// 🔏 Private Functions
+
+// Loops rather than find or map callbacks keep the call stacks shallow.
+
+/** The facet of the root with this name, if the data has it. */
+function findRoot(
+  facets: readonly FacetFieldsFragment[],
+  name: string,
+): FacetFieldsFragment | undefined {
+  for (const facet of facets) {
+    if (facet.name === name) {
+      return facet;
+    }
+  }
+
+  return undefined;
+}
+
+/** The tag of a root at a path beneath it, if the data has it. */
+function findTag(
+  facet: Readonly<FacetFieldsFragment>,
+  path: string,
+): FacetValueFieldsFragment | undefined {
+  for (const value of facet.values) {
+    if (value.path === path) {
+      return value;
+    }
+  }
+
+  return undefined;
+}
+
+/** The ids a group level picks, in path order: each path's tag, or with `leaves` the leaf tags beneath it, once each. */
+function listPickedTagIds(
+  values: readonly Readonly<{ id: string; path: string }>[],
+  reference: Readonly<ViewLevelReference>,
+): string[] {
+  const parents = new Set<string>();
+
+  for (const value of values) {
+    parents.add(
+      value.path.slice(0, Math.max(0, value.path.lastIndexOf(" / "))),
+    );
+  }
+
+  const picked = new Set<string>();
+
+  for (const path of reference.paths ?? []) {
+    for (const value of values) {
+      const isLeafBeneath =
+        value.path.startsWith(`${path} / `) && !parents.has(value.path);
+
+      if (reference.leaves === true ? isLeafBeneath : value.path === path) {
+        picked.add(value.id);
+      }
+    }
+  }
+
+  return [...picked];
+}
+
+/** The ids of the tags a root has at the paths, leaving out any it lacks. */
+function listTagIds(
+  facet: FacetFieldsFragment,
+  paths: readonly string[],
+): string[] {
+  const ids: string[] = [];
+
+  // The lookup is inline, as one more call here would make the stack too deep.
+  for (const path of paths) {
+    for (const value of facet.values) {
+      if (value.path === path) {
+        ids.push(value.id);
+        break;
+      }
+    }
+  }
+
+  return ids;
+}
+
+/** The group levels a definition resolves to; none for the default grouping. */
+function resolveGroup(
+  definition: Readonly<ViewDefinition>,
+  facets: readonly FacetFieldsFragment[],
+): EventGroupLevelInput[] | undefined {
+  const group: EventGroupLevelInput[] = [];
+
+  for (const reference of definition.group) {
+    // A level that picks tags is left out when the data has none of them.
+    if (reference.paths !== undefined) {
+      const picked = resolvePickedTags(reference, facets);
+
+      if (picked !== undefined) {
+        group.push(picked);
+      }
+
+      continue;
+    }
+
+    const found = resolveReference(reference, facets);
+
+    if (found !== undefined) {
+      group.push(
+        found.tag === undefined
+          ? { field: found.field }
+          : { field: found.field, parent: found.tag },
+      );
+    }
+  }
+
+  return group.length === 0 ? undefined : group;
+}
+
+/** The nodes leaving out a definition's omitted tags, per root. */
+function resolveOmissions(
+  definition: Readonly<ViewDefinition>,
+  facets: readonly FacetFieldsFragment[],
+): EventFilterNode[] {
+  const nodes: EventFilterNode[] = [];
+
+  for (const reference of definition.omit ?? []) {
+    const facet = findRoot(facets, reference.root);
+    const ids = facet === undefined ? [] : listTagIds(facet, reference.paths);
+
+    if (facet !== undefined && ids.length > 0) {
+      const id = `view-${definition.id}-omit-${String(nodes.length)}`;
+      nodes.push(toTagRule(id, facet, { ids, operator: "is_none_of" }));
+    }
+  }
+
+  return nodes;
+}
+
+/** The level of one group for each tag a reference picks by paths, when the data has any of them. */
+function resolvePickedTags(
+  reference: Readonly<ViewLevelReference>,
+  facets: readonly FacetFieldsFragment[],
+): EventGroupLevelInput | undefined {
+  const facet = findRoot(facets, reference.root);
+  const tags =
+    facet === undefined ? [] : listPickedTagIds(facet.values, reference);
+
+  return facet === undefined || tags.length === 0
+    ? undefined
+    : { field: `${TAG_FIELD_PREFIX}${facet.id}`, tags };
+}
+
+/** What a level or sort reference names: its root's field id and the tag id of its path, when it has one. */
+function resolveReference(
+  reference: Readonly<ViewLevelReference>,
+  facets: readonly FacetFieldsFragment[],
+): undefined | { field: string; tag?: string } {
+  const facet = findRoot(facets, reference.root);
+
+  if (facet === undefined) {
+    return undefined;
+  }
+
+  const field = `${TAG_FIELD_PREFIX}${facet.id}`;
+
+  if (reference.path === undefined) {
+    return { field };
+  }
+
+  const tag = findTag(facet, reference.path);
+
+  return tag === undefined ? undefined : { field, tag: tag.id };
+}
+
+/**
+ * The node a root's tags resolve to: paths as "or" rules, exceptions in an "and"; none when no path is in the data.
+ */
+function resolveReferenceNode(
+  id: string,
+  facet: FacetFieldsFragment,
+  reference: Readonly<ViewTagsReference>,
+): EventFilterNode | undefined {
+  const picks: EventFilterNode[] = [];
+
+  for (const path of reference.paths) {
+    const ids = listTagIds(facet, [path]);
+
+    if (ids.length > 0) {
+      picks.push(
+        toTagRule(`${id}-${String(picks.length)}`, facet, {
+          ids,
+          operator: "is_any_of",
+        }),
+      );
+    }
+  }
+
+  const [first] = picks;
+
+  if (first === undefined) {
+    return undefined;
+  }
+
+  const kept: EventFilterNode =
+    picks.length === 1
+      ? first
+      : { combinator: "or", id: `${id}-or`, rules: picks, type: "group" };
+  const excluded = listTagIds(facet, reference.except ?? []);
+
+  return excluded.length === 0
+    ? kept
+    : {
+        combinator: "and",
+        id: `${id}-and`,
+        rules: [
+          kept,
+          toTagRule(`${id}-except`, facet, {
+            ids: excluded,
+            operator: "is_none_of",
+          }),
+        ],
+        type: "group",
+      };
+}
+
+/** The filter nodes the definition's tags resolve to, one for each root that has some. */
+function resolveRules(
+  definition: Readonly<ViewDefinition>,
+  facets: readonly FacetFieldsFragment[],
+): EventFilterNode[] {
+  const nodes: EventFilterNode[] = [];
+
+  for (const reference of definition.filter) {
+    const facet = findRoot(facets, reference.root);
+    const node =
+      facet === undefined
+        ? undefined
+        : resolveReferenceNode(
+            `view-${definition.id}-${String(nodes.length)}`,
+            facet,
+            reference,
+          );
+
+    if (node !== undefined) {
+      nodes.push(node);
+    }
+  }
+
+  return nodes;
+}
+
+/** The tag sorts a definition resolves to; none for the default sort. */
+function resolveSort(
+  definition: Readonly<ViewDefinition>,
+  facets: readonly FacetFieldsFragment[],
+): undefined | UrlSort[] {
+  const sort: UrlSort[] = [];
+
+  for (const reference of definition.sort) {
+    const found = resolveReference(reference, facets);
+
+    if (found !== undefined) {
+      sort.push({
+        direction: "asc",
+        key: "tag",
+        tag: found.tag ?? found.field,
+      });
+    }
+  }
+
+  return sort.length === 0 ? undefined : sort;
+}
+
+/** One rule of a view over a tag root's tags. */
+function toTagRule(
+  id: string,
+  facet: FacetFieldsFragment,
+  pick: Readonly<{ ids: string[]; operator: "is_any_of" | "is_none_of" }>,
+): EventFilterNode {
+  return {
+    id,
+    operator: pick.operator,
+    path: [`${TAG_FIELD_PREFIX}${facet.id}`],
+    type: "rule",
+    value: pick.ids,
+  };
+}
+
+/** A view's filter: its kept tags, and each omitted tag left out. */
+function toViewFilter(
+  id: string,
+  rules: EventFilterNode[],
+  omitted: EventFilterNode[],
+): EventFilterQuery {
+  if (omitted.length === 0) {
+    return rules.length === 0
+      ? EMPTY_EVENT_FILTER
+      : {
+          combinator: rules.length > 1 ? "or" : "and",
+          id: `view-${id}`,
+          rules,
+          type: "group",
+        };
+  }
+
+  const kept: EventFilterNode[] =
+    rules.length === 0
+      ? []
+      : [
+          {
+            combinator: rules.length > 1 ? "or" : "and",
+            id: `view-${id}-kept`,
+            rules,
+            type: "group",
+          },
+        ];
+
+  return {
+    combinator: "and",
+    id: `view-${id}`,
+    rules: [...kept, ...omitted],
+    type: "group",
+  };
+}

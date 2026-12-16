@@ -12,6 +12,7 @@ import {
   VIEWS,
 } from "../../../components/querying/query-bar/components/view-strip/view-strip.constants";
 
+import { useViews } from "./hooks/use-views/use-views";
 import { useViewStrip } from "./use-view-strip";
 
 import type { RenderedSearch } from "../../../../testing/render-with-search";
@@ -114,15 +115,21 @@ async function viewsOf(
 ): Promise<PickedView[]> {
   // A sort keeps each link off the opening view, so only the pick writes it.
   const { wrapper } = await createSearchWrapper({ sort: COUNT_SORT });
-  const { result } = renderHook(() => useViewStrip({ facets }), { wrapper });
+  const { result } = renderHook(
+    () => useViewStrip({ ...useViews({ facets }), facets }),
+    { wrapper },
+  );
   const ids = result.current.menu.items.map((item) => item.value);
   const views: PickedView[] = [];
 
   for (const id of ids) {
     const picked = await createSearchWrapper({ sort: COUNT_SORT });
-    const { result: strip } = renderHook(() => useViewStrip({ facets }), {
-      wrapper: picked.wrapper,
-    });
+    const { result: strip } = renderHook(
+      () => useViewStrip({ ...useViews({ facets }), facets }),
+      {
+        wrapper: picked.wrapper,
+      },
+    );
 
     act(() => {
       strip.current.menu.onValueChange([id]);
@@ -156,7 +163,12 @@ async function renderStrip(
     ...search,
   });
   const { result } = renderHook(
-    () => useViewStrip({ effectiveFilter: query, facets: FACETS }),
+    () =>
+      useViewStrip({
+        effectiveFilter: query,
+        ...useViews({ facets: FACETS }),
+        facets: FACETS,
+      }),
     { wrapper },
   );
 
@@ -170,9 +182,12 @@ const ANY_STRING: unknown = expect.any(String);
 describe(useViewStrip, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useViewStrip({ facets: FACETS }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useViewStrip({ ...useViews({ facets: FACETS }), facets: FACETS }),
+      {
+        wrapper,
+      },
+    );
 
     expect(result.current).toStrictEqual({
       closeOnPick: true,
@@ -279,7 +294,14 @@ describe(useViewStrip, () => {
     );
     const before = getHistoryLength();
 
-    renderHook(() => useViewStrip({ facets: SIGN_FACETS }), { wrapper });
+    renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: SIGN_FACETS }),
+          facets: SIGN_FACETS,
+        }),
+      { wrapper },
+    );
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
@@ -297,9 +319,16 @@ describe(useViewStrip, () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       filter: EMPTY_EVENT_FILTER,
     });
-    const { result } = renderHook(() => useViewStrip({ facets: SIGN_FACETS }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: SIGN_FACETS }),
+          facets: SIGN_FACETS,
+        }),
+      {
+        wrapper,
+      },
+    );
 
     await waitFor(() => {
       expect(result.current.facets[0]?.label).toBe("All Events");
@@ -598,9 +627,16 @@ describe(useViewStrip, () => {
 
   it("lists each view with its icon", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useViewStrip({ facets: ALL_FACETS }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () =>
+        useViewStrip({
+          ...useViews({ facets: ALL_FACETS }),
+          facets: ALL_FACETS,
+        }),
+      {
+        wrapper,
+      },
+    );
 
     expect(result.current.menu.items.map((item) => item.label)).toStrictEqual([
       "Aspects",
