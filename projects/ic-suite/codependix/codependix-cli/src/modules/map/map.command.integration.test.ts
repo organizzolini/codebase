@@ -620,7 +620,7 @@ describe("map command", () => {
     });
 
     // `LoggerService` writes through pino's own file descriptor, so `stdoutSpy` cannot interleave the streams.
-    // This asserts the mechanism `MapCommand.runMode` guarantees: the combined output and the export pass both run to completion in one invocation.
+    // This asserts the mechanism `RunService.mapMode` guarantees: the combined output and the export pass both run to completion in one invocation.
     it("prints the combined output without skipping the export pass's own work", async () => {
       const { exitCode, printed } = await run({
         directory: workingDirectory,

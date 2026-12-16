@@ -73,32 +73,13 @@ export class RunService {
     };
   }
 
-  /** Resolves the context every pass reads, from the configuration this run was given. */
-  private async resolveContext(args: {
-    mode: CodependixRunMode;
-    options: MapCommandOptions;
-    workingDirectory: string;
-  }): Promise<GraphRunContext> {
-    const { options, workingDirectory, ...rest } = args;
-
-    return this.runContextService.build({
-      ...rest,
-      configuration: this.configurationService.requireConfigurationPath(
-        options.config,
-        CONFIG_FLAG_SURFACE,
-      ),
-      options,
-      workingDirectory: path.resolve(workingDirectory, options.directory ?? ""),
-    });
-  }
-
   /**
    * Runs a resolved mode's passes into `run`, then writes the combined output: every active
    * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
    * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
    * not in a helper, to keep the call stack within the callidescope depth limit.
    */
-  private async runMode(args: {
+  private async mapMode(args: {
     format: CombinedOutputFormat;
     mode: RunMode;
     options: MapCommandOptions;
@@ -116,11 +97,12 @@ export class RunService {
     run.unmatched = this.runContextService.findUnmatchedSelection(context);
 
     if (this.configurationService.touchesFiles(mode)) {
-      run.exportRun = await this.graphRunService.run(context);
+      run.exportRun = await this.graphRunService.exportGraphs(context);
     }
 
     if (mode.checksBoundaries) {
-      run.boundaryOutcome = await this.boundaryCheckService.run(context);
+      run.boundaryOutcome =
+        await this.boundaryCheckService.judgeBoundaries(context);
     }
 
     const boundaries = this.buildBoundaryReport(run, options);
@@ -128,13 +110,32 @@ export class RunService {
 
     if (combinedGraphs === undefined && boundaries === undefined) return;
 
-    this.combinedOutputService.run({
+    this.combinedOutputService.writeCombined({
       boundaries,
       format,
       graphs: combinedGraphs ?? {},
       jsonOutputPath: options.jsonOutput,
       markdownOutputPath: options.markdownOutput,
       workingDirectory: context.workingDirectory,
+    });
+  }
+
+  /** Resolves the context every pass reads, from the configuration this run was given. */
+  private async resolveContext(args: {
+    mode: CodependixRunMode;
+    options: MapCommandOptions;
+    workingDirectory: string;
+  }): Promise<GraphRunContext> {
+    const { options, workingDirectory, ...rest } = args;
+
+    return this.runContextService.build({
+      ...rest,
+      configuration: this.configurationService.requireConfigurationPath(
+        options.config,
+        CONFIG_FLAG_SURFACE,
+      ),
+      options,
+      workingDirectory: path.resolve(workingDirectory, options.directory ?? ""),
     });
   }
 
@@ -177,7 +178,7 @@ export class RunService {
    * Runs whatever the command line asked for: exports, boundaries, or both. A throw lands in
    * `failure`, beside what ran before it, so the host reports both.
    */
-  async mapGraphs(
+  async mapWorkspace(
     options: MapCommandOptions,
     workingDirectory: string,
   ): Promise<MapRun> {
@@ -199,7 +200,7 @@ export class RunService {
       run.rejections = [...errors, ...formatErrors];
 
       if (run.rejections.length === 0) {
-        await this.runMode({ format, mode, options, run, workingDirectory });
+        await this.mapMode({ format, mode, options, run, workingDirectory });
       }
     } catch (error) {
       run.failure = { error };

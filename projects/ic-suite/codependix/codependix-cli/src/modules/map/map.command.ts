@@ -306,6 +306,6 @@ export class MapCommand extends CommandRunner {
     _passedParameters: string[],
     options: MapCommandOptions = {},
   ): Promise<void> {
-    this.report(await this.runService.mapGraphs(options, process.cwd()));
+    this.report(await this.runService.mapWorkspace(options, process.cwd()));
   }
 }

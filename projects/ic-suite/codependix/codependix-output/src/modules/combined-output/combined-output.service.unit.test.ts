@@ -119,9 +119,9 @@ describe(CombinedOutputService, () => {
     });
   });
 
-  describe("run", () => {
+  describe("writeCombined", () => {
     it("prints the combined graphs as JSON to standard output when --format json", () => {
-      service.run({
+      service.writeCombined({
         format: "json",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -134,7 +134,7 @@ describe(CombinedOutputService, () => {
     });
 
     it("prints the combined graphs as an anchor-spliced Markdown document when --format markdown", () => {
-      service.run({
+      service.writeCombined({
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -148,7 +148,7 @@ describe(CombinedOutputService, () => {
     });
 
     it("writes every active graph type's data to --json-output, keyed by graph type", async () => {
-      service.run({
+      service.writeCombined({
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: "combined.json",
@@ -167,7 +167,7 @@ describe(CombinedOutputService, () => {
     });
 
     it("writes every active graph type's own anchor-spliced section to --markdown-output", async () => {
-      service.run({
+      service.writeCombined({
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -188,7 +188,7 @@ describe(CombinedOutputService, () => {
     });
 
     it("writes nothing to a combined destination whose flag was not given", async () => {
-      service.run({
+      service.writeCombined({
         format: "markdown",
         graphs: GRAPHS,
         jsonOutputPath: undefined,
@@ -205,7 +205,7 @@ describe(CombinedOutputService, () => {
     });
 
     it("still prints and writes an empty object or document when no graph type is active", async () => {
-      service.run({
+      service.writeCombined({
         format: "json",
         graphs: {},
         jsonOutputPath: "combined.json",
@@ -230,7 +230,7 @@ describe(CombinedOutputService, () => {
 
     describe("with a boundary check's findings", () => {
       it("prints the findings under a boundaries key beside the graph types", () => {
-        service.run({
+        service.writeCombined({
           boundaries: BOUNDARIES,
           format: "json",
           graphs: GRAPHS,
@@ -273,7 +273,7 @@ describe(CombinedOutputService, () => {
       });
 
       it("prints only the boundaries key for a run that exported nothing", () => {
-        service.run({
+        service.writeCombined({
           boundaries: BOUNDARIES,
           format: "json",
           graphs: {},
@@ -288,7 +288,7 @@ describe(CombinedOutputService, () => {
       });
 
       it("prints a Boundaries section after the graph types' sections", () => {
-        service.run({
+        service.writeCombined({
           boundaries: BOUNDARIES,
           format: "markdown",
           graphs: GRAPHS,
@@ -316,7 +316,7 @@ describe(CombinedOutputService, () => {
       });
 
       it("writes the boundaries to --json-output and --markdown-output", async () => {
-        service.run({
+        service.writeCombined({
           boundaries: BOUNDARIES,
           format: "json",
           graphs: {},

@@ -6,7 +6,7 @@ import type {
   UnmatchedSelection,
 } from "@codependix/output";
 
-/** What `RunService.mapGraphs` leaves for its host to log: findings, never log lines. */
+/** What `RunService.mapWorkspace` leaves for its host to log: findings, never log lines. */
 export interface MapRun {
   /** What the boundary pass found, when it ran. */
   boundaryOutcome: BoundaryCheckOutcome | undefined;

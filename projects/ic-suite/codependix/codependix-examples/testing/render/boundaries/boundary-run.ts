@@ -134,7 +134,7 @@ export async function runBoundaryCheck(
       workingDirectory: args.workingDirectory,
     });
     const judged = context.selectedProjects.map((project) => project.name);
-    const outcome = await boundaryCheckService.run(context);
+    const outcome = await boundaryCheckService.judgeBoundaries(context);
 
     return {
       builtProjects: context.buildProjects.map((project) => project.name),

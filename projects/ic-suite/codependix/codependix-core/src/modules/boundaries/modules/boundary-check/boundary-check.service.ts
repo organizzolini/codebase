@@ -285,7 +285,7 @@ export class BoundaryCheckService {
    * Judges every level with rules and an enabled graph type. A level is skipped before any graph is
    * built, so `--no-nestjs-modules` boots no container.
    */
-  public async run(
+  public async judgeBoundaries(
     context: BoundaryCheckContext,
   ): Promise<BoundaryCheckOutcome> {
     const { boundaries } = context.configuration;

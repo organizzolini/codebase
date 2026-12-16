@@ -24,7 +24,7 @@ import type {
   JudgedBoundaryFinding,
 } from "@codependix/output";
 
-/** Builds what `RunService.mapGraphs` resolves: a run that found nothing, unless a test names it. */
+/** Builds what `RunService.mapWorkspace` resolves: a run that found nothing, unless a test names it. */
 function buildRun(overrides: Partial<MapRun> = {}): MapRun {
   return {
     boundaryOutcome: undefined,
@@ -100,7 +100,7 @@ describe(MapCommand, () => {
 
   /** Hands the command the run the service resolves. */
   function resolveRun(overrides: Partial<MapRun> = {}): void {
-    vi.mocked(runService.mapGraphs).mockResolvedValue(buildRun(overrides));
+    vi.mocked(runService.mapWorkspace).mockResolvedValue(buildRun(overrides));
   }
 
   beforeEach(() => {
@@ -131,7 +131,7 @@ describe(MapCommand, () => {
   it("runs the service for the process's working directory", async () => {
     await run({ write: true });
 
-    expect(runService.mapGraphs).toHaveBeenCalledExactlyOnceWith(
+    expect(runService.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
       { write: true },
       process.cwd(),
     );

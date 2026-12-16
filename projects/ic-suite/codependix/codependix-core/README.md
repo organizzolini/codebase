@@ -125,7 +125,7 @@ an import graph into it, so rule evaluation never sees `@nx/devkit`,
 `@nestjs/core`, or `typescript` and could be lifted out again without
 touching a rule.
 
-`BoundaryCheckService.run` walks the four levels in `BOUNDARY_LEVEL_ORDER` —
+`BoundaryCheckService.judgeBoundaries` walks the four levels in `BOUNDARY_LEVEL_ORDER` —
 cheapest first — and **skips any level with no declared rules before building
 anything**. That is what keeps the gate affordable: judging the NestJS level
 means booting every container in preview mode, and judging the TypeScript level
