@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -288,6 +288,11 @@ describe(RunPlanService, () => {
   // 🔍 Lookup preparation
 
   describe("prepareRun", () => {
+    // The working-directory guard below stubs `process.cwd`; leave it as it was found.
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
     // Guards the working directory staying an argument: the run roots itself
     // where it was told to, never where the process happens to be.
     it("resolves against the working directory it is given, not the process's", async () => {

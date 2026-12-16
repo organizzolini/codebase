@@ -16,16 +16,17 @@ import { Injectable } from "@nestjs/common";
 import { AddressService } from "../../../callables/address.service";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
-import { joinUnresolvedDescriptions } from "./run.constants";
+import { joinUnresolvedDescriptions, readRejection } from "./run.constants";
 
 import type { UnresolvedEntryPointAddress } from "../../../entries/entries.types";
-import type { TraceArguments } from "../../callidescope.types";
 import type {
+  PlanResult,
   PlanTraceArguments,
   PrepareArguments,
   PrepareResult,
   RenderMarkdownArguments,
   RenderResult,
+  RunRejection,
   TracedRunArguments,
 } from "./run.types";
 
@@ -35,8 +36,9 @@ import type {
  * Takes the working directory as an argument, never logs, and hands its host
  * what it found: what to log, what to print, and which destinations are stale.
  * A run is four calls, `prepare`, the trace, `render`, and `sync`, so the host can log
- * between them in the order the run happened. A refusal is a returned
- * rejection, never a throw.
+ * between them in the order the run happened. A refusal of the command line, the
+ * configuration file, or a declared address is a returned rejection; only the tool's
+ * own faults, and a project's refused configuration found while tracing, throw.
  */
 @Injectable()
 export class RunService {
@@ -80,33 +82,8 @@ export class RunService {
     )}`;
   }
 
-  // 🌎 Public Methods
-
-  /**
-   * Reads a configuration file into the arguments of one trace, resolving a relative
-   * path against the workspace root.
-   */
-  public async plan(args: PlanTraceArguments): Promise<TraceArguments> {
-    const loaded = await this.configurationService.loadConfigurationFile({
-      configurationPath: path.resolve(
-        args.workspaceRoot,
-        args.configurationPath,
-      ),
-    });
-
-    return {
-      configuration: loaded.configuration,
-      configurationPath: loaded.path,
-      directories: args.directories,
-      workspaceRoot: args.workspaceRoot,
-    };
-  }
-
-  /**
-   * Reads the command line and its configuration into one run, offering a format when
-   * there is a terminal to ask. A refused command line comes back as a rejection.
-   */
-  public async prepare(args: PrepareArguments): Promise<PrepareResult> {
+  /** Reads the command line and its configuration into one run, throwing what it refuses. */
+  private async prepareRun(args: PrepareArguments): Promise<PrepareResult> {
     const resolvedOptions = await this.configurationService.resolveFormatOption(
       args.options,
     );
@@ -146,6 +123,65 @@ export class RunService {
         },
       },
     };
+  }
+
+  /**
+   * Turns a refusal the reader can act on into a rejection. Anything else is the
+   * tool's own fault and keeps its stack.
+   */
+  private rejectRefusal(error: unknown): {
+    readonly failed: true;
+    readonly rejection: RunRejection;
+  } {
+    const rejection = readRejection(error);
+
+    if (rejection === undefined) {
+      throw error;
+    }
+
+    return { failed: true, rejection };
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Reads a configuration file into the arguments of one trace, resolving a relative
+   * path against the workspace root. A file that is missing or of an unknown type
+   * comes back as a rejection.
+   */
+  public async plan(args: PlanTraceArguments): Promise<PlanResult> {
+    try {
+      const loaded = await this.configurationService.loadConfigurationFile({
+        configurationPath: path.resolve(
+          args.workspaceRoot,
+          args.configurationPath,
+        ),
+      });
+
+      return {
+        failed: false,
+        trace: {
+          configuration: loaded.configuration,
+          configurationPath: loaded.path,
+          directories: args.directories,
+          workspaceRoot: args.workspaceRoot,
+        },
+      };
+    } catch (error) {
+      return this.rejectRefusal(error);
+    }
+  }
+
+  /**
+   * Reads the command line and its configuration into one run, offering a format when
+   * there is a terminal to ask. A refused command line comes back as a rejection.
+   */
+  public async prepare(args: PrepareArguments): Promise<PrepareResult> {
+    try {
+      return await this.prepareRun(args);
+    } catch (error) {
+      return this.rejectRefusal(error);
+    }
   }
 
   /**

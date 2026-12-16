@@ -2,6 +2,11 @@ import path from "node:path";
 
 import { ConfigurationService } from "@callidescope/input";
 import {
+  ConfigurationFileNotFoundError,
+  InputError,
+  UnknownConfigurationFileTypeError,
+} from "@callidescope/interface";
+import {
   MarkdownReportService,
   OutputJsonService,
   WriteDestinationsService,
@@ -223,6 +228,51 @@ describe(RunService, () => {
     });
   });
 
+  describe("prepare refusals", () => {
+    const options = { config: "callidescope.config.ts" };
+    const workingDirectory = "/workspace";
+
+    it("returns a command-line rejection when the format prompt is refused", async () => {
+      configurationService.resolveFormatOption.mockRejectedValue(
+        new InputError("An output format (--format) was not answered."),
+      );
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: {
+          kind: "command-line",
+          reasons: ["An output format (--format) was not answered."],
+        },
+      });
+    });
+
+    it.each([
+      new ConfigurationFileNotFoundError("/workspace/callidescope.config.ts"),
+      new UnknownConfigurationFileTypeError("/workspace/callidescope.config.x"),
+    ])("returns a configuration rejection for $name", async (error: Error) => {
+      configurationService.resolveFormatOption.mockResolvedValue({});
+      configurationService.prepareRun.mockRejectedValue(error);
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: { kind: "configuration", reasons: [error.message] },
+      });
+    });
+
+    it("still throws what is the tool's own fault", async () => {
+      configurationService.resolveFormatOption.mockResolvedValue({});
+      configurationService.prepareRun.mockRejectedValue(new TypeError("bug"));
+
+      await expect(
+        service.prepare({ options, workingDirectory }),
+      ).rejects.toThrow(TypeError);
+    });
+  });
+
   // 🧭 Planning a trace
 
   it("resolves a relative configuration path against the workspace root", async () => {
@@ -241,10 +291,13 @@ describe(RunService, () => {
         workspaceRoot: "/workspace",
       }),
     ).resolves.toStrictEqual({
-      configuration,
-      configurationPath: "/workspace/configuration/callidescope.config.ts",
-      directories: ["packages/one"],
-      workspaceRoot: "/workspace",
+      failed: false,
+      trace: {
+        configuration,
+        configurationPath: "/workspace/configuration/callidescope.config.ts",
+        directories: ["packages/one"],
+        workspaceRoot: "/workspace",
+      },
     });
     expect(configurationService.loadConfigurationFile).toHaveBeenCalledWith({
       configurationPath: path.resolve(
@@ -252,6 +305,37 @@ describe(RunService, () => {
         "configuration/callidescope.config.ts",
       ),
     });
+  });
+
+  it("returns a configuration rejection for a missing configuration file", async () => {
+    const error = new ConfigurationFileNotFoundError("/workspace/missing.ts");
+
+    configurationService.loadConfigurationFile.mockRejectedValue(error);
+
+    await expect(
+      service.plan({
+        configurationPath: "missing.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).resolves.toStrictEqual({
+      failed: true,
+      rejection: { kind: "configuration", reasons: [error.message] },
+    });
+  });
+
+  it("still throws what is the tool's own fault while planning", async () => {
+    configurationService.loadConfigurationFile.mockRejectedValue(
+      new TypeError("bug"),
+    );
+
+    await expect(
+      service.plan({
+        configurationPath: "a.ts",
+        directories: [],
+        workspaceRoot: "/workspace",
+      }),
+    ).rejects.toThrow(TypeError);
   });
 
   // 🖨️ Rendering

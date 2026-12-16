@@ -8,6 +8,7 @@ import {
 } from "@callidescope/core";
 import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import {
+  ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
   InputError,
   ProjectConfigurationError,
@@ -1689,6 +1690,32 @@ describe(CallidescopeCommand, () => {
     await command.run([], { config: CONFIGURATION_PATH });
 
     expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected the command line",
+      undefined,
+      { reasons: ["An output format (--format) was not answered."] },
+    );
+    expect(callidescopeService.trace).not.toHaveBeenCalled();
+  });
+
+  // A file that is not there is the reader's to fix, not a crash with a stack.
+  it("reports a missing configuration file as a refused configuration", async () => {
+    const error = new ConfigurationFileNotFoundError(
+      "/workspace/callidescope.config.ts",
+    );
+
+    loadConfigurationFile.mockRejectedValue(error);
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(exitCode()).toBe(1);
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected a project configuration",
+      undefined,
+      { reason: error.message },
+    );
+    expect(logger.debug).not.toHaveBeenCalled();
+    expect(output.stdout()).toBe("");
     expect(callidescopeService.trace).not.toHaveBeenCalled();
   });
 

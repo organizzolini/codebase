@@ -26,13 +26,13 @@ export type {
   TraceArguments,
   TraceOutcome,
 } from "./modules/callidescope/callidescope.types";
-export {
-  ADDRESS_NOT_FOUND_ADVICE,
-  AddressProblemsError,
-} from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
+export { ADDRESS_NOT_FOUND_ADVICE } from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
 export { AddressLookupModule } from "./modules/callidescope/modules/address-lookup/address-lookup.module";
 export { AddressLookupService } from "./modules/callidescope/modules/address-lookup/address-lookup.service";
-export type { LocatedWorkspace } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
+export type {
+  LocatedWorkspace,
+  LocateResult,
+} from "./modules/callidescope/modules/address-lookup/address-lookup.types";
 export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
 export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";
 export type {
@@ -46,6 +46,7 @@ export type { BuildProjectReportsArguments } from "./modules/callidescope/module
 export { RunModule } from "./modules/callidescope/modules/run/run.module";
 export { RunService } from "./modules/callidescope/modules/run/run.service";
 export type {
+  PlanResult,
   PlanTraceArguments,
   PrepareArguments,
   PreparedRun,
