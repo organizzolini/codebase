@@ -6,9 +6,11 @@ import { Injectable } from "@nestjs/common";
 
 import { RenderingService } from "../rendering/rendering.service";
 
-import type { PreparedValidationDocument } from "../languages/languages.types";
 import type { Substitutions } from "../rendering/rendering.types";
-import type { TemplateDefinition } from "./template-discovery.types";
+import type {
+  PreparedValidationDocument,
+  TemplateDefinition,
+} from "./template-discovery.types";
 import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /**

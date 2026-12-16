@@ -9,7 +9,7 @@ import { MarkdownNodesService } from "./markdown-nodes.service";
 import { MarkdownTreeService } from "./markdown-tree.service";
 import { MarkdownService } from "./markdown.service";
 
-import type { PreparedValidationDocument } from "../../languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 function createDocument(args: {

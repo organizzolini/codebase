@@ -3,10 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { PythonBridgeService } from "./python-bridge.service";
 import { PYTHON_VALIDATOR_DESCRIPTOR } from "./python.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
 } from "../../languages.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

@@ -33,12 +33,17 @@ export const rejectCommandLine = (reason: string): RejectedRun => ({
   rejection: { kind: "command-line", reasons: [reason] },
 });
 
-/** A run refused for a configuration that could not be read or loaded. */
-export const rejectConfiguration = (error: unknown): RejectedRun => ({
+/** A run refused for a configuration that could not be read or loaded, naming its file. */
+export const rejectConfiguration = (args: {
+  configurationPath: string;
+  error: unknown;
+}): RejectedRun => ({
   kind: "rejected",
   rejection: {
     kind: "configuration",
-    reasons: [error instanceof Error ? error.message : String(error)],
+    reasons: [
+      `${args.configurationPath}: ${args.error instanceof Error ? args.error.message : String(args.error)}`,
+    ],
   },
 });
 

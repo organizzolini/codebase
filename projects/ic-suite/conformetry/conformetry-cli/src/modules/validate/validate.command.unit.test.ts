@@ -195,6 +195,27 @@ describe(ValidateCommand, () => {
       expect(commandLogger.info).not.toHaveBeenCalled();
     });
 
+    it("reports a refused configuration and fails the command", async () => {
+      vi.mocked(runService.validate).mockResolvedValue({
+        kind: "rejected",
+        rejection: {
+          kind: "configuration",
+          reasons: [`${CONFIGURATION_PATH}: ENOENT: no such file`],
+        },
+      });
+
+      await expect(
+        command.run([], { config: CONFIGURATION_PATH }),
+      ).resolves.toBeUndefined();
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the configuration",
+        undefined,
+        { reason: `${CONFIGURATION_PATH}: ENOENT: no such file` },
+      );
+      expect(commandLogger.info).not.toHaveBeenCalled();
+    });
+
     it("lets any other failure propagate without a log line", async () => {
       vi.mocked(runService.validate).mockRejectedValue(new Error("Boom."));
 

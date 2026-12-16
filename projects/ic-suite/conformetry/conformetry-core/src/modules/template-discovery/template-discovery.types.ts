@@ -1,5 +1,19 @@
 // 🏷️ Types
 
+/** A template and the instance file it governs, rendered with substitutions. */
+export interface PreparedValidationDocument {
+  /** Basename of the instance file, used to pick a parser. */
+  readonly filename: string;
+  /** Verbatim contents of the instance file. */
+  readonly instance: string;
+  /** Absolute path to the instance file, used in error messages. */
+  readonly instanceFilePath: string;
+  /** Template contents after substitutions have been applied. */
+  readonly renderedTemplate: string;
+  /** Absolute path to the source template, used in error messages. */
+  readonly templateFilePath: string;
+}
+
 /** One template: a directory of mustache files under the templates root. */
 export interface TemplateDefinition {
   /** Absolute path to the template's own directory. */

@@ -6,10 +6,10 @@ import { MarkdownNodesService } from "./markdown-nodes.service";
 import { MarkdownTreeService } from "./markdown-tree.service";
 import { MARKDOWN_VALIDATOR_DESCRIPTOR } from "./markdown.constants";
 
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
-  PreparedValidationDocument,
 } from "../../languages.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 

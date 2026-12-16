@@ -31,18 +31,6 @@ import type {
 
 const WORKING_DIRECTORY = "/w";
 
-const commandLineRejection = (reason: string): RejectedRun => ({
-  kind: "rejected",
-  rejection: { kind: "command-line", reasons: [reason] },
-});
-
-const listingOf = (outcome: RejectedRun | string): string =>
-  typeof outcome === "string" ? outcome : outcome.rejection.reasons.join(" ");
-
-const configurationRejection = (reason: string): RejectedRun => ({
-  kind: "rejected",
-  rejection: { kind: "configuration", reasons: [reason] },
-});
 const CONFIGURATION_PATH = "/w/configuration/conformetry.config.ts";
 
 const WIDGET_DEFINITION: ConformetryGeneratorDefinition = {
@@ -118,6 +106,25 @@ const WIDGET: InventoriedTemplate = {
   name: "widget",
   templatePath: "configuration/templates/widget",
 };
+
+const commandLineRejection = (reason: string): RejectedRun => ({
+  kind: "rejected",
+  rejection: { kind: "command-line", reasons: [reason] },
+});
+
+const configurationRejection = (
+  configurationPath: string,
+  reason: string,
+): RejectedRun => ({
+  kind: "rejected",
+  rejection: {
+    kind: "configuration",
+    reasons: [`${configurationPath}: ${reason}`],
+  },
+});
+
+const listingOf = (outcome: RejectedRun | string): string =>
+  typeof outcome === "string" ? outcome : outcome.rejection.reasons.join(" ");
 
 /**
  * Collaborators are mocked; the listing renderer is provided real, being pure
@@ -329,6 +336,7 @@ describe(RunService, () => {
 
         await expect(service.validate(run)).resolves.toStrictEqual(
           configurationRejection(
+            "custom/conformetry.config.ts",
             thrown instanceof Error ? thrown.message : String(thrown),
           ),
         );
@@ -506,7 +514,10 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.generate(run)).resolves.toStrictEqual(
-        configurationRejection("ENOENT: no such file"),
+        configurationRejection(
+          "/w/configuration/conformetry.config.ts",
+          "ENOENT: no such file",
+        ),
       );
       expect(runSelectionService.resolveTemplateName).not.toHaveBeenCalled();
     });
@@ -651,7 +662,10 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.listInstances(run)).resolves.toStrictEqual(
-        configurationRejection("ENOENT: no such file"),
+        configurationRejection(
+          "custom/conformetry.config.ts",
+          "ENOENT: no such file",
+        ),
       );
     });
 
@@ -714,7 +728,10 @@ describe(RunService, () => {
       ).mockRejectedValue(new Error("ENOENT: no such file"));
 
       await expect(service.listTemplates(run)).resolves.toStrictEqual(
-        configurationRejection("ENOENT: no such file"),
+        configurationRejection(
+          "custom/conformetry.config.ts",
+          "ENOENT: no such file",
+        ),
       );
     });
 

@@ -6,7 +6,7 @@ import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TextService } from "./text.service";
 
-import type { PreparedValidationDocument } from "../../languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 
 function createDocument(args: {
   instance: string;

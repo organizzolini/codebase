@@ -2,10 +2,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import type {
-  ConformetryLanguageValidator,
-  PreparedValidationDocument,
-} from "../../../languages/languages.types";
+import type { ConformetryLanguageValidator } from "../../../languages/languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type {
   LanguageValidatorResult,
   RunLanguageValidatorArguments,

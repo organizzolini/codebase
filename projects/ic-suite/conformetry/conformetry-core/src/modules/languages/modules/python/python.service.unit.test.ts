@@ -8,7 +8,7 @@ import { ScoringService } from "../scoring/scoring.service";
 import { PythonBridgeService } from "./python-bridge.service";
 import { PythonService } from "./python.service";
 
-import type { PreparedValidationDocument } from "../../languages.types";
+import type { PreparedValidationDocument } from "../../../template-discovery/template-discovery.types";
 import type { ConformetryDifference } from "@conformetry/interface";
 
 const TEMPLATE = [
