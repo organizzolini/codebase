@@ -48,7 +48,7 @@ const { result: LUNAR_STRIP } = renderHook(
 
 act(() => {
   LUNAR_STRIP.current.menu.onValueChange([
-    LUNAR_STRIP.current.menu.items.find((item) => item.label === "Lunar Phases")
+    LUNAR_STRIP.current.menu.items.find((item) => item.label === "Lunar")
       ?.value ?? "",
   ]);
 });
@@ -104,7 +104,7 @@ describe(ViewStrip, () => {
     });
 
     expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
-      "ViewLunar Phases",
+      "ViewLunar",
     );
   });
 
@@ -128,9 +128,7 @@ describe(ViewStrip, () => {
     const { getSearch } = await renderStrip(EMPTY_EVENT_FILTER);
 
     fireEvent.click(screen.getByRole("button", { name: "View" }));
-    fireEvent.click(
-      await screen.findByRole("treeitem", { name: /Lunar Phases/u }),
-    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Lunar/u }));
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual(LUNAR.sort);
@@ -184,9 +182,7 @@ describe(ViewStrip, () => {
   it("closes its menu once a view is picked", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
     fireEvent.click(screen.getByRole("button", { name: "View" }));
-    fireEvent.click(
-      await screen.findByRole("treeitem", { name: /Lunar Phases/u }),
-    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Lunar/u }));
 
     await waitFor(() => {
       expect(screen.queryByLabelText("View menu")).toBeNull();
@@ -196,9 +192,7 @@ describe(ViewStrip, () => {
   it("closes the menu the facet opened once a view is picked", async () => {
     await renderStrip(EMPTY_EVENT_FILTER);
     fireEvent.click(screen.getByRole("button", { name: "All Events" }));
-    fireEvent.click(
-      await screen.findByRole("treeitem", { name: /Lunar Phases/u }),
-    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Lunar/u }));
 
     await waitFor(() => {
       expect(screen.queryByLabelText("All Events menu")).toBeNull();

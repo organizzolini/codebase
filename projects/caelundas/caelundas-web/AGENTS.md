@@ -607,16 +607,18 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `filter` opens on the default view, Highlights: major aspects and sign ingresses without the Moon,
   plus eclipses and the long cycles, never the boundary moments (below). "No filter" is therefore
   written to the link as an empty group, never left out.
-- The View strip's views (`view-strip.constants.ts`: Signs, Major
-  Aspects, Retrogrades, Daily Cycles, Lunar Phases, Planetary Cycles, Eclipses,
+- The View strip's views (`view-strip.constants.ts`: Aspects, Aspects by Body,
+  Signs, Retrogrades, Solar, Terrestrial, Lunar, Synodic, Eclipses,
   All Events) are the web's own, written by tag names and resolved against the
   facets (a view whose tags the data lacks is left out). Every view but All Events
   also omits the boundary moments (`omit`: `Temporality / Perfective / Boundary`,
   a moment a span starts or ends on, and each station), which a view ANDs beside its
   tags whatever their root; a missing boundary tag omits nothing. Each sets three link
-  parameters at once: `filter` to its tags, `group` to the tag's children or to
+  parameters at once: `filter` to its tags, `group` to the tag's children, to
   tags it lists one group each (Signs: each sign, then each body, never a body's
-  class), and `sort` by its tag order. The date, layout and display are untouched, and the
+  class), or with `leaves` to the leaf tags beneath those it lists (Aspects: each
+  kind, then each pattern), a level that finds none of its tags being left out,
+  and `sort` by its tag order. The date, layout and display are untouched, and the
   facet reads Custom once the three stop matching one view.
 - A tag field's value button opens the same tree as the
   Filter menu, scoped to that field. Picking a parent selects that tag alone,

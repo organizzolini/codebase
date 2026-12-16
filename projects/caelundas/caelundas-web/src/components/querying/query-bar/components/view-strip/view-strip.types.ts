@@ -48,6 +48,10 @@ export interface ViewDefinition {
  */
 export interface ViewLevelReference {
   /**
+   * Whether the level picks the leaf tags beneath its paths in place of the paths' own tags.
+   */
+  leaves?: boolean;
+  /**
    * The tag's names beneath its root, joined by " / "; the root's own tags when absent.
    */
   path?: string;

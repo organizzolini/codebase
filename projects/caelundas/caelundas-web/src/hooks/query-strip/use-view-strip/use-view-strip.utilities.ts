@@ -6,6 +6,36 @@ import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { ViewLevelReference } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
+
+/** The ids of the tags a group level picks, in path order: each path's tag, or with `leaves` the leaf tags beneath it, once each. */
+export function listPickedTagIds(
+  values: readonly Readonly<{ id: string; path: string }>[],
+  reference: Readonly<ViewLevelReference>,
+): string[] {
+  const parents = new Set<string>();
+
+  for (const value of values) {
+    parents.add(
+      value.path.slice(0, Math.max(0, value.path.lastIndexOf(" / "))),
+    );
+  }
+
+  const picked = new Set<string>();
+
+  for (const path of reference.paths ?? []) {
+    for (const value of values) {
+      const isLeafBeneath =
+        value.path.startsWith(`${path} / `) && !parents.has(value.path);
+
+      if (reference.leaves === true ? isLeafBeneath : value.path === path) {
+        picked.add(value.id);
+      }
+    }
+  }
+
+  return [...picked];
+}
 
 /** A view's filter: its kept tags, and each omitted tag left out. */
 export function toViewFilter(

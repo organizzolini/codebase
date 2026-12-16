@@ -179,7 +179,7 @@ describe(useViewStrip, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.facets[0]?.label).toBe("Lunar Phases");
+      expect(result.current.facets[0]?.label).toBe("Lunar");
     });
 
     expect(result.current.menu.value).toStrictEqual([LUNAR?.id]);
@@ -193,7 +193,7 @@ describe(useViewStrip, () => {
     });
 
     expect(result.current.menu.items.map((item) => item.label)).toContain(
-      "Lunar Phases",
+      "Lunar",
     );
     expect(
       result.current.menu.items.every((item) => item.icon !== undefined),
@@ -256,21 +256,22 @@ describe(useViewStrip, () => {
 
     it("keeps the views whose tags the data has, then All Events", () => {
       expect(views.map((view) => view.id)).toStrictEqual([
-        "major-aspects",
-        "lunar-phases",
+        "aspects",
+        "aspects-by-body",
+        "lunar",
         "all-events",
       ]);
     });
 
-    it("filters to the tag, groups by its children and sorts by its order", () => {
+    it("filters to the tags, groups by the kinds the data has and sorts by the root's order", () => {
       expect(views[0]).toMatchObject({
         filter: {
           rules: [
-            { operator: "is_any_of", path: ["tag:aspect"], value: ["major"] },
+            { operator: "is_any_of", path: ["tag:aspect"], value: ["simple"] },
           ],
         },
-        group: [{ field: "tag:aspect", parent: "major" }],
-        sort: [{ direction: "asc", key: "tag", tag: "major" }],
+        group: [{ field: "tag:aspect", tags: ["major"] }],
+        sort: [{ direction: "asc", key: "tag", tag: "tag:aspect" }],
       });
     });
 
@@ -445,6 +446,30 @@ describe(useViewStrip, () => {
       ]);
     });
 
+    it("groups the synodic cycles by planet, then by each stage", async () => {
+      const values = [
+        ["synodic", "Synodic"],
+        ["venusian", "Synodic / Venusian"],
+        ["venusian-brightest", "Synodic / Venusian / Brightest"],
+        ["venusian-closing", "Synodic / Venusian / Closing"],
+        ["evening-closing", "Synodic / Venusian / Closing / Evening Closing"],
+      ].map(([id = "", path = ""]) =>
+        facetValue({ count: 1, depth: 1, id, name: id, path }),
+      );
+      const resolved = await viewsOf([
+        facet({ id: "planetary", name: "Planetary", values }),
+      ]);
+      const synodic = resolved.find((view) => view.id === "synodic");
+
+      expect(synodic?.group).toStrictEqual([
+        { field: "tag:planetary", parent: "synodic" },
+        {
+          field: "tag:planetary",
+          tags: ["venusian-brightest", "venusian-closing"],
+        },
+      ]);
+    });
+
     it("joins the paths of a root as alternatives, one rule each, never in one rule", async () => {
       const resolved = await viewsOf([
         facet({
@@ -468,7 +493,7 @@ describe(useViewStrip, () => {
           ],
         }),
       ]);
-      const daily = resolved.find((view) => view.id === "daily-cycles");
+      const daily = resolved.find((view) => view.id === "terrestrial");
 
       expect(daily?.filter).toMatchObject({
         combinator: "and",
@@ -517,8 +542,9 @@ describe(useViewStrip, () => {
     });
 
     expect(result.current.menu.items.map((item) => item.label)).toStrictEqual([
-      "Major Aspects",
-      "Lunar Phases",
+      "Aspects",
+      "Aspects by Body",
+      "Lunar",
       "All Events",
     ]);
   });

@@ -42,6 +42,42 @@ const BODIES: readonly string[] = [
   "Point / Lunar Perigee",
 ];
 
+/** The kinds of aspect pattern, simple and compound, which the aspect views group by. */
+const ASPECT_KINDS: readonly string[] = [
+  "Simple / Major",
+  "Simple / Minor",
+  "Simple / Specialty",
+  "Compound / Triple",
+  "Compound / Quadruple",
+  "Compound / Quintuple",
+  "Compound / Sextuple",
+  "Compound / Stellium",
+];
+
+/** Each planet's synodic stages, in the order a cycle runs through them, beneath its cycle. */
+const SYNODIC_STAGES: readonly string[] = [
+  "Mercurian",
+  "Venusian",
+  "Martian",
+].flatMap((cycle) =>
+  [
+    "Conjunction",
+    "Rise and set",
+    "Visibility",
+    "Widening",
+    "Elongation",
+    "Brightest",
+    "Opposition",
+    "Closing",
+  ].map((stage) => `Synodic / ${cycle} / ${stage}`),
+);
+
+/** Every aspect pattern, simple and compound. */
+const ASPECTS: ViewTagsReference = {
+  paths: ["Simple", "Compound"],
+  root: "Aspect",
+};
+
 /** Boundary moments and stations, which the spans show instead. */
 const WITHOUT_BOUNDARIES: ViewTagsReference = {
   paths: ["Perfective / Boundary"],
@@ -65,6 +101,33 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 /** The views, in menu order. */
 export const VIEWS: readonly ViewDefinition[] = [
   {
+    description:
+      "Every aspect pattern, major, minor, specialty and compound, by kind and then by pattern.",
+    filter: [ASPECTS],
+    group: [
+      { paths: ASPECT_KINDS, root: "Aspect" },
+      { leaves: true, paths: ASPECT_KINDS, root: "Aspect" },
+    ],
+    icon: "triangle",
+    id: "aspects",
+    name: "Aspects",
+    omit: [WITHOUT_BOUNDARIES],
+    sort: [{ root: "Aspect" }],
+  },
+  {
+    description: "Every aspect pattern, under each body it involves.",
+    filter: [ASPECTS],
+    group: [
+      { paths: BODIES, root: "Body" },
+      { leaves: true, paths: ASPECT_KINDS, root: "Aspect" },
+    ],
+    icon: "orbit",
+    id: "aspects-by-body",
+    name: "Aspects by Body",
+    omit: [WITHOUT_BOUNDARIES],
+    sort: [{ root: "Body" }, { root: "Aspect" }],
+  },
+  {
     description: "Which sign each body is in: its whole stay there.",
     filter: [{ paths: ["Transit / Full"], root: "Sign" }],
     group: [
@@ -79,17 +142,6 @@ export const VIEWS: readonly ViewDefinition[] = [
   },
   {
     description:
-      "Conjunctions, sextiles, squares, trines and oppositions, by kind.",
-    filter: [{ paths: ["Simple / Major"], root: "Aspect" }],
-    group: [{ path: "Simple / Major", root: "Aspect" }],
-    icon: "triangle",
-    id: "major-aspects",
-    name: "Major Aspects",
-    omit: [WITHOUT_BOUNDARIES],
-    sort: [{ path: "Simple / Major", root: "Aspect" }],
-  },
-  {
-    description:
       "The retrograde and direct periods of each planet, without the stations that bound them.",
     filter: [{ paths: ["Direction"], root: "Planetary" }],
     group: [{ path: "Direction", root: "Planetary" }],
@@ -100,33 +152,60 @@ export const VIEWS: readonly ViewDefinition[] = [
     sort: [{ path: "Direction", root: "Planetary" }],
   },
   {
+    description:
+      "The Sun's year: solstices, equinoxes, the points between them, its apsides and the seasons.",
+    filter: [
+      {
+        paths: [
+          "Quarters",
+          "Eighths",
+          "Hexadecan",
+          "Interval",
+          "Helios",
+          "Season",
+        ],
+        root: "Yearly",
+      },
+    ],
+    group: [{ root: "Yearly" }],
+    icon: "sun",
+    id: "solar",
+    name: "Solar",
+    omit: [WITHOUT_BOUNDARIES],
+    sort: [{ root: "Yearly" }],
+  },
+  {
     description: "The Sun's and Moon's days: rises, sets, and the twilights.",
     filter: [{ paths: ["Solar", "Lunar", "Twilight"], root: "Daily" }],
     group: [{ root: "Daily" }],
     icon: "sunrise",
-    id: "daily-cycles",
-    name: "Daily Cycles",
+    id: "terrestrial",
+    name: "Terrestrial",
     omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Daily" }],
   },
   {
-    description: "The eight phases of the Moon, new to waning crescent.",
-    filter: [{ paths: ["Phase"], root: "Lunar" }],
-    group: [{ path: "Phase", root: "Lunar" }],
+    description:
+      "The Moon's month: its eight phases, and its perigee and apogee.",
+    filter: [{ paths: ["Phase", "Apsides"], root: "Lunar" }],
+    group: [{ root: "Lunar" }],
     icon: "moon",
-    id: "lunar-phases",
-    name: "Lunar Phases",
+    id: "lunar",
+    name: "Lunar",
     omit: [WITHOUT_BOUNDARIES],
-    sort: [{ path: "Phase", root: "Lunar" }],
+    sort: [{ root: "Lunar" }],
   },
   {
     description:
-      "The planets' synodic cycles and stages: elongations, brightest, visibility.",
+      "Mercury's, Venus's and Mars's synodic cycles, by stage: rise and set, visibility, elongation, brightest.",
     filter: [{ paths: ["Synodic"], root: "Planetary" }],
-    group: [{ root: "Planetary" }],
+    group: [
+      { path: "Synodic", root: "Planetary" },
+      { paths: SYNODIC_STAGES, root: "Planetary" },
+    ],
     icon: "refresh-cw",
-    id: "planetary-cycles",
-    name: "Planetary Cycles",
+    id: "synodic",
+    name: "Synodic",
     omit: [WITHOUT_BOUNDARIES],
     sort: [{ root: "Planetary" }],
   },

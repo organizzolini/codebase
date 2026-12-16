@@ -18,7 +18,7 @@ import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
-import { toViewFilter } from "./use-view-strip.utilities";
+import { listPickedTagIds, toViewFilter } from "./use-view-strip.utilities";
 
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
@@ -267,10 +267,14 @@ function resolveGroup(
   const group: EventGroupLevelInput[] = [];
 
   for (const reference of definition.group) {
-    const picked = resolvePickedTags(reference, facets);
+    // A level that picks tags is left out when the data has none of them.
+    if (reference.paths !== undefined) {
+      const picked = resolvePickedTags(reference, facets);
 
-    if (picked !== undefined) {
-      group.push(picked);
+      if (picked !== undefined) {
+        group.push(picked);
+      }
+
       continue;
     }
 
@@ -308,21 +312,14 @@ function resolveOmissions(
   return nodes;
 }
 
-/** The level of one group for each tag a reference lists by paths, when the data has any of them. */
+/** The level of one group for each tag a reference picks by paths, when the data has any of them. */
 function resolvePickedTags(
   reference: Readonly<ViewLevelReference>,
   facets: readonly FacetFieldsFragment[],
 ): EventGroupLevelInput | undefined {
   const facet = findRoot(facets, reference.root);
-  const tags: string[] = [];
-
-  for (const path of reference.paths ?? []) {
-    const tag = facet === undefined ? undefined : findTag(facet, path);
-
-    if (tag !== undefined) {
-      tags.push(tag.id);
-    }
-  }
+  const tags =
+    facet === undefined ? [] : listPickedTagIds(facet.values, reference);
 
   return facet === undefined || tags.length === 0
     ? undefined
