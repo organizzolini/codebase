@@ -23,7 +23,13 @@ export { InstanceGroupModule } from "./modules/instance-group/instance-group.mod
 export { InstanceGroupService } from "./modules/instance-group/instance-group.service";
 export { LanguagesModule } from "./modules/languages/languages.module";
 export { LanguagesService } from "./modules/languages/languages.service";
-export type { ResolveValidatorsArguments } from "./modules/languages/languages.types";
+export type {
+  ConformetryLanguageValidator,
+  DocumentValidationResult,
+  LanguageValidatorDescriptor,
+  PreparedValidationDocument,
+  ResolveValidatorsArguments,
+} from "./modules/languages/languages.types";
 export { DifferencesModule } from "./modules/languages/modules/differences/differences.module";
 export { DifferencesService } from "./modules/languages/modules/differences/differences.service";
 export { FilesModule } from "./modules/languages/modules/files/files.module";
@@ -89,7 +95,10 @@ export { TemplateDiscoveryService } from "./modules/template-discovery/template-
 export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
 export { RunnerModule } from "./modules/validation/modules/runner/runner.module";
 export { RunnerService } from "./modules/validation/modules/runner/runner.service";
-export type { RunLanguageValidatorArguments } from "./modules/validation/modules/runner/runner.types";
+export type {
+  LanguageValidatorResult,
+  RunLanguageValidatorArguments,
+} from "./modules/validation/modules/runner/runner.types";
 export { ValidationDeduplicationService } from "./modules/validation/validation-deduplication.service";
 export { ValidationFindingsService } from "./modules/validation/validation-findings.service";
 export { ValidationScoringService } from "./modules/validation/validation-scoring.service";

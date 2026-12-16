@@ -6,7 +6,7 @@ import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TextService } from "./text.service";
 
-import type { PreparedValidationDocument } from "@conformetry/interface";
+import type { PreparedValidationDocument } from "../../languages.types";
 
 function createDocument(args: {
   instance: string;

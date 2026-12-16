@@ -11,14 +11,14 @@ import {
   NOTEBOOK_ENVELOPE_KEYS,
 } from "./jupyter.constants";
 
-import type { JsonValue } from "../json/json.types";
-import type { PairedCells } from "./jupyter.types";
 import type {
-  ConformetryDifference,
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
+import type { JsonValue } from "../json/json.types";
+import type { PairedCells } from "./jupyter.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /**
  * Checks that a Jupyter notebook conforms to its template.

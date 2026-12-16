@@ -11,11 +11,11 @@ import { TypescriptTreeService } from "./typescript-tree.service";
 import { TYPESCRIPT_VALIDATOR_DESCRIPTOR } from "./typescript.constants";
 
 import type {
-  ConformetryDifference,
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /**
  * Checks that a TypeScript file declares everything its template requires.

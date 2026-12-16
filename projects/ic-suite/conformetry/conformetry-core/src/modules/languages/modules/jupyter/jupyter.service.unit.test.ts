@@ -14,10 +14,8 @@ import { ScoringService } from "../scoring/scoring.service";
 import { JupyterNotebookService } from "./jupyter-notebook.service";
 import { JupyterService } from "./jupyter.service";
 
-import type {
-  ConformetryDifference,
-  PreparedValidationDocument,
-} from "@conformetry/interface";
+import type { PreparedValidationDocument } from "../../languages.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 interface CellSpec {
   kind: "code" | "markdown";
