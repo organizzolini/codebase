@@ -512,7 +512,7 @@ describe("callidescope examples (integration)", () => {
       // The closure as a set. Absent projects are the narrowing rule this run exercises:
       // a project root with a tsconfig and no package.json, and the workspace root.
       //
-      // The shared configurations import each toolchain's `-interface` leaf, and callidescope's also imports `@callidescope/input` for its DEFAULT_* constants, so no other package arrives.
+      // The shared configurations import each toolchain's `-interface` leaf, so no other package arrives.
       expect(
         result.projects.map((project) => project.projectName),
       ).toStrictEqual([

@@ -10,4 +10,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mutable**: Not a term this project uses for its data, which is marked readonly; it names the test's `mutableSys` stand-in for the TypeScript system object, whose `realpath` the test overwrites.
 - **neighborhood**:
 - **qualifier**: Separator slash joining a project name to a module class name, so each node id is unique across the workspace graph.
+
 <!-- coinagerie:end -->

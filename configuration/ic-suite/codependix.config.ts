@@ -324,7 +324,6 @@ const codependixConfiguration: CodependixConfiguration = {
           tags: [
             "name:configuration",
             "name:callidescope-interface",
-            "name:observability",
             "name:testing",
           ],
         },

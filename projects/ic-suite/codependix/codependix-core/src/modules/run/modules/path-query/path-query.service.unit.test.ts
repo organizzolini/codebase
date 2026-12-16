@@ -3,18 +3,18 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FileImportsWorkspaceGraphService } from "../../../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
-import { NestjsModulesWorkspaceGraphService } from "../../../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
+import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { ModuleGraphService } from "../../../module-graph/module-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
+import { PythonService } from "../../../python/python.service";
+import { TypescriptService } from "../../../typescript/typescript.service";
+import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
 
 import { PathQueryService } from "./path-query.service";
 
-import type { TypescriptProjectProgram } from "../../../../../typescript/typescript.types";
-import type { GraphRunContext } from "../../../run-context/run-context.types";
+import type { TypescriptProjectProgram } from "../../../typescript/typescript.types";
+import type { GraphRunContext } from "../run-context/run-context.types";
 
 describe(PathQueryService, () => {
   let service: PathQueryService;

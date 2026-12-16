@@ -7,7 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { BoundaryCheckService } from "../boundaries/modules/boundary-check/boundary-check.service";
 
 import { GraphRunService } from "./modules/graph-run/graph-run.service";
-import { PathQueryService } from "./modules/graph-run/modules/path-query/path-query.service";
+import { PathQueryService } from "./modules/path-query/path-query.service";
 import { RunContextService } from "./modules/run-context/run-context.service";
 import {
   CONFIG_FLAG_SURFACE,

@@ -67,6 +67,8 @@ export interface RenderRunArguments {
 /** Arguments for rendering a run's stacks, preview then disclosure. */
 export interface RenderStacksArguments {
   readonly previewCount: number;
+  /** Drawn as a diagram when `diagram`; printed as a tree otherwise. */
+  readonly rendering?: StackRendering;
   readonly stacks: readonly CallStack[];
 }
 

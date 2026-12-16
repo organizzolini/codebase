@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { GraphRunContext } from "../../../run-context/run-context.types";
+import type { GraphRunContext } from "../run-context/run-context.types";
 
 /** Arguments for executing a path query. */
 export interface PathQueryArguments {

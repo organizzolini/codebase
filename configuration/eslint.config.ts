@@ -309,7 +309,7 @@ const MODULE_BOUNDARIES = {
       sourceTag: "layer:nx",
     },
     // Callidescope package graph. Interface is the leaf; input resolves the
-    // file and flags over it; the output renderer depends on interface alone;
+    // file and flags over it, reaching nothing but interface; the output renderer depends on interface alone;
     // core builds and measures the call graph and runs the whole trace over
     // input and output; the CLI wraps the run.
     // Dependencies only point one way.
@@ -318,11 +318,7 @@ const MODULE_BOUNDARIES = {
       sourceTag: "name:callidescope-interface",
     },
     {
-      onlyDependOnLibsWithTags: [
-        "name:callidescope-interface",
-        "name:observability",
-        "name:testing",
-      ],
+      onlyDependOnLibsWithTags: ["name:callidescope-interface", "name:testing"],
       sourceTag: "name:callidescope-input",
     },
     {
