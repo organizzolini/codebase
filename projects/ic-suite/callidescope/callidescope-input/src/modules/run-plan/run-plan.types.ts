@@ -1,11 +1,13 @@
 // 🏷️ Types
 
-import type { CallidescopeLimitOverrides } from "../configuration/configuration.types";
+import type {
+  CallidescopeLimitOverrides,
+  ResolvedCallidescopeConfiguration,
+  RunMode,
+} from "../configuration/configuration.types";
 import type {
   CallidescopeLimits,
   CallidescopeOutputFormat,
-  ResolvedCallidescopeConfiguration,
-  RunMode,
 } from "@callidescope/interface";
 
 /** Lookup options `depth` and `breadth` take, scoped to one workspace. */

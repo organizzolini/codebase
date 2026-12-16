@@ -9,10 +9,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ProjectReportsService } from "./project-reports.service";
 
 import type {
-  CallableBreadthReport,
-  CallStack,
   ProjectLimits,
   ProjectLimitsLookup,
+} from "./project-reports.types";
+import type {
+  CallableBreadthReport,
+  CallStack,
   ProjectReport,
 } from "@callidescope/interface";
 
@@ -31,20 +33,14 @@ function buildBreadthReport(args: {
   };
 }
 
-/** One project's limits, carrying whichever provenance the case needs. */
+/** One project's limits. */
 function buildLimits(args: {
   breadth?: number | undefined;
   depth?: number | undefined;
-  path?: string | undefined;
 }): ProjectLimits {
   return {
     maximumCallableBreadth: args.breadth,
     maximumCallableDepth: args.depth ?? Infinity,
-    maximumComponentBreadth: undefined,
-    maximumComponentDepth: undefined,
-    maximumDomBreadth: undefined,
-    maximumDomDepth: undefined,
-    path: args.path ?? "callidescope.config.ts",
   };
 }
 

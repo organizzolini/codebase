@@ -20,11 +20,11 @@ import {
 } from "./configuration.constants";
 import { ProjectConfigurationService } from "./project-configuration.service";
 
-import type { CallidescopeLimitOverrides } from "./configuration.types";
 import type {
-  CallidescopeProjectConfiguration,
+  CallidescopeLimitOverrides,
   ProjectLimitsLookup,
-} from "@callidescope/interface";
+} from "./configuration.types";
+import type { CallidescopeProjectConfiguration } from "@callidescope/interface";
 
 /** Workspace file no project sits beside, for named runs. */
 const WORKSPACE_CONFIGURATION_PATH = "/workspace/callidescope.config.ts";

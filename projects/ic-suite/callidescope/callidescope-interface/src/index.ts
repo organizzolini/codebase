@@ -83,15 +83,3 @@ export type {
   WriteMarkdownArguments,
   WriteMarkdownOutput,
 } from "./modules/callidescope-interface/callidescope-interface.types";
-export type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
-  ResolvedCallidescopeJsonOutputConfiguration,
-  ResolvedCallidescopeLimits,
-  ResolvedCallidescopeMarkdownOutputConfiguration,
-  ResolvedCallidescopeReactLimits,
-  ResolvedCallidescopeWriteConfiguration,
-  RunMode,
-} from "./modules/callidescope-interface/resolved-configuration.types";

@@ -6,15 +6,17 @@ import type {
 } from "../callables/callables.types";
 import type { UnresolvedEntryPointAddress } from "../entries/entries.types";
 import type { CallGraph } from "../graph/modules/callables/callable-graph.types";
-import type { CallidescopeLimitOverrides } from "@callidescope/input";
 import type {
-  CallableId,
-  CallGraphResult,
-  CallidescopeLimits,
+  CallidescopeLimitOverrides,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeEntryPoints,
   ResolvedCallidescopeWriteConfiguration,
+} from "@callidescope/input";
+import type {
+  CallableId,
+  CallGraphResult,
+  CallidescopeLimits,
 } from "@callidescope/interface";
 
 /** What analyzing one run's callables produced. */

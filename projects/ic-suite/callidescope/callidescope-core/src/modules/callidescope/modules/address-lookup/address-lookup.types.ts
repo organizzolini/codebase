@@ -1,10 +1,8 @@
 // 🏷️ Types
 
 import type { LocateOutcome } from "../../callidescope.types";
-import type {
-  CallidescopeOutputFormat,
-  ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /** A traced workspace, shared by the completion list and the lookup. */
 export interface LocatedWorkspace {

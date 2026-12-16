@@ -22,7 +22,7 @@ import type {
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   RunMode,
-} from "@callidescope/interface";
+} from "@callidescope/input";
 
 /** Builds a resolved configuration with no destinations configured. */
 function buildConfiguration(

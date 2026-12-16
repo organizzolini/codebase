@@ -559,7 +559,9 @@ from the JSON entirely rather than present and null.
 ## Exports
 
 `ConfigurationModule` and `ConfigurationService` for NestJS consumers, the zod
-schema and every default constant, and the types of what a run resolves. The
+schema and every default constant, and the types of what a run resolves
+(`ResolvedCallidescopeConfiguration`, `ProjectLimits`, `ProjectLimitsLookup`,
+`RunMode`). The
 configuration types, hook types, `--check` and format names, errors, and the
 `CallGraphResult` types that define the JSON report's shape live in
 [`@callidescope/interface`](../callidescope-interface/README.md).

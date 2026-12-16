@@ -15,54 +15,34 @@ import { WorkspaceReportService } from "../report/workspace-report.service";
 
 import { WriteDestinationsService } from "./write-destinations.service";
 
-import type { SyncDestinationsArguments } from "./write-destinations.types";
+import type { ResolvedMarkdownDestination } from "../output-markdown/output-markdown.types";
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
-  ProjectReport,
-  ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeMarkdownOutputConfiguration,
-  ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/interface";
+} from "../project-reports/project-reports.types";
+import type {
+  ResolvedWriteDestinations,
+  SyncDestinationsArguments,
+} from "./write-destinations.types";
+import type { ProjectReport } from "@callidescope/interface";
 
-/** Builds a resolved configuration with no destinations configured. */
-function buildConfiguration(
-  write: Partial<ResolvedCallidescopeWriteConfiguration> = {},
-): ResolvedCallidescopeConfiguration {
-  return {
-    directories: [],
-    entryPoints: {
-      addresses: [],
-      decorators: [],
-      includeExportedFunctions: true,
-      includeOrphans: true,
-      includeTests: false,
-    },
-    exclude: [],
-    excludeCallees: [],
-    excludeFrom: [],
-    limits: {
-      maximumCallableDepth: 6,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-    },
-    write: buildWrite(write),
-  };
+/** Builds the configuration a run reads its destinations from, with none configured. */
+function buildConfiguration(write: Partial<ResolvedWriteDestinations> = {}): {
+  readonly write: ResolvedWriteDestinations;
+} {
+  return { write: buildWrite(write) };
 }
 
 /** Builds a markdown destination carrying nothing but the path it writes to. */
 function buildDestination(
   destinationPath: string,
-): ResolvedCallidescopeMarkdownOutputConfiguration {
+): ResolvedMarkdownDestination {
   return {
     description: undefined,
     endMarker: "<!-- END -->",
     heading: "## 🔬 Callidescope",
     path: destinationPath,
     previewCount: 3,
-    render: undefined,
     startMarker: "<!-- START -->",
     writeBlock: undefined,
   };
@@ -73,11 +53,6 @@ function buildProjectLimits(): ProjectLimits {
   return {
     maximumCallableBreadth: undefined,
     maximumCallableDepth: 6,
-    maximumComponentBreadth: undefined,
-    maximumComponentDepth: undefined,
-    maximumDomBreadth: undefined,
-    maximumDomDepth: undefined,
-    path: undefined,
   };
 }
 
@@ -107,8 +82,8 @@ function buildProjectReport(projectName: string): ProjectReport {
 
 /** Builds a resolved write configuration, defaulting every destination away. */
 function buildWrite(
-  overrides: Partial<ResolvedCallidescopeWriteConfiguration> = {},
-): ResolvedCallidescopeWriteConfiguration {
+  overrides: Partial<ResolvedWriteDestinations> = {},
+): ResolvedWriteDestinations {
   return {
     json: undefined,
     markdown: undefined,
@@ -126,11 +101,8 @@ describe(WriteDestinationsService, () => {
 
   /** The run's own destinations, plus whatever the one traced project declared. */
   function buildArguments(
-    writeByProject: ReadonlyMap<
-      string,
-      ResolvedCallidescopeWriteConfiguration
-    > = new Map(),
-    write: Partial<ResolvedCallidescopeWriteConfiguration> = {},
+    writeByProject: ReadonlyMap<string, ResolvedWriteDestinations> = new Map(),
+    write: Partial<ResolvedWriteDestinations> = {},
   ): SyncDestinationsArguments {
     return {
       check: false,

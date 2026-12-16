@@ -22,11 +22,11 @@ import type {
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,
 } from "./entries.types";
+import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
 import type {
   CallableId,
   EntryPoint,
   EntryPointKind,
-  ResolvedCallidescopeEntryPoints,
 } from "@callidescope/interface";
 
 /**

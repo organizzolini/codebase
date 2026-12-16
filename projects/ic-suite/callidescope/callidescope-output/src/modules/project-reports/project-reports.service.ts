@@ -3,11 +3,11 @@ import { Injectable } from "@nestjs/common";
 import type {
   FindOwnedFindingsArguments,
   OwnedFindings,
+  ProjectLimits,
+  ProjectLimitsLookup,
 } from "./project-reports.types";
 import type {
   DeepStackFinding,
-  ProjectLimits,
-  ProjectLimitsLookup,
   ProjectReport,
   WideCallableFinding,
 } from "@callidescope/interface";

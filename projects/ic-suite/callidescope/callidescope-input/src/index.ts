@@ -17,7 +17,17 @@ export type {
   LoadedProjectConfiguration,
   LoadProjectConfigurationsArguments,
   ProjectFieldPermission,
+  ProjectLimits,
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  ResolvedCallidescopeEntryPoints,
+  ResolvedCallidescopeJsonOutputConfiguration,
+  ResolvedCallidescopeLimits,
+  ResolvedCallidescopeMarkdownOutputConfiguration,
+  ResolvedCallidescopeReactLimits,
+  ResolvedCallidescopeWriteConfiguration,
   ResolveProjectLimitsArguments,
+  RunMode,
 } from "./modules/configuration/configuration.types";
 export { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
 export type {

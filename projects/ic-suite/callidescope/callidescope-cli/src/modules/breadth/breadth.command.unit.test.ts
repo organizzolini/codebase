@@ -28,7 +28,7 @@ import { BreadthCommand } from "./breadth.command";
 
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { buildDiscoveredCallable } from "@callidescope/core/testing";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
