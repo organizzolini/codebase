@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  ftruncateSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -214,6 +223,12 @@ export class DeliveryService {
     });
   }
 
+  /** Replaces the whole content of an open file. */
+  private overwriteDescriptor(descriptor: number, content: string): void {
+    ftruncateSync(descriptor, 0);
+    writeSync(descriptor, content, 0, "utf8");
+  }
+
   /** Reads a file's content, or an empty string when it does not exist yet. */
   private readFileOrEmpty(filePath: string): string {
     try {
@@ -267,6 +282,38 @@ export class DeliveryService {
     };
   }
 
+  /** Reads an open file, then rewrites its anchor block, or adds the section when the anchor is absent. */
+  private spliceAnchorThroughDescriptor(args: {
+    anchorName: string;
+    content: string;
+    descriptor: number;
+    markdownSection: MarkdownSectionArguments | undefined;
+    resolvedPath: string;
+  }): void {
+    const fileContent = readFileSync(args.descriptor, "utf8");
+    const anchorExists = this.anchorsService.hasAnchor({
+      anchorName: args.anchorName,
+      fileContent,
+      filePath: args.resolvedPath,
+    });
+
+    if (!anchorExists) {
+      this.writeAutoCreatedAnchorSection({ ...args, fileContent });
+      return;
+    }
+
+    const updated = this.anchorsService.replaceAnchorContent({
+      anchorName: args.anchorName,
+      fileContent,
+      filePath: args.resolvedPath,
+      newContent: args.content,
+    });
+
+    if (updated !== fileContent) {
+      this.overwriteDescriptor(args.descriptor, updated);
+    }
+  }
+
   /** Splices content into a named anchor block on write. */
   private writeAnchoredMarkdown(args: {
     absoluteRoot: string;
@@ -279,7 +326,9 @@ export class DeliveryService {
 
     // A file that does not exist yet is created, but only when there is a
     // section to put in it — the same condition an absent anchor needs.
-    if (!existsSync(resolvedPath)) {
+    const isNewFile = !existsSync(resolvedPath);
+
+    if (isNewFile) {
       if (args.markdownSection === undefined) {
         throw new AnchorNotFoundError(args.anchorName, resolvedPath);
       }
@@ -287,33 +336,19 @@ export class DeliveryService {
       mkdirSync(path.dirname(resolvedPath), { recursive: true });
     }
 
-    const fileContent = this.readFileOrEmpty(resolvedPath);
-    const anchorExists = this.anchorsService.hasAnchor({
-      anchorName: args.anchorName,
-      fileContent,
-      filePath: resolvedPath,
-    });
+    // One descriptor serves the read and the write, so the file cannot be swapped between them.
+    const descriptor = openSync(resolvedPath, isNewFile ? "wx+" : "r+");
 
-    if (!anchorExists) {
-      this.writeAutoCreatedAnchorSection({
+    try {
+      this.spliceAnchorThroughDescriptor({
         anchorName: args.anchorName,
         content: args.content,
-        fileContent,
+        descriptor,
         markdownSection: args.markdownSection,
         resolvedPath,
       });
-      return;
-    }
-
-    const updated = this.anchorsService.replaceAnchorContent({
-      anchorName: args.anchorName,
-      fileContent,
-      filePath: resolvedPath,
-      newContent: args.content,
-    });
-
-    if (updated !== fileContent) {
-      writeFileSync(resolvedPath, updated, "utf8");
+    } finally {
+      closeSync(descriptor);
     }
   }
 
@@ -323,6 +358,7 @@ export class DeliveryService {
   private writeAutoCreatedAnchorSection(args: {
     anchorName: string;
     content: string;
+    descriptor: number;
     fileContent: string;
     markdownSection: MarkdownSectionArguments | undefined;
     resolvedPath: string;
@@ -339,7 +375,7 @@ export class DeliveryService {
       subheading: args.markdownSection.subheading,
     });
 
-    writeFileSync(args.resolvedPath, updated, "utf8");
+    this.overwriteDescriptor(args.descriptor, updated);
 
     return true;
   }
