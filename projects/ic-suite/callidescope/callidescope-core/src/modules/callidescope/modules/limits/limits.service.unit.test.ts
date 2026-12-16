@@ -22,11 +22,11 @@ import { LimitsService } from "./limits.service";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
+  ResolvedCallidescopeConfiguration,
 } from "@callidescope/input";
 import type {
   CallidescopeConfiguration,
   CallidescopeLimits,
-  ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
 import type { MockInstance } from "vitest";
 

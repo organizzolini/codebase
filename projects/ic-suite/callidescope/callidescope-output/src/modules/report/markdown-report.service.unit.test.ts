@@ -23,10 +23,12 @@ import {
 } from "./report.constants";
 
 import type {
-  CallableBreadthReport,
-  CallStack,
   ProjectLimits,
   ProjectLimitsLookup,
+} from "../project-reports/project-reports.types";
+import type {
+  CallableBreadthReport,
+  CallStack,
   ProjectReport,
 } from "@callidescope/interface";
 
@@ -684,11 +686,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: 7,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",
@@ -709,11 +706,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: undefined,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",

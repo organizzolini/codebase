@@ -27,7 +27,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { DepthCommand } from "./depth.command";
 
 import type { LocatedWorkspace, LocateOutcome } from "@callidescope/core";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { LoggerService } from "@codebase/observability";
 import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

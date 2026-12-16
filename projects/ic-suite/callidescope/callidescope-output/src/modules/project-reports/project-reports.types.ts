@@ -2,7 +2,6 @@
 
 import type {
   DeepStackFinding,
-  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
   WideCallableFinding,
@@ -22,4 +21,18 @@ export interface OwnedFindings {
   readonly deepStacks: readonly DeepStackFinding[];
   readonly reactResults?: readonly ReactResult[];
   readonly wideCallables: readonly WideCallableFinding[];
+}
+
+/** The depth and breadth limits one project is judged against, as renderers read them. */
+export interface ProjectLimits {
+  /** Absent when the project declared no breadth limit, which most do not. */
+  readonly maximumCallableBreadth: number | undefined;
+  readonly maximumCallableDepth: number;
+}
+
+/** Limits judging each traced project and the workspace file. */
+export interface ProjectLimitsLookup {
+  /** Keyed by workspace-relative project root. */
+  readonly byProject: ReadonlyMap<string, ProjectLimits>;
+  readonly workspace: ProjectLimits;
 }

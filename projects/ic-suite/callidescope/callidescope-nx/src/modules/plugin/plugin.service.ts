@@ -45,7 +45,7 @@ import type {
   TraceArguments,
   TraceOutcome,
 } from "@callidescope/core";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
  * Everything this plugin does, behind one injectable.

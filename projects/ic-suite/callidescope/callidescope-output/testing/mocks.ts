@@ -2,11 +2,10 @@ import { buildSourceLocation } from "@callidescope/interface/testing";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import type {
-  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
-  StackFrame,
-} from "@callidescope/interface";
+} from "../src/modules/project-reports/project-reports.types";
+import type { CallGraphResult, StackFrame } from "@callidescope/interface";
 
 /**
  * Default test date used across time-sensitive tests.
@@ -53,11 +52,6 @@ export function buildProjectLimitsLookup(
   const declared = (value: number): ProjectLimits => ({
     maximumCallableBreadth: undefined,
     maximumCallableDepth: value,
-    maximumComponentBreadth: undefined,
-    maximumComponentDepth: undefined,
-    maximumDomBreadth: undefined,
-    maximumDomDepth: undefined,
-    path: "callidescope.config.ts",
   });
 
   return {
@@ -70,11 +64,6 @@ export function buildProjectLimitsLookup(
     workspace: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: workspaceDepth,
-      maximumComponentBreadth: undefined,
-      maximumComponentDepth: undefined,
-      maximumDomBreadth: undefined,
-      maximumDomDepth: undefined,
-      path: "configuration/callidescope.config.ts",
     },
   };
 }

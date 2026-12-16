@@ -15,14 +15,14 @@ import {
 } from "./report.constants";
 
 import type {
+  ProjectLimits,
+  ProjectLimitsLookup,
+} from "../project-reports/project-reports.types";
+import type {
   ProjectIndexRow,
   RenderProjectIndexArguments,
 } from "./report.types";
-import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-  ProjectReport,
-} from "@callidescope/interface";
+import type { ProjectReport } from "@callidescope/interface";
 
 /**
  * Renders what a whole run says about the projects in it.

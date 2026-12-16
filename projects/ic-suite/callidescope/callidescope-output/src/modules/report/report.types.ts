@@ -1,11 +1,13 @@
 // 🏷️ Types
 
-import type { OwnedFindings } from "../project-reports/project-reports.types";
+import type {
+  OwnedFindings,
+  ProjectLimitsLookup,
+} from "../project-reports/project-reports.types";
 import type {
   CallableId,
   CallGraphResult,
   CallStack,
-  ProjectLimitsLookup,
   ProjectReport,
   StackFrame,
 } from "@callidescope/interface";

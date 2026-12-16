@@ -16,7 +16,7 @@ import { AddressLookupService } from "./address-lookup.service";
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { LocateOutcome } from "../../callidescope.types";
 import type { LocatedWorkspace } from "./address-lookup.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {

@@ -17,7 +17,7 @@ import type {
 import type {
   ProjectLimits,
   ResolvedCallidescopeConfiguration,
-} from "@callidescope/interface";
+} from "@callidescope/input";
 
 /**
  * Says what every project in a workspace is gated by, without tracing it.

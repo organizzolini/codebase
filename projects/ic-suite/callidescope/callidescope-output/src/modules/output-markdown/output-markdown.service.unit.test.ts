@@ -13,25 +13,22 @@ import { ANALYSIS_MODULES } from "../../../testing/modules";
 import { MissingMarkdownPathError } from "./output-markdown.constants";
 import { OutputMarkdownService } from "./output-markdown.service";
 
-import type {
-  ResolvedCallidescopeMarkdownOutputConfiguration,
-  WriteMarkdownOutput,
-} from "@callidescope/interface";
+import type { ResolvedMarkdownDestination } from "./output-markdown.types";
+import type { WriteMarkdownOutput } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 /** Builds a markdown destination pointing at the given path. */
 function buildDestination(
   filePath: string,
-  overrides: Partial<ResolvedCallidescopeMarkdownOutputConfiguration> = {},
-): ResolvedCallidescopeMarkdownOutputConfiguration {
+  overrides: Partial<ResolvedMarkdownDestination> = {},
+): ResolvedMarkdownDestination {
   return {
     description: undefined,
     endMarker: "<!-- callidescope:end -->",
     heading: "# 🔬 Callidescope",
     path: filePath,
     previewCount: 3,
-    render: undefined,
     startMarker: "<!-- callidescope:start -->",
     writeBlock: undefined,
     ...overrides,

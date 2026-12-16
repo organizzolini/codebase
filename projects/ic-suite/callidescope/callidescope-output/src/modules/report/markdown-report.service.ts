@@ -15,6 +15,7 @@ import {
 import { ReportService } from "./report.service";
 import { WorkspaceReportService } from "./workspace-report.service";
 
+import type { ProjectLimits } from "../project-reports/project-reports.types";
 import type {
   ReactResultsArguments,
   RenderProjectSectionArguments,
@@ -27,7 +28,6 @@ import type {
   CallGraphResult,
   CallGraphSummary,
   CallStack,
-  ProjectLimits,
   ReactResult,
   WideCallableFinding,
 } from "@callidescope/interface";

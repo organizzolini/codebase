@@ -35,13 +35,15 @@ import { CallidescopeService } from "./callidescope.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";
-import type { LoadedProjectConfiguration } from "@callidescope/input";
 import type {
-  CallGraphResult,
-  CallidescopeLimits,
+  LoadedProjectConfiguration,
   ProjectLimits,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
+  CallidescopeLimits,
 } from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 

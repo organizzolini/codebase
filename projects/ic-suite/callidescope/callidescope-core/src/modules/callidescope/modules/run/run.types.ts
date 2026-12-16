@@ -1,13 +1,15 @@
 // 🏷️ Types
 
 import type { TraceArguments, TraceOutcome } from "../../callidescope.types";
-import type { CallidescopeCommandOptions } from "@callidescope/input";
 import type {
-  CallGraphResult,
-  CallidescopeOutputFormat,
+  CallidescopeCommandOptions,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
   RunMode,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
+  CallidescopeOutputFormat,
 } from "@callidescope/interface";
 
 /** Arguments for reading a configuration file into one trace. */
