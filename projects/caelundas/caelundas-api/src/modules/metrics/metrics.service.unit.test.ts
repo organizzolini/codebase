@@ -6,7 +6,7 @@ import { createEventRecord } from "../../../testing/event-record";
 import {
   createMeasuresService,
   createSeedCatalog,
-} from "../../../testing/metric-catalog";
+} from "../../../testing/metrics/metric-catalog";
 import { createTags } from "../../../testing/tags/tag-index";
 import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";

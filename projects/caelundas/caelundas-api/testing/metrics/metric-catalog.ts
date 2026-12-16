@@ -2,15 +2,15 @@ import { createMock } from "@golevelup/ts-vitest";
 
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
-import { MeasuresService } from "../src/modules/metrics/modules/measures/measures.service";
-import { CatalogBuilderService } from "../src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service";
-import { MeasureRegistryService } from "../src/modules/metrics/modules/measures/modules/measure-registry/measure-registry.service";
+import { MeasuresService } from "../../src/modules/metrics/modules/measures/measures.service";
+import { CatalogBuilderService } from "../../src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service";
+import { MeasureRegistryService } from "../../src/modules/metrics/modules/measures/modules/measure-registry/measure-registry.service";
 
 import type {
   CatalogMetric,
   MetricCatalog,
   MetricCatalogRows,
-} from "../src/modules/metrics/modules/measures/measures.types";
+} from "../../src/modules/metrics/modules/measures/measures.types";
 import type { Repository, TreeRepository } from "typeorm";
 
 /** An expression tree as the fixture writes it. */

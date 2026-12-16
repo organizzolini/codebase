@@ -7,7 +7,7 @@ import {
   refreshTagViews,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
-import { measureGroups } from "../../../../../../../testing/metric-groups";
+import { measureGroups } from "../../../../../../../testing/metrics/metric-groups";
 import { tagRepository } from "../../../../../../../testing/tags/tag-repository";
 
 import type {
@@ -17,7 +17,7 @@ import type {
 import type {
   MeasuredGroup,
   MeasuredValue,
-} from "../../../../../../../testing/metric-groups";
+} from "../../../../../../../testing/metrics/metric-groups";
 import type { Tag } from "@codebase/caelundas-db";
 
 /** The whole set and the groups of one measurement. */

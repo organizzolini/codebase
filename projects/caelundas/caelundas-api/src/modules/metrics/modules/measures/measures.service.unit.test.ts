@@ -10,7 +10,7 @@ import {
   createSeedRows,
   createSeedTrees,
   SEEDED_METRIC_SLUGS,
-} from "../../../../../testing/metric-catalog";
+} from "../../../../../testing/metrics/metric-catalog";
 
 import { MeasuresService } from "./measures.service";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";

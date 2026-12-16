@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   createSeedCatalog,
   seedMetrics,
-} from "../../../../../testing/metric-catalog";
+} from "../../../../../testing/metrics/metric-catalog";
 
 import type { MetricsRow } from "../metrics-rows/metrics-rows.types";
 import type { MetricsTreeSource } from "./metrics-tree.types";

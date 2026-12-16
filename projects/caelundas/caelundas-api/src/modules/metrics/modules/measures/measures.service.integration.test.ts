@@ -4,7 +4,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { createSeedCatalog } from "../../../../../testing/metric-catalog";
+import { createSeedCatalog } from "../../../../../testing/metrics/metric-catalog";
 
 import { MeasuresService } from "./measures.service";
 

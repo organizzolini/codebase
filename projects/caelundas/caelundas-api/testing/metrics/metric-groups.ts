@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { EventsApplication } from "./events-application";
+import type { EventsApplication } from "../events-application";
 
 /** One group of the pages, with its subgroups or else its previews. */
 export interface MeasuredGroup {

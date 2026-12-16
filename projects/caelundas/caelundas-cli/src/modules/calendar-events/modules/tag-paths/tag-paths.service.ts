@@ -6,7 +6,6 @@ import {
   isSign,
 } from "../../../caelundas/caelundas.types";
 import { TAG_EXTRA_PARENTS } from "../tags/modules/tag-metadata/tag-metadata-parents.constants";
-import { TAG_CHILD_RANKS } from "../tags/modules/tag-metadata/tag-metadata-rank.constants";
 import { TAG_ROOT } from "../tags/tags.constants";
 
 import {
@@ -18,6 +17,7 @@ import {
   ECLIPSE_TYPE_NAMES,
   SHARED_TAG_MAP,
 } from "./tag-map.constants";
+import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
 import type { ClassifiableEvent, TagMap, TagPath } from "../tags/tags.types";
 

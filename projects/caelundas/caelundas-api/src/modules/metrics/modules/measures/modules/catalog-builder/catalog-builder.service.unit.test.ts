@@ -8,7 +8,7 @@ import {
   createSeedRows,
   createSeedTrees,
   SEEDED_METRIC_SLUGS,
-} from "../../../../../../../testing/metric-catalog";
+} from "../../../../../../../testing/metrics/metric-catalog";
 import { MeasureRegistryService } from "../measure-registry/measure-registry.service";
 
 import { CatalogBuilderService } from "./catalog-builder.service";

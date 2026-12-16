@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   createMeasuresService,
   createSeedCatalog,
-} from "../../../../../testing/metric-catalog";
+} from "../../../../../testing/metrics/metric-catalog";
 import { MeasuresService } from "../measures/measures.service";
 
 import { FactsService } from "./facts.service";

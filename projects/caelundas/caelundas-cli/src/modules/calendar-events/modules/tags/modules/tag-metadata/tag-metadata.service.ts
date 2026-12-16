@@ -8,7 +8,7 @@ import {
   TAG_METADATA,
 } from "./tag-metadata.constants";
 
-import type { TagMenuFlags, TagMetadata } from "./tag-metadata.types";
+import type { TagMenuFlags, TagMetadata } from "../../tags.types";
 
 /**
  * Reads the menu flags, icon and note a tag node is stored with.

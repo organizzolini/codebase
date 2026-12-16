@@ -1,4 +1,4 @@
-import type { TagMenuFlag } from "./tag-metadata.types";
+import type { TagMenuFlag } from "../../tags.types";
 
 // 🔐 Private Constants
 

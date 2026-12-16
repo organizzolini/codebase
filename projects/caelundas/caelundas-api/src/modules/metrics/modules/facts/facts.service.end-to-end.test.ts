@@ -7,13 +7,13 @@ import {
   seedEvents,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { measureGroups } from "../../../../../testing/metric-groups";
+import { measureGroups } from "../../../../../testing/metrics/metric-groups";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 import type {
   MeasuredGroup,
   MeasuredValue,
-} from "../../../../../testing/metric-groups";
+} from "../../../../../testing/metrics/metric-groups";
 
 /** The whole set and the groups of one measurement. */
 interface MetricsResponse {

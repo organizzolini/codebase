@@ -1,6 +1,5 @@
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../calendar-events.types";
-import type { TagMenuFlags } from "./modules/tag-metadata/tag-metadata.types";
 
 /** What classifying an event reads: raw tags, start and end. */
 export type ClassifiableEvent = Pick<
@@ -35,6 +34,23 @@ export type TagElement = "Air" | "Earth" | "Fire" | "Water";
  * Raw tag strings and the paths each stands for.
  */
 export type TagMap = Readonly<Record<string, readonly TagPath[]>>;
+
+/** A menu that may leave a tag out (Filter, Group, Select, Sort), or the default grouping. */
+export type TagMenuFlag =
+  | "isDefaultGroup"
+  | "isFilterable"
+  | "isGroupable"
+  | "isSelectable"
+  | "isSortable";
+
+/** Whether each menu offers a tag, and whether the default grouping holds it. */
+export type TagMenuFlags = Readonly<Record<TagMenuFlag, boolean>>;
+
+/** A node's icon and note, each possibly missing. */
+export interface TagMetadata {
+  icon: null | string;
+  note: null | string;
+}
 
 /** Node's names from the root down, e.g. `["Type", "Aspect"]`. */
 export type TagPath = readonly [string, ...string[]];

@@ -6,7 +6,7 @@ import { createEventRecord } from "../../../../../../../testing/event-record";
 import {
   createSeedCatalog,
   SEEDED_METRIC_SLUGS,
-} from "../../../../../../../testing/metric-catalog";
+} from "../../../../../../../testing/metrics/metric-catalog";
 import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
 
 import {
