@@ -142,7 +142,7 @@ function countTag(
 }
 
 /**
- * A period's detail: the one its moment falls in, or for a During group the first and last it covers, the one alone when they match.
+ * A period's detail: its moment's period, or a During group's first and last covered.
  */
 function detailDerivedGroup(
   event: Readonly<CalendarEventRecord>,
@@ -155,12 +155,8 @@ function detailDerivedGroup(
     return formatPeriodValue(moment, event.timezone, group.period);
   }
 
-  // An event ending at midnight covers nothing of the day it ends on.
-  const last = new Date(
-    Math.max(event.start.getTime(), event.end.getTime() - 1),
-  );
   const first = formatPeriodValue(event.start, event.timezone, group.period);
-  const final = formatPeriodValue(last, event.timezone, group.period);
+  const final = formatPeriodValue(event.end, event.timezone, group.period);
 
   return first === final ? first : `${first} – ${final}`;
 }

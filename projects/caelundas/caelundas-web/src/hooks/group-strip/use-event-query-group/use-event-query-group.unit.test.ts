@@ -67,15 +67,30 @@ describe(useEventQueryGroup, () => {
     });
   });
 
-  it("ends a During group on the last day an event at midnight does not cover", () => {
+  it("counts the day an event ends on, midnight included, in a During group", () => {
     const { timings } = buildGroupSections(
       { ...QUERY_EVENT, end: new Date("2026-03-07T05:00:00.000Z") },
       createQueryValue(),
     );
 
-    // Saturday midnight in New York: the event ends with Friday.
+    // Saturday 00:00 in New York: the event ends on Saturday, so it covers Wednesday to Saturday.
     expect(timings.find((item) => item.id === "during-day")).toMatchObject({
-      detail: "Mar 4, 2026 – Mar 6, 2026",
+      detail: "Mar 4, 2026 – Mar 7, 2026",
+    });
+  });
+
+  it("details a During month group with the two months an event covers", () => {
+    const { timings } = buildGroupSections(
+      {
+        ...QUERY_EVENT,
+        end: new Date("2026-02-02T22:00:00.000Z"),
+        start: new Date("2026-01-30T22:00:00.000Z"),
+      },
+      createQueryValue(),
+    );
+
+    expect(timings.find((item) => item.id === "during-month")).toMatchObject({
+      detail: "January 2026 – February 2026",
     });
   });
 

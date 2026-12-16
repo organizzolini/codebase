@@ -71,7 +71,7 @@ export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
 };
 
 /**
- * The event times read, and the folder each one's periods sit in beneath Date.
+ * Event times read, and each one's folder beneath Date.
  */
 export const DERIVED_EDGES: Readonly<
   Record<
@@ -86,7 +86,7 @@ export const DERIVED_EDGES: Readonly<
   >
 > = {
   during: {
-    description: "Periods an event covers.",
+    description: "Periods an event covers, starts in or ends in.",
     icon: "calendar-range",
     label: "During",
     prefix: "during-",
@@ -139,14 +139,14 @@ export const DURING_PERIOD_DESCRIPTIONS: Readonly<
 };
 
 /**
- * Every derived field: each period an event covers, then each period of the start, then of the end.
+ * Derived fields: During periods, then Start, then End periods.
  */
 export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = [
   ...DURING_PERIODS.map((period) => ({
     description: DURING_PERIOD_DESCRIPTIONS[period],
     edge: "during" as const,
     icon: DERIVED_PERIOD_ICONS[period],
-    id: `during-${period}`,
+    id: `${DERIVED_EDGES.during.prefix}${period}`,
     label: `${DERIVED_EDGES.during.label} / ${DERIVED_PERIOD_LABELS[period]}`,
     period,
     periodLabel: DERIVED_PERIOD_LABELS[period],
