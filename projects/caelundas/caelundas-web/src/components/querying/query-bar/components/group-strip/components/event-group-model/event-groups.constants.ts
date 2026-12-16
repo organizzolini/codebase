@@ -1,4 +1,5 @@
 import type {
+  CoveredPeriod,
   DerivedEdge,
   DerivedGroupDefinition,
   DerivedPeriodId,
@@ -17,11 +18,6 @@ export const MAXIMUM_GROUP_LEVELS = 3;
  * The deepest a tag grouping may reach beneath its root.
  */
 export const MAXIMUM_GROUP_DEPTH = 16;
-
-/**
- * The tag root the Start and End rows sit beneath.
- */
-export const TEMPORALITY_ROOT = "Temporality";
 
 /**
  * Periods in picker order, longest first.
@@ -75,55 +71,101 @@ export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
 };
 
 /**
- * The event times read; the start's ids stay bare, for older links.
+ * The event times read, and the folder each one's periods sit in beneath Date.
  */
 export const DERIVED_EDGES: Readonly<
   Record<
     DerivedEdge,
     {
+      description: string;
       icon: string;
       label: string;
       prefix: string;
       value: string;
-      verb: string;
     }
   >
 > = {
+  during: {
+    description: "Periods an event covers.",
+    icon: "calendar-range",
+    label: "During",
+    prefix: "during-",
+    value: "edge:during",
+  },
   end: {
+    description: "Periods of when an event ends.",
     icon: "circle-stop",
     label: "End",
     prefix: "end-",
     value: "edge:end",
-    verb: "ends",
   },
   start: {
+    description: "Periods of when an event starts.",
     icon: "circle-play",
     label: "Start",
     prefix: "",
     value: "edge:start",
-    verb: "starts",
   },
 };
 
 /**
- * Every derived field: each period of the start, then of the end.
+ * The verb each instant edge's period descriptions read with.
  */
-export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = (
-  ["start", "end"] as const
-).flatMap((edge) =>
-  DERIVED_PERIOD_ORDER.map((period) => ({
-    description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
-      "{verb}",
-      DERIVED_EDGES[edge].verb,
-    ),
-    edge,
+export const EVENT_TIME_VERBS: Readonly<Record<"end" | "start", string>> = {
+  end: "ends",
+  start: "starts",
+};
+
+/**
+ * The periods a During group covers, in picker order.
+ */
+export const DURING_PERIODS: readonly CoveredPeriod[] = [
+  "year",
+  "month",
+  "week",
+  "day",
+];
+
+/**
+ * What each During period covers, as the API describes it.
+ */
+export const DURING_PERIOD_DESCRIPTIONS: Readonly<
+  Record<CoveredPeriod, string>
+> = {
+  day: "The days an event covers",
+  month: "The months an event covers",
+  week: "The weeks, Sunday to Saturday, an event covers",
+  year: "The years an event covers",
+};
+
+/**
+ * Every derived field: each period an event covers, then each period of the start, then of the end.
+ */
+export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = [
+  ...DURING_PERIODS.map((period) => ({
+    description: DURING_PERIOD_DESCRIPTIONS[period],
+    edge: "during" as const,
     icon: DERIVED_PERIOD_ICONS[period],
-    id: `${DERIVED_EDGES[edge].prefix}${period}`,
-    label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
+    id: `during-${period}`,
+    label: `${DERIVED_EDGES.during.label} / ${DERIVED_PERIOD_LABELS[period]}`,
     period,
     periodLabel: DERIVED_PERIOD_LABELS[period],
   })),
-);
+  ...(["start", "end"] as const).flatMap((edge) =>
+    DERIVED_PERIOD_ORDER.map((period) => ({
+      description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
+        "{verb}",
+        EVENT_TIME_VERBS[edge],
+      ),
+      edge,
+      icon: DERIVED_PERIOD_ICONS[period],
+      id: `${DERIVED_EDGES[edge].prefix}${period}`,
+      label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
+      period,
+      periodLabel: DERIVED_PERIOD_LABELS[period],
+    })),
+  ),
+];
 
 /**
  * The lucide icon of each derived field, by id.

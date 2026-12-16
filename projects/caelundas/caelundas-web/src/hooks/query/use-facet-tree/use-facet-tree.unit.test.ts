@@ -63,7 +63,8 @@ describe(useFacetTree, () => {
   });
 
   it("lists every groupable root and the derived periods the API offers for Group", () => {
-    const [tags, start, end, ...rest] = build("group", fixture);
+    const [tags, dates, ...rest] = build("group", fixture);
+    const [during, start, end] = dates?.children ?? [];
 
     expect(rest).toStrictEqual([]);
     expect(tags?.label).toBe("Tag");
@@ -71,6 +72,12 @@ describe(useFacetTree, () => {
     expect(valuesOf(tags?.children ?? [])).toStrictEqual(
       fixture.filter((root) => !root.isDerived).map((root) => root.id),
     );
+    expect(valuesOf(during?.children ?? [])).toStrictEqual([
+      "during-year",
+      "during-month",
+      "during-week",
+      "during-day",
+    ]);
     expect(outline(start?.children ?? [])).toStrictEqual([
       ["year", "Year", []],
       ["month", "Month", []],
@@ -216,19 +223,70 @@ describe(useFacetTree, () => {
     ]);
   });
 
-  it("nests the derived periods beneath the Temporality root", () => {
+  it("lists a Date folder beside the Tags row, holding During, Start and End", () => {
     const facets = [
       facet({ id: "temporality", name: "Temporality" }),
       ...DERIVED_FACETS,
     ];
-    const [tags, ...rest] = build("group", facets);
-    const temporality = tags?.children?.[0];
+    const [tags, dates, ...rest] = build("group", facets);
+    const temporality = tags?.children?.find(
+      (row) => row.label === "Temporality",
+    );
 
     expect(rest).toStrictEqual([]);
-    expect(temporality?.children?.map((row) => row.label)).toStrictEqual([
+    expect(tags?.value).toBe(ALL_TAGS_FIELD);
+    expect(dates?.label).toBe("Date");
+    expect(dates?.value).toBe("date");
+    expect(dates?.children?.map((row) => row.label)).toStrictEqual([
+      "During",
       "Start",
       "End",
     ]);
+    expect(temporality?.children).toBeUndefined();
+  });
+
+  it("lists the Year, Month, Week and Day periods under During", () => {
+    const [dates] = build("group", DERIVED_FACETS);
+    const during = dates?.children?.[0];
+
+    expect(during?.value).toBe("edge:during");
+    expect(during?.children?.map((row) => row.label)).toStrictEqual([
+      "Year",
+      "Month",
+      "Week",
+      "Day",
+    ]);
+    expect(during?.children?.map((row) => row.value)).toStrictEqual([
+      "during-year",
+      "during-month",
+      "during-week",
+      "during-day",
+    ]);
+  });
+
+  it("lists the edges and their periods in picker order, whatever order the facets arrive in", () => {
+    const [dates] = build("group", DERIVED_FACETS.toReversed());
+    const [, start] = dates?.children ?? [];
+
+    expect(dates?.children?.map((row) => row.label)).toStrictEqual([
+      "During",
+      "Start",
+      "End",
+    ]);
+    expect(start?.children?.map((row) => row.label)).toStrictEqual([
+      "Year",
+      "Month",
+      "Week",
+      "Day",
+      "Weekday",
+      "Hour",
+    ]);
+  });
+
+  it("shows no Date folder when the facets hold no date field", () => {
+    const rows = build("group", [facet({ id: "body", name: "Body" })]);
+
+    expect(rows.map((row) => row.label)).toStrictEqual(["Tag"]);
   });
 
   it("lists nothing when the API offers no root", () => {
@@ -444,10 +502,10 @@ describe(useFacetTree, () => {
     expect(labels.match(/"KID"/g)).toHaveLength(1);
   });
 
-  it("lists no Tag row without tag roots, Start and End standing alone", () => {
+  it("lists the Date folder alone without tag roots", () => {
     const rows = build("group", DERIVED_FACETS);
 
-    expect(rows.map((row) => row.label)).toStrictEqual(["Start", "End"]);
+    expect(rows.map((row) => row.label)).toStrictEqual(["Date"]);
     expect(rows.map((row) => row.value)).not.toContain(ALL_TAGS_FIELD);
   });
 

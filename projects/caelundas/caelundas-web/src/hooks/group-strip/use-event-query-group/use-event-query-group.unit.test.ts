@@ -20,7 +20,7 @@ describe(useEventQueryGroup, () => {
     });
   });
 
-  it("lists the event's tags and the periods of its start and end", () => {
+  it("lists the event's tags and the periods it covers, then of its start and end", () => {
     const { tags, timings } = buildGroupSections(
       QUERY_EVENT,
       createQueryValue(),
@@ -34,12 +34,49 @@ describe(useEventQueryGroup, () => {
       "Major",
       "Conjunct",
     ]);
-    expect(timings).toHaveLength(12);
+    expect(timings).toHaveLength(16);
     expect(timings[0]).toMatchObject({
+      detail: "2026",
+      label: "During · Year",
+    });
+    expect(timings[4]).toMatchObject({
       detail: "2026",
       label: "Start · Year",
     });
-    expect(timings[11]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
+    expect(timings[15]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
+  });
+
+  it("details a During group with the first and the last period the event covers", () => {
+    const { timings } = buildGroupSections(QUERY_EVENT, createQueryValue());
+
+    // Wednesday 4 PM to Friday 4 PM in New York: three days, from the first to the last.
+    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+      detail: "Mar 4, 2026 – Mar 6, 2026",
+      label: "During · Day",
+    });
+  });
+
+  it("details a During group with its one period when the event stays in it", () => {
+    const { timings } = buildGroupSections(
+      { ...QUERY_EVENT, end: new Date("2026-03-04T23:00:00.000Z") },
+      createQueryValue(),
+    );
+
+    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+      detail: "Mar 4, 2026",
+    });
+  });
+
+  it("ends a During group on the last day an event at midnight does not cover", () => {
+    const { timings } = buildGroupSections(
+      { ...QUERY_EVENT, end: new Date("2026-03-07T05:00:00.000Z") },
+      createQueryValue(),
+    );
+
+    // Saturday midnight in New York: the event ends with Friday.
+    expect(timings.find((item) => item.id === "during-day")).toMatchObject({
+      detail: "Mar 4, 2026 – Mar 6, 2026",
+    });
   });
 
   it("enables every tag, as a grouping holds explicit tag sets", () => {

@@ -387,6 +387,10 @@ describe("calendar search", () => {
           "end-day",
           "end-weekday",
           "end-hour",
+          "during-year",
+          "during-month",
+          "during-week",
+          "during-day",
           "duration",
         ]);
         expect(
@@ -411,6 +415,15 @@ describe("calendar search", () => {
 
       it("describes a derived root the page has no period for, with no edge", () => {
         expect(fieldOf("duration").edge).toBeUndefined();
+      });
+
+      it("names a period a During group covers, nested beneath During", () => {
+        expect(fieldOf("during-month")).toMatchObject({
+          description: "The months an event covers",
+          edge: "during",
+          label: "During / Month",
+          menuLabel: "Month",
+        });
       });
 
       it("names a period of the start and of the end, nested beneath their edge", () => {

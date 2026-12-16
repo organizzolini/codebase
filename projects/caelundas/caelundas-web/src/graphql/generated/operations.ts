@@ -43,7 +43,7 @@ export type EventGroupExtrasInput = {
 export type EventGroupLevelInput = {
   /** For a tag root with no tags picked, how many levels beneath the root to group by: 1 for the root's children. A tag that ends above the depth stands for itself. Defaults to 1. */
   depth?: number | null | undefined;
-  /** What to group by: tag:<root tag id> for a tag root, or year, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in. */
+  /** What to group by: tag:<root tag id> for a tag root, or year, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, during-year, during-month, during-week or during-day for each period of that kind the event covers, or duration, in the zone it was observed in. */
   field: string;
   /** For a tag root, the id of the tag whose children to make a group of each, the root's own when absent. A tag beneath no event is no group, and an event with none of the children is in no group. */
   parent?: string | null | undefined;

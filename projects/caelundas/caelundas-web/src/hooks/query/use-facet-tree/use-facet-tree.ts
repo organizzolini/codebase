@@ -9,7 +9,7 @@ import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/compone
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import {
   DERIVED_EDGES,
-  TEMPORALITY_ROOT,
+  DERIVED_GROUPS,
 } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 import {
   SHARED_SEPARATOR,
@@ -25,10 +25,7 @@ import { TagLead } from "../../../components/tags/tag-lead/tag-lead";
 
 import { FACET_MENUS } from "./use-facet-tree.constants";
 
-import type {
-  DerivedEdge,
-  EventGroupField,
-} from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TagItemRow } from "../../../components/querying/query-bar/components/group-strip/group-strip.types";
 import type {
   OfferedValue,
@@ -82,23 +79,33 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * The Tag row, with Start and End rows of derived periods beneath Temporality's tags, or beside it without one.
+ * The Tag row, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
  */
-function attachEdgeRows(
+function attachDateRows(
   roots: readonly CascaderNode[],
-  edges: Readonly<Record<DerivedEdge, CascaderNode[]>>,
-  temporality: CascaderNode | undefined,
+  periods: ReadonlyMap<string, CascaderNode>,
 ): CascaderNode[] {
-  const rows: CascaderNode[] = [];
+  const dates: CascaderNode[] = [];
 
-  for (const edge of ["start", "end"] as const) {
-    const { icon, label, value, verb } = DERIVED_EDGES[edge];
+  // Walking the catalog, not the facets, fixes the order whatever the API sends.
+  for (const edge of ["during", "start", "end"] as const) {
+    const children: CascaderNode[] = [];
 
-    if (edges[edge].length > 0) {
-      rows.push({
-        children: edges[edge],
+    for (const group of DERIVED_GROUPS) {
+      const node = periods.get(group.id);
+
+      if (group.edge === edge && node !== undefined) {
+        children.push(node);
+      }
+    }
+
+    if (children.length > 0) {
+      const { description, icon, label, value } = DERIVED_EDGES[edge];
+
+      dates.push({
+        children,
         data: { folder: true },
-        description: `Periods of when an event ${verb}.`,
+        description,
         icon: createElement(TagIcon, { name: icon }),
         keywords: [label],
         label,
@@ -107,22 +114,30 @@ function attachEdgeRows(
     }
   }
 
-  if (temporality !== undefined) {
-    temporality.children = [...(temporality.children ?? []), ...rows];
+  const rows: CascaderNode[] =
+    roots.length === 0
+      ? []
+      : [
+          {
+            ...TAG_PARENT,
+            children: [...roots],
+            icon: createElement(TagIcon, { name: "tags" }),
+          },
+        ];
+
+  if (dates.length > 0) {
+    rows.push({
+      children: dates,
+      data: { folder: true },
+      description: "Periods of when an event starts, ends or covers.",
+      icon: createElement(TagIcon, { name: "calendar" }),
+      keywords: ["Date"],
+      label: "Date",
+      value: "date",
+    });
   }
 
-  const beside = temporality === undefined ? rows : [];
-
-  return roots.length === 0
-    ? beside
-    : [
-        {
-          ...TAG_PARENT,
-          children: [...roots],
-          icon: createElement(TagIcon, { name: "tags" }),
-        },
-        ...beside,
-      ];
+  return rows;
 }
 
 /**
@@ -134,8 +149,7 @@ function buildTree(
 ): CascaderNode[] {
   const { flag, leaves } = FACET_MENUS[capability];
   const roots: CascaderNode[] = [];
-  const edges: Record<DerivedEdge, CascaderNode[]> = { end: [], start: [] };
-  const byLabel = new Map<string, CascaderNode>();
+  const periods = new Map<string, CascaderNode>();
 
   // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
   for (const field of fields) {
@@ -156,12 +170,15 @@ function buildTree(
         item.value = field.id.slice(TAG_FIELD_PREFIX.length);
       }
 
-      byLabel.set(item.label, item);
-      (field.edge === undefined ? roots : edges[field.edge]).push(item);
+      if (field.edge === undefined) {
+        roots.push(item);
+      } else {
+        periods.set(field.id, item);
+      }
     }
   }
 
-  return attachEdgeRows(roots, edges, byLabel.get(TEMPORALITY_ROOT));
+  return attachDateRows(roots, periods);
 }
 
 /**
