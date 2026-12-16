@@ -199,8 +199,14 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   tests replace with a mock so they never sleep (fake timers cannot stand in for it in the graph integration test: the
   database driver's own timers share the clock).
   The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
-  they are not fed back into the prompt: a retry asks again only for the facets
-  whose affirmations did not pass (see "Kept count").
+  a retry asks again only for the facets whose affirmations did not pass (see "Kept count"),
+  and its prompt quotes what was rejected for each of those facets with the reasons ("Rejected for this facet"),
+  because a blind retry mostly repeated itself: over 14 runs about half the retries nearly copied a rejected affirmation.
+  A rewrite's retries quote its rejected rewrites the same way.
+- Stuck facets: after 2 rejections on a facet (`AFFIRMATION_MAXIMUM_FACET_REJECTIONS`) the next attempt writes from another one
+  (`FacetTurnService.swapFacet`): the least used, counting the assignments and earlier swaps, that no running branch has and that
+  no grammar of the run gave up. The grammar's turn moves to the new facet, so a branch waiting for the stuck one can start.
+  With no such facet the grammar keeps the one it has. Rewrites never swap: they keep their original text when they run out.
 - Kept count: a grammar is complete when each of its 3 facets has an affirmation that
   passed both validators, across attempts. The Python pipeline never retried a
   rejection, so there is no Python rule to copy. The first attempt asks for one
@@ -378,7 +384,8 @@ were never fetched. Redo the measurement before changing the extractor.
   generation prompt: the spec forbids rewording beyond what the port needs, so
   they stay for every subject until a later change decides otherwise.
 - The generation prompt is the Python prompt plus a facets block, with the count
-  (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. Four prompts have no
+  (`{affirmationCount}`, one per facet asked for) in place of the fixed 3. The two validation prompts keep the
+  Python criteria but ask for the reason before the verdict. Four prompts have no
   Python oracle and are owned by TypeScript: the facet step (`affirmationsWriteFacets`), the
   facet matcher (`affirmationsAssignFacets`), the distinctness judge (`affirmationsJudgeDistinctness`) and the rewrite
   (`affirmationsRewriteAffirmation`). Their wording is written here, not copied, so change them
@@ -404,12 +411,13 @@ were never fetched. Redo the measurement before changing the extractor.
   transform, as `rstrip(".")` did, so its input and output types differ. A
   caller that turns the schema into JSON Schema itself must ask for the input
   side: `z.toJSONSchema(schema, { io: "input" })`.
-- `validationResultSchema` allows `reason` to be absent or null.
+- `validationResultSchema` requires a `reason` for both verdicts and lists it before `valid`, as the validation prompts do, so the
+  model explains before it decides. An optional one was never given by the free model. An answer without one is a miss, which `InferenceService` asks again.
 - Expected prompt strings in `testing/prompt.fixtures.ts` were rendered by the
   Python templates themselves (langchain-core), so the tests hold the port to
   the original. Regenerate them the same way if a prompt changes on purpose.
-  The exceptions are `FACET_INPUTS` and the facet block of the generation
-  expectation, which have no Python oracle and are hand-maintained.
+  The exceptions are `FACET_INPUTS`, the facet block of the generation
+  expectation and the answer shapes of the two validation expectations, which have no Python oracle and are hand-maintained.
 
 ## Test
 

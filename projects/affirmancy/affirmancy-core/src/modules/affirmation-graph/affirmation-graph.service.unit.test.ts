@@ -374,6 +374,68 @@ describe(AffirmationGraphService, () => {
     ).toHaveLength(2);
   });
 
+  it("run lets a grammar swap a stuck facet for one it does not have", async () => {
+    expect.hasAssertions();
+
+    const built = await buildThread({ "grammar-1": [] });
+    const unassigned = {
+      imagery: "imagery 3",
+      lesson: "lesson 3",
+      name: "facet 3",
+    };
+    const swaps: unknown[] = [];
+
+    built
+      .mock(InferenceService)
+      .generateStructured.mockImplementation(async (_tier, schema) => {
+        await Promise.resolve();
+
+        if (schema === distinctnessVerdictSchema) {
+          return { output: { groups: [] }, usage: THREAD_USAGE };
+        }
+
+        return schema === facetAssignmentSchema
+          ? {
+              output: {
+                assignments: [{ facetLabels: [1, 2, 3], grammarLabel: 1 }],
+              },
+              usage: THREAD_USAGE,
+            }
+          : {
+              output: {
+                facets: [
+                  ...THREAD_FACETS,
+                  { imagery: "imagery 2", lesson: "lesson 2", name: "facet 2" },
+                  unassigned,
+                ],
+              },
+              usage: THREAD_USAGE,
+            };
+      });
+    built
+      .mock(GrammarBranchService)
+      .writeGrammar.mockImplementation(async ({ swapFacet }) => {
+        await Promise.resolve();
+        swaps.push(swapFacet("facet 0"));
+
+        return {
+          modelCalls: [],
+          outcomes: [],
+          reviews: [],
+          storedAffirmations: [],
+          tokenUsage: THREAD_USAGE,
+          validationFailures: [],
+        };
+      });
+
+    await built.instance.run(
+      { subjectId: "subject-1", subjectType: "color" },
+      { grammarIds: ["grammar-1"] },
+    );
+
+    expect(swaps).toStrictEqual([{ affirmations: [], facet: unassigned }]);
+  });
+
   it("run writes the grammars in a shuffled order", async () => {
     expect.hasAssertions();
 
