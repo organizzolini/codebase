@@ -6,8 +6,8 @@ import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { BoundarySearchService } from "../../../boundary-search/boundary-search.service";
 import { ECLIPSE_EDGE_SCAN_HOURS } from "../../../perfective/modules/eclipses/eclipses.constants";
 import { EclipsesService } from "../../../perfective/modules/eclipses/eclipses.service";
-import { EclipseCalculationService } from "../../../perfective/modules/eclipses/modules/calculation/eclipse-calculation.service";
-import { EclipseGeometryService } from "../../../perfective/modules/eclipses/modules/geometry/eclipse-geometry.service";
+import { EclipseCalculationService } from "../../../perfective/modules/eclipses/modules/eclipse-calculation/eclipse-calculation.service";
+import { EclipseGeometryService } from "../../../perfective/modules/eclipses/modules/eclipse-geometry/eclipse-geometry.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { AspectEphemerisService } from "../../../utilities/modules/calculation/aspect-ephemeris.service";
+import { AspectEphemerisService } from "../../../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
 
 import { MinorAspectsComposerService } from "./minor-aspects-composer.service";
 

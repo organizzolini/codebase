@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
 import { TripleAspectsComposerModule } from "./modules/triple-aspects-composer/triple-aspects-composer.module";
 import { TripleAspectsDetectorModule } from "./modules/triple-aspects-detector/triple-aspects-detector.module";

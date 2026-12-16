@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
-import { AspectsUtilitiesService } from "../../../utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
 
 import { MajorAspectEventService } from "./major-aspect-event.service";
 

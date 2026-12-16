@@ -8,8 +8,8 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
-import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
-import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
+import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupLevel, GroupNode } from "./grouping.types";

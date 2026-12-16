@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { DURATION_BUCKETS } from "../filtering/modules/predicates/event-filter-fields.constants";
-import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+import { DURATION_BUCKETS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { UUID_PATTERN } from "../filtering/modules/event-filter-values/event-filter-values.constants";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import {
@@ -10,8 +10,8 @@ import {
   eventGroupingSchema,
   TAG_PREFIX,
 } from "./grouping.constants";
-import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
-import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
+import { GroupingLabelsService } from "./modules/grouping-labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";

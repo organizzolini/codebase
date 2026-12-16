@@ -3,12 +3,13 @@ import moment, { type Moment } from "moment-timezone";
 import { describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 
 import { SignTransitsService } from "./sign-transits.service";
 
-import type { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import type { CoordinateEphemeris } from "../../../../../../../ephemeris/ephemeris.types";
 import type { Body } from "../../../../../../caelundas.types";
 
@@ -80,6 +81,16 @@ function scanForExit(
 }
 
 describe(SignTransitsService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(SignTransitsService, {
+      mocks: [BoundarySearchService, EphemerisService],
+    });
+
+    expect(instance).toBeInstanceOf(SignTransitsService);
+  });
+
   // 1° a day from 0° Aries: Taurus on day 30, Gemini on day 60.
   const steady = longitudeBetween([
     [0, 0],

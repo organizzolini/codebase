@@ -5,12 +5,13 @@ import { TagsService } from "../../../tags/tags.service";
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
-} from "../predicates/event-filter-fields.constants";
-import { EventFilterCombinator } from "../rules/event-filter-combinator.entities";
+} from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
+
+import { EventFilterCombinator } from "./event-filter-combinator.entities";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
-import type { EventFilterRuleInputEntity } from "../rules/event-filter-rule.entities";
-import type { EventFilterGroupInputEntity } from "../rules/event-filter.entities";
+import type { EventFilterRuleInputEntity } from "./event-filter-rule.entities";
+import type { EventFilterGroupInputEntity } from "./event-filter.entities";
 import type { BranchedPath, TagBranches } from "./filterable.types";
 import type { GraphQLData } from "@codebase/interface";
 

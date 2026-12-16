@@ -5,14 +5,14 @@ import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
-import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
 import { TagsService } from "../tags/tags.service";
 
 import { FactsService } from "./modules/facts/facts.service";
 import { MeasuresService } from "./modules/measures/measures.service";
-import { MeasureRegistryService } from "./modules/measures/modules/registry/measure-registry.service";
-import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
-import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
+import { MeasureRegistryService } from "./modules/measures/modules/measure-registry/measure-registry.service";
+import { MetricsRowsService } from "./modules/metrics-rows/metrics-rows.service";
+import { MetricsTreeService } from "./modules/metrics-tree/metrics-tree.service";
 
 import type {
   MeasuredMetrics,
@@ -28,7 +28,7 @@ import type {
   MetricsRows,
   MetricsSpan,
   MetricsSpans,
-} from "./modules/rows/metrics-rows.types";
+} from "./modules/metrics-rows/metrics-rows.types";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over

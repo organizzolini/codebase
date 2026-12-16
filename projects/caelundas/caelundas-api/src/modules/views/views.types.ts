@@ -1,6 +1,6 @@
-import type { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter-fields.constants";
-import type { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import type { TAG_OPERATORS } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import type { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { GraphQLData } from "@codebase/interface";
 

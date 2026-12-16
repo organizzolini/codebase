@@ -17,7 +17,7 @@ import { GroupingExtrasService } from "./modules/grouping-extras/grouping-extras
 
 import type { SanitizedRead } from "../events/events.types";
 import type { GroupNode } from "../grouping/grouping.types";
-import type { MetricGroupNode } from "../metrics/modules/tree/metrics-tree.types";
+import type { MetricGroupNode } from "../metrics/modules/metrics-tree/metrics-tree.types";
 import type {
   EventGroupPageNodeEntity,
   EventGroupPageNumberedEntity,

@@ -6,7 +6,7 @@ import {
   aspectBodies as minorAspectBodies,
   minorAspects,
 } from "../../../../caelundas.constants";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
 import { MinorAspectsEventService } from "./modules/minor-aspects-event/minor-aspects-event.service";
 import { MinorAspectsProgressiveService } from "./modules/minor-aspects-progressive/minor-aspects-progressive.service";

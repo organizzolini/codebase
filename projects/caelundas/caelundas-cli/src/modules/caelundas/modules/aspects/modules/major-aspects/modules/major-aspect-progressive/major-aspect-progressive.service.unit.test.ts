@@ -10,8 +10,8 @@ import {
   symbolByMajorAspect,
 } from "../../../../../../symbol-caelundas.constants";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { AspectsUtilitiesService } from "../../../utilities/aspects-utilities.service";
-import { ProgressiveAspectService } from "../../../utilities/modules/progressive-aspect/progressive-aspect.service";
+import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
+import { ProgressiveAspectService } from "../../../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 import { MajorAspectEventService } from "../major-aspect-event/major-aspect-event.service";
 
 import { MajorAspectProgressiveService } from "./major-aspect-progressive.service";

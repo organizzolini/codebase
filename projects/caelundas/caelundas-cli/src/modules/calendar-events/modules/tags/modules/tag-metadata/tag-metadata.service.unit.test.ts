@@ -1,6 +1,8 @@
 import { iconNames } from "lucide-react/dynamic";
 import { describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { DURATION_UNITS } from "../../../tag-paths/tag-dimensions.constants";
 import {
   CONTEXT_TAG_MAPS,
@@ -61,6 +63,14 @@ function generatedPaths(): string[][] {
 }
 
 describe(TagMetadataService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagMetadataService);
+
+    expect(instance).toBeInstanceOf(TagMetadataService);
+  });
+
   const subject = new TagMetadataService();
 
   describe("tagMenuFlags", () => {

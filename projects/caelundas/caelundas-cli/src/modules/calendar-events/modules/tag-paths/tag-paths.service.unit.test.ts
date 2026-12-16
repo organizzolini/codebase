@@ -2,6 +2,8 @@ import _ from "lodash";
 import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { aspects } from "../../../caelundas/caelundas.constants";
 
 import { TagPathsService } from "./tag-paths.service";
@@ -33,6 +35,14 @@ function under(paths: readonly TagPath[], root: string): TagPath[] {
 }
 
 describe(TagPathsService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagPathsService);
+
+    expect(instance).toBeInstanceOf(TagPathsService);
+  });
+
   const subject = new TagPathsService();
 
   describe("classifyEvent", () => {

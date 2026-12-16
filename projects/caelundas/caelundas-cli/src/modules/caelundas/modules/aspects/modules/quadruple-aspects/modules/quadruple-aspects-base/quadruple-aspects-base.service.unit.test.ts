@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AspectGraphService } from "../../../utilities/modules/calculation/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../utilities/modules/formatting/aspect-phase-emoji.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 
 import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
 

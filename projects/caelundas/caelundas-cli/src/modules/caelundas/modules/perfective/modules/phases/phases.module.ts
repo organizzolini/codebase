@@ -5,11 +5,10 @@ import { MathModule } from "../../../../../ephemeris/modules/math/math.module";
 import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
 
-import { PhaseCalculationService } from "./modules/calculation/phase-calculation.service";
-import { ElongationSpansService } from "./modules/elongation/elongation-spans.service";
-import { MartianPhaseService } from "./modules/martian/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian/mercurian-phase.service";
-import { VenusianPhaseService } from "./modules/venusian/venusian-phase.service";
+import { ElongationSpansModule } from "./modules/elongation-spans/elongation-spans.module";
+import { MartianPhaseModule } from "./modules/martian-phase/martian-phase.module";
+import { MercurianPhaseModule } from "./modules/mercurian-phase/mercurian-phase.module";
+import { VenusianPhaseModule } from "./modules/venusian-phase/venusian-phase.module";
 import { PhasesService } from "./phases.service";
 
 /**
@@ -25,14 +24,11 @@ import { PhasesService } from "./phases.service";
     EphemerisModule,
     MathModule,
     ProgressiveUtilitiesModule,
+    ElongationSpansModule,
+    MartianPhaseModule,
+    MercurianPhaseModule,
+    VenusianPhaseModule,
   ],
-  providers: [
-    ElongationSpansService,
-    PhaseCalculationService,
-    VenusianPhaseService,
-    MercurianPhaseService,
-    MartianPhaseService,
-    PhasesService,
-  ],
+  providers: [PhasesService],
 })
 export class PhasesModule {}

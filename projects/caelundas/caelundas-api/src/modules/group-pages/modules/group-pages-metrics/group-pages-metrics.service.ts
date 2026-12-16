@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
-import type { MetricGroupNode } from "../../../metrics/modules/tree/metrics-tree.types";
+import type { MetricGroupNode } from "../../../metrics/modules/metrics-tree/metrics-tree.types";
 
 /**
  * Lines the groups of a metric tree up with the tree the events make, so each

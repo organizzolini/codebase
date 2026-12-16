@@ -10,7 +10,7 @@ import {
   symbolByMajorAspect,
 } from "../../../../../../symbol-caelundas.constants";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
-import { AspectsUtilitiesService } from "../../../utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type {

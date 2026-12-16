@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
-import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
-import { FilterOperator } from "../../../filtering/modules/rules/event-filter-rule.entities";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { EventFilterCombinator } from "../../../filtering/modules/filterable/event-filter-combinator.entities";
+import { FilterOperator } from "../../../filtering/modules/filterable/event-filter-rule.entities";
+import { FilterableService } from "../../../filtering/modules/filterable/filterable.service";
 
 import { FilteringReadService } from "./filtering-read.service";
-
-import type { FilteringService } from "../../../filtering/filtering.service";
-import type { FilterableService } from "../../../filtering/modules/filterable/filterable.service";
 
 const DATES: [string, string] = ["2026-03-01", "2026-03-02"];
 const DATE_FILTER = {
@@ -31,6 +32,16 @@ function build(dates: [string, string] | null): FilteringReadService {
 }
 
 describe(FilteringReadService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(FilteringReadService, {
+      mocks: [FilterableService, FilteringService],
+    });
+
+    expect(instance).toBeInstanceOf(FilteringReadService);
+  });
+
   it("reads the days the date rule names", async () => {
     expect.hasAssertions();
 

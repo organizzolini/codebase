@@ -30,6 +30,12 @@ export class EventsReadService {
     private readonly tagsService: TagsService,
   ) {}
 
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
   // 🌎 Public Methods
 
   /**

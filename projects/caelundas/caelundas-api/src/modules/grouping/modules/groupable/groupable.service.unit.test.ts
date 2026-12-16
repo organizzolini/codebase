@@ -1,12 +1,14 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { createTags } from "../../../../../testing/tags/tag-index";
+import { TagsService } from "../../../tags/tags.service";
 
 import { GroupableService } from "./groupable.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
 
 const BLOCKED = new Set(["header"]);
@@ -26,6 +28,16 @@ async function build(
 }
 
 describe(GroupableService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(GroupableService, {
+      mocks: [TagsService],
+    });
+
+    expect(instance).toBeInstanceOf(GroupableService);
+  });
+
   it("reads no flag when there is nothing to clean", async () => {
     expect.hasAssertions();
 

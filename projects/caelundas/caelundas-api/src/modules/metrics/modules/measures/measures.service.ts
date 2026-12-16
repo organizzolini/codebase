@@ -4,8 +4,8 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { METRIC_ALIASES } from "./measures.constants";
-import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
-import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
+import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
+import { METRIC_ORDER } from "./modules/measure-registry/measure-registry.constants";
 
 import type {
   CatalogMeasure,
@@ -13,9 +13,9 @@ import type {
   ExpressionNode,
   MetricCatalog,
 } from "./measures.types";
-import type { MeasureEntity } from "./modules/catalog/measure.entities";
-import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
-import type { MetricEntity } from "./modules/catalog/metric.entities";
+import type { MeasureEntity } from "./modules/catalog-builder/measure.entities";
+import type { MetricCatalogEntity } from "./modules/catalog-builder/metric-catalog.entities";
+import type { MetricEntity } from "./modules/catalog-builder/metric.entities";
 import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 

@@ -3,9 +3,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { AspectGraphService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { StelliumService } from "../../src/modules/caelundas/modules/aspects/modules/stellium/stellium.service";
-import { AspectGraphService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/modules/compound-phases/progressive-compound-event.service";
 import { ProgressiveUtilitiesService } from "../../src/modules/caelundas/modules/progressive-utilities/progressive-utilities.service";
 
 import type { Body } from "../../src/modules/caelundas/caelundas.types";

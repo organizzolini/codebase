@@ -20,12 +20,12 @@ import { SignTransitsService } from "./modules/sign-transits/sign-transits.servi
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../../../ephemeris/ephemeris.types";
-import type { EphemerisAggregationService } from "../../../../../ephemeris/modules/aggregation/ephemeris-aggregation.service";
-import type { EphemerisConstantsService } from "../../../../../ephemeris/modules/constants-lookup/ephemeris-constants.service";
-import type { EphemerisCoordinateService } from "../../../../../ephemeris/modules/coordinates/ephemeris-coordinate.service";
-import type { EphemerisHorizonService } from "../../../../../ephemeris/modules/horizon/ephemeris-horizon.service";
-import type { EphemerisPhenomenaService } from "../../../../../ephemeris/modules/phenomena/ephemeris-phenomena.service";
-import type { EphemerisTimeService } from "../../../../../ephemeris/modules/time/ephemeris-time.service";
+import type { EphemerisAggregationService } from "../../../../../ephemeris/modules/ephemeris-aggregation/ephemeris-aggregation.service";
+import type { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import type { EphemerisCoordinateService } from "../../../../../ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service";
+import type { EphemerisHorizonService } from "../../../../../ephemeris/modules/ephemeris-horizon/ephemeris-horizon.service";
+import type { EphemerisPhenomenaService } from "../../../../../ephemeris/modules/ephemeris-phenomena/ephemeris-phenomena.service";
+import type { EphemerisTimeService } from "../../../../../ephemeris/modules/ephemeris-time/ephemeris-time.service";
 import type { Body } from "../../../../caelundas.types";
 
 // Helper to create full ephemeris for all required bodies with default stationary values

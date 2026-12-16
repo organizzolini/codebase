@@ -4,8 +4,8 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { MeasuresService } from "./measures.service";
-import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
-import { MeasureRegistryService } from "./modules/registry/measure-registry.service";
+import { CatalogBuilderModule } from "./modules/catalog-builder/catalog-builder.module";
+import { MeasureRegistryModule } from "./modules/measure-registry/measure-registry.module";
 
 /**
  * Measures module: what can be counted and its unit, the catalog tables and
@@ -13,8 +13,12 @@ import { MeasureRegistryService } from "./modules/registry/measure-registry.serv
  */
 @Module({
   controllers: [],
-  exports: [MeasureRegistryService, MeasuresService],
-  imports: [TypeOrmModule.forFeature([Measure, Metric, MetricExpression])],
-  providers: [CatalogBuilderService, MeasureRegistryService, MeasuresService],
+  exports: [MeasureRegistryModule, MeasuresService],
+  imports: [
+    TypeOrmModule.forFeature([Measure, Metric, MetricExpression]),
+    MeasureRegistryModule,
+    CatalogBuilderModule,
+  ],
+  providers: [MeasuresService],
 })
 export class MeasuresModule {}

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProgressiveCompoundEventService } from "../utilities/modules/compound-phases/progressive-compound-event.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 

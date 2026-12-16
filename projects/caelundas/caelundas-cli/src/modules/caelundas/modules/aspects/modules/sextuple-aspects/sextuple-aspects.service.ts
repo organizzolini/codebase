@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
-import { CompoundPhaseService } from "../utilities/modules/compound-phases/compound-phase.service";
+import { CompoundPhaseService } from "../aspects-utilities/modules/compound-phase/compound-phase.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
 

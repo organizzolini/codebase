@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
@@ -15,6 +15,10 @@ export class GroupableService {
   // 🏗 Dependency Injection
 
   constructor(private readonly tagsService: TagsService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
 
   // 🔏 Private Methods
 

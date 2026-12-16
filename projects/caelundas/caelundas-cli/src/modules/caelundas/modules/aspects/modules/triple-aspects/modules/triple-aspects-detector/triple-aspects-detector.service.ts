@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { AspectGraphService } from "../../../utilities/modules/calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../../../utilities/modules/compound-phases/compound-phase.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { TripleAspectsComposerService } from "../triple-aspects-composer/triple-aspects-composer.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AspectsUtilitiesService } from "../../../utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "../../../utilities/modules/calculation/aspect-ephemeris.service";
-import { AspectEventFormattingService } from "../../../utilities/modules/formatting/aspect-event-formatting.service";
+import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "../../../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 
 import { MinorAspectsEventService } from "./minor-aspects-event.service";
 

@@ -4,8 +4,10 @@ import { Numbered } from "@codebase/interface";
 
 import { EventGroupNodeEntity } from "../events/events.entities";
 import { EventPageEntity } from "../events/modules/paging/event-page.entities";
-import { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
-import { MetricValueEntity } from "../metrics/modules/results/metric-value.entities";
+import {
+  MetricGroupEntity,
+  MetricValueEntity,
+} from "../metrics/metrics.entities";
 
 // 🧬 Entities
 

@@ -6,7 +6,7 @@ import {
   aspectBodies as specialtyAspectBodies,
   specialtyAspects,
 } from "../../../../caelundas.constants";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
 import { SpecialtyAspectsEventService } from "./modules/specialty-aspects-event/specialty-aspects-event.service";
 import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects-progressive/specialty-aspects-progressive.service";

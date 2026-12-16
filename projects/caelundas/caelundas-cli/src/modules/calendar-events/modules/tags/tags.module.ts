@@ -4,7 +4,7 @@ import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
 import { TagPathsModule } from "../tag-paths/tag-paths.module";
 
-import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
+import { TagMetadataModule } from "./modules/tag-metadata/tag-metadata.module";
 import { TagsService } from "./tags.service";
 
 /**
@@ -14,7 +14,7 @@ import { TagsService } from "./tags.service";
 @Module({
   controllers: [],
   exports: [TagsService],
-  imports: [CaelundasDatabaseModule, TagPathsModule],
-  providers: [TagMetadataService, TagsService],
+  imports: [CaelundasDatabaseModule, TagPathsModule, TagMetadataModule],
+  providers: [TagsService],
 })
 export class TagsModule {}

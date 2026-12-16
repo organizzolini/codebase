@@ -8,7 +8,7 @@ import {
   symbolBySextupleAspect,
 } from "../../../../symbol-caelundas.constants";
 import { PHASE_WORD_PATTERN } from "../../aspects.constants";
-import { ProgressiveCompoundEventService } from "../utilities/modules/compound-phases/progressive-compound-event.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
 import type {

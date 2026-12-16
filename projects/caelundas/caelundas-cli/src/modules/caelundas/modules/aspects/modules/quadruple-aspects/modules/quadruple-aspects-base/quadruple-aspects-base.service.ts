@@ -8,8 +8,8 @@ import {
   symbolByQuadrupleAspect,
 } from "../../../../../../symbol-caelundas.constants";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
-import { AspectGraphService } from "../../../utilities/modules/calculation/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../utilities/modules/formatting/aspect-phase-emoji.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type {

@@ -3,10 +3,10 @@ import { Module } from "@nestjs/common";
 import { TagsModule } from "../tags/tags.module";
 
 import { FilteringService } from "./filtering.service";
-import { FilterableService } from "./modules/filterable/filterable.service";
-import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
-import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
+import { EventFilterCalendarFieldsModule } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.module";
+import { EventFilterNumbersModule } from "./modules/event-filter-numbers/event-filter-numbers.module";
+import { EventFilterValuesModule } from "./modules/event-filter-values/event-filter-values.module";
+import { FilterableModule } from "./modules/filterable/filterable.module";
 
 /**
  * Filtering module: validates the filter a query was given, turns it into a
@@ -15,14 +15,14 @@ import { EventFilterValuesService } from "./modules/values/event-filter-values.s
  */
 @Module({
   controllers: [],
-  exports: [FilterableService, FilteringService],
-  imports: [TagsModule],
-  providers: [
-    EventFilterCalendarFieldsService,
-    EventFilterNumbersService,
-    EventFilterValuesService,
-    FilterableService,
-    FilteringService,
+  exports: [FilterableModule, FilteringService],
+  imports: [
+    FilterableModule,
+    TagsModule,
+    EventFilterValuesModule,
+    EventFilterNumbersModule,
+    EventFilterCalendarFieldsModule,
   ],
+  providers: [FilteringService],
 })
 export class FilteringModule {}

@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
-import type { MetricGroupNode } from "../../../metrics/modules/tree/metrics-tree.types";
+import type { MetricGroupNode } from "../../../metrics/modules/metrics-tree/metrics-tree.types";
 
 /** A metric group, a preview or not, with the groups beneath it. */
 function toGroup(

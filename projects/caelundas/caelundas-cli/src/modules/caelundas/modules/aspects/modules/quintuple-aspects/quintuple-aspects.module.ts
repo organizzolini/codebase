@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { MathModule } from "../../../../../ephemeris/modules/math/math.module";
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
 import { QuintupleAspectsComposerService } from "./quintuple-aspects-composer.service";
 import { QuintupleAspectsService } from "./quintuple-aspects.service";

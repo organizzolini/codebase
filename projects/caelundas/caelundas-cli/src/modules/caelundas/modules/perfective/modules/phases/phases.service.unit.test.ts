@@ -3,10 +3,10 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ElongationSpansService } from "./modules/elongation/elongation-spans.service";
-import { MartianPhaseService } from "./modules/martian/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian/mercurian-phase.service";
-import { VenusianPhaseService } from "./modules/venusian/venusian-phase.service";
+import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
+import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
+import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
+import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.service";
 import { PhasesService } from "./phases.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";

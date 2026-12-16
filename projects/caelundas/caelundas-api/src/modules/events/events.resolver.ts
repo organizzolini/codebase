@@ -1,6 +1,6 @@
 import { Args as Arguments, ID, Query, Resolver } from "@nestjs/graphql";
 
-import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import {

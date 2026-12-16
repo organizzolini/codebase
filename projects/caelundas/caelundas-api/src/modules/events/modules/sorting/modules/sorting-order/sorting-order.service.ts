@@ -19,6 +19,10 @@ export class SortingOrderService {
 
   constructor(private readonly naturalOrder: NaturalOrderService) {}
 
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
   // 🔏 Private Methods
 
   /** How two events order under one level, before its direction. */

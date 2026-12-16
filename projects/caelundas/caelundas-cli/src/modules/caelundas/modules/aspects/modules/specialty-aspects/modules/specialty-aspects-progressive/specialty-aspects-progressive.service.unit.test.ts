@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { ProgressiveAspectService } from "../../../utilities/modules/progressive-aspect/progressive-aspect.service";
+import { ProgressiveAspectService } from "../../../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
 import { SpecialtyAspectsProgressiveService } from "./specialty-aspects-progressive.service";
 

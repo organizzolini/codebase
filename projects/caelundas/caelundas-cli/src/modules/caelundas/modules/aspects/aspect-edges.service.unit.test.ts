@@ -3,15 +3,17 @@ import moment from "moment-timezone";
 import { describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisService } from "../../../ephemeris/ephemeris.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { BoundarySearchService } from "../boundary-search/boundary-search.service";
 
 import { AspectEdgesService } from "./aspect-edges.service";
-import { AspectsUtilitiesService } from "./modules/utilities/aspects-utilities.service";
+import { SIMPLE_ASPECT_DETECTORS_TOKEN } from "./aspects.constants";
+import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
-import type { EphemerisService } from "../../../ephemeris/ephemeris.service";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";
 import type { Body } from "../../caelundas.types";
 import type { AspectBodies, SimpleAspectDetector } from "./aspects.types";
@@ -127,6 +129,17 @@ function scan(from: number, direction: -1 | 1, wanted: boolean): number {
 
 describe(AspectEdgesService, () => {
   const window = { end: atDay(10.2), start: atDay(9.6) };
+
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(AspectEdgesService, {
+      mocks: [AspectsUtilitiesService, BoundarySearchService, EphemerisService],
+      providers: [{ provide: SIMPLE_ASPECT_DETECTORS_TOKEN, useValue: [] }],
+    });
+
+    expect(instance).toBeInstanceOf(AspectEdgesService);
+  });
 
   it("gives an aspect already in orb at the window start the forming event it lacks, at its true minute", () => {
     const { service } = buildService();

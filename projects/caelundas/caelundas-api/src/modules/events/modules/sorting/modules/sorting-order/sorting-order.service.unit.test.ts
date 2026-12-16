@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../../../testing/event-record";
-import { GroupingLabelsService } from "../../../../../grouping/modules/labels/grouping-labels.service";
-import { GroupingTreeService } from "../../../../../grouping/modules/tree/grouping-tree.service";
+import { GroupingLabelsService } from "../../../../../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingTreeService } from "../../../../../grouping/modules/grouping-tree/grouping-tree.service";
 
 import type { GroupNode } from "../../../../../grouping/grouping.types";
 import type { EventFacetEntity } from "../../../../../tags/modules/facets/event-facet.entities";

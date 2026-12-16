@@ -8,9 +8,9 @@ import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
 import { MeasuresService } from "./modules/measures/measures.service";
 
+import type { MetricsInputEntity } from "./metrics.entities";
 import type { MeasuredMetrics, MetricsQuery } from "./metrics.types";
-import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
-import type { MetricCatalogEntity } from "./modules/measures/modules/catalog/metric-catalog.entities";
+import type { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/metric-catalog.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 const findMetrics = vi.fn<(query: MetricsQuery) => Promise<MeasuredMetrics>>();

@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { aspectBodies } from "../../../../caelundas.constants";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
-import { AspectGraphService } from "../utilities/modules/calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../utilities/modules/compound-phases/progressive-compound-event.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { StelliumService } from "./stellium.service";
 

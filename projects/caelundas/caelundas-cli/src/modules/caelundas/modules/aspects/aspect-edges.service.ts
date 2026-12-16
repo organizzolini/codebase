@@ -14,7 +14,7 @@ import {
   SIMPLE_ASPECT_DETECTORS_TOKEN,
   SLOW_ASPECT_BODIES,
 } from "./aspects.constants";
-import { AspectsUtilitiesService } from "./modules/utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";

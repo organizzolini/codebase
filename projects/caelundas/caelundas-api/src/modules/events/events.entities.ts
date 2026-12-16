@@ -8,7 +8,7 @@ import {
   registerEnumType,
 } from "@nestjs/graphql";
 
-import { EventFilterGroupInputEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventFilterGroupInputEntity } from "../filtering/modules/filterable/event-filter.entities";
 import { EventGroupKeyEntity } from "../grouping/event-group-key.entities";
 import { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 

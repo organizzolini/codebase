@@ -3,7 +3,7 @@ import type {
   AGGREGATE_KINDS,
   EXPRESSION_OPERATORS,
 } from "./measures.constants";
-import type { MetricUnit } from "./modules/catalog/metric-unit.entities";
+import type { MetricUnit } from "./modules/catalog-builder/metric-unit.entities";
 import type { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 // 🏷️ Types

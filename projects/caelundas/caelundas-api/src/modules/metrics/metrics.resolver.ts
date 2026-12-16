@@ -1,10 +1,9 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { MetricsInputEntity, MetricsResultEntity } from "./metrics.entities";
 import { MetricsService } from "./metrics.service";
-import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import { MeasuresService } from "./modules/measures/measures.service";
-import { MetricCatalogEntity } from "./modules/measures/modules/catalog/metric-catalog.entities";
-import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
+import { MetricCatalogEntity } from "./modules/measures/modules/catalog-builder/metric-catalog.entities";
 
 import type { GraphQLData } from "@codebase/interface";
 

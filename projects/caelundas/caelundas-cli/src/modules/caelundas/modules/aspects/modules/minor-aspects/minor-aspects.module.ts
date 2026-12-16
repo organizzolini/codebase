@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
-import { AspectsUtilitiesModule } from "../utilities/aspects-utilities.module";
+import { AspectsUtilitiesModule } from "../aspects-utilities/aspects-utilities.module";
 
 import { MinorAspectsService } from "./minor-aspects.service";
 import { MinorAspectsComposerModule } from "./modules/minor-aspects-composer/minor-aspects-composer.module";

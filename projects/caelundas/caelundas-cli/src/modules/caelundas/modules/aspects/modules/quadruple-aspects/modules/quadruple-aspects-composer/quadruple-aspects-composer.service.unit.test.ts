@@ -4,9 +4,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { AspectGraphService } from "../../../utilities/modules/calculation/aspect-graph.service";
-import { CompoundPhaseService } from "../../../utilities/modules/compound-phases/compound-phase.service";
-import { AspectPhaseEmojiService } from "../../../utilities/modules/formatting/aspect-phase-emoji.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { QuadrupleAspectsBaseService } from "../quadruple-aspects-base/quadruple-aspects-base.service";
 
 import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";

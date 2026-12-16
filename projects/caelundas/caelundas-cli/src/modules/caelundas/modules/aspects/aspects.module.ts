@@ -10,6 +10,7 @@ import {
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
+import { AspectsUtilitiesModule } from "./modules/aspects-utilities/aspects-utilities.module";
 import { MajorAspectsModule } from "./modules/major-aspects/major-aspects.module";
 import { MajorAspectsService } from "./modules/major-aspects/major-aspects.service";
 import { MinorAspectsModule } from "./modules/minor-aspects/minor-aspects.module";
@@ -26,7 +27,6 @@ import { StelliumModule } from "./modules/stellium/stellium.module";
 import { StelliumService } from "./modules/stellium/stellium.service";
 import { TripleAspectsModule } from "./modules/triple-aspects/triple-aspects.module";
 import { TripleAspectsService } from "./modules/triple-aspects/triple-aspects.service";
-import { AspectsUtilitiesModule } from "./modules/utilities/aspects-utilities.module";
 
 import type {
   CompositeAspectDetector,

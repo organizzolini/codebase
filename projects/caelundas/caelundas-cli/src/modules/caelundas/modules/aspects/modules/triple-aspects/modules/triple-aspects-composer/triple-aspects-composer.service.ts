@@ -14,7 +14,7 @@ import {
 } from "../../../../../../symbol-caelundas.constants";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
-import { AspectGraphService } from "../../../utilities/modules/calculation/aspect-graph.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type {

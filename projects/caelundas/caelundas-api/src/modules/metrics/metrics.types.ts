@@ -2,9 +2,11 @@ import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { TagIndex } from "../tags/tags.types";
-import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
-import type { MetricGroupNode } from "./modules/tree/metrics-tree.types";
+import type {
+  MetricsInputEntity,
+  MetricsResultEntity,
+} from "./metrics.entities";
+import type { MetricGroupNode } from "./modules/metrics-tree/metrics-tree.types";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
 import { isAspect } from "../../src/modules/caelundas/caelundas.types";
-import { AspectsUtilitiesService } from "../../src/modules/caelundas/modules/aspects/modules/utilities/aspects-utilities.service";
+import { AspectsUtilitiesService } from "../../src/modules/caelundas/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";

@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import { createTags } from "../../../../../testing/tags/tag-index";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import { FilterOperator } from "../rules/event-filter-rule.entities";
+import { TagsService } from "../../../tags/tags.service";
 
+import { FilterOperator } from "./event-filter-rule.entities";
 import { FilterableService } from "./filterable.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
 
 /** The service over a graph of the given roots. */
@@ -26,6 +28,16 @@ async function build(roots: readonly TagSpec[]): Promise<{
 }
 
 describe(FilterableService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(FilterableService, {
+      mocks: [NaturalOrderService, TagsService],
+    });
+
+    expect(instance).toBeInstanceOf(FilterableService);
+  });
+
   it("reads no flag when there is no filter to clean", async () => {
     expect.hasAssertions();
 

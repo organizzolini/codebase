@@ -3,13 +3,13 @@ import { Injectable } from "@nestjs/common";
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
-} from "../filtering/modules/predicates/event-filter-fields.constants";
-import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+} from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { EventFilterCombinator } from "../filtering/modules/filterable/event-filter-combinator.entities";
 
 import { VIEWS } from "./views.constants";
 
-import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import type { EventFilterRuleEntity } from "../filtering/modules/filterable/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/filterable/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type {
   ResolveContext,

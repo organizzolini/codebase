@@ -3,16 +3,17 @@ import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ingressBodies } from "../../../../../../caelundas.constants";
 import { bodyDisplayName } from "../../../../../../caelundas.types";
+import { SignTransitsService } from "../sign-transits/sign-transits.service";
 
 import { IngressStaysService } from "./ingress-stays.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../caelundas.types";
 import type { SweepWindow } from "../../../../../boundary-search/boundary-search.types";
-import type { SignTransitsService } from "../sign-transits/sign-transits.service";
 import type { Moment } from "moment-timezone";
 
 const window: SweepWindow = {
@@ -80,6 +81,16 @@ function staysOf(
 }
 
 describe(IngressStaysService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(IngressStaysService, {
+      mocks: [SignTransitsService],
+    });
+
+    expect(instance).toBeInstanceOf(IngressStaysService);
+  });
+
   it("gives every ingress body a decan stay and a half stay when nothing changes", () => {
     const service = buildService({ entry: { 10: 0, 15: 0 }, zoneAt: {} });
 

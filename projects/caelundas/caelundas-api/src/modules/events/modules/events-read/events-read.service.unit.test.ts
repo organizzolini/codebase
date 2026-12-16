@@ -14,12 +14,40 @@ import { SortingService } from "../sorting/sorting.service";
 import { EventsReadService } from "./events-read.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
+import type { Provider } from "@nestjs/common";
 
 const SELECTION = { columns: ["name"], tagPaths: null };
 const DATES: [string, string] = ["2026-03-01", "2026-03-02"];
 const readOrdered = vi
   .fn<(...parameters: unknown[]) => Promise<unknown>>()
   .mockResolvedValue({ events: [], groups: [] });
+
+/** The providers the service reads through, each answering as the test needs. */
+function providersFor(index: TagIndex): Provider[] {
+  return [
+    PagingService,
+    { provide: EventsService, useValue: { readOrdered } },
+    {
+      provide: FilteringReadService,
+      useValue: { read: () => ({ dates: DATES, filter: null }) },
+    },
+    {
+      provide: GroupableService,
+      useValue: { sanitize: () => ({ levels: [] }) },
+    },
+    {
+      provide: SelectingService,
+      useValue: { sanitize: () => SELECTION },
+    },
+    { provide: SortingService, useValue: { sanitize: () => [] } },
+    {
+      provide: TagsService,
+      useValue: {
+        index: vi.fn<() => Promise<TagIndex>>().mockResolvedValue(index),
+      },
+    },
+  ];
+}
 
 describe(EventsReadService, () => {
   let index: TagIndex;
@@ -28,30 +56,18 @@ describe(EventsReadService, () => {
   beforeAll(async () => {
     index = await createTagIndex([]);
     ({ instance: service } = await buildTestingModule(EventsReadService, {
-      providers: [
-        PagingService,
-        { provide: EventsService, useValue: { readOrdered } },
-        {
-          provide: FilteringReadService,
-          useValue: { read: () => ({ dates: DATES, filter: null }) },
-        },
-        {
-          provide: GroupableService,
-          useValue: { sanitize: () => ({ levels: [] }) },
-        },
-        {
-          provide: SelectingService,
-          useValue: { sanitize: () => SELECTION },
-        },
-        { provide: SortingService, useValue: { sanitize: () => [] } },
-        {
-          provide: TagsService,
-          useValue: {
-            index: vi.fn<() => Promise<TagIndex>>().mockResolvedValue(index),
-          },
-        },
-      ],
+      providers: providersFor(index),
     }));
+  });
+
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(EventsReadService, {
+      providers: providersFor(index),
+    });
+
+    expect(instance).toBeInstanceOf(EventsReadService);
   });
 
   it("answers the cleaned pieces of the query beside the ordered events", async () => {

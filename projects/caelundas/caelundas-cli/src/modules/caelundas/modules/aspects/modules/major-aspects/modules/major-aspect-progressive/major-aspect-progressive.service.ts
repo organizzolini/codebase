@@ -6,7 +6,7 @@ import {
 } from "../../../../../../caelundas.constants";
 import { isBody, isMajorAspect } from "../../../../../../caelundas.types";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
-import { ProgressiveAspectService } from "../../../utilities/modules/progressive-aspect/progressive-aspect.service";
+import { ProgressiveAspectService } from "../../../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { Body, MajorAspect } from "../../../../../../caelundas.types";

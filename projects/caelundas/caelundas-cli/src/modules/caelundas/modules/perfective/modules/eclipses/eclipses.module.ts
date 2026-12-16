@@ -5,12 +5,10 @@ import { MathModule } from "../../../../../ephemeris/modules/math/math.module";
 import { BoundarySearchModule } from "../../../boundary-search/boundary-search.module";
 import { ProgressiveUtilitiesModule } from "../../../progressive-utilities/progressive-utilities.module";
 
-import { EclipseEventService } from "./eclipse-event.service";
 import { EclipsesService } from "./eclipses.service";
-import { EclipseCalculationService } from "./modules/calculation/eclipse-calculation.service";
-import { EclipseClassificationService } from "./modules/calculation/eclipse-classification.service";
-import { EclipseGeometryService } from "./modules/geometry/eclipse-geometry.service";
-import { EclipseTopocentricService } from "./modules/geometry/eclipse-topocentric.service";
+import { EclipseCalculationModule } from "./modules/eclipse-calculation/eclipse-calculation.module";
+import { EclipseEventModule } from "./modules/eclipse-event/eclipse-event.module";
+import { EclipseGeometryModule } from "./modules/eclipse-geometry/eclipse-geometry.module";
 
 /**
  * NestJS module for solar and lunar eclipse event detection.
@@ -19,20 +17,16 @@ import { EclipseTopocentricService } from "./modules/geometry/eclipse-topocentri
  */
 @Module({
   controllers: [],
-  exports: [EclipseCalculationService, EclipseGeometryService, EclipsesService],
+  exports: [EclipseCalculationModule, EclipseGeometryModule, EclipsesService],
   imports: [
     BoundarySearchModule,
     EphemerisModule,
     MathModule,
     ProgressiveUtilitiesModule,
+    EclipseEventModule,
+    EclipseGeometryModule,
+    EclipseCalculationModule,
   ],
-  providers: [
-    EclipseClassificationService,
-    EclipseEventService,
-    EclipseGeometryService,
-    EclipseTopocentricService,
-    EclipseCalculationService,
-    EclipsesService,
-  ],
+  providers: [EclipsesService],
 })
 export class EclipsesModule {}

@@ -3,8 +3,8 @@ import { createMock } from "@golevelup/ts-vitest";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { MeasuresService } from "../src/modules/metrics/modules/measures/measures.service";
-import { CatalogBuilderService } from "../src/modules/metrics/modules/measures/modules/catalog/catalog-builder.service";
-import { MeasureRegistryService } from "../src/modules/metrics/modules/measures/modules/registry/measure-registry.service";
+import { CatalogBuilderService } from "../src/modules/metrics/modules/measures/modules/catalog-builder/catalog-builder.service";
+import { MeasureRegistryService } from "../src/modules/metrics/modules/measures/modules/measure-registry/measure-registry.service";
 
 import type {
   CatalogMetric,

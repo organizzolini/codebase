@@ -12,12 +12,12 @@ import {
 } from "../../../testing/calendar-event-rows";
 import { createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
-import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
-import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterNumbersService } from "../filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
-import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
+import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 

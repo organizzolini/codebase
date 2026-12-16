@@ -5,8 +5,8 @@ import { LoggerService } from "@codebase/observability";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 import { specialtyAspects } from "../../../../../../caelundas.constants";
 import { symbolBySpecialtyAspect } from "../../../../../../symbol-caelundas.constants";
-import { AspectsUtilitiesService } from "../../../utilities/aspects-utilities.service";
-import { AspectEventFormattingService } from "../../../utilities/modules/formatting/aspect-event-formatting.service";
+import { AspectsUtilitiesService } from "../../../aspects-utilities/aspects-utilities.service";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../../../../../ephemeris/ephemeris.types";

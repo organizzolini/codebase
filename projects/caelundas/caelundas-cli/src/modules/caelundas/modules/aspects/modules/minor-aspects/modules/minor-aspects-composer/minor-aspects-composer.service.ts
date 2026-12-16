@@ -18,7 +18,7 @@ import {
 } from "../../../../../../symbol-caelundas.constants";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
-import { AspectEphemerisService } from "../../../utilities/modules/calculation/aspect-ephemeris.service";
+import { AspectEphemerisService } from "../../../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../../../../../ephemeris/ephemeris.types";

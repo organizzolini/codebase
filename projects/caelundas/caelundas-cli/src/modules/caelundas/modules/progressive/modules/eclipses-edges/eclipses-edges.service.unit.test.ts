@@ -3,17 +3,18 @@ import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { BoundarySearchService } from "../../../boundary-search/boundary-search.service";
+import { EclipsesService } from "../../../perfective/modules/eclipses/eclipses.service";
+import { EclipseCalculationService } from "../../../perfective/modules/eclipses/modules/eclipse-calculation/eclipse-calculation.service";
+import { EclipseGeometryService } from "../../../perfective/modules/eclipses/modules/eclipse-geometry/eclipse-geometry.service";
 
 import { EclipsesEdgesService } from "./eclipses-edges.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
-import type { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import type { Input } from "../../../input/input.types";
-import type { EclipsesService } from "../../../perfective/modules/eclipses/eclipses.service";
-import type { EclipseCalculationService } from "../../../perfective/modules/eclipses/modules/calculation/eclipse-calculation.service";
-import type { EclipseGeometryService } from "../../../perfective/modules/eclipses/modules/geometry/eclipse-geometry.service";
 
 const first = moment.utc("1900-01-01T00:00:00Z");
 const last = moment.utc("2100-12-31T23:59:00Z");
@@ -59,6 +60,22 @@ function buildService(contacts: DetectedCalendarEvent[]): EclipsesEdgesService {
 }
 
 describe(EclipsesEdgesService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(EclipsesEdgesService, {
+      mocks: [
+        BoundarySearchService,
+        EclipseCalculationService,
+        EclipseGeometryService,
+        EclipsesService,
+        EphemerisService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(EclipsesEdgesService);
+  });
+
   const input = createMock<Input>({ latitude: 0, longitude: 0 });
 
   it("clips a contact before the range's first minute to it", () => {

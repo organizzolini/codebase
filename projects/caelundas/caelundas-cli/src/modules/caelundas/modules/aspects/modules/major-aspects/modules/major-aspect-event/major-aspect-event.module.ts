@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { AspectsUtilitiesModule } from "../../../utilities/aspects-utilities.module";
+import { AspectsUtilitiesModule } from "../../../aspects-utilities/aspects-utilities.module";
 
 import { MajorAspectEventService } from "./major-aspect-event.service";
 

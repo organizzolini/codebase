@@ -17,6 +17,14 @@ import {
   SIMPLE_ASPECT_DETECTORS_TOKEN,
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
+import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "./modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectEventFormattingService } from "./modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
+import { AspectGraphService } from "./modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { AspectPhaseEmojiService } from "./modules/aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { CompoundPhaseService } from "./modules/aspects-utilities/modules/compound-phase/compound-phase.service";
+import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
+import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { MajorAspectsService } from "./modules/major-aspects/major-aspects.service";
 import { MajorAspectEventService } from "./modules/major-aspects/modules/major-aspect-event/major-aspect-event.service";
 import { MajorAspectProgressiveService } from "./modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service";
@@ -39,14 +47,6 @@ import { StelliumService } from "./modules/stellium/stellium.service";
 import { TripleAspectsComposerService } from "./modules/triple-aspects/modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service";
 import { TripleAspectsService } from "./modules/triple-aspects/triple-aspects.service";
-import { AspectsUtilitiesService } from "./modules/utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "./modules/utilities/modules/calculation/aspect-ephemeris.service";
-import { AspectGraphService } from "./modules/utilities/modules/calculation/aspect-graph.service";
-import { CompoundPhaseService } from "./modules/utilities/modules/compound-phases/compound-phase.service";
-import { ProgressiveCompoundEventService } from "./modules/utilities/modules/compound-phases/progressive-compound-event.service";
-import { AspectEventFormattingService } from "./modules/utilities/modules/formatting/aspect-event-formatting.service";
-import { AspectPhaseEmojiService } from "./modules/utilities/modules/formatting/aspect-phase-emoji.service";
-import { ProgressiveAspectService } from "./modules/utilities/modules/progressive-aspect/progressive-aspect.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../../../ephemeris/ephemeris.types";

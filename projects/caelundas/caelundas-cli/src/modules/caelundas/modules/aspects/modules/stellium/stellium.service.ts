@@ -9,8 +9,8 @@ import {
 } from "../../../../symbol-caelundas.constants";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
 import { PHASE_WORD_PATTERN } from "../../aspects.constants";
-import { AspectGraphService } from "../utilities/modules/calculation/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../utilities/modules/compound-phases/progressive-compound-event.service";
+import { AspectGraphService } from "../aspects-utilities/modules/aspect-graph/aspect-graph.service";
+import { ProgressiveCompoundEventService } from "../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import {
   MINIMUM_STELLIUM_BODIES,

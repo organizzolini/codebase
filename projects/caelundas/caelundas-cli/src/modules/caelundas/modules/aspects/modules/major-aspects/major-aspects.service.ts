@@ -6,8 +6,8 @@ import {
   aspectBodies as majorAspectBodies,
   majorAspects,
 } from "../../../../caelundas.constants";
-import { AspectsUtilitiesService } from "../utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "../utilities/modules/calculation/aspect-ephemeris.service";
+import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { AspectEphemerisService } from "../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
 
 import { MajorAspectEventService } from "./modules/major-aspect-event/major-aspect-event.service";
 import { MajorAspectProgressiveService } from "./modules/major-aspect-progressive/major-aspect-progressive.service";
