@@ -26,6 +26,7 @@ Read when a check, hook, or release run fails and the cause is not obvious. Each
 
 | Symptom                                                     | Cause                                                                                    | Action                                                                        |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Whole Continuous Deployment run `cancelled`, with no job started | A newer push to `main` took its place in the concurrency group | Expected; do not re-run. Wait for a tag that holds the merge commit, `git tag --contains <merge sha> 'v*'`, not for one run |
 | Green `Releases` job, no tag                                | Superseded by a newer commit, or nothing was entitled to release                         | Read the job's log lines; watch the tip's run instead                         |
 | `Releases` job `cancelled`                                  | Job timeout (32 minutes); it leaves no tag, release, or version commit                   | Re-run once; a second timeout is a **raise to the user**                      |
 | Release commit `Unverified` on GitHub                       | semantic-release forces its own committer email                                          | Expected; not a defect                                                        |

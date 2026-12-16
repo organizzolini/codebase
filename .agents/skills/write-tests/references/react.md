@@ -36,6 +36,18 @@ A web application points `createServerFn` at `createServerFunctionStandIn` from 
 
 The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Its setup file awaits `resetGraphqlMockServer` first in `afterEach`: msw settles a request a few ticks after `fetch`, so the reset waits until no request is pending before it drops the handlers, or a request a test leaves in flight answers with the next test's. Do not scope handlers with msw's `server.boundary`: React's scheduler is one long-lived loop that keeps the async context of the test that started it, so a later test's effects meet the earlier test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
 
+## Waiting for Something to Close
+
+A tooltip, popover, or dialog stays in the page for some frames after it closes, longer on the CI runner. Wait for it to go, never for a fixed time, which passes locally and fails in CI:
+
+```typescript
+await waitFor(() => {
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+```
+
+A fixed pause suits only the opposite claim, that something stays open, since there is no change to wait for.
+
 ## Stand-Ins That Hide Bugs
 
 Stand in for what jsdom lacks, such as an element's measured size, never for what the component is responsible for. A helper that hands a chart its size directly passes even when the real container never reaches the chart. Render the real parent, give jsdom the measurement, and check that the test fails with the fix removed.

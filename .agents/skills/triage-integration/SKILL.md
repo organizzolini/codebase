@@ -22,6 +22,7 @@ Find which check failed and why, fix the root cause, and prove the fix with the 
 
 ```bash
 gh run view <run-id> --log-failed
+gh api --allow-escape-sequences "repos/{owner}/{repo}/actions/jobs/<job-id>/logs" # one job; without the flag it prints only a refusal
 gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)/check-runs" \
   --jq '.check_runs[] | select(.conclusion == "failure") | "\(.name) \(.html_url)"'
 ```

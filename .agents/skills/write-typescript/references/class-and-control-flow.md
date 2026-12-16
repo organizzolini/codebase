@@ -70,6 +70,18 @@ const user = { age: age, name: name };
 const user = { age, name };
 ```
 
+## Compare Strings with localeCompare
+
+Pick the earlier or later of two date strings with `localeCompare`, not `<` or `>` in a ternary: the `lint-code` write pass rewrites that ternary to `Math.min` or `Math.max`, which gives `NaN` for strings.
+
+```typescript
+// ✅ Good
+const later = first.localeCompare(second) > 0 ? first : second;
+
+// ❌ Bad: the autofix turns this into Math.max(first, second)
+const later = first > second ? first : second;
+```
+
 ## Template Literals Over Concatenation
 
 Use template literals rather than string concatenation.
