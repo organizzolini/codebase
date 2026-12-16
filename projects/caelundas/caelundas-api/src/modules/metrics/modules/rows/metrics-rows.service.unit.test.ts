@@ -105,7 +105,7 @@ describe(MetricsRowsService, () => {
     });
 
     describe("collectRows", () => {
-      it("collects a row a group at its level, keeping a derived key unlabelled", async () => {
+      it("collects a row a group at its level, labelled as the tree labels it", async () => {
         expect.hasAssertions();
 
         const tree = [
@@ -121,6 +121,7 @@ describe(MetricsRowsService, () => {
               createEventRecord({ id: "b" }),
             ],
             id: "/0:2026-03",
+            label: "March 2026",
           }),
         ];
         const { children, levels } = service.collectRows(tree, {
@@ -135,7 +136,7 @@ describe(MetricsRowsService, () => {
           {
             id: "/0:2026-03",
             key: "/0:2026-03",
-            label: null,
+            label: "March 2026",
             parentId: "",
             path: null,
             rank: null,
