@@ -22,8 +22,8 @@ import type {
 } from "./execution.types";
 import type {
   ChildProcess,
+  SpawnOptions,
   SpawnSyncReturns,
-  StdioOptions,
 } from "node:child_process";
 
 /**
@@ -44,70 +44,26 @@ export class ExecutionService {
 
   // 🔏 Private Methods
 
-  /** Starts the timer that kills a child past its timeout, or none when there is no timeout. */
-  private armTimeout(
-    child: ChildProcess,
-    progress: ExecutionProgress,
-    timeout: number | undefined,
-  ): NodeJS.Timeout | undefined {
-    return timeout === undefined
-      ? undefined
-      : setTimeout(() => {
-          progress.timedOut = true;
-          progress.failure = { code: "ETIMEDOUT", message: "timed out" };
-          child.kill("SIGKILL");
-        }, timeout);
-  }
-
   /** Assembles a result, reporting a process that never started or was signalled as status 1. */
-  private buildResult(finished: {
-    failure?: ExecutionFailure | undefined;
-    status: null | number;
-    stderr: string;
-    stdout: string;
-    timedOut: boolean;
-  }): ExecutionResult {
-    const { failure, status, stderr, stdout, timedOut } = finished;
+  private buildResult(
+    progress: ExecutionProgress,
+    status: null | number,
+    failure: ExecutionFailure | undefined,
+  ): ExecutionResult {
+    const { deadline, stderr, stdout } = progress;
+    const timedOut = deadline?.aborted === true;
+    const reason =
+      progress.failure ??
+      (timedOut ? { code: "ETIMEDOUT", message: "timed out" } : failure);
 
     return {
-      ...(failure === undefined ? {} : { failure }),
+      ...(reason === undefined ? {} : { failure: reason }),
       stderr,
       stdout,
       timedOut,
       // A negative status is libuv's code for a process that never started.
       status: status !== null && status >= 0 ? status : ABNORMAL_EXIT_STATUS,
     };
-  }
-
-  /** Closes what `openOutput` opened. */
-  private closeOutput(descriptor: number | undefined): void {
-    if (descriptor !== undefined) {
-      fs.closeSync(descriptor);
-    }
-  }
-
-  /** Waits for the child to close while collecting both streams and feeding its input. */
-  private async collect(
-    child: ChildProcess,
-    progress: ExecutionProgress,
-    input: string | undefined,
-  ): Promise<void> {
-    // A process that never starts rejects `once` with its spawn error.
-    await Promise.all([
-      once(child, "close"),
-      this.drain(child, "stderr", progress),
-      this.drain(child, "stdout", progress),
-      this.feed(child, input),
-    ]);
-  }
-
-  /** Describes death by a signal, or nothing when there was none. */
-  private describeSignal(
-    signal: NodeJS.Signals | null,
-  ): ExecutionFailure | undefined {
-    return signal === null
-      ? undefined
-      : { message: `terminated by signal ${signal}` };
   }
 
   /** Describes anything thrown while setting a run up, such as a refused argument or a file that cannot be written. */
@@ -153,21 +109,6 @@ export class ExecutionService {
     }
   }
 
-  /** Reports a run that threw, after stopping the child it left behind. */
-  private async fail(
-    child: ChildProcess | undefined,
-    progress: ExecutionProgress,
-    error: unknown,
-  ): Promise<ExecutionResult> {
-    await this.settle(child);
-
-    return this.buildResult({
-      ...progress,
-      failure: progress.failure ?? this.describeThrown(error),
-      status: null,
-    });
-  }
-
   /** Writes the input to standard input and closes it, ignoring a process that stops reading. */
   private async feed(child: ChildProcess, input?: string): Promise<void> {
     if (child.stdin === null || input === undefined) {
@@ -181,39 +122,12 @@ export class ExecutionService {
     }
   }
 
-  /** Reports a run that closed, by its exit code or the signal that ended it. */
-  private finish(
-    child: ChildProcess,
-    progress: ExecutionProgress,
-  ): ExecutionResult {
-    return this.buildResult({
-      ...progress,
-      failure: progress.failure ?? this.describeSignal(child.signalCode),
-      status: child.exitCode,
-    });
-  }
-
-  /** Opens the file a `{ file }` output writes to, or returns nothing for the other modes. */
-  private openOutput(options: ExecutionOptions): number | undefined {
-    const output = options.output;
-
-    return typeof output === "object"
-      ? fs.openSync(output.file, "w")
-      : undefined;
-  }
-
-  /** The environment a child runs in: this process's plus `env`, or `env` alone. */
-  private resolveEnvironment(options: ExecutionOptions): NodeJS.ProcessEnv {
-    return options.replaceEnvironment === true
-      ? { ...options.env }
-      : { ...process.env, ...options.env };
-  }
-
-  /** Wires the three standard streams for an output mode and whether input is piped. */
-  private resolveStdio(
+  /** A child's folder, environment, deadline and three standard streams. */
+  private resolveSpawnOptions(
     options: ExecutionOptions,
     descriptor: number | undefined,
-  ): StdioOptions {
+    deadline: AbortSignal | undefined,
+  ): SpawnOptions {
     const inherited = options.output === "inherit";
     const input =
       options.input === undefined
@@ -222,15 +136,27 @@ export class ExecutionService {
           : "ignore"
         : "pipe";
 
-    return [
-      input,
-      inherited ? "inherit" : (descriptor ?? "pipe"),
-      inherited ? "inherit" : "pipe",
-    ];
+    return {
+      cwd: options.cwd,
+      env:
+        options.replaceEnvironment === true
+          ? { ...options.env }
+          : { ...process.env, ...options.env },
+      killSignal: "SIGKILL",
+      signal: deadline,
+      stdio: [
+        input,
+        inherited ? "inherit" : (descriptor ?? "pipe"),
+        inherited ? "inherit" : "pipe",
+      ],
+    };
   }
 
   /** Kills a child that is still running and waits for it to close, so no process outlives the run. */
-  private async settle(child: ChildProcess | undefined): Promise<void> {
+  private async settle(
+    child: ChildProcess | undefined,
+    deadline: AbortSignal | undefined,
+  ): Promise<void> {
     if (
       child?.pid === undefined ||
       child.exitCode !== null ||
@@ -239,32 +165,16 @@ export class ExecutionService {
       return;
     }
 
-    child.kill("SIGKILL");
+    // A passed deadline has already killed the child.
+    if (deadline?.aborted !== true) {
+      child.kill("SIGKILL");
+    }
 
     try {
       await once(child, "close");
     } catch {
       // A child that reports an error is already reported by the failure that brought us here.
     }
-  }
-
-  /** Spawns the child with its environment and streams, keeping a listener on it for good. */
-  private startChild(
-    command: Command,
-    options: ExecutionOptions,
-    descriptor: number | undefined,
-  ): ChildProcess {
-    const [executable, ...args] = command;
-    const child = spawn(executable, args, {
-      cwd: options.cwd,
-      env: this.resolveEnvironment(options),
-      stdio: this.resolveStdio(options, descriptor),
-    });
-
-    // Stays after the run settles, so a late error on the child is never unhandled.
-    child.on("error", () => {});
-
-    return child;
   }
 
   // 🌎 Public Methods
@@ -372,30 +282,54 @@ export class ExecutionService {
     command: Command,
     options: ExecutionOptions = {},
   ): Promise<ExecutionResult> {
+    const [executable, ...args] = command;
+    const { input, output, timeout } = options;
     const progress: ExecutionProgress = {
       cap: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
-      relay: options.output === "tee",
+      relay: output === "tee",
       stderr: "",
       stdout: "",
-      timedOut: false,
     };
     let child: ChildProcess | undefined;
     let descriptor: number | undefined;
-    let timer: NodeJS.Timeout | undefined;
 
     try {
-      descriptor = this.openOutput(options);
-      child = this.startChild(command, options, descriptor);
-      timer = this.armTimeout(child, progress, options.timeout);
+      descriptor =
+        typeof output === "object" ? fs.openSync(output.file, "w") : undefined;
+      progress.deadline =
+        timeout === undefined ? undefined : AbortSignal.timeout(timeout);
+      child = spawn(
+        executable,
+        args,
+        this.resolveSpawnOptions(options, descriptor, progress.deadline),
+      );
 
-      await this.collect(child, progress, options.input);
+      // Stays after the run settles, so a late error on the child is never unhandled.
+      child.on("error", () => {});
 
-      return this.finish(child, progress);
+      // A process that never starts, or passes its deadline, rejects `once` with its error.
+      await Promise.all([
+        once(child, "close"),
+        this.drain(child, "stderr", progress),
+        this.drain(child, "stdout", progress),
+        this.feed(child, input),
+      ]);
+
+      return this.buildResult(
+        progress,
+        child.exitCode,
+        child.signalCode === null
+          ? undefined
+          : { message: `terminated by signal ${child.signalCode}` },
+      );
     } catch (error: unknown) {
-      return await this.fail(child, progress, error);
+      await this.settle(child, progress.deadline);
+
+      return this.buildResult(progress, null, this.describeThrown(error));
     } finally {
-      clearTimeout(timer);
-      this.closeOutput(descriptor);
+      if (descriptor !== undefined) {
+        fs.closeSync(descriptor);
+      }
     }
   }
 
