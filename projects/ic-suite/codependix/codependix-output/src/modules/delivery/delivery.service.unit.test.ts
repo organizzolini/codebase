@@ -341,6 +341,29 @@ describe(DeliveryService, () => {
       ).toThrow(AnchorNotFoundError);
     });
 
+    it("rethrows an open failure other than a missing file", () => {
+      fs.mkdirSync(path.join(projectRoot, "codependix.md"));
+      const resolvedOutput: ResolvedCodependixGraphOutput = {
+        json: undefined,
+        markdown: { anchor: "nx", path: "codependix.md" },
+        target: "markdown",
+      };
+
+      expect(() =>
+        service.deliverGraphOutput({
+          jsonContent: undefined,
+          markdownContent: "```mermaid\ngraph LR\n```",
+          markdownSection: {
+            introLine: "Dependency graphs exported by codependix.",
+            subheading: "Nx Neighborhood",
+          },
+          mode: "write",
+          project: { absoluteRoot: projectRoot, name: "logger" },
+          resolvedOutput,
+        }),
+      ).toThrow(expect.objectContaining({ code: "EISDIR" }));
+    });
+
     it("throws when an anchor destination names a file with no such anchor and no markdownSection was given", async () => {
       await writeFile(path.join(projectRoot, "README.md"), "# empty", "utf8");
 

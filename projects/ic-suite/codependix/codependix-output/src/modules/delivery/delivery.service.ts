@@ -223,6 +223,29 @@ export class DeliveryService {
     });
   }
 
+  /** Opens a report for reading and writing, creating it only when given a section. */
+  private openAnchoredMarkdown(args: {
+    anchorName: string;
+    markdownSection: MarkdownSectionArguments | undefined;
+    resolvedPath: string;
+  }): number {
+    // Opening first, with no existence check before it, leaves nothing to swap.
+    try {
+      return openSync(args.resolvedPath, "r+");
+    } catch (error) {
+      const isMissing =
+        error instanceof Error && "code" in error && error.code === "ENOENT";
+      if (!isMissing) throw error;
+    }
+
+    if (args.markdownSection === undefined) {
+      throw new AnchorNotFoundError(args.anchorName, args.resolvedPath);
+    }
+
+    mkdirSync(path.dirname(args.resolvedPath), { recursive: true });
+    return openSync(args.resolvedPath, "wx+");
+  }
+
   /** Replaces the whole content of an open file. */
   private overwriteDescriptor(descriptor: number, content: string): void {
     ftruncateSync(descriptor, 0);
@@ -324,20 +347,11 @@ export class DeliveryService {
   }): void {
     const resolvedPath = path.resolve(args.absoluteRoot, args.path);
 
-    // A file that does not exist yet is created, but only when there is a
-    // section to put in it — the same condition an absent anchor needs.
-    const isNewFile = !existsSync(resolvedPath);
-
-    if (isNewFile) {
-      if (args.markdownSection === undefined) {
-        throw new AnchorNotFoundError(args.anchorName, resolvedPath);
-      }
-
-      mkdirSync(path.dirname(resolvedPath), { recursive: true });
-    }
-
-    // One descriptor serves the read and the write, so the file cannot be swapped between them.
-    const descriptor = openSync(resolvedPath, isNewFile ? "wx+" : "r+");
+    const descriptor = this.openAnchoredMarkdown({
+      anchorName: args.anchorName,
+      markdownSection: args.markdownSection,
+      resolvedPath,
+    });
 
     try {
       this.spliceAnchorThroughDescriptor({
