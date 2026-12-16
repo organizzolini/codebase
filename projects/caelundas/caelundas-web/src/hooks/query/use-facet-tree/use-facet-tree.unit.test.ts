@@ -245,6 +245,23 @@ describe(useFacetTree, () => {
     expect(temporality?.children).toBeUndefined();
   });
 
+  it("describes the Date folder and each of its edges apart", () => {
+    const [dates] = build("group", DERIVED_FACETS);
+    const [during, start, end] = dates?.children ?? [];
+
+    expect({
+      date: dates?.description,
+      during: during?.description,
+      end: end?.description,
+      start: start?.description,
+    }).toStrictEqual({
+      date: "Periods an event covers, starts in or ends in.",
+      during: "Periods an event covers.",
+      end: "Periods of when an event ends.",
+      start: "Periods of when an event starts.",
+    });
+  });
+
   it("lists the Year, Month, Week and Day periods under During", () => {
     const [dates] = build("group", DERIVED_FACETS);
     const during = dates?.children?.[0];

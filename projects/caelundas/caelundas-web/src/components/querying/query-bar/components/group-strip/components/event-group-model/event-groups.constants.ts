@@ -86,7 +86,7 @@ export const DERIVED_EDGES: Readonly<
   >
 > = {
   during: {
-    description: "Periods an event covers, starts in or ends in.",
+    description: "Periods an event covers.",
     icon: "calendar-range",
     label: "During",
     prefix: "during-",

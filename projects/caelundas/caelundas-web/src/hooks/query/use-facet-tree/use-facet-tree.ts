@@ -129,7 +129,7 @@ function attachDateRows(
     rows.push({
       children: dates,
       data: { folder: true },
-      description: "Periods of when an event starts, ends or covers.",
+      description: "Periods an event covers, starts in or ends in.",
       icon: createElement(TagIcon, { name: "calendar" }),
       keywords: ["Date"],
       label: "Date",
