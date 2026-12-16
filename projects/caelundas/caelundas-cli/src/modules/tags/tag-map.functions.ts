@@ -66,16 +66,15 @@ export function mapNone(names: readonly string[]): TagMap {
 }
 
 /**
- * Raw tags of one planet's phase events, keyed by the marker tag such as `Venusian`; each stage sits under its planet, so planets share stage names.
+ * Raw tags of one planet's phase events, keyed by the marker tag such as `Venusian`; each phase sits under its stage, and a phase named like its stage is that stage.
  */
 export function mapPlanetaryPhases(args: {
   marker: string;
   phases: readonly string[];
-  planet: string;
   planetPaths: readonly TagPath[];
   stageByPhase?: Readonly<Record<string, string>>;
 }): TagMap {
-  const { marker, phases, planet, planetPaths, stageByPhase = {} } = args;
+  const { marker, phases, planetPaths, stageByPhase = {} } = args;
   const markerPath: TagPath = [TAG_ROOT.planetary, "Synodic", marker];
 
   return {
@@ -85,16 +84,8 @@ export function mapPlanetaryPhases(args: {
         const name = _.startCase(phase);
         const stage =
           stageByPhase[phase] ?? SYNODIC_STAGE_BY_PHASE[phase] ?? name;
-        // A phase named like its stage, such as Mars's conjunction, takes
-        // its planet's name, so an event never carries one name twice.
-        const leaf = name === stage ? `${marker} ${name}` : name;
-        return [
-          name,
-          [
-            [...markerPath, leaf],
-            [TAG_ROOT.planetary, "Synodic Stage", planet, stage],
-          ],
-        ];
+        const stagePath: TagPath = [...markerPath, stage];
+        return [name, one(name === stage ? stagePath : [...stagePath, name])];
       }),
     ),
   };

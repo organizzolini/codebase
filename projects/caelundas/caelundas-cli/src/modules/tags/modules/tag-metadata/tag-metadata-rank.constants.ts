@@ -2,6 +2,18 @@
 
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
+/** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
+const SYNODIC_STAGES: readonly string[] = [
+  "Conjunction",
+  "Rise and set",
+  "Visibility",
+  "Widening",
+  "Elongation",
+  "Brightest",
+  "Opposition",
+  "Closing",
+];
+
 // 🔑 Public Constants
 
 /**
@@ -129,11 +141,16 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Last Quarter",
     "Waning Crescent",
   ],
-  Planetary: ["Direction", "Synodic", "Synodic Stage"],
+  Planetary: ["Direction", "Synodic"],
   "Planetary / Direction": ["Retrograde", "Prograde", "Station"],
   "Planetary / Direction / Station": ["Retrograde", "Prograde"],
   "Planetary / Synodic": ["Mercurian", "Venusian", "Martian"],
-  "Planetary / Synodic Stage": ["Mercury", "Venus", "Mars"],
+  ...Object.fromEntries(
+    ["Mercurian", "Venusian", "Martian"].map((marker) => [
+      `Planetary / Synodic / ${marker}`,
+      SYNODIC_STAGES,
+    ]),
+  ),
   Sign: ["Transit", "Zodiac", "Element", "Modality", "Polarity", "Dignity"],
   "Sign / Dignity": [
     "Domicile",
