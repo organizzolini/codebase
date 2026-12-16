@@ -1,4 +1,4 @@
-import { slugify } from "../../database.utilities";
+import { slugify } from "../database/database.utilities";
 
 import { GRAMMAR_NAME_ORDER } from "./grammar.constants";
 

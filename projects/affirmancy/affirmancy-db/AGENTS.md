@@ -22,7 +22,7 @@ between them. Keep every folder to the eight entries the codometer Directory
 Breadth limit allows, counting `.gitkeep`, by nesting a unit under what uses
 it. Eight folders stay wider because each of their units is required by a
 template, shared by its siblings or a test of their service: `src/modules`,
-`music`, `database`, `database/modules/grammar`, `card`, `kabbalah`, `element`
+`music`, `database`, `grammar`, `card`, `kabbalah`, `element`
 and `subject`. The domains are:
 
 - `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
@@ -34,13 +34,13 @@ and `subject`. The domains are:
   and is none of their parts.
 - `christianity`: sins, virtues and the angelic choirs.
 - `database`: the data source and its tests, the number transformers, the full
-  seeding test, and the nested `grammar` domain, because only the database
-  module imports it.
+  seeding test.
 - `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
   the number subject.
-- `database/modules/grammar`: the nine grammatical axes and the grammars (the axes are grouped
+- `grammar`: the nine grammatical axes and the grammars (the axes are grouped
   as `verbal-axes` and `clausal-axes`), with the nested `generation` domain,
-  the affirmations, because an affirmation is generated in one grammar.
+  the affirmations, because an affirmation is generated in one grammar. It sits
+  at the top because the template checks `src/modules/<name>` there.
 - `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
   nested `kabbalah-world` domain, because the elements link to the worlds.
 - `music`: pitches, hexachords and the Guidonian hand, with the nested
@@ -60,7 +60,7 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/database/modules/grammar` holds the nine grammatical axis tables, each with an
+`src/modules/grammar` holds the nine grammatical axis tables, each with an
 `<axis>_example` child table, and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
@@ -503,7 +503,7 @@ any missing emoji are written for this project.
 
 ## Affirmations and runs
 
-`src/modules/database/modules/grammar/modules/generation` holds the only table the pipeline writes:
+`src/modules/grammar/modules/generation` holds the only table the pipeline writes:
 `affirmations`, the sentences that passed validation. Nothing else about a run is
 stored in a table. A run is one LangGraph thread, and its sources, documents, model
 messages, failed attempts, verdicts and token usage live in the LangGraph

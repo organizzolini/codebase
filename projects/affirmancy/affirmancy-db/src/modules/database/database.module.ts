@@ -9,6 +9,8 @@ import { HandModule } from "../body/modules/hand/hand.module";
 import { CardModule } from "../card/card.module";
 import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
+import { GrammarModule } from "../grammar/grammar.module";
+import { GenerationModule } from "../grammar/modules/generation/generation.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
 import { KabbalahWorldModule } from "../kabbalah/modules/kabbalah-world/kabbalah-world.module";
 import { SolfeggioModule } from "../music/modules/solfeggio/solfeggio.module";
@@ -19,8 +21,6 @@ import { SubjectModule } from "../subject/subject.module";
 import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
-import { GrammarModule } from "./modules/grammar/grammar.module";
-import { GenerationModule } from "./modules/grammar/modules/generation/generation.module";
 
 /**
  * Assembles the affirmancy database: the connection, every entity, and the

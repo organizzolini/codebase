@@ -5,7 +5,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
-} from "../../data-source.constants";
+} from "../database/data-source.constants";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
