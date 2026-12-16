@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useSelectQuery } from "../../../../../../../../hooks/use-select-query/use-select-query";
@@ -33,6 +33,31 @@ async function renderMetrics(metrics?: readonly string[]): Promise<{
 }
 
 describe(useSelectMetrics, () => {
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper({
+      "select.metrics": ["events"],
+    });
+    const { result } = renderHook(
+      () =>
+        useSelectMetrics({
+          layout: "totals",
+          onChange: vi.fn<() => void>(),
+          value: ["events"],
+        }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(result.current).toStrictEqual({
+      facets: [expect.objectContaining({ label: "Events" })],
+      menu: expect.objectContaining({ placeholder: "Select metrics" }),
+      names: ["Events"],
+    });
+  });
+
   it("falls back to the layout's metrics when the link names none", async () => {
     const { result } = await renderMetrics();
 

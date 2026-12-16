@@ -1,5 +1,5 @@
-import type { CalendarGroupReference } from "../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { PillProperties } from "../../components/pill/pill";
+import type { CalendarGroupReference } from "./calendar-groups.types";
 
 // 🏷️ Types
 

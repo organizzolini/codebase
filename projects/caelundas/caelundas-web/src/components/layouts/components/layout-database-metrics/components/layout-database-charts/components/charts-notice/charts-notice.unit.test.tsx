@@ -14,7 +14,7 @@ describe(ChartsNotice, () => {
       />,
     );
 
-    expect(screen.getByRole("alert").className).toContain("charts-notice");
+    expect(screen.getByTestId("charts-notice").className).toBe("charts-notice");
   });
 
   it("draws the bars while the metrics load", () => {

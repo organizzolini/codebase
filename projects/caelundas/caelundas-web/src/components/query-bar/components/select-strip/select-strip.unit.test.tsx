@@ -1,11 +1,14 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 
 import { SelectStrip } from "./select-strip";
 
@@ -56,12 +59,17 @@ describe(SelectStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <SelectStrip
         className="select-strip"
         layout="table"
       />,
+      {
+        wrapper,
+      },
     );
+    await screen.findByTestId("select-strip");
 
     expect(screen.getByTestId("select-strip").className).toBe("select-strip");
   });

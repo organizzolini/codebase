@@ -47,8 +47,4 @@ export interface UseLayoutDatabaseTableResult {
    * Moves the head with the body and clips rows under the sticky groups.
    */
   syncScroll: (event: UIEvent<HTMLDivElement>) => void;
-  /**
-   * The width the table's columns call for.
-   */
-  tableStyle: { width: string };
 }

@@ -8,7 +8,7 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { CalendarAllDay } from "./calendar-all-day";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -50,6 +50,22 @@ const NESTED = [
 
 const FLAT = [{ field: "tag:*", tags: ["a"] }];
 
+/**
+ * Gives the row the layout's shared groups.
+ */
+function CalendarGroupsWrapper({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return (
+    <CalendarGroupsHarness
+      grouping={[]}
+      groups={[]}
+    >
+      {children}
+    </CalendarGroupsHarness>
+  );
+}
+
 function opened(name: string): (null | string)[] {
   return screen
     .getAllByRole("button", { name })
@@ -83,7 +99,6 @@ function Stepped(): ReactNode {
 /** The all-day row under the layout's shared groups, which it opens through. */
 function ui(
   properties: Readonly<{
-    className?: string;
     days?: readonly Date[];
     grouping?: readonly EventGroupLevelInput[];
     mode: AllDayMode;
@@ -99,9 +114,6 @@ function ui(
       groups={[]}
     >
       <CalendarAllDay
-        {...(properties.className === undefined
-          ? {}
-          : { className: properties.className })}
         days={properties.days ?? [DAY]}
         groupColors={undefined}
         mode={properties.mode}
@@ -116,16 +128,19 @@ function ui(
 describe(CalendarAllDay, () => {
   it("applies its class name", () => {
     render(
-      ui({
-        className: "calendar-all-day",
-        days: [],
-        grouping: [],
-        mode: "grouped",
-        segments: [],
-      }),
+      <CalendarAllDay
+        className="calendar-all-day"
+        days={[]}
+        groupColors={undefined}
+        mode="grouped"
+        onModeChange={vi.fn<(mode: AllDayMode) => void>()}
+        segments={[]}
+        timeZone="UTC"
+      />,
+      { wrapper: CalendarGroupsWrapper },
     );
 
-    expect(screen.getByTestId("calendar-all-day").className).toContain(
+    expect(screen.getByTestId("calendar-all-day").className).toBe(
       "calendar-all-day",
     );
   });

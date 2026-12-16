@@ -11,7 +11,7 @@ import { useEventQueryFilter } from "./use-event-query-filter";
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../../../../hooks/use-filter-query/event-filters.types";
 
 const { buildFilterSections } = renderHook(() => useEventQueryFilter()).result
   .current;

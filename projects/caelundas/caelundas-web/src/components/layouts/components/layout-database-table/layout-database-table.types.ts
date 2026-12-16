@@ -4,14 +4,14 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupNode } from "../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
+  CalendarEventRecord,
   PageData,
   PageQuery,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
+import type { EventGroupNode } from "../../../../hooks/use-group-query/event-groups.types";
+import type { DateRangeValue } from "../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 

@@ -1,6 +1,6 @@
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { ColorScheme } from "../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { EventGroupField } from "../../../../../../hooks/use-group-query/event-groups.types";
+import type { ColorScheme } from "../../calendar-color-schemes.types";
 
 // 🏷️ Types
 

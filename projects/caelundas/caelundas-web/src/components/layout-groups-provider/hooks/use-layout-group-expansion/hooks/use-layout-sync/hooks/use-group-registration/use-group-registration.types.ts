@@ -17,3 +17,12 @@ export interface UseGroupRegistrationProperties {
   /** What the groups were read by: a different read starts over. */
   query: GroupLevelsQuery;
 }
+
+/**
+ * What useGroupRegistration returns.
+ */
+export interface UseGroupRegistrationResult {
+  /** Always absent: the hook only acts, so it has nothing to read. */
+  nothing?: never;
+  // TODO: Declare what the hook returns.
+}

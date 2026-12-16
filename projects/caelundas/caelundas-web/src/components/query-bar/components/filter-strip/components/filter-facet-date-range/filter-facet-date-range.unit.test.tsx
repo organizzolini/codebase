@@ -20,7 +20,6 @@ function renderPanel(
 ): void {
   render(
     <FilterFacetDateRange
-      className="date-range"
       onClose={() => {}}
       picker={PICKER}
       {...properties}
@@ -35,10 +34,16 @@ describe(FilterFacetDateRange, () => {
   });
 
   it("applies its class name", () => {
-    renderPanel();
+    render(
+      <FilterFacetDateRange
+        className="filter-facet-date-range"
+        onClose={() => {}}
+        picker={PICKER}
+      />,
+    );
 
     expect(screen.getByTestId("filter-facet-date-range").className).toBe(
-      "date-range",
+      "filter-facet-date-range",
     );
   });
 

@@ -11,7 +11,7 @@ import { NEUTRAL_COLOR } from "./event-group-database-totals.constants";
 import { useTotalsSubtotal } from "./hooks/use-totals-subtotal/use-totals-subtotal";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { MetricNode } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricNode } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -139,7 +139,7 @@ export function EventGroupDatabaseTotals(
         </div>
         {compare ? (
           <TotalsChange
-            className="pl-5.5"
+            className="flex pl-5.5"
             metric={metric}
             previous={previous}
             timeZone={timeZone}
@@ -147,6 +147,7 @@ export function EventGroupDatabaseTotals(
           />
         ) : null}
         <TotalsShareBar
+          className="contents"
           color={fill}
           share={share}
         />

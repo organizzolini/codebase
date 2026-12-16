@@ -15,7 +15,7 @@ describe(ChartTooltipRow, () => {
       />,
     );
 
-    expect(screen.getByTestId("chart-tooltip-row").className).toContain(
+    expect(screen.getByTestId("chart-tooltip-row").className).toBe(
       "chart-tooltip-row",
     );
   });
@@ -51,7 +51,7 @@ describe(ChartTooltipRow, () => {
         plain
       />,
     );
-    const swatch = container.querySelector<HTMLElement>("span > span");
+    const swatch = container.querySelector<HTMLElement>("div > span");
 
     expect(swatch?.style.backgroundColor).toBe("rgb(0, 0, 0)");
     expect(swatch?.style.border).toContain("rgb(255, 255, 255)");

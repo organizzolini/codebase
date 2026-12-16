@@ -11,12 +11,10 @@ function renderRow(bar: Partial<ChartBar> = {}): ReturnType<typeof vi.fn> {
   const onToggle = vi.fn<(id: string, color?: string) => void>();
 
   render(
-    <ul>
-      <ChartBarRow
-        bar={createChartBar(bar)}
-        onToggle={onToggle}
-      />
-    </ul>,
+    <ChartBarRow
+      bar={createChartBar(bar)}
+      onToggle={onToggle}
+    />,
   );
 
   return onToggle;
@@ -25,16 +23,14 @@ function renderRow(bar: Partial<ChartBar> = {}): ReturnType<typeof vi.fn> {
 describe(ChartBarRow, () => {
   it("applies its class name", () => {
     render(
-      <ul>
-        <ChartBarRow
-          bar={createChartBar()}
-          className="chart-bar-row"
-          onToggle={vi.fn<(id: string, color?: string) => void>()}
-        />
-      </ul>,
+      <ChartBarRow
+        bar={createChartBar()}
+        className="chart-bar-row"
+        onToggle={vi.fn<(id: string, color?: string) => void>()}
+      />,
     );
 
-    expect(screen.getByTestId("chart-bar").className).toBe("chart-bar-row");
+    expect(screen.getByTestId("chart-bar-row").className).toBe("chart-bar-row");
   });
 
   it("opens a group that can open, by its id", () => {

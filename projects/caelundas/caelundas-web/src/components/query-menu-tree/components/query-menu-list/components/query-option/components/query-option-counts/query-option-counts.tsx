@@ -44,13 +44,13 @@ export function QueryOptionCounts(
 
   // 🎨 Markup
   return (
-    <span
+    <div
       aria-label={label ?? text}
       className={className}
       data-slot="branch-count"
       data-testid="query-option-counts"
     >
       {text}
-    </span>
+    </div>
   );
 }

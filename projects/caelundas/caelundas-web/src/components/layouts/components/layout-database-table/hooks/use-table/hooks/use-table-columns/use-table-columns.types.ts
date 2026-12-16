@@ -1,4 +1,4 @@
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 // 🏷️ Types

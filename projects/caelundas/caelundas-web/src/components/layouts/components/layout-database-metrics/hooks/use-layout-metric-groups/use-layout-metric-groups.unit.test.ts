@@ -8,8 +8,8 @@ import { LayoutGroupsProvider } from "../../../../../layout-groups-provider/layo
 
 import { useLayoutMetricGroups } from "./use-layout-metric-groups";
 
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricGroupsResult } from "./use-layout-metric-groups.types";
 import type { ReactNode } from "react";

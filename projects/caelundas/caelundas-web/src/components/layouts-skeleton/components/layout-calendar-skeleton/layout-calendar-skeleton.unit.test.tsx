@@ -7,7 +7,7 @@ describe(LayoutCalendarSkeleton, () => {
   it("applies its class name", () => {
     render(<LayoutCalendarSkeleton className="layout-calendar-skeleton" />);
 
-    expect(screen.getByTestId("layout-calendar-skeleton").className).toContain(
+    expect(screen.getByTestId("layout-calendar-skeleton").className).toBe(
       "layout-calendar-skeleton",
     );
   });

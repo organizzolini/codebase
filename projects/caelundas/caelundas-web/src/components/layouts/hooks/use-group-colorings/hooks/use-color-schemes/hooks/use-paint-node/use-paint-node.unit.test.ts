@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { usePaintNode } from "./use-paint-node";
 
-import type { PaintContext } from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { PaintContext } from "../../../../calendar-color-schemes.types";
 
 describe(usePaintNode, () => {
   it("returns its result", () => {

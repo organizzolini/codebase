@@ -1,7 +1,16 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 
 import { PageStrip } from "./page-strip";
 
@@ -44,13 +53,18 @@ describe(PageStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <PageStrip
         className="page-strip"
         layout="table"
         page={PAGE}
       />,
+      {
+        wrapper,
+      },
     );
+    await screen.findByTestId("page-strip");
 
     expect(screen.getByTestId("page-strip").className).toBe("page-strip");
   });

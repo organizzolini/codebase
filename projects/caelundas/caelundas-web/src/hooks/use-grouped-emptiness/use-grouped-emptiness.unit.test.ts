@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { useGroupedEmptiness } from "./use-grouped-emptiness";
 
-import type { PageData } from "../../components/query-bar/components/query-data/components/data-api/events-api.types";
-import type { EmptinessContext } from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
+import type { PageData } from "../use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EmptinessContext } from "./calendar-loader.types";
 
 const SETTLE: EmptinessContext = {
   dataset: null,

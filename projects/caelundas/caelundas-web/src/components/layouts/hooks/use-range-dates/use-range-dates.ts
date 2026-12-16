@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import {
   getRangeDays,
   shiftDays,
-} from "../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+} from "../use-calendar-days/calendar-days.utilities";
 
 import type { UseRangeDatesResult } from "./use-range-dates.types";
 

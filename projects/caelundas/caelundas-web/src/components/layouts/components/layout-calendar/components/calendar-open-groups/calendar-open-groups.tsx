@@ -1,12 +1,12 @@
 import { use } from "react";
 
-import { isOpenAt } from "../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { isOpenAt } from "../../../../../../hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
 import { CalendarGroupList } from "./components/calendar-group-list/calendar-group-list";
 
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -79,42 +79,47 @@ export function CalendarOpenGroups(
   // 🎨 Markup
   return (
     <div
-      className={`${listClassName} flex min-w-0 flex-wrap gap-1 ${className ?? ""}`}
+      className={className}
       data-testid="calendar-open-groups"
+      style={{ display: "contents" }}
     >
-      {cards.map(({ group, isOpen }) => (
-        <EventGroupCalendar
-          key={group.id}
-          drawing={{
-            group,
-            isOpen,
-            nested: group.level > 0,
-            onToggle: () => {
-              toggle(place, group.id);
-            },
-            variant: "card",
-          }}
-        >
-          {group.children.length > 0 ? (
-            <CalendarOpenGroups
-              groups={group.children}
-              place={place}
-              showRange={showRange}
-              showTime={showTime}
-              timeZone={timeZone}
-              nested
-            />
-          ) : (
-            <CalendarGroupList
-              className="mt-0"
-              events={group.events}
-              showRange={showRange}
-              showTime={showTime}
-              timeZone={timeZone}
-            />
-          )}
-        </EventGroupCalendar>
-      ))}
+      <div
+        className={`${listClassName} flex min-w-0 flex-wrap gap-1`}
+        data-testid="calendar-open-groups-list"
+      >
+        {cards.map(({ group, isOpen }) => (
+          <EventGroupCalendar
+            key={group.id}
+            drawing={{
+              group,
+              isOpen,
+              nested: group.level > 0,
+              onToggle: () => {
+                toggle(place, group.id);
+              },
+              variant: "card",
+            }}
+          >
+            {group.children.length > 0 ? (
+              <CalendarOpenGroups
+                groups={group.children}
+                place={place}
+                showRange={showRange}
+                showTime={showTime}
+                timeZone={timeZone}
+                nested
+              />
+            ) : (
+              <CalendarGroupList
+                events={group.events}
+                showRange={showRange}
+                showTime={showTime}
+                timeZone={timeZone}
+              />
+            )}
+          </EventGroupCalendar>
+        ))}
+      </div>
     </div>
   );
 }

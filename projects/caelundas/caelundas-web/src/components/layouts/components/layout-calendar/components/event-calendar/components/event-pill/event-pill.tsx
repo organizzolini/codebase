@@ -6,7 +6,7 @@ import { EventGlyphs } from "../../../../../event-glyphs/event-glyphs";
 import { EventMenu } from "../../../../../event-menu/event-menu";
 import { Pill } from "../../../../../pill/pill";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -71,16 +71,22 @@ export function EventPill(
 
   // 🎨 Markup
   return (
-    <Pill
+    <div
       className={className}
-      testId="calendar-event-pill"
+      data-testid="event-pill"
+      style={{ display: "contents" }}
     >
-      <EventMenu event={event}>
-        {symbolsNode}
-        {spoken === undefined ? null : (
-          <span className="sr-only">{spoken}</span>
-        )}
-      </EventMenu>
-    </Pill>
+      <Pill
+        className={className}
+        testId="calendar-event-pill"
+      >
+        <EventMenu event={event}>
+          {symbolsNode}
+          {spoken === undefined ? null : (
+            <span className="sr-only">{spoken}</span>
+          )}
+        </EventMenu>
+      </Pill>
+    </div>
   );
 }

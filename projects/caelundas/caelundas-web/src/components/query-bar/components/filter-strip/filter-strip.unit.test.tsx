@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -6,7 +6,10 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { fieldRule, filterGroup } from "../../../../../testing/event-filters";
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 
 import { FilterStrip } from "./filter-strip";
 
@@ -14,13 +17,16 @@ import type { StripFold } from "../query-strip/query-strip.types";
 
 describe(FilterStrip, () => {
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <FilterStrip
         className="filter-strip"
         facets={[]}
         layout="month"
       />,
+      { wrapper },
     );
+    await screen.findByTestId("filter-strip");
 
     expect(screen.getByTestId("filter-strip").className).toBe("filter-strip");
   });

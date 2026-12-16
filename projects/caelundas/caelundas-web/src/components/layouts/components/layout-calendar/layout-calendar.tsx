@@ -6,10 +6,10 @@ import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-
 import { useLayoutPaging } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 
-import { toKeyedGroups } from "./components/event-group-tree/event-group-tree.utilities";
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
+import { toKeyedGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { useLayoutCalendar } from "./hooks/use-layout-calendar/use-layout-calendar";
 import { toCalendarQuery } from "./hooks/use-layout-calendar/use-layout-calendar.utilities";
 import {

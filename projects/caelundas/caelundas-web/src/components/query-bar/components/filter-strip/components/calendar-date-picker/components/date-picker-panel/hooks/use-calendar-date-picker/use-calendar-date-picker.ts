@@ -1,12 +1,12 @@
 import { TIMELINE_SCALES } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../../../../../../../../hooks/use-layout-parameters/layout-names.utilities";
-import { useCalendarDays } from "../../../../../../../../../layouts/hooks/use-calendar-days/use-calendar-days";
-import { DAY_MILLISECONDS } from "../../../../../../../query-data/components/data-days/calendar-days.constants";
+import { DAY_MILLISECONDS } from "../../../../../../../../../layouts/hooks/use-calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
   getLayoutDays,
   parseCalendarDate,
-} from "../../../../../../../query-data/components/data-days/calendar-days.utilities";
+} from "../../../../../../../../../layouts/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../../../../../layouts/hooks/use-calendar-days/use-calendar-days";
 
 import {
   DATE_PICKER_MODES,

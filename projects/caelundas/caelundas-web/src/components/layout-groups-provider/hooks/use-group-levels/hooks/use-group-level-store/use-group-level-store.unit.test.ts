@@ -14,10 +14,26 @@ describe(useGroupLevelStore, () => {
       useGroupLevelStore(QUERY, new Set(["/0:a", "/0:b"]), undefined),
     );
 
-    expect(result.current).toMatchObject({
+    const store = {
+      events: new Map(),
       key: JSON.stringify(QUERY),
+      levels: new Map(),
+    };
+
+    expect(result.current).toStrictEqual({
+      key: JSON.stringify(QUERY),
+      latest: {
+        current: {
+          key: JSON.stringify(QUERY),
+          onOpenChange: undefined,
+          open: ["/0:a", "/0:b"],
+          query: QUERY,
+          store,
+        },
+      },
       openKey: "/0:a\n/0:b",
-      store: { key: JSON.stringify(QUERY) },
+      setKept: expect.any(Function),
+      store,
     });
     expect(result.current.latest.current.open).toStrictEqual(["/0:a", "/0:b"]);
   });

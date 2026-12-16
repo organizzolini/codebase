@@ -1,6 +1,7 @@
 import {
   act,
   fireEvent,
+  render,
   renderHook,
   screen,
   waitFor,
@@ -15,14 +16,14 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../hooks/use-filter-query/event-filters.constants";
 
 import { useViewStrip } from "./hooks/use-view-strip/use-view-strip";
 import { ViewStrip } from "./view-strip";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
+import type { UrlSort } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 const FACETS = [
   facet({
@@ -87,12 +88,15 @@ describe(ViewStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <ViewStrip
         className="view-strip"
         facets={FACETS}
       />,
+      { wrapper },
     );
+    await screen.findByTestId("view-strip");
 
     expect(screen.getByTestId("view-strip").className).toBe("view-strip");
   });

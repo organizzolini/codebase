@@ -7,7 +7,7 @@ import {
   toMetricSort,
 } from "./use-layout-metric-groups.utilities";
 
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 function group(id: string, change: Partial<LoadedGroup> = {}): LoadedGroup {
   return {

@@ -12,9 +12,9 @@ import type {
   EventGroupLevelInput,
   FacetValueFieldsFragment,
 } from "../../../../graphql/generated/operations";
+import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
-import type { EventGroupField } from "../../components/group-strip/components/event-group-model/event-groups.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
 import type { CascaderNode } from "@codebase/presentation";
 

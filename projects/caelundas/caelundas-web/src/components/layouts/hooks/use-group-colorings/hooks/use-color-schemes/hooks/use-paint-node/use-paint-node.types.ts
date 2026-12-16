@@ -1,7 +1,7 @@
 import type {
   PaintContext,
   PaintStep,
-} from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+} from "../../../../calendar-color-schemes.types";
 
 // 🏷️ Types
 

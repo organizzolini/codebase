@@ -1,23 +1,25 @@
 import { use } from "react";
 
-import { isOpenAt } from "../../../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { isOpenAt } from "../../../../../../../../../../hooks/use-open-query/open-places.utilities";
 import { useGroupBlock } from "../../../../../../hooks/use-group-block/use-group-block";
 import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
 import { EventCalendar } from "../../../../../event-calendar/event-calendar";
 import {
+  BLOCK_SPANS_CLASS_NAME,
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
 } from "../../../../event-group-calendar.constants";
 import { EventGroupCalendarCard } from "../../../event-group-calendar-card/event-group-calendar-card";
 
-import type { EventGroupNode } from "../../../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupNode } from "../../../../../../../../../../hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** A block's contents at one level: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
+  className?: string;
   /**
    * The subgroups of this level, drawn instead of the events when there are some.
    */
@@ -38,7 +40,13 @@ export interface CalendarBlockSpansProperties {
 export function CalendarBlockSpans(
   properties: Readonly<CalendarBlockSpansProperties>,
 ): ReactNode {
-  const { groups, members, place, timeZone } = properties;
+  const {
+    className = BLOCK_SPANS_CLASS_NAME,
+    groups,
+    members,
+    place,
+    timeZone,
+  } = properties;
 
   // 🪝 Hooks
   const { expanded, toggle } = use(CalendarGroupsContext);
@@ -60,7 +68,7 @@ export function CalendarBlockSpans(
   // 🎨 Markup
   return (
     <div
-      className="relative h-full w-full min-w-0"
+      className={className}
       data-testid="calendar-block-spans"
     >
       {groupLayout.placed.map((placed) => (

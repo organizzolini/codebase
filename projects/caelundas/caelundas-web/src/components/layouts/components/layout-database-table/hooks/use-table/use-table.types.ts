@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { DayRange } from "../../layout-database-table.types";
 import type { UseTableCellTextResult } from "./hooks/use-table-cell-text/use-table-cell-text.types";
 import type { UseTableCellsResult } from "./hooks/use-table-cells/use-table-cells.types";

@@ -59,6 +59,7 @@ export function LayoutDatabaseCharts(
       <MetricChart
         key={metric.slug}
         bars={bars}
+        className="contents"
         metric={metric}
         onOpen={open}
         onSort={onSort}
@@ -93,6 +94,7 @@ export function LayoutDatabaseCharts(
         </div>
       ) : (
         <ChartsNotice
+          className="contents"
           error={error}
           kind={notice}
           onRetry={refetch}

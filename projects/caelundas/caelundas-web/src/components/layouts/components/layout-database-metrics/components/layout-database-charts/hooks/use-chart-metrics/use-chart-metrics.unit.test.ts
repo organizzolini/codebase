@@ -6,7 +6,7 @@ import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics
 import { useChartMetrics } from "./use-chart-metrics";
 
 describe(useChartMetrics, () => {
-  it("keeps the metrics that are not dates", () => {
+  it("returns its result", () => {
     const { result } = renderHook(
       () => useChartMetrics(["first-start", "events"]),
       { wrapper: MetricCatalogFixture },

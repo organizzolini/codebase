@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { createEventGroupFields } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   GROUP_COLUMN,
   NO_COLUMNS,
@@ -9,7 +9,7 @@ import {
 import { useTable } from "../use-table/use-table";
 
 import type { LayoutDatabaseTableProperties } from "../../layout-database-table";
-import type { TableColumn } from "../../layout-database-table.types";
+import type { UseTableColumnsResult } from "./use-table-columns.types";
 
 // 🧩 Hook
 
@@ -20,7 +20,7 @@ export function useTableColumns(
   properties: Readonly<
     Pick<LayoutDatabaseTableProperties, "columns" | "facets" | "grouping">
   >,
-): readonly TableColumn[] {
+): UseTableColumnsResult {
   const { columns: columnIds = NO_COLUMNS, facets, grouping } = properties;
 
   // 🪝 Hooks
@@ -34,11 +34,13 @@ export function useTableColumns(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return useMemo(
-    () => [
-      grouped ? GROUP_COLUMN : NUMBER_COLUMN,
-      ...resolveColumns(columnIds, createEventGroupFields(facets)),
-    ],
-    [columnIds, facets, grouped, resolveColumns],
-  );
+  return {
+    columns: useMemo(
+      () => [
+        grouped ? GROUP_COLUMN : NUMBER_COLUMN,
+        ...resolveColumns(columnIds, createEventGroupFields(facets)),
+      ],
+      [columnIds, facets, grouped, resolveColumns],
+    ),
+  };
 }

@@ -12,7 +12,7 @@ describe(SkeletonChartCard, () => {
       />,
     );
 
-    expect(screen.getByTestId("skeleton-chart-card").className).toContain(
+    expect(screen.getByTestId("skeleton-chart-card").className).toBe(
       "skeleton-chart-card",
     );
   });

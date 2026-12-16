@@ -22,7 +22,7 @@ describe(EventCalendarBlock, () => {
       />,
     );
 
-    expect(screen.getByTestId("calendar-block-event").className).toContain(
+    expect(screen.getByTestId("event-calendar-block").className).toBe(
       "event-calendar-block",
     );
   });

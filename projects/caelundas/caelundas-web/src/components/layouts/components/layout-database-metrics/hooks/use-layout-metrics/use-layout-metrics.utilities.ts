@@ -1,5 +1,5 @@
+import { CALENDAR_PAGE_SIZE } from "../../../../../../hooks/use-grouped-emptiness/calendar-loader.constants";
 import { toGroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
-import { CALENDAR_PAGE_SIZE } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-loader.constants";
 
 import type { GroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type {

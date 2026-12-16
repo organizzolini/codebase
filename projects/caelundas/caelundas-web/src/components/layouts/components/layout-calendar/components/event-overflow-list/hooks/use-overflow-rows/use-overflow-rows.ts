@@ -1,10 +1,10 @@
 import { useCallback } from "react";
 
 import { useEventRowHeight } from "../../../../../../../layout-timeline/components/event-cluster-dialog/hooks/use-event-row-height/use-event-row-height";
-import { addCalendarDays } from "../../../../../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { addCalendarDays } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { useTable } from "../../../../../layout-database-table/hooks/use-table/use-table";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { DayRange } from "../../../../../layout-database-table/layout-database-table.types";
 import type {
   OverflowRow,

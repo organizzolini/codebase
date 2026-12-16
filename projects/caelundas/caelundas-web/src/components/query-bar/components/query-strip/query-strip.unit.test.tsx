@@ -88,7 +88,7 @@ describe(QueryStrip, () => {
 
     expect(screen.queryByRole("button", { name: "Name" })).toBeNull();
 
-    fireEvent.click(screen.getByTestId("query-facet-folded-button"));
+    fireEvent.click(screen.getByRole("button", { name: /unfold Sort/u }));
 
     expect(fold.onUnfold).toHaveBeenCalledTimes(1);
   });

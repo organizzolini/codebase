@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-calendar";
@@ -7,32 +7,17 @@ import { LayoutCalendarWeek } from "./layout-calendar-week";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
 import type { ToolbarNavigation } from "../../../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { UseLayoutCalendarResult } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
 const GROUPING: readonly EventGroupLevelInput[] = [];
 
-function Harness(
-  properties: Readonly<{ className?: string; scale: "day" | "week" }>,
-): ReactNode {
-  const calendar = useLayoutCalendar({
-    anchor: ANCHOR,
-    compact: false,
-    events: [],
-    fields: [],
-    grouping: GROUPING,
-    layout: properties.scale,
-    opening: OPENING,
-    timeZone: "UTC",
-  });
-
+function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
   return (
     <LayoutCalendarWeek
-      calendar={calendar}
-      {...(properties.className === undefined
-        ? {}
-        : { className: properties.className })}
+      calendar={useScale(properties.scale)}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
       scale={properties.scale}
@@ -40,11 +25,32 @@ function Harness(
   );
 }
 
+/**
+ * Reads what the layout draws one scale of the calendar from.
+ */
+function useScale(scale: "day" | "week"): UseLayoutCalendarResult {
+  return useLayoutCalendar({
+    anchor: ANCHOR,
+    compact: false,
+    events: [],
+    fields: [],
+    grouping: GROUPING,
+    layout: scale,
+    opening: OPENING,
+    timeZone: "UTC",
+  });
+}
+
 describe(LayoutCalendarWeek, () => {
   it("applies its class name", () => {
+    const { result } = renderHook(() => useScale("week"));
+
     render(
-      <Harness
+      <LayoutCalendarWeek
+        calendar={result.current}
         className="layout-calendar-week"
+        onDateChange={vi.fn<(date: Date) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         scale="week"
       />,
     );

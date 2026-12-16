@@ -1,11 +1,11 @@
 // 🏷️ Types
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { ResolvedView } from "../../../../../view-strip/components/views/views.types";
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { ResolvedView } from "../../../../../view-strip/view-strip.types";
 
 /**
  * The data's facets and the default filter.

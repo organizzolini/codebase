@@ -4,14 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGroupLevels } from "./use-group-levels";
 
 import type {
+  CalendarEventRecord,
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type * as EventsApi from "../../../query-bar/components/query-data/components/data-api/events-api.utilities";
-import type * as GroupPagesApi from "../../../query-bar/components/query-data/components/data-api/group-pages-api.utilities";
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type * as EventsApi from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import type { GroupLevelsQuery } from "./use-group-levels.types";
+import type * as GroupPagesApi from "./use-group-levels.utilities";
 
 const { findEventPage, findGroupPages } = vi.hoisted(() => ({
   findEventPage: vi.fn<typeof EventsApi.findEventPage>(),
@@ -19,14 +19,14 @@ const { findEventPage, findGroupPages } = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../query-bar/components/query-data/components/data-api/events-api.utilities"),
+  import("../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities"),
   async (importOriginal) => ({ ...(await importOriginal()), findEventPage }),
 );
 
-vi.mock(
-  import("../../../query-bar/components/query-data/components/data-api/group-pages-api.utilities"),
-  async (importOriginal) => ({ ...(await importOriginal()), findGroupPages }),
-);
+vi.mock(import("./use-group-levels.utilities"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  findGroupPages,
+}));
 
 const QUERY: GroupLevelsQuery = { days: ["2026-03-01", "2026-03-31"] };
 const A = "/0:a";

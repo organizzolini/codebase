@@ -21,24 +21,24 @@ import {
 } from "../components/layouts/components/event-glyphs/calendar-symbols.constants";
 import { EventQueryContext } from "../components/layouts/components/event-menu/event-menu.constants";
 import { parseAllDayMode } from "../components/layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
+import { parseCalendarDate } from "../components/layouts/hooks/use-calendar-days/calendar-days.utilities";
 import { Layouts } from "../components/layouts/layouts";
 import { MetricCatalogProvider } from "../components/metric-catalog-provider/metric-catalog-provider";
-import { EMPTY_EVENT_FILTER } from "../components/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { parseCalendarDate } from "../components/query-bar/components/query-data/components/data-days/calendar-days.utilities";
-import { loadedKeys } from "../components/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
-import { loadCalendar } from "../components/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+import { QueryBar } from "../components/query-bar/query-bar";
+import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
+import { useEventPages } from "../hooks/use-event-pages/use-event-pages";
+import { EMPTY_EVENT_FILTER } from "../hooks/use-filter-query/event-filters.constants";
+import { useFilterQuery } from "../hooks/use-filter-query/use-filter-query";
+import { useGroupQuery } from "../hooks/use-group-query/use-group-query";
+import { loadedKeys } from "../hooks/use-grouped-emptiness/calendar-loader.constants";
+import { loadCalendar } from "../hooks/use-grouped-emptiness/calendar-loader.utilities";
+import { useGroupedEmptiness } from "../hooks/use-grouped-emptiness/use-grouped-emptiness";
+import { useIndexParts } from "../hooks/use-index-parts/use-index-parts";
 import {
   createEventGroupFields,
   getCalendarReloadKey,
   validateCalendarSearch,
-} from "../components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
-import { QueryBar } from "../components/query-bar/query-bar";
-import { TagIconsProvider } from "../components/tag-icons-provider/tag-icons-provider";
-import { useEventPages } from "../hooks/use-event-pages/use-event-pages";
-import { useFilterQuery } from "../hooks/use-filter-query/use-filter-query";
-import { useGroupQuery } from "../hooks/use-group-query/use-group-query";
-import { useGroupedEmptiness } from "../hooks/use-grouped-emptiness/use-grouped-emptiness";
-import { useIndexParts } from "../hooks/use-index-parts/use-index-parts";
+} from "../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { LAYOUT_PERIODS } from "../hooks/use-layout-parameters/layout-names.constants";
 import { useLayoutParameters } from "../hooks/use-layout-parameters/use-layout-parameters";
 import { useOpenQuery } from "../hooks/use-open-query/use-open-query";
@@ -46,14 +46,14 @@ import { useSelectQuery } from "../hooks/use-select-query/use-select-query";
 import { useSortQuery } from "../hooks/use-sort-query/use-sort-query";
 import { useUnofferedTags } from "../hooks/use-unoffered-tags/use-unoffered-tags";
 
-import type { EventFilterQuery } from "../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../components/query-bar/components/filter-strip/filter-strip.types";
-import type { PageData } from "../components/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarData } from "../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
 import type { QuerySortLevel } from "../components/query-bar/components/sort-strip/sort-strip.types";
-import type { ResolvedView } from "../components/query-bar/components/view-strip/components/views/views.types";
+import type { ResolvedView } from "../components/query-bar/components/view-strip/view-strip.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
+import type { PageData } from "../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseEventPagesResult } from "../hooks/use-event-pages/use-event-pages.types";
+import type { EventFilterQuery } from "../hooks/use-filter-query/event-filters.types";
+import type { CalendarData } from "../hooks/use-grouped-emptiness/calendar-loader.types";
 import type { UseGroupedEmptinessResult } from "../hooks/use-grouped-emptiness/use-grouped-emptiness.types";
 import type { LayoutName } from "../hooks/use-layout-parameters/layout-names.types";
 import type { UseLayoutParametersResult } from "../hooks/use-layout-parameters/use-layout-parameters.types";

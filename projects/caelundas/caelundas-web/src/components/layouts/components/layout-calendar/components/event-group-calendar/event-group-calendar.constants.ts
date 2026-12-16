@@ -19,6 +19,12 @@ export const BLOCK_MAXIMUM_MINUTES = 10 * 60;
 
 export const MINUTE_MILLISECONDS = 60_000;
 
+/** The classes a block's contents draw on, unless handed their own. */
+export const BLOCK_SPANS_CLASS_NAME = "relative h-full w-full min-w-0";
+
+/** A group block's classes, unless it is handed its own. */
+export const GROUP_BLOCK_CLASS_NAME = "h-full w-full bg-inherit";
+
 /** A card that fills its time: a block, or a subgroup's span. */
 export const CARD_BOX_CLASS_NAMES = {
   block: "@container flex h-full w-full min-w-0 flex-col gap-1 bg-inherit",

@@ -1,8 +1,8 @@
 // 🏷️ Types
 
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
 import type { LayoutDatabaseTableProperties } from "../../layout-database-table";
 import type { TableRowModel } from "../../layout-database-table.types";
 

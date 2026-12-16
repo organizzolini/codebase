@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import {
   toEventFilterInput,
   withDateRule,
-} from "../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import { useRangeDates } from "../../../../hooks/use-range-dates/use-range-dates";
 import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";

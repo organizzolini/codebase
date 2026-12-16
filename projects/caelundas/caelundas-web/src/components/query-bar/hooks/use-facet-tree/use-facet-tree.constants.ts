@@ -1,4 +1,4 @@
-import type { TagMenuFlag } from "../../components/query-data/components/data-loader/calendar-records.types";
+import type { TagMenuFlag } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 // 🔐 Private Constants

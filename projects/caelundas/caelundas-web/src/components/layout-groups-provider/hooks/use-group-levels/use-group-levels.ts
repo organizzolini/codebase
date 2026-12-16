@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
 
+import { findEventPage } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/page-strip/page-strip.constants";
-import { findEventPage } from "../../../query-bar/components/query-data/components/data-api/events-api.utilities";
-import { findGroupPages } from "../../../query-bar/components/query-data/components/data-api/group-pages-api.utilities";
 
 import { useGroupLevelActions } from "./hooks/use-group-level-actions/use-group-level-actions";
 import { useGroupLevelStore } from "./hooks/use-group-level-store/use-group-level-store";
@@ -12,11 +11,12 @@ import { TOP_LEVEL } from "./use-group-levels.constants";
 import {
   applyEvents,
   applyPages,
+  findGroupPages,
   toLoadedGroups,
   toPages,
 } from "./use-group-levels.utilities";
 
-import type { GroupPageRead } from "../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupPageRead } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   GroupLevelReaders,
   GroupLevelsQuery,

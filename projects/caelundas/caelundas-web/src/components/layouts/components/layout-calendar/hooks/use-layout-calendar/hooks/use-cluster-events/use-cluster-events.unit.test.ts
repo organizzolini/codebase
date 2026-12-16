@@ -5,8 +5,8 @@ import { CLUSTER_ID_PREFIX } from "../../../../../../../../hooks/use-event-label
 
 import { useClusterEvents } from "./use-cluster-events";
 
-import type { CalendarGroupReference } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   ClusteredEvents,
   ClusterOptions,

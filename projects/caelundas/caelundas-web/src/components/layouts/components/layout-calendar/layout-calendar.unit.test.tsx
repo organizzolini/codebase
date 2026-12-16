@@ -6,8 +6,8 @@ import { createRecord } from "../../../../../testing/calendar/calendar-records";
 
 import { LayoutCalendar } from "./layout-calendar";
 
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { GridLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ToolbarNavigation } from "../../hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
 

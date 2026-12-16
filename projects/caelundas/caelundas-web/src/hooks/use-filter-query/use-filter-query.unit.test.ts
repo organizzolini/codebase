@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import { fieldRule, filterGroup } from "../../../testing/event-filters";
 import { createSearchWrapper } from "../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
+import { EMPTY_EVENT_FILTER } from "./event-filters.constants";
 import { useFilterQuery } from "./use-filter-query";
 
 import type { SearchWrapper } from "../../../testing/render-with-search";
-import type { EventFilterQuery } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "./event-filters.types";
 import type {
   UseFilterQueryOptions,
   UseFilterQueryResult,

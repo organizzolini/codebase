@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { useGroupRules } from "./use-group-rules";
 
-import type { EventFilterQuery } from "../../../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
+import type { EventGroupField } from "../../event-groups.types";
 
 /**
  * A tag root's field with no tags of its own.
@@ -60,7 +60,9 @@ const OWNED = owned(["sun", "moon"]);
 
 describe(useGroupRules, () => {
   it("returns its result", () => {
-    expect(renderHook(() => useGroupRules()).result.current).toStrictEqual({
+    const { result } = renderHook(() => useGroupRules());
+
+    expect(result.current).toStrictEqual({
       applyGroupRules: expect.any(Function),
     });
   });

@@ -3,7 +3,7 @@ import { Pill } from "../../../../../pill/pill";
 import { useTable } from "../../../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -40,19 +40,21 @@ export function TableTagCell(
 
   // 🎨 Markup
   return (
-    <span
-      className={`flex flex-wrap gap-1 ${className ?? ""}`}
+    <div
+      className={className}
       data-testid="table-tag-cell"
     >
-      {entries.map((entry) => (
-        <span
-          key={`${entry.id}|${entry.label}`}
-          className={`${PILL_CLASS_NAME} text-xs`}
-          data-testid="table-tag-pill"
-        >
-          <Pill {...getTagPillProperties(entry.id, entry.label)} />
-        </span>
-      ))}
-    </span>
+      <span className="flex flex-wrap gap-1">
+        {entries.map((entry) => (
+          <span
+            key={`${entry.id}|${entry.label}`}
+            className={`${PILL_CLASS_NAME} text-xs`}
+            data-testid="table-tag-pill"
+          >
+            <Pill {...getTagPillProperties(entry.id, entry.label)} />
+          </span>
+        ))}
+      </span>
+    </div>
   );
 }

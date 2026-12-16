@@ -7,8 +7,9 @@ import type { ComponentProps, ReactNode } from "react";
 /** The strip's name, icon, hint and count, plus its trigger's props. */
 export interface QueryButtonProperties extends Omit<
   ComponentProps<typeof Button>,
-  "children" | "title"
+  "children" | "className" | "title"
 > {
+  className?: string;
   /**
    * How many facets the strip holds, shown after the title.
    */
@@ -35,7 +36,14 @@ export interface QueryButtonProperties extends Omit<
 export function QueryButton(
   properties: Readonly<QueryButtonProperties>,
 ): ReactNode {
-  const { className, count, hint, icon, title, ...rest } = properties;
+  const {
+    className = "contents",
+    count,
+    hint,
+    icon,
+    title,
+    ...rest
+  } = properties;
 
   // 🪝 Hooks
 
@@ -49,24 +57,28 @@ export function QueryButton(
 
   // 🎨 Markup
   return (
-    <Button
+    <div
       className={className}
+      data-facet-part=""
       data-testid="query-button"
-      size="sm"
-      title={hint}
-      variant="outline"
-      {...rest}
     >
-      {icon}
-      {title}
-      {count === undefined ? null : (
-        <span
-          className="bg-muted rounded px-1 tabular-nums"
-          data-testid="query-button-count"
-        >
-          {count}
-        </span>
-      )}
-    </Button>
+      <Button
+        size="sm"
+        title={hint}
+        variant="outline"
+        {...rest}
+      >
+        {icon}
+        {title}
+        {count === undefined ? null : (
+          <span
+            className="bg-muted rounded px-1 tabular-nums"
+            data-testid="query-button-count"
+          >
+            {count}
+          </span>
+        )}
+      </Button>
+    </div>
   );
 }

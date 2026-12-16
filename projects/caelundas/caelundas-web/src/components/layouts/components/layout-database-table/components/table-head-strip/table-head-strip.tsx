@@ -1,9 +1,14 @@
-import { Table, TableHeader } from "@codebase/presentation";
+import {
+  Table,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@codebase/presentation";
 
 import { useTable } from "../../hooks/use-table/use-table";
-import { TableSizer } from "../table-sizer/table-sizer";
 
-import { TableColumnHeads } from "./components/table-column-heads/table-column-heads";
+import { TableHeaderCell } from "./components/table-header-cell/table-header-cell";
+import { useTableColumnHeads } from "./hooks/use-table-column-heads/use-table-column-heads";
 
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { TableColumn } from "../../layout-database-table.types";
@@ -35,13 +40,17 @@ export function TableHeadStrip(
     onColumnsChange,
     onSortChange,
     scrollReference,
-    sort,
+    sort = [],
   } = properties;
 
   // 🪝 Hooks
-  const { getTableWidth } = useTable();
+  const { getColumnWidth, getTableWidth, isPositionColumn } = useTable();
+  const { createHeaderActions, getSortDirection } = useTableColumnHeads();
 
   // 🏗 Setup
+  const ids = columns
+    .filter((column) => !isPositionColumn(column))
+    .map((column) => column.id);
 
   // 💪 Handlers
 
@@ -52,24 +61,59 @@ export function TableHeadStrip(
   // 🎨 Markup
   return (
     <div
-      ref={scrollReference}
-      className={`shrink-0 overflow-hidden [scrollbar-gutter:stable] [&>div]:overflow-visible ${className ?? ""}`}
+      className={className}
       data-testid="table-head-strip"
     >
-      <Table
-        className="table-fixed [&_th]:overflow-hidden"
-        style={{ width: getTableWidth(columns) }}
+      <div
+        ref={scrollReference}
+        className="shrink-0 overflow-hidden [scrollbar-gutter:stable] [&>div]:overflow-visible"
       >
-        <TableSizer columns={columns} />
-        <TableHeader>
-          <TableColumnHeads
-            columns={columns}
-            onColumnsChange={onColumnsChange}
-            onSortChange={onSortChange}
-            sort={sort}
-          />
-        </TableHeader>
-      </Table>
+        <Table
+          className="table-fixed [&_th]:overflow-hidden"
+          style={{ width: getTableWidth(columns) }}
+        >
+          <TableHeader
+            aria-hidden="true"
+            className="invisible"
+            data-testid="table-sizer"
+          >
+            <TableRow className="h-0 hover:bg-transparent">
+              {columns.map((column) => (
+                <TableHead
+                  key={column.id}
+                  className="h-0 p-0"
+                  style={{ width: getColumnWidth(column) }}
+                />
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableHeader>
+            <TableRow
+              className="h-10 border-b-0 hover:bg-transparent"
+              data-testid="table-column-heads"
+            >
+              {columns.map((column) => (
+                <TableHead
+                  key={column.id}
+                  className={column.kind === "number" ? "w-12" : undefined}
+                >
+                  <TableHeaderCell
+                    className="contents"
+                    column={column}
+                    sortDirection={getSortDirection(sort, column)}
+                    {...createHeaderActions(column, {
+                      ids,
+                      onColumnsChange,
+                      onSortChange,
+                      sort,
+                    })}
+                  />
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+        </Table>
+      </div>
     </div>
   );
 }

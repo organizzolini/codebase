@@ -1,40 +1,40 @@
 import { createElement, useMemo } from "react";
 
-import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
-import { TagLead } from "../../../layouts/components/tag-lead/tag-lead";
+import { getSelectedColumnIds } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
-} from "../../components/filter-strip/components/event-filter-model/event-filter-fields.constants";
-import { TAG_FIELD_PREFIX } from "../../components/filter-strip/components/event-filter-model/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/components/event-group-model/event-group-fields.constants";
+} from "../../../../hooks/use-filter-query/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../../hooks/use-filter-query/event-filters.constants";
 import {
+  ALL_TAGS_FIELD,
   DERIVED_EDGES,
   TEMPORALITY_ROOT,
-} from "../../components/group-strip/components/event-group-model/event-groups.constants";
+} from "../../../../hooks/use-group-query/event-groups.constants";
+import {
+  createEventGroupFields,
+  listOfferedValues,
+} from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
+import { TagLead } from "../../../layouts/components/tag-lead/tag-lead";
 import {
   SHARED_SEPARATOR,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
-import { getSelectedColumnIds } from "../../components/query-data/components/data-api/events-api.utilities";
-import {
-  createEventGroupFields,
-  listOfferedValues,
-} from "../../components/query-data/components/data-search/calendar-search.utilities";
 import { TagIcon } from "../../components/tag-icon/tag-icon";
 
 import { FACET_MENUS } from "./use-facet-tree.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
-  DerivedEdge,
-  EventGroupField,
-} from "../../components/group-strip/components/event-group-model/event-groups.types";
-import type { TagItemRow } from "../../components/group-strip/group-strip.types";
-import type {
   OfferedValue,
   TagMenuFlag,
-} from "../../components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type {
+  DerivedEdge,
+  EventGroupField,
+} from "../../../../hooks/use-group-query/event-groups.types";
+import type { TagItemRow } from "../../components/group-strip/group-strip.types";
 import type {
   UseFacetTreeProperties,
   UseFacetTreeResult,

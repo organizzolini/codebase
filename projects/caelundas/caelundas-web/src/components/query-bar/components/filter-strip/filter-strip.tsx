@@ -3,10 +3,10 @@ import { QueryStripView } from "../query-strip/query-strip-view";
 import { useFilterStrip } from "./hooks/use-filter-strip/use-filter-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { StripFold } from "../query-strip/query-strip.types";
-import type { ResolvedView } from "../view-strip/components/views/views.types";
-import type { EventFilterQuery } from "./components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../view-strip/view-strip.types";
 import type { FilterDateRange } from "./filter-strip.types";
 import type { ReactNode } from "react";
 
@@ -35,8 +35,15 @@ export interface FilterStripProperties {
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
 ): ReactNode {
-  const { className, date, effectiveFilter, facets, fold, layout, views } =
-    properties;
+  const {
+    className = "contents",
+    date,
+    effectiveFilter,
+    facets,
+    fold,
+    layout,
+    views,
+  } = properties;
 
   // 🪝 Hooks
   const model = useFilterStrip({
@@ -59,7 +66,7 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <div
-      className={className ?? "contents"}
+      className={className}
       data-testid="filter-strip"
     >
       <QueryStripView

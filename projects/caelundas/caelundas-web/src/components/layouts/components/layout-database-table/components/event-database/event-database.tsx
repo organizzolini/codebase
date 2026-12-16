@@ -1,11 +1,8 @@
-import { TableCell, TableRow } from "@codebase/presentation";
-
 import { useTable } from "../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
 import { TableNameCell } from "./components/table-name-cell/table-name-cell";
 import { TableTagCell } from "./components/table-tag-cell/table-tag-cell";
-import { useEventIndent } from "./hooks/use-event-indent/use-event-indent";
 
 import type {
   TableColumn,
@@ -15,10 +12,10 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** An event row's data, columns, and the zone its times are in. */
+/** An event's data, the column to show, and its zone. */
 export interface EventDatabaseProperties {
   className?: string;
-  columns: readonly TableColumn[];
+  column: TableColumn;
   row: Extract<TableRowModel, { kind: "event" }>;
   timeZone: string;
 }
@@ -26,16 +23,15 @@ export interface EventDatabaseProperties {
 // 🧩 Component
 
 /**
- * Renders an event as a table row, a cell for each column, the first indented beneath its groups.
+ * Renders what a column shows of an event, in a cell of its row.
  */
 export function EventDatabase(
   properties: Readonly<EventDatabaseProperties>,
 ): ReactNode {
-  const { className, columns, row, timeZone } = properties;
+  const { className, column, row, timeZone } = properties;
 
   // 🪝 Hooks
   const { getCellText, isPositionColumn, isTimeColumn } = useTable();
-  const { getEventIndent } = useEventIndent();
 
   // 🏗 Setup
 
@@ -47,44 +43,39 @@ export function EventDatabase(
 
   // 🎨 Markup
   return (
-    <TableRow
+    <div
       className={className}
       data-testid="event-database"
     >
-      {columns.map((column, index) => (
-        <TableCell
-          key={column.id}
-          style={
-            index === 0 ? { paddingLeft: getEventIndent(row.depth) } : undefined
-          }
+      {isPositionColumn(column) ? (
+        <span
+          className={`${PILL_CLASS_NAME} text-muted-foreground text-xs tabular-nums`}
+          data-testid="table-position-pill"
         >
-          {isPositionColumn(column) ? (
-            <span
-              className={`${PILL_CLASS_NAME} text-muted-foreground text-xs tabular-nums`}
-              data-testid="table-position-pill"
-            >
-              {row.position}
-            </span>
-          ) : null}
-          {column.kind === "name" ? (
-            <TableNameCell record={row.record} />
-          ) : null}
-          {column.kind === "tag" ? (
-            <TableTagCell
-              prefix={column.prefix ?? ""}
-              record={row.record}
-            />
-          ) : null}
-          {isTimeColumn(column) ? (
-            <span
-              className={PILL_CLASS_NAME}
-              data-testid="table-time-pill"
-            >
-              {getCellText(row.record, column, timeZone)}
-            </span>
-          ) : null}
-        </TableCell>
-      ))}
-    </TableRow>
+          {row.position}
+        </span>
+      ) : null}
+      {column.kind === "name" ? (
+        <TableNameCell
+          className="contents"
+          record={row.record}
+        />
+      ) : null}
+      {column.kind === "tag" ? (
+        <TableTagCell
+          className="contents"
+          prefix={column.prefix ?? ""}
+          record={row.record}
+        />
+      ) : null}
+      {isTimeColumn(column) ? (
+        <span
+          className={PILL_CLASS_NAME}
+          data-testid="table-time-pill"
+        >
+          {getCellText(row.record, column, timeZone)}
+        </span>
+      ) : null}
+    </div>
   );
 }

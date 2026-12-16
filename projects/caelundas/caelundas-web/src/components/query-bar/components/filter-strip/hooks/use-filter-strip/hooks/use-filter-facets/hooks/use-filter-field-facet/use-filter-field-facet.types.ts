@@ -1,7 +1,7 @@
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../../../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

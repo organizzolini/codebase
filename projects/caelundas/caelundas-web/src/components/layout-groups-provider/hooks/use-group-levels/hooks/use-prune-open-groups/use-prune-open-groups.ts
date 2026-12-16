@@ -1,8 +1,8 @@
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 
-import { pruneOpenChildren } from "../../../../../query-bar/components/query-data/components/data-search/components/open-groups/open-groups.utilities";
+import { pruneOpenChildren } from "../../../../../../hooks/use-open-query/open-groups.utilities";
 
-import type { GroupPageRead } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupPageRead } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-group-level-store.types";
 import type { UsePruneOpenGroupsResult } from "./use-prune-open-groups.types";
 
@@ -46,5 +46,5 @@ export function usePruneOpenGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return useMemo(() => ({ pruneOpenGroups }), [pruneOpenGroups]);
+  return { pruneOpenGroups };
 }

@@ -47,6 +47,14 @@ describe(useVisibleRows, () => {
     vi.unstubAllGlobals();
   });
 
+  it("returns its result", () => {
+    const { result } = renderHook(() => useVisibleRows(getVisibleTimelineRows));
+
+    expect(result.current).toStrictEqual({
+      watchVisibleRows: expect.any(Function),
+    });
+  });
+
   it("reports nothing while the container holds no timeline body", () => {
     const { result } = renderHook(() => useVisibleRows(getVisibleTimelineRows));
     const onChange = vi.fn();

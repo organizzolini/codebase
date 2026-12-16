@@ -1,5 +1,5 @@
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { RowFigures } from "../../event-group-database-totals.types";
 
 // 🏷️ Types

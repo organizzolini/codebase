@@ -4,6 +4,19 @@ import { describe, expect, it } from "vitest";
 import { QueryFacetSegment } from "./query-facet-segment";
 
 describe(QueryFacetSegment, () => {
+  it("applies its class name", () => {
+    render(
+      <QueryFacetSegment
+        button={{ label: "Mars" }}
+        className="query-facet-segment"
+      />,
+    );
+
+    expect(screen.getByTestId("query-facet-segment").className).toBe(
+      "query-facet-segment",
+    );
+  });
+
   it("draws a plain button without a menu", () => {
     render(<QueryFacetSegment button={{ label: "Mars" }} />);
 

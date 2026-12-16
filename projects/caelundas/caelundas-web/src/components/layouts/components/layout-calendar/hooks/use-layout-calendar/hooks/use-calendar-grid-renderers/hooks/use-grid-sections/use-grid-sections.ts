@@ -4,7 +4,7 @@ import { useCalendarDays } from "../../../../../../../../hooks/use-calendar-days
 import { CalendarAllDay } from "../../../../../../components/calendar-all-day/calendar-all-day";
 import { EventOverflowList } from "../../../../../../components/event-overflow-list/event-overflow-list";
 
-import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   UseGridSectionsProperties,
   UseGridSectionsResult,

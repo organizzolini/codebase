@@ -6,6 +6,26 @@ import { useGroupLevelStore } from "../use-group-level-store/use-group-level-sto
 import { useOpenGroupLoader } from "./use-open-group-loader";
 
 describe(useOpenGroupLoader, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useOpenGroupLoader({
+        clear: vi.fn(),
+        fail: vi.fn(),
+        held: useGroupLevelStore(
+          { days: ["2026-03-01", "2026-03-31"] },
+          new Set(),
+          undefined,
+        ),
+        readers: {
+          readEvents: vi.fn().mockResolvedValue(undefined),
+          readLevels: vi.fn().mockResolvedValue([]),
+        },
+      }),
+    );
+
+    expect(result.current).toStrictEqual({});
+  });
+
   it("reads the top level once, and again for nothing after a rerender", () => {
     const readLevels = vi.fn().mockResolvedValue([]);
     const readEvents = vi.fn().mockResolvedValue(undefined);

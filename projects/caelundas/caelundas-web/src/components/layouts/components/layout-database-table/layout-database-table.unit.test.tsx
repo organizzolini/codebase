@@ -12,14 +12,14 @@ import { LayoutGroupsProvider } from "../../../layout-groups-provider/layout-gro
 
 import { LayoutDatabaseTable } from "./layout-database-table";
 
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+  PageData,
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { useGroupLevels as UseGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
 import type { UseGroupLevelsResult } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsValue } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
-import type {
-  LoadedGroup,
-  PageData,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 const { useGroupLevels } = vi.hoisted(() => ({
@@ -78,6 +78,28 @@ const FIRST = event("a", { id: "aspect", name: "Aspect" });
 const SECOND = event("b", { id: "aspect", name: "Aspect" });
 const THIRD = event("c", { id: "ingress", name: "Ingress" });
 const EVENTS = [FIRST, SECOND, THIRD];
+
+/** The table rows holding an event, which hold one cell's content for each column. */
+function eventRows(): HTMLElement[] {
+  return [
+    ...new Set(
+      screen
+        .queryAllByTestId("event-database")
+        .flatMap((cell) => cell.closest("tr") ?? []),
+    ),
+  ];
+}
+
+/** The table rows holding a group, which hold one cell's content for each column. */
+function groupRows(): HTMLElement[] {
+  return [
+    ...new Set(
+      screen
+        .queryAllByTestId("event-group-database")
+        .flatMap((cell) => cell.closest("tr") ?? []),
+    ),
+  ];
+}
 
 /**
  * A leaf group the API read, with its first page of events.
@@ -201,6 +223,7 @@ describe(LayoutDatabaseTable, () => {
     renderTable();
 
     const head = screen.getByTestId("table-head-strip");
+    const scroller = head.firstElementChild;
     const body = screen.getByTestId("calendar-table-body");
 
     expect(head.contains(screen.getByTestId("table-column-heads"))).toBe(true);
@@ -217,7 +240,7 @@ describe(LayoutDatabaseTable, () => {
     body.scrollLeft = 24;
     fireEvent.scroll(body);
 
-    expect(head.scrollLeft).toBe(24);
+    expect(scroller?.scrollLeft).toBe(24);
   });
 
   it("heads the default columns and lists a row for each event", () => {
@@ -226,7 +249,7 @@ describe(LayoutDatabaseTable, () => {
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toStrictEqual(["#", "Name", "Start", "End"]);
-    expect(screen.getAllByTestId("event-database")).toHaveLength(3);
+    expect(eventRows()).toHaveLength(3);
     expect(screen.queryByTestId("event-group-database")).toBeNull();
   });
 
@@ -241,8 +264,8 @@ describe(LayoutDatabaseTable, () => {
   it("opens no group at first, and shows just the headers", () => {
     renderTable({ grouping: [{ field: "tag:type" }] });
 
-    expect(screen.getAllByTestId("event-group-database")).toHaveLength(2);
-    expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
+    expect(groupRows()).toHaveLength(2);
+    expect(eventRows()).toHaveLength(0);
     // The group rows say the counts the API gave, not ones counted from events.
     expect(screen.getAllByTestId("table-group-count")[0]?.textContent).toBe(
       "2 distinct",
@@ -267,15 +290,15 @@ describe(LayoutDatabaseTable, () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-    expect(screen.getAllByTestId("event-database")).toHaveLength(2);
+    expect(eventRows()).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: /Ingress/u }));
 
-    expect(screen.getAllByTestId("event-database")).toHaveLength(3);
+    expect(eventRows()).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-    expect(screen.getAllByTestId("event-database")).toHaveLength(1);
+    expect(eventRows()).toHaveLength(1);
   });
 
   it("shows a group a second table of the same provider opened", () => {
@@ -307,7 +330,7 @@ describe(LayoutDatabaseTable, () => {
         .map((header) => header.getAttribute("aria-expanded")),
     ).toStrictEqual(["true", "true"]);
     // No group opens of itself, so only the Ingress group's one event shows, in each table.
-    expect(screen.getAllByTestId("event-database")).toHaveLength(2);
+    expect(eventRows()).toHaveLength(2);
   });
 
   it("titles the days it lists to the toolbar", () => {
@@ -363,7 +386,7 @@ describe(LayoutDatabaseTable, () => {
     it("shows every event of an ungrouped page, numbered from where the page starts", () => {
       render(tree(many, { firstPosition: 301 }));
 
-      expect(screen.getAllByTestId("event-database")).toHaveLength(250);
+      expect(eventRows()).toHaveLength(250);
       expect(screen.queryByTestId("table-more-row")).toBeNull();
       expect(positions().slice(0, 2)).toStrictEqual(["301", "302"]);
       expect(positions().at(-1)).toBe("550");
@@ -394,7 +417,7 @@ describe(LayoutDatabaseTable, () => {
       render(tree(many, { grouping: [{ field: "tag:type" }] }));
       fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
-      expect(screen.getAllByTestId("event-database")).toHaveLength(100);
+      expect(eventRows()).toHaveLength(100);
 
       fireEvent.click(
         screen

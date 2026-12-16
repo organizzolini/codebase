@@ -1,19 +1,30 @@
+import { GroupPagesDocument } from "../../../../graphql/generated/operations";
 import {
+  queryApi,
   toEventFilterInput,
   toEventGroupingInput,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+  toEventPageRead,
+  toEventRecord,
+  withDateRule,
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { toSortLevelInputs } from "../../../query-bar/components/sort-strip/sort-strip.utilities";
 
 import { TOP_LEVEL } from "./use-group-levels.constants";
 
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
+  CalendarEventRecord,
+  EventPageRead,
   EventsReadQuery,
+  GroupNodeAnswered,
   GroupNodeRead,
+  GroupPageAnswered,
   GroupPageRead,
+  GroupPagesOptions,
   LoadedGroup,
   PageData,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   GroupLevelsQuery,
@@ -86,6 +97,48 @@ export function emptyStore(key: string): GroupLevelsStore {
  */
 export function expandDepth(levelCount: number, parentId: string): number {
   return levelCount - countLevels(parentId) + 1;
+}
+
+/**
+ * Reads the groups beneath each parent, or the top level when none, each opened `depth` levels; one list, the opened levels last.
+ */
+export async function findGroupPages(
+  query: EventsReadQuery,
+  options: GroupPagesOptions,
+): Promise<GroupPageRead[]> {
+  const { eventGroupPages } = await queryApi(GroupPagesDocument, {
+    depth: options.depth,
+    extras: options.extras,
+    filter: withDateRule(query.filter ?? null, query.days),
+    grouping: query.grouping,
+    page: options.page,
+    parents: [...options.parents],
+    select: query.select,
+    sort: toSortLevelInputs(query.sort ?? []),
+  });
+  const pages: GroupPageRead[] = [];
+  const queue: GroupPageAnswered[] = [...eventGroupPages];
+
+  // A queue rather than a recursion keeps the call stacks shallow: a page's next levels are read after it.
+  for (const answered of queue) {
+    const nodes: GroupNodeRead[] = [];
+
+    for (const node of answered.nodes) {
+      nodes.push(toGroupNode(node, toEventsRead(node)));
+
+      if (node.childPage !== null && node.childPage !== undefined) {
+        queue.push(node.childPage);
+      }
+    }
+
+    pages.push({
+      nodes,
+      page: { ...answered.pageInfo, total: answered.totalCount },
+      parent: answered.parent ?? "",
+    });
+  }
+
+  return pages;
 }
 
 /**
@@ -305,6 +358,62 @@ function isLastLevel(id: string, levelCount: number): boolean {
   const named = id.match(/\/\d+:/gu)?.length ?? 0;
 
   return levelCount > 0 && named >= levelCount;
+}
+
+/**
+ * Reads a group's first page of events, when the answer holds one.
+ */
+function toEventsRead(node: GroupNodeAnswered): EventPageRead | null {
+  const { eventPage } = node;
+
+  if (eventPage === null) {
+    return null;
+  }
+
+  const events: CalendarEventRecord[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const event of eventPage.nodes) {
+    events.push(toEventRecord(event));
+  }
+
+  return toEventPageRead(eventPage, events);
+}
+
+/**
+ * Reads one group: its counts and values when the query asked for them, and its events when the depth reached them.
+ */
+function toGroupNode(
+  node: GroupNodeAnswered,
+  events: EventPageRead | null,
+): GroupNodeRead {
+  const read: GroupNodeRead = {
+    count: node.count,
+    events,
+    hasChildren: node.hasChildren,
+    id: node.id,
+    key: node.key,
+    label: node.label,
+    level: node.level,
+  };
+
+  if (node.columnCounts !== null) {
+    read.columnCounts = node.columnCounts;
+  }
+
+  if (node.dayCounts !== null) {
+    read.dayCounts = node.dayCounts;
+  }
+
+  if (node.previews !== null) {
+    read.previews = node.previews;
+  }
+
+  if (node.values !== null) {
+    read.values = node.values;
+  }
+
+  return read;
 }
 
 /**

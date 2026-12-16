@@ -37,7 +37,15 @@ function renderRow(
 
 describe(QueryOption, () => {
   it("applies its class name", () => {
-    render(renderRow({ className: "query-option" }));
+    render(
+      <QueryOption
+        className="query-option"
+        model={MODEL}
+        onPress={vi.fn<() => void>()}
+        onToggleOpen={vi.fn<() => void>()}
+        row={LEAF}
+      />,
+    );
 
     expect(screen.getByTestId("query-option").className).toBe("query-option");
   });

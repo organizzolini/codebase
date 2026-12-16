@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   parseFoldedStrips,
   toFoldSearch,
-} from "../../components/query-data/components/data-search/calendar-search.schemas";
+} from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import type { UseFoldQueryResult } from "./use-fold-query.types";
 

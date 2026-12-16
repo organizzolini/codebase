@@ -3,16 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { groupKey } from "../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../testing/calendar/calendar-facets";
-import { COLOR_PALETTE } from "../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-} from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+} from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { COLOR_PALETTE } from "../../calendar-color-schemes.constants";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 
 import { useColorSchemes } from "./use-color-schemes";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const { createColorScheme } = renderHook(() => useColorSchemes()).result
   .current;

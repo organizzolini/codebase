@@ -13,8 +13,10 @@ import { useTableRows } from "../use-table-rows/use-table-rows";
 
 import { useLayoutDatabaseTable } from "./use-layout-database-table";
 
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TableLayoutProperties } from "../../layout-database-table.types";
 import type {
   UseLayoutDatabaseTableData,
@@ -61,7 +63,7 @@ function useTable(
 function useTableParts(
   properties: UseLayoutDatabaseTableOptions,
 ): UseLayoutDatabaseTableData {
-  const columns = useTableColumns(properties);
+  const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
   const { query } = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.state.expanded, open.prune);
@@ -134,7 +136,6 @@ describe(useLayoutDatabaseTable, () => {
       headReference: { current: null },
       nodeColors: undefined,
       syncScroll: expect.any(Function),
-      tableStyle: { width: expect.any(String) },
     });
   });
 
@@ -218,12 +219,6 @@ describe(useLayoutDatabaseTable, () => {
       "name",
       "end",
     ]);
-  });
-
-  it("sizes the table to its columns", () => {
-    const { result } = renderTable();
-
-    expect(result.current.tableStyle.width).toMatch(/^max\(100%, \d+rem\)$/u);
   });
 
   it("titles the days it lists to the toolbar", () => {

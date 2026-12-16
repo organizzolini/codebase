@@ -3,12 +3,12 @@ import {
   DERIVED_OPERATORS,
   NUMBER_OPERATORS,
   WEEKDAYS,
-} from "../../../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+} from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
 import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
 import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventQueryPick } from "../../../../event-menu.types";
 import type { UseTimingPicksResult } from "./use-timing-picks.types";
 

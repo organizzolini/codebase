@@ -16,3 +16,12 @@ export interface UseExpandAllAnswerProperties {
   /** Opens the groups a read brought in, by their ids. */
   open: (ids: readonly string[]) => void;
 }
+
+/**
+ * What useExpandAllAnswer returns.
+ */
+export interface UseExpandAllAnswerResult {
+  /** Always absent: the hook only acts, so it has nothing to read. */
+  nothing?: never;
+  // TODO: Declare what the hook returns.
+}

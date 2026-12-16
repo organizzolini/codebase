@@ -1,8 +1,63 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  EventGroupKeyFieldsFragment,
+  EventGroupLevelInput,
+  FacetFieldsFragment,
+} from "../../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+} from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { UseLayoutOpenResult } from "../../../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type { CalendarGroupsValue } from "../../layout-calendar.types";
 
 // 🏷️ Types
+
+/**
+ * A level's events in one group, and its key.
+ */
+export interface KeyedBucket {
+  events: CalendarEventRecord[];
+  key: EventGroupKeyFieldsFragment | null;
+}
+
+/**
+ * What groups loaded events by their keys: grouping, fields, colors.
+ */
+export interface KeyedGroupsView {
+  /**
+   * Colors an event as the loaded ones are; they stay uncolored when absent.
+   */
+  colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
+  /**
+   * The groups' colors by tag id; none when colors are off.
+   */
+  colors: ReadonlyMap<string, string> | undefined;
+  /**
+   * The tag roots and derived fields the grouping names.
+   */
+  fields: readonly EventGroupField[];
+  /**
+   * The levels the groups nest by.
+   */
+  grouping: readonly EventGroupLevelInput[];
+}
+
+/**
+ * A group, or the root, whose events a level splits.
+ */
+export interface KeyedParent {
+  children: EventGroupNode[];
+  /**
+   * What its groups with no color of their own take.
+   */
+  color?: string | undefined;
+  events: readonly CalendarEventRecord[];
+  id: string;
+  key: null | string;
+  label?: string;
+  tagPath?: null | string;
+}
 
 /**
  * What the cells' shared state is made from: groups, open ids, facets.

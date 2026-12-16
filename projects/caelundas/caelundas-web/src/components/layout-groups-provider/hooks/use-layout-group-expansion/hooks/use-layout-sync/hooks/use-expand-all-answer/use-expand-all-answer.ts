@@ -3,7 +3,10 @@ import { useEffect, useRef as useReference } from "react";
 import { TOP_LEVEL } from "../../../../../use-group-levels/use-group-levels.constants";
 import { expandDepth } from "../../../../../use-group-levels/use-group-levels.utilities";
 
-import type { UseExpandAllAnswerProperties } from "./use-expand-all-answer.types";
+import type {
+  UseExpandAllAnswerProperties,
+  UseExpandAllAnswerResult,
+} from "./use-expand-all-answer.types";
 
 // 🧩 Hook
 
@@ -12,7 +15,7 @@ import type { UseExpandAllAnswerProperties } from "./use-expand-all-answer.types
  */
 export function useExpandAllAnswer(
   properties: Readonly<UseExpandAllAnswerProperties>,
-): void {
+): UseExpandAllAnswerResult {
   const { expandAll, expansion, levelCount, open } = properties;
 
   // 🪝 Hooks
@@ -47,4 +50,7 @@ export function useExpandAllAnswer(
       },
     );
   }, [answered, expandAll, expansion, levelCount, open]);
+
+  // 🎁 Result
+  return {};
 }

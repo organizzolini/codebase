@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { OFFSET_FORMATS } from "../../../query-bar/components/query-data/components/data-days/calendar-days.constants";
-import { formatCalendarDate } from "../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { OFFSET_FORMATS } from "./calendar-days.constants";
+import { formatCalendarDate } from "./calendar-days.utilities";
 
 import type { UseCalendarDaysResult } from "./use-calendar-days.types";
 

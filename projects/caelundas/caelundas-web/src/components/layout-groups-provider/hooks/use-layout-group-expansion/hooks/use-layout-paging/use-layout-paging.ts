@@ -2,7 +2,10 @@ import { useEffect } from "react";
 
 import { readOnLeaves, readOnLevels } from "./use-layout-paging.utilities";
 
-import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
+import type {
+  UseLayoutPagingProperties,
+  UseLayoutPagingResult,
+} from "./use-layout-paging.types";
 
 // 🧩 Hook
 
@@ -11,7 +14,7 @@ import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
  */
 export function useLayoutPaging(
   properties: Readonly<UseLayoutPagingProperties>,
-): void {
+): UseLayoutPagingResult {
   const { groups, loadMore, loadMoreEvents, open, pages } = properties;
 
   // 🪝 Hooks
@@ -27,4 +30,5 @@ export function useLayoutPaging(
   }, [groups, loadMore, loadMoreEvents, open, pages]);
 
   // 🎁 Result
+  return {};
 }

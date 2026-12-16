@@ -6,13 +6,13 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import {
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+} from "../../../../../../../../hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
 
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { LayoutName } from "../../../../../../../../hooks/use-layout-parameters/layout-names.types";
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { UseLayoutCalendarClustersProperties } from "./use-layout-calendar-clusters.types";
 
 const NO_FIELDS: UseLayoutCalendarClustersProperties["fields"] = [];

@@ -2,7 +2,7 @@ import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-
 import { usePill } from "../../../../../../hooks/use-pill/use-pill";
 import { Pill } from "../../../../../pill/pill";
 
-import type { CalendarGroupReference } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarCardBox } from "../../event-group-calendar.types";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -75,23 +75,29 @@ export function EventGroupCalendarCard(
   // 🎨 Markup
   return (
     <div
-      className={`${getCardClassName(isOpen, nested, box)} ${className ?? ""}`}
-      data-nested={nested}
-      data-open={isOpen || undefined}
-      data-testid="calendar-group-card"
-      style={{ ...style, ...getCalendarCardStyle(isOpen, group.color, box) }}
+      className={className}
+      data-testid="event-group-calendar-card"
+      style={{ display: "contents" }}
     >
-      {box === "block" ? (
-        <div
-          className="sticky top-0 z-10 shrink-0 bg-inherit"
-          data-testid="calendar-group-block-label"
-        >
-          {pill}
-        </div>
-      ) : (
-        pill
-      )}
-      {isOpen ? children : null}
+      <div
+        className={getCardClassName(isOpen, nested, box)}
+        data-nested={nested}
+        data-open={isOpen || undefined}
+        data-testid="calendar-group-card"
+        style={{ ...style, ...getCalendarCardStyle(isOpen, group.color, box) }}
+      >
+        {box === "block" ? (
+          <div
+            className="sticky top-0 z-10 shrink-0 bg-inherit"
+            data-testid="calendar-group-block-label"
+          >
+            {pill}
+          </div>
+        ) : (
+          pill
+        )}
+        {isOpen ? children : null}
+      </div>
     </div>
   );
 }

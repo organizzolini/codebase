@@ -10,13 +10,16 @@ import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { QueryFacetButton } from "../query-facet-button/query-facet-button";
 import { QueryButton } from "../query-strip/components/query-button/query-button";
 import { QueryStrip } from "../query-strip/query-strip";
-import { QUERY_STRIP_MENU_CLASS_NAME } from "../query-strip/query-strip.constants";
+import {
+  QUERY_FACET_PARTS_CLASS_NAME,
+  QUERY_STRIP_MENU_CLASS_NAME,
+} from "../query-strip/query-strip.constants";
 
 import { PageFacetArrow } from "./components/page-facet-arrow/page-facet-arrow";
 import { usePageStrip } from "./hooks/use-page-strip/use-page-strip";
 
+import type { PageData } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
-import type { PageData } from "../query-data/components/data-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -91,6 +94,7 @@ export function PageStrip(
         title={title}
       >
         <ButtonGroup
+          className={QUERY_FACET_PARTS_CLASS_NAME}
           data-slot="query-facet"
           data-strip-item=""
           data-testid="page-facet"

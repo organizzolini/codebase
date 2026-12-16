@@ -23,7 +23,8 @@ export interface LayoutCalendarSkeletonProperties {
 export function LayoutCalendarSkeleton(
   properties: Readonly<LayoutCalendarSkeletonProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const { className = `flex min-h-0 flex-1 flex-col ${REDUCED_MOTION}` } =
+    properties;
 
   // 🪝 Hooks
 
@@ -38,7 +39,7 @@ export function LayoutCalendarSkeleton(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col ${REDUCED_MOTION} ${className ?? ""}`}
+      className={className}
       data-testid="layout-calendar-skeleton"
     >
       <div className="grid h-8 shrink-0 grid-cols-7 items-center border-b px-2">

@@ -22,7 +22,7 @@ export interface EventTimelineCardProperties extends Pick<
 export function EventTimelineCard(
   properties: Readonly<EventTimelineCardProperties>,
 ): ReactNode {
-  const { className, occurrence } = properties;
+  const { className = "contents", occurrence } = properties;
 
   // 🪝 Hooks
 
@@ -41,17 +41,22 @@ export function EventTimelineCard(
 
   // 🎨 Markup
   return (
-    <EventCard
-      className={`flex flex-col items-start gap-0.5 ${className ?? ""}`}
-      event={record}
-      label={
-        records.length > 1
-          ? {
-              details: "Click to list them.",
-              name: `${String(records.length)} events`,
-            }
-          : undefined
-      }
-    />
+    <div
+      className={className}
+      data-testid="event-timeline-card"
+    >
+      <EventCard
+        className="flex flex-col items-start gap-0.5"
+        event={record}
+        label={
+          records.length > 1
+            ? {
+                details: "Click to list them.",
+                name: `${String(records.length)} events`,
+              }
+            : undefined
+        }
+      />
+    </div>
   );
 }

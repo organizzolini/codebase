@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useTableCellText } from "./use-table-cell-text";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 const EVENT: CalendarEventRecord = {

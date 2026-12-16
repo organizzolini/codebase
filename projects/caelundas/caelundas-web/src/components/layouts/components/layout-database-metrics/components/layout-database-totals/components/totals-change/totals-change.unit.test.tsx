@@ -6,6 +6,19 @@ import { getMetric } from "../../../../../../../../../testing/metrics/metric-cat
 import { TotalsChange } from "./totals-change";
 
 describe(TotalsChange, () => {
+  it("applies its class name", () => {
+    render(
+      <TotalsChange
+        className="totals-change"
+        metric={getMetric("events")}
+        previous={8}
+        value={10}
+      />,
+    );
+
+    expect(screen.getByTestId("totals-change").className).toBe("totals-change");
+  });
+
   it("abbreviates a long previous duration and keeps the full words reachable", () => {
     render(
       <TotalsChange
@@ -42,7 +55,6 @@ describe(TotalsChange, () => {
   it("shows a rise with its percent", () => {
     render(
       <TotalsChange
-        className="totals-change"
         metric={getMetric("events")}
         previous={8}
         value={10}
@@ -53,7 +65,6 @@ describe(TotalsChange, () => {
 
     expect(change.textContent).toContain("Up");
     expect(change.textContent).toContain("+25%");
-    expect(change.className).toContain("totals-change");
   });
 
   it("shows a fall and the previous value when asked", () => {

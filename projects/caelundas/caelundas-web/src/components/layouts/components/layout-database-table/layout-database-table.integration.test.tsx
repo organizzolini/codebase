@@ -22,10 +22,21 @@ import {
   readOpenLink,
   renderCalendarRoute,
 } from "../../../../../testing/render-route";
-import { getRangeDays } from "../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { getRangeDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
 
 // Tested through the `/` route, as the page uses it; each test needs seconds on a loaded runner.
 vi.setConfig({ testTimeout: 30_000 });
+
+/** The table rows holding an event, which hold one cell's content for each column. */
+function eventRows(): HTMLElement[] {
+  return [
+    ...new Set(
+      screen
+        .queryAllByTestId("event-database")
+        .flatMap((cell) => cell.closest("tr") ?? []),
+    ),
+  ];
+}
 
 /**
  * The link of a table grouped by year, then month, over March 2026, with the groups it holds open.
@@ -56,7 +67,7 @@ async function readEventNames(): Promise<string[]> {
 
   await screen.findAllByTestId("event-database");
 
-  return screen.getAllByTestId("event-database").map((row) => row.textContent);
+  return eventRows().map((row) => row.textContent);
 }
 
 /**
@@ -145,7 +156,7 @@ describe("table layout", () => {
       const { eventPages, groupPages } = readServedApi().requests;
 
       expect(header.getAttribute("aria-expanded")).toBe("false");
-      expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
+      expect(eventRows()).toHaveLength(0);
       expect(
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
@@ -260,7 +271,7 @@ describe("table layout", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
       await waitFor(() => {
-        expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
+        expect(eventRows()).toHaveLength(0);
       });
       await within(table).findAllByRole("button", { expanded: false });
 
@@ -368,7 +379,7 @@ describe("table layout", () => {
         depth: 1,
         parents: [year],
       });
-      expect(screen.queryAllByTestId("event-database")).toHaveLength(0);
+      expect(eventRows()).toHaveLength(0);
     });
 
     it("offers a Retry when a group's children could not be read, and Retry reads them", async () => {
@@ -406,12 +417,12 @@ describe("table layout", () => {
 
       const more = await screen.findByTestId("table-more-row");
 
-      expect(screen.getAllByTestId("event-database")).toHaveLength(100);
+      expect(eventRows()).toHaveLength(100);
 
       fireEvent.click(within(more).getByRole("button"));
 
       await waitFor(() => {
-        expect(screen.getAllByTestId("event-database")).toHaveLength(
+        expect(eventRows()).toHaveLength(
           // The four fixture events that overlap March, and the busy ones.
           4 + 120,
         );
@@ -435,7 +446,7 @@ describe("table layout", () => {
       });
       expect(
         screen
-          .getAllByTestId("table-name-cell")
+          .getAllByTestId("table-name-pill")
           .some((cell) => cell.getAttribute("style") !== null),
       ).toBe(true);
     });

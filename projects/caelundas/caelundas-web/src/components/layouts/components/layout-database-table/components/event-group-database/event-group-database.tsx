@@ -1,7 +1,5 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TableCell, TableRow } from "@codebase/presentation";
-
 import { TagLead } from "../../../tag-lead/tag-lead";
 import { useTableGroupRow } from "../../hooks/use-table-group-row/use-table-group-row";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
@@ -14,10 +12,14 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A group row's data, columns, zone, and open-close handler. */
+/** A group's data, the column to show, and open-close handler. */
 export interface EventGroupDatabaseProperties {
   className?: string;
-  columns: readonly TableColumn[];
+  column: TableColumn;
+  /**
+   * The column's place in the table, which picks its count.
+   */
+  index: number;
   levelIcons?: readonly (string | undefined)[] | undefined;
   /**
    * Colors by group id; absent when colors are off.
@@ -30,14 +32,15 @@ export interface EventGroupDatabaseProperties {
 // 🧩 Component
 
 /**
- * Renders a group as a row with a cell per column: its pill in the group column, the API's distinct-value count in the rest.
+ * Renders what a column shows of a group, in a cell of its row.
  */
 export function EventGroupDatabase(
   properties: Readonly<EventGroupDatabaseProperties>,
 ): ReactNode {
   const {
     className,
-    columns,
+    column,
+    index,
     levelIcons = [],
     nodeColors,
     onToggle,
@@ -45,8 +48,7 @@ export function EventGroupDatabase(
   } = properties;
 
   // 🪝 Hooks
-  const { getGroupHeight, getGroupIndent, getGroupTint, getGroupTop } =
-    useTableGroupRow();
+  const { getGroupIndent, getGroupTint } = useTableGroupRow();
 
   // 🏗 Setup
   const Chevron = row.expanded ? ChevronDown : ChevronRight;
@@ -59,49 +61,40 @@ export function EventGroupDatabase(
 
   // 🎨 Markup
   return (
-    <TableRow
-      className={`sticky z-[5] hover:bg-transparent has-aria-expanded:bg-transparent ${className ?? ""}`}
-      data-depth={row.depth}
+    <div
+      className={className}
       data-testid="event-group-database"
-      style={{ height: getGroupHeight(), top: getGroupTop(row.depth) }}
     >
-      {columns.map((column, index) => (
-        <TableCell
-          key={column.id}
-          className="py-0"
+      {column.kind === "group" ? (
+        <button
+          aria-expanded={row.expanded}
+          className={`${PILL_CLASS_NAME} cursor-pointer text-sm font-medium`}
+          onClick={() => {
+            onToggle?.(row.id);
+          }}
+          style={{
+            ...getGroupTint(nodeColors, row.node),
+            marginLeft: getGroupIndent(row.depth),
+          }}
+          type="button"
         >
-          {column.kind === "group" ? (
-            <button
-              aria-expanded={row.expanded}
-              className={`${PILL_CLASS_NAME} cursor-pointer text-sm font-medium`}
-              onClick={() => {
-                onToggle?.(row.id);
-              }}
-              style={{
-                ...getGroupTint(nodeColors, row.node),
-                marginLeft: getGroupIndent(row.depth),
-              }}
-              type="button"
-            >
-              <Chevron aria-hidden="true" />
-              <TagLead
-                icon={levelIcons[row.node.level]}
-                id={row.node.key ?? undefined}
-                label={row.node.label}
-              />
-              {row.node.label}
-            </button>
-          ) : null}
-          {column.kind !== "group" && (row.columnCounts[index] ?? 0) > 0 ? (
-            <span
-              className={`${PILL_CLASS_NAME} text-xs`}
-              data-testid="table-group-count"
-            >
-              {row.columnCounts[index]} distinct
-            </span>
-          ) : null}
-        </TableCell>
-      ))}
-    </TableRow>
+          <Chevron aria-hidden="true" />
+          <TagLead
+            icon={levelIcons[row.node.level]}
+            id={row.node.key ?? undefined}
+            label={row.node.label}
+          />
+          {row.node.label}
+        </button>
+      ) : null}
+      {column.kind !== "group" && (row.columnCounts[index] ?? 0) > 0 ? (
+        <span
+          className={`${PILL_CLASS_NAME} text-xs`}
+          data-testid="table-group-count"
+        >
+          {row.columnCounts[index]} distinct
+        </span>
+      ) : null}
+    </div>
   );
 }

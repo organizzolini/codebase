@@ -1,19 +1,20 @@
 import { use } from "react";
 
-import { toBlockPlace } from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { toBlockPlace } from "../../../../../../../../hooks/use-open-query/open-places.utilities";
+import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { toKeyedGroups } from "../../../event-group-tree/event-group-tree.utilities";
+import { GROUP_BLOCK_CLASS_NAME } from "../../event-group-calendar.constants";
 import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group-calendar-card";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarGroupReference } from "../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../../../../../hooks/use-group-query/event-groups.types";
+import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -47,7 +48,7 @@ export function EventGroupCalendarBlock(
   properties: Readonly<EventGroupCalendarBlockProperties>,
 ): ReactNode {
   const {
-    className,
+    className = GROUP_BLOCK_CLASS_NAME,
     expanded,
     fields,
     group,
@@ -89,7 +90,7 @@ export function EventGroupCalendarBlock(
   // 🎨 Markup
   return (
     <div
-      className={`h-full w-full bg-inherit ${className ?? ""}`}
+      className={className}
       data-group-block={expanded ? "open" : "closed"}
       data-testid="event-group-calendar-block"
     >

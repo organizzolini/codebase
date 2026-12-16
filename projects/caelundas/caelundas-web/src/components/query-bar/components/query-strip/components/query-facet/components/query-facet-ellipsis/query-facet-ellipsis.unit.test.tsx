@@ -12,7 +12,7 @@ describe(QueryFacetEllipsis, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-facet-ellipsis").className).toContain(
+    expect(screen.getByTestId("query-facet-ellipsis").className).toBe(
       "query-facet-ellipsis",
     );
   });
@@ -32,7 +32,7 @@ describe(QueryFacetEllipsis, () => {
         onRemove={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByTestId("query-facet-ellipsis"));
+    fireEvent.click(screen.getByRole("button", { name: "Planet options" }));
 
     await expect(screen.findByText("Remove")).resolves.toBeDefined();
     expect(screen.getByText("Move left")).toBeDefined();
@@ -47,7 +47,7 @@ describe(QueryFacetEllipsis, () => {
         onRemove={onRemove}
       />,
     );
-    fireEvent.click(screen.getByTestId("query-facet-ellipsis"));
+    fireEvent.click(screen.getByRole("button", { name: "Planet options" }));
     fireEvent.click(await screen.findByText("Remove"));
 
     expect(onRemove).toHaveBeenCalledExactlyOnceWith();
@@ -55,7 +55,7 @@ describe(QueryFacetEllipsis, () => {
 
   it("disables an option with no handler", async () => {
     render(<QueryFacetEllipsis label="Planet" />);
-    fireEvent.click(screen.getByTestId("query-facet-ellipsis"));
+    fireEvent.click(screen.getByRole("button", { name: "Planet options" }));
 
     const label = await screen.findByText("Remove");
     const remove = label.closest("[role=menuitem]");

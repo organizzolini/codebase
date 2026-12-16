@@ -1,6 +1,6 @@
-import type { EventFilterQuery } from "../../../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../use-filter-query/event-filters.types";
+import type { EventGroupField } from "../../event-groups.types";
 
 // 🏷️ Types
 

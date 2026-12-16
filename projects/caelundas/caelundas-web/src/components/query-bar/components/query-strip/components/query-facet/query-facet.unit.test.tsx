@@ -12,9 +12,7 @@ describe(QueryFacet, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-facet").className).toContain(
-      "query-facet",
-    );
+    expect(screen.getByTestId("query-facet").className).toBe("query-facet");
   });
 
   it("shows its button with no ellipsis by default", () => {

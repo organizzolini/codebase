@@ -6,6 +6,21 @@ import { useExpandAllAnswer } from "./use-expand-all-answer";
 import type { ExpansionRequest } from "../../../../use-layout-group-expansion.types";
 
 describe(useExpandAllAnswer, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useExpandAllAnswer({
+        expandAll: vi
+          .fn<(parent: string, depth: number) => Promise<string[]>>()
+          .mockResolvedValue([]),
+        expansion: null,
+        levelCount: 0,
+        open: vi.fn<(ids: readonly string[]) => void>(),
+      }),
+    );
+
+    expect(result.current).toStrictEqual({});
+  });
+
   it("asks once, with the depth of every level beneath the top, and opens the ids of the asked levels", async () => {
     const expandAll = vi
       .fn<(parent: string, depth: number) => Promise<string[]>>()

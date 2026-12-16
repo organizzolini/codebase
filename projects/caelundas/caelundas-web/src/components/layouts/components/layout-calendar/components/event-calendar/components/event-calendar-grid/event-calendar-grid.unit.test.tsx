@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { EventCalendarGrid } from "./event-calendar-grid";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const RECORD: CalendarEventRecord = {
   color: null,
@@ -28,7 +28,7 @@ describe(EventCalendarGrid, () => {
       />,
     );
 
-    expect(screen.getByTestId("calendar-grid-event").className).toBe(
+    expect(screen.getByTestId("event-calendar-grid").className).toBe(
       "event-calendar-grid",
     );
   });

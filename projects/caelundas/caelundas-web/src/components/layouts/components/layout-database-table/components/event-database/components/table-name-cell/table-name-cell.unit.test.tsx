@@ -5,7 +5,7 @@ import { CalendarSymbolsContext } from "../../../../../event-glyphs/calendar-sym
 
 import { TableNameCell } from "./table-name-cell";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const SYMBOLIC: CalendarEventRecord = {
@@ -30,10 +30,15 @@ describe(TableNameCell, () => {
       />,
     );
 
-    expect(screen.getByTestId("table-name-cell").className).toContain(
+    expect(screen.getByTestId("table-name-cell").className).toBe(
       "table-name-cell",
     );
-    expect(screen.getByTestId("table-name-cell").className).toContain(
+  });
+
+  it("draws the name as an opaque pill", () => {
+    render(<TableNameCell record={SYMBOLIC} />);
+
+    expect(screen.getByTestId("table-name-pill").className).toContain(
       "bg-background",
     );
   });
@@ -65,7 +70,7 @@ describe(TableNameCell, () => {
   it("tints the pill in the event's color, with no dot or border", () => {
     render(<TableNameCell record={{ ...SYMBOLIC, color: "#b91c1c" }} />);
 
-    const cell = screen.getByTestId("table-name-cell");
+    const cell = screen.getByTestId("table-name-pill");
 
     expect(cell.getAttribute("style")).not.toBeNull();
     expect(cell.style.borderLeftColor).toBe("");
@@ -76,7 +81,7 @@ describe(TableNameCell, () => {
     render(<TableNameCell record={SYMBOLIC} />);
 
     expect(
-      screen.getByTestId("table-name-cell").getAttribute("style"),
+      screen.getByTestId("table-name-pill").getAttribute("style"),
     ).toBeNull();
   });
 

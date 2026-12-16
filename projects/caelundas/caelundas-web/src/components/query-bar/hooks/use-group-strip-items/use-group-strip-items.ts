@@ -1,6 +1,6 @@
+import { ALL_TAGS_FIELD } from "../../../../hooks/use-group-query/event-groups.constants";
 import { ZODIAC_DIMENSIONS } from "../../../layouts/components/event-menu/event-menu.constants";
 import { TAG_FOLDER } from "../../components/filter-strip/hooks/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader.constants";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/components/event-group-model/event-group-fields.constants";
 import { SHARED_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";

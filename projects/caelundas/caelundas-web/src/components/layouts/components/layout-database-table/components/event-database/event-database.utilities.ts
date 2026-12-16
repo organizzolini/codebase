@@ -10,7 +10,7 @@ export function areEventRowsEqual(
   next: Readonly<EventRowComparison>,
 ): boolean {
   return (
-    previous.columns === next.columns &&
+    previous.column === next.column &&
     previous.timeZone === next.timeZone &&
     previous.row.depth === next.row.depth &&
     previous.row.position === next.row.position &&

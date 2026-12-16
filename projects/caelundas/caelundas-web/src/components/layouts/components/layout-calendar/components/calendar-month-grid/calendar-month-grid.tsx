@@ -1,9 +1,9 @@
 import { use, useMemo } from "react";
 
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
+import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
-import { toKeyedGroups } from "../event-group-tree/event-group-tree.utilities";
 import {
   MONTH_CLASS_NAME,
   NO_BANDED,
@@ -15,7 +15,7 @@ import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-mon
 import { useMonthBands } from "./hooks/use-month-bands/use-month-bands";
 import { useMonth } from "./hooks/use-month/use-month";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { BandedGroups } from "../../layout-calendar.types";
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../time-label/time-label.types";

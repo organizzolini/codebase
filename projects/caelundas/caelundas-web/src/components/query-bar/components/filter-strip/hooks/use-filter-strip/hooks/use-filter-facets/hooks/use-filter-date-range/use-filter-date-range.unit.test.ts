@@ -11,7 +11,7 @@ import { useFilterValue } from "../../../use-filter-value/use-filter-value";
 
 import { useFilterDateRange } from "./use-filter-date-range";
 
-import type { EventFilterQuery } from "../../../../../../components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type { FilterDateRange } from "../../../../../../filter-strip.types";
 
 const { createDateFacet, createWeekdayMenu } = renderHook(() =>

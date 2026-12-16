@@ -1,15 +1,18 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 
 import { SortStrip } from "./sort-strip";
 
-import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
+import type { UrlSort } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { StripFold } from "../query-strip/query-strip.types";
 
 const FACETS = [
@@ -57,12 +60,15 @@ describe(SortStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <SortStrip
         className="sort-strip"
         layout="timeline"
       />,
+      { wrapper },
     );
+    await screen.findByTestId("sort-strip");
 
     expect(screen.getByTestId("sort-strip").className).toBe("sort-strip");
   });

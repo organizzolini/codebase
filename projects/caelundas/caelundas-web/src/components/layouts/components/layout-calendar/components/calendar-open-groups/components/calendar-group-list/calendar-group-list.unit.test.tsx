@@ -21,7 +21,7 @@ describe(CalendarGroupList, () => {
       />,
     );
 
-    expect(screen.getByTestId("calendar-group-list").className).toContain(
+    expect(screen.getByTestId("calendar-group-list").className).toBe(
       "calendar-group-list",
     );
   });
@@ -34,7 +34,7 @@ describe(CalendarGroupList, () => {
       />,
     );
 
-    const list = screen.getByTestId("calendar-group-list");
+    const list = screen.getByRole("list");
 
     expect(list.className).toContain("flex-wrap");
     expect(list.className).not.toContain("flex-col");

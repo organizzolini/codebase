@@ -23,17 +23,17 @@ import type {
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
 import type {
+  CalendarEventRecord,
+  PageData,
+  PageQuery,
+} from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventFilterQuery } from "../../hooks/use-filter-query/event-filters.types";
+import type {
   LayoutName,
   TimelineScale,
 } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { DateRangeValue } from "../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { EventFilterQuery } from "../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../query-bar/components/filter-strip/filter-strip.types";
-import type {
-  PageData,
-  PageQuery,
-} from "../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";

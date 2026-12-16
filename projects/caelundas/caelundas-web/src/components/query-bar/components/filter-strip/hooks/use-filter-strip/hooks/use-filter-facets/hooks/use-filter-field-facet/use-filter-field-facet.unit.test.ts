@@ -11,7 +11,7 @@ import { useFilterFieldFacet } from "./use-filter-field-facet";
 import type {
   EventFilterField,
   EventFilterNode,
-} from "../../../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
 
 const WEEKDAY: Pick<EventFilterField, "defaultOperator" | "id"> = {
   defaultOperator: "is_any_of",

@@ -1,17 +1,17 @@
 import { useCallback } from "react";
 
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
-import { COLOR_PALETTE } from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
+import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
 import type {
   ColorLegendEntry,
   LevelPainter,
   PaintContext,
-} from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../calendar-color-schemes.types";
 import type { UsePaintNodeResult } from "../use-paint-node/use-paint-node.types";
 import type { UseTagOptionResult } from "../use-tag-option/use-tag-option.types";
 import type { UsePaintTagRootsResult } from "./use-paint-tag-roots.types";

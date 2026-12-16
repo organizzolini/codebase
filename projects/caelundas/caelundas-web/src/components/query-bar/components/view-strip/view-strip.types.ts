@@ -1,8 +1,18 @@
-import type { EventGroupLevelInput } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { UrlSort } from "../query-data/components/data-search/calendar-search.schemas";
+import type {
+  EventGroupLevelInput,
+  ViewFieldsFragment,
+} from "../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
+import type { UrlSort } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 // 🏷️ Types
+
+/**
+ * A view with its filter as the client's tree.
+ */
+export type ResolvedView = Omit<ViewFieldsFragment, "filter"> & {
+  filter: EventFilterQuery;
+};
 
 /**
  * One thing the View list offers.

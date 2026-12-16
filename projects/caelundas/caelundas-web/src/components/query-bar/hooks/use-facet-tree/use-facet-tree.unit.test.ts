@@ -7,7 +7,7 @@ import {
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../testing/calendar/calendar-facets";
-import { ALL_TAGS_FIELD } from "../../components/group-strip/components/event-group-model/event-group-fields.constants";
+import { ALL_TAGS_FIELD } from "../../../../hooks/use-group-query/event-groups.constants";
 
 import { useFacetTree } from "./use-facet-tree";
 

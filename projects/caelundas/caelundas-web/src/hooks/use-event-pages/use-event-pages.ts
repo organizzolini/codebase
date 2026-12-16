@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { describeEmptiness } from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+import { describeEmptiness } from "../use-grouped-emptiness/calendar-loader.utilities";
 
 import { usePageReaders } from "./hooks/use-page-readers/use-page-readers";
 import { NOTHING_FOLLOWED } from "./use-event-pages.constants";

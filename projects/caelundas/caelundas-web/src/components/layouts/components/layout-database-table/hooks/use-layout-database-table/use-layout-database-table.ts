@@ -2,7 +2,6 @@ import { useLayoutEffect, useMemo, useRef as useReference } from "react";
 
 import { useRangeNavigation } from "../../../../hooks/use-range-navigation/use-range-navigation";
 import { useTableGroupRow } from "../use-table-group-row/use-table-group-row";
-import { useTable } from "../use-table/use-table";
 
 import { useTableSticky } from "./hooks/use-table-sticky/use-table-sticky";
 
@@ -36,7 +35,6 @@ export function useLayoutDatabaseTable(
   // 🪝 Hooks
   const { createRowColors } = useTableGroupRow();
   const { clipUnderStickyStack } = useTableSticky();
-  const { getTableWidth } = useTable();
   useRangeNavigation({
     anchor,
     lastDay,
@@ -52,7 +50,6 @@ export function useLayoutDatabaseTable(
   // 🏗 Setup
   const headReference = useReference<HTMLDivElement>(null);
   const bodyReference = useReference<HTMLDivElement>(null);
-  const tableStyle = { width: getTableWidth(columns) };
 
   // 💪 Handlers
   const syncScroll = (event: UIEvent<HTMLDivElement>): void => {
@@ -75,6 +72,5 @@ export function useLayoutDatabaseTable(
     headReference,
     nodeColors,
     syncScroll,
-    tableStyle,
   };
 }

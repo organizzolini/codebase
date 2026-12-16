@@ -20,7 +20,9 @@ function controls(): UseSkyfieldControlsResult {
 
 describe(useSkyfieldControls, () => {
   it("returns its result", () => {
-    expect(controls()).toStrictEqual({
+    const { result } = renderHook(() => useSkyfieldControls());
+
+    expect(result.current).toStrictEqual({
       listShownFigures: expect.any(Function),
       roundToStep: expect.any(Function),
       toConstellationsChange: expect.any(Function),

@@ -4,6 +4,22 @@ import { describe, expect, it, vi } from "vitest";
 import { MetricsPending } from "./metrics-pending";
 
 describe(MetricsPending, () => {
+  it("applies its class name", () => {
+    render(
+      <MetricsPending
+        className="metrics-pending"
+        error={undefined}
+        layout="charts"
+        onRetry={vi.fn<() => void>()}
+        isLoading
+      />,
+    );
+
+    expect(screen.getByTestId("metrics-pending").className).toBe(
+      "metrics-pending",
+    );
+  });
+
   it("draws the skeleton of the Charts, named by what it announces, while loading", () => {
     render(
       <MetricsPending
@@ -57,7 +73,7 @@ describe(MetricsPending, () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("region")).toBeNull();
     expect(
-      screen.getByTestId("layout-database-metrics").getAttribute("aria-busy"),
+      screen.getByTestId("metrics-pending").getAttribute("aria-busy"),
     ).toBe("false");
   });
 });

@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef as useReference } from "react";
 
 import { listLoadedGroups } from "../../../../../use-group-levels/use-group-levels.utilities";
 
-import type { UseGroupRegistrationProperties } from "./use-group-registration.types";
+import type {
+  UseGroupRegistrationProperties,
+  UseGroupRegistrationResult,
+} from "./use-group-registration.types";
 
 // 🧩 Hook
 
@@ -11,7 +14,7 @@ import type { UseGroupRegistrationProperties } from "./use-group-registration.ty
  */
 export function useGroupRegistration(
   properties: Readonly<UseGroupRegistrationProperties>,
-): void {
+): UseGroupRegistrationResult {
   const { dispatch, groups, query } = properties;
 
   // 🪝 Hooks
@@ -35,4 +38,7 @@ export function useGroupRegistration(
       type: isSameData ? "register" : "reset",
     });
   }, [dispatch, ids, levels, queryKey, seenKey]);
+
+  // 🎁 Result
+  return {};
 }

@@ -2,7 +2,7 @@ import { EventMenu } from "../../../../../event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -45,27 +45,33 @@ export function EventCalendarGrid(
   // 🎨 Markup
   // A block's clipped side is squared off by the surface classes, which read this marker.
   return (
-    <EventMenu
-      event={event}
-      triggerClassName="relative block h-full w-full min-w-0"
+    <div
+      className={className}
+      data-testid="event-calendar-grid"
+      style={{ display: "contents" }}
     >
-      <span
-        className={className ?? "block h-full w-full min-w-0"}
-        data-edge={edge}
-        data-testid="calendar-grid-event"
+      <EventMenu
+        event={event}
+        triggerClassName="relative block h-full w-full min-w-0"
       >
-        {/* The label stays at the top of the visible part of a tall block, until the block's end pushes it out. */}
         <span
-          className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
-          data-testid="calendar-grid-event-label"
+          className="block h-full w-full min-w-0"
+          data-edge={edge}
+          data-testid="calendar-grid-event"
         >
-          <EventPill
-            description={description}
-            event={event}
-          />
+          {/* The label stays at the top of the visible part of a tall block, until the block's end pushes it out. */}
+          <span
+            className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
+            data-testid="calendar-grid-event-label"
+          >
+            <EventPill
+              description={description}
+              event={event}
+            />
+          </span>
+          <EventHoverOverlay event={event} />
         </span>
-        <EventHoverOverlay event={event} />
-      </span>
-    </EventMenu>
+      </EventMenu>
+    </div>
   );
 }

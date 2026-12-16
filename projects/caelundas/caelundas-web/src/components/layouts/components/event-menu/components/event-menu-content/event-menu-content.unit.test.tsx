@@ -10,7 +10,28 @@ import {
 
 import { EventMenuContent } from "./event-menu-content";
 
+import type { ReactNode } from "react";
+
+function OpenMenu({ children }: Readonly<{ children?: ReactNode }>): ReactNode {
+  return <ContextMenu open>{children}</ContextMenu>;
+}
+
 describe(EventMenuContent, () => {
+  it("applies its class name", () => {
+    render(
+      <EventMenuContent
+        className="event-menu-content"
+        event={QUERY_EVENT}
+        query={createQueryValue()}
+      />,
+      { wrapper: OpenMenu },
+    );
+
+    expect(screen.getByTestId("event-menu-content").className).toBe(
+      "event-menu-content",
+    );
+  });
+
   it("lists the three submenus of an event", () => {
     render(
       <ContextMenu open>

@@ -43,16 +43,31 @@ function createProperties(
   };
 }
 
+/** Gives the band the layout's shared groups. */
+function GroupsWrapper({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return (
+    <CalendarGroupsHarness
+      grouping={GROUPING}
+      groups={[]}
+    >
+      {children}
+    </CalendarGroupsHarness>
+  );
+}
+
 describe(CalendarMonthBand, () => {
   it("applies its class name", () => {
     render(
-      <Band
+      <CalendarMonthBand
         {...createProperties()}
         className="calendar-month-band"
       />,
+      { wrapper: GroupsWrapper },
     );
 
-    expect(screen.getByTestId("calendar-all-month-bar").className).toContain(
+    expect(screen.getByTestId("calendar-month-band").className).toBe(
       "calendar-month-band",
     );
   });

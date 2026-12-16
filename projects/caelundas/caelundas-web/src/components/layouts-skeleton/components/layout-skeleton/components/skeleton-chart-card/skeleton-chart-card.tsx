@@ -24,7 +24,10 @@ export interface SkeletonChartCardProperties {
 export function SkeletonChartCard(
   properties: Readonly<SkeletonChartCardProperties>,
 ): ReactNode {
-  const { className, columns } = properties;
+  const {
+    className = "flex min-w-0 flex-col gap-2 rounded-lg border p-3",
+    columns,
+  } = properties;
 
   // 🪝 Hooks
   const { keys: tickKeys } = useListKeys("tick", TICK_COUNT);
@@ -41,7 +44,7 @@ export function SkeletonChartCard(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-w-0 flex-col gap-2 rounded-lg border p-3 ${className ?? ""}`}
+      className={className}
       data-testid="skeleton-chart-card"
     >
       <div className="flex items-center justify-between gap-2">

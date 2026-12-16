@@ -5,7 +5,7 @@ import { getMetric } from "../../../../../../../../../../../testing/metrics/metr
 
 import { TotalsGroupList } from "./totals-group-list";
 
-import type { MetricGroup } from "../../../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TotalsGroupListProperties } from "./totals-group-list";
 
 function createGroup(
@@ -53,7 +53,7 @@ describe(TotalsGroupList, () => {
       />,
     );
 
-    expect(screen.getByTestId("totals-group-list").className).toContain(
+    expect(screen.getByTestId("totals-group-list").className).toBe(
       "totals-group-list",
     );
   });
@@ -74,7 +74,7 @@ describe(TotalsGroupList, () => {
     const lists = screen.getAllByTestId("totals-group-list");
 
     expect(lists).toHaveLength(2);
-    expect(lists[0]?.className).toContain("outer");
+    expect(lists[0]?.className).toBe("outer");
     expect(lists[1]?.className).not.toContain("outer");
   });
 
@@ -196,7 +196,7 @@ describe(TotalsGroupList, () => {
     render(<TotalsGroupList {...createProperties()} />);
 
     expect(screen.getByRole("list").className).toContain("grid-cols-1");
-    expect(screen.getByTestId("totals-group-list").className).toContain(
+    expect(screen.getByRole("list").parentElement?.className).toContain(
       "@container",
     );
   });

@@ -12,6 +12,7 @@ import { queueRead, settle } from "./use-open-group-loader.utilities";
 import type {
   Asked,
   OpenGroupLoaderInput,
+  UseOpenGroupLoaderResult,
 } from "./use-open-group-loader.types";
 
 // 🧩 Hook
@@ -21,7 +22,7 @@ import type {
  */
 export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,
-): void {
+): UseOpenGroupLoaderResult {
   // 🪝 Hooks
   const asked = useReference<Asked>({
     claimed: new Set<string>(),
@@ -123,4 +124,5 @@ export function useOpenGroupLoader(
   }, [clear, fail, key, latest, openKey, readEvents, readLevels, store]);
 
   // 🎁 Result
+  return {};
 }

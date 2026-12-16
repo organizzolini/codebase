@@ -29,7 +29,9 @@ export interface LayoutDatabaseTableSkeletonProperties {
 export function LayoutDatabaseTableSkeleton(
   properties: Readonly<LayoutDatabaseTableSkeletonProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const {
+    className = `flex min-h-0 flex-1 flex-col overflow-hidden border-t ${REDUCED_MOTION}`,
+  } = properties;
 
   // 🪝 Hooks
   const { keys: rowKeys } = useListKeys("row", TABLE_ROWS.length);
@@ -46,7 +48,7 @@ export function LayoutDatabaseTableSkeleton(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col overflow-hidden border-t ${REDUCED_MOTION} ${className ?? ""}`}
+      className={className}
       data-testid="layout-database-table-skeleton"
     >
       <div className="w-full min-w-[64rem]">

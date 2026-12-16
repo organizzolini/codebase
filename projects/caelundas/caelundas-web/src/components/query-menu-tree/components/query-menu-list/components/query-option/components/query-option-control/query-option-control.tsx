@@ -47,34 +47,31 @@ export function QueryOptionControl(
   }
 
   // 🎨 Markup
-  if (control.onToggle === undefined) {
-    return (
-      <span
-        className={className}
-        data-testid="query-option-control"
-      >
+  return (
+    <div
+      className={className}
+      data-testid="query-option-control"
+    >
+      {control.onToggle === undefined ? (
         <StateBox
           radio={control.isRadio}
           state={control.state}
         />
-      </span>
-    );
-  }
-
-  return (
-    <button
-      aria-checked={control.state === "checked"}
-      aria-label={name}
-      className={className}
-      data-testid="query-option-control"
-      onClick={handleClick}
-      role={control.isRadio ? "radio" : "checkbox"}
-      type="button"
-    >
-      <StateBox
-        radio={control.isRadio}
-        state={control.state}
-      />
-    </button>
+      ) : (
+        <button
+          aria-checked={control.state === "checked"}
+          aria-label={name}
+          className="flex items-center"
+          onClick={handleClick}
+          role={control.isRadio ? "radio" : "checkbox"}
+          type="button"
+        >
+          <StateBox
+            radio={control.isRadio}
+            state={control.state}
+          />
+        </button>
+      )}
+    </div>
   );
 }

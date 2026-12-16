@@ -1,8 +1,10 @@
 import { useCallback } from "react";
 
 import type { EventLabel } from "../../../../../../hooks/use-event-label/use-event-label.types";
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {
   PendingGroup,

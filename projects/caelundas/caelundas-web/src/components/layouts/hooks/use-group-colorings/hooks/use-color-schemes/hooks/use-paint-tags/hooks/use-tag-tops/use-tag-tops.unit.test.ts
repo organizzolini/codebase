@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useTagTops } from "./use-tag-tops";
 
-import type { TagNode } from "../../../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { TagNode } from "../../../../../../calendar-color-schemes.types";
 
 const FIELD = {
   id: "tag",

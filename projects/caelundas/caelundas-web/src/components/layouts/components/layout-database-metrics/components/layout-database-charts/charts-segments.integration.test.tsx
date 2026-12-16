@@ -41,7 +41,7 @@ function findPieces(): Element[] {
  */
 function readBars(): string[] {
   return within(screen.getByTestId("metric-chart"))
-    .getAllByTestId("chart-bar")
+    .getAllByTestId("chart-bar-row")
     .map((bar) => bar.textContent);
 }
 

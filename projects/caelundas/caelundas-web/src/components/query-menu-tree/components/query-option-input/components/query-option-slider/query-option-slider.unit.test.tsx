@@ -36,6 +36,20 @@ function readVariantSelector(element: Element, utility: string): string {
 }
 
 describe(QueryOptionSlider, () => {
+  it("applies its class name", () => {
+    render(
+      <QueryOptionSlider
+        className="query-option-slider"
+        input={INPUT}
+        name="Opacity"
+      />,
+    );
+
+    expect(screen.getByTestId("query-option-slider").className).toBe(
+      "query-option-slider",
+    );
+  });
+
   it("sizes the slider by the attributes the installed base-ui emits, so it is not 0 by 0", () => {
     render(
       <QueryOptionSlider

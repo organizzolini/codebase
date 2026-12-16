@@ -3,8 +3,8 @@ import type {
   FacetValueFieldsFragment,
   SortDirection,
 } from "../../../../graphql/generated/operations";
-import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
+import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 

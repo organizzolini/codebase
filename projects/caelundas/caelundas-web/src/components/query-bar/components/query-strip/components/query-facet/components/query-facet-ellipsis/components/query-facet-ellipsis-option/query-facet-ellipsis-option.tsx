@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 /** The option: its icon, label, and what pressing does. */
 export interface QueryFacetEllipsisOptionProperties {
-  className?: string | undefined;
+  className?: string;
   option: QueryFacetEllipsisOptionModel;
 }
 
@@ -19,7 +19,7 @@ export interface QueryFacetEllipsisOptionProperties {
 export function QueryFacetEllipsisOption(
   properties: Readonly<QueryFacetEllipsisOptionProperties>,
 ): ReactNode {
-  const { className, option } = properties;
+  const { className = "contents", option } = properties;
   const { disabled, Icon, label, onSelect } = option;
 
   // 🪝 Hooks
@@ -37,14 +37,17 @@ export function QueryFacetEllipsisOption(
 
   // 🎨 Markup
   return (
-    <DropdownMenuItem
+    <div
       className={className}
       data-testid="query-facet-ellipsis-option"
-      disabled={disabled}
-      onClick={handleClick}
     >
-      <Icon aria-hidden="true" />
-      {label}
-    </DropdownMenuItem>
+      <DropdownMenuItem
+        disabled={disabled}
+        onClick={handleClick}
+      >
+        <Icon aria-hidden="true" />
+        {label}
+      </DropdownMenuItem>
+    </div>
   );
 }

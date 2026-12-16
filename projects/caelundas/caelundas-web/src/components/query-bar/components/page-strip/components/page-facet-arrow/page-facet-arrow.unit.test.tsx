@@ -12,7 +12,7 @@ describe(PageFacetArrow, () => {
       />,
     );
 
-    expect(screen.getByTestId("page-facet-arrow").className).toContain(
+    expect(screen.getByTestId("page-facet-arrow").className).toBe(
       "page-facet-arrow",
     );
   });

@@ -6,7 +6,7 @@ import { CalendarSymbolsContext } from "../../../../../event-glyphs/calendar-sym
 import { EventGlyphs } from "../../../../../event-glyphs/event-glyphs";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -43,24 +43,29 @@ export function TableNameCell(
 
   // 🎨 Markup
   return (
-    <span
-      className={`${PILL_CLASS_NAME} ${className ?? ""}`}
+    <div
+      className={className}
       data-testid="table-name-cell"
-      style={getNameTint(record.color)}
     >
-      {glyphs === name ? null : (
-        <span className="shrink-0 text-[1.25em] leading-none">
-          {symbols === "glyphs" ? (
-            <EventGlyphs
-              glyphs={glyphs}
-              name={name}
-            />
-          ) : (
-            glyphs
-          )}
-        </span>
-      )}
-      <span>{name}</span>
-    </span>
+      <span
+        className={PILL_CLASS_NAME}
+        data-testid="table-name-pill"
+        style={getNameTint(record.color)}
+      >
+        {glyphs === name ? null : (
+          <span className="shrink-0 text-[1.25em] leading-none">
+            {symbols === "glyphs" ? (
+              <EventGlyphs
+                glyphs={glyphs}
+                name={name}
+              />
+            ) : (
+              glyphs
+            )}
+          </span>
+        )}
+        <span>{name}</span>
+      </span>
+    </div>
   );
 }

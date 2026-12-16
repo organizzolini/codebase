@@ -6,8 +6,8 @@ import {
   MINUTE_MILLISECONDS,
 } from "../../../use-layout-calendar-clusters/calendar-clusters.constants";
 
-import type { CalendarGroupReference } from "../../../../../../../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 import type { MergeTally, UseMergeRunsResult } from "./use-merge-runs.types";
 

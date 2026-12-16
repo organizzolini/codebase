@@ -35,7 +35,13 @@ export interface QueryOptionEllipsisOptionProperties {
 export function QueryOptionEllipsisOption(
   properties: Readonly<QueryOptionEllipsisOptionProperties>,
 ): ReactNode {
-  const { className, onSelect, relation, state, verb } = properties;
+  const {
+    className = "contents",
+    onSelect,
+    relation,
+    state,
+    verb,
+  } = properties;
 
   // 🪝 Hooks
   const { toAriaChecked, toNodeMenuLabel } = useNodeMenu();
@@ -56,16 +62,20 @@ export function QueryOptionEllipsisOption(
 
   // 🎨 Markup
   return (
-    <DropdownMenuItem
-      aria-checked={toAriaChecked(state)}
-      className={className ?? (indented ? "ms-6" : "")}
+    <div
+      className={className}
       data-testid="query-option-ellipsis-option"
-      onClick={handleClick}
-      role="menuitemcheckbox"
     >
-      <StateBox state={state} />
-      {icon}
-      {toNodeMenuLabel(verb, relation)}
-    </DropdownMenuItem>
+      <DropdownMenuItem
+        aria-checked={toAriaChecked(state)}
+        className={indented ? "ms-6" : ""}
+        onClick={handleClick}
+        role="menuitemcheckbox"
+      >
+        <StateBox state={state} />
+        {icon}
+        {toNodeMenuLabel(verb, relation)}
+      </DropdownMenuItem>
+    </div>
   );
 }

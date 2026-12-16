@@ -1,10 +1,10 @@
 import { use, useCallback, useMemo, useReducer } from "react";
 
-import { useLayoutGroupsState } from "../../../../../layouts/components/layout-database-table/hooks/use-layout-groups-state/use-layout-groups-state";
 import {
   listReadGroups,
   readOpenEntry,
-} from "../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+} from "../../../../../../hooks/use-open-query/open-places.utilities";
+import { useLayoutGroupsState } from "../../../../../layouts/components/layout-database-table/hooks/use-layout-groups-state/use-layout-groups-state";
 import {
   INITIAL_LAYOUT_GROUPS,
   LayoutGroupsContext,
@@ -66,8 +66,5 @@ export function useLayoutOpen(hasDays = false): UseLayoutOpenResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return useMemo(
-    () => ({ dispatch, open, prune, read, state }),
-    [dispatch, open, prune, read, state],
-  );
+  return { dispatch, open, prune, read, state };
 }

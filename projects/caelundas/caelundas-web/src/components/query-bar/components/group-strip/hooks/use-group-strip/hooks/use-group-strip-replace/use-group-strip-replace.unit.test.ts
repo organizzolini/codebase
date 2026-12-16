@@ -6,8 +6,8 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../query-data/components/data-search/calendar-search.utilities";
-import { ALL_TAGS_FIELD } from "../../../../components/event-group-model/event-group-fields.constants";
+import { ALL_TAGS_FIELD } from "../../../../../../../../hooks/use-group-query/event-groups.constants";
+import { createEventGroupFields } from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useGroupStripReplace } from "./use-group-strip-replace";
 

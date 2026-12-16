@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { describeEmptiness } from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+import { describeEmptiness } from "./calendar-loader.utilities";
 
-import type { PageData } from "../../components/query-bar/components/query-data/components/data-api/events-api.types";
-import type { EmptinessContext } from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
+import type { PageData } from "../use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EmptinessContext } from "./calendar-loader.types";
 import type {
   GroupedEmptiness,
   UseGroupedEmptinessResult,

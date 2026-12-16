@@ -8,8 +8,8 @@ import { TagLead } from "../../components/tag-lead/tag-lead";
 import { useNameTint } from "../use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../use-name-tint/use-name-tint.constants";
 
-import type { CalendarGroupReference } from "../../../query-bar/components/query-data/components/data-groups/calendar-groups.types";
 import type { PillProperties } from "../../components/pill/pill";
+import type { CalendarGroupReference } from "./calendar-groups.types";
 import type { GroupPillOptions, UsePillResult } from "./use-pill.types";
 
 // 🧩 Hook

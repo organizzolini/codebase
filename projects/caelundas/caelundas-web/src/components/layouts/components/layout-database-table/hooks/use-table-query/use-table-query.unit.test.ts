@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   toEventFilterInput,
   toEventGroupingInput,
-} from "../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import { useTableQuery } from "./use-table-query";
 

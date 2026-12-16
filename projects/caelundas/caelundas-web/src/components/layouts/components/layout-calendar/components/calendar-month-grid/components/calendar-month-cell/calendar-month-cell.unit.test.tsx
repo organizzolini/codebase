@@ -9,9 +9,10 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 
 import { CalendarMonthCell } from "./calendar-month-cell";
 
-import type { LoadedGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
+import type { ReactNode } from "react";
 
 const DAY = "2026-03-10";
 const NOON = "2026-03-10T10:00:00Z";
@@ -25,6 +26,15 @@ const GROUPS = [
 ];
 
 const NO_BANDS: BandedGroups = new Map();
+
+/**
+ * Gives the cell the layout's shared groups.
+ */
+function GroupsWrapper({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return <CalendarGroupsHarness groups={[]}>{children}</CalendarGroupsHarness>;
+}
 
 function renderCell(
   properties: Partial<{ isOutside: boolean; isToday: boolean }> & {
@@ -54,20 +64,19 @@ function renderCell(
 describe(CalendarMonthCell, () => {
   it("applies its class name", () => {
     render(
-      <CalendarGroupsHarness groups={[]}>
-        <CalendarMonthCell
-          banded={NO_BANDS}
-          className="calendar-month-cell"
-          day={DAY}
-          groupColors={undefined}
-          isOutside={false}
-          isToday={false}
-          timeZone="UTC"
-        />
-      </CalendarGroupsHarness>,
+      <CalendarMonthCell
+        banded={NO_BANDS}
+        className="calendar-month-cell"
+        day={DAY}
+        groupColors={undefined}
+        isOutside={false}
+        isToday={false}
+        timeZone="UTC"
+      />,
+      { wrapper: GroupsWrapper },
     );
 
-    expect(screen.getByTestId("calendar-month-cell").className).toContain(
+    expect(screen.getByTestId("calendar-month-cell").className).toBe(
       "calendar-month-cell",
     );
   });
@@ -125,6 +134,15 @@ describe(CalendarMonthCell, () => {
     expect(
       screen.getByTestId("calendar-month-cell").matches("[data-today=true]"),
     ).toBe(true);
+  });
+
+  it("dims a day outside the month through its marker", () => {
+    renderCell({ isOutside: true });
+
+    const cell = screen.getByTestId("calendar-month-cell");
+
+    expect(cell.dataset["outside"]).toBe("true");
+    expect(cell.className).toContain("data-outside:opacity-60");
   });
 
   it("puts the groups past its cap behind +N more groups", () => {

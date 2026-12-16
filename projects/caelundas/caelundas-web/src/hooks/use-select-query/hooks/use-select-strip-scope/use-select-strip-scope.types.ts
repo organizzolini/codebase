@@ -1,9 +1,9 @@
-// 🏷️ Types
-import type { EventGroupField } from "../../../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   QuerySortKey,
   QuerySortLevel,
 } from "../../../../components/query-bar/components/sort-strip/sort-strip.types";
+// 🏷️ Types
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 
 /**
  * How the selected columns scope the other strips.

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -6,7 +12,10 @@ import {
   facet,
   facetValue,
 } from "../../../../../testing/calendar/calendar-builders";
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 import { LAYOUT_NAMES } from "../../../../hooks/use-layout-parameters/layout-names.constants";
 import {
   INITIAL_LAYOUT_GROUPS,
@@ -92,14 +101,16 @@ describe(GroupStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper({ group: [] });
+    render(
       <GroupStrip
         className="group-strip"
         facets={FACETS}
         layout="timeline"
       />,
-      { group: [] },
+      { wrapper },
     );
+    await screen.findByTestId("group-strip");
 
     expect(screen.getByTestId("group-strip").className).toBe("group-strip");
   });

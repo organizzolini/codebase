@@ -1,9 +1,10 @@
 import { useCallback } from "react";
 
 import { useEventLabel } from "../../../../../../../../../../hooks/use-event-label/use-event-label";
-import { MINUTE_MILLISECONDS } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-events.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import { MINUTE_MILLISECONDS } from "./calendar-events.constants";
+
+import type { CalendarEventRecord } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { UseCalendarLoaderResult } from "./use-calendar-loader.types";
 import type { CalendarEvent } from "@codebase/presentation";
 

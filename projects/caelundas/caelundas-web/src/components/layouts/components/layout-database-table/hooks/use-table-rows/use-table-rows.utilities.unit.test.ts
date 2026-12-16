@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";
 
 import type {
+  CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const ONE_OF_TWO: PageData = { count: 2, limit: 1, page: 1, total: 2 };
 

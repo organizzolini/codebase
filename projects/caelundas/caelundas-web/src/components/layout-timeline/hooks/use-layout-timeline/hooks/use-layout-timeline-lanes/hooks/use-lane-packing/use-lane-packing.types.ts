@@ -7,4 +7,5 @@ import type { TimelineLayout } from "../../use-layout-timeline-lanes.types";
  */
 export interface UseLanePackingResult {
   layout: TimelineLayout;
+  // TODO: Declare what the hook returns.
 }

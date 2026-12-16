@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutPaging } from "./use-layout-paging";
 
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 /**
  * A group, with the first page of events it has read, of `count` pages.
@@ -31,6 +31,20 @@ function leaf(id: string, count: null | number): LoadedGroup {
 const OPEN = new Set(["/0:a", "/0:a/1:x", "/0:b"]);
 
 describe(useLayoutPaging, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useLayoutPaging({
+        groups: [],
+        loadMore: vi.fn(async () => {}),
+        loadMoreEvents: vi.fn(async () => {}),
+        open: new Set(),
+        pages: new Map(),
+      }),
+    );
+
+    expect(result.current).toStrictEqual({});
+  });
+
   it("reads the next page of a level with pages left, and of a leaf's events", () => {
     const loadMore = vi.fn(async () => {});
     const loadMoreEvents = vi.fn(async () => {});

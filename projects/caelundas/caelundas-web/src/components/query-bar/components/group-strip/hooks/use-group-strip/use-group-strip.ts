@@ -1,12 +1,12 @@
 import { ListTree } from "lucide-react";
 
 import { useGroupQuery } from "../../../../../../hooks/use-group-query/use-group-query";
-import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
-import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import {
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../query-data/components/data-search/calendar-search.utilities";
+} from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
+import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { TITLE } from "../../group-strip.constants";
 
 import { useEventGroupFields } from "./hooks/use-event-group-fields/use-event-group-fields";
@@ -15,7 +15,7 @@ import { useGroupStripReplace } from "./hooks/use-group-strip-replace/use-group-
 import { useGroupStripRuns } from "./hooks/use-group-strip-runs/use-group-strip-runs";
 
 import type { EventGroupLevelInput } from "../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { UseEventGroupFieldsResult } from "./hooks/use-event-group-fields/use-event-group-fields.types";
 import type {
   UseGroupStripProperties,

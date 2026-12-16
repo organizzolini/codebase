@@ -15,9 +15,9 @@ describe(QueryOptionExpandButton, () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("query-option-expand-button").className,
-    ).toContain("query-option-expand-button");
+    expect(screen.getByTestId("query-option-expand-button").className).toBe(
+      "query-option-expand-button",
+    );
   });
 
   it("offers to expand a closed branch and opens it when pressed", () => {

@@ -4,14 +4,13 @@ import { describe, expect, it } from "vitest";
 import { setViewportWidth } from "../../../testing/viewport";
 
 import { LayoutsSkeleton } from "./layouts-skeleton";
-import { SkeletonBody } from "./skeleton-body";
 
 describe(LayoutsSkeleton, () => {
   it("applies its class name", () => {
-    render(<LayoutsSkeleton className="calendar-skeleton" />);
+    render(<LayoutsSkeleton className="layouts-skeleton" />);
 
-    expect(screen.getByTestId("calendar-skeleton").className).toBe(
-      "calendar-skeleton",
+    expect(screen.getByTestId("layouts-skeleton").className).toBe(
+      "layouts-skeleton",
     );
   });
 
@@ -101,41 +100,5 @@ describe(LayoutsSkeleton, () => {
     expect(screen.getByRole("status").className).toContain(
       "motion-reduce:[&_[data-slot=skeleton]]:animate-none",
     );
-  });
-
-  describe(SkeletonBody, () => {
-    it("applies its class name", () => {
-      render(
-        <SkeletonBody
-          className="skeleton-body"
-          layout="month"
-        />,
-      );
-
-      expect(screen.getByTestId("skeleton-body").className).toBe(
-        "skeleton-body",
-      );
-    });
-
-    it("draws six weeks of seven days for the month", () => {
-      render(<SkeletonBody layout="month" />);
-
-      expect(
-        screen.getAllByTestId("layout-calendar-skeleton-day"),
-      ).toHaveLength(42);
-    });
-
-    it.each([
-      ["table", "layout-database-table-skeleton"],
-      ["timeline", "layout-timeline-skeleton"],
-      ["charts", "layout-skeleton"],
-      ["totals", "layout-skeleton"],
-      ["week", "skeleton-columns"],
-      ["day", "skeleton-columns"],
-    ] as const)("draws the %s layout's own stand-in", (layout, testId) => {
-      render(<SkeletonBody layout={layout} />);
-
-      expect(screen.getByTestId(testId)).toBeDefined();
-    });
   });
 });

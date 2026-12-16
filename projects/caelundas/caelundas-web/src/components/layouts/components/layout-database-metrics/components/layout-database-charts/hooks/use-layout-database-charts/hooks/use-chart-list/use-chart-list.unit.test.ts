@@ -34,7 +34,7 @@ function createOptions(
 }
 
 describe(useChartList, () => {
-  it("gives a chart for each metric and says it is loading while nothing was read", () => {
+  it("returns its result", () => {
     const { result } = renderHook(
       () =>
         useChartList({
@@ -47,10 +47,14 @@ describe(useChartList, () => {
       },
     );
 
-    expect(result.current.notice).toBe("loading");
-    expect(
-      result.current.charts.map((chart) => chart.metric.slug),
-    ).toStrictEqual(["events"]);
+    expect(result.current).toStrictEqual({
+      charts: [
+        expect.objectContaining({
+          metric: expect.objectContaining({ slug: "events" }),
+        }),
+      ],
+      notice: "loading",
+    });
   });
 
   it("says why it could not read the groups when none was read", () => {

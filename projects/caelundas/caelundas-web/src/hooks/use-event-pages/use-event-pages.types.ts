@@ -1,9 +1,11 @@
-import type { PageData } from "../../components/query-bar/components/query-data/components/data-api/events-api.types";
 import type {
   CalendarEmptiness,
   FollowingPages,
-} from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../components/query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../use-grouped-emptiness/calendar-loader.types";
+import type {
+  CalendarEventRecord,
+  PageData,
+} from "./hooks/use-page-readers/events-api.types";
 
 // 🏷️ Types
 

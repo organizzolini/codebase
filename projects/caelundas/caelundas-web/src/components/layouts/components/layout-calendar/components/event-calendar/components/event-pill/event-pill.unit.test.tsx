@@ -5,7 +5,7 @@ import { CalendarSymbolsContext } from "../../../../../event-glyphs/calendar-sym
 
 import { EventPill } from "./event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const EVENT: CalendarEventRecord = {
   color: null,
@@ -24,13 +24,14 @@ describe(EventPill, () => {
   it("applies its class name", () => {
     render(
       <EventPill
-        className="calendar-event-pill"
+        className="event-pill"
         event={EVENT}
       />,
     );
 
+    expect(screen.getByTestId("event-pill").className).toBe("event-pill");
     expect(screen.getByTestId("calendar-event-pill").className).toBe(
-      "calendar-event-pill",
+      "event-pill",
     );
   });
 

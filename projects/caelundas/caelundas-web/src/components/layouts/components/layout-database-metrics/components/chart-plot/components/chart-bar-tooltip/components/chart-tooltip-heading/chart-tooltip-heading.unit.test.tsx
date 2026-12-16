@@ -15,7 +15,7 @@ describe(ChartTooltipHeading, () => {
       />,
     );
 
-    expect(screen.getByTestId("chart-tooltip-heading").className).toContain(
+    expect(screen.getByTestId("chart-tooltip-heading").className).toBe(
       "chart-tooltip-heading",
     );
   });

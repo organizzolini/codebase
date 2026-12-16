@@ -13,6 +13,7 @@ export interface QueryOptionEllipsisButtonProperties extends Omit<
   ComponentProps<typeof Button>,
   "children"
 > {
+  className?: string;
   /**
    * The tag's name.
    */
@@ -31,12 +32,7 @@ export interface QueryOptionEllipsisButtonProperties extends Omit<
 export function QueryOptionEllipsisButton(
   properties: Readonly<QueryOptionEllipsisButtonProperties>,
 ): ReactNode {
-  const {
-    className = "text-muted-foreground size-5 shrink-0",
-    name,
-    verb,
-    ...rest
-  } = properties;
+  const { className = "contents", name, verb, ...rest } = properties;
 
   // 🪝 Hooks
   const { keepPress } = useNodeMenu();
@@ -51,17 +47,21 @@ export function QueryOptionEllipsisButton(
 
   // 🎨 Markup
   return (
-    <Button
-      aria-label={`${verb} by tags beneath ${name}`}
+    <div
       className={className}
       data-testid="query-option-ellipsis-button"
-      onPointerDown={keepPress}
-      onPointerUp={keepPress}
-      size="icon-xs"
-      variant="ghost"
-      {...rest}
     >
-      <EllipsisVertical aria-hidden="true" />
-    </Button>
+      <Button
+        aria-label={`${verb} by tags beneath ${name}`}
+        className="text-muted-foreground size-5 shrink-0"
+        onPointerDown={keepPress}
+        onPointerUp={keepPress}
+        size="icon-xs"
+        variant="ghost"
+        {...rest}
+      >
+        <EllipsisVertical aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

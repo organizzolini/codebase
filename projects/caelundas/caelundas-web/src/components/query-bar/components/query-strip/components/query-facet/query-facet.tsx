@@ -1,4 +1,4 @@
-import { ButtonGroup } from "@codebase/presentation";
+import { QUERY_FACET_CLASS_NAME } from "../../query-strip.constants";
 
 import { QueryFacetEllipsis } from "./components/query-facet-ellipsis/query-facet-ellipsis";
 import { QueryFacetSegment } from "./components/query-facet-segment/query-facet-segment";
@@ -41,8 +41,15 @@ export interface QueryFacetProperties {
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { button, className, ellipsis, menu, onOpenChange, open, segments } =
-    properties;
+  const {
+    button,
+    className = QUERY_FACET_CLASS_NAME,
+    ellipsis,
+    menu,
+    onOpenChange,
+    open,
+    segments,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -56,11 +63,12 @@ export function QueryFacet(
 
   // 🎨 Markup
   return (
-    <ButtonGroup
+    <div
       className={className}
       data-slot="query-facet"
       data-strip-item=""
       data-testid="query-facet"
+      role="group"
     >
       <QueryFacetSegment
         button={button}
@@ -75,6 +83,6 @@ export function QueryFacet(
         />
       ))}
       {ellipsis === undefined ? null : <QueryFacetEllipsis {...ellipsis} />}
-    </ButtonGroup>
+    </div>
   );
 }

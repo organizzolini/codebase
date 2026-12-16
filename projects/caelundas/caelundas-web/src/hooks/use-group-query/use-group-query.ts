@@ -1,18 +1,18 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import { EMPTY_EVENT_FILTER } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { EMPTY_EVENT_FILTER } from "../use-filter-query/event-filters.constants";
+import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useGroupRules } from "./hooks/use-group-rules/use-group-rules";
 
-import type { EventFilterQuery } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { QueryParameters } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.types";
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../graphql/generated/operations";
+import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
+import type { QueryParameters } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { EventGroupField } from "./event-groups.types";
 import type { UseGroupRulesResult } from "./hooks/use-group-rules/use-group-rules.types";
 import type {
   UseGroupQueryOptions,

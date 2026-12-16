@@ -7,37 +7,45 @@ import { DropdownMenu, DropdownMenuContent } from "@codebase/presentation";
 import { QueryFacetEllipsisOption } from "./query-facet-ellipsis-option";
 
 import type { QueryFacetEllipsisOptionModel } from "../../hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
+import type { ReactNode } from "react";
+
+const OPTION: QueryFacetEllipsisOptionModel = {
+  disabled: false,
+  Icon: Crosshair,
+  key: "only",
+  label: "Only",
+  onSelect: vi.fn(),
+};
+
+function OpenMenu({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <DropdownMenu open>
+      <DropdownMenuContent>{children}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function renderOption(
   option: Partial<QueryFacetEllipsisOptionModel> = {},
-  className?: string,
 ): void {
-  render(
-    <DropdownMenu open>
-      <DropdownMenuContent>
-        <QueryFacetEllipsisOption
-          className={className}
-          option={{
-            disabled: false,
-            Icon: Crosshair,
-            key: "only",
-            label: "Only",
-            onSelect: vi.fn(),
-            ...option,
-          }}
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>,
-  );
+  render(<QueryFacetEllipsisOption option={{ ...OPTION, ...option }} />, {
+    wrapper: OpenMenu,
+  });
 }
 
 describe(QueryFacetEllipsisOption, () => {
   it("applies its class name", () => {
-    renderOption({}, "query-facet-ellipsis-option");
+    render(
+      <QueryFacetEllipsisOption
+        className="query-facet-ellipsis-option"
+        option={OPTION}
+      />,
+      { wrapper: OpenMenu },
+    );
 
-    expect(
-      screen.getByTestId("query-facet-ellipsis-option").className,
-    ).toContain("query-facet-ellipsis-option");
+    expect(screen.getByTestId("query-facet-ellipsis-option").className).toBe(
+      "query-facet-ellipsis-option",
+    );
   });
 
   it("shows its label", () => {
@@ -50,7 +58,7 @@ describe(QueryFacetEllipsisOption, () => {
     const onSelect = vi.fn();
 
     renderOption({ onSelect });
-    fireEvent.click(screen.getByTestId("query-facet-ellipsis-option"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Only" }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith();
   });
@@ -60,7 +68,7 @@ describe(QueryFacetEllipsisOption, () => {
 
     expect(
       screen
-        .getByTestId("query-facet-ellipsis-option")
+        .getByRole("menuitem", { name: "Only" })
         .getAttribute("aria-disabled"),
     ).toBe("true");
   });

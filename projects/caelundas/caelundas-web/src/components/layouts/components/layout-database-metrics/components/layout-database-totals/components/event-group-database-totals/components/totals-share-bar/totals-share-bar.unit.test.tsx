@@ -13,7 +13,7 @@ describe(TotalsShareBar, () => {
       />,
     );
 
-    expect(screen.getByTestId("totals-share").className).toContain(
+    expect(screen.getByTestId("totals-share-bar").className).toBe(
       "totals-share-bar",
     );
   });

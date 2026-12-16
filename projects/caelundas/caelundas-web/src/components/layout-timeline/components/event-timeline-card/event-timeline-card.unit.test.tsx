@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { EventTimelineCard } from "./event-timeline-card";
 
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "../event-timeline/event-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 
@@ -44,7 +44,7 @@ describe(EventTimelineCard, () => {
       />,
     );
 
-    expect(screen.getByTestId("event-card").className).toContain(
+    expect(screen.getByTestId("event-timeline-card").className).toBe(
       "event-timeline-card",
     );
   });

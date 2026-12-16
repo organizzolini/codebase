@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useLayoutTimelineRows } from "./use-layout-timeline-rows";
 
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({

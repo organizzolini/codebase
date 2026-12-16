@@ -8,26 +8,35 @@ import { stubChartSize } from "../../../../../../../../../testing/metrics/chart-
 
 import { ChartBarTooltip } from "./chart-bar-tooltip";
 
+import type { ReactNode } from "react";
 import type { TooltipContentProps } from "recharts";
+
+function ChartFrame(properties: { children: ReactNode }): ReactNode {
+  return (
+    <ChartContainer config={{}}>
+      <div>{properties.children}</div>
+    </ChartContainer>
+  );
+}
+
+function createTooltip(
+  label: string,
+  payload: readonly { name: string; value: number }[],
+): TooltipContentProps {
+  return { active: true, label, payload } as TooltipContentProps;
+}
 
 function renderTooltip(
   label: string,
   payload: readonly { name: string; value: number }[],
   bar = createChartBar(),
-  className?: string,
 ): void {
-  const tooltip = { active: true, label, payload } as TooltipContentProps;
-
   render(
-    <ChartContainer config={{}}>
-      <div>
-        <ChartBarTooltip
-          bars={[bar]}
-          {...(className === undefined ? {} : { className })}
-          tooltip={tooltip}
-        />
-      </div>
-    </ChartContainer>,
+    <ChartBarTooltip
+      bars={[bar]}
+      tooltip={createTooltip(label, payload)}
+    />,
+    { wrapper: ChartFrame },
   );
 }
 
@@ -41,14 +50,18 @@ describe(ChartBarTooltip, () => {
   });
 
   it("applies its class name", () => {
-    renderTooltip(
-      "/0:alpha",
-      [{ name: "0", value: 4 }],
-      createChartBar(),
-      "chart-bar-tooltip",
+    render(
+      <ChartBarTooltip
+        bars={[createChartBar()]}
+        className="chart-bar-tooltip"
+        tooltip={createTooltip("/0:alpha", [{ name: "0", value: 4 }])}
+      />,
+      { wrapper: ChartFrame },
     );
 
-    expect(document.querySelector(".chart-bar-tooltip")).not.toBeNull();
+    expect(screen.getByTestId("chart-bar-tooltip").className).toBe(
+      "chart-bar-tooltip",
+    );
   });
 
   it("names the hovered group and lists its pieces", () => {

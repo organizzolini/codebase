@@ -1,7 +1,16 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { renderWithSearch } from "../../../../../testing/render-with-search";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../../testing/render-with-search";
 
 import { DisplayStrip } from "./display-strip";
 
@@ -29,12 +38,17 @@ describe(DisplayStrip, () => {
   });
 
   it("applies its class name", async () => {
-    await renderWithSearch(
+    const { wrapper } = await createSearchWrapper();
+    render(
       <DisplayStrip
         className="display-strip"
         layout="table"
       />,
+      {
+        wrapper,
+      },
     );
+    await screen.findByTestId("display-strip");
 
     expect(screen.getByTestId("display-strip").className).toBe("display-strip");
   });

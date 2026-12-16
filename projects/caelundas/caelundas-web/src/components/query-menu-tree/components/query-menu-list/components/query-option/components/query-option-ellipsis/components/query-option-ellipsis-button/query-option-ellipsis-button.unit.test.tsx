@@ -13,9 +13,9 @@ describe(QueryOptionEllipsisButton, () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("query-option-ellipsis-button").className,
-    ).toContain("query-option-ellipsis-button");
+    expect(screen.getByTestId("query-option-ellipsis-button").className).toBe(
+      "query-option-ellipsis-button",
+    );
   });
 
   it("is named by what it does with the tags beneath the tag", () => {

@@ -14,7 +14,7 @@ describe(ChartSortButton, () => {
       />,
     );
 
-    expect(screen.getByTestId("chart-sort-button").className).toContain(
+    expect(screen.getByTestId("chart-sort-button").className).toBe(
       "chart-sort-button",
     );
   });
@@ -64,7 +64,7 @@ describe(ChartSortButton, () => {
         onClick={onClick}
       />,
     );
-    fireEvent.click(screen.getByTestId("chart-sort-button"));
+    fireEvent.click(screen.getByRole("button"));
 
     expect(onClick).toHaveBeenCalledExactlyOnceWith();
   });

@@ -14,7 +14,7 @@ describe(QueryFacetFoldedButton, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-facet-folded-button").className).toContain(
+    expect(screen.getByTestId("query-facet-folded-button").className).toBe(
       "query-facet-folded-button",
     );
   });
@@ -57,7 +57,7 @@ describe(QueryFacetFoldedButton, () => {
         title="Group"
       />,
     );
-    fireEvent.click(screen.getByTestId("query-facet-folded-button"));
+    fireEvent.click(screen.getByRole("button"));
 
     expect(onUnfold).toHaveBeenCalledTimes(1);
   });

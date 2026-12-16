@@ -32,11 +32,11 @@ export function QueryOptionName(
 
   // 🎨 Markup
   return (
-    <span
+    <div
       className={className}
       data-testid="query-option-name"
     >
       {name}
-    </span>
+    </div>
   );
 }

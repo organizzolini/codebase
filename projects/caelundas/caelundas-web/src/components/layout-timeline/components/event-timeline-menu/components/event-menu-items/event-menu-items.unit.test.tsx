@@ -10,6 +10,16 @@ import {
 
 import { EventMenuItems } from "./event-menu-items";
 
+import type { ReactNode } from "react";
+
+function OpenMenu({ children }: Readonly<{ children?: ReactNode }>): ReactNode {
+  return (
+    <ContextMenu open>
+      <ContextMenuContent>{children}</ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
 describe(EventMenuItems, () => {
   it("lists the three submenus of an event", () => {
     render(
@@ -30,17 +40,14 @@ describe(EventMenuItems, () => {
     ).toStrictEqual(["Group by", "Sort by", "Filter by"]);
   });
 
-  it("applies the className it is given", () => {
+  it("applies its class name", () => {
     render(
-      <ContextMenu open>
-        <ContextMenuContent>
-          <EventMenuItems
-            className="event-menu-items"
-            event={QUERY_EVENT}
-            query={createQueryValue()}
-          />
-        </ContextMenuContent>
-      </ContextMenu>,
+      <EventMenuItems
+        className="event-menu-items"
+        event={QUERY_EVENT}
+        query={createQueryValue()}
+      />,
+      { wrapper: OpenMenu },
     );
 
     expect(screen.getByTestId("event-menu-items").className).toBe(

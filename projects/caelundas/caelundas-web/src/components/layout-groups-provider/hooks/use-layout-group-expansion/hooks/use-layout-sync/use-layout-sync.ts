@@ -6,7 +6,10 @@ import { countGroupLevels } from "../../../use-group-levels/use-group-levels.uti
 import { useExpandAllAnswer } from "./hooks/use-expand-all-answer/use-expand-all-answer";
 import { useGroupRegistration } from "./hooks/use-group-registration/use-group-registration";
 
-import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
+import type {
+  UseLayoutSyncProperties,
+  UseLayoutSyncResult,
+} from "./use-layout-sync.types";
 
 // 🧩 Hook
 
@@ -15,7 +18,7 @@ import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
  */
 export function useLayoutSync(
   properties: Readonly<UseLayoutSyncProperties>,
-): void {
+): UseLayoutSyncResult {
   const { levels, onPageChange, open, query } = properties;
 
   // 🪝 Hooks
@@ -43,4 +46,7 @@ export function useLayoutSync(
       onPageChange?.(topPage);
     }
   }, [onPageChange, topPage]);
+
+  // 🎁 Result
+  return {};
 }

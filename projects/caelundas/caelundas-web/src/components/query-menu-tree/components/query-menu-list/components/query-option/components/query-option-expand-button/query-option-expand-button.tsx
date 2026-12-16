@@ -27,7 +27,7 @@ export function QueryOptionExpandButton(
   properties: Readonly<QueryOptionExpandButtonProperties>,
 ): ReactNode {
   const {
-    className = "text-muted-foreground aria-expanded:text-muted-foreground aria-expanded:bg-transparent aria-expanded:hover:bg-muted size-5 shrink-0",
+    className = "flex shrink-0",
     isBranch,
     isExpanded,
     name,
@@ -47,33 +47,35 @@ export function QueryOptionExpandButton(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (!isBranch) {
-    return (
-      <span
-        aria-hidden="true"
-        className={className}
-        data-testid="query-option-expand-button"
-      />
-    );
-  }
 
   // 🎨 Markup
   return (
-    <Button
-      aria-expanded={isExpanded}
-      aria-label={`${isExpanded ? "Collapse" : "Expand"} ${name}`}
+    <div
       className={className}
       data-testid="query-option-expand-button"
-      onClick={handleClick}
-      size="icon-xs"
-      tabIndex={-1}
-      variant="ghost"
     >
-      {isExpanded ? (
-        <ChevronDown aria-hidden="true" />
+      {isBranch ? (
+        <Button
+          aria-expanded={isExpanded}
+          aria-label={`${isExpanded ? "Collapse" : "Expand"} ${name}`}
+          className="text-muted-foreground aria-expanded:text-muted-foreground aria-expanded:bg-transparent aria-expanded:hover:bg-muted size-5 shrink-0"
+          onClick={handleClick}
+          size="icon-xs"
+          tabIndex={-1}
+          variant="ghost"
+        >
+          {isExpanded ? (
+            <ChevronDown aria-hidden="true" />
+          ) : (
+            <ChevronRight aria-hidden="true" />
+          )}
+        </Button>
       ) : (
-        <ChevronRight aria-hidden="true" />
+        <span
+          aria-hidden="true"
+          className="size-5 shrink-0"
+        />
       )}
-    </Button>
+    </div>
   );
 }

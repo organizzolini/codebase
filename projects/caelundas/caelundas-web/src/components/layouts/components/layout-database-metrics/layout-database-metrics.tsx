@@ -59,7 +59,7 @@ export function LayoutDatabaseMetrics(
   if (status !== "ready") {
     return (
       <MetricsPending
-        className={className}
+        {...(className === undefined ? {} : { className })}
         error={error}
         isLoading={status === "loading"}
         layout={layout}

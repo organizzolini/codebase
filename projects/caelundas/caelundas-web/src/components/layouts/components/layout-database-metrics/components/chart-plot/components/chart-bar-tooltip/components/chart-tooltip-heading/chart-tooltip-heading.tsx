@@ -1,5 +1,3 @@
-import { cn } from "@codebase/presentation";
-
 import type { ChartBar } from "../../../../../layout-database-charts/layout-database-charts.types";
 import type { ReactNode } from "react";
 
@@ -37,8 +35,8 @@ export function ChartTooltipHeading(
 
   // 🎨 Markup
   return (
-    <span
-      className={cn("contents", className)}
+    <div
+      className={className}
       data-testid="chart-tooltip-heading"
     >
       <span className="block">{bar.label}</span>
@@ -57,6 +55,6 @@ export function ChartTooltipHeading(
           {`${String(hidden)} more not listed`}
         </span>
       )}
-    </span>
+    </div>
   );
 }

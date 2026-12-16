@@ -27,6 +27,22 @@ const GROUP = groupNode({
 });
 
 describe(CalendarBlockSpans, () => {
+  it("applies its class name", () => {
+    render(
+      <CalendarBlockSpans
+        className="calendar-block-spans"
+        groups={[]}
+        members={[]}
+        place="ba"
+        timeZone="UTC"
+      />,
+    );
+
+    expect(screen.getByTestId("calendar-block-spans").className).toBe(
+      "calendar-block-spans",
+    );
+  });
+
   it("draws a card per event when there are no subgroups", () => {
     render(
       <CalendarBlockSpans

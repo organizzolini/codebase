@@ -39,11 +39,11 @@ export function QueryOptionNote(
 
   // 🎨 Markup
   return (
-    <span
+    <div
       className={className}
       data-testid="query-option-note"
     >
       {note}
-    </span>
+    </div>
   );
 }

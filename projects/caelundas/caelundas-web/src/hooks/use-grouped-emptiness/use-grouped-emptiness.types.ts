@@ -1,8 +1,8 @@
-import type { PageData } from "../../components/query-bar/components/query-data/components/data-api/events-api.types";
+import type { PageData } from "../use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,
-} from "../../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
+} from "./calendar-loader.types";
 
 // 🏷️ Types
 

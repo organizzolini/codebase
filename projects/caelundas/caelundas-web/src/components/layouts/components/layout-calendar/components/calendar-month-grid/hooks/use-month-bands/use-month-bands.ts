@@ -1,6 +1,6 @@
 import { use, useCallback, useState } from "react";
 
-import { toPlace } from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { toPlace } from "../../../../../../../../hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";

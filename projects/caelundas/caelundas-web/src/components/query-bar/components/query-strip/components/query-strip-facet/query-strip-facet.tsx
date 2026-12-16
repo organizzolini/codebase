@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 
 /** A facet's model and how its menus open. */
 export interface QueryStripFacetProperties {
+  className?: string;
   facet: QueryFacetModel;
   /**
    * Gives a menu's handler for opening or closing, by its key.
@@ -37,7 +38,13 @@ export interface QueryStripFacetProperties {
 export function QueryStripFacet(
   properties: Readonly<QueryStripFacetProperties>,
 ): ReactNode {
-  const { facet, onOpenChange, openKey, toMenu } = properties;
+  const {
+    className = "contents",
+    facet,
+    onOpenChange,
+    openKey,
+    toMenu,
+  } = properties;
 
   // 🪝 Hooks
   const { createPanel, createSegmentButton } = useQueryStripFacet();
@@ -73,23 +80,29 @@ export function QueryStripFacet(
 
   // 🎨 Markup
   return (
-    <QueryFacet
-      button={{ ...createSegmentButton(facet), direction: facet.direction }}
-      ellipsis={
-        facet.ellipsis === undefined
-          ? undefined
-          : { ...facet.ellipsis, label: facet.title ?? facet.label }
-      }
-      menu={
-        facet.menu === undefined ? undefined : (
-          <QueryMenuTree
-            {...toMenu(facet.menu, facet.key, facet.closeOnPick)}
-          />
-        )
-      }
-      onOpenChange={onOpenChange(facet.key)}
-      open={openKey === facet.key}
-      segments={segments}
-    />
+    <div
+      className={className}
+      data-strip-facet=""
+      data-testid="query-strip-facet"
+    >
+      <QueryFacet
+        button={{ ...createSegmentButton(facet), direction: facet.direction }}
+        ellipsis={
+          facet.ellipsis === undefined
+            ? undefined
+            : { ...facet.ellipsis, label: facet.title ?? facet.label }
+        }
+        menu={
+          facet.menu === undefined ? undefined : (
+            <QueryMenuTree
+              {...toMenu(facet.menu, facet.key, facet.closeOnPick)}
+            />
+          )
+        }
+        onOpenChange={onOpenChange(facet.key)}
+        open={openKey === facet.key}
+        segments={segments}
+      />
+    </div>
   );
 }

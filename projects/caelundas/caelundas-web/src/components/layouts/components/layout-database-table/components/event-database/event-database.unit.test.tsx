@@ -27,56 +27,47 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
     timezone: "UTC",
   },
 };
-const COLUMNS: TableColumn[] = [
-  { id: "name", kind: "name", label: "Name" },
-  { id: "start", kind: "start", label: "Start" },
-];
-
-function renderRow(className?: string): void {
-  render(
-    <table>
-      <tbody>
-        <EventDatabase
-          columns={COLUMNS}
-          row={ROW}
-          timeZone="UTC"
-          {...(className === undefined ? {} : { className })}
-        />
-      </tbody>
-    </table>,
-  );
-}
+const NAME: TableColumn = { id: "name", kind: "name", label: "Name" };
+const START: TableColumn = { id: "start", kind: "start", label: "Start" };
 
 describe(EventDatabase, () => {
   it("applies its class name", () => {
     render(
-      <table>
-        <tbody>
-          <EventDatabase
-            className="event-database"
-            columns={COLUMNS}
-            row={ROW}
-            timeZone="UTC"
-          />
-        </tbody>
-      </table>,
+      <EventDatabase
+        className="event-database"
+        column={NAME}
+        row={ROW}
+        timeZone="UTC"
+      />,
     );
 
-    expect(
-      screen.getByTestId("event-database").classList.contains("event-database"),
-    ).toBe(true);
+    expect(screen.getByTestId("event-database").className).toBe(
+      "event-database",
+    );
   });
 
-  it("draws a cell for each column", () => {
-    renderRow();
+  it("names the event in the name column", () => {
+    render(
+      <EventDatabase
+        column={NAME}
+        row={ROW}
+        timeZone="UTC"
+      />,
+    );
 
-    expect(
-      screen.getAllByRole("cell").map((cell) => cell.textContent),
-    ).toStrictEqual(["Mars Conjunct Venus", "Mar 4, 2026, 10:00 AM"]);
+    expect(screen.getByTestId("event-database").textContent).toBe(
+      "Mars Conjunct Venus",
+    );
   });
 
   it("sits a time in an opaque pill", () => {
-    renderRow();
+    render(
+      <EventDatabase
+        column={START}
+        row={ROW}
+        timeZone="UTC"
+      />,
+    );
 
     const pill = screen.getByTestId("table-time-pill");
 
@@ -84,36 +75,19 @@ describe(EventDatabase, () => {
     expect(pill.textContent).toBe("Mar 4, 2026, 10:00 AM");
   });
 
-  it("indents only the first cell, beneath its groups", () => {
-    renderRow();
-
-    const [first, second] = screen.getAllByRole("cell");
-
-    expect(first?.style.paddingLeft).toBe("1.75rem");
-    expect(second?.style.paddingLeft).toBe("");
-  });
-
   it("draws a tag column's tags as pills", () => {
     render(
-      <table>
-        <tbody>
-          <EventDatabase
-            columns={[
-              { id: "tag:body", kind: "tag", label: "Body", prefix: "Body" },
-            ]}
-            row={{
-              ...ROW,
-              record: {
-                ...ROW.record,
-                tags: [
-                  { depth: 1, id: "sun", name: "Sun", path: "Body / Sun" },
-                ],
-              },
-            }}
-            timeZone="UTC"
-          />
-        </tbody>
-      </table>,
+      <EventDatabase
+        column={{ id: "tag:body", kind: "tag", label: "Body", prefix: "Body" }}
+        row={{
+          ...ROW,
+          record: {
+            ...ROW.record,
+            tags: [{ depth: 1, id: "sun", name: "Sun", path: "Body / Sun" }],
+          },
+        }}
+        timeZone="UTC"
+      />,
     );
 
     expect(screen.getByTestId("table-tag-pill").textContent).toBe("Sun");
@@ -121,18 +95,11 @@ describe(EventDatabase, () => {
 
   it("says the event's place in its list in the leading group or number column", () => {
     render(
-      <table>
-        <tbody>
-          <EventDatabase
-            columns={[
-              { id: "group", kind: "group", label: "Group" },
-              { id: "name", kind: "name", label: "Name" },
-            ]}
-            row={{ ...ROW, position: 26 }}
-            timeZone="UTC"
-          />
-        </tbody>
-      </table>,
+      <EventDatabase
+        column={{ id: "group", kind: "group", label: "Group" }}
+        row={{ ...ROW, position: 26 }}
+        timeZone="UTC"
+      />,
     );
 
     const pill = screen.getByTestId("table-position-pill");

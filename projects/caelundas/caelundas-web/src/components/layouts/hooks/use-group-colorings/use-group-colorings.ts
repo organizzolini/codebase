@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { createEventGroupFields } from "../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useColorSchemes } from "./hooks/use-color-schemes/use-color-schemes";
 import { useEventColors } from "./hooks/use-event-colors/use-event-colors";

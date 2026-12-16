@@ -8,7 +8,7 @@ import {
   clearPlaces,
   isOpenAt,
   setOpenAt,
-} from "../../../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+} from "../../../../../../../../../../hooks/use-open-query/open-places.utilities";
 import { useGroupBlock } from "../../../../../use-group-block/use-group-block";
 
 import { useOpenBlocks } from "./use-open-blocks";

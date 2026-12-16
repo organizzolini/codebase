@@ -1,5 +1,5 @@
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type { EventGroupField } from "../../../../components/event-group-model/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../hooks/use-group-query/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

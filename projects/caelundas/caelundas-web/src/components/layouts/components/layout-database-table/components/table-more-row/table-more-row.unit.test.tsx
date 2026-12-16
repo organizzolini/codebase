@@ -18,21 +18,12 @@ const ROW: MoreRow = {
   total: 32,
 };
 
-function renderRow(
-  onMore?: (listId: string, shown: number) => void,
-  className?: string,
-): void {
+function renderRow(onMore?: (listId: string, shown: number) => void): void {
   render(
-    <table>
-      <tbody>
-        <TableMoreRow
-          columnCount={3}
-          onMore={onMore}
-          row={ROW}
-          {...(className === undefined ? {} : { className })}
-        />
-      </tbody>
-    </table>,
+    <TableMoreRow
+      onMore={onMore}
+      row={ROW}
+    />,
   );
 }
 
@@ -42,14 +33,19 @@ describe(TableMoreRow, () => {
   });
 
   it("applies its class name", () => {
-    renderRow(undefined, "table-more-row");
+    render(
+      <TableMoreRow
+        className="table-more-row"
+        row={ROW}
+      />,
+    );
 
-    expect(screen.getByTestId("table-more-row").className).toContain(
+    expect(screen.getByTestId("table-more-row").className).toBe(
       "table-more-row",
     );
   });
 
-  it("says how much shows, how many there are, and how many load next, spanning every column, at its depth", () => {
+  it("says how much shows, how many there are, and how many load next, at its depth", () => {
     renderRow();
 
     const button = screen.getByRole("button", {
@@ -62,7 +58,6 @@ describe(TableMoreRow, () => {
     expect(button.getAttribute("aria-label")).toBe(
       "1 to 25 of 32, load 7 more",
     );
-    expect(screen.getByRole("cell").getAttribute("colspan")).toBe("3");
   });
 
   it("is one button across the whole row, which a keyboard reaches", () => {
@@ -73,7 +68,6 @@ describe(TableMoreRow, () => {
     expect(button.tagName).toBe("BUTTON");
     expect(button.className).toContain("w-full");
     expect(button.className).toContain("cursor-pointer");
-    expect(screen.getByRole("cell").contains(button)).toBe(true);
   });
 
   it("writes in the group pill's text, in an opaque pill led by a load icon", () => {

@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 
-import { formatCalendarDay } from "../../../../../query-bar/components/query-data/components/data-format/calendar-format.utilities";
+import { formatCalendarDay } from "../../../../hooks/use-event-format/calendar-format.utilities";
 import { EventRow } from "../../../event-row/event-row";
 import { VirtualList } from "../../../virtual-list/virtual-list";
 
 import { useOverflowRows } from "./hooks/use-overflow-rows/use-overflow-rows";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

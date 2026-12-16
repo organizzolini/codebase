@@ -1,15 +1,15 @@
 import { useCallback } from "react";
 
+import { DEFAULT_GROUP_LABEL } from "../../../../../../../../hooks/use-group-query/event-groups.constants";
 import { useEventGroupTags } from "../../../../../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
-import { DEFAULT_GROUP_LABEL } from "../../../../components/event-group-model/event-group-fields.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type {
   EventGroupField,
   GroupNodeOption,
-} from "../../../../components/event-group-model/event-groups.types";
+} from "../../../../../../../../hooks/use-group-query/event-groups.types";
 import type { GroupRun } from "../../../../group-strip.types";
 import type { UseGroupStripRunsResult } from "./use-group-strip-runs.types";
 import type { ReactNode } from "react";

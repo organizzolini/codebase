@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import type { EventFilterOption } from "../../../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { TagNode } from "../../../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
+import type { EventFilterOption } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { TagNode } from "../../../../calendar-color-schemes.types";
 import type { UseTagTreeResult } from "./use-tag-tree.types";
 
 // 🧩 Hook

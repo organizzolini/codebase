@@ -11,6 +11,7 @@ import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 import {
   DAY_PILL_CLASS_NAME,
+  MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
 } from "../../../layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
@@ -49,7 +50,7 @@ export function CalendarMonthCell(
 ): ReactNode {
   const {
     banded,
-    className = "",
+    className = MONTH_CELL_CLASS_NAME,
     day,
     groupColors,
     isOutside,
@@ -93,8 +94,9 @@ export function CalendarMonthCell(
   // 🎨 Markup
   return (
     <div
-      className={`${className} ${isOutside ? "opacity-60" : ""} flex min-h-0 min-w-0 flex-col gap-0.5 overflow-y-auto border-e p-1 last:border-e-transparent`}
+      className={className}
       data-day={day}
+      data-outside={isOutside || undefined}
       data-testid="calendar-month-cell"
       data-today={isToday || undefined}
       role="gridcell"

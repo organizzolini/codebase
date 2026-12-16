@@ -49,24 +49,30 @@ export function ChartBarTooltip(
 
   // 🎨 Markup
   return (
-    <ChartTooltipContent
-      active={tooltip.active}
+    <div
       className={className}
-      formatter={(_value, name) => (
-        <ChartTooltipRow
-          plain={plain}
-          previousText={bar.previousText}
-          segment={findChartSegment(bar, Number(name))}
-        />
-      )}
-      label={tooltip.label}
-      labelFormatter={() => (
-        <ChartTooltipHeading
-          bar={bar}
-          hidden={hidden}
-        />
-      )}
-      payload={shown}
-    />
+      data-testid="chart-bar-tooltip"
+    >
+      <ChartTooltipContent
+        active={tooltip.active}
+        formatter={(_value, name) => (
+          <ChartTooltipRow
+            className="contents"
+            plain={plain}
+            previousText={bar.previousText}
+            segment={findChartSegment(bar, Number(name))}
+          />
+        )}
+        label={tooltip.label}
+        labelFormatter={() => (
+          <ChartTooltipHeading
+            bar={bar}
+            className="contents"
+            hidden={hidden}
+          />
+        )}
+        payload={shown}
+      />
+    </div>
   );
 }

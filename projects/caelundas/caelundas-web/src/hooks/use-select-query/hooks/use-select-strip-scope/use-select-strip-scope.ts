@@ -1,11 +1,11 @@
-import { getSelectedColumnIds } from "../../../../components/query-bar/components/query-data/components/data-api/events-api.utilities";
 import { SORT_OPTIONS } from "../../../../components/query-bar/components/sort-strip/sort-strip.constants";
+import { getSelectedColumnIds } from "../../../use-event-pages/hooks/use-page-readers/events-api.utilities";
 
-import type { EventGroupField } from "../../../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   QuerySortKey,
   QuerySortLevel,
 } from "../../../../components/query-bar/components/sort-strip/sort-strip.types";
+import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook

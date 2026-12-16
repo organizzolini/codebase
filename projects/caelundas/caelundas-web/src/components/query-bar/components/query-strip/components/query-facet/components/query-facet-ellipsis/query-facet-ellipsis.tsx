@@ -32,7 +32,7 @@ export interface QueryFacetEllipsisProperties extends QueryFacetEllipsisCapabili
 export function QueryFacetEllipsis(
   properties: Readonly<QueryFacetEllipsisProperties>,
 ): ReactNode {
-  const { className, label, ...capabilities } = properties;
+  const { className = "contents", label, ...capabilities } = properties;
 
   // 🪝 Hooks
   const { options } = useQueryFacetEllipsis(capabilities);
@@ -47,28 +47,33 @@ export function QueryFacetEllipsis(
 
   // 🎨 Markup
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            aria-label={`${label} options`}
-            className={`w-5 px-0 ${className ?? ""}`.trim()}
-            data-testid="query-facet-ellipsis"
-            size="sm"
-            variant="outline"
-          >
-            <EllipsisVertical aria-hidden="true" />
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end">
-        {options.map((option) => (
-          <QueryFacetEllipsisOption
-            key={option.key}
-            option={option}
-          />
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div
+      className={className}
+      data-facet-part=""
+      data-testid="query-facet-ellipsis"
+    >
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              aria-label={`${label} options`}
+              className="w-5 px-0"
+              size="sm"
+              variant="outline"
+            >
+              <EllipsisVertical aria-hidden="true" />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          {options.map((option) => (
+            <QueryFacetEllipsisOption
+              key={option.key}
+              option={option}
+            />
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

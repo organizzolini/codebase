@@ -5,7 +5,7 @@ import { useGroupLevelStore } from "../use-group-level-store/use-group-level-sto
 
 import { usePruneOpenGroups } from "./use-prune-open-groups";
 
-import type { GroupPageRead } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { GroupPageRead } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const DAYS: readonly [string, string] = ["2026-03-01", "2026-03-31"];
 

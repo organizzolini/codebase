@@ -32,7 +32,7 @@ function link(
  */
 function readBars(): string[] {
   return within(screen.getAllByTestId("metric-chart")[0] ?? document.body)
-    .queryAllByTestId("chart-bar")
+    .queryAllByTestId("chart-bar-row")
     .map((bar) => bar.textContent);
 }
 

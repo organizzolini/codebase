@@ -6,7 +6,7 @@ import {
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
-import { createEventGroupFields } from "../../../../../../../query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useSortLabels } from "./use-sort-labels";
 
@@ -65,14 +65,14 @@ describe(useSortLabels, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useSortLabels());
 
-    expect(Object.keys(result.current)).toStrictEqual([
-      "getSortFacetIcon",
-      "getSortIcon",
-      "labelSort",
-      "labelSortFacet",
-      "listSortNames",
-      "pathSort",
-    ]);
+    expect(result.current).toStrictEqual({
+      getSortFacetIcon: expect.any(Function),
+      getSortIcon: expect.any(Function),
+      labelSort: expect.any(Function),
+      labelSortFacet: expect.any(Function),
+      listSortNames: expect.any(Function),
+      pathSort: expect.any(Function),
+    });
   });
 
   describe("pathSort", () => {

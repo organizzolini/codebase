@@ -1,4 +1,4 @@
-import type { EventFilterQuery } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "./event-filters.types";
 
 // 🏷️ Types
 

@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 /** One button of a facet and the menu it opens. */
 export interface QueryFacetSegmentProperties {
   button: QueryFacetButtonProperties;
+  className?: string;
   /**
    * Names the segment among its facet's, so its menu survives a label change.
    */
@@ -38,7 +39,13 @@ export interface QueryFacetSegmentProperties {
 export function QueryFacetSegment(
   properties: Readonly<QueryFacetSegmentProperties>,
 ): ReactNode {
-  const { button, menu, onOpenChange, open } = properties;
+  const {
+    button,
+    className = "contents",
+    menu,
+    onOpenChange,
+    open,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -49,24 +56,31 @@ export function QueryFacetSegment(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (menu === undefined || menu === null) {
-    return <QueryFacetButton {...button} />;
-  }
 
   // 🎨 Markup
   return (
-    <Popover
-      onOpenChange={onOpenChange}
-      open={open}
+    <div
+      className={className}
+      data-facet-part=""
+      data-testid="query-facet-segment"
     >
-      <PopoverTrigger render={<QueryFacetButton {...button} />} />
-      <PopoverContent
-        align="start"
-        aria-label={`${button.title ?? button.label} menu`}
-        className={QUERY_STRIP_MENU_CLASS_NAME}
-      >
-        {menu}
-      </PopoverContent>
-    </Popover>
+      {menu === undefined || menu === null ? (
+        <QueryFacetButton {...button} />
+      ) : (
+        <Popover
+          onOpenChange={onOpenChange}
+          open={open}
+        >
+          <PopoverTrigger render={<QueryFacetButton {...button} />} />
+          <PopoverContent
+            align="start"
+            aria-label={`${button.title ?? button.label} menu`}
+            className={QUERY_STRIP_MENU_CLASS_NAME}
+          >
+            {menu}
+          </PopoverContent>
+        </Popover>
+      )}
+    </div>
   );
 }

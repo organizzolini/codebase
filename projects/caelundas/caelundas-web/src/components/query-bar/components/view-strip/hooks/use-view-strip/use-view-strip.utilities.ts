@@ -1,11 +1,11 @@
 // 🌎 Public Functions
 
-import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 
 import type {
   EventFilterNode,
   EventFilterQuery,
-} from "../../../filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../../../../hooks/use-filter-query/event-filters.types";
 
 /** A view's filter: its kept tags, and each omitted tag left out. */
 export function toViewFilter(

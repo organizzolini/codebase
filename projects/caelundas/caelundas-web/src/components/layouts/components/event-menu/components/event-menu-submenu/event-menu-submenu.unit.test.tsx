@@ -5,7 +5,43 @@ import { ContextMenu, ContextMenuContent } from "@codebase/presentation";
 
 import { EventMenuSubmenu } from "./event-menu-submenu";
 
+import type { ReactNode } from "react";
+
+function OpenMenu({ children }: Readonly<{ children?: ReactNode }>): ReactNode {
+  return (
+    <ContextMenu open>
+      <ContextMenuContent>{children}</ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
 describe(EventMenuSubmenu, () => {
+  it("applies its class name", () => {
+    render(
+      <EventMenuSubmenu
+        className="event-menu-submenu"
+        icon={null}
+        items={{
+          tags: [
+            {
+              checked: false,
+              id: "sign",
+              label: "Sign",
+              onSelect: vi.fn<() => void>(),
+            },
+          ],
+          timings: [],
+        }}
+        label="Group by"
+      />,
+      { wrapper: OpenMenu },
+    );
+
+    expect(screen.getByTestId("event-menu-submenu").className).toBe(
+      "event-menu-submenu",
+    );
+  });
+
   it("renders nothing when the event has nothing to offer", () => {
     render(
       <EventMenuSubmenu
@@ -44,7 +80,7 @@ describe(EventMenuSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("event-menu-submenu"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
 
     const row = await screen.findByText("Sign");
 
@@ -81,7 +117,7 @@ describe(EventMenuSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("event-menu-submenu"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
 
     await expect(screen.findByText("1/3")).resolves.toBeDefined();
   });
@@ -115,7 +151,7 @@ describe(EventMenuSubmenu, () => {
       </ContextMenu>,
     );
 
-    fireEvent.click(screen.getByTestId("event-menu-submenu"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sort by" }));
     const choice = await screen.findByRole("menuitemcheckbox", {
       name: /Day/u,
     });
@@ -155,7 +191,7 @@ describe(EventMenuSubmenu, () => {
       </ContextMenu>,
     );
 
-    const trigger = screen.getByTestId("event-menu-submenu");
+    const trigger = screen.getByRole("menuitem", { name: "Filter by" });
 
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowRight" });

@@ -49,20 +49,23 @@ export function ChartSortButton(
 
   // 🎨 Markup
   return (
-    <Button
-      aria-label={`Sort by ${label}: ${state}`}
+    <div
       className={className}
-      data-direction={direction?.toLowerCase() ?? "none"}
       data-testid="chart-sort-button"
-      onClick={() => {
-        onClick();
-      }}
-      size="icon-xs"
-      title={`Sort by ${label}: ${state}`}
-      type="button"
-      variant={direction === undefined ? "ghost" : "secondary"}
     >
-      <Icon aria-hidden="true" />
-    </Button>
+      <Button
+        aria-label={`Sort by ${label}: ${state}`}
+        data-direction={direction?.toLowerCase() ?? "none"}
+        onClick={() => {
+          onClick();
+        }}
+        size="icon-xs"
+        title={`Sort by ${label}: ${state}`}
+        type="button"
+        variant={direction === undefined ? "ghost" : "secondary"}
+      >
+        <Icon aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

@@ -37,16 +37,19 @@ export function TotalsShareBar(
   // 🎨 Markup
   return (
     <div
-      aria-hidden="true"
-      className={["bg-muted h-1 overflow-hidden rounded-full", className]
-        .join(" ")
-        .trim()}
-      data-testid="totals-share"
+      className={className}
+      data-testid="totals-share-bar"
     >
       <div
-        className="h-full rounded-full"
-        style={{ background: color, width: `${String(share)}%` }}
-      />
+        aria-hidden="true"
+        className="bg-muted h-1 overflow-hidden rounded-full"
+        data-testid="totals-share"
+      >
+        <div
+          className="h-full rounded-full"
+          style={{ background: color, width: `${String(share)}%` }}
+        />
+      </div>
     </div>
   );
 }

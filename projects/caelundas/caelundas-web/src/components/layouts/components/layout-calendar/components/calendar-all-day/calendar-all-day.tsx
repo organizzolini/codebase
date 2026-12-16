@@ -1,18 +1,21 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { toPlace } from "../../../../../../hooks/use-open-query/open-places.utilities";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
+import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { usePlaceMode } from "../../hooks/use-place-mode/use-place-mode";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
-import { toKeyedGroups } from "../event-group-tree/event-group-tree.utilities";
 
-import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
+import {
+  ALL_DAY_MAX_HEIGHT,
+  ALL_DAY_ROW_CLASS_NAME,
+} from "./calendar-all-day.constants";
 import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "./components/calendar-all-day-icons/calendar-all-day-icons";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { AllDayColumn, AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -41,7 +44,7 @@ export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
 ): ReactNode {
   const {
-    className,
+    className = ALL_DAY_ROW_CLASS_NAME,
     days,
     groupColors,
     mode,
@@ -104,7 +107,7 @@ export function CalendarAllDay(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-9 min-w-0 flex-1 ${className ?? ""}`}
+      className={className}
       data-mode={mode}
       data-testid="calendar-all-day"
     >

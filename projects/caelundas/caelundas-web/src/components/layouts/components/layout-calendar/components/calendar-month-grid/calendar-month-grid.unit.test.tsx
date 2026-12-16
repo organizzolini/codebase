@@ -10,8 +10,18 @@ import { createRecord } from "../../../../../../../testing/calendar/calendar-rec
 import { CalendarMonthGrid } from "./calendar-month-grid";
 
 import type { DayOpener } from "../time-label/time-label.types";
+import type { ReactNode } from "react";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
+
+/**
+ * Gives the grid the layout's shared groups.
+ */
+function GroupsWrapper({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return <CalendarGroupsHarness groups={[]}>{children}</CalendarGroupsHarness>;
+}
 
 function renderMonth(onOpenDay?: DayOpener): void {
   render(
@@ -30,15 +40,14 @@ function renderMonth(onOpenDay?: DayOpener): void {
 describe(CalendarMonthGrid, () => {
   it("applies its class name", () => {
     render(
-      <CalendarGroupsHarness groups={[]}>
-        <CalendarMonthGrid
-          anchor={MARCH}
-          className="calendar-month-grid"
-          groupColors={undefined}
-          spanning={[]}
-          timeZone="UTC"
-        />
-      </CalendarGroupsHarness>,
+      <CalendarMonthGrid
+        anchor={MARCH}
+        className="calendar-month-grid"
+        groupColors={undefined}
+        spanning={[]}
+        timeZone="UTC"
+      />,
+      { wrapper: GroupsWrapper },
     );
 
     expect(screen.getByTestId("calendar-month-grid").className).toBe(

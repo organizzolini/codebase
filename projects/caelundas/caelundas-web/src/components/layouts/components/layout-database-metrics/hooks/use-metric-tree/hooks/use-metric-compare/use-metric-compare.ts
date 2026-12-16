@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import { SORT_SIGNS } from "../../../../../layout-calendar/components/event-group-tree/event-group-tree.constants";
+import { SORT_SIGNS } from "../../../../../layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { METRIC_SLUG_PATTERN } from "../../../../layout-database-metrics.constants";
 
 import { NO_RANK } from "./use-metric-compare.constants";
 
-import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseMetricValuesResult } from "../../../use-metric-values/use-metric-values.types";
 import type { UseEventGroupOrderResult } from "../use-event-group-order/use-event-group-order.types";

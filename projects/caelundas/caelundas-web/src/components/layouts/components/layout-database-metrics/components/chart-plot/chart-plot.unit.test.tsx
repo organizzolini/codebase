@@ -25,10 +25,7 @@ vi.mock("@codebase/presentation", async () => {
   } as unknown as TooltipContentProps);
 });
 
-function renderPlot(
-  bars: readonly ChartBar[],
-  className?: string,
-): {
+function renderPlot(bars: readonly ChartBar[]): {
   onOpen: ReturnType<typeof vi.fn>;
   onToggle: ReturnType<typeof vi.fn>;
 } {
@@ -38,7 +35,6 @@ function renderPlot(
   render(
     <ChartPlot
       bars={bars}
-      {...(className === undefined ? {} : { className })}
       metric={getMetric("events")}
       onOpen={onOpen}
       onToggle={onToggle}
@@ -57,10 +53,18 @@ describe(ChartPlot, () => {
     vi.restoreAllMocks();
   });
 
-  it("applies its class name to the chart", () => {
-    renderPlot([createChartBar()], "chart-plot");
+  it("applies its class name", () => {
+    render(
+      <ChartPlot
+        bars={[createChartBar()]}
+        className="chart-plot"
+        metric={getMetric("events")}
+        onOpen={vi.fn<(parent: string, id: string, color?: string) => void>()}
+        onToggle={vi.fn<(id: string, color?: string) => void>()}
+      />,
+    );
 
-    expect(document.querySelector(".chart-plot")).not.toBeNull();
+    expect(screen.getByTestId("chart-plot").className).toBe("chart-plot");
   });
 
   it("draws a column chart with a bar for each piece of each group", () => {

@@ -8,7 +8,7 @@ describe(LayoutTimelineSkeleton, () => {
   it("applies its class name", () => {
     render(<LayoutTimelineSkeleton className="layout-timeline-skeleton" />);
 
-    expect(screen.getByTestId("layout-timeline-skeleton").className).toContain(
+    expect(screen.getByTestId("layout-timeline-skeleton").className).toBe(
       "layout-timeline-skeleton",
     );
   });

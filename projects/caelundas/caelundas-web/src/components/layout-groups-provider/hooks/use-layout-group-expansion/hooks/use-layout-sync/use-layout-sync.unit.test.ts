@@ -5,7 +5,7 @@ import { INITIAL_LAYOUT_GROUPS } from "../../use-layout-group-expansion.constant
 
 import { useLayoutSync } from "./use-layout-sync";
 
-import type { PageData } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { PageData } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { LayoutGroupsAction } from "../../use-layout-group-expansion.types";
 import type { UseLayoutSyncProperties } from "./use-layout-sync.types";
 
@@ -13,6 +13,22 @@ const PAGE: PageData = { count: 2, limit: 1, page: 1, total: 2 };
 const QUERY = { days: ["2026-03-01", "2026-03-31"] } as const;
 
 describe(useLayoutSync, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useLayoutSync({
+        levels: { expandAll: vi.fn(), groups: [], pages: new Map() },
+        open: {
+          dispatch: vi.fn<(action: LayoutGroupsAction) => void>(),
+          open: vi.fn(),
+          state: INITIAL_LAYOUT_GROUPS,
+        },
+        query: QUERY,
+      }),
+    );
+
+    expect(result.current).toStrictEqual({});
+  });
+
   it("registers the groups read, and hands up the top level's page", () => {
     const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
     const onPageChange = vi.fn<(page: PageData) => void>();

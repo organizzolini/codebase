@@ -28,7 +28,9 @@ export interface LayoutTimelineSkeletonProperties {
 export function LayoutTimelineSkeleton(
   properties: Readonly<LayoutTimelineSkeletonProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const {
+    className = `flex min-h-0 flex-1 overflow-hidden border-t ${REDUCED_MOTION}`,
+  } = properties;
 
   // 🪝 Hooks
   const { keys: rowKeys } = useListKeys("row", TIMELINE_ROWS.length);
@@ -45,7 +47,7 @@ export function LayoutTimelineSkeleton(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-0 flex-1 overflow-hidden border-t ${REDUCED_MOTION} ${className ?? ""}`}
+      className={className}
       data-testid="layout-timeline-skeleton"
     >
       <div className="w-40 shrink-0 border-e sm:w-80">

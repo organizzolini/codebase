@@ -3,8 +3,8 @@ import { QueryStripView } from "../query-strip/query-strip-view";
 import { useGroupStrip } from "./hooks/use-group-strip/use-group-strip";
 
 import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
-import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { StripFold } from "../query-strip/query-strip.types";
 import type { ReactNode } from "react";
 
@@ -29,7 +29,13 @@ export interface GroupStripProperties {
 export function GroupStrip(
   properties: Readonly<GroupStripProperties>,
 ): ReactNode {
-  const { className, effectiveFilter, facets, fold, layout } = properties;
+  const {
+    className = "contents",
+    effectiveFilter,
+    facets,
+    fold,
+    layout,
+  } = properties;
 
   // 🪝 Hooks
   const model = useGroupStrip({ effectiveFilter, facets, fold, layout });
@@ -45,7 +51,7 @@ export function GroupStrip(
   // 🎨 Markup
   return (
     <div
-      className={className ?? "contents"}
+      className={className}
       data-testid="group-strip"
     >
       <QueryStripView

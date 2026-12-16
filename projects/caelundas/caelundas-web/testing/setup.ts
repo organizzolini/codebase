@@ -14,7 +14,7 @@ import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
   PAGES_CACHE,
-} from "../src/components/query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+} from "../src/hooks/use-grouped-emptiness/calendar-loader.constants";
 
 import { installViewport } from "./viewport";
 

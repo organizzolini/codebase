@@ -3,7 +3,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../../../../../use-filter-query/event-filters.types";
 import type { UseEventQueryFilterRulesResult } from "./use-event-query-filter-rules.types";
 
 // 🧩 Hook

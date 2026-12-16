@@ -2,7 +2,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../src/components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+} from "../src/hooks/use-filter-query/event-filters.types";
 
 /**
  * A rule on any field by its id, complete unless a test leaves something

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { EventGroupDatabase } from "./event-group-database";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   TableColumn,
   TableRowModel,
@@ -64,25 +64,27 @@ const ROW: GroupRow = {
   },
 };
 
+const GROUP: TableColumn = { id: "group", kind: "group", label: "Group" };
+
 function renderRow(
   row: GroupRow,
-  className?: string,
   nodeColors?: ReadonlyMap<string, string>,
 ): ReturnType<typeof vi.fn<(id: string) => void>> {
   const onToggle = vi.fn<(id: string) => void>();
 
   render(
-    <table>
-      <tbody>
+    <>
+      {COLUMNS.map((column, index) => (
         <EventGroupDatabase
-          columns={COLUMNS}
+          key={column.id}
+          column={column}
+          index={index}
           nodeColors={nodeColors}
           onToggle={onToggle}
           row={row}
-          {...(className === undefined ? {} : { className })}
         />
-      </tbody>
-    </table>,
+      ))}
+    </>,
   );
 
   return onToggle;
@@ -91,26 +93,21 @@ function renderRow(
 describe(EventGroupDatabase, () => {
   it("applies its class name", () => {
     render(
-      <table>
-        <tbody>
-          <EventGroupDatabase
-            className="event-group-database"
-            columns={COLUMNS}
-            row={ROW}
-          />
-        </tbody>
-      </table>,
+      <EventGroupDatabase
+        className="event-group-database"
+        column={GROUP}
+        index={0}
+        row={ROW}
+      />,
     );
 
-    expect(
-      screen
-        .getByTestId("event-group-database")
-        .classList.contains("event-group-database"),
-    ).toBe(true);
+    expect(screen.getByTestId("event-group-database").className).toBe(
+      "event-group-database",
+    );
   });
 
   it("tints its pill with the color of its tag", () => {
-    renderRow(ROW, undefined, new Map([["group-id", "rgb(255, 0, 0)"]]));
+    renderRow(ROW, new Map([["group-id", "rgb(255, 0, 0)"]]));
 
     const { background } = screen.getByRole("button", {
       name: "Aspect",
@@ -129,34 +126,17 @@ describe(EventGroupDatabase, () => {
   });
 
   it("leaves its pill plain when the legend lacks its tag", () => {
-    renderRow(ROW, undefined, new Map([["other", "red"]]));
+    renderRow(ROW, new Map([["other", "red"]]));
 
     expect(
       screen.getByRole("button", { name: "Aspect" }).style.background,
     ).toBe("");
   });
 
-  it("sticks beneath the headers it is nested in, frosted rather than opaque", () => {
+  it("draws a wrapper for each column", () => {
     renderRow(ROW);
 
-    const row = screen.getByTestId("event-group-database");
-
-    expect(row.className).toContain("sticky");
-    expect(row.className).toContain("hover:bg-transparent");
-    expect(row.className).toContain("has-aria-expanded:bg-transparent");
-    expect(row.className).not.toMatch(/(^| )bg-(muted|background)( |$)/u);
-    expect(row.style.height).toBe("2.25rem");
-    expect(screen.getAllByRole("cell")[0]?.className).not.toMatch(
-      /backdrop|bg-/u,
-    );
-    expect(row.style.top).toBe("4.5rem");
-    expect(row.dataset["depth"]).toBe(String(ROW.depth));
-  });
-
-  it("has a cell for each column", () => {
-    renderRow(ROW);
-
-    expect(screen.getAllByRole("cell")).toHaveLength(5);
+    expect(screen.getAllByTestId("event-group-database")).toHaveLength(5);
   });
 
   it("puts the group's label in one opaque pill in the group column, which is the button", () => {
@@ -166,19 +146,23 @@ describe(EventGroupDatabase, () => {
 
     expect(button.className).toContain("bg-background");
     expect(button.className).toContain("rounded-md");
-    expect(screen.getAllByRole("cell")[0]?.contains(button)).toBe(true);
+    expect(
+      screen.getAllByTestId("event-group-database")[0]?.contains(button),
+    ).toBe(true);
   });
 
   it("says how many distinct events the group has in the name column", () => {
     renderRow(ROW);
 
-    expect(screen.getAllByRole("cell")[1]?.textContent).toBe("3 distinct");
+    expect(screen.getAllByTestId("event-group-database")[1]?.textContent).toBe(
+      "3 distinct",
+    );
   });
 
   it("says the distinct values the API counted for the group in each other column, and nothing for none", () => {
     renderRow(ROW);
 
-    const cells = screen.getAllByRole("cell");
+    const cells = screen.getAllByTestId("event-group-database");
 
     expect(cells[2]?.textContent).toBe("2 distinct");
     expect(cells[3]?.textContent).toBe("2 distinct");

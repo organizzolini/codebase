@@ -147,10 +147,10 @@ export function QueryOption(
         name={node.label}
       />
       <QueryOptionSymbol symbol={node.icon} />
-      <span className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <QueryOptionName name={node.label} />
         <QueryOptionNote note={node.description} />
-      </span>
+      </div>
       <QueryOptionInput
         className="shrink-0"
         input={model.input}

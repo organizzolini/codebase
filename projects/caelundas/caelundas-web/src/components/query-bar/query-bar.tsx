@@ -12,11 +12,11 @@ import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
+import type { PageData } from "../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventFilterQuery } from "../../hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
-import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "./components/filter-strip/filter-strip.types";
-import type { PageData } from "./components/query-data/components/data-api/events-api.types";
-import type { ResolvedView } from "./components/view-strip/components/views/views.types";
+import type { ResolvedView } from "./components/view-strip/view-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

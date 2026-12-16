@@ -8,7 +8,7 @@ import { useEventQuerySort } from "../../hooks/use-event-query-sort/use-event-qu
 import { useMenuClick } from "../../hooks/use-menu-click/use-menu-click";
 import { EventMenuSubmenu } from "../event-menu-submenu/event-menu-submenu";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventQueryValue } from "../../event-menu.types";
 import type { ReactNode } from "react";
 
@@ -31,7 +31,7 @@ export interface EventMenuContentProperties {
 export function EventMenuContent(
   properties: Readonly<EventMenuContentProperties>,
 ): ReactNode {
-  const { className, event, query } = properties;
+  const { className = "contents", event, query } = properties;
 
   // 🪝 Hooks
   const { buildFilterSections } = useEventQueryFilter();
@@ -49,26 +49,27 @@ export function EventMenuContent(
 
   // 🎨 Markup
   return (
-    <ContextMenuContent
+    <div
       className={className}
       data-testid="event-menu-content"
-      onClick={stopMenuClick}
     >
-      <EventMenuSubmenu
-        icon={<ListTree aria-hidden="true" />}
-        items={buildGroupSections(event, query)}
-        label="Group by"
-      />
-      <EventMenuSubmenu
-        icon={<ArrowUpDown aria-hidden="true" />}
-        items={buildSortSections(event, query)}
-        label="Sort by"
-      />
-      <EventMenuSubmenu
-        icon={<Funnel aria-hidden="true" />}
-        items={buildFilterSections(event, query)}
-        label="Filter by"
-      />
-    </ContextMenuContent>
+      <ContextMenuContent onClick={stopMenuClick}>
+        <EventMenuSubmenu
+          icon={<ListTree aria-hidden="true" />}
+          items={buildGroupSections(event, query)}
+          label="Group by"
+        />
+        <EventMenuSubmenu
+          icon={<ArrowUpDown aria-hidden="true" />}
+          items={buildSortSections(event, query)}
+          label="Sort by"
+        />
+        <EventMenuSubmenu
+          icon={<Funnel aria-hidden="true" />}
+          items={buildFilterSections(event, query)}
+          label="Filter by"
+        />
+      </ContextMenuContent>
+    </div>
   );
 }

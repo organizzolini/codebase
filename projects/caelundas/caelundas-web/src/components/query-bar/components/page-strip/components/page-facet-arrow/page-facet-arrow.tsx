@@ -24,7 +24,7 @@ export interface PageFacetArrowProperties {
 export function PageFacetArrow(
   properties: Readonly<PageFacetArrowProperties>,
 ): ReactNode {
-  const { className, direction, onStep } = properties;
+  const { className = "contents", direction, onStep } = properties;
   const Icon = direction === "next" ? ChevronRight : ChevronLeft;
 
   // 🪝 Hooks
@@ -39,16 +39,21 @@ export function PageFacetArrow(
 
   // 🎨 Markup
   return (
-    <Button
-      aria-disabled={onStep === undefined ? true : undefined}
-      aria-label={direction === "next" ? "Next page" : "Previous page"}
-      className={`cursor-pointer ${className ?? ""}`.trim()}
+    <div
+      className={className}
+      data-facet-part=""
       data-testid="page-facet-arrow"
-      onClick={onStep}
-      size="icon-sm"
-      variant="outline"
     >
-      <Icon aria-hidden="true" />
-    </Button>
+      <Button
+        aria-disabled={onStep === undefined ? true : undefined}
+        aria-label={direction === "next" ? "Next page" : "Previous page"}
+        className="cursor-pointer"
+        onClick={onStep}
+        size="icon-sm"
+        variant="outline"
+      >
+        <Icon aria-hidden="true" />
+      </Button>
+    </div>
   );
 }

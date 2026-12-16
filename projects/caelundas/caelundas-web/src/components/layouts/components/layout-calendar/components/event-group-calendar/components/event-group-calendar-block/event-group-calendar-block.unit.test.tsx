@@ -8,7 +8,7 @@ import {
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }, { field: "tag:s" }];
 
@@ -45,9 +45,9 @@ describe(EventGroupCalendarBlock, () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("event-group-calendar-block").className,
-    ).toContain("event-group-calendar-block");
+    expect(screen.getByTestId("event-group-calendar-block").className).toBe(
+      "event-group-calendar-block",
+    );
   });
 
   it("draws a pill alone when closed", () => {

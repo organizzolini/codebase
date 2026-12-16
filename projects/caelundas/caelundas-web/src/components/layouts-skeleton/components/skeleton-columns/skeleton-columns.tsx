@@ -25,7 +25,10 @@ export interface SkeletonColumnsProperties {
 export function SkeletonColumns(
   properties: Readonly<SkeletonColumnsProperties>,
 ): ReactNode {
-  const { className, count } = properties;
+  const {
+    className = `flex min-h-0 flex-1 flex-col overflow-hidden ${REDUCED_MOTION}`,
+    count,
+  } = properties;
 
   // 🪝 Hooks
   const { keys: days } = useListKeys("day", count);
@@ -45,7 +48,7 @@ export function SkeletonColumns(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col overflow-hidden ${REDUCED_MOTION} ${className ?? ""}`}
+      className={className}
       data-testid="skeleton-columns"
     >
       <div

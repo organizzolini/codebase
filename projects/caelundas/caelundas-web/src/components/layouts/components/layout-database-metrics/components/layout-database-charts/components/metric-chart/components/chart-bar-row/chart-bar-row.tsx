@@ -40,9 +40,9 @@ export function ChartBarRow(
 
   // 🎨 Markup
   return (
-    <li
+    <div
       className={className}
-      data-testid="chart-bar"
+      data-testid="chart-bar-row"
     >
       <button
         aria-disabled={target === undefined}
@@ -61,6 +61,6 @@ export function ChartBarRow(
       >
         {bar.label}: {bar.text}
       </button>
-    </li>
+    </div>
   );
 }

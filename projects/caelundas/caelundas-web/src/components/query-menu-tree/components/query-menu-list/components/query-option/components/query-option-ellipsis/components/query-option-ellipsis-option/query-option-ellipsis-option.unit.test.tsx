@@ -8,6 +8,14 @@ import { QueryOptionEllipsisOption } from "./query-option-ellipsis-option";
 import type { NodeRelation } from "../../../../../../../../hooks/use-node-menu/use-node-menu.types";
 import type { ReactNode } from "react";
 
+function OpenMenu({ children }: { children: ReactNode }): ReactNode {
+  return (
+    <DropdownMenu open>
+      <DropdownMenuContent>{children}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function renderOption(
   properties: Partial<{
     className: string;
@@ -33,11 +41,20 @@ function renderOption(
 
 describe(QueryOptionEllipsisOption, () => {
   it("applies its class name", () => {
-    render(renderOption({ className: "query-option-ellipsis-option" }));
+    render(
+      <QueryOptionEllipsisOption
+        className="query-option-ellipsis-option"
+        onSelect={vi.fn<(relation: NodeRelation) => void>()}
+        relation="children"
+        state="unchecked"
+        verb="Group"
+      />,
+      { wrapper: OpenMenu },
+    );
 
-    expect(
-      screen.getByTestId("query-option-ellipsis-option").className,
-    ).toContain("query-option-ellipsis-option");
+    expect(screen.getByTestId("query-option-ellipsis-option").className).toBe(
+      "query-option-ellipsis-option",
+    );
   });
 
   it("is a checkbox item named for what it does with the tags", () => {

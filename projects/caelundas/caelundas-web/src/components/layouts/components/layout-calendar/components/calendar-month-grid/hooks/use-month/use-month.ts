@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 
-import { addCalendarDays } from "../../../../../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { addCalendarDays } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { DAYS_PER_WEEK } from "../../../layout-calendar-month/layout-calendar-month.constants";
 
 import { useMonthFiles } from "./hooks/use-month-files/use-month-files";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   MonthGrid,
   MonthIndex,

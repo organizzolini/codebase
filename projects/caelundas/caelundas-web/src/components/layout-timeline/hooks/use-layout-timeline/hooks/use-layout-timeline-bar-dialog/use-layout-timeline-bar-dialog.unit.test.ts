@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useLayoutTimelineBarDialog } from "./use-layout-timeline-bar-dialog";
 
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type { GanttOccurrence } from "@codebase/presentation";
 

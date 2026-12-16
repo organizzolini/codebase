@@ -2,7 +2,7 @@ import { useTotals } from "../../../../hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -88,6 +88,7 @@ export function TotalsGroupList(
             <div className="pl-2">
               <TotalsGroupList
                 ancestors={[...ancestors, group]}
+                className="contents"
                 compare={compare}
                 expanded={expanded}
                 groupColors={groupColors}
@@ -116,12 +117,12 @@ export function TotalsGroupList(
   // 🎨 Markup
   return (
     <div
-      className={["@container flex flex-col gap-1.5", className]
-        .join(" ")
-        .trim()}
+      className={className}
       data-testid="totals-group-list"
     >
-      <ul className="grid grid-cols-1 gap-2 @sm:grid-cols-2">{cards}</ul>
+      <div className="@container flex flex-col gap-1.5">
+        <ul className="grid grid-cols-1 gap-2 @sm:grid-cols-2">{cards}</ul>
+      </div>
     </div>
   );
 }

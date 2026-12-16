@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import { CALENDAR_PAGE_SIZE } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-loader.constants";
+import { CALENDAR_PAGE_SIZE } from "../../../../../../../../hooks/use-grouped-emptiness/calendar-loader.constants";
 import { useMonth } from "../../../calendar-month-grid/hooks/use-month/use-month";
 
 import { NO_EVENTS } from "./use-spanning-events.constants";

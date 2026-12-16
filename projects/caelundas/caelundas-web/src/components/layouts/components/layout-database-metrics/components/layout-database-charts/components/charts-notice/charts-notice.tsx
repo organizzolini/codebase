@@ -1,6 +1,5 @@
 import {
   Button,
-  cn,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -43,42 +42,39 @@ export function ChartsNotice(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (kind === "loading") {
-    return (
-      <LayoutSkeleton
-        {...(className === undefined ? {} : { className })}
-        layout="charts"
-      />
-    );
-  }
-
-  if (kind === "error") {
-    return (
-      <div
-        className={cn("flex flex-col items-start gap-2 p-4", className)}
-        role="alert"
-      >
-        <p>{error?.message ?? "The metrics could not be read"}</p>
-        <Button
-          onClick={onRetry}
-          size="sm"
-          variant="outline"
-        >
-          Retry
-        </Button>
-      </div>
-    );
-  }
 
   // 🎨 Markup
   return (
-    <Empty className={className}>
-      <EmptyHeader>
-        <EmptyTitle>Nothing to chart</EmptyTitle>
-        <EmptyDescription>
-          Group the events by a tag to chart each group.
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <div
+      className={className}
+      data-testid="charts-notice"
+    >
+      {kind === "loading" ? <LayoutSkeleton layout="charts" /> : null}
+      {kind === "error" ? (
+        <div
+          className="flex flex-col items-start gap-2 p-4"
+          role="alert"
+        >
+          <p>{error?.message ?? "The metrics could not be read"}</p>
+          <Button
+            onClick={onRetry}
+            size="sm"
+            variant="outline"
+          >
+            Retry
+          </Button>
+        </div>
+      ) : null}
+      {kind === "empty" ? (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>Nothing to chart</EmptyTitle>
+            <EmptyDescription>
+              Group the events by a tag to chart each group.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : null}
+    </div>
   );
 }

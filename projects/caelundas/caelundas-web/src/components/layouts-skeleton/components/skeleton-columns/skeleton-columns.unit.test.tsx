@@ -12,7 +12,7 @@ describe(SkeletonColumns, () => {
       />,
     );
 
-    expect(screen.getByTestId("skeleton-columns").className).toContain(
+    expect(screen.getByTestId("skeleton-columns").className).toBe(
       "skeleton-columns",
     );
   });

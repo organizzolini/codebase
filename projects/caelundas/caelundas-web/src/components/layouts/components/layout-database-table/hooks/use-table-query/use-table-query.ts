@@ -1,6 +1,6 @@
+import { toEventSelectInput } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import { toGroupLevelsQuery } from "../../../../../layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/page-strip/page-strip.constants";
-import { toEventSelectInput } from "../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
 import { useRangeDates } from "../../../../hooks/use-range-dates/use-range-dates";
 
 import type { LayoutDatabaseTableProperties } from "../../layout-database-table";

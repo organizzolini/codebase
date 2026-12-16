@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import { MetricCatalogDocument } from "../../../../graphql/generated/operations";
-import { queryApi } from "../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+import { queryApi } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 import {
   CATALOG_CACHE,
   CATALOG_KEY,

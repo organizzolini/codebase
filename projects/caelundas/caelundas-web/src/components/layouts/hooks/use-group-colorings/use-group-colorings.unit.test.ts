@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EVENT_COLOR_RULES } from "./calendar-colors.constants";
 import { useGroupColorings } from "./use-group-colorings";
 
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const [RULE] = EVENT_COLOR_RULES;
 const EVENT: CalendarEventRecord = {

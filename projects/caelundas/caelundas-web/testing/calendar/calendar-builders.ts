@@ -1,9 +1,9 @@
-import type { EventGroupNode } from "../../src/components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventGroupKeyFieldsFragment,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../src/graphql/generated/operations";
+import type { EventGroupNode } from "../../src/hooks/use-group-query/event-groups.types";
 
 /**
  * A facet as the API answers it, from the fields a test cares about.

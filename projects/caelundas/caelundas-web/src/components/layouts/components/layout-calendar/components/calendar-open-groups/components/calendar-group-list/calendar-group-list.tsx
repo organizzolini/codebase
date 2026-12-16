@@ -3,7 +3,7 @@ import { NAME_TINT_PERCENT } from "../../../../../../hooks/use-name-tint/use-nam
 import { useEventOutline } from "../../../../../../hooks/use-open-groups/hooks/use-event-outline/use-event-outline";
 import { EventCalendar } from "../../../event-calendar/event-calendar";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -60,25 +60,28 @@ export function CalendarGroupList(
 
   // 🎨 Markup
   return (
-    <ul
-      className={`mt-1 flex flex-wrap items-start gap-1 ${className ?? ""}`}
+    <div
+      className={className}
       data-testid="calendar-group-list"
+      style={{ display: "contents" }}
     >
-      {events.map((event) => (
-        <li
-          key={event.id}
-          className="bg-background relative max-w-full min-w-0 rounded-md border text-xs"
-          style={{
-            ...getNameTint(event.color, NAME_TINT_PERCENT),
-            ...getEventOutline(),
-          }}
-        >
-          <EventCalendar
-            drawing={{ time, timeZone, variant: "list" }}
-            event={event}
-          />
-        </li>
-      ))}
-    </ul>
+      <ul className="mt-1 flex flex-wrap items-start gap-1">
+        {events.map((event) => (
+          <li
+            key={event.id}
+            className="bg-background relative max-w-full min-w-0 rounded-md border text-xs"
+            style={{
+              ...getNameTint(event.color, NAME_TINT_PERCENT),
+              ...getEventOutline(),
+            }}
+          >
+            <EventCalendar
+              drawing={{ time, timeZone, variant: "list" }}
+              event={event}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

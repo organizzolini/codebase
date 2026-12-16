@@ -1,14 +1,14 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../../../query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+import { toPlace } from "../../../../../../../../hooks/use-open-query/open-places.utilities";
+import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { toKeyedGroups } from "../../../event-group-tree/event-group-tree.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -93,34 +93,40 @@ export function CalendarMonthBand(
   // 🎨 Markup
   return (
     <div
-      aria-label={label}
-      className={`flex shrink-0 gap-2 border-b p-1 ${className ?? ""}`}
-      data-mode={mode}
-      data-testid={`calendar-all-${kind}-bar`}
-      role="row"
+      className={className}
+      data-testid="calendar-month-band"
+      style={{ display: "contents" }}
     >
-      <CalendarAllDayControl
-        className="w-24 shrink-0"
-        label={label}
-        mode={mode}
-        onModeChange={changeMode}
-        onSetAll={onSetAll}
-      />
-      <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
-        {mode === "contracted" ? (
-          <CalendarAllDayIcons
-            groups={groups}
-            place={place}
-            timeZone={timeZone}
-          />
-        ) : (
-          <CalendarOpenGroups
-            groups={groups}
-            place={place}
-            showTime={false}
-            timeZone={timeZone}
-          />
-        )}
+      <div
+        aria-label={label}
+        className="flex shrink-0 gap-2 border-b p-1"
+        data-mode={mode}
+        data-testid={`calendar-all-${kind}-bar`}
+        role="row"
+      >
+        <CalendarAllDayControl
+          className="w-24 shrink-0"
+          label={label}
+          mode={mode}
+          onModeChange={changeMode}
+          onSetAll={onSetAll}
+        />
+        <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
+          {mode === "contracted" ? (
+            <CalendarAllDayIcons
+              groups={groups}
+              place={place}
+              timeZone={timeZone}
+            />
+          ) : (
+            <CalendarOpenGroups
+              groups={groups}
+              place={place}
+              showTime={false}
+              timeZone={timeZone}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

@@ -16,25 +16,15 @@ import { EventQueryContext } from "../../../layouts/components/event-menu/event-
 import { EventTimelineMenu } from "./event-timeline-menu";
 
 describe(EventTimelineMenu, () => {
-  it("applies its class name", async () => {
+  it("applies its class name", () => {
     render(
-      <EventQueryContext value={createQueryValue()}>
-        <ContextMenu>
-          <ContextMenuTrigger render={<div data-testid="bar" />} />
-          <ContextMenuContent>
-            <EventTimelineMenu
-              className="event-timeline-menu"
-              event={QUERY_EVENT}
-            />
-          </ContextMenuContent>
-        </ContextMenu>
-      </EventQueryContext>,
+      <EventTimelineMenu
+        className="event-timeline-menu"
+        event={QUERY_EVENT}
+      />,
     );
 
-    fireEvent.contextMenu(screen.getByTestId("bar"));
-
-    await expect(screen.findByTestId("event-menu-items")).resolves.toBeTruthy();
-    expect(screen.getByTestId("event-menu-items").className).toContain(
+    expect(screen.getByTestId("event-timeline-menu").className).toBe(
       "event-timeline-menu",
     );
   });
@@ -58,8 +48,8 @@ describe(EventTimelineMenu, () => {
   });
 
   it("draws nothing without a query", () => {
-    const { container } = render(<EventTimelineMenu event={QUERY_EVENT} />);
+    render(<EventTimelineMenu event={QUERY_EVENT} />);
 
-    expect(container.innerHTML).toBe("");
+    expect(screen.getByTestId("event-timeline-menu").innerHTML).toBe("");
   });
 });

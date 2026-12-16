@@ -1,11 +1,11 @@
 import { readPreviousShare, toValues } from "../../metrics/calendar-metrics";
 
-import type { EventGroupNode } from "../../../src/components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventPageQueryVariables,
   EventsQuery,
   GroupPagesQueryVariables,
 } from "../../../src/graphql/generated/operations";
+import type { EventGroupNode } from "../../../src/hooks/use-group-query/event-groups.types";
 
 /**
  * The child tags a tag group's events carry, each with its events.

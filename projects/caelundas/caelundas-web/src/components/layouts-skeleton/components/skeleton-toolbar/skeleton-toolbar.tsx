@@ -25,7 +25,10 @@ export interface SkeletonToolbarProperties {
 export function SkeletonToolbar(
   properties: Readonly<SkeletonToolbarProperties>,
 ): ReactNode {
-  const { className, layout } = properties;
+  const { layout } = properties;
+  const {
+    className = `flex h-56 shrink-0 flex-wrap content-start gap-2 overflow-hidden p-2 ${TOOLBAR_HEIGHTS[layout]}`,
+  } = properties;
 
   // 🪝 Hooks
   const { keys } = useListKeys("facet", TOOLBAR_FACETS.length);
@@ -41,7 +44,7 @@ export function SkeletonToolbar(
   // 🎨 Markup
   return (
     <div
-      className={`flex h-56 shrink-0 flex-wrap content-start gap-2 overflow-hidden p-2 ${TOOLBAR_HEIGHTS[layout]} ${className ?? ""}`}
+      className={className}
       data-testid="skeleton-toolbar"
     >
       {TOOLBAR_FACETS.map((width, index) => (

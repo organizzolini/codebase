@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
-import { EMPTY_EVENT_FILTER } from "../../../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
 
 import { useViewQuery } from "./use-view-query";
 

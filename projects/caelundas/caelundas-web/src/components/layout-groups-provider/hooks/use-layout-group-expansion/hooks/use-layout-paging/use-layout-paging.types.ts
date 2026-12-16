@@ -14,3 +14,12 @@ export interface UseLayoutPagingProperties extends Pick<
    */
   open: ReadonlySet<string>;
 }
+
+/**
+ * What useLayoutPaging returns.
+ */
+export interface UseLayoutPagingResult {
+  /** Always absent: the hook only acts, so it has nothing to read. */
+  nothing?: never;
+  // TODO: Declare what the hook returns.
+}

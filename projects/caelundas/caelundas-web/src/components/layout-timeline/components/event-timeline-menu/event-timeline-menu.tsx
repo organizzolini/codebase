@@ -1,12 +1,10 @@
 import { use } from "react";
 
-import { cn } from "@codebase/presentation";
-
 import { EventQueryContext } from "../../../layouts/components/event-menu/event-menu.constants";
 
 import { EventMenuItems } from "./components/event-menu-items/event-menu-items";
 
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,7 +25,7 @@ export interface EventTimelineMenuProperties {
 export function EventTimelineMenu(
   properties: Readonly<EventTimelineMenuProperties>,
 ): ReactNode {
-  const { className, event } = properties;
+  const { className = "contents", event } = properties;
 
   // 🪝 Hooks
   const query = use(EventQueryContext);
@@ -39,16 +37,19 @@ export function EventTimelineMenu(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (query === undefined) {
-    return null;
-  }
 
   // 🎨 Markup
   return (
-    <EventMenuItems
-      className={cn("contents", className)}
-      event={event}
-      query={query}
-    />
+    <div
+      className={className}
+      data-testid="event-timeline-menu"
+    >
+      {query === undefined ? null : (
+        <EventMenuItems
+          event={event}
+          query={query}
+        />
+      )}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { addCalendarDays } from "../../../../../query-bar/components/query-data/components/data-days/calendar-days.utilities";
+import { addCalendarDays } from "../../../../hooks/use-calendar-days/calendar-days.utilities";
 import {
   DAYS_PER_WEEK,
   MILLISECONDS_PER_DAY,

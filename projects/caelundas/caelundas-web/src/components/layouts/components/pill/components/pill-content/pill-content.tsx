@@ -1,5 +1,4 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { Fragment } from "react";
 
 import { PILL_COUNT_CLASS_NAME } from "../../pill.constants";
 
@@ -12,6 +11,7 @@ import type { ReactNode } from "react";
  */
 export interface PillContentProperties {
   children?: ReactNode;
+  className?: string;
   count?: number | undefined;
   dense: boolean;
   expanded?: boolean | undefined;
@@ -34,6 +34,7 @@ export function PillContent(
 ): ReactNode {
   const {
     children,
+    className,
     count,
     dense,
     expanded,
@@ -56,7 +57,11 @@ export function PillContent(
 
   // 🎨 Markup
   return (
-    <Fragment>
+    <div
+      className={className}
+      data-testid="pill-content"
+      style={{ display: "contents" }}
+    >
       {isButton && !dense ? (
         <Chevron
           aria-hidden="true"
@@ -76,6 +81,6 @@ export function PillContent(
           {count}
         </span>
       )}
-    </Fragment>
+    </div>
   );
 }

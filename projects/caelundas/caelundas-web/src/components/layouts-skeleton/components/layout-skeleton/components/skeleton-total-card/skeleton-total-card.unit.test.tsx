@@ -8,7 +8,7 @@ describe(SkeletonTotalCard, () => {
   it("applies its class name", () => {
     render(<SkeletonTotalCard className="skeleton-total-card" />);
 
-    expect(screen.getByTestId("skeleton-total-card").className).toContain(
+    expect(screen.getByTestId("skeleton-total-card").className).toBe(
       "skeleton-total-card",
     );
   });

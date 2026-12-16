@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useSelectQuery } from "../../../../../../../../hooks/use-select-query/use-select-query";
@@ -34,7 +34,23 @@ async function renderColumns(columns?: readonly string[]): Promise<{
 
 describe(useSelectColumns, () => {
   it("returns its result", async () => {
-    const { result } = await renderColumns();
+    const { wrapper } = await createSearchWrapper({
+      "select.columns": undefined,
+    });
+    const { result } = renderHook(
+      () =>
+        useSelectColumns({
+          fields: [],
+          onChange: vi.fn<() => void>(),
+          tags: [],
+          value: [],
+        }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(result.current).toStrictEqual({
       facets: expect.any(Array),

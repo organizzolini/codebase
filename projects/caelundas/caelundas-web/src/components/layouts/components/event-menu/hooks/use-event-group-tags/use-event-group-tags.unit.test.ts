@@ -5,7 +5,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventGroupTags } from "./use-event-group-tags";
 

@@ -6,7 +6,7 @@ import { TagIconsContext } from "../../../../../tag-lead/tag-lead-icons.constant
 
 import { TableTagCell } from "./table-tag-cell";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const RECORD: CalendarEventRecord = {
@@ -37,7 +37,7 @@ describe(TableTagCell, () => {
       />,
     );
 
-    expect(screen.getByTestId("table-tag-cell").className).toContain(
+    expect(screen.getByTestId("table-tag-cell").className).toBe(
       "table-tag-cell",
     );
   });

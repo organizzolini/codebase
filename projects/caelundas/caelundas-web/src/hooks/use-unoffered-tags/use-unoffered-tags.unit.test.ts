@@ -2,11 +2,11 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
-import { createEventGroupFields } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useUnofferedTags } from "./use-unoffered-tags";
 
-import type { EventFilterQuery } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
 
 const {
   cleanColumns,

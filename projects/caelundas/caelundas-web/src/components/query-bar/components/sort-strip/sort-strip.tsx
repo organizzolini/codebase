@@ -24,7 +24,7 @@ export interface SortStripProperties {
 export function SortStrip(
   properties: Readonly<SortStripProperties>,
 ): ReactNode {
-  const { className, facets, fold, layout } = properties;
+  const { className = "contents", facets, fold, layout } = properties;
 
   // 🪝 Hooks
   const model = useSortStrip({ facets, fold, layout });
@@ -40,7 +40,7 @@ export function SortStrip(
   // 🎨 Markup
   return (
     <div
-      className={className ?? "contents"}
+      className={className}
       data-testid="sort-strip"
     >
       <QueryStripView

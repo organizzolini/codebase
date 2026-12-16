@@ -12,7 +12,7 @@ import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilitie
 
 import { CalendarOpenGroups } from "./calendar-open-groups";
 
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 const DAY = "2026-03-03";
@@ -42,6 +42,15 @@ function createTree(): LoadedGroup[] {
       days: { [DAY]: 3 },
     }),
   ];
+}
+
+/**
+ * Gives the groups the layout's shared groups.
+ */
+function GroupsWrapper({
+  children,
+}: Readonly<{ children: ReactNode }>): ReactNode {
+  return <CalendarGroupsHarness groups={[]}>{children}</CalendarGroupsHarness>;
 }
 
 function renderGroups(
@@ -77,6 +86,22 @@ function renderGroups(
 }
 
 describe(CalendarOpenGroups, () => {
+  it("applies its class name", () => {
+    render(
+      <CalendarOpenGroups
+        className="calendar-open-groups"
+        groups={[]}
+        place={DAY}
+        timeZone="UTC"
+      />,
+      { wrapper: GroupsWrapper },
+    );
+
+    expect(screen.getByTestId("calendar-open-groups").className).toBe(
+      "calendar-open-groups",
+    );
+  });
+
   it("draws a group as a closed card, which the open state opens", () => {
     renderGroups(createTree());
 
@@ -101,7 +126,7 @@ describe(CalendarOpenGroups, () => {
     renderGroups(createTree(), ["/0:Aspect"]);
 
     const isMeasured = screen
-      .getAllByTestId("calendar-open-groups")
+      .getAllByTestId("calendar-open-groups-list")
       .map((list) => list.classList.contains("@container"));
 
     expect(isMeasured).toStrictEqual([true, false]);

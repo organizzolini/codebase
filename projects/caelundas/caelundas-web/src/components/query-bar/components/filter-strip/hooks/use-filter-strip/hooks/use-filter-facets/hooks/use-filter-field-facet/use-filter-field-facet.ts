@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
+import { TAG_FIELD_PREFIX } from "../../../../../../../../../../hooks/use-filter-query/event-filters.constants";
 import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
-import { TAG_FIELD_PREFIX } from "../../../../../../components/event-filter-model/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../../../use-filter-cascader/use-filter-cascader.constants";
 
 import type {
@@ -9,7 +9,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type { UseFilterFieldFacetResult } from "./use-filter-field-facet.types";
 import type { CascaderNode } from "@codebase/presentation";
 

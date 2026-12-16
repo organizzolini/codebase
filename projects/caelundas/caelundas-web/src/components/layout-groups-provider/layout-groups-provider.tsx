@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { keepOpenGroups } from "../query-bar/components/query-data/components/data-search/components/open-groups/open-groups.utilities";
+import { keepOpenGroups } from "../../hooks/use-open-query/open-groups.utilities";
 
 import { useLayoutGroupExpansion } from "./hooks/use-layout-group-expansion/use-layout-group-expansion";
 import { LayoutGroupsContext } from "./hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
@@ -51,13 +51,11 @@ export function LayoutGroupsProvider(
 
   // 🎨 Markup
   return (
-    <LayoutGroupsContext value={groups}>
-      <div
-        className={className}
-        data-testid="layout-groups-provider"
-      >
-        {children}
-      </div>
-    </LayoutGroupsContext>
+    <div
+      className={className}
+      data-testid="layout-groups-provider"
+    >
+      <LayoutGroupsContext value={groups}>{children}</LayoutGroupsContext>
+    </div>
   );
 }

@@ -70,7 +70,17 @@ describe(QueryMenuList, () => {
   });
 
   it("applies its class name", () => {
-    render(renderList({ className: "query-menu-list" }));
+    render(
+      <QueryMenuList
+        className="query-menu-list"
+        highlighted={undefined}
+        model={createModel()}
+        onHighlight={vi.fn<(value: string) => void>()}
+        onToggleBranch={vi.fn<(value: string) => void>()}
+        rows={ROWS}
+        multiple
+      />,
+    );
 
     expect(screen.getByTestId("query-menu-list").className).toBe(
       "query-menu-list",

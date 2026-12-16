@@ -37,7 +37,7 @@ export interface EventMenuSubmenuProperties {
 export function EventMenuSubmenu(
   properties: Readonly<EventMenuSubmenuProperties>,
 ): ReactNode {
-  const { className, icon, items, label } = properties;
+  const { className = "contents", icon, items, label } = properties;
 
   // 🪝 Hooks
   const searchReference = useReference<HTMLInputElement>(null);
@@ -71,72 +71,76 @@ export function EventMenuSubmenu(
 
   // 🎨 Markup
   return (
-    <ContextMenuSub
-      onOpenChange={(open, details) => {
-        openedByKeyboard.current = open && details.event.type === "keydown";
-      }}
-      onOpenChangeComplete={(open) => {
-        if (open && openedByKeyboard.current) {
-          searchReference.current?.focus();
-        }
-      }}
+    <div
+      className={className}
+      data-testid="event-menu-submenu"
     >
-      <ContextMenuSubTrigger
-        className={className}
-        data-testid="event-menu-submenu"
+      <ContextMenuSub
+        onOpenChange={(open, details) => {
+          openedByKeyboard.current = open && details.event.type === "keydown";
+        }}
+        onOpenChangeComplete={(open) => {
+          if (open && openedByKeyboard.current) {
+            searchReference.current?.focus();
+          }
+        }}
       >
-        {icon}
-        {label}
-      </ContextMenuSubTrigger>
-      <ContextMenuSubContent
-        className={SUBMENU_CLASS_NAME}
-        onClick={stopMenuClick}
-      >
-        {sections.map((section, index) => (
-          <ContextMenuGroup key={section.label}>
-            {index === 0 ? null : <ContextMenuSeparator />}
-            <ContextMenuLabel>{section.label}</ContextMenuLabel>
-            {section.label === SECTION_LABELS.tags ? (
-              <QueryMenuTree
-                defaultExpanded={items.tags.map((_, row) => String(row))}
-                inputRef={searchReference}
-                items={tagTree}
-                onValueChange={(next) => {
-                  const change = toEventTagChanges(items.tags, next)[0];
-                  items.tags.find((item) => item.id === change?.id)?.onSelect();
-                }}
-                placeholder="Search tags..."
-                relationSelection={
-                  items.onTagsChange === undefined
-                    ? undefined
-                    : {
-                        onValueChange: (next) => {
-                          const changes = toEventTagChanges(items.tags, next);
+        <ContextMenuSubTrigger>
+          {icon}
+          {label}
+        </ContextMenuSubTrigger>
+        <ContextMenuSubContent
+          className={SUBMENU_CLASS_NAME}
+          onClick={stopMenuClick}
+        >
+          {sections.map((section, index) => (
+            <ContextMenuGroup key={section.label}>
+              {index === 0 ? null : <ContextMenuSeparator />}
+              <ContextMenuLabel>{section.label}</ContextMenuLabel>
+              {section.label === SECTION_LABELS.tags ? (
+                <QueryMenuTree
+                  defaultExpanded={items.tags.map((_, row) => String(row))}
+                  inputRef={searchReference}
+                  items={tagTree}
+                  onValueChange={(next) => {
+                    const change = toEventTagChanges(items.tags, next)[0];
+                    items.tags
+                      .find((item) => item.id === change?.id)
+                      ?.onSelect();
+                  }}
+                  placeholder="Search tags..."
+                  relationSelection={
+                    items.onTagsChange === undefined
+                      ? undefined
+                      : {
+                          onValueChange: (next) => {
+                            const changes = toEventTagChanges(items.tags, next);
 
-                          if (changes.length > 0) {
-                            items.onTagsChange?.(changes);
-                          }
-                        },
-                        value: selected,
-                      }
-                }
-                selectable={(node) => selectable.has(node.value)}
-                value={selected}
-                verb={
-                  items.onTagsChange === undefined
-                    ? undefined
-                    : label.split(" ")[0]
-                }
-                branchTags
-                multiple
-                parentBoxes
-              />
-            ) : (
-              section.items.map((item) => renderTimingItem(item))
-            )}
-          </ContextMenuGroup>
-        ))}
-      </ContextMenuSubContent>
-    </ContextMenuSub>
+                            if (changes.length > 0) {
+                              items.onTagsChange?.(changes);
+                            }
+                          },
+                          value: selected,
+                        }
+                  }
+                  selectable={(node) => selectable.has(node.value)}
+                  value={selected}
+                  verb={
+                    items.onTagsChange === undefined
+                      ? undefined
+                      : label.split(" ")[0]
+                  }
+                  branchTags
+                  multiple
+                  parentBoxes
+                />
+              ) : (
+                section.items.map((item) => renderTimingItem(item))
+              )}
+            </ContextMenuGroup>
+          ))}
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+    </div>
   );
 }

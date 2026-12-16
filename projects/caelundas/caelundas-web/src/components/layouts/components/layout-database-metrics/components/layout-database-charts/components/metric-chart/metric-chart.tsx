@@ -1,5 +1,3 @@
-import { cn } from "@codebase/presentation";
-
 import { TagIcon } from "../../../../../../../query-bar/components/tag-icon/tag-icon";
 import { ChartPlot } from "../../../chart-plot/chart-plot";
 
@@ -55,51 +53,55 @@ export function MetricChart(
 
   // 🎨 Markup
   return (
-    <section
-      aria-label={label}
-      className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-lg border p-3",
-        className,
-      )}
+    <div
+      className={className}
       data-testid="metric-chart"
     >
-      <header className="flex items-center justify-between gap-2">
-        <h3
-          className="flex min-w-0 items-center gap-2 font-medium"
-          title={description}
-        >
-          <TagIcon name={icon} />
-          <span className="truncate">{label}</span>
-        </h3>
-        {onSort === undefined ? null : (
-          <ChartSortButton
-            direction={sortDirection}
-            label={label}
-            onClick={onSort}
-          />
-        )}
-      </header>
-      <p
-        className="text-muted-foreground -mt-1 text-xs"
-        data-testid="metric-chart-note"
+      <section
+        aria-label={label}
+        className="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
       >
-        {description}
-      </p>
-      <ChartPlot
-        bars={bars}
-        metric={metric}
-        onOpen={onOpen}
-        onToggle={onToggle}
-      />
-      <ul className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-1">
-        {bars.map((bar) => (
-          <ChartBarRow
-            key={bar.id}
-            bar={bar}
-            onToggle={onToggle}
-          />
-        ))}
-      </ul>
-    </section>
+        <header className="flex items-center justify-between gap-2">
+          <h3
+            className="flex min-w-0 items-center gap-2 font-medium"
+            title={description}
+          >
+            <TagIcon name={icon} />
+            <span className="truncate">{label}</span>
+          </h3>
+          {onSort === undefined ? null : (
+            <ChartSortButton
+              className="contents"
+              direction={sortDirection}
+              label={label}
+              onClick={onSort}
+            />
+          )}
+        </header>
+        <p
+          className="text-muted-foreground -mt-1 text-xs"
+          data-testid="metric-chart-note"
+        >
+          {description}
+        </p>
+        <ChartPlot
+          bars={bars}
+          className="contents"
+          metric={metric}
+          onOpen={onOpen}
+          onToggle={onToggle}
+        />
+        <ul className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-1">
+          {bars.map((bar) => (
+            <li key={bar.id}>
+              <ChartBarRow
+                bar={bar}
+                onToggle={onToggle}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

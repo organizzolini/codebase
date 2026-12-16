@@ -2,14 +2,14 @@ import { useCallback } from "react";
 
 import { flattenFilterRules } from "@codebase/presentation";
 
+import {
+  DERIVED_FIELD_IDS,
+  TAG_FIELD_PREFIX,
+} from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
 import { SIGN_ROOT_NAME } from "../../../../../../../layouts/components/event-menu/event-menu.constants";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { SHARED_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
-import {
-  DERIVED_FIELD_IDS,
-  TAG_FIELD_PREFIX,
-} from "../../../../components/event-filter-model/event-filters.constants";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
 import {
@@ -27,7 +27,7 @@ import type {
   EventFilterOption,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type {
   DescribeTagOption,
   GroupStripTools,

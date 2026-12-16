@@ -1,9 +1,9 @@
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
+  CalendarEventRecord,
   LoadedGroup,
   PageData,
-} from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupNode } from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { TableRowModel } from "../../layout-database-table.types";
 import type { Pending } from "./use-table-rows.types";
 

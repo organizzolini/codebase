@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-calendar";
@@ -13,8 +13,8 @@ const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
 const GROUPING: readonly EventGroupLevelInput[] = [];
 
-function Harness(properties: Readonly<{ className?: string }>): ReactNode {
-  const calendar = useLayoutCalendar({
+const calendar = renderHook(() =>
+  useLayoutCalendar({
     anchor: ANCHOR,
     compact: false,
     events: [],
@@ -23,15 +23,14 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
     layout: "month",
     opening: OPENING,
     timeZone: "UTC",
-  });
+  }),
+).result.current;
 
+function Harness(): ReactNode {
   return (
     <LayoutCalendarMonth
       anchor={ANCHOR}
       calendar={calendar}
-      {...(properties.className === undefined
-        ? {}
-        : { className: properties.className })}
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
@@ -43,7 +42,18 @@ function Harness(properties: Readonly<{ className?: string }>): ReactNode {
 
 describe(LayoutCalendarMonth, () => {
   it("applies its class name", () => {
-    render(<Harness className="layout-calendar-month" />);
+    render(
+      <LayoutCalendarMonth
+        anchor={ANCHOR}
+        calendar={calendar}
+        className="layout-calendar-month"
+        groupColors={undefined}
+        onDateChange={vi.fn<(date: Date) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        query={{ days: ["2026-02-22", "2026-04-11"], disabled: true }}
+        timeZone="UTC"
+      />,
+    );
 
     expect(screen.getByTestId("layout-calendar-month").className).toBe(
       "layout-calendar-month",

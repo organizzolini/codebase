@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 
 /** The items the menu lists. */
 export interface QueryOptionEllipsisMenuProperties {
-  children: ReactNode;
+  children?: ReactNode;
   className?: string;
 }
 
@@ -20,7 +20,7 @@ export interface QueryOptionEllipsisMenuProperties {
 export function QueryOptionEllipsisMenu(
   properties: Readonly<QueryOptionEllipsisMenuProperties>,
 ): ReactNode {
-  const { children, className = "min-w-max" } = properties;
+  const { children, className = "contents" } = properties;
 
   // 🪝 Hooks
   const { keepPress } = useNodeMenu();
@@ -35,18 +35,22 @@ export function QueryOptionEllipsisMenu(
 
   // 🎨 Markup
   return (
-    <DropdownMenuContent
-      align="end"
+    <div
       className={className}
       data-testid="query-option-ellipsis-menu"
-      onClick={keepPress}
-      onKeyDown={keepPress}
-      onMouseDown={keepPress}
-      onMouseUp={keepPress}
-      onPointerDown={keepPress}
-      onPointerUp={keepPress}
     >
-      {children}
-    </DropdownMenuContent>
+      <DropdownMenuContent
+        align="end"
+        className="min-w-max"
+        onClick={keepPress}
+        onKeyDown={keepPress}
+        onMouseDown={keepPress}
+        onMouseUp={keepPress}
+        onPointerDown={keepPress}
+        onPointerUp={keepPress}
+      >
+        {children}
+      </DropdownMenuContent>
+    </div>
   );
 }

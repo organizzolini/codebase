@@ -3,7 +3,7 @@ import { EventMenu } from "../../../../../event-menu/event-menu";
 import { EventHoverOverlay } from "../event-hover-overlay/event-hover-overlay";
 import { EventPill } from "../event-pill/event-pill";
 
-import type { CalendarEventRecord } from "../../../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -46,25 +46,30 @@ export function EventCalendarList(
   // 🎨 Markup
   // The menu's box fills the pill, padding included, so a right click anywhere on it opens the menu.
   return (
-    <EventMenu
-      {...(className === undefined ? {} : { className })}
-      event={event}
-      triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${isRange ? "flex-wrap" : ""}`}
+    <div
+      className={className}
+      data-testid="event-calendar-list"
+      style={{ display: "contents" }}
     >
-      {time === "none" ? null : (
-        <span
-          className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${isRange ? "" : "w-16"}`}
-        >
-          {isRange
-            ? formatEventRange(event, timeZone)
-            : formatEventTime(event.start, timeZone)}
-        </span>
-      )}
-      <EventPill
-        description={describeEvent(event)}
+      <EventMenu
         event={event}
-      />
-      <EventHoverOverlay event={event} />
-    </EventMenu>
+        triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${isRange ? "flex-wrap" : ""}`}
+      >
+        {time === "none" ? null : (
+          <span
+            className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${isRange ? "" : "w-16"}`}
+          >
+            {isRange
+              ? formatEventRange(event, timeZone)
+              : formatEventTime(event.start, timeZone)}
+          </span>
+        )}
+        <EventPill
+          description={describeEvent(event)}
+          event={event}
+        />
+        <EventHoverOverlay event={event} />
+      </EventMenu>
+    </div>
   );
 }

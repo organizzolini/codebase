@@ -1,4 +1,4 @@
-import type { CalendarEmptiness } from "../query-bar/components/query-data/components/data-loader/calendar-loader.types";
+import type { CalendarEmptiness } from "../../hooks/use-grouped-emptiness/calendar-loader.types";
 
 // 🏷️ Types
 

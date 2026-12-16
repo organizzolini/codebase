@@ -1,21 +1,21 @@
 import { createElement } from "react";
 
+import { DATE_RANGE_EDITOR } from "../../../../../../../../hooks/use-filter-query/event-filters.constants";
 import { useEventGroupTags } from "../../../../../../../layouts/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { useQueryMenuItems } from "../../../../../../hooks/use-query-menu-items/use-query-menu-items";
-import { DATE_RANGE_EDITOR } from "../../../../components/event-filter-model/event-filters.constants";
 import { FilterValueEditor } from "../../../../components/filter-value-editor/filter-value-editor";
 import { useEventFilterTree } from "../use-event-filter-tree/use-event-filter-tree";
 import { VALUE_SEPARATOR } from "../use-filter-cascader/use-filter-cascader.constants";
 import { useFilterRules } from "../use-filter-rules/use-filter-rules";
 
-import type { QueryFacetSegmentModel } from "../../../../../query-strip/query-strip.types";
 import type {
   EventFilterField,
   EventFilterOption,
   EventFilterRule,
   EventFilterValue,
-} from "../../../../components/event-filter-model/event-filters.types";
+} from "../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type { QueryFacetSegmentModel } from "../../../../../query-strip/query-strip.types";
 import type {
   UseFilterValueOptions,
   UseFilterValueResult,

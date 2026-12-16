@@ -134,7 +134,9 @@ describe("metric layouts", () => {
     expect(
       screen
         .getAllByTestId("metric-chart")
-        .map((chart) => chart.getAttribute("aria-label")),
+        .map((chart) =>
+          within(chart).getByRole("region").getAttribute("aria-label"),
+        ),
     ).toStrictEqual(["Events", "Unique names", "Duration"]);
   });
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 import { MetricsDocument } from "../../../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.utilities";
+import { queryApi } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.utilities";
 
 import {
   CACHED_METRIC_READS,
@@ -11,7 +11,7 @@ import {
 } from "./use-metrics.constants";
 
 import type { MetricsInput } from "../../../../../../../../graphql/generated/operations";
-import type { MetricsData } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricsData } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { SettledMetrics, UseMetricsResult } from "./use-metrics.types";
 
 // 🧩 Hook

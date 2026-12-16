@@ -1,4 +1,4 @@
-import type { PageData } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { PageData } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   GroupLevelsQuery,
   RegisteredGroup,
@@ -22,4 +22,13 @@ export interface UseLayoutSyncProperties {
   open: Pick<UseLayoutOpenResult, "dispatch" | "open" | "state">;
   /** What the levels were read by. */
   query: GroupLevelsQuery;
+}
+
+/**
+ * What useLayoutSync returns.
+ */
+export interface UseLayoutSyncResult {
+  /** Always absent: the hook only acts, so it has nothing to read. */
+  nothing?: never;
+  // TODO: Declare what the hook returns.
 }

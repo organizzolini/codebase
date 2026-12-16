@@ -9,7 +9,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../../../query-bar/components/query-data/components/data-search/calendar-search.utilities";
+import { createEventGroupFields } from "../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useEventQueryFilter } from "../use-event-query-filter/use-event-query-filter";
 import { useEventQueryGroup } from "../use-event-query-group/use-event-query-group";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
@@ -21,7 +21,7 @@ import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../../graphql/generated/operations";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const { buildTagItems } = renderHook(() => useEventQueryTags()).result.current;
 const { buildFilterSections } = renderHook(() => useEventQueryFilter()).result

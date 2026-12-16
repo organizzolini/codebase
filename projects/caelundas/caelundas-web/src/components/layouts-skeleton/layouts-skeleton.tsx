@@ -4,10 +4,10 @@ import { useLayoutNames } from "../../hooks/use-index-parts/hooks/use-layout-nam
 import { useWideViewport } from "../../hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport";
 
 import { REDUCED_MOTION } from "./components/layout-skeleton/layout-skeleton.constants";
+import { SkeletonBody } from "./components/skeleton-body/skeleton-body";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { useSkeletonWidth } from "./hooks/use-skeleton-width/use-skeleton-width";
 import { LAYOUTS } from "./layouts-skeleton.constants";
-import { SkeletonBody } from "./skeleton-body";
 
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
@@ -59,7 +59,7 @@ export function LayoutsSkeleton(
   return (
     <div
       className={className}
-      data-testid="calendar-skeleton"
+      data-testid="layouts-skeleton"
     >
       <div
         aria-busy="true"

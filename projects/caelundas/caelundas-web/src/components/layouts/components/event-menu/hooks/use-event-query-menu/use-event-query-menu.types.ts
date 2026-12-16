@@ -1,8 +1,8 @@
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   DerivedPeriodId,
   EventGroupField,
-} from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { EventQueryTag } from "../../event-menu.types";
 
 // 🏷️ Types

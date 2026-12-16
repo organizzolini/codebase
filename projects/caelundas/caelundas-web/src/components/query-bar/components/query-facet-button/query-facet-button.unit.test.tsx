@@ -12,7 +12,7 @@ describe(QueryFacetButton, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-facet-button").className).toContain(
+    expect(screen.getByTestId("query-facet-button").className).toBe(
       "query-facet-button",
     );
   });

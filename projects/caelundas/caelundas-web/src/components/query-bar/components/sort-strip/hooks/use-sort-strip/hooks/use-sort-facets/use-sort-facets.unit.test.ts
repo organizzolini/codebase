@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
+import { createEventGroupFields } from "../../../../../../../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { createEventGroupFields } from "../../../../../query-data/components/data-search/calendar-search.utilities";
 import { useSortLevels } from "../use-sort-levels/use-sort-levels";
 
 import { useSortFacets } from "./use-sort-facets";
@@ -51,6 +51,27 @@ function render(
 }
 
 describe(useSortFacets, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() =>
+      useSortFacets({
+        bySlug: CATALOG.bySlug,
+        fields: createEventGroupFields([]),
+        isDefault: false,
+        items: ITEMS,
+        levels: LEVELS,
+        menus: MENUS,
+        onChange: vi.fn<() => void>(),
+        sorts: [NAME_ASC, COUNT_DESC],
+      }),
+    );
+
+    expect(result.current).toStrictEqual({
+      facets: expect.any(Array),
+      menu: expect.objectContaining({ verb: "Sort" }),
+      names: ["Name", "Count"],
+    });
+  });
+
   it("returns a facet for each sort and the opener's tree", () => {
     const { result } = render([NAME_ASC, COUNT_DESC]);
 

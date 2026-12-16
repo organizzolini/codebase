@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { readOnLeaves, readOnLevels } from "./use-layout-paging.utilities";
 
-import type { LoadedGroup } from "../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { LoadedGroup } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 /**
  * A group with the first of `count` pages of events read, and the groups beneath it.

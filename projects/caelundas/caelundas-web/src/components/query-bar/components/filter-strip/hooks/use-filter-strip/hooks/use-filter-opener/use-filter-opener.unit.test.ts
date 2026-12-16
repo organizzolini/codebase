@@ -41,9 +41,17 @@ describe(useFilterOpener, () => {
       }),
     );
 
-    expect(result.current).toMatchObject({
+    expect(result.current).toStrictEqual({
+      branchTags: true,
+      cascade: false,
+      defaultExpanded: expect.any(Array),
+      items: expect.any(Array),
       multiple: true,
+      onValueChange: expect.any(Function),
+      parentBoxes: true,
       placeholder: "Filter by...",
+      selectable: expect.any(Function),
+      value: expect.any(Array),
       verb: "Filter",
     });
     expect(result.current.items.length).toBeGreaterThan(0);

@@ -1,13 +1,13 @@
 // 🏷️ Types
 
 import type {
+  EventFilterField,
+  EventFilterQuery,
+} from "../../../../../../../../../../hooks/use-filter-query/event-filters.types";
+import type {
   QueryFacetModel,
   QueryMenuModel,
 } from "../../../../../../../query-strip/query-strip.types";
-import type {
-  EventFilterField,
-  EventFilterQuery,
-} from "../../../../../../components/event-filter-model/event-filters.types";
 import type { FilterDateRange } from "../../../../../../filter-strip.types";
 import type { UseFilterValueResult } from "../../../use-filter-value/use-filter-value.types";
 

@@ -1,5 +1,3 @@
-import { cn } from "@codebase/presentation";
-
 import {
   DEFAULT_FILL,
   MONOCHROME_FILL,
@@ -45,8 +43,8 @@ export function ChartTooltipRow(
   // 🏁 Early Returns
   if (segment === undefined) {
     return (
-      <span
-        className={cn("contents", className)}
+      <div
+        className={className}
         data-testid="chart-tooltip-row"
       >
         <span className="size-2.5 shrink-0 rounded-[2px] border border-dashed" />
@@ -54,14 +52,14 @@ export function ChartTooltipRow(
         <span className="ml-auto font-mono font-medium tabular-nums">
           {previousText}
         </span>
-      </span>
+      </div>
     );
   }
 
   // 🎨 Markup
   return (
-    <span
-      className={cn("contents", className)}
+    <div
+      className={className}
       data-testid="chart-tooltip-row"
     >
       <span
@@ -81,6 +79,6 @@ export function ChartTooltipRow(
           ? segment.text
           : `${segment.text} (${segment.share})`}
       </span>
-    </span>
+    </div>
   );
 }

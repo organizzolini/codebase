@@ -6,7 +6,6 @@ import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/q
 import { useStripLines } from "./hooks/use-strip-lines/use-strip-lines";
 import {
   QUERY_STRIP_CLASS_NAME,
-  QUERY_STRIP_FOLDED_CLASS_NAME,
   QUERY_STRIP_HEAD_CLASS_NAME,
 } from "./query-strip.constants";
 
@@ -94,7 +93,6 @@ export function QueryStrip(
           <ButtonGroup data-strip-trigger="">{opener}</ButtonGroup>
           {folded === undefined ? null : (
             <QueryFacetFoldedButton
-              className={QUERY_STRIP_FOLDED_CLASS_NAME}
               names={names}
               onUnfold={folded.onUnfold}
               title={title}

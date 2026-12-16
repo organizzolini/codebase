@@ -12,9 +12,7 @@ describe(QueryButton, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-button").className).toContain(
-      "query-button",
-    );
+    expect(screen.getByTestId("query-button").className).toBe("query-button");
   });
 
   it("shows its icon and title", () => {
@@ -37,7 +35,7 @@ describe(QueryButton, () => {
       />,
     );
 
-    expect(screen.getByTestId("query-button").getAttribute("title")).toBe(
+    expect(screen.getByRole("button").getAttribute("title")).toBe(
       "Order the groups",
     );
   });
@@ -68,7 +66,7 @@ describe(QueryButton, () => {
         title="Sort"
       />,
     );
-    fireEvent.click(screen.getByTestId("query-button"));
+    fireEvent.click(screen.getByRole("button"));
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });

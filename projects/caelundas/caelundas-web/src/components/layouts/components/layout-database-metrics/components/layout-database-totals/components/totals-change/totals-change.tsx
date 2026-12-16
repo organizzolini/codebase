@@ -29,7 +29,7 @@ export function TotalsChange(
   properties: Readonly<TotalsChangeProperties>,
 ): ReactNode {
   const {
-    className = "",
+    className,
     metric,
     previous,
     showPrevious = false,
@@ -60,26 +60,30 @@ export function TotalsChange(
 
   // 🎨 Markup
   return (
-    <span
-      className={`text-muted-foreground inline-flex items-center gap-1 text-xs tabular-nums ${className}`}
-      data-direction={change.direction}
+    <div
+      className={className}
       data-testid="totals-change"
     >
-      <Arrow
-        aria-hidden="true"
-        className="size-3"
-      />
-      <span className="sr-only">{DIRECTION_WORDS[change.direction]} </span>
-      {text}
-      {showPrevious ? (
-        <span
-          className="opacity-70"
-          title={full}
-        >
-          <span aria-hidden={abbreviated}>vs {brief}</span>
-          {abbreviated ? <span className="sr-only">vs {full}</span> : null}
-        </span>
-      ) : null}
-    </span>
+      <span
+        className="text-muted-foreground inline-flex items-center gap-1 text-xs tabular-nums"
+        data-direction={change.direction}
+      >
+        <Arrow
+          aria-hidden="true"
+          className="size-3"
+        />
+        <span className="sr-only">{DIRECTION_WORDS[change.direction]} </span>
+        {text}
+        {showPrevious ? (
+          <span
+            className="opacity-70"
+            title={full}
+          >
+            <span aria-hidden={abbreviated}>vs {brief}</span>
+            {abbreviated ? <span className="sr-only">vs {full}</span> : null}
+          </span>
+        ) : null}
+      </span>
+    </div>
   );
 }

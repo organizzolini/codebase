@@ -13,7 +13,7 @@ describe(SkeletonToolbar, () => {
       />,
     );
 
-    expect(screen.getByTestId("skeleton-toolbar").className).toContain(
+    expect(screen.getByTestId("skeleton-toolbar").className).toBe(
       "skeleton-toolbar",
     );
   });

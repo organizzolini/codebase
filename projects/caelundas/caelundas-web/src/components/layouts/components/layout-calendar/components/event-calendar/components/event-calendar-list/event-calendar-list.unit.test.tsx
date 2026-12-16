@@ -22,7 +22,7 @@ describe(EventCalendarList, () => {
       />,
     );
 
-    expect(screen.getAllByTestId("event-menu")[0]?.className).toBe(
+    expect(screen.getByTestId("event-calendar-list").className).toBe(
       "event-calendar-list",
     );
   });

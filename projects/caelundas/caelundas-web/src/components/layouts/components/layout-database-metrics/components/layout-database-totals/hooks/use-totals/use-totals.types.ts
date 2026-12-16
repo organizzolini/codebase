@@ -5,7 +5,7 @@ import type {
 import type {
   MetricGroup,
   MetricNode,
-} from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+} from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { TotalsCardEntry } from "../../layout-database-totals.types";
 
 // 🏷️ Types

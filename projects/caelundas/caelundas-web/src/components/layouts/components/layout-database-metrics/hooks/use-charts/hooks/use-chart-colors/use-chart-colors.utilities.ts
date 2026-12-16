@@ -1,4 +1,4 @@
-import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { PendingGroup } from "../../../../components/layout-database-charts/layout-database-charts.types";
 
 // 🌎 Public Functions

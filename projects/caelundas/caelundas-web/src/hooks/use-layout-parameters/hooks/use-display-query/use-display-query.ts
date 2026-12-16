@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import { layoutSearchSchema } from "../../../../components/query-bar/components/query-data/components/data-search/calendar-search.schemas";
+import { layoutSearchSchema } from "../use-layout-query/calendar-search.schemas";
 
 import type {
   DisplayQueryValue,

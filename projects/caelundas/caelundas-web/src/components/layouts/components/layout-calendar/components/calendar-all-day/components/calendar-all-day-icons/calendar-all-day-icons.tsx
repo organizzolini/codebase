@@ -10,11 +10,12 @@ import { usePill } from "../../../../../../hooks/use-pill/use-pill";
 import { Pill } from "../../../../../pill/pill";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
+import { ALL_DAY_ICONS_CLASS_NAME } from "../../calendar-all-day.constants";
 import { useAllDay } from "../../hooks/use-all-day/use-all-day";
 
 import { useLayoutCalendarFittingCount } from "./hooks/use-layout-calendar-fitting-count/use-layout-calendar-fitting-count";
 
-import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../../../../../../hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -23,6 +24,7 @@ import type { ReactNode } from "react";
  * One day's groups as the slim row of icons and counts.
  */
 export interface CalendarAllDayIconsProperties {
+  className?: string;
   groups: readonly EventGroupNode[];
   /**
    * Where the groups open on their own, as `toPlace` names it.
@@ -39,7 +41,12 @@ export interface CalendarAllDayIconsProperties {
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,
 ): ReactNode {
-  const { groups, place, timeZone } = properties;
+  const {
+    className = ALL_DAY_ICONS_CLASS_NAME,
+    groups,
+    place,
+    timeZone,
+  } = properties;
 
   // 🪝 Hooks
   const { partitionGroups } = useAllDay();
@@ -61,7 +68,7 @@ export function CalendarAllDayIcons(
   // 🎨 Markup
   return (
     <div
-      className="flex min-w-0 flex-col gap-1"
+      className={className}
       data-testid="calendar-all-day-icons"
     >
       {closed.length > 0 ? (

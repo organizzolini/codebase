@@ -68,7 +68,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/query-bar/components/query-data/components/data-api/events-api.utilities.ts` sends a generated
+`src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -100,9 +100,7 @@ src/
                                  # use-group-levels, use-kept-groups, use-level-icons)
     layout-empty/, layout-error/, page-not-found/, skyfield-backdrop/
     query-bar/                   # The query bar: its strips (display, filter, group, layout, page,
-                                 # select, sort, view), query-strip and its facet buttons, and
-                                 # query-data, which holds the data layer (data-api, data-loader,
-                                 # data-days, data-search, data-groups, data-color-schemes, data-format)
+                                 # select, sort, view), query-strip and its facet buttons
     query-menu-tree/             # The tag tree every strip and the event menu share
   graphql/
     operations/                  # One .graphql document per query
@@ -436,7 +434,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutDays` in `src/components/query-bar/components/query-data/components/data-days/calendar-days.utilities.ts`), through a cache
+  (`getLayoutDays` in `src/components/layouts/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
   keyed by days and filter. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
@@ -621,7 +619,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/components/query-bar/components/query-data/components/data-search/calendar-search.schemas.ts`; one that does not parse is
+  by the schemas in `src/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `events-api.utilities.ts` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -678,7 +676,7 @@ before measuring: a background tab windows the timeline differently.
 
 ## Key files
 
-- [src/components/query-bar/components/query-data/components/data-loader/calendar-records.types.ts](src/components/query-bar/components/query-data/components/data-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
-- [src/components/query-bar/components/query-data/components/data-api/events-api.utilities.ts](src/components/query-bar/components/query-data/components/data-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts](src/hooks/use-event-pages/hooks/use-page-readers/events-api.types.ts): The event, facet, dataset and period types the views share
+- [src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts](src/hooks/use-event-pages/hooks/use-page-readers/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

@@ -10,8 +10,13 @@ import type { ComponentProps, ReactNode } from "react";
 /** The facet's label, symbol, direction and swatch, plus its trigger's props. */
 export interface QueryFacetButtonProperties extends Omit<
   ComponentProps<typeof Button>,
-  "children" | "title"
+  "children" | "className" | "title"
 > {
+  /**
+   * Added to the button itself, such as a truncating title.
+   */
+  buttonClassName?: string;
+  className?: string;
   /**
    * A sort's direction, drawn as an arrow at the right edge.
    */
@@ -39,8 +44,16 @@ export interface QueryFacetButtonProperties extends Omit<
 export function QueryFacetButton(
   properties: Readonly<QueryFacetButtonProperties>,
 ): ReactNode {
-  const { className, direction, icon, label, swatch, title, ...rest } =
-    properties;
+  const {
+    buttonClassName,
+    className = "contents",
+    direction,
+    icon,
+    label,
+    swatch,
+    title,
+    ...rest
+  } = properties;
 
   // 🪝 Hooks
   const sorted = useQueryFacet(label, direction);
@@ -55,26 +68,31 @@ export function QueryFacetButton(
 
   // 🎨 Markup
   return (
-    <Button
-      aria-label={sorted?.ariaLabel}
-      className={`bg-background dark:bg-input/30 ${className ?? ""}`.trim()}
+    <div
+      className={className}
+      data-facet-part=""
       data-testid="query-facet-button"
-      size="sm"
-      title={title}
-      variant="outline"
-      {...rest}
     >
-      {swatch === undefined ? null : (
-        <span
-          aria-hidden="true"
-          className="size-3 shrink-0 rounded-sm border"
-          data-testid="query-facet-button-swatch"
-          style={{ backgroundColor: swatch }}
-        />
-      )}
-      {icon}
-      {label}
-      {sorted && <sorted.Arrow aria-hidden="true" />}
-    </Button>
+      <Button
+        aria-label={sorted?.ariaLabel}
+        className={`bg-background dark:bg-input/30 ${buttonClassName ?? ""}`.trim()}
+        size="sm"
+        title={title}
+        variant="outline"
+        {...rest}
+      >
+        {swatch === undefined ? null : (
+          <span
+            aria-hidden="true"
+            className="size-3 shrink-0 rounded-sm border"
+            data-testid="query-facet-button-swatch"
+            style={{ backgroundColor: swatch }}
+          />
+        )}
+        {icon}
+        {label}
+        {sorted && <sorted.Arrow aria-hidden="true" />}
+      </Button>
+    </div>
   );
 }

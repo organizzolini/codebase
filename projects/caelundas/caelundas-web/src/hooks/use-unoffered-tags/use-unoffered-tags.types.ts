@@ -1,10 +1,10 @@
 // 🏷️ Types
 
-import type { EventFilterQuery } from "../../components/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { UrlSort } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.schemas";
-import type { QueryParameters } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.types";
 import type { EventGroupLevelInput } from "../../graphql/generated/operations";
+import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { UrlSort } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import type { QueryParameters } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 /**
  * How the link is cleaned of the tags a menu leaves out.

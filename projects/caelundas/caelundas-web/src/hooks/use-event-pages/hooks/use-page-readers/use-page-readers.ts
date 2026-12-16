@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 
-import { findEventPage } from "../../../../components/query-bar/components/query-data/components/data-api/events-api.utilities";
+import { findEventPage } from "./events-api.utilities";
 
 import type {
   CalendarEmptiness,
   FollowingPages,
-} from "../../../../components/query-bar/components/query-data/components/data-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../../../components/query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../use-grouped-emptiness/calendar-loader.types";
 import type { SettledEmptiness } from "../../use-event-pages.types";
+import type { CalendarEventRecord } from "./events-api.types";
 import type { UsePageReadersResult } from "./use-page-readers.types";
 
 // 🧩 Hook

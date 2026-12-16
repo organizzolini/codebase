@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { EventFilterValue } from "../../../event-filter-model/event-filters.types";
+import type { EventFilterValue } from "../../../../../../../../hooks/use-filter-query/event-filters.types";
 import type {
   UseFilterValueEditorOptions,
   UseFilterValueEditorResult,

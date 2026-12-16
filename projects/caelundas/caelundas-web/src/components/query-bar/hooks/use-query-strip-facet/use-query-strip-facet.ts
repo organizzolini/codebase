@@ -131,12 +131,16 @@ function toSegmentButton(
   const { className, icon, iconOnly, label, onPress, title } = model;
 
   return {
-    ...(className === undefined ? {} : { className }),
+    ...(className === undefined ? {} : { buttonClassName: className }),
     icon,
     label: iconOnly === true ? "" : label,
     title,
     ...(iconOnly === true
-      ? { "aria-label": label, className: "w-8 px-0", size: "icon-sm" as const }
+      ? {
+          "aria-label": label,
+          buttonClassName: "w-8 px-0",
+          size: "icon-sm" as const,
+        }
       : {}),
     ...(onPress === undefined ? {} : { onClick: onPress }),
   };

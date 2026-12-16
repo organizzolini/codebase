@@ -25,7 +25,7 @@ describe(EventGroupCalendarCard, () => {
       />,
     );
 
-    expect(screen.getByTestId("calendar-group-card").className).toContain(
+    expect(screen.getByTestId("event-group-calendar-card").className).toBe(
       "event-group-calendar-card",
     );
   });

@@ -41,6 +41,16 @@ export const FIT_GAP = 4;
 export const FIT_MORE_WIDTH = 36;
 
 /**
+ * The all-day row's classes, unless it is handed its own.
+ */
+export const ALL_DAY_ROW_CLASS_NAME = "flex min-h-9 min-w-0 flex-1";
+
+/**
+ * The icon row's classes, unless it is handed its own.
+ */
+export const ALL_DAY_ICONS_CLASS_NAME = "flex min-w-0 flex-col gap-1";
+
+/**
  * The tallest the row grows before it scrolls.
  */
 export const ALL_DAY_MAX_HEIGHT = "max-h-[40vh]";

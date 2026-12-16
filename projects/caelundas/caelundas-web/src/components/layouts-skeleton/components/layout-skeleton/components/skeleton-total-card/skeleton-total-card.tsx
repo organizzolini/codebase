@@ -23,7 +23,8 @@ export interface SkeletonTotalCardProperties {
 export function SkeletonTotalCard(
   properties: Readonly<SkeletonTotalCardProperties>,
 ): ReactNode {
-  const { className } = properties;
+  const { className = "bg-card flex flex-col gap-3 rounded-lg border p-4" } =
+    properties;
 
   // 🪝 Hooks
   const { keys: subtotalKeys } = useListKeys(
@@ -42,7 +43,7 @@ export function SkeletonTotalCard(
   // 🎨 Markup
   return (
     <div
-      className={`bg-card flex flex-col gap-3 rounded-lg border p-4 ${className ?? ""}`}
+      className={className}
       data-testid="skeleton-total-card"
     >
       <div className="flex h-5 items-center gap-2">

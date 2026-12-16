@@ -4,15 +4,15 @@ import { useMemo } from "react";
 import {
   toSortLevels,
   toUrlSorts,
-} from "../../components/query-bar/components/query-data/components/data-search/calendar-search.schemas";
-import { createEventGroupFields } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+} from "../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useSelectStripScope } from "./hooks/use-select-strip-scope/use-select-strip-scope";
 import { NO_FACETS, NO_SELECTION } from "./use-select-query.constants";
 
-import type { EventGroupField } from "../../components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { QueryParameters } from "../../components/query-bar/components/query-data/components/data-search/calendar-search.types";
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
+import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { QueryParameters } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseSelectStripScopeResult } from "./hooks/use-select-strip-scope/use-select-strip-scope.types";
 import type { UseSelectQueryResult } from "./use-select-query.types";

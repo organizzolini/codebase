@@ -5,7 +5,7 @@ import { useLayoutOpen } from "../../../../../../../layout-groups-provider/hooks
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 const TREE: readonly MetricGroup[] = [
   {
@@ -32,6 +32,19 @@ const TREE: readonly MetricGroup[] = [
   },
 ];
 
+const SHARED: Parameters<typeof useMetricExpansion>[1] = {
+  dispatch: () => {},
+  state: {
+    expanded: new Set<string>(),
+    expansion: null,
+    groupIds: [],
+    groupLevels: [],
+    picked: [],
+    seen: new Set<string>(),
+    touched: false,
+  },
+};
+
 /**
  * The expansion of a tree as a layout holds it: over the table's own open state.
  */
@@ -42,6 +55,16 @@ function useExpansion(
 }
 
 describe(useMetricExpansion, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useMetricExpansion(TREE, SHARED));
+
+    expect(result.current).toStrictEqual({
+      expanded: new Set<string>(),
+      open: expect.any(Function),
+      toggle: expect.any(Function),
+    });
+  });
+
   it("shows nothing open until a group is opened or closed", () => {
     const { result } = renderHook(() => useExpansion(TREE));
 

@@ -30,3 +30,12 @@ export interface OpenGroupLoaderInput {
   held: UseGroupLevelStoreResult;
   readers: GroupLevelReaders;
 }
+
+/**
+ * What useOpenGroupLoader returns.
+ */
+export interface UseOpenGroupLoaderResult {
+  /** Always absent: the hook only acts, so it has nothing to read. */
+  nothing?: never;
+  // TODO: Declare what the hook returns.
+}

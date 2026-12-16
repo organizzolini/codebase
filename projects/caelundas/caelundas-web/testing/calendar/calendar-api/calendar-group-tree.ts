@@ -1,27 +1,27 @@
-import { KEY_FORMATS_BY_FIELD } from "../../../src/components/layouts/components/layout-calendar/components/event-group-tree/event-group-labels.constants";
-import { NATURAL_COLLATOR } from "../../../src/components/layouts/components/layout-calendar/components/event-group-tree/event-group-order.constants";
 import {
+  KEY_FORMATS_BY_FIELD,
+  NATURAL_COLLATOR,
   NO_GROUP_RANK,
   PATH_SEPARATOR,
-} from "../../../src/components/layouts/components/layout-calendar/components/event-group-tree/event-group-tree.constants";
+} from "../../../src/components/layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
-} from "../../../src/components/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
-import { createEventGroupFields } from "../../../src/components/query-bar/components/query-data/components/data-search/calendar-search.utilities";
+} from "../../../src/hooks/use-group-query/event-groups.constants";
+import { createEventGroupFields } from "../../../src/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
-import type {
-  EventGroupField,
-  EventGroupNode,
-  GroupNodeOption,
-} from "../../../src/components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../../src/components/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   EventGroupKeyFieldsFragment,
   EventGroupLevelInput,
   EventsQuery,
   TagRootsQuery,
 } from "../../../src/graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type {
+  EventGroupField,
+  EventGroupNode,
+  GroupNodeOption,
+} from "../../../src/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 

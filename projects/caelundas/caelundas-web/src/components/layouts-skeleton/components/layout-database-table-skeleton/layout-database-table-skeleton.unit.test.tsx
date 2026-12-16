@@ -13,9 +13,9 @@ describe(LayoutDatabaseTableSkeleton, () => {
       <LayoutDatabaseTableSkeleton className="layout-database-table-skeleton" />,
     );
 
-    expect(
-      screen.getByTestId("layout-database-table-skeleton").className,
-    ).toContain("layout-database-table-skeleton");
+    expect(screen.getByTestId("layout-database-table-skeleton").className).toBe(
+      "layout-database-table-skeleton",
+    );
   });
 
   it("keys every pill apart, so React logs no duplicate key", () => {

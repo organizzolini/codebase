@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  * Why the layout is not drawn, and what to do about it.
  */
 export interface MetricsPendingProperties {
-  className?: string | undefined;
+  className?: string;
   error: Error | undefined;
   isLoading: boolean;
   layout: MetricLayoutName;
@@ -47,7 +47,7 @@ export function MetricsPending(
         aria-busy="true"
         aria-labelledby={labelId}
         className={className}
-        data-testid="layout-database-metrics"
+        data-testid="metrics-pending"
         role="region"
       >
         <LayoutSkeleton
@@ -63,7 +63,7 @@ export function MetricsPending(
     <div
       aria-busy="false"
       className={className}
-      data-testid="layout-database-metrics"
+      data-testid="metrics-pending"
     >
       <div
         className="flex flex-col items-start gap-2 p-4"

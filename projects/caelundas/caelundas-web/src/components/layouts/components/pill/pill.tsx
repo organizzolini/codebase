@@ -110,7 +110,7 @@ export function Pill(properties: Readonly<PillProperties>): ReactNode {
     return (
       <PillInlineButton
         ariaLabel={ariaLabel}
-        className={`${className} ${PILL_BUTTON_CLASS_NAME}`}
+        buttonClassName={`${className} ${PILL_BUTTON_CLASS_NAME}`}
         expanded={expanded}
         onPress={onPress}
         style={style}

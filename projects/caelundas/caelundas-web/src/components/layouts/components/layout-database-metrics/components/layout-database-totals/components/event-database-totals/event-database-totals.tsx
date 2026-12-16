@@ -11,7 +11,7 @@ import type {
   MetricFieldsFragment,
   MetricValueFieldsFragment,
 } from "../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricGroup } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -99,6 +99,7 @@ export function EventDatabaseTotals(
         <p className="text-muted-foreground -mt-2 text-xs">{metric.note}</p>
         {compare ? (
           <TotalsChange
+            className="contents"
             metric={metric}
             previous={previous}
             timeZone={timeZone}
@@ -124,6 +125,7 @@ export function EventDatabaseTotals(
         )}
         <TotalsGroupList
           ancestors={[]}
+          className="contents"
           compare={compare}
           expanded={expanded}
           groupColors={groupColors}

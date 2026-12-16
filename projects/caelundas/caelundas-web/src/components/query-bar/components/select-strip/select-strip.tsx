@@ -25,7 +25,7 @@ export interface SelectStripProperties {
 export function SelectStrip(
   properties: Readonly<SelectStripProperties>,
 ): ReactNode {
-  const { className, facets, fold, layout } = properties;
+  const { className = "contents", facets, fold, layout } = properties;
 
   // 🪝 Hooks
   const model = useSelectStrip({ facets, fold, layout });
@@ -44,7 +44,7 @@ export function SelectStrip(
   // 🎨 Markup
   return (
     <div
-      className={className ?? "contents"}
+      className={className}
       data-testid="select-strip"
     >
       <QueryStripView

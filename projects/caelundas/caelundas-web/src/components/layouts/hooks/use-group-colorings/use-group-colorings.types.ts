@@ -2,8 +2,8 @@ import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { ColorScheme } from "../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.types";
-import type { CalendarEventRecord } from "../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { ColorScheme } from "./calendar-color-schemes.types";
 
 // 🏷️ Types
 

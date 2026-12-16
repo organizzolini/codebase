@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 
 import { toViewFilter } from "./use-view-strip.utilities";
 
-import type { EventFilterNode } from "../../../filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFilterNode } from "../../../../../../hooks/use-filter-query/event-filters.types";
 
 const KEPT: EventFilterNode = {
   id: "kept",

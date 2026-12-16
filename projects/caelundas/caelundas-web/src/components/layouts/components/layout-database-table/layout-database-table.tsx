@@ -1,5 +1,3 @@
-import { Table as TableRoot } from "@codebase/presentation";
-
 import { LayoutGroupsError } from "../../../layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { useGroupLevels } from "../../../layout-groups-provider/hooks/use-group-levels/use-group-levels";
 import { useLayoutOpen } from "../../../layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
@@ -8,7 +6,6 @@ import { LayoutDatabaseTableSkeleton } from "../../../layouts-skeleton/component
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
-import { TableSizer } from "./components/table-sizer/table-sizer";
 import { useLayoutDatabaseTable } from "./hooks/use-layout-database-table/use-layout-database-table";
 import { useTableColumns } from "./hooks/use-table-columns/use-table-columns";
 import { useTableQuery } from "./hooks/use-table-query/use-table-query";
@@ -45,14 +42,14 @@ export function LayoutDatabaseTable(
 
   // 🪝 Hooks
   // The levels are read here, at the top, so the stack of a read stays shallow beneath the table.
-  const columns = useTableColumns(properties);
+  const { columns } = useTableColumns(properties);
   const open = useLayoutOpen();
   const { query } = useTableQuery(properties, columns);
   const levels = useGroupLevels(query, open.read, open.prune);
   useLayoutSync({ levels, onPageChange, open, query });
   const tableRows = useTableRows(properties, { levels, open });
   const { levelIcons, more, rows, toggle } = tableRows;
-  const { bodyReference, headReference, nodeColors, syncScroll, tableStyle } =
+  const { bodyReference, headReference, nodeColors, syncScroll } =
     useLayoutDatabaseTable(properties, { columns, tableRows });
 
   // 🏗 Setup
@@ -86,6 +83,7 @@ export function LayoutDatabaseTable(
           subject="table"
         />
         <TableHeadStrip
+          className="contents"
           columns={columns}
           onColumnsChange={onColumnsChange}
           onSortChange={onSortChange}
@@ -94,25 +92,19 @@ export function LayoutDatabaseTable(
         />
         <div
           ref={bodyReference}
-          className="min-h-0 flex-1 overflow-auto [&>div]:overflow-visible"
+          className="min-h-0 flex-1 overflow-auto [&>div>div]:overflow-visible"
           data-testid="calendar-table-body"
           onScroll={syncScroll}
         >
-          <TableRoot
-            className="table-fixed [&_td]:overflow-hidden"
-            style={tableStyle}
-          >
-            <TableSizer columns={columns} />
-            <TableBodyRows
-              columns={columns}
-              levelIcons={levelIcons}
-              more={more}
-              nodeColors={nodeColors}
-              onToggle={toggle}
-              rows={rows}
-              timeZone={timeZone}
-            />
-          </TableRoot>
+          <TableBodyRows
+            columns={columns}
+            levelIcons={levelIcons}
+            more={more}
+            nodeColors={nodeColors}
+            onToggle={toggle}
+            rows={rows}
+            timeZone={timeZone}
+          />
         </div>
       </div>
     </div>

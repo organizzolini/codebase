@@ -5,19 +5,21 @@ import { DropdownMenu } from "@codebase/presentation";
 
 import { QueryOptionEllipsisMenu } from "./query-option-ellipsis-menu";
 
+import type { ReactNode } from "react";
+
+function OpenMenu({ children }: { children: ReactNode }): ReactNode {
+  return <DropdownMenu open>{children}</DropdownMenu>;
+}
+
 describe(QueryOptionEllipsisMenu, () => {
   it("applies its class name", () => {
-    render(
-      <DropdownMenu open>
-        <QueryOptionEllipsisMenu className="query-option-ellipsis-menu">
-          <span>item</span>
-        </QueryOptionEllipsisMenu>
-      </DropdownMenu>,
-    );
+    render(<QueryOptionEllipsisMenu className="query-option-ellipsis-menu" />, {
+      wrapper: OpenMenu,
+    });
 
-    expect(
-      screen.getByTestId("query-option-ellipsis-menu").className,
-    ).toContain("query-option-ellipsis-menu");
+    expect(screen.getByTestId("query-option-ellipsis-menu").className).toBe(
+      "query-option-ellipsis-menu",
+    );
   });
 
   it("lists its items", () => {

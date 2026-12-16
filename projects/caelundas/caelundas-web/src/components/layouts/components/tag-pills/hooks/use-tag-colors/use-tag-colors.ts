@@ -1,4 +1,4 @@
-import { COLOR_PALETTE } from "../../../../../query-bar/components/query-data/components/data-color-schemes/calendar-color-schemes.constants";
+import { COLOR_PALETTE } from "../../../../hooks/use-group-colorings/calendar-color-schemes.constants";
 import {
   PATH_SEPARATOR,
   TAG_ROOT_ORDER,

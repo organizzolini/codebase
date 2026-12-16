@@ -1,13 +1,13 @@
 import { createElement } from "react";
 
-import { TAG_FIELD_PREFIX } from "../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 import { TagLead } from "../../../tag-lead/tag-lead";
 
 import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
   EventGroupField,
   TagSummary,
-} from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
+} from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { UseEventGroupTagsResult } from "./use-event-group-tags.types";
 
 // 🧩 Hook

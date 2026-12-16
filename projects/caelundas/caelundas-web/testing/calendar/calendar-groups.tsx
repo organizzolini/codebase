@@ -5,12 +5,14 @@ import {
   isOpenAt,
   setOpenAt,
   setPlaces,
-} from "../../src/components/query-bar/components/query-data/components/data-search/components/open-places/open-places.utilities";
+} from "../../src/hooks/use-open-query/open-places.utilities";
 
-import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { LoadedGroup } from "../../src/components/query-bar/components/query-data/components/data-api/events-api.types";
-import type { CalendarEventRecord } from "../../src/components/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
+import type {
+  CalendarEventRecord,
+  LoadedGroup,
+} from "../../src/hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { EventGroupField } from "../../src/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
 const NO_FIELDS: readonly EventGroupField[] = [];

@@ -2,11 +2,11 @@ import type {
   MeasureFieldsFragment,
   MetricFieldsFragment,
 } from "../../../../graphql/generated/operations";
-import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type {
   MetricDirection,
   PageData,
-} from "../../../query-bar/components/query-data/components/data-api/events-api.types";
+} from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
+import type { MetricLayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseLayoutMetricsOptions } from "./hooks/use-layout-metrics/use-layout-metrics.types";
 

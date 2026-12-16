@@ -144,12 +144,12 @@ describe(useQueryStripFacet, () => {
     it("hands a button its class name", () => {
       expect(
         createSegmentButton({ className: "truncate", label: "March" }),
-      ).toMatchObject({ className: "truncate", label: "March" });
+      ).toMatchObject({ buttonClassName: "truncate", label: "March" });
     });
 
     it("adds no class name when it has none", () => {
       expect(createSegmentButton({ label: "March" })).not.toHaveProperty(
-        "className",
+        "buttonClassName",
       );
     });
   });

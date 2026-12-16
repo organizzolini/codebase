@@ -39,11 +39,11 @@ export function QueryOptionSymbol(
 
   // 🎨 Markup
   return (
-    <span
+    <div
       className={className}
       data-testid="query-option-symbol"
     >
       {symbol}
-    </span>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TAG_FIELD_PREFIX } from "../../../../../query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../../../../../hooks/use-filter-query/event-filters.constants";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
 import { TagLead } from "../../../tag-lead/tag-lead";
 import {
@@ -10,11 +10,11 @@ import {
 } from "../../event-menu.constants";
 
 import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 import type {
   DerivedPeriodId,
   EventGroupField,
-} from "../../../../../query-bar/components/group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../../../../../query-bar/components/query-data/components/data-loader/calendar-records.types";
+} from "../../../../../../hooks/use-group-query/event-groups.types";
 import type { EventQueryTag } from "../../event-menu.types";
 import type { UseEventQueryMenuResult } from "./use-event-query-menu.types";
 

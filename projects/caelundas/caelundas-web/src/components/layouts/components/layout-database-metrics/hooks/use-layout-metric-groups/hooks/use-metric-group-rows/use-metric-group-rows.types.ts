@@ -1,4 +1,4 @@
-import type { MetricNode } from "../../../../../../../query-bar/components/query-data/components/data-api/events-api.types";
+import type { MetricNode } from "../../../../../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
 
 // 🏷️ Types
 

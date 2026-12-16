@@ -3,6 +3,7 @@ import { UnfoldHorizontal } from "lucide-react";
 import { Button } from "@codebase/presentation";
 
 import { useQueryStrip } from "../../../../hooks/use-query-strip/use-query-strip";
+import { QUERY_STRIP_FOLDED_CLASS_NAME } from "../../query-strip.constants";
 
 import type { ReactNode } from "react";
 
@@ -10,7 +11,7 @@ import type { ReactNode } from "react";
 
 /** The strip's title, the facets folded away, and the unfold handler. */
 export interface QueryFacetFoldedButtonProperties {
-  className?: string | undefined;
+  className?: string;
   /**
    * The names of the facets folded away, which the tooltip lists.
    */
@@ -30,7 +31,7 @@ export interface QueryFacetFoldedButtonProperties {
 export function QueryFacetFoldedButton(
   properties: Readonly<QueryFacetFoldedButtonProperties>,
 ): ReactNode {
-  const { className, names, onUnfold, title } = properties;
+  const { className = "contents", names, onUnfold, title } = properties;
 
   // 🪝 Hooks
   const { formatFoldCount } = useQueryStrip();
@@ -46,18 +47,22 @@ export function QueryFacetFoldedButton(
 
   // 🎨 Markup
   return (
-    <Button
-      aria-expanded="false"
-      aria-label={`${text}, unfold ${title}`}
+    <div
       className={className}
       data-testid="query-facet-folded-button"
-      onClick={onUnfold}
-      size="sm"
-      title={names.join(", ")}
-      variant="outline"
     >
-      <UnfoldHorizontal aria-hidden="true" />
-      {text}
-    </Button>
+      <Button
+        aria-expanded="false"
+        aria-label={`${text}, unfold ${title}`}
+        className={QUERY_STRIP_FOLDED_CLASS_NAME}
+        onClick={onUnfold}
+        size="sm"
+        title={names.join(", ")}
+        variant="outline"
+      >
+        <UnfoldHorizontal aria-hidden="true" />
+        {text}
+      </Button>
+    </div>
   );
 }

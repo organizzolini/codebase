@@ -91,6 +91,7 @@ describe(LayoutDatabaseMetrics, () => {
         {...createProperties("charts")}
         className="layout-database-metrics"
       />,
+      { wrapper: MetricCatalogFixture },
     );
 
     expect(screen.getByTestId("layout-database-metrics").className).toBe(
@@ -143,7 +144,7 @@ describe(LayoutDatabaseMetrics, () => {
     renderBefore("loading");
 
     expect(
-      screen.getByTestId("layout-database-metrics").getAttribute("aria-busy"),
+      screen.getByTestId("metrics-pending").getAttribute("aria-busy"),
     ).toBe("true");
     expect(screen.queryByTestId("layout-database-charts")).toBeNull();
     expect(readServedApi().requests.metrics).toHaveLength(0);
@@ -169,7 +170,7 @@ describe(LayoutDatabaseMetrics, () => {
 
     const region = screen.getByRole("region", { name: "Loading charts" });
 
-    expect(region).toBe(screen.getByTestId("layout-database-metrics"));
+    expect(region).toBe(screen.getByTestId("metrics-pending"));
     expect(screen.getAllByText("Loading charts")).toHaveLength(1);
     expect(region.hasAttribute("aria-label")).toBe(false);
   });
