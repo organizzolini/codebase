@@ -1,7 +1,8 @@
+import fs from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -11,7 +12,18 @@ import { AnchorsService } from "../anchors/anchors.service";
 
 import { DeliveryService } from "./delivery.service";
 
+import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
+import type * as NodeFileSystem from "node:fs";
+
+// `node:fs` is a spying mock: each function runs for real unless a test stages a result.
+vi.mock("node:fs", async (importOriginal) => {
+  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
+    "@codebase/testing/file-system",
+  );
+
+  return mockFileSystem(await importOriginal<typeof NodeFileSystem>());
+});
 
 describe(DeliveryService, () => {
   let service: DeliveryService;
@@ -155,6 +167,41 @@ describe(DeliveryService, () => {
       expect(written).not.toContain("stale");
     });
 
+    it("rewrites an anchor block through the descriptor it read, never by path", async () => {
+      const readmePath = path.join(projectRoot, "README.md");
+
+      await writeFile(
+        readmePath,
+        [
+          '<!-- codependix:start name="nx" -->',
+          "stale",
+          '<!-- codependix:end name="nx" -->',
+        ].join("\n"),
+        "utf8",
+      );
+      vi.mocked(fs.writeFileSync).mockClear();
+
+      service.deliverGraphOutput({
+        jsonContent: undefined,
+        markdownContent: "fresh",
+        markdownSection: undefined,
+        mode: "write",
+        project: { absoluteRoot: projectRoot, name: "logger" },
+        resolvedOutput: {
+          json: undefined,
+          markdown: { anchor: "nx", path: "README.md" },
+          target: "markdown",
+        },
+      });
+
+      expect(fs.writeFileSync).not.toHaveBeenCalledWith(
+        readmePath,
+        expect.anything(),
+        expect.anything(),
+      );
+      await expect(readFile(readmePath, "utf8")).resolves.toContain("fresh");
+    });
+
     it("checks an anchor destination without writing anything", async () => {
       const readmePath = path.join(projectRoot, "README.md");
 
@@ -292,6 +339,29 @@ describe(DeliveryService, () => {
           resolvedOutput,
         }),
       ).toThrow(AnchorNotFoundError);
+    });
+
+    it("rethrows an open failure other than a missing file", () => {
+      fs.mkdirSync(path.join(projectRoot, "codependix.md"));
+      const resolvedOutput: ResolvedCodependixGraphOutput = {
+        json: undefined,
+        markdown: { anchor: "nx", path: "codependix.md" },
+        target: "markdown",
+      };
+
+      expect(() =>
+        service.deliverGraphOutput({
+          jsonContent: undefined,
+          markdownContent: "```mermaid\ngraph LR\n```",
+          markdownSection: {
+            introLine: "Dependency graphs exported by codependix.",
+            subheading: "Nx Neighborhood",
+          },
+          mode: "write",
+          project: { absoluteRoot: projectRoot, name: "logger" },
+          resolvedOutput,
+        }),
+      ).toThrow(expect.objectContaining({ code: "EISDIR" }));
     });
 
     it("throws when an anchor destination names a file with no such anchor and no markdownSection was given", async () => {

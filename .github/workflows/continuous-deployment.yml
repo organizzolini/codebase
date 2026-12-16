@@ -310,8 +310,7 @@ jobs:
 
       # Pushes each image whose version has no release tag or is missing from the registry,
       # unless `main` has moved, then writes each project's version into its Helm values,
-      # uncommitted. It runs before 🔖 Tag Codebase so no
-      # release commit names a missing image, and images no longer wait for a codebase release.
+      # uncommitted. It runs before 🔖 Tag Codebase so no release commit names a missing image.
       - name: 🐳 Push Images
         id: push-images
         if: >-
