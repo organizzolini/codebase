@@ -1,3 +1,18 @@
+## 0.0.132 (2026-12-16)
+
+### 🩹 Fixes
+
+- **codependix,conformetry,configuration:** 🔒️ close two CodeQL alerts and two lint breaches on main ([#3272](https://github.com/organizzolini/codebase/pull/3272), [#3271](https://github.com/organizzolini/codebase/issues/3271))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.130
+- Updated codependix-configuration to 0.0.132
+- Updated codependix-file-imports to 0.0.130
+- Updated codependix-nx-projects to 0.0.131
+- Updated codependix-boundaries to 0.0.132
+- Updated codependix-core to 0.0.130
+
 ## 0.0.131 (2026-12-16)
 
 ### 🧱 Updated Dependencies
