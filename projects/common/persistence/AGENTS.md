@@ -103,6 +103,17 @@ the modules, so the roots carry no `moved` blocks.
   container's admin login, loaded by Nx into every task.
 - **Never let `synchronize` be configured on.** The schema changes only
   through reviewed migrations, which Postgres runs as their own step.
+- **Never edit a migration that has run on any shared database.** TypeORM
+  records it by name, so production skips the edit, and the missing column fails
+  only when a query reads it. Add a new migration that checks for the old shape
+  first. Read the cluster's `migrations` table to learn what has run, rather than
+  trusting a note that says "unreleased".
+- **Write set-based SQL that Postgres can hash.** A small fixture passes with any
+  plan; a nested loop over hundreds of thousands of rows never finishes. Delete
+  with `not exists`, not `not in (…)`. Join nullable keys as
+  `array[a] = array[b]`, which matches nulls, not `is not distinct from`. Read
+  `explain` against a full-size local database before a large ingest or sync,
+  and assert the plan's join in an integration test.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`

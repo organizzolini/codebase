@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.42.2](https://github.com/organizzolini/codebase/compare/v6.42.1...v6.42.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 draw the charts in production builds ([#3237](https://github.com/organizzolini/codebase/issues/3237)) ([40c9f4a](https://github.com/organizzolini/codebase/commit/40c9f4a317f3977c0b5ae159a9d25e98049ceadc)), closes [#3235](https://github.com/organizzolini/codebase/issues/3235)
+
 ## [6.42.1](https://github.com/organizzolini/codebase/compare/v6.42.0...v6.42.1) (2026-12-16)
 
 ### 🐛 Bug Fixes

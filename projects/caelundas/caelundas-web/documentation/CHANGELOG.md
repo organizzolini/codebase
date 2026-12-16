@@ -1,3 +1,9 @@
+## 0.0.42 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 draw the charts in production builds ([#3237](https://github.com/organizzolini/codebase/pull/3237), [#3235](https://github.com/organizzolini/codebase/issues/3235))
+
 ## 0.0.41 (2026-12-16)
 
 ### 🚀 Features
