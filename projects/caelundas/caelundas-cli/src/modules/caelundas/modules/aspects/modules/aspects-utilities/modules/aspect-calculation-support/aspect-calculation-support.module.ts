@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisModule } from "../../../../../../../ephemeris/ephemeris.module";
+
 import { AspectCalculationSupportService } from "./aspect-calculation-support.service";
 
 /**
@@ -8,7 +10,7 @@ import { AspectCalculationSupportService } from "./aspect-calculation-support.se
 @Module({
   controllers: [],
   exports: [AspectCalculationSupportService],
-  imports: [],
+  imports: [EphemerisModule],
   providers: [AspectCalculationSupportService],
 })
 export class AspectCalculationSupportModule {}
