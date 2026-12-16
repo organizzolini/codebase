@@ -77,16 +77,17 @@ export class GeneratorService {
     definitions: ConformetryGeneratorDefinition[];
     outputPath: string;
   }): string {
-    const generators: Record<string, unknown> = {};
+    // A Map keyed by name never touches the object prototype, whatever a generator is called.
+    const generators = new Map<string, unknown>();
 
     for (const definition of args.definitions) {
-      generators[definition.name] = {
+      generators.set(definition.name, {
         ...(definition.description === undefined
           ? {}
           : { description: definition.description }),
         factory: `./src/generators/${definition.name}#generate`,
         schema: `./src/schemas/${definition.name}.json`,
-      };
+      });
     }
 
     return this.stringify({
@@ -98,7 +99,7 @@ export class GeneratorService {
         .relative(args.outputPath, GENERATORS_SCHEMA_PATH)
         .split(path.sep)
         .join("/"),
-      generators,
+      generators: Object.fromEntries(generators),
     });
   }
 
