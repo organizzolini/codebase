@@ -1,9 +1,7 @@
 import type { EventGroupLevelInput } from "../../src/graphql/generated/operations";
 import type { LayoutName } from "../../src/hooks/layouts/use-layout-parameters/layout-names.types";
 
-/**
- * What a grouped link holds beyond its layout: the levels, the groups held open, the metrics, and any other parameters.
- */
+/** What a grouped link holds beyond its layout. */
 export interface LevelsLinkOptions {
   extra?: string;
   group?: readonly EventGroupLevelInput[];

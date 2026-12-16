@@ -80,6 +80,15 @@ function tap(target: HTMLElement): void {
   fireEvent.click(target);
 }
 
+/**
+ * Waits for the tooltip to leave the page, which it does some frames after it closes.
+ */
+async function waitForClose(): Promise<void> {
+  await waitFor(() => {
+    expect(findOpenTooltip()).toBeUndefined();
+  });
+}
+
 describe(QueryFacetLocked, () => {
   it("looks like any facet, without the pointer", () => {
     const button = renderLocked();
@@ -156,7 +165,7 @@ describe(QueryFacetLocked, () => {
     fireEvent.pointerLeave(button, { pointerType: "mouse" });
     fireEvent.mouseLeave(button);
     fireEvent.mouseMove(document.body);
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
   });
@@ -177,7 +186,7 @@ describe(QueryFacetLocked, () => {
     }
 
     fireEvent.keyDown(button, { key: "Escape" });
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
 
@@ -185,7 +194,7 @@ describe(QueryFacetLocked, () => {
     fireEvent.focus(button);
     await expectOpen();
     fireEvent.blur(button);
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
   });
@@ -206,7 +215,7 @@ describe(QueryFacetLocked, () => {
     tap(button);
     await expectOpen();
     tap(button);
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
   });
@@ -262,7 +271,7 @@ describe(QueryFacetLocked, () => {
     fireEvent.pointerUp(document.body, { pointerType: "touch" });
     fireEvent.mouseUp(document.body);
     fireEvent.click(document.body);
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
   });
@@ -273,7 +282,7 @@ describe(QueryFacetLocked, () => {
     tap(button);
     await expectOpen();
     fireEvent.keyDown(button, { key: "Escape" });
-    await settle();
+    await waitForClose();
 
     expect(findOpenTooltip()).toBeUndefined();
   });
