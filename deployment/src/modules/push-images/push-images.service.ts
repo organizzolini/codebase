@@ -7,6 +7,8 @@ import { parseDocument } from "yaml";
 
 import { ExecutionService } from "@codebase/processes";
 
+import { MainTipService } from "../main-tip/main-tip.service";
+
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
   dryRunPushMessage,
@@ -27,10 +29,10 @@ import type { Environment } from "../../deployment.types";
 import type { ImageValues } from "./push-images.types";
 
 /**
- * Pushes each image whose version the registry lacks and records its digest for
- * the attestation step, then writes each project's own version, read from its
- * `package.json`, as the image tag in its Helm values. Nothing is tagged unless
- * every push succeeded.
+ * Pushes each image not yet released and records its digest for attestation,
+ * then writes each project's `package.json` version as the image tag in its Helm
+ * values. Nothing is tagged unless every push succeeded, and nothing is pushed
+ * when `main` has moved.
  */
 @Injectable()
 export class PushImagesService {
@@ -39,6 +41,7 @@ export class PushImagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
+    private readonly mainTipService: MainTipService,
   ) {}
 
   // 🔐 Private Fields
@@ -68,6 +71,24 @@ export class PushImagesService {
   }
 
   /**
+   * Whether an image's version has its release tag. One without it may hold
+   * older code, from a run that stepped aside.
+   */
+  private isReleased(reference: string): boolean {
+    const tag = path.basename(reference).replace(":", "@");
+
+    return (
+      this.execution.execute([
+        "git",
+        "rev-parse",
+        "--quiet",
+        "--verify",
+        `refs/tags/${tag}`,
+      ]).status === 0
+    );
+  }
+
+  /**
    * Whether a values file's project pushes an image, per its `container:image`
    * tag; one that names an image it never pushes is left untagged.
    */
@@ -86,7 +107,7 @@ export class PushImagesService {
     return tags.includes(IMAGE_PROJECT_TAG);
   }
 
-  /** Pushes one image unless the registry holds it, and on success adds its digest to `subjects`. Returns the push's exit code. */
+  /** Pushes one image unless released and in the registry, adding its digest to `subjects`. Returns the push's exit code. */
   private pushImage(
     { document, file }: ImageValues,
     dryRun: boolean,
@@ -95,7 +116,7 @@ export class PushImagesService {
     const repository = String(document.getIn(["image", "repository"]));
     const reference = `${repository}:${this.readVersion(file)}`;
 
-    if (this.registryHas(reference)) {
+    if (this.isReleased(reference) && this.registryHas(reference)) {
       console.info(skippedMessage(reference));
 
       return 0;
@@ -122,7 +143,7 @@ export class PushImagesService {
   }
 
   /**
-   * Pushes each image the registry lacks, or with `DRY_RUN=1` only says which.
+   * Pushes each image not yet released, or with `DRY_RUN=1` only says which.
    * Returns the first failed push's exit code, after recording what was pushed.
    */
   private pushImages(images: readonly ImageValues[]): number {
@@ -241,12 +262,25 @@ export class PushImagesService {
 
   // 🌎 Public Methods
 
-  /** Pushes, then tags. Returns the push's exit code, so a failed push tags nothing. */
+  /**
+   * Pushes, then tags, or steps aside when `main` moved. Returns the push's exit
+   * code, so a failed push tags nothing.
+   */
   public run(): number {
     const images = this.readImages();
 
     if (images.length === 0) {
       throw new Error(NO_IMAGES_MESSAGE);
+    }
+
+    if (this.configService.get("DRY_RUN") !== "1") {
+      const base = this.mainTipService.head();
+
+      if (this.mainTipService.hasMovedFrom(base)) {
+        this.mainTipService.stepAsideFrom(base);
+
+        return 0;
+      }
     }
 
     const pushed = this.pushImages(images);

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 
 // Building a rule takes a dozen renders of the vendored builder and a reload
 // of the calendar, which a slow continuous integration runner needs time for.
@@ -178,14 +184,14 @@ export function queryMonthEvent(name: RegExp): HTMLElement | null {
  * Opens every group the month shows, and lists the event pills whose text matches a name.
  */
 export function queryMonthEvents(name: RegExp): HTMLElement[] {
-  // One group's open state is shared by every cell it counts in, so a click on one pill opens its twins; they are checked as they come, since a second click would close the group again.
-  for (const pill of document.querySelectorAll<HTMLElement>(
-    "[data-testid=calendar-group-pill]",
-  )) {
-    if (pill.getAttribute("aria-expanded") === "false") {
+  // The clicks of one round share a render, since the month redraws for each.
+  act(() => {
+    for (const pill of document.querySelectorAll<HTMLElement>(
+      "[data-testid=calendar-group-pill][aria-expanded=false]",
+    )) {
       fireEvent.click(pill);
     }
-  }
+  });
 
   return [
     ...document.querySelectorAll<HTMLElement>(

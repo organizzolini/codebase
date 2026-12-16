@@ -1,3 +1,5 @@
+import { MAXIMUM_MONTHS } from "../../../../../components/querying/query-bar/components/query-data/components/data-format/calendar-format.constants";
+
 import type { DurationSpanOptions, SpanUnit } from "./use-duration-span.types";
 
 // 🔐 Private Constants
@@ -51,6 +53,7 @@ export const SPAN_UNITS: readonly SpanUnit[] = [
       false: { false: "months", true: "month" },
       true: { false: "mo", true: "mo" },
     },
+    maximum: MAXIMUM_MONTHS,
     minutes: 30 * DAY_MINUTES,
   },
   {
