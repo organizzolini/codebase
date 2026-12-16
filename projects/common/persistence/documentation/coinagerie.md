@@ -38,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
 - **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
+- **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
 - **relabelled**:
