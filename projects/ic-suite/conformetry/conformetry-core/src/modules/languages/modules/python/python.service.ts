@@ -7,7 +7,7 @@ import type {
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**

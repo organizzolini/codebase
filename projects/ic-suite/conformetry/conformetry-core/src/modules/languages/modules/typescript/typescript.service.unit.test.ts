@@ -11,10 +11,8 @@ import { TypescriptNodesService } from "./typescript-nodes.service";
 import { TypescriptTreeService } from "./typescript-tree.service";
 import { TypescriptService } from "./typescript.service";
 
-import type {
-  ConformetryDifference,
-  PreparedValidationDocument,
-} from "@conformetry/interface";
+import type { PreparedValidationDocument } from "../../languages.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 function createDocument(args: {
   filename?: string;

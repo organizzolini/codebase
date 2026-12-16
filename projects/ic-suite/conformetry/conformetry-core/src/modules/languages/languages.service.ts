@@ -7,8 +7,10 @@ import { PythonService } from "./modules/python/python.service";
 import { TextService } from "./modules/text/text.service";
 import { TypescriptService } from "./modules/typescript/typescript.service";
 
-import type { ResolveValidatorsArguments } from "./languages.types";
-import type { ConformetryLanguageValidator } from "@conformetry/interface";
+import type {
+  ConformetryLanguageValidator,
+  ResolveValidatorsArguments,
+} from "./languages.types";
 
 /**
  * Answers which Languages a run needs, and applies the Fallback.

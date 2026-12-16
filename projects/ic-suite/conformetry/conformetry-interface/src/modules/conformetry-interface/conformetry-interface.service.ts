@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * TODO: Document the conformetryCore service.
+ * Empty on purpose: conformetry-interface carries contracts, not behavior.
  */
 @Injectable()
 export class ConformetryInterfaceService {

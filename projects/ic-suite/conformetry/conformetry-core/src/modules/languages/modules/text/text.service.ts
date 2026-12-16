@@ -4,13 +4,13 @@ import { RenderingService } from "../../../rendering/rendering.service";
 
 import { TEXT_VALIDATOR_DESCRIPTOR } from "./text.constants";
 
-import type { LineComparison, MissingLine } from "./text.types";
 import type {
-  ConformetryDifference,
   ConformetryLanguageValidator,
   DocumentValidationResult,
   PreparedValidationDocument,
-} from "@conformetry/interface";
+} from "../../languages.types";
+import type { LineComparison, MissingLine } from "./text.types";
+import type { ConformetryDifference } from "@conformetry/interface";
 
 /**
  * Checks that a text file contains every line its template requires.
