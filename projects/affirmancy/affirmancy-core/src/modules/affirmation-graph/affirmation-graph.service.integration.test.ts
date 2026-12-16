@@ -253,9 +253,9 @@ async function storedByGrammar(
 /** What a validator answers. */
 function verdict(
   valid: boolean,
-  reason?: string,
+  reason = "It fits",
 ): {
-  output: { reason?: string | undefined; valid: boolean };
+  output: { reason: string; valid: boolean };
   usage: typeof VALIDATION_USAGE;
 } {
   return { output: { reason, valid }, usage: VALIDATION_USAGE };
@@ -635,7 +635,7 @@ describe(AffirmationGraphService, () => {
       expect(reviews[1]).toMatchObject({
         grammar: { reason: "The verb is in the past tense", valid: false },
         passed: false,
-        subject: { reason: null, valid: true },
+        subject: { reason: "It fits", valid: true },
         text: "I was strong",
       });
       await expect(callCounts(result.threadId)).resolves.toMatchObject({
@@ -663,7 +663,7 @@ describe(AffirmationGraphService, () => {
       const view = await history.viewThread(result.threadId);
 
       expect(view.grammars[0]?.reviews[0]).toMatchObject({
-        grammar: { reason: null, valid: true },
+        grammar: { reason: "It fits", valid: true },
         passed: false,
         subject: { reason: "It names the heart", valid: false },
       });

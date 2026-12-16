@@ -225,6 +225,51 @@ describe(PromptService, () => {
     expect(both).toContain("paraphrases");
   });
 
+  it("quotes a facet's rejected affirmations with the reasons, under that facet only", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsGenerateAffirmations({
+      affirmations: [],
+      documentAnalysis: "BRIEF TEXT",
+      facets: [
+        { imagery: "i1", lesson: "FIRST LESSON", name: "FIRST FACET" },
+        { imagery: "i2", lesson: "SECOND LESSON", name: "SECOND FACET" },
+      ],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      rejected: [
+        { facetName: "SECOND FACET", reason: "Too generic", text: "I am well" },
+        { facetName: "SWAPPED OUT", reason: "Off topic", text: "I am far" },
+      ],
+      subject: SUBJECT,
+    });
+    const content = user?.content ?? "";
+
+    expect(content).toMatch(
+      /Lesson: SECOND LESSON\nRejected for this facet.*\n- "I am well": Too generic\n/u,
+    );
+    expect(content.match(/Rejected for this facet/gu)).toHaveLength(1);
+    expect(content).not.toContain("I am far");
+  });
+
+  it("quotes every rejected rewrite with its reason in the rewrite prompt", async () => {
+    const service = await buildService();
+    const [, user] = service.affirmationsRewriteAffirmation({
+      affirmations: [],
+      assignedFacetName: "FIRST FACET",
+      avoid: [],
+      documentAnalysis: "BRIEF TEXT",
+      facets: [],
+      facetUsage: [],
+      grammar: GRAMMAR_INPUTS.firstSingular,
+      rejected: [
+        { facetName: "ANY FACET", reason: "Too generic", text: "I am well" },
+      ],
+      replacing: "REPLACED WORDING",
+      subject: SUBJECT,
+    });
+
+    expect(user?.content).toContain('\n- "I am well": Too generic\n');
+  });
+
   it("rewrite prompt carries all facets, facet usage counts and the wording to avoid", async () => {
     const service = await buildService();
     const [, user] = service.affirmationsRewriteAffirmation({

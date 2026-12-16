@@ -223,7 +223,10 @@ function succeedingStubs({ inference, research }: Stubs): void {
       }
 
       if (schema === validationResultSchema) {
-        return { output: { valid: true }, usage: VALIDATION_USAGE };
+        return {
+          output: { reason: "It fits", valid: true },
+          usage: VALIDATION_USAGE,
+        };
       }
 
       // The facet schema is built per run, so it is the one left.

@@ -48,7 +48,7 @@ import type {
 import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 import type {
   ClashRewriteInput,
-  GrammarBranchInput,
+  GrammarBranchSend,
 } from "./modules/grammar-branch/grammar-branch.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
@@ -101,11 +101,13 @@ export class AffirmationGraphService {
           facets: this.facetsOfGrammar(state, grammarIndex),
           grammar,
           grammarIndex,
+          plan: state.grammarFacets,
           subject: state.subject,
+          subjectFacets: state.facets,
           subjectId: state.subjectId,
           subjectType: state.subjectType,
           threadId: state.threadId,
-        }),
+        } satisfies GrammarBranchSend),
     );
   }
 
@@ -364,15 +366,21 @@ export class AffirmationGraphService {
       )
       .addNode(
         nodes.writeGrammar,
-        async (input: Omit<GrammarBranchInput, "affirmations">, config) =>
+        async ({ plan, subjectFacets, ...input }: GrammarBranchSend, config) =>
           this.facetTurn.takeTurn(
             turns,
             input.facets.map(({ name }) => name),
-            async (affirmations) =>
+            async (affirmations, turn) =>
               this.grammarBranch.writeGrammar({
                 ...input,
                 affirmations,
                 signal: config.signal,
+                swapFacet: (stuckName) =>
+                  this.facetTurn.swapFacet(turns, turn, {
+                    facets: subjectFacets,
+                    plan,
+                    stuckName,
+                  }),
               }),
           ),
       )

@@ -506,7 +506,7 @@ Interleave these topics freely wherever connections arise. Let the structure eme
       content: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.
 Use ONLY the provided descriptions and examples as your criteria — never invent or apply grammar rules beyond what is explicitly stated in those descriptions.
 If the affirmation structurally matches the descriptions and examples and violates no explicitly stated rule, it is valid.
-If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": "brief explanation"}.`,
+Explain briefly, then give the verdict your explanation supports: return {"reason": "brief explanation", "valid": true} or {"reason": "brief explanation", "valid": false}.`,
       role: "system",
     },
     {
@@ -528,8 +528,8 @@ Grammar examples: I was {adjective}...; I {verb-past}...; I {verb-past} {noun}..
 Does this affirmation match the grammatical constraints (FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR)?
 Judge only against the descriptions and examples above — do not apply any unstated grammar rules.
 
-If valid: {"valid": true}
-If invalid: {"valid": false, "reason": "brief explanation"}`,
+If valid: {"reason": "brief explanation", "valid": true}
+If invalid: {"reason": "brief explanation of what is wrong", "valid": false}`,
       role: "user",
     },
   ],
@@ -538,7 +538,7 @@ If invalid: {"valid": false, "reason": "brief explanation"}`,
       content: `You are a subject relevance validator. Check whether an affirmation is thematically appropriate for a given subject.
 An affirmation is valid if its themes, imagery, and meaning are genuinely rooted in the subject's symbolism as described in the reference document.
 An affirmation is invalid if it is too generic, contradicts the subject's meaning, or could apply equally to any subject.
-If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": "brief explanation"}.`,
+Explain briefly, then give the verdict your explanation supports: return {"reason": "brief explanation", "valid": true} or {"reason": "brief explanation", "valid": false}.`,
       role: "system",
     },
     {
@@ -552,8 +552,8 @@ DOCUMENT TEXT
 
 Is this affirmation thematically grounded in the meaning and symbolism of "The Fool" as described in the reference document above?
 
-If valid: {"valid": true}
-If invalid: {"valid": false, "reason": "brief explanation"}`,
+If valid: {"reason": "brief explanation", "valid": true}
+If invalid: {"reason": "brief explanation of what is wrong", "valid": false}`,
       role: "user",
     },
   ],

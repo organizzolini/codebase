@@ -42,6 +42,8 @@ export interface PromptGenerateAffirmationsInput {
   /** The facets this grammar's affirmations draw on, one affirmation each, in order. */
   readonly facets: readonly Facet[];
   readonly grammar: PromptGrammar;
+  /** The affirmations earlier attempts had rejected, quoted under their facet. */
+  readonly rejected?: readonly PromptRejectedAffirmation[] | undefined;
   readonly subject: PromptSubject;
 }
 
@@ -93,6 +95,13 @@ export type PromptMessage = Readonly<{
   role: "system" | "user";
 }>;
 
+/** An affirmation a validator rejected, with the facet it was written from. */
+export interface PromptRejectedAffirmation {
+  readonly facetName: string;
+  readonly reason: string;
+  readonly text: string;
+}
+
 /** The inputs of the rewrite prompt. */
 export interface PromptRewriteAffirmationInput {
   /** Every affirmation as it reads now, the one being rewritten included. */
@@ -106,6 +115,8 @@ export interface PromptRewriteAffirmationInput {
   /** How many affirmations each facet has, in facet order. */
   readonly facetUsage: readonly { count: number; facetName: string }[];
   readonly grammar: PromptGrammar;
+  /** The rewrites earlier attempts had rejected. */
+  readonly rejected?: readonly PromptRejectedAffirmation[] | undefined;
   /** The text of the affirmation being rewritten. */
   readonly replacing: string;
   readonly subject: PromptSubject;
