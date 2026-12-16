@@ -1,9 +1,8 @@
 import {
-  COMPARABLE_PERIODS,
   DATED_LAYOUTS,
   DERIVED_GROUPS_BY_ID,
   MAXIMUM_GROUP_LEVELS,
-  TIMELINE_PERIODS,
+  RECURRING_PERIODS,
 } from "./event-groups.constants";
 
 import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
@@ -19,7 +18,7 @@ export function isComparable(group: readonly EventGroupLevelInput[]): boolean {
   for (const level of group) {
     const date = DERIVED_GROUPS_BY_ID.get(level.field);
 
-    if (date !== undefined && !COMPARABLE_PERIODS.has(date.period)) {
+    if (date !== undefined && !RECURRING_PERIODS.has(date.period)) {
       return false;
     }
   }
@@ -48,7 +47,7 @@ export function isOfferedGroup(field: string, layout: LayoutName): boolean {
   }
 
   if (layout === "timeline") {
-    return date.edge !== "during" && TIMELINE_PERIODS.has(date.period);
+    return date.edge !== "during" && RECURRING_PERIODS.has(date.period);
   }
 
   return !DATED_LAYOUTS.has(layout);

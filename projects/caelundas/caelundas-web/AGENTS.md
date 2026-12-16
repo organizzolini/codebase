@@ -477,13 +477,15 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   what is drawn. Each layout reads what it draws: the table's rows and the timeline's bars from the
   groups and an open leaf's events, the month's pills from day counts, the week and day's hour grid
   from the flat read of the days' events, and the charts and totals from the metrics extra.
-- The route reads its search from the location and reloads with
-  `shouldReload: true`, rather than through loader dependencies, so a later
-  load runs in the background and the page it replaces stays on screen. With no
-  `layout` in the link, a width change that changes the layout it opens on reloads
-  the route (`useWidthReload`), since the date groups a layout offers follow that layout.
+- The route reads its search from the location and reloads when `shouldReload`
+  finds that `getCalendarReloadKey` changed: the link's calendar search without
+  `fold`, `layout.ad`, `layout.compare`, `open` and `select.metrics`, which no load
+  reads, plus the layout the page opens on. A later load runs in the background, and
+  the page it replaces stays on screen. With no `layout` in the link, a width change
+  that changes the layout it opens on reloads the route (`useWidthReload`), since the
+  date groups a layout offers follow that layout.
 
-- Every layout but Charts and Totals groups its events through the Group strip's
+- Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
   out like a filter rule, a field and what to group it by. A tag root opens
   the filter's own tag tree (the shared query menu tree), and

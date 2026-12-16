@@ -23,7 +23,7 @@ export const DISPLAY_MENU_TITLE = "Display";
 /** What the display search asks for. */
 export const DISPLAY_PLACEHOLDER = "Search displays...";
 
-/** What the comparison row shows while grouped by dates: disabled, with its reason. */
+/** The comparison row while grouped by dates: disabled, with its reason. */
 export const COMPARE_UNAVAILABLE = {
   description:
     "Not available while grouped by dates: the period before has different ones.",

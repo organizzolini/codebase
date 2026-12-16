@@ -190,17 +190,9 @@ export const DATED_LAYOUTS: ReadonlySet<LayoutName> = new Set([
 ]);
 
 /**
- * The periods inside a day, which the timeline offers.
+ * Periods that repeat inside every larger one, such as weekdays.
  */
-export const TIMELINE_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
-  "hour",
-  "weekday",
-]);
-
-/**
- * The periods that repeat inside every larger period, so the period before has the same groups.
- */
-export const COMPARABLE_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
+export const RECURRING_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
   "hour",
   "weekday",
 ]);

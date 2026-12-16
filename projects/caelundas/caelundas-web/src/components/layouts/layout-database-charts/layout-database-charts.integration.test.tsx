@@ -11,6 +11,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { createLevelsLink } from "../../../../testing/calendar/calendar-links";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
@@ -69,33 +70,12 @@ async function findFacetMenu(name: string): Promise<HTMLElement> {
   return within(strip).findByRole("button", { name }, BUILDER_WAIT);
 }
 
-/**
- * The link of charts grouped by year, then month, over March 2026, with the groups it holds open and the extra parameters.
- */
-function levelsLink(
-  options: Readonly<{
-    extra?: string;
-    group?: readonly object[];
-    open?: readonly string[];
-  }> = {},
-): string {
-  const group = encodeURIComponent(
-    JSON.stringify(options.group ?? [{ field: "year" }, { field: "month" }]),
-  );
-  const open =
-    options.open === undefined
-      ? ""
-      : `&open=${encodeURIComponent(JSON.stringify(options.open))}`;
-
-  return `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${options.extra ?? ""}`;
-}
-
 describe("charts layout", () => {
   describe("charts read their groups one level at a time", () => {
     const year = "/0:2026";
 
     it("draws the top-level bars only on first load, reading no events and no group order", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
 
       const bar = await findBar("2026: 4");
       const { eventPages, groupPages } = readServedApi().requests;
@@ -111,7 +91,7 @@ describe("charts layout", () => {
     });
 
     it("reads the subgroups of a bar when it opens, and draws them in its place", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
 
       fireEvent.click(await findBar("2026: 4"));
 
@@ -126,7 +106,7 @@ describe("charts layout", () => {
     });
 
     it("shows the groups a link holds open, read with the first level", async () => {
-      await renderCalendarRoute(levelsLink({ open: [year] }));
+      await renderCalendarRoute(createLevelsLink("charts", { open: [year] }));
 
       await findBar("March 2026: 3");
 
@@ -175,15 +155,20 @@ describe("charts layout", () => {
 
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
-        levelsLink({
-          extra: "&layout.compare=true&select.metrics=events",
+        createLevelsLink("charts", {
+          extra: "&layout.compare=true",
           group: [{ field: "weekday" }],
+          metrics: ["events"],
         }),
       );
 
       await waitFor(() => {
         expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
       }, BUILDER_WAIT);
+
+      await expect(
+        screen.findAllByTestId("chart-bar", {}, BUILDER_WAIT),
+      ).resolves.not.toHaveLength(0);
 
       expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
         compareToPrevious: true,
@@ -275,7 +260,7 @@ describe("charts layout", () => {
   it(
     "draws only the top-level groups until one opens, then keeps that across layouts",
     async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
 
       await findBar("2026: 4");
 
@@ -302,7 +287,7 @@ describe("charts layout", () => {
   it(
     "draws the bars the Group strip's levels give, and reads them again when a level is removed",
     async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
 
       const bar = await findBar("2026: 4");
 
@@ -328,7 +313,7 @@ describe("charts layout", () => {
   it(
     "reads the facets' Collapse all and Expand all from the groups open: none until one is",
     async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
       await findBar("2026: 4");
 
       fireEvent.click(await findFacetMenu("Start / Year options"));
@@ -354,7 +339,7 @@ describe("charts layout", () => {
   it(
     "keeps a group opened in the chart across layouts, drawing no button for it in the Group strip",
     async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(createLevelsLink("charts"));
 
       fireEvent.click(await findBar("2026: 4"));
       await findBar("March 2026: 3");
