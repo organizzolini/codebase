@@ -31,10 +31,14 @@ vi.setConfig({ testTimeout: 30_000 });
  * The link of totals grouped by year, then month, over March 2026, with the groups it holds open and extra parameters.
  */
 function levelsLink(
-  options: Readonly<{ extra?: string; open?: readonly string[] }> = {},
+  options: Readonly<{
+    extra?: string;
+    group?: readonly object[];
+    open?: readonly string[];
+  }> = {},
 ): string {
   const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
+    JSON.stringify(options.group ?? [{ field: "year" }, { field: "month" }]),
   );
   const open =
     options.open === undefined
@@ -152,25 +156,34 @@ describe("totals layout", () => {
     });
 
     it("shows each group's change against the period before when the link compares", async () => {
-      await renderCalendarRoute(levelsLink({ extra: "&layout.compare=true" }));
+      await renderCalendarRoute(
+        levelsLink({
+          extra: "&layout.compare=true",
+          group: [{ field: "weekday" }],
+        }),
+      );
 
       const events = await screen.findByRole(
         "article",
         { name: "Events" },
         BUILDER_WAIT,
       );
-      const group = await within(events).findByTestId(
+      const [group] = await within(events).findAllByTestId(
         "event-group-database-totals",
         {},
         BUILDER_WAIT,
       );
 
+      if (group === undefined) {
+        throw new Error("No group under Events");
+      }
+
       expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
         compareToPrevious: true,
       });
-      // Four events against the three of the days before.
+      // The first weekday, Wednesday: two events against the one before.
       expect(within(group).getByTestId("totals-change").textContent).toContain(
-        "+33.3%",
+        "+100%",
       );
     });
   });

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { LAYOUT_NAMES } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.constants";
 
 import {
+  isComparable,
+  isComparing,
   isOfferedGroup,
   mergeDormantGroups,
   pickOfferedGroups,
@@ -57,6 +59,42 @@ describe("event group layouts utilities", () => {
         expect(isOfferedGroup("weekday", layout)).toBe(true);
       },
     );
+  });
+
+  describe(isComparable, () => {
+    it("is false for a year, month, week or day of During, Start or End", () => {
+      for (const field of [
+        "during-day",
+        "month",
+        "end-week",
+        "year",
+        "during-year",
+      ]) {
+        expect(isComparable([{ field }])).toBe(false);
+      }
+    });
+
+    it("is true for weekday, hour, a tag level, and no level", () => {
+      expect(isComparable([])).toBe(true);
+      expect(isComparable([hour, { field: "end-hour" }])).toBe(true);
+      expect(isComparable([{ field: "weekday" }, planet, sign])).toBe(true);
+    });
+
+    it("is false when any one level is a date that splits the period", () => {
+      expect(isComparable([planet, day])).toBe(false);
+    });
+  });
+
+  describe(isComparing, () => {
+    it("is the link's comparison while the grouping leaves a period before to compare with", () => {
+      expect(isComparing(true, [planet])).toBe(true);
+      expect(isComparing(true, [day])).toBe(false);
+    });
+
+    it("is never on when the link does not compare", () => {
+      expect(isComparing(undefined, [planet])).toBe(false);
+      expect(isComparing(false, [planet])).toBe(false);
+    });
   });
 
   describe(pickOfferedGroups, () => {

@@ -73,10 +73,14 @@ async function findFacetMenu(name: string): Promise<HTMLElement> {
  * The link of charts grouped by year, then month, over March 2026, with the groups it holds open and the extra parameters.
  */
 function levelsLink(
-  options: Readonly<{ extra?: string; open?: readonly string[] }> = {},
+  options: Readonly<{
+    extra?: string;
+    group?: readonly object[];
+    open?: readonly string[];
+  }> = {},
 ): string {
   const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
+    JSON.stringify(options.group ?? [{ field: "year" }, { field: "month" }]),
   );
   const open =
     options.open === undefined
@@ -171,10 +175,15 @@ describe("charts layout", () => {
 
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
-        levelsLink({ extra: "&layout.compare=true&select.metrics=events" }),
+        levelsLink({
+          extra: "&layout.compare=true&select.metrics=events",
+          group: [{ field: "weekday" }],
+        }),
       );
 
-      await findBar("2026: 4");
+      await waitFor(() => {
+        expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
+      }, BUILDER_WAIT);
 
       expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
         compareToPrevious: true,

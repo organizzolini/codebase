@@ -196,3 +196,11 @@ export const TIMELINE_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
   "hour",
   "weekday",
 ]);
+
+/**
+ * The periods that repeat inside every larger period, so the period before has the same groups.
+ */
+export const COMPARABLE_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
+  "hour",
+  "weekday",
+]);

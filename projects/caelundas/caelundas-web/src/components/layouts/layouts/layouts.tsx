@@ -5,6 +5,7 @@ import { useToolbarFilters } from "../../../hooks/layouts/use-toolbar-filters/us
 import { useToolbarNavigation } from "../../../hooks/layouts/use-toolbar-navigation/use-toolbar-navigation";
 import { useGroupColorings } from "../../../hooks/query-data/use-group-colorings/use-group-colorings";
 import { CalendarToolbar } from "../../page/calendar-toolbar/calendar-toolbar";
+import { isComparing } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-layouts.utilities";
 import { LayoutCalendar } from "../layout-calendar/layout-calendar";
 import { LayoutDatabaseMetrics } from "../layout-database-metrics/layout-database-metrics";
 import { LayoutDatabaseTable } from "../layout-database-table/layout-database-table";
@@ -247,7 +248,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
-            compare={properties.compare}
+            compare={isComparing(properties.compare, grouping)}
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}

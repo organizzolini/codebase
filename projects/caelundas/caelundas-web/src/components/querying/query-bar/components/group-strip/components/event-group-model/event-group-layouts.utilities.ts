@@ -1,4 +1,5 @@
 import {
+  COMPARABLE_PERIODS,
   DATED_LAYOUTS,
   DERIVED_GROUPS_BY_ID,
   MAXIMUM_GROUP_LEVELS,
@@ -9,6 +10,32 @@ import type { EventGroupLevelInput } from "../../../../../../../graphql/generate
 import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 
 // 🌎 Public Functions
+
+/**
+ * Whether the period before has the same groups as this one: no level divides the period by a date that varies within it.
+ */
+export function isComparable(group: readonly EventGroupLevelInput[]): boolean {
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const level of group) {
+    const date = DERIVED_GROUPS_BY_ID.get(level.field);
+
+    if (date !== undefined && !COMPARABLE_PERIODS.has(date.period)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Whether the link compares, and the grouping leaves a period before with the same groups to compare with.
+ */
+export function isComparing(
+  compare: boolean | undefined,
+  group: readonly EventGroupLevelInput[],
+): boolean {
+  return compare === true && isComparable(group);
+}
 
 /**
  * Whether the layout offers a field as a group: every tag, and the date groups it does not divide by.

@@ -245,7 +245,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `layout.compare` asks for the period before. No group is ever hidden: every layout
+  `layout.compare` asks for the period before, except while the grouping is by a date
+  that splits the period (see Date groups below). No group is ever hidden: every layout
   reads its groups from the API a level at a time, so a group
   exists only if an event in the days shown has its key, while the metric layouts
   also show groups the API returns with no event, empty ones too (a link still carrying the
@@ -478,7 +479,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   from the flat read of the days' events, and the charts and totals from the metrics extra.
 - The route reads its search from the location and reloads with
   `shouldReload: true`, rather than through loader dependencies, so a later
-  load runs in the background and the page it replaces stays on screen.
+  load runs in the background and the page it replaces stays on screen. With no
+  `layout` in the link, a width change that changes the layout it opens on reloads
+  the route (`useWidthReload`), since the date groups a layout offers follow that layout.
 
 - Every layout but Charts and Totals groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
@@ -487,12 +490,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each tag ticked becomes a group of the events under it, so several tags are
   one pick; with none ticked it groups by the root's first level, and a link
   from before tags could be picked still names a `depth`. A level may instead
-  be a year, month, week, day, weekday, or hour
-  read in each event's own zone, of its start or of its end (a perfective event's end is its start).
-  The menu lists them as Start and End folders beside Perfective and Progressive beneath the Temporality root
-  (`useGroupStripItems`; at the top when the data has no such root), the catalog being `DERIVED_GROUPS` in
-  `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
-  name it) and an end period is `end-month`; facets read `Start / Month` and `End / Month`. They are computed
+  be a date group (see Date groups below). The menu lists them as During, Start and End
+  folders in a Date row at the top of the menu (`useGroupStripItems`). They are computed
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `events-api.utilities.ts` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
@@ -508,6 +507,35 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same rule: an empty `sort` is the "Tags" sort, which cannot be
   removed. Levels that do not parse or name a field the data lacks are
   dropped one by one.
+- **Date groups.** The During, Start and End folders each list the periods of an
+  event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
+  Year, Month, Week and Day, the periods it covers; Start and End list Year, Month,
+  Week, Day, Weekday and Hour, of one moment each. A start period keeps its bare id
+  (`month`, as links made before the end existed name it), an end period is
+  `end-month` and a During period is `during-month`; facets read `Start / Month`,
+  `End / Month` and `During / Month`. A field's `edge` and `period` come from
+  `DERIVED_GROUPS_BY_ID`, never from parsing its id. During puts an event in every
+  period it covers, and weeks run Sunday to Saturday, keyed by their Sunday.
+  `useGroupQuery(facets, { layout })` keeps only the levels the layout offers
+  (`pickOfferedGroups`, `isOfferedGroup`): every tag field, no date group in Month,
+  Week or Day, which already divide by date, only Start and End Weekday and Hour in
+  the timeline, and every date group in Table, Charts and Totals. A level the layout
+  does not offer is dormant: it stays in the link with no effect, and
+  `mergeDormantGroups` puts it back where it was when the grouping changes, dropping
+  the last dormant level first when more than three would remain.
+  The Group strip also shows the facets a layout sets itself (`useLockedFacets`, from
+  `LOCKED_CALENDAR_GROUPS` and `LOCKED_TIMELINE_GROUPS`): a calendar's come before the
+  user's groups, the timeline's after. Month shows Month, Week and Day; Week shows Week
+  and Day; Day shows Day; the timeline shows Year and Month at the year scale, Month and
+  Day at the month scale, Week and Day at the week scale, and Day at the day scale. Each
+  reads `Set by the <layout label> layout` as its tooltip, and none reaches the link or a query.
+  While the grouping has a Year, Month, Week or Day of During, Start or End, comparing
+  is disabled: `isComparable` is false for such a level. Weekday, Hour and tag levels
+  stay comparable, as every period has the same weekdays and hours. The Display strip's
+  Compare to previous period row then shows with no tick and disabled, with its note, and
+  `layout.compare` stays as the link has it, so the comparison returns when the date
+  group goes. `Layouts` passes `compare` to the metric layouts only when `isComparing`
+  finds a comparable `loaded.grouping`, so no comparison is requested either.
 - Events are colored by a level picked the way a grouping's level is: the
   `color` search parameter holds one, a field and, for a tag root, the tags or
   the depth of its tree, from the same fields the filters and the grouping
