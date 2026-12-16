@@ -16,6 +16,7 @@ services:
       # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
       provenance: false
       labels:
+        org.opencontainers.image.revision: ${GITHUB_SHA:-local}
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
       secrets: [ca-bundle]
       args:

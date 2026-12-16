@@ -33,7 +33,10 @@ export function useDurationSpan(): UseDurationSpanResult {
     let rest = total;
 
     for (const unit of SPAN_UNITS) {
-      const count = Math.floor(rest / unit.minutes);
+      const count = Math.min(
+        Math.floor(rest / unit.minutes),
+        unit.maximum ?? Infinity,
+      );
 
       if (count > 0) {
         const label = unit.labels[`${abbreviated}`][`${count === 1}`];
