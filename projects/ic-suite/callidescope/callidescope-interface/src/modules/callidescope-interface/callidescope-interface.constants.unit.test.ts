@@ -3,8 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   CALLIDESCOPE_OUTPUT_FORMATS,
   CHECK_NAMES,
+  CHECK_SEPARATOR,
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
+  DEFAULT_ENTRY_POINT_DECORATORS,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
+  DEFAULT_PROJECT_README_HEADING,
+  InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
   ProjectConfigurationIncompleteError,
@@ -34,6 +40,38 @@ describe("callidescope-interface constants", () => {
       "dom-breadth",
       "reports",
     ]);
+  });
+
+  it("writes the check set as comma-separated names", () => {
+    expect(CHECK_NAMES.join(CHECK_SEPARATOR)).toBe(
+      "breadth,depth,component-depth,component-breadth,dom-depth,dom-breadth,reports",
+    );
+  });
+
+  it("anchors a generated block between a start and an end marker", () => {
+    expect([
+      DEFAULT_MARKDOWN_START_MARKER,
+      DEFAULT_MARKDOWN_END_MARKER,
+    ]).toStrictEqual([
+      "<!-- callidescope:start -->",
+      "<!-- callidescope:end -->",
+    ]);
+  });
+
+  it("writes a project's section under its own heading", () => {
+    expect(DEFAULT_PROJECT_README_HEADING).toBe("## 🔬 Callidescope");
+  });
+
+  it("names the decorators a framework invokes", () => {
+    expect(DEFAULT_ENTRY_POINT_DECORATORS).toContain("Command");
+    expect(DEFAULT_ENTRY_POINT_DECORATORS).toHaveLength(13);
+  });
+
+  it("names an input error for the command line it refuses", () => {
+    const error = new InputError("Retype the flags.");
+
+    expect(error.name).toBe("InputError");
+    expect(error.message).toBe("Retype the flags.");
   });
 
   it("raises each error with its subject in the message", () => {

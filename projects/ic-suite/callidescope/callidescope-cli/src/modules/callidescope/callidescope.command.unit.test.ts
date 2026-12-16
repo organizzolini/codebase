@@ -6,13 +6,10 @@ import {
   ProgramConfigurationError,
   RunService,
 } from "@callidescope/core";
-import {
-  ConfigurationModule,
-  ConfigurationService,
-  InputError,
-} from "@callidescope/input";
+import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
 import {
   ConfigurationPathRequiredError,
+  InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/interface";

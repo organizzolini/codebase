@@ -2,6 +2,10 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  ConfigurationPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { createJiti } from "jiti";
 import { parse as parseJsonc } from "jsonc-parser";
@@ -10,10 +14,8 @@ import { InputPromptingService } from "../input/input-prompting.service";
 import { InputService } from "../input/input.service";
 
 import {
-  ConfigurationPathRequiredError,
   conformetryConfigurationSchema,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
-  UnknownConfigurationFileTypeError,
 } from "./configuration.constants";
 
 import type { ResolveGeneratorInputsArguments } from "../input/input.types";

@@ -9,6 +9,9 @@ export const CALLIDESCOPE_OUTPUT_FORMATS = [
   "json",
 ] as const;
 
+/** How a `--check` value is written: one comma-separated set, no spaces needed. */
+export const CHECK_SEPARATOR = ",";
+
 /** What `--check breadth` fails on: too many direct callees. */
 export const CHECK_BREADTH = "breadth";
 
@@ -41,6 +44,32 @@ export const CHECK_NAMES = [
   CHECK_REPORTS,
 ];
 
+/** Opening anchor of the generated markdown block. */
+export const DEFAULT_MARKDOWN_START_MARKER = "<!-- callidescope:start -->";
+
+/** Closing anchor of the generated markdown block. */
+export const DEFAULT_MARKDOWN_END_MARKER = "<!-- callidescope:end -->";
+
+/** Heading the section embedded in a project README is written under. */
+export const DEFAULT_PROJECT_README_HEADING = "## 🔬 Callidescope";
+
+/** Decorators whose methods a framework invokes, making them stack roots. */
+export const DEFAULT_ENTRY_POINT_DECORATORS = [
+  "Command",
+  "Cron",
+  "Delete",
+  "Get",
+  "Mutation",
+  "OnEvent",
+  "Option",
+  "Patch",
+  "Post",
+  "Put",
+  "Query",
+  "ResolveField",
+  "SubscribeMessage",
+] as const;
+
 // 🚨 Errors
 
 /** Raised when an explicitly named configuration file does not exist. */
@@ -62,6 +91,17 @@ export class ConfigurationPathRequiredError extends Error {
       `${surface} is required and names the callidescope configuration file. Nothing is searched for, so a missing or blank value is refused.`,
     );
     this.name = "ConfigurationPathRequiredError";
+  }
+}
+
+/**
+ * Thrown when a command line cannot be turned into a run. One class covers every cause,
+ * since each means: retype the flags.
+ */
+export class InputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InputError";
   }
 }
 

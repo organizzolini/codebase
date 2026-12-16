@@ -1,4 +1,5 @@
-import { InputError, missingDirectoryError } from "@conformetry/input";
+import { missingDirectoryError } from "@conformetry/input";
+import { InputError } from "@conformetry/interface";
 
 // 🔐 Private Constants
 

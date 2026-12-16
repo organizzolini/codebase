@@ -1,7 +1,8 @@
 import { LimitsService, ProgramConfigurationError } from "@callidescope/core";
-import { ConfigurationModule, InputError } from "@callidescope/input";
+import { ConfigurationModule } from "@callidescope/input";
 import {
   ConfigurationPathRequiredError,
+  InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/interface";

@@ -5,20 +5,14 @@ import * as input from "./index.js";
 describe("callidescope-input index", () => {
   it("exports only input handling", () => {
     expect(Object.keys(input).toSorted()).toStrictEqual([
-      "CHECK_SEPARATOR",
       "ConfigurationModule",
       "ConfigurationService",
-      "DEFAULT_ENTRY_POINT_DECORATORS",
       "DEFAULT_EXCLUDE_GLOBS",
-      "DEFAULT_MARKDOWN_END_MARKER",
-      "DEFAULT_MARKDOWN_START_MARKER",
       "DEFAULT_MAXIMUM_DEPTH",
       "DEFAULT_OUTPUT_FORMAT",
       "DEFAULT_PREVIEW_COUNT",
-      "DEFAULT_PROJECT_README_HEADING",
       "DEFAULT_RUN_HEADING",
       "DESTINATION_FLAG_NAMES",
-      "InputError",
       "SUPPORTED_CONFIGURATION_EXTENSIONS",
       "callidescopeConfigurationSchema",
       "flagResolutionError",

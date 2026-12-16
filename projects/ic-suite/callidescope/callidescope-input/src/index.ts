@@ -1,14 +1,10 @@
 // 📤 Exports
 export {
   callidescopeConfigurationSchema,
-  DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,
   DEFAULT_OUTPUT_FORMAT,
   DEFAULT_PREVIEW_COUNT,
-  DEFAULT_PROJECT_README_HEADING,
   DEFAULT_RUN_HEADING,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
 } from "./modules/configuration/configuration.constants";
@@ -29,15 +25,11 @@ export type {
   ResolvedRunFlags,
 } from "./modules/flag-resolution/flag-resolution.types";
 export {
-  InputError,
   missingInputError,
   promptCancelledError,
 } from "./modules/input/input.constants";
 export type { CallidescopeFormatOptions } from "./modules/input/input.types";
-export {
-  CHECK_SEPARATOR,
-  DESTINATION_FLAG_NAMES,
-} from "./modules/run-plan/run-plan.constants";
+export { DESTINATION_FLAG_NAMES } from "./modules/run-plan/run-plan.constants";
 export type {
   AddressCommandOptions,
   CallidescopeCommandOptions,

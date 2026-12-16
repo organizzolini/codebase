@@ -1,6 +1,7 @@
+import { InputError } from "@conformetry/interface";
 import { describe, expect, it } from "vitest";
 
-import { InputError, missingDirectoryError } from "./input.constants";
+import { missingDirectoryError } from "./input.constants";
 
 describe(missingDirectoryError, () => {
   it("names the generator and the flag to pass", () => {

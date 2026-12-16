@@ -1,6 +1,7 @@
-import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
-
-import { InputError } from "../input/input.constants";
+import {
+  CALLIDESCOPE_OUTPUT_FORMATS,
+  InputError,
+} from "@callidescope/interface";
 
 // 🔐 Private Constants
 

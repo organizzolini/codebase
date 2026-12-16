@@ -787,9 +787,6 @@ importers:
         specifier: 'catalog:'
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.6.3)(rxjs@7.8.2)(supports-color@8.1.1)
     devDependencies:
-      '@callidescope/input':
-        specifier: workspace:*
-        version: link:projects/ic-suite/callidescope/callidescope-input
       '@callidescope/interface':
         specifier: workspace:*
         version: link:projects/ic-suite/callidescope/callidescope-interface
@@ -3958,6 +3955,9 @@ importers:
       '@conformetry/input':
         specifier: workspace:*
         version: link:../conformetry-input
+      '@conformetry/interface':
+        specifier: workspace:*
+        version: link:../conformetry-interface
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)

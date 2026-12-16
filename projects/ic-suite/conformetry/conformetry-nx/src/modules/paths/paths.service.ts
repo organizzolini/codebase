@@ -3,9 +3,9 @@ import path from "node:path";
 import { InstanceGroupService } from "@conformetry/core";
 import {
   ConfigurationService,
-  InputError,
   missingDirectoryError,
 } from "@conformetry/input";
+import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 

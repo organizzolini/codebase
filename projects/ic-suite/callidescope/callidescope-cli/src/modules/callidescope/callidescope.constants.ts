@@ -2,9 +2,9 @@ import {
   ProgramConfigurationError,
   UnresolvedEntryPointAddressError,
 } from "@callidescope/core";
-import { InputError } from "@callidescope/input";
 import {
   ConfigurationPathRequiredError,
+  InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/interface";

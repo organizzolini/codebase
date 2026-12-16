@@ -1,6 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  ConfigurationPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@conformetry/interface";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createFileTree, createTemporaryDirectory } from "@codebase/testing";
@@ -9,10 +13,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { InputPromptingService } from "../input/input-prompting.service";
 import { InputService } from "../input/input.service";
 
-import {
-  ConfigurationPathRequiredError,
-  UnknownConfigurationFileTypeError,
-} from "./configuration.constants";
 import { ConfigurationService } from "./configuration.service";
 
 import type { ConformetryConfiguration } from "@conformetry/interface";

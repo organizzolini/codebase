@@ -1,3 +1,5 @@
+import { InputError } from "@conformetry/interface";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -15,19 +17,6 @@ export const ALL_TEMPLATES_SELECTION = "all";
 
 /** Subcommand token stripped from raw arguments before option scanning. */
 export const GENERATE_COMMAND_TOKEN = "generate";
-
-/**
- * Thrown when a command line cannot become a run.
- *
- * One class for every cause: each means nothing was generated, and the fix is
- * to retype the flags. Only the wording varies, via the factory below.
- */
-export class InputError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "InputError";
-  }
-}
 
 /** Input needing a terminal; piped stdin would hang the prompt. */
 export const missingInputError = (inputName: string): InputError =>

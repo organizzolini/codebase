@@ -3,7 +3,10 @@ import path from "node:path";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
   UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -17,10 +20,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ConfigurationFileService } from "./configuration-file.service";
 import {
-  DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,

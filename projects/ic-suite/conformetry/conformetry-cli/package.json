@@ -9,6 +9,7 @@
   "dependencies": {
     "@conformetry/core": "workspace:*",
     "@conformetry/input": "workspace:*",
+    "@conformetry/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",

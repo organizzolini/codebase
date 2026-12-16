@@ -30,31 +30,6 @@ const generatorHookSchema = (hookName: string): z.ZodType<GeneratorHook> => {
 
 // 🔑 Public Constants
 
-/**
- * Raised when a run names no configuration file.
- *
- * There is no default file and no filename search, since a guessed file would be silently wrong.
- */
-export class ConfigurationPathRequiredError extends Error {
-  constructor(surface: string) {
-    super(
-      `A conformetry configuration path is required, but ${surface} is missing or blank. No default file is assumed and none is searched for.`,
-    );
-    this.name = "ConfigurationPathRequiredError";
-    this.surface = surface;
-  }
-
-  public readonly surface: string;
-}
-
-/** Raised when the configuration path points to an unsupported file type. */
-export class UnknownConfigurationFileTypeError extends Error {
-  constructor(filePath: string) {
-    super(`Unsupported configuration file type: ${filePath}`);
-    this.name = "UnknownConfigurationFileTypeError";
-  }
-}
-
 /** Extensions the config loader can read. */
 export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
   ".cjs",

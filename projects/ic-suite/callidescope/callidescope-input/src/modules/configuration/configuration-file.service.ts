@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 
 import {
   ConfigurationFileNotFoundError,
+  DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_JSON_INDENTATION,
+  DEFAULT_MARKDOWN_END_MARKER,
+  DEFAULT_MARKDOWN_START_MARKER,
   UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
@@ -14,10 +17,7 @@ import { parse as parseJsonc } from "jsonc-parser";
 
 import {
   callidescopeConfigurationSchema,
-  DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_MARKDOWN_END_MARKER,
-  DEFAULT_MARKDOWN_START_MARKER,
   DEFAULT_MAXIMUM_DEPTH,
   DEFAULT_PREVIEW_COUNT,
   DEFAULT_RUN_HEADING,

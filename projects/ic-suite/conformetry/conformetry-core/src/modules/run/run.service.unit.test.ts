@@ -1,6 +1,7 @@
 import path from "node:path";
 
-import { ConfigurationService, InputError } from "@conformetry/input";
+import { ConfigurationService } from "@conformetry/input";
+import { InputError } from "@conformetry/interface";
 import { InventoryService, ReportingService } from "@conformetry/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 

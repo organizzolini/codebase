@@ -1,7 +1,10 @@
 // 📤 Exports
 export {
+  ConfigurationPathRequiredError,
   DEFAULT_ERROR_WEIGHT,
+  InputError,
   PERFECT_SCORE,
+  UnknownConfigurationFileTypeError,
 } from "./modules/conformetry-interface/conformetry-interface.constants";
 
 export { ConformetryInterfaceModule } from "./modules/conformetry-interface/conformetry-interface.module";

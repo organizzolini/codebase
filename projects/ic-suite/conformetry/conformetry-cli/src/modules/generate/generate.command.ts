@@ -4,7 +4,8 @@ import {
   RunService,
   UnknownTemplateError,
 } from "@conformetry/core";
-import { ConfigurationService, InputError } from "@conformetry/input";
+import { ConfigurationService } from "@conformetry/input";
+import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 

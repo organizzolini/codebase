@@ -1,7 +1,7 @@
 import {
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_PROJECT_README_HEADING,
-} from "@callidescope/input";
+} from "@callidescope/interface";
 
 import type {
   CallidescopeConfiguration,

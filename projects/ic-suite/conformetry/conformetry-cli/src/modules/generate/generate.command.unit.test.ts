@@ -4,7 +4,8 @@ import {
   RunService,
   UnknownTemplateError,
 } from "@conformetry/core";
-import { ConfigurationService, InputError } from "@conformetry/input";
+import { ConfigurationService } from "@conformetry/input";
+import { InputError } from "@conformetry/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";

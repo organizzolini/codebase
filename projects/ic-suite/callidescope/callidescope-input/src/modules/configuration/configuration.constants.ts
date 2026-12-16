@@ -118,40 +118,14 @@ export const DEFAULT_EXCLUDE_GLOBS = [
 /** Frames a call stack may hold, counting its entry point. */
 export const DEFAULT_MAXIMUM_DEPTH = 6;
 
-/** Decorators whose methods a framework invokes, making them stack roots. */
-export const DEFAULT_ENTRY_POINT_DECORATORS = [
-  "Command",
-  "Cron",
-  "Delete",
-  "Get",
-  "Mutation",
-  "OnEvent",
-  "Option",
-  "Patch",
-  "Post",
-  "Put",
-  "Query",
-  "ResolveField",
-  "SubscribeMessage",
-] as const;
-
 /** What a run prints to standard output when nothing says otherwise. */
 export const DEFAULT_OUTPUT_FORMAT = "markdown";
-
-/** Heading the section embedded in a project README is written under. */
-export const DEFAULT_PROJECT_README_HEADING = "## 🔬 Callidescope";
 
 /** Whole-run markdown heading, level one: the block fills its file. */
 export const DEFAULT_RUN_HEADING = "# 🔬 Callidescope";
 
 /** Stacks a README section shows before the rest fold into a disclosure. */
 export const DEFAULT_PREVIEW_COUNT = 3;
-
-/** Opening anchor of the generated markdown block. */
-export const DEFAULT_MARKDOWN_START_MARKER = "<!-- callidescope:start -->";
-
-/** Closing anchor of the generated markdown block. */
-export const DEFAULT_MARKDOWN_END_MARKER = "<!-- callidescope:end -->";
 
 /** Whether a project may set each field. Keyed by interface. */
 export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
