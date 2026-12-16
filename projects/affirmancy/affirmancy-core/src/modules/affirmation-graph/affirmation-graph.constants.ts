@@ -20,6 +20,9 @@ import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 /** Attempts per grammar, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
+/** Rejections a grammar takes on one facet before it swaps the facet. */
+export const AFFIRMATION_MAXIMUM_FACET_REJECTIONS = 2;
+
 /** Affirmations kept per grammar: the generation prompt asks for exactly three. */
 export const AFFIRMATIONS_PER_GRAMMAR = 3;
 

@@ -85,9 +85,9 @@ export const rewrittenAffirmationSchema = z.object({
   facetName: z.string(),
 });
 
-/** A validator's verdict: `valid`, and a `reason` when it is not. */
+/** A validator's verdict, its reason first so the verdict follows from it. */
 export const validationResultSchema = z.object({
-  reason: z.string().nullish(),
+  reason: z.string().min(1),
   valid: z.boolean(),
 });
 

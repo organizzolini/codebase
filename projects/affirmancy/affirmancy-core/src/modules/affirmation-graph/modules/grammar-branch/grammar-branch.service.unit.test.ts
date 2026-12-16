@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GenerationService } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
@@ -49,6 +49,7 @@ function branchInput(
     subject: { name: "Head", typeName: "Color" },
     subjectId: "subject-1",
     subjectType: "color",
+    swapFacet: () => undefined,
     threadId: "thread-1",
     ...overrides,
   };
@@ -269,6 +270,125 @@ describe(GrammarBranchService, () => {
     expect(
       update.storedAffirmations.map(({ facetName }) => facetName),
     ).toStrictEqual(["facet 0", "facet 1", "facet 2"]);
+  });
+
+  it("shows a retry what was rejected and why, then writes from another facet after two rejections", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    for (const affirmations of [
+      ["I am strong", "I am calm", "I am free"],
+      ["I am still"],
+      ["I am the moon"],
+    ]) {
+      inference.generateStructured.mockResolvedValueOnce({
+        output: { affirmations },
+        usage: USAGE,
+      });
+    }
+
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return ["I am calm", "I am still"].includes(text)
+          ? rejectedReview(text)
+          : passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "id-1",
+      "id-2",
+      "id-3",
+    ]);
+
+    const swapFacet = vi.fn<GrammarBranchInput["swapFacet"]>(() => ({
+      affirmations: [
+        {
+          facetName: "Moon",
+          grammarId: "grammar-two",
+          id: "id-9",
+          rank: 1,
+          text: "I hold the moon",
+        },
+      ],
+      facet: { imagery: "i9", lesson: "l9", name: "Moon" },
+    }));
+    const update = await instance.writeGrammar(branchInput({ swapFacet }));
+    const prompts = inference.generateStructured.mock.calls.map((call) =>
+      JSON.stringify(call[2].input),
+    );
+
+    expect(prompts[0]).not.toContain("Rejected for this facet");
+    expect(prompts[1]).toContain("I am calm");
+    expect(prompts[1]).toContain("Not about the head");
+    expect(swapFacet.mock.calls).toStrictEqual([["facet 1"]]);
+    expect(prompts[2]).toContain("i9");
+    expect(prompts[2]).toContain("I hold the moon");
+    expect(prompts[2]).not.toContain("i1");
+    expect(prompts[2]).not.toContain("I am calm");
+    expect(
+      update.storedAffirmations.map(({ facetName, text }) => [facetName, text]),
+    ).toStrictEqual([
+      ["facet 0", "I am strong"],
+      ["Moon", "I am the moon"],
+      ["facet 2", "I am free"],
+    ]);
+  });
+
+  it("gives a swapped-in facet two rejections of its own, and keeps a facet when none is free", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmations: ["I am strong"] },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return rejectedReview(text);
+      },
+    );
+
+    const swapFacet = vi
+      .fn<GrammarBranchInput["swapFacet"]>()
+      .mockReturnValueOnce({
+        affirmations: [],
+        facet: { imagery: "i9", lesson: "l9", name: "Moon" },
+      });
+
+    const update = await instance.writeGrammar(
+      branchInput({ facets: FACETS.slice(0, 1), swapFacet }),
+    );
+
+    // Attempts 1 and 2 fail on the first facet; 3 and 4 on the second, which then stays.
+    expect(swapFacet.mock.calls).toStrictEqual([
+      ["facet 0"],
+      ["Moon"],
+      ["Moon"],
+    ]);
+    expect(update.outcomes[0]).toMatchObject({ attempts: 6, exhausted: true });
+    expect(
+      JSON.stringify(inference.generateStructured.mock.calls.at(-1)?.[2]),
+    ).toContain("i9");
   });
 
   it("ties a candidate to its facet before dropping a text that cleans to nothing", async () => {
@@ -637,6 +757,9 @@ describe(GrammarBranchService, () => {
       "affirmation-2",
       "I rest in the tide",
     );
+    expect(
+      JSON.stringify(inference.generateStructured.mock.calls.at(1)?.[2]),
+    ).toContain("Not about the head");
     expect(mock(RetryDelayService).wait).toHaveBeenCalledTimes(1);
     expect(update.rewrittenCount).toBe(1);
     expect(update.tokenUsage).toStrictEqual({

@@ -1,10 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
 import { AFFIRMATION_MAXIMUM_CONCURRENCY } from "../../affirmation-graph.constants";
+import { FacetAssignmentService } from "../facet-assignment/facet-assignment.service";
 import { upsertStoredAffirmations } from "../grammar-branch/grammar-branch.utilities";
 
 import type { StoredAffirmation } from "../../affirmation-graph.types";
 import type {
+  FacetSwap,
+  FacetSwapRequest,
   FacetTurn,
   FacetTurns,
   FacetTurnUpdate,
@@ -15,7 +18,7 @@ import type {
 export class FacetTurnService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly facetAssignment: FacetAssignmentService) {}
 
   // 🔐 Private Fields
 
@@ -73,7 +76,13 @@ export class FacetTurnService {
 
   /** The turns of one run, with nothing written yet. */
   openTurns(): FacetTurns {
-    return { affirmations: [], running: new Set(), waiting: new Set() };
+    return {
+      affirmations: [],
+      running: new Set(),
+      stuckNames: new Set(),
+      swappedNames: [],
+      waiting: new Set(),
+    };
   }
 
   /** The items in a random order, so the same grammars are not always last to a shared facet. */
@@ -84,16 +93,57 @@ export class FacetTurnService {
       .map(({ item }) => item);
   }
 
+  /** Gives a running write the least-used facet that no write has and none got stuck on; none when there is no such facet. */
+  swapFacet(
+    turns: FacetTurns,
+    turn: FacetTurn,
+    { facets, plan, stuckName }: FacetSwapRequest,
+  ): FacetSwap | undefined {
+    turns.stuckNames.add(stuckName);
+
+    const used = [
+      ...plan.flat().map(({ name }) => name),
+      ...turns.swappedNames,
+    ];
+    const [freeName] = this.facetAssignment.reserveFacets(
+      facets.map(({ name }) => ({
+        count: used.filter((usedName) => usedName === name).length,
+        facetName: name,
+      })),
+      1,
+      [
+        ...turns.stuckNames,
+        ...[...turns.running].flatMap(({ facetNames }) => facetNames),
+      ],
+    );
+    const facet = facets.find(({ name }) => name === freeName);
+
+    if (facet === undefined) {
+      return undefined;
+    }
+
+    turn.facetNames = turn.facetNames.map((name) =>
+      name === stuckName ? facet.name : name,
+    );
+    turns.swappedNames.push(facet.name);
+    this.startWaiting(turns);
+
+    return { affirmations: turns.affirmations, facet };
+  }
+
   /** Runs a write in its turn over the affirmations stored so far, and adds what it stored for the writes after it. */
   async takeTurn<Update extends FacetTurnUpdate>(
     turns: FacetTurns,
     facetNames: readonly string[],
-    write: (affirmations: readonly StoredAffirmation[]) => Promise<Update>,
+    write: (
+      affirmations: readonly StoredAffirmation[],
+      turn: FacetTurn,
+    ) => Promise<Update>,
   ): Promise<Update> {
     const turn = await this.waitForTurn(turns, facetNames);
 
     try {
-      const update = await write(turns.affirmations);
+      const update = await write(turns.affirmations, turn);
 
       turns.affirmations = upsertStoredAffirmations(
         turns.affirmations,

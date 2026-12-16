@@ -34,9 +34,9 @@ export class CandidateReviewService {
   private describeValidationFailure(
     grammar: PromptGrammar,
     text: string,
-    reason: null | string | undefined,
+    reason: string,
   ): string {
-    return `[${describeGrammar(grammar).name}] '${text}': ${reason ?? "no reason given"}`;
+    return `[${describeGrammar(grammar).name}] '${text}': ${reason}`;
   }
 
   /** Asks the validator tier whether one affirmation meets one criterion. */
@@ -100,13 +100,13 @@ export class CandidateReviewService {
       review: {
         attempt: request.attempt,
         grammar: {
-          reason: grammarVerdict.reason ?? null,
+          reason: grammarVerdict.reason,
           valid: grammarVerdict.valid,
         },
         grammarId: request.grammar.id,
         passed: grammarVerdict.valid && subjectVerdict.valid,
         subject: {
-          reason: subjectVerdict.reason ?? null,
+          reason: subjectVerdict.reason,
           valid: subjectVerdict.valid,
         },
         text: request.text,
