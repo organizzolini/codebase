@@ -2,7 +2,7 @@
 
 Traces call stacks through injected dependencies and flags the ones that are too deep, reading the limits it enforces from `callidescope.config.ts` via `@callidescope/input`. ### Run Locally
 
-The run itself lives in `@callidescope/core`; each command here only parses its arguments, calls `CallidescopeService`, `AddressLookupService`, or `LimitsService`, prints, and sets the exit code. The commands keep their own log lines, so the log order is the same packed or from source.
+The run itself lives in `@callidescope/core`; each command here only parses its arguments, calls `RunService` around `CallidescopeService`, `AddressLookupService`, or `LimitsService`, prints, and sets the exit code. The commands keep their own log lines, so the log order is the same packed or from source.
 
 ## Commands
 

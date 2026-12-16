@@ -1,6 +1,5 @@
-import { AddressLookupModule, GraphModule } from "@callidescope/core";
+import { AddressLookupModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
-import { AddressReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -13,13 +12,7 @@ import { DepthCommand } from "./depth.command";
 @Module({
   controllers: [],
   exports: [DepthCommand],
-  imports: [
-    AddressLookupModule,
-    AddressReportModule,
-    GraphModule,
-    ConfigurationModule,
-    LoggerModule,
-  ],
+  imports: [AddressLookupModule, ConfigurationModule, LoggerModule],
   providers: [DepthCommand],
 })
 export class DepthModule {}

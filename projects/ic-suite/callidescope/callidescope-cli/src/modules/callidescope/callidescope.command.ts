@@ -1,20 +1,11 @@
 import {
-  ADDRESS_NOT_FOUND_ADVICE,
-  AddressService,
   CallidescopeService,
+  CommandLineRejectedError,
+  RunService,
 } from "@callidescope/core";
-import {
-  ConfigurationService,
-  DEFAULT_PREVIEW_COUNT,
-  DEFAULT_RUN_HEADING,
-} from "@callidescope/input";
-import { CHECK_NAMES, DEFAULT_JSON_INDENTATION } from "@callidescope/interface";
-import {
-  MarkdownReportService,
-  OutputJsonService,
-  ReportFindingsService,
-  WriteDestinationsService,
-} from "@callidescope/output";
+import { ConfigurationService } from "@callidescope/input";
+import { CHECK_NAMES } from "@callidescope/interface";
+import { ReportFindingsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -24,17 +15,12 @@ import {
   buildUnknownCommandMessage,
   readRefusalHeadline,
   REJECTED_COMMAND_LINE,
-  UnresolvedEntryPointAddressError,
 } from "./callidescope.constants";
 
-import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type { CallidescopeCommandOptions } from "@callidescope/input";
 import type {
   CallGraphResult,
   CallGraphSummary,
-  CallidescopeOutputFormat,
-  ProjectLimitsLookup,
-  ResolvedCallidescopeConfiguration,
 } from "@callidescope/interface";
 import type { LogData } from "@codebase/observability";
 
@@ -54,13 +40,10 @@ export class CallidescopeCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly addressService: AddressService,
     private readonly callidescopeService: CallidescopeService,
     private readonly configurationService: ConfigurationService,
-    private readonly outputJsonService: OutputJsonService,
-    private readonly markdownReportService: MarkdownReportService,
     private readonly reportFindingsService: ReportFindingsService,
-    private readonly writeDestinationsService: WriteDestinationsService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -72,30 +55,6 @@ export class CallidescopeCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Explains why a declared address failed to resolve, naming its project and field.
-   * Candidates are rendered by `AddressService`, as in `depth` and `breadth`.
-   */
-  private describeUnresolvedAddress(
-    unresolvedAddress: UnresolvedEntryPointAddress,
-  ): string {
-    const label =
-      unresolvedAddress.projectName ?? "the workspace configuration";
-    const { address, resolution } = unresolvedAddress;
-
-    if (resolution.kind === "not-found") {
-      return `${label} declares an entryPoints.addresses entry that resolves to nothing: "${address}". ${ADDRESS_NOT_FOUND_ADVICE}`;
-    }
-
-    if (resolution.kind === "invalid") {
-      return `${label} declares an invalid entryPoints.addresses entry. ${resolution.reason}`;
-    }
-
-    return `${label} declares an entryPoints.addresses entry that matches more than one declaration: "${address}". ${this.addressService.describeCandidates(
-      { address, candidates: resolution.candidates },
-    )}`;
-  }
 
   /**
    * Logs what the analysis found. The depth is named `maximumDepthTraced`, never `maximumDepth`:
@@ -111,6 +70,34 @@ export class CallidescopeCommand extends CommandRunner {
     });
   }
 
+  /** Logs how the run ended, before its findings are weighed. */
+  private logFinish(args: {
+    result: CallGraphResult;
+    stalePaths: readonly string[];
+  }): void {
+    this.logger.info("🔬 Finished a call-stack trace", undefined, {
+      deepStackCount: args.result.deepStacks.length,
+      staleReportCount: args.stalePaths.length,
+      wideCallableCount: args.result.wideCallables.length,
+    });
+  }
+
+  /** Logs the two lines every run opens with: what it was asked for, and where it traces. */
+  private logStart(args: {
+    requestedFormat: string | undefined;
+    workspaceRoot: string;
+  }): void {
+    // The format as it was typed rather than as it resolved: this line says
+    // what the run was asked for, and an absent flag is part of that.
+    this.logger.debug("🔬 Starting a call-stack trace", undefined, {
+      format: args.requestedFormat,
+      workspaceRoot: args.workspaceRoot,
+    });
+    this.logger.info("🔬 Tracing a workspace", undefined, {
+      workspaceRoot: args.workspaceRoot,
+    });
+  }
+
   /**
    * Logs one refusal under its headline and fails the run.
    * Shows a message, not a stack trace, since the cause is user input.
@@ -121,140 +108,22 @@ export class CallidescopeCommand extends CommandRunner {
   }
 
   /**
-   * Prints the run in the requested format. Markdown unless asked otherwise, since it
-   * reads well in a terminal and matches the file destinations.
+   * Logs a refusal the reader can act on under its headline and fails the run.
+   * Anything else is the tool's own fault and keeps its stack.
    */
-  private report(args: {
-    configuration: ResolvedCallidescopeConfiguration;
-    format: CallidescopeOutputFormat;
-    projectLimits: ProjectLimitsLookup;
-    result: CallGraphResult;
-  }): void {
-    const { json } = args.configuration.write;
-
-    if (args.format === "json") {
-      process.stdout.write(
-        this.outputJsonService.buildReport({
-          destination: json ?? {
-            indentation: DEFAULT_JSON_INDENTATION,
-            path: "",
-          },
-          result: args.result,
-        }),
-      );
-
+  private reportRefusal(error: unknown): void {
+    if (error instanceof CommandLineRejectedError) {
+      this.reject(REJECTED_COMMAND_LINE, { reasons: error.reasons });
       return;
     }
 
-    process.stdout.write(
-      this.markdownReportService.renderRun({
-        // Printed rather than spliced, so there is no destination to take a
-        // heading or a description from and nothing above it to sit under.
-        description: undefined,
-        heading: DEFAULT_RUN_HEADING,
-        limits: args.projectLimits,
-        // The tool's own default rather than a destination's: a printed run
-        // lands in a terminal, which is nobody's document to have configured.
-        previewCount: DEFAULT_PREVIEW_COUNT,
-        rendering: args.format === "mermaid" ? "diagram" : "tree",
-        result: args.result,
-      }),
-    );
-  }
+    const headline = readRefusalHeadline(error);
 
-  /** Traces the workspace, reports, and sets the exit code. */
-  private async traceWorkspace(
-    options: CallidescopeCommandOptions,
-  ): Promise<void> {
-    const resolvedOptions =
-      await this.configurationService.resolveFormatOption(options);
-    const { errors, run } =
-      await this.configurationService.prepareRun(resolvedOptions);
-
-    if (run === undefined) {
-      // The one headline every refused command line is reported under,
-      // whichever of the two gates in the configuration layer refused it.
-      this.reject(REJECTED_COMMAND_LINE, { reasons: errors });
-      return;
+    if (headline === undefined || !(error instanceof Error)) {
+      throw error;
     }
 
-    // The format as it was typed rather than as it resolved: this line says
-    // what the run was asked for, and an absent flag is part of that.
-    this.logger.debug("🔬 Starting a call-stack trace", undefined, {
-      format: resolvedOptions.format,
-      workspaceRoot: run.workspaceRoot,
-    });
-
-    const {
-      authoredLimits,
-      configuration,
-      configurationPath,
-      format,
-      limitOverrides,
-      mode,
-      workspaceRoot,
-    } = run;
-
-    this.logger.info("🔬 Tracing a workspace", undefined, { workspaceRoot });
-
-    const outcome = await this.callidescopeService.trace({
-      authoredLimits,
-      configuration,
-      configurationPath,
-      // Read off the configuration rather than the options: the flag and the
-      // configured list were already merged by the one resolver that does
-      // that, so choosing between them again here is how they came to
-      // disagree.
-      directories: configuration.directories,
-      // Carried past the resolved configuration: a limit is enforced per
-      // project, so an override left in the workspace's copy alone would be a
-      // flag no gate ever reads.
-      limitOverrides,
-      workspaceRoot,
-    });
-
-    this.logAnalysis(outcome.result.summary);
-
-    // Checked before anything is printed or written, like every other refusal.
-    if (outcome.unresolvedAddresses.length > 0) {
-      throw new UnresolvedEntryPointAddressError(
-        outcome.unresolvedAddresses.map((unresolvedAddress) =>
-          this.describeUnresolvedAddress(unresolvedAddress),
-        ),
-      );
-    }
-
-    this.report({
-      configuration,
-      format,
-      projectLimits: outcome.projectLimits,
-      result: outcome.result,
-    });
-
-    // Reports are produced before either finding is weighed, so a run that
-    // writes and gates leaves its reports behind even when the gate trips.
-    const stalePaths = this.configurationService.touchesFiles(mode)
-      ? this.writeDestinationsService.syncDestinations({
-          check: mode.checksReports,
-          configuration,
-          projectLimits: outcome.projectLimits,
-          result: outcome.result,
-          startingProjectRoots: outcome.startingProjectRoots,
-          writeByProject: outcome.writeByProject,
-        })
-      : [];
-
-    this.logger.info("🔬 Finished a call-stack trace", undefined, {
-      deepStackCount: outcome.result.deepStacks.length,
-      staleReportCount: stalePaths.length,
-      wideCallableCount: outcome.result.wideCallables.length,
-    });
-
-    this.reportFindingsService.reportFindings({
-      mode,
-      result: outcome.result,
-      stalePaths,
-    });
+    this.reject(headline, { reason: error.message });
   }
 
   // 🌎 Public Methods
@@ -479,8 +348,11 @@ export class CallidescopeCommand extends CommandRunner {
   }
 
   /**
-   * Traces the workspace and reports. A positional argument is refused, since a
-   * mistyped subcommand would otherwise trace everything.
+   * Traces the workspace, reports, and sets the exit code. A positional argument is
+   * refused, since a mistyped subcommand would otherwise trace everything.
+   *
+   * The run is three calls around the host's own logging, so the lines read in the
+   * order the run happened. A refusal anywhere in it is logged under its headline.
    */
   public async run(
     passedParameters: string[],
@@ -496,15 +368,32 @@ export class CallidescopeCommand extends CommandRunner {
     }
 
     try {
-      await this.traceWorkspace(options);
+      const prepared = await this.runService.prepare({
+        options,
+        workingDirectory: process.cwd(),
+      });
+      const { mode, requestedFormat, trace } = prepared;
+
+      this.logStart({ requestedFormat, workspaceRoot: trace.workspaceRoot });
+
+      const outcome = await this.callidescopeService.trace(trace);
+
+      this.logAnalysis(outcome.result.summary);
+
+      const { report, stalePaths } = this.runService.deliver({
+        outcome,
+        prepared,
+      });
+
+      process.stdout.write(report);
+      this.logFinish({ result: outcome.result, stalePaths });
+      this.reportFindingsService.reportFindings({
+        mode,
+        result: outcome.result,
+        stalePaths,
+      });
     } catch (error) {
-      const headline = readRefusalHeadline(error);
-
-      if (headline === undefined || !(error instanceof Error)) {
-        throw error;
-      }
-
-      this.reject(headline, { reason: error.message });
+      this.reportRefusal(error);
     }
   }
 }

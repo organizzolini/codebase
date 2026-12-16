@@ -1,0 +1,408 @@
+import path from "node:path";
+
+import { ConfigurationService } from "@callidescope/input";
+import {
+  MarkdownReportService,
+  OutputJsonService,
+  WriteDestinationsService,
+} from "@callidescope/output";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { AddressService } from "../../../callables/address.service";
+
+import {
+  CommandLineRejectedError,
+  UnresolvedEntryPointAddressError,
+} from "./run.constants";
+import { RunService } from "./run.service";
+
+import type { TraceOutcome } from "../../callidescope.types";
+import type { PreparedRun } from "./run.types";
+import type {
+  ProjectLimitsLookup,
+  ResolvedCallidescopeConfiguration,
+  RunMode,
+} from "@callidescope/interface";
+
+/** Builds a resolved configuration with no destinations configured. */
+function buildConfiguration(
+  overrides: Partial<ResolvedCallidescopeConfiguration> = {},
+): ResolvedCallidescopeConfiguration {
+  return {
+    directories: ["packages/one"],
+    entryPoints: {
+      addresses: [],
+      decorators: [],
+      includeExportedFunctions: true,
+      includeOrphans: true,
+      includeTests: false,
+    },
+    exclude: [],
+    excludeCallees: [],
+    excludeFrom: [],
+    limits: {
+      maximumCallableBreadth: undefined,
+      maximumCallableDepth: 6,
+      maximumComponentBreadth: undefined,
+      maximumComponentDepth: undefined,
+      maximumDomBreadth: undefined,
+      maximumDomDepth: undefined,
+    },
+    write: { json: undefined, markdown: undefined, mermaid: undefined },
+    ...overrides,
+  };
+}
+
+/** A mode that gates nothing and touches no file. */
+function buildMode(overrides: Partial<RunMode> = {}): RunMode {
+  return {
+    checksBreadth: false,
+    checksComponentBreadth: false,
+    checksComponentDepth: false,
+    checksDepth: false,
+    checksDomBreadth: false,
+    checksDomDepth: false,
+    checksReports: false,
+    writes: false,
+    ...overrides,
+  };
+}
+
+/** A traced outcome that found nothing and left no address unresolved. */
+function buildOutcome(overrides: Partial<TraceOutcome> = {}): TraceOutcome {
+  return {
+    projectLimits: createMock<ProjectLimitsLookup>(),
+    projectNames: [],
+    result: {
+      deepStacks: [],
+      projects: [],
+      reactResults: [],
+      summary: {
+        callableCount: 1,
+        cyclicComponentCount: 0,
+        edgeCount: 0,
+        entryPointCount: 0,
+        fileCount: 1,
+        maximumDepth: 0,
+        projectCount: 1,
+        unresolvedCallCount: 0,
+      },
+      wideCallables: [],
+    },
+    startingProjectRoots: new Map(),
+    unresolvedAddresses: [],
+    writeByProject: new Map(),
+    ...overrides,
+  };
+}
+
+/** A prepared run for the format and mode a test cares about. */
+function buildPrepared(overrides: Partial<PreparedRun> = {}): PreparedRun {
+  const configuration = buildConfiguration();
+
+  return {
+    configuration,
+    format: "markdown",
+    mode: buildMode(),
+    requestedFormat: undefined,
+    trace: {
+      configuration,
+      configurationPath: "/workspace/callidescope.config.ts",
+      directories: configuration.directories,
+      workspaceRoot: "/workspace",
+    },
+    ...overrides,
+  };
+}
+
+describe(RunService, () => {
+  let addressService: ReturnType<typeof createMock<AddressService>>;
+  let configurationService: ReturnType<typeof createMock<ConfigurationService>>;
+  let markdownReportService: ReturnType<
+    typeof createMock<MarkdownReportService>
+  >;
+  let outputJsonService: ReturnType<typeof createMock<OutputJsonService>>;
+  let service: RunService;
+  let writeDestinationsService: ReturnType<
+    typeof createMock<WriteDestinationsService>
+  >;
+
+  beforeEach(async () => {
+    addressService = createMock<AddressService>();
+    configurationService = createMock<ConfigurationService>();
+    markdownReportService = createMock<MarkdownReportService>();
+    outputJsonService = createMock<OutputJsonService>();
+    writeDestinationsService = createMock<WriteDestinationsService>();
+
+    ({ instance: service } = await buildTestingModule(RunService, {
+      providers: [
+        { provide: AddressService, useValue: addressService },
+        { provide: ConfigurationService, useValue: configurationService },
+        { provide: MarkdownReportService, useValue: markdownReportService },
+        { provide: OutputJsonService, useValue: outputJsonService },
+        {
+          provide: WriteDestinationsService,
+          useValue: writeDestinationsService,
+        },
+      ],
+    }));
+  });
+
+  // 🔍 Preparing a run
+
+  describe("prepare", () => {
+    it("reads the command line from the working directory it is given", async () => {
+      const configuration = buildConfiguration();
+
+      // The terminal prompt filling in a format the command line left out.
+      configurationService.resolveFormatOption.mockResolvedValue({
+        format: "json",
+      });
+      configurationService.prepareRun.mockResolvedValue({
+        errors: [],
+        run: {
+          authoredLimits: undefined,
+          configuration,
+          configurationPath: "/workspace/callidescope.config.ts",
+          format: "json",
+          limitOverrides: { maximumCallableDepth: 3 },
+          mode: buildMode({ writes: true }),
+          workspaceRoot: "/workspace",
+        },
+      });
+
+      const prepared = await service.prepare({
+        options: { config: "callidescope.config.ts" },
+        workingDirectory: "/workspace",
+      });
+
+      expect(configurationService.prepareRun).toHaveBeenCalledWith(
+        { format: "json" },
+        "/workspace",
+      );
+      expect(prepared).toStrictEqual({
+        configuration,
+        format: "json",
+        mode: buildMode({ writes: true }),
+        requestedFormat: "json",
+        trace: {
+          authoredLimits: undefined,
+          configuration,
+          configurationPath: "/workspace/callidescope.config.ts",
+          // Read off the configuration, which already merged the flag with the configured list.
+          directories: ["packages/one"],
+          limitOverrides: { maximumCallableDepth: 3 },
+          workspaceRoot: "/workspace",
+        },
+      });
+    });
+
+    // Every reason at once, so one run names every flag to fix.
+    it("throws every reason the command line was refused for", async () => {
+      configurationService.resolveFormatOption.mockResolvedValue({});
+      configurationService.prepareRun.mockResolvedValue({
+        errors: ["--check needs a value", "--write cannot be combined"],
+        run: undefined,
+      });
+
+      const refusal = service.prepare({
+        options: { config: "callidescope.config.ts" },
+        workingDirectory: "/workspace",
+      });
+
+      await expect(refusal).rejects.toThrow(CommandLineRejectedError);
+      await expect(refusal).rejects.toMatchObject({
+        reasons: ["--check needs a value", "--write cannot be combined"],
+      });
+    });
+  });
+
+  // 🧭 Planning a trace
+
+  it("resolves a relative configuration path against the workspace root", async () => {
+    const configuration = buildConfiguration();
+
+    configurationService.loadConfigurationFile.mockResolvedValue({
+      authored: {},
+      configuration,
+      path: "/workspace/configuration/callidescope.config.ts",
+    });
+
+    await expect(
+      service.plan({
+        configurationPath: "configuration/callidescope.config.ts",
+        directories: ["packages/one"],
+        workspaceRoot: "/workspace",
+      }),
+    ).resolves.toStrictEqual({
+      configuration,
+      configurationPath: "/workspace/configuration/callidescope.config.ts",
+      directories: ["packages/one"],
+      workspaceRoot: "/workspace",
+    });
+    expect(configurationService.loadConfigurationFile).toHaveBeenCalledWith({
+      configurationPath: path.resolve(
+        "/workspace",
+        "configuration/callidescope.config.ts",
+      ),
+    });
+  });
+
+  // 🖨️ Rendering
+
+  it.each([
+    ["markdown", "tree"],
+    ["mermaid", "diagram"],
+    ["json", "tree"],
+  ] as const)(
+    "renders %s as a %s with the tool's own heading",
+    (format, rendering) => {
+      markdownReportService.renderRun.mockReturnValue("rendered");
+
+      const outcome = buildOutcome();
+
+      expect(
+        service.renderMarkdown({
+          format,
+          projectLimits: outcome.projectLimits,
+          result: outcome.result,
+        }),
+      ).toBe("rendered");
+      expect(markdownReportService.renderRun.mock.calls[0]?.[0].rendering).toBe(
+        rendering,
+      );
+    },
+  );
+
+  // 📦 Delivering
+
+  describe("deliver", () => {
+    it("renders markdown and leaves every file alone when the mode touches none", () => {
+      markdownReportService.renderRun.mockReturnValue("# report");
+      configurationService.touchesFiles.mockReturnValue(false);
+
+      expect(
+        service.deliver({ outcome: buildOutcome(), prepared: buildPrepared() }),
+      ).toStrictEqual({ report: "# report", stalePaths: [] });
+      expect(writeDestinationsService.syncDestinations).not.toHaveBeenCalled();
+    });
+
+    it("renders json to the configured destination, or to a pathless default", () => {
+      outputJsonService.buildReport.mockReturnValue("{}");
+      configurationService.touchesFiles.mockReturnValue(false);
+
+      service.deliver({
+        outcome: buildOutcome(),
+        prepared: buildPrepared({ format: "json" }),
+      });
+
+      expect(
+        outputJsonService.buildReport.mock.calls[0]?.[0].destination,
+      ).toStrictEqual({
+        indentation: 2,
+        path: "",
+      });
+
+      const json = { indentation: 4, path: "output/report.json" };
+
+      service.deliver({
+        outcome: buildOutcome(),
+        prepared: buildPrepared({
+          configuration: buildConfiguration({
+            write: { json, markdown: undefined, mermaid: undefined },
+          }),
+          format: "json",
+        }),
+      });
+
+      expect(outputJsonService.buildReport.mock.calls[1]?.[0].destination).toBe(
+        json,
+      );
+    });
+
+    // Reports are produced before either finding is weighed.
+    it("syncs the destinations and hands back what is stale when the mode reads files", () => {
+      const outcome = buildOutcome({
+        startingProjectRoots: new Map([["one", "packages/one"]]),
+      });
+
+      markdownReportService.renderRun.mockReturnValue("# report");
+      configurationService.touchesFiles.mockReturnValue(true);
+      writeDestinationsService.syncDestinations.mockReturnValue(["README.md"]);
+
+      const delivery = service.deliver({
+        outcome,
+        prepared: buildPrepared({ mode: buildMode({ checksReports: true }) }),
+      });
+
+      expect(delivery.stalePaths).toStrictEqual(["README.md"]);
+      expect(writeDestinationsService.syncDestinations).toHaveBeenCalledWith(
+        expect.objectContaining({
+          check: true,
+          startingProjectRoots: outcome.startingProjectRoots,
+        }),
+      );
+    });
+
+    // Thrown before anything is rendered or written, like every other refusal.
+    it("refuses a run whose declared address named no callable, writing nothing", () => {
+      configurationService.touchesFiles.mockReturnValue(true);
+
+      expect(() =>
+        service.deliver({
+          outcome: buildOutcome({
+            unresolvedAddresses: [
+              {
+                address: "a.ts#Gone",
+                projectName: "one",
+                resolution: { kind: "not-found" },
+              },
+              {
+                address: "bad",
+                projectName: undefined,
+                resolution: { kind: "invalid", reason: "needs a '#'" },
+              },
+            ],
+          }),
+          prepared: buildPrepared(),
+        }),
+      ).toThrow(UnresolvedEntryPointAddressError);
+      expect(markdownReportService.renderRun).not.toHaveBeenCalled();
+      expect(writeDestinationsService.syncDestinations).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [
+        { kind: "not-found" },
+        'one declares an entryPoints.addresses entry that resolves to nothing: "a.ts#Gone".',
+      ],
+      [
+        { kind: "invalid", reason: "needs a '#'" },
+        "one declares an invalid entryPoints.addresses entry. needs a '#'",
+      ],
+      [
+        { candidates: [], kind: "ambiguous" },
+        'one declares an entryPoints.addresses entry that matches more than one declaration: "a.ts#Gone". Pick one.',
+      ],
+    ] as const)(
+      "describes a %j address in the refusal",
+      (resolution, sentence) => {
+        addressService.describeCandidates.mockReturnValue("Pick one.");
+
+        expect(() =>
+          service.deliver({
+            outcome: buildOutcome({
+              unresolvedAddresses: [
+                { address: "a.ts#Gone", projectName: "one", resolution },
+              ],
+            }),
+            prepared: buildPrepared(),
+          }),
+        ).toThrow(sentence);
+      },
+    );
+  });
+});

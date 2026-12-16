@@ -1,14 +1,9 @@
 import {
-  CallablesModule,
-  CallidescopeModule as RunModule,
+  RunModule,
+  CallidescopeModule as TraceModule,
 } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
-import {
-  OutputJsonModule,
-  ReportFindingsModule,
-  ReportModule,
-  WriteDestinationsModule,
-} from "@callidescope/output";
+import { ReportFindingsModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -22,14 +17,11 @@ import { CallidescopeCommand } from "./callidescope.command";
   controllers: [],
   exports: [CallidescopeCommand],
   imports: [
-    CallablesModule,
     ConfigurationModule,
     LoggerModule,
-    OutputJsonModule,
     ReportFindingsModule,
-    ReportModule,
     RunModule,
-    WriteDestinationsModule,
+    TraceModule,
   ],
   providers: [CallidescopeCommand],
 })

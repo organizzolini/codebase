@@ -330,4 +330,39 @@ describe(gateBatchExecutor, () => {
 
     expect(pluginService.runGateBatch).not.toHaveBeenCalled();
   });
+
+  // Nx hands a task no options of its own when its target declares none, so
+  // the overrides it was invoked with are what the task is read by.
+  it("reads a task the options do not name by the overrides it was given", async () => {
+    expect.hasAssertions();
+
+    await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      {},
+      { configuration: "overridden.config.ts" },
+      CONTEXT,
+    );
+
+    expect(pluginService.runGateBatch).toHaveBeenCalledWith(
+      expect.objectContaining({ configurationPath: "overridden.config.ts" }),
+    );
+  });
+
+  it("fails a task whose selection threw something that is not an error, naming it", async () => {
+    expect.hasAssertions();
+
+    pluginService.resolveTraceScope.mockRejectedValue("not an error object");
+
+    const results = await gateBatchExecutor(
+      buildTaskGraph(["alpha"]),
+      buildOptions(["alpha"]),
+      { configuration: CONFIGURATION_PATH },
+      CONTEXT,
+    );
+
+    expect(results["alpha:callidescope-restrict"]).toStrictEqual({
+      success: false,
+      terminalOutput: "not an error object",
+    });
+  });
 });

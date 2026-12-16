@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import {
   CHECK_BREADTH,
   CHECK_COMPONENT_BREADTH,
@@ -103,8 +105,8 @@ export class RunPlanService {
   public async prepareLookup(
     options: AddressCommandOptions,
     reader: ConfigurationFileReader,
+    workspaceRoot: string,
   ): Promise<PreparedLookup> {
-    const workspaceRoot = process.cwd();
     // The file-aware load, so the lookup knows which file it already read as the run's own.
     // Otherwise that file is read again as a project's and refused.
     const {
@@ -112,7 +114,7 @@ export class RunPlanService {
       configuration: loaded,
       path: configurationPath,
     } = await reader.loadConfigurationFile({
-      configurationPath: options.config,
+      configurationPath: path.resolve(workspaceRoot, options.config),
     });
     const { configuration, errors, format } =
       this.flagResolutionService.resolveRunFlags({
@@ -152,14 +154,13 @@ export class RunPlanService {
   public async prepareRun(
     options: CallidescopeCommandOptions,
     reader: ConfigurationFileReader,
+    workspaceRoot: string,
   ): Promise<RunPreparation> {
     const { errors: modeErrors, mode } = this.selectMode(options);
 
     if (modeErrors.length > 0) {
       return { errors: modeErrors, run: undefined };
     }
-
-    const workspaceRoot = process.cwd();
 
     // The file-aware load rather than the plain one: the trace resolves a
     // configuration beside every project it reaches, and needs to know which
@@ -169,7 +170,7 @@ export class RunPlanService {
       configuration: loaded,
       path: configurationPath,
     } = await reader.loadConfigurationFile({
-      configurationPath: options.config,
+      configurationPath: path.resolve(workspaceRoot, options.config),
     });
     // Every combination of a flag with a configured value happens here and
     // nowhere else, under one precedence rule this service does not restate.

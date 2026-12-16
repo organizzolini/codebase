@@ -1,9 +1,5 @@
-import {
-  AddressLookupService,
-  CallableBreadthService,
-} from "@callidescope/core";
+import { AddressLookupService, AddressProblemsError } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
-import { AddressReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -16,7 +12,6 @@ import {
 
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";
-import type { BreadthReport } from "@callidescope/output";
 import type { LogData } from "@codebase/observability";
 
 /**
@@ -33,8 +28,6 @@ export class BreadthCommand extends CommandRunner {
 
   constructor(
     private readonly addressLookupService: AddressLookupService,
-    private readonly addressReportService: AddressReportService,
-    private readonly callableBreadthService: CallableBreadthService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
   ) {
@@ -48,77 +41,6 @@ export class BreadthCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /**
-   * Matches every address, or fails the run naming each one that did not match.
-   * All or nothing, so no partial report is printed.
-   */
-  private buildReports(args: {
-    addresses: readonly string[];
-    workspace: LocatedWorkspace;
-  }): BreadthReport[] | undefined {
-    const reports: BreadthReport[] = [];
-    const problems: string[] = [];
-
-    for (const address of args.addresses) {
-      const described = this.describeAddress({
-        address,
-        workspace: args.workspace,
-      });
-
-      if (typeof described === "string") {
-        problems.push(described);
-        continue;
-      }
-
-      reports.push(described);
-    }
-
-    if (problems.length > 0) {
-      this.reject(REJECTED_ADDRESS, { problems });
-      return undefined;
-    }
-
-    return reports;
-  }
-
-  /**
-   * Resolves an address to its callable and direct calls, or returns the reason it cannot.
-   */
-  private describeAddress(args: {
-    address: string;
-    workspace: LocatedWorkspace;
-  }): BreadthReport | string {
-    const resolution = this.addressLookupService.resolve(args);
-    const problem = this.addressLookupService.describeProblem({
-      address: args.address,
-      resolution,
-    });
-
-    if (problem !== undefined || resolution.kind !== "resolved") {
-      return problem ?? `"${args.address}" resolved to nothing.`;
-    }
-
-    const { id } = resolution;
-    const { located } = args.workspace;
-    const callable = located.callablesById.get(id);
-
-    if (callable === undefined) {
-      return `"${args.address}" resolved to a callable that was not traced.`;
-    }
-
-    return {
-      address: args.address,
-      directCalls: this.callableBreadthService.describeDirectCalls({
-        callablesById: located.callablesById,
-        graph: located.graph,
-        id,
-      }),
-      displayName: callable.node.displayName,
-      id,
-      location: callable.node.location,
-    };
-  }
-
   /** Resolves the addresses and prints their direct callers and callees. */
   private async printBreadth(options: AddressCommandOptions): Promise<void> {
     const resolvedOptions =
@@ -126,23 +48,26 @@ export class BreadthCommand extends CommandRunner {
     // Traced before the addresses are read, not after: the trace is what the
     // prompt completes against, and it is the same trace the lookup needs, so
     // asking first would either offer nothing or cost a second one.
-    const workspace = await this.addressLookupService.locate(resolvedOptions);
+    const workspace = await this.addressLookupService.locate(
+      resolvedOptions,
+      process.cwd(),
+    );
     const addresses = await this.resolveAddresses({
       options: resolvedOptions,
       workspace,
     });
-    const reports = this.buildReports({ addresses, workspace });
 
-    if (reports === undefined) {
-      return;
+    try {
+      process.stdout.write(
+        this.addressLookupService.renderBreadth({ addresses, workspace }),
+      );
+    } catch (error) {
+      if (!(error instanceof AddressProblemsError)) {
+        throw error;
+      }
+
+      this.reject(REJECTED_ADDRESS, { problems: error.problems });
     }
-
-    process.stdout.write(
-      this.addressReportService.renderBreadthReports({
-        format: workspace.format,
-        reports,
-      }),
-    );
   }
 
   /**

@@ -1,12 +1,15 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { CallidescopeService, FileFilterService } from "@callidescope/core";
+import {
+  CallidescopeService,
+  FileFilterService,
+  RunService,
+} from "@callidescope/core";
 import {
   ConfigurationService,
   DEFAULT_OUTPUT_FORMAT,
   DEFAULT_PREVIEW_COUNT,
-  DEFAULT_RUN_HEADING,
 } from "@callidescope/input";
 import { MarkdownReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
@@ -19,7 +22,6 @@ import {
 } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { RunConfigurationService } from "../run-configuration/run-configuration.service";
 import { VerdictService } from "../verdict/verdict.service";
 
 import {
@@ -63,7 +65,7 @@ export class PluginService {
     private readonly markdownReportService: MarkdownReportService,
     private readonly optionsService: OptionsService,
     private readonly projectsService: ProjectsService,
-    private readonly runConfigurationService: RunConfigurationService,
+    private readonly runService: RunService,
     private readonly verdictService: VerdictService,
     private readonly logger: LoggerService,
   ) {
@@ -391,14 +393,13 @@ export class PluginService {
    * declared limits.
    */
   public async runGate(args: RunGateArguments): Promise<RunTraceResult> {
-    const { configuration, path: configurationPath } =
-      await this.runConfigurationService.load(args);
-    const outcome = await this.traceWorkspace({
-      configuration,
-      configurationPath,
-      directories: args.directories,
-      workspaceRoot: args.workspaceRoot,
-    });
+    const outcome = await this.traceWorkspace(
+      await this.runService.plan({
+        configurationPath: args.configurationPath,
+        directories: args.directories,
+        workspaceRoot: args.workspaceRoot,
+      }),
+    );
 
     return this.renderGateVerdict({
       judgedProjectNames: args.judgedProjectNames,
@@ -417,14 +418,15 @@ export class PluginService {
       return {};
     }
 
-    const { configuration, path: configurationPath } =
-      await this.runConfigurationService.load(args);
-    const outcome = await this.traceWorkspace({
-      configuration,
-      configurationPath,
-      directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
-      workspaceRoot: args.workspaceRoot,
-    });
+    const outcome = await this.traceWorkspace(
+      await this.runService.plan({
+        configurationPath: args.configurationPath,
+        directories: [
+          ...new Set(args.tasks.flatMap((task) => task.directories)),
+        ],
+        workspaceRoot: args.workspaceRoot,
+      }),
+    );
 
     return Object.fromEntries(
       args.tasks.map((task) => [
@@ -442,33 +444,27 @@ export class PluginService {
    * Unread projects print but do not fail.
    */
   public async runTrace(args: RunTraceArguments): Promise<RunTraceResult> {
-    const { configuration, path: loadedPath } =
-      await this.runConfigurationService.load(args);
     // Presentation rather than declared: the console format is a
     // per-invocation choice this executor's own flag makes, never something
     // a configuration file writes down.
     const format = args.format ?? DEFAULT_OUTPUT_FORMAT;
 
-    const outcome = await this.traceWorkspace({
-      configuration,
-      configurationPath: loadedPath,
-      directories: args.directories,
-      workspaceRoot: args.workspaceRoot,
-    });
+    const outcome = await this.traceWorkspace(
+      await this.runService.plan({
+        configurationPath: args.configurationPath,
+        directories: args.directories,
+        workspaceRoot: args.workspaceRoot,
+      }),
+    );
 
     const verdict = this.verdictService.judge({
       judgedProjectNames: args.judgedProjectNames,
       projectLimits: outcome.projectLimits,
       result: outcome.result,
     });
-    const report = this.markdownReportService.renderRun({
-      // Returned to an executor to print, not spliced into a file, so there is
-      // no destination to take a heading or a description from.
-      description: undefined,
-      heading: DEFAULT_RUN_HEADING,
-      limits: outcome.projectLimits,
-      previewCount: DEFAULT_PREVIEW_COUNT,
-      rendering: format === "mermaid" ? "diagram" : "tree",
+    const report = this.runService.renderMarkdown({
+      format,
+      projectLimits: outcome.projectLimits,
       result: outcome.result,
     });
     const explanation = this.verdictService.explain(verdict);

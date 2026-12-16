@@ -89,18 +89,24 @@ export class ConfigurationService implements ConfigurationFileReader {
     return this.inputService.parseOptionalOption(value);
   }
 
-  /** Reads a lookup's scoping flags into a workspace root and a configuration. */
+  /** Reads a lookup's scoping flags into a configuration, rooted where the run was started. */
   public async prepareLookup(
     options: AddressCommandOptions,
+    workspaceRoot: string,
   ): Promise<PreparedLookup> {
-    return await this.runPlanService.prepareLookup(options, this);
+    return await this.runPlanService.prepareLookup(
+      options,
+      this,
+      workspaceRoot,
+    );
   }
 
-  /** Reads a command line and its configuration into what the run will do. */
+  /** Reads a command line and its configuration into what the run will do, rooted where the run was started. */
   public async prepareRun(
     options: CallidescopeCommandOptions,
+    workspaceRoot: string,
   ): Promise<RunPreparation> {
-    return await this.runPlanService.prepareRun(options, this);
+    return await this.runPlanService.prepareRun(options, this, workspaceRoot);
   }
 
   /** Prompts for several values at once, completing the list as it is typed. */

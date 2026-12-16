@@ -4,6 +4,7 @@ import {
   AddressService,
   CallidescopeService,
   ProgramConfigurationError,
+  RunService,
 } from "@callidescope/core";
 import {
   ConfigurationModule,
@@ -210,6 +211,7 @@ function buildRealProviders(): Provider[] {
     },
     AddressService,
     ReportFindingsService,
+    RunService,
     WriteDestinationsService,
   ];
 }
@@ -1573,11 +1575,13 @@ describe(CallidescopeCommand, () => {
     ).toStrictEqual(["alpha"]);
   });
 
+  // Resolved against the working directory the run was started in, so the
+  // loader is never left to guess which directory a relative path meant.
   it("loads the configuration file a flag named", async () => {
     await command.run([], { config: "custom.config.ts" });
 
     expect(loadConfigurationFile.mock.calls[0]?.[0]?.configurationPath).toBe(
-      "custom.config.ts",
+      path.resolve(process.cwd(), "custom.config.ts"),
     );
   });
 

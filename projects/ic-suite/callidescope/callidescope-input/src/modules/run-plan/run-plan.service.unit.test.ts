@@ -314,6 +314,7 @@ describe(RunPlanService, () => {
           write: false,
         },
         configurationFileService,
+        "/workspace",
       );
 
       // Read off the call, since `objectContaining` returns `any` and would cost type coverage.
@@ -365,13 +366,14 @@ describe(RunPlanService, () => {
         subject.prepareLookup(
           { config: "callidescope.config.ts", format: "markdwon" },
           configurationFileService,
+          "/workspace",
         ),
       ).rejects.toThrow(
         '--format does not accept "markdwon". It takes one of "markdown", "mermaid", "json".',
       );
     });
 
-    it("resolves the workspace root to the working directory", async () => {
+    it("roots the lookup at the working directory it is given", async () => {
       const configurationFileService = createMock<ConfigurationFileService>();
 
       configurationFileService.loadConfigurationFile.mockResolvedValue({
@@ -385,13 +387,14 @@ describe(RunPlanService, () => {
       const prepared = await subject.prepareLookup(
         { config: "callidescope.config.ts" },
         configurationFileService,
+        "/workspace",
       );
 
-      expect(prepared.workspaceRoot).toBe(process.cwd());
+      expect(prepared.workspaceRoot).toBe("/workspace");
       expect(
         configurationFileService.loadConfigurationFile,
       ).toHaveBeenCalledWith({
-        configurationPath: "callidescope.config.ts",
+        configurationPath: "/workspace/callidescope.config.ts",
       });
     });
 
@@ -412,6 +415,7 @@ describe(RunPlanService, () => {
       const prepared = await subject.prepareLookup(
         { config: "callidescope.config.ts" },
         configurationFileService,
+        "/workspace",
       );
 
       expect(prepared.configurationPath).toBe(

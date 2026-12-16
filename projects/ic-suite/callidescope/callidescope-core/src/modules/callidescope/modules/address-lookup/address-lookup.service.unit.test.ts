@@ -1,15 +1,21 @@
 import { ConfigurationService } from "@callidescope/input";
+import { AddressReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AddressService } from "../../../callables/address.service";
+import { CallableBreadthService } from "../../../graph/modules/callables/callable-breadth.service";
+import { CallableDepthService } from "../../../graph/modules/callables/callable-depth.service";
 import { CallidescopeService } from "../../callidescope.service";
 
+import { AddressProblemsError } from "./address-lookup.constants";
 import { AddressLookupService } from "./address-lookup.service";
 
+import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { LocateOutcome } from "../../callidescope.types";
+import type { LocatedWorkspace } from "./address-lookup.types";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/interface";
 
 /** Builds a resolved configuration with the defaults this suite assumes. */
@@ -58,19 +64,30 @@ function buildLocated(): LocateOutcome {
 }
 
 describe(AddressLookupService, () => {
+  let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
   let addressService: ReturnType<typeof createMock<AddressService>>;
+  let callableBreadthService: ReturnType<
+    typeof createMock<CallableBreadthService>
+  >;
+  let callableDepthService: ReturnType<typeof createMock<CallableDepthService>>;
   let callidescopeService: ReturnType<typeof createMock<CallidescopeService>>;
   let configurationService: ReturnType<typeof createMock<ConfigurationService>>;
   let service: AddressLookupService;
 
   beforeAll(async () => {
+    addressReportService = createMock<AddressReportService>();
     addressService = createMock<AddressService>();
+    callableBreadthService = createMock<CallableBreadthService>();
+    callableDepthService = createMock<CallableDepthService>();
     callidescopeService = createMock<CallidescopeService>();
     configurationService = createMock<ConfigurationService>();
 
     ({ instance: service } = await buildTestingModule(AddressLookupService, {
       providers: [
+        { provide: AddressReportService, useValue: addressReportService },
         { provide: AddressService, useValue: addressService },
+        { provide: CallableBreadthService, useValue: callableBreadthService },
+        { provide: CallableDepthService, useValue: callableDepthService },
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
       ],
@@ -79,7 +96,14 @@ describe(AddressLookupService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AddressLookupService, {
-      mocks: [AddressService, CallidescopeService, ConfigurationService],
+      mocks: [
+        AddressReportService,
+        AddressService,
+        CallableBreadthService,
+        CallableDepthService,
+        CallidescopeService,
+        ConfigurationService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(AddressLookupService);
@@ -101,9 +125,10 @@ describe(AddressLookupService, () => {
     callidescopeService.locate.mockResolvedValue(located);
     addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
 
-    const workspace = await service.locate({
-      config: "callidescope.config.ts",
-    });
+    const workspace = await service.locate(
+      { config: "callidescope.config.ts" },
+      "/workspace",
+    );
 
     expect(workspace).toStrictEqual({
       configuration,
@@ -136,9 +161,10 @@ describe(AddressLookupService, () => {
     callidescopeService.locate.mockResolvedValue(located);
     addressService.listAddresses.mockReturnValue(["a.ts#Foo.bar"]);
 
-    const workspace = await service.locate({
-      config: "callidescope.config.ts",
-    });
+    const workspace = await service.locate(
+      { config: "callidescope.config.ts" },
+      "/workspace",
+    );
 
     expect(service.listAddresses(workspace)).toStrictEqual(["a.ts#Foo.bar"]);
     expect(addressService.listAddresses).toHaveBeenCalledExactlyOnceWith(
@@ -162,10 +188,13 @@ describe(AddressLookupService, () => {
     callidescopeService.locate.mockResolvedValue(buildLocated());
     addressService.resolve.mockReturnValue({ kind: "not-found" });
 
-    await service.locate({
-      config: "callidescope.config.ts",
-      directories: ["ignored-because-already-merged"],
-    });
+    await service.locate(
+      {
+        config: "callidescope.config.ts",
+        directories: ["ignored-because-already-merged"],
+      },
+      "/workspace",
+    );
 
     expect(
       callidescopeService.locate.mock.calls[0]?.[0].directories,
@@ -227,5 +256,119 @@ describe(AddressLookupService, () => {
       address: "a.ts#Foo.bar",
       candidates,
     });
+  });
+
+  // 🖨️ Rendering a report
+
+  /** A workspace tracing the one callable the reports below are about. */
+  function buildWorkspace(): LocatedWorkspace {
+    const callable = createMock<DiscoveredCallable>({
+      node: {
+        displayName: "Foo.bar",
+        location: { column: 1, filePath: "a.ts", line: 3 },
+      },
+    });
+
+    return {
+      configuration: buildConfiguration(),
+      format: "json",
+      located: {
+        ...buildLocated(),
+        callablesById: new Map([["a#0", callable]]),
+      },
+      workspaceRoot: "/workspace",
+    };
+  }
+
+  it("renders every stack above and below each address in the resolved format", () => {
+    const workspace = buildWorkspace();
+
+    addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
+    const noStacks = { stacks: [], truncated: false };
+
+    callableDepthService.buildDownwardStacks.mockReturnValue(noStacks);
+    callableDepthService.buildUpwardStacks.mockReturnValue(noStacks);
+    addressReportService.renderDepthReports.mockReturnValue("depth report");
+
+    expect(
+      service.renderDepth({ addresses: ["a.ts#Foo.bar"], workspace }),
+    ).toBe("depth report");
+    expect(addressReportService.renderDepthReports).toHaveBeenCalledWith({
+      format: "json",
+      reports: [
+        { address: "a.ts#Foo.bar", downward: noStacks, upward: noStacks },
+      ],
+    });
+  });
+
+  // All or nothing: a partial report would read as though the rest matched.
+  it("names every address that matched nothing rather than rendering the rest", () => {
+    addressService.resolve.mockReturnValue({ kind: "not-found" });
+
+    expect(() =>
+      service.renderDepth({
+        addresses: ["a.ts#One", "a.ts#Two"],
+        workspace: buildWorkspace(),
+      }),
+    ).toThrow(/"a\.ts#One"[\s\S]*"a\.ts#Two"/);
+    expect(() =>
+      service.renderBreadth({
+        addresses: ["a.ts#One", "a.ts#Two"],
+        workspace: buildWorkspace(),
+      }),
+    ).toThrow(AddressProblemsError);
+  });
+
+  // An unresolved address with nothing to say about it still has to reach the
+  // reader as something rather than as `undefined`.
+  it("explains an address that resolved to nothing without a stated problem", () => {
+    addressService.resolve.mockReturnValue({ kind: "not-found" });
+    vi.spyOn(service, "describeProblem").mockReturnValue(undefined);
+
+    expect(() =>
+      service.renderDepth({
+        addresses: ["a.ts#Foo.bar"],
+        workspace: buildWorkspace(),
+      }),
+    ).toThrow('"a.ts#Foo.bar" resolved to nothing.');
+  });
+
+  it("renders each address's direct callers and callees", () => {
+    addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
+    callableBreadthService.describeDirectCalls.mockReturnValue({
+      callees: [],
+      callers: [],
+    });
+    addressReportService.renderBreadthReports.mockReturnValue("breadth report");
+
+    expect(
+      service.renderBreadth({
+        addresses: ["a.ts#Foo.bar"],
+        workspace: buildWorkspace(),
+      }),
+    ).toBe("breadth report");
+    expect(addressReportService.renderBreadthReports).toHaveBeenCalledWith({
+      format: "json",
+      reports: [
+        {
+          address: "a.ts#Foo.bar",
+          directCalls: { callees: [], callers: [] },
+          displayName: "Foo.bar",
+          id: "a#0",
+          location: { column: 1, filePath: "a.ts", line: 3 },
+        },
+      ],
+    });
+  });
+
+  it("refuses an address that resolved to a callable the trace does not hold", () => {
+    addressService.resolve.mockReturnValue({ id: "gone#0", kind: "resolved" });
+
+    expect(() =>
+      service.renderBreadth({
+        addresses: ["a.ts#Foo.bar"],
+        workspace: buildWorkspace(),
+      }),
+    ).toThrow('"a.ts#Foo.bar" resolved to a callable that was not traced.');
   });
 });

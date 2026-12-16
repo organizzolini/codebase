@@ -24,7 +24,10 @@ export type {
   TraceArguments,
   TraceOutcome,
 } from "./modules/callidescope/callidescope.types";
-export { ADDRESS_NOT_FOUND_ADVICE } from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
+export {
+  ADDRESS_NOT_FOUND_ADVICE,
+  AddressProblemsError,
+} from "./modules/callidescope/modules/address-lookup/address-lookup.constants";
 export { AddressLookupModule } from "./modules/callidescope/modules/address-lookup/address-lookup.module";
 export { AddressLookupService } from "./modules/callidescope/modules/address-lookup/address-lookup.service";
 export type { LocatedWorkspace } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
@@ -38,6 +41,20 @@ export type {
 export { ReportBuilderModule } from "./modules/callidescope/modules/report-builder/report-builder.module";
 export { ReportBuilderService } from "./modules/callidescope/modules/report-builder/report-builder.service";
 export type { BuildProjectReportsArguments } from "./modules/callidescope/modules/report-builder/report-builder.types";
+export {
+  CommandLineRejectedError,
+  UnresolvedEntryPointAddressError,
+} from "./modules/callidescope/modules/run/run.constants";
+export { RunModule } from "./modules/callidescope/modules/run/run.module";
+export { RunService } from "./modules/callidescope/modules/run/run.service";
+export type {
+  DeliverArguments,
+  Delivery,
+  PlanTraceArguments,
+  PrepareArguments,
+  PreparedRun,
+  RenderMarkdownArguments,
+} from "./modules/callidescope/modules/run/run.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";
 export { ClassesModule } from "./modules/classes/classes.module";
 export { ClassesService } from "./modules/classes/classes.service";

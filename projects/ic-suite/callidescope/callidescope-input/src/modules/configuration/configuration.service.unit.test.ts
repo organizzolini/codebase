@@ -241,14 +241,20 @@ describe(ConfigurationService, () => {
       },
       {
         ask: async (subject) =>
-          await subject.prepareLookup({ config: "callidescope.config.ts" }),
+          await subject.prepareLookup(
+            { config: "callidescope.config.ts" },
+            "/workspace",
+          ),
         name: "prepareLookup",
         read: ({ runPlanService }) =>
           runPlanService.prepareLookup.mock.calls[0]?.[0],
       },
       {
         ask: async (subject) =>
-          await subject.prepareRun({ config: "callidescope.config.ts" }),
+          await subject.prepareRun(
+            { config: "callidescope.config.ts" },
+            "/workspace",
+          ),
         name: "prepareRun",
         read: ({ runPlanService }) =>
           runPlanService.prepareRun.mock.calls[0]?.[0],
@@ -317,8 +323,14 @@ describe(ConfigurationService, () => {
         workspaceConfigurationPath: "/workspace/callidescope.config.ts",
         workspaceRoot: "/workspace",
       });
-      await subject.prepareRun({ config: "callidescope.config.ts" });
-      await subject.prepareLookup({ config: "callidescope.config.ts" });
+      await subject.prepareRun(
+        { config: "callidescope.config.ts" },
+        "/workspace",
+      );
+      await subject.prepareLookup(
+        { config: "callidescope.config.ts" },
+        "/workspace",
+      );
 
       expect([
         collaborators.projectConfigurationService.loadProjectConfigurations.mock

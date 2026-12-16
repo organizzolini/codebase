@@ -1,10 +1,17 @@
 import { existsSync } from "node:fs";
 
-import { CallidescopeService, FileFilterService } from "@callidescope/core";
+import {
+  AddressService,
+  CallidescopeService,
+  FileFilterService,
+  RunService,
+} from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import {
   MarkdownReportService,
+  OutputJsonService,
   ProjectReportsService,
+  WriteDestinationsService,
 } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +20,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
-import { RunConfigurationService } from "../run-configuration/run-configuration.service";
 import { VerdictService } from "../verdict/verdict.service";
 
 import { EMPTY_TRACE_REPORT } from "./plugin.constants";
@@ -111,7 +117,16 @@ describe(PluginService, () => {
         // The real one, over the mocked `ConfigurationService` beside it: what
         // configuration a run resolves is the thing several cases below pin,
         // and a stub of it would pin the stub instead.
-        RunConfigurationService,
+        RunService,
+        { provide: AddressService, useValue: createMock<AddressService>() },
+        {
+          provide: OutputJsonService,
+          useValue: createMock<OutputJsonService>(),
+        },
+        {
+          provide: WriteDestinationsService,
+          useValue: createMock<WriteDestinationsService>(),
+        },
         // The real one, over the mocked `ProjectReportsService`: the verdicts
         // below are its output, and a stub of it would pin the stub instead.
         VerdictService,
@@ -187,17 +202,20 @@ describe(PluginService, () => {
 
     const { instance } = await buildTestingModule(PluginService, {
       mocks: [
+        AddressService,
         CallidescopeService,
         ConfigurationService,
         FileFilterService,
         MarkdownReportService,
+        OutputJsonService,
         ProjectReportsService,
         ProjectsService,
+        WriteDestinationsService,
       ],
       providers: [
         OptionsService,
         // The real one, over the mocked `ConfigurationService` beside it.
-        RunConfigurationService,
+        RunService,
         // The real one, over the mocked `ProjectReportsService` beside it.
         VerdictService,
       ],

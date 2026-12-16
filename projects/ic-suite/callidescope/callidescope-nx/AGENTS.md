@@ -28,9 +28,8 @@ binary would only duplicate it with flags that drift.
 
 - `address/` — Answers `depth` and `breadth` about the callables it is named, inside a resolved selection of Nx projects (`AddressService`). `address.utilities.ts` holds the one prologue its two executors share.
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
-- `plugin/` — Everything this plugin does, behind one injectable: inference, the trace, and the gate (`PluginService`).
+- `plugin/` — Everything this plugin does, behind one injectable: inference, the trace, and the gate (`PluginService`), over `@callidescope/core`'s `RunService` for the configuration a run reads and the report it renders.
 - `projects/` — Resolves Nx project names to the directories a callidescope run traces (`ProjectsService`). It takes the Nx graph as an argument everywhere but `readProjectGraph`, so every resolution rule is testable without a workspace.
-- `run-configuration/` — Answers which configuration file a run is judged by, the question every other module starts with (`RunConfigurationService`).
 - `verdict/` — Decides whether a traced result passes, for every target that reads one (`VerdictService`).
 
 `src/index.ts` is the plugin entry Nx loads.
