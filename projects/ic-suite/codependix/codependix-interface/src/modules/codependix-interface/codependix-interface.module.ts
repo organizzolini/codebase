@@ -3,7 +3,8 @@ import { Module } from "@nestjs/common";
 import { CodependixInterfaceService } from "./codependix-interface.service";
 
 /**
- * TODO: Document the codependixCore module.
+ * Empty on purpose: it only provides `CodependixInterfaceService`, which the
+ * conformetry template requires of every project.
  */
 @Module({
   controllers: [],

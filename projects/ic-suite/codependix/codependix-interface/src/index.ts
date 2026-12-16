@@ -56,7 +56,6 @@ export type {
   CodependixGraphOutput,
   CodependixGraphType,
   CodependixJsonOutput,
-  CodependixMarkdownOutput,
   CodependixNestjsModulesConfiguration,
   CodependixNestjsRootModule,
   CodependixProjectConfiguration,
