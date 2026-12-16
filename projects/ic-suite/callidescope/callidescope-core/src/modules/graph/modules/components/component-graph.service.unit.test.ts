@@ -9,12 +9,13 @@ import { StronglyConnectedComponentsService } from "../../strongly-connected-com
 
 import { ComponentGraphService } from "./component-graph.service";
 
-import type { CondensedGraph, DepthMeasurement } from "../../graph.types";
 import type {
+  CondensedGraph,
+  DepthMeasurement,
   ReactNode,
-  ReactNodeKind,
   ReactTemplate,
-} from "@callidescope/interface";
+} from "../../graph.types";
+import type { ReactNodeKind } from "@callidescope/interface";
 
 function buildNode(args: {
   readonly children?: readonly ReactNode[];

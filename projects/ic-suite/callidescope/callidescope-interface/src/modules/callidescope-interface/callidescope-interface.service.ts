@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * TODO: Document the callidescopeCore service.
+ * Empty on purpose: callidescope-interface carries contracts, not behavior.
  */
 @Injectable()
 export class CallidescopeInterfaceService {

@@ -13,6 +13,8 @@ export { CallablesService } from "./modules/callables/callables.service";
 export type {
   CallableCollection,
   CallableDeclaration,
+  CallableKind,
+  CallableNode,
   CollectCallablesArguments,
   DescribeCallableArguments,
   DiscoveredCallable,
@@ -78,9 +80,13 @@ export { EdgesModule } from "./modules/edges/edges.module";
 export { EdgesService } from "./modules/edges/edges.service";
 export type {
   BuildEdgesArguments,
+  CallEdge,
   CallSite,
   EdgeCollection,
+  EdgeResolution,
   ResolvedCallSite,
+  UnresolvedCall,
+  UnresolvedReason,
 } from "./modules/edges/edges.types";
 export { SymbolResolutionService } from "./modules/edges/symbol-resolution.service";
 export {
@@ -93,6 +99,7 @@ export {
 export { EntriesModule } from "./modules/entries/entries.module";
 export { EntriesService } from "./modules/entries/entries.service";
 export type {
+  EntryPoint,
   EntryPointCollection,
   ResolveEntriesArguments,
   UnresolvedEntryPointAddress,

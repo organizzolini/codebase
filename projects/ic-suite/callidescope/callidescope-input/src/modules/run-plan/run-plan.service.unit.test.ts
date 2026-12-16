@@ -288,6 +288,33 @@ describe(RunPlanService, () => {
   // 🔍 Lookup preparation
 
   describe("prepareRun", () => {
+    // Guards the working directory staying an argument: the run roots itself
+    // where it was told to, never where the process happens to be.
+    it("resolves against the working directory it is given, not the process's", async () => {
+      const configurationFileService = createMock<ConfigurationFileService>();
+
+      configurationFileService.loadConfigurationFile.mockResolvedValue({
+        authored: {},
+        configuration: buildConfiguration(),
+        path: "/workspace/callidescope.config.ts",
+      });
+      vi.spyOn(process, "cwd").mockReturnValue("/elsewhere");
+
+      const subject = new RunPlanService(new FlagResolutionService());
+      const prepared = await subject.prepareRun(
+        { config: "callidescope.config.ts" },
+        configurationFileService,
+        "/workspace",
+      );
+
+      expect(prepared.run?.workspaceRoot).toBe("/workspace");
+      expect(
+        configurationFileService.loadConfigurationFile,
+      ).toHaveBeenCalledWith({
+        configurationPath: "/workspace/callidescope.config.ts",
+      });
+    });
+
     // The whole command line reaches the one resolver, mode flags included:
     // the rule that `--check` and `--write` change nothing it resolves is only
     // a rule if the resolver is actually given them.

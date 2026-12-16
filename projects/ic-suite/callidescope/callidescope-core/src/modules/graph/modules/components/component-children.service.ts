@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
+import type { ReactNode } from "../../graph.types";
 import type {
   ComponentChildrenPathSegment,
   ComponentChildrenSearchStack,
 } from "./component-graph.types";
-import type { ReactNode } from "@callidescope/interface";
 
 /** Attaches passed JSX children to the matching immutable template node. */
 @Injectable()

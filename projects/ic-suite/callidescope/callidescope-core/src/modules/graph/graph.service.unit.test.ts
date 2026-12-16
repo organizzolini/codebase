@@ -30,8 +30,8 @@ import type {
   CallableCollection,
   DiscoveredCallable,
 } from "../callables/callables.types";
+import type { ReactNode, ReactTemplate } from "./graph.types";
 import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
-import type { ReactNode, ReactTemplate } from "@callidescope/interface";
 
 /** Assembles the callable graph for a set of in-memory files. */
 function assemble(files: Record<string, string>): AssembledCallableGraph {

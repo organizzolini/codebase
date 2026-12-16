@@ -13,13 +13,10 @@ import type {
   AssembleCallableGraphArguments,
   MeasureReactArguments,
   MeasureReactCollectionArguments,
+  ReactTemplate,
 } from "./graph.types";
 import type { AssembledCallableGraph } from "./modules/callables/callable-graph.types";
-import type {
-  CallableId,
-  ReactResult,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { CallableId, ReactResult } from "@callidescope/interface";
 
 /**
  * Orchestrates graph assembly and measurement across callables, components, and DOM.

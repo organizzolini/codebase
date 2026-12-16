@@ -1,4 +1,4 @@
-import type { ReactLimits, ReactNode } from "@callidescope/interface";
+import type { ReactLimits, ReactNode } from "../../graph.types";
 
 // 🔐 Private Constants
 

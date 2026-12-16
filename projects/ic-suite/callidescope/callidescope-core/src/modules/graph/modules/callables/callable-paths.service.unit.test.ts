@@ -16,7 +16,8 @@ import { CallableGraphService } from "./callable-graph.service";
 import { CallablePathsService } from "./callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { CallableId, CallEdge } from "@callidescope/interface";
+import type { CallEdge } from "../../../edges/edges.types";
+import type { CallableId } from "@callidescope/interface";
 import type ts from "typescript";
 
 /** Builds the callable lookup a path reconstruction reads names from. */

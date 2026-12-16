@@ -3,7 +3,8 @@ import { Module } from "@nestjs/common";
 import { CallidescopeInterfaceService } from "./callidescope-interface.service";
 
 /**
- * TODO: Document the callidescopeCore module.
+ * Empty on purpose: it only provides `CallidescopeInterfaceService`, which the
+ * conformetry template requires of every project.
  */
 @Module({
   controllers: [],

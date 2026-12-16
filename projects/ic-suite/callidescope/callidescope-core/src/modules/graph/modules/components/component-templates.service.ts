@@ -12,15 +12,12 @@ import type {
   DiscoveredCallable,
 } from "../../../callables/callables.types";
 import type { ReactComponentDeclaration } from "../../../tags/tags.types";
+import type { ReactNode, ReactTemplate } from "../../graph.types";
 import type {
   CollectComponentTemplateArguments,
   ComponentWalkFrame,
 } from "./component-graph.types";
-import type {
-  CallableId,
-  ReactNode,
-  ReactTemplate,
-} from "@callidescope/interface";
+import type { CallableId } from "@callidescope/interface";
 
 /** Reads the statically described JSX tree from a component callable. */
 @Injectable()

@@ -3,13 +3,14 @@ import { Injectable } from "@nestjs/common";
 import { GraphDepthService } from "../../graph-depth.service";
 import { StronglyConnectedComponentsService } from "../../strongly-connected-components.service";
 
-import type { CondensedGraph, DirectedGraph } from "../../graph.types";
-import type { ComponentGraphContext } from "./component-graph.types";
 import type {
-  CallableId,
+  CondensedGraph,
+  DirectedGraph,
   ReactNode,
   ReactTemplate,
-} from "@callidescope/interface";
+} from "../../graph.types";
+import type { ComponentGraphContext } from "./component-graph.types";
+import type { CallableId } from "@callidescope/interface";
 
 /** Builds the condensed React component graph and cycle depths. */
 @Injectable()
