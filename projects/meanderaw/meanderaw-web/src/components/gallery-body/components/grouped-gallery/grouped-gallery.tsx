@@ -9,13 +9,15 @@ import { GroupedItem } from "./components/grouped-item/grouped-item";
 import { useGroupIndex } from "./hooks/use-group-index/use-group-index";
 import { useGroupedItems } from "./hooks/use-grouped-items/use-grouped-items";
 
-import type { GalleryView } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
+import type {
+  GalleryView,
+  GroupField,
+} from "../../../../hooks/use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
   GalleryMeander,
-} from "../../../meanders-api/meanders-api.types";
-import type { GroupField } from "../../../sequence-model/sequence-model.types";
+} from "../../../../hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

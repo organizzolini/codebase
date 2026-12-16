@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { isFinished } from "../../../../../../../filter-model/filter-model.utilities";
+import { isFinished } from "../../../../../../gallery-controls.utilities";
 
-import type { FilterGroup } from "../../../../../../../filter-model/filter-model.types";
+import type { FilterGroup } from "../../../../../../gallery-controls.types";
 import type { UseRuleCountResult } from "./use-rule-count.types";
 
 // 🧩 Hook

@@ -2,7 +2,7 @@ import type {
   GalleryView,
   SortEntry,
 } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { FilterGroup } from "../../../filter-model/filter-model.types";
+import type { FilterGroup } from "../../../gallery-controls/gallery-controls.types";
 
 // 🏷️ Types
 

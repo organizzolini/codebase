@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useCategoryTrails } from "./use-category-trails";
 
-import type { PickerField } from "../../../sequence-model/sequence-model.types";
+import type { PickerField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
 
 const FIELD = { description: "d", label: "L" };
 const FIELDS: PickerField[] = [

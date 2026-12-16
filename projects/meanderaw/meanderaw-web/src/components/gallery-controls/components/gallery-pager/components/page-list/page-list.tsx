@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
  * The pages showing, the page count, and how to go to one.
  */
 export interface PageListProperties {
+  className?: string;
   /** The first page showing, from 1. */
   first: number;
   /** The last page showing, from 1. */
@@ -32,7 +33,7 @@ export interface PageListProperties {
  * Renders the menu's list of every page, mounting only those in view, a check on each showing.
  */
 export function PageList(properties: Readonly<PageListProperties>): ReactNode {
-  const { first, last, onPage, pageCount } = properties;
+  const { className, first, last, onPage, pageCount } = properties;
 
   // 🪝 Hooks
   const { startOffset } = usePageOffset();
@@ -56,32 +57,36 @@ export function PageList(properties: Readonly<PageListProperties>): ReactNode {
 
   // 🎨 Markup
   return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>Go to page</DropdownMenuLabel>
-      <div
-        ref={setElement}
-        className="max-h-56 overflow-y-auto"
-        data-testid="page-list"
-      >
+    <div
+      className={className}
+      data-testid="page-list"
+    >
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Go to page</DropdownMenuLabel>
         <div
-          className="relative w-full"
-          style={{ height: virtualizer.getTotalSize() }}
+          ref={setElement}
+          className="max-h-56 overflow-y-auto"
         >
-          {virtualizer.getVirtualItems().map(({ index, key, start }) => (
-            <DropdownMenuCheckboxItem
-              key={key}
-              checked={index + 1 >= first && index + 1 <= last}
-              className="absolute left-0 w-full"
-              onCheckedChange={() => {
-                onPage(index + 1);
-              }}
-              style={{ height: PAGE_ITEM_HEIGHT, top: start }}
-            >
-              {`Page ${(index + 1).toLocaleString("en-US")}`}
-            </DropdownMenuCheckboxItem>
-          ))}
+          <div
+            className="relative w-full"
+            style={{ height: virtualizer.getTotalSize() }}
+          >
+            {virtualizer.getVirtualItems().map(({ index, key, start }) => (
+              <DropdownMenuCheckboxItem
+                key={key}
+                checked={index + 1 >= first && index + 1 <= last}
+                className="absolute left-0 w-full"
+                onCheckedChange={() => {
+                  onPage(index + 1);
+                }}
+                style={{ height: PAGE_ITEM_HEIGHT, top: start }}
+              >
+                {`Page ${(index + 1).toLocaleString("en-US")}`}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </div>
         </div>
-      </div>
-    </DropdownMenuGroup>
+      </DropdownMenuGroup>
+    </div>
   );
 }

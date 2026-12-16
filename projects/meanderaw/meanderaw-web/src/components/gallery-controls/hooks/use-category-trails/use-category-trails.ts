@@ -8,7 +8,7 @@ import {
   NESTING_THRESHOLD,
 } from "../../components/gallery-cascader/gallery-cascader.constants";
 
-import type { PickerField } from "../../../sequence-model/sequence-model.types";
+import type { PickerField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { UseCategoryTrailsResult } from "./use-category-trails.types";
 
 // 🧩 Hook

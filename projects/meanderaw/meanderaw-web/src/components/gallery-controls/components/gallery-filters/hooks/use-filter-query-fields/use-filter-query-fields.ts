@@ -5,25 +5,23 @@ import {
   MINIMUM_REPEATS,
 } from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
 import {
-  DEFAULT_OPERATORS,
-  REPEATS_FILTER_FIELD,
-  ROWS_FILTER_FIELD,
-} from "../../../../../filter-model/filter-model.constants";
-import {
   BOOLEAN_FIELD_OPERATORS,
+  DEFAULT_OPERATORS,
   NUMBER_FIELD_OPERATORS,
   REPEATS_FIELD_OPERATORS,
+  REPEATS_FILTER_FIELD,
+  ROWS_FILTER_FIELD,
   TEXT_FIELD_OPERATORS,
   WHOLE_NUMBER_MESSAGE,
-} from "../../../../../filter-query/filter-query.constants";
+} from "../../../../gallery-controls.constants";
 import { useBranchNesting } from "../../../../hooks/use-branch-nesting/use-branch-nesting";
 import { useCategoryTrails } from "../../../../hooks/use-category-trails/use-category-trails";
 
-import type { FilterField } from "../../../../../filter-model/filter-model.types";
 import type {
+  FilterField,
   GalleryFilterField,
   GalleryFilterValue,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 import type { UseFilterQueryFieldsResult } from "./use-filter-query-fields.types";
 import type {
   FilterOperator,

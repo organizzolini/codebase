@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { usePagingWindow } from "./use-paging-window";
 
-import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
+import type { MeandersPage } from "../../use-meanders.types";
 
 const { fitsWindow, listMissing } = renderHook(() => usePagingWindow()).result
   .current;

@@ -1,10 +1,10 @@
-import type { RowsFilter } from "../../../../../filter-model/filter-model.types";
 import type {
   GalleryFilterNode,
   GalleryFilterQuery,
   GalleryFilterRule,
   GalleryFilterValue,
-} from "../../../../../filter-query/filter-query.types";
+  RowsFilter,
+} from "../../../../gallery-controls.types";
 
 // 🏷️ Types
 

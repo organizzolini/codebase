@@ -5,8 +5,8 @@ import { CodeService, SymmetryService } from "@codebase/meanderaw-core";
 import { buildTile } from "@codebase/meanderaw-core/testing/tiles";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { TileEnumerationService } from "../../../../../../../enumeration/tile-enumeration.service";
 import { DrawRecordService } from "../../../../../draw-record/draw-record.service";
-import { TileEnumerationService } from "../../../../../enumeration/tile-enumeration.service";
 
 import { DrawWorkerService } from "./draw-worker.service";
 

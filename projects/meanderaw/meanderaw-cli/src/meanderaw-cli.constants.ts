@@ -5,7 +5,7 @@ import { z } from "zod";
 import { LoggerService } from "@codebase/observability";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
-import { EDGE_BUDGET } from "./modules/draw/modules/enumeration/enumeration.constants";
+import { EDGE_BUDGET } from "./modules/enumeration/enumeration.constants";
 
 import type { NestApplicationOptions } from "@nestjs/common";
 import type { CommandFactory } from "nest-commander";

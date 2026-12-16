@@ -1,5 +1,5 @@
-import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
 import type {
+  MeandersPage,
   PageWindow,
   PagingQuery,
   PagingState,

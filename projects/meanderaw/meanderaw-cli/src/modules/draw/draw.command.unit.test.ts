@@ -19,9 +19,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CharacteristicsService } from "../characteristics/characteristics.service";
+import { CorpusService } from "../corpus/corpus.service";
 
 import { DrawCommand } from "./draw.command";
-import { CorpusService } from "./modules/corpus/corpus.service";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
 import { DrawIndexService } from "./modules/draw-index/draw-index.service";

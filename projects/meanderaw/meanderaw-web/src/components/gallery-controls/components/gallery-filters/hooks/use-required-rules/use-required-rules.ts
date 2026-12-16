@@ -1,18 +1,18 @@
 import { useMemo } from "react";
 
 import {
+  DEFAULT_FILTER_LINK,
   REPEATS_FILTER_FIELD,
   ROWS_FILTER_FIELD,
-} from "../../../../../filter-model/filter-model.constants";
-import { DEFAULT_FILTER_LINK } from "../../../../../filter-query/filter-query.constants";
+} from "../../../../gallery-controls.constants";
 
-import type { RowsFilter } from "../../../../../filter-model/filter-model.types";
 import type {
   GalleryFilterNode,
   GalleryFilterQuery,
   GalleryFilterRule,
   GalleryFilterValue,
-} from "../../../../../filter-query/filter-query.types";
+  RowsFilter,
+} from "../../../../gallery-controls.types";
 import type { UseRequiredRulesResult } from "./use-required-rules.types";
 
 // 🧩 Hook

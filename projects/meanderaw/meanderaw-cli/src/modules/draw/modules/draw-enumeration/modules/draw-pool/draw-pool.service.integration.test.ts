@@ -10,8 +10,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { environmentSchema } from "../../../../../../meanderaw-cli.constants";
 import { CharacteristicsModule } from "../../../../../characteristics/characteristics.module";
+import { EnumerationModule } from "../../../../../enumeration/enumeration.module";
 import { DrawRecordService } from "../../../draw-record/draw-record.service";
-import { EnumerationModule } from "../../../enumeration/enumeration.module";
 
 import { DrawPoolService } from "./draw-pool.service";
 import { DrawWorkerService } from "./modules/draw-worker/draw-worker.service";

@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 
-import { findMeanders } from "../../../../components/meanders-api/meanders-api.utilities";
+import { findMeanders } from "../../use-meanders.utilities";
 
-import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
 import type {
+  MeandersPage,
   PageWindow,
   PagingQuery,
   PagingState,

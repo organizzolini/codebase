@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGroupIndex } from "./use-group-index";
 
-import type { GalleryGroup } from "../../../../../meanders-api/meanders-api.types";
+import type { GalleryGroup } from "../../../../../../hooks/use-meanders/use-meanders.types";
 
 const { indexGroups } = renderHook(() => useGroupIndex()).result.current;
 

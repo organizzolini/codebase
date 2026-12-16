@@ -1,4 +1,4 @@
-import type { PickerField } from "../../../sequence-model/sequence-model.types";
+import type { PickerField } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types

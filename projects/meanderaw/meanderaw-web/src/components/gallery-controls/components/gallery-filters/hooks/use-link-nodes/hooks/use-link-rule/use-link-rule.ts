@@ -1,16 +1,18 @@
 import { useMemo } from "react";
 
-import { normalizeRule } from "../../../../../../../filter-model/filter-limits.utilities";
-import { OPERATORS_BY_TYPE } from "../../../../../../../filter-model/filter-model.constants";
-import { NUMBER_SCHEMAS } from "../../../../../../../filter-query/filter-query.constants";
+import {
+  NUMBER_SCHEMAS,
+  OPERATORS_BY_TYPE,
+} from "../../../../../../gallery-controls.constants";
+import { normalizeRule } from "../../../../../../gallery-controls.utilities";
 
 import type {
   FilterField,
   FilterOperator,
   FilterRule,
   FilterValue,
-} from "../../../../../../../filter-model/filter-model.types";
-import type { GalleryFilterRule } from "../../../../../../../filter-query/filter-query.types";
+  GalleryFilterRule,
+} from "../../../../../../gallery-controls.types";
 import type { UseLinkRuleResult } from "./use-link-rule.types";
 
 // 🧩 Hook

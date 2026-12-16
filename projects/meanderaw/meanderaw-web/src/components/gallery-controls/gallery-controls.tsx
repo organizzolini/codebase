@@ -1,25 +1,25 @@
 import { useMemo } from "react";
 
 import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
-import { createFilterFields } from "../filter-model/filter-model.utilities";
 
 import { GalleryFilters } from "./components/gallery-filters/gallery-filters";
 import { GalleryGroupBy } from "./components/gallery-group-by/gallery-group-by";
 import { GalleryPager } from "./components/gallery-pager/gallery-pager";
 import { GallerySort } from "./components/gallery-sort/gallery-sort";
 import { GalleryView as GalleryViewControl } from "./components/gallery-view/gallery-view";
+import { createFilterFields } from "./gallery-controls.utilities";
 
 import type {
   GalleryView,
+  GroupField,
   SortEntry,
 } from "../../hooks/use-gallery-search/use-gallery-search.types";
-import type { UseMeandersResult } from "../../hooks/use-meanders/use-meanders.types";
-import type { FilterLink } from "../filter-query/filter-query.types";
 import type {
   GalleryCharacteristic,
   MeandersPage,
-} from "../meanders-api/meanders-api.types";
-import type { GroupField } from "../sequence-model/sequence-model.types";
+  UseMeandersResult,
+} from "../../hooks/use-meanders/use-meanders.types";
+import type { FilterLink } from "./gallery-controls.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -29,6 +29,7 @@ import type { ReactNode } from "react";
  */
 export interface GalleryControlsProperties {
   characteristics: readonly GalleryCharacteristic[];
+  className?: string;
   groupFields: readonly GroupField[];
   grouping: readonly string[];
   link: FilterLink;
@@ -49,6 +50,7 @@ export function GalleryControls(
 ): ReactNode {
   const {
     characteristics,
+    className,
     groupFields,
     grouping,
     link,
@@ -82,7 +84,10 @@ export function GalleryControls(
 
   // 🎨 Markup
   return (
-    <>
+    <div
+      className={className}
+      data-testid="gallery-controls"
+    >
       <GalleryViewControl
         characteristics={characteristics}
         className="flex flex-wrap items-center gap-2"
@@ -115,6 +120,6 @@ export function GalleryControls(
         size={size}
         total={page.totalCount}
       />
-    </>
+    </div>
   );
 }

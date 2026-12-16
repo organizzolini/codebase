@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 
-import { ButtonGroup, Filters, FiltersBuilder } from "@codebase/presentation";
+import { Filters, FiltersBuilder } from "@codebase/presentation";
 
 import { PICKER_CLASS } from "../gallery-cascader/gallery-cascader.constants";
-import { STRIP_CLASS } from "../gallery-segment/gallery-segment.constants";
 
 import { FilterChipRow } from "./components/filter-chip-row/filter-chip-row";
 import { FILTERS_TITLE } from "./gallery-filters.constants";
@@ -13,12 +12,12 @@ import { useFilterQuery } from "./hooks/use-filter-query/use-filter-query";
 import { useFilterReading } from "./hooks/use-filter-reading/use-filter-reading";
 import { useFiltersButton } from "./hooks/use-filters-button/use-filters-button";
 
-import type { FilterField } from "../../../filter-model/filter-model.types";
 import type {
+  FilterField,
   FilterLink,
   GalleryFilterQuery,
   GalleryFilterValue,
-} from "../../../filter-query/filter-query.types";
+} from "../../gallery-controls.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -87,13 +86,12 @@ export function GalleryFilters(
         query={query}
         size="sm"
       >
-        <ButtonGroup
-          aria-label={FILTERS_TITLE}
-          className={STRIP_CLASS}
+        <FilterChipRow
+          className="contents"
+          label={FILTERS_TITLE}
         >
           <FiltersBuilder trigger={renderFiltersButton(activeCount)} />
-          <FilterChipRow />
-        </ButtonGroup>
+        </FilterChipRow>
       </Filters>
     </div>
   );

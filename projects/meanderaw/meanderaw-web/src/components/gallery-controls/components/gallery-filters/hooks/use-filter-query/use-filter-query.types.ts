@@ -1,4 +1,4 @@
-import type { GalleryFilterQuery } from "../../../../../filter-query/filter-query.types";
+import type { GalleryFilterQuery } from "../../../../gallery-controls.types";
 
 // 🏷️ Types
 

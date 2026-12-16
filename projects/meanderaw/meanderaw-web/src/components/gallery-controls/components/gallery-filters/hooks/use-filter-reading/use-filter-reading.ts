@@ -1,16 +1,18 @@
 import { useMemo } from "react";
 
 import {
-  DEFAULT_REPEATS,
   MAXIMUM_REPEATS,
   MINIMUM_REPEATS,
 } from "../../../../../../hooks/use-gallery-search/use-gallery-search.constants";
-import { isWithinLimits } from "../../../../../filter-model/filter-limits.utilities";
-import { sanitizeRows } from "../../../../../filter-model/filter-rows.utilities";
 import {
+  DEFAULT_REPEATS,
   REPEATS_FIELDS,
   ROWS_FIELDS,
-} from "../../../../../filter-query/filter-query.constants";
+} from "../../../../gallery-controls.constants";
+import {
+  isWithinLimits,
+  sanitizeRows,
+} from "../../../../gallery-controls.utilities";
 import { useLinkNodes } from "../use-link-nodes/use-link-nodes";
 import { useRequiredRules } from "../use-required-rules/use-required-rules";
 
@@ -19,11 +21,9 @@ import { useRuleCount } from "./hooks/use-rule-count/use-rule-count";
 import type {
   FilterField,
   FilterGroup,
-} from "../../../../../filter-model/filter-model.types";
-import type {
   FilterLink,
   GalleryFilterQuery,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 import type { UseFilterReadingResult } from "./use-filter-reading.types";
 
 // 🧩 Hook

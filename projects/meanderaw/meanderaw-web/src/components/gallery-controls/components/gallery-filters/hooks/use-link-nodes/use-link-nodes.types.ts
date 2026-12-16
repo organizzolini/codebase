@@ -2,11 +2,9 @@ import type {
   FilterField,
   FilterNode,
   FilterRule,
-} from "../../../../../filter-model/filter-model.types";
-import type {
   GalleryFilterNode,
   GalleryFilterRule,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 
 // 🏷️ Types
 

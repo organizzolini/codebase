@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
  * The size showing, and what to call when another is picked.
  */
 export interface PageSizesProperties {
+  className?: string;
   onSizeChange: (size: number) => void;
   size: number;
 }
@@ -27,7 +28,7 @@ export interface PageSizesProperties {
 export function PageSizes(
   properties: Readonly<PageSizesProperties>,
 ): ReactNode {
-  const { onSizeChange, size } = properties;
+  const { className, onSizeChange, size } = properties;
 
   // 🪝 Hooks
 
@@ -41,23 +42,28 @@ export function PageSizes(
 
   // 🎨 Markup
   return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>Per page</DropdownMenuLabel>
-      <DropdownMenuRadioGroup
-        onValueChange={(value: string) => {
-          onSizeChange(Number(value));
-        }}
-        value={String(size)}
-      >
-        {PAGE_SIZES.map((option) => (
-          <DropdownMenuRadioItem
-            key={option}
-            value={String(option)}
-          >
-            {option}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
-    </DropdownMenuGroup>
+    <div
+      className={className}
+      data-testid="page-sizes"
+    >
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Per page</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          onValueChange={(value: string) => {
+            onSizeChange(Number(value));
+          }}
+          value={String(size)}
+        >
+          {PAGE_SIZES.map((option) => (
+            <DropdownMenuRadioItem
+              key={option}
+              value={String(option)}
+            >
+              {option}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuGroup>
+    </div>
   );
 }

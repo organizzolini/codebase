@@ -1,3 +1,10 @@
+import type {
+  FilterQuery,
+  FilterField as PresentationField,
+  FilterNode as PresentationNode,
+  FilterRule as PresentationRule,
+} from "@codebase/presentation";
+
 // 🏷️ Types
 
 /**
@@ -38,6 +45,15 @@ export interface FilterGroup {
 }
 
 /**
+ * What the link holds of a filter: tree, rows, repeats.
+ */
+export interface FilterLink {
+  filter: FilterGroup | undefined;
+  repeats: number;
+  rows: RowsFilter;
+}
+
+/**
  * A rule or a nested group of them.
  */
 export type FilterNode = FilterGroup | FilterRule;
@@ -69,6 +85,35 @@ export interface FilterRule {
  * What a rule compares with: a number, range, flag or text.
  */
 export type FilterValue = [number, number] | boolean | number | string;
+
+/**
+ * A category branch or characteristic leaf the Filters component offers.
+ */
+export type GalleryFilterField = PresentationField<GalleryFilterValue>;
+
+/**
+ * A condition or a nested group of them.
+ */
+export type GalleryFilterNode = PresentationNode<GalleryFilterValue>;
+
+/**
+ * The whole tree the Filters component edits, always a group.
+ */
+export type GalleryFilterQuery = FilterQuery<GalleryFilterValue>;
+
+/**
+ * One condition of the Filters tree.
+ */
+export type GalleryFilterRule = PresentationRule<GalleryFilterValue>;
+
+/**
+ * A number, flag, text, or a range maybe half typed.
+ */
+export type GalleryFilterValue =
+  | (number | undefined)[]
+  | boolean
+  | number
+  | string;
 
 /**
  * The rows rule every filter holds: an operator and its value.

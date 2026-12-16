@@ -1,18 +1,36 @@
 import {
+  ButtonGroup,
   FilterChip,
   flattenFilterRules,
   useFilterState,
 } from "@codebase/presentation";
 
-import type { GalleryFilterValue } from "../../../../../filter-query/filter-query.types";
+import { STRIP_CLASS } from "../../../gallery-segment/gallery-segment.constants";
+
+import type { GalleryFilterValue } from "../../../../gallery-controls.types";
 import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/**
+ * What the chip row accepts: its label and its leading control.
+ */
+export interface FilterChipRowProperties {
+  children?: ReactNode;
+  className?: string;
+  label: string;
+}
 
 // 🧩 Component
 
 /**
- * Draws a chip for each rule of the tree, nested ones too, as children of the surrounding button group.
+ * Draws the button group of the filters: what leads it, then a chip for each rule of the tree, nested ones too.
  */
-export function FilterChipRow(): ReactNode {
+export function FilterChipRow(
+  properties: Readonly<FilterChipRowProperties>,
+): ReactNode {
+  const { children, className, label } = properties;
+
   // 🪝 Hooks
   const { query } = useFilterState<GalleryFilterValue>();
 
@@ -24,16 +42,26 @@ export function FilterChipRow(): ReactNode {
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (rules.length === 0) {
-    return null;
-  }
 
   // 🎨 Markup
-  return rules.map((rule, index) => (
-    <FilterChip
-      key={rule.id}
-      index={index}
-      rule={rule}
-    />
-  ));
+  return (
+    <div
+      className={className}
+      data-testid="filter-chip-row"
+    >
+      <ButtonGroup
+        aria-label={label}
+        className={STRIP_CLASS}
+      >
+        {children}
+        {rules.map((rule, index) => (
+          <FilterChip
+            key={rule.id}
+            index={index}
+            rule={rule}
+          />
+        ))}
+      </ButtonGroup>
+    </div>
+  );
 }

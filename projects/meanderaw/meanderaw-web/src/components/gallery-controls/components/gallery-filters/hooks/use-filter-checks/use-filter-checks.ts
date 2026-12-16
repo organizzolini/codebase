@@ -1,19 +1,19 @@
 import { useMemo } from "react";
 
-import { isWithinLimits } from "../../../../../filter-model/filter-limits.utilities";
 import {
   REPEATS_FILTER_FIELD,
   ROWS_FILTER_FIELD,
-} from "../../../../../filter-model/filter-model.constants";
+} from "../../../../gallery-controls.constants";
+import { isWithinLimits } from "../../../../gallery-controls.utilities";
 import { useLinkNodes } from "../use-link-nodes/use-link-nodes";
 import { useRequiredRules } from "../use-required-rules/use-required-rules";
 
-import type { FilterField } from "../../../../../filter-model/filter-model.types";
 import type {
+  FilterField,
   FilterLink,
   GalleryFilterNode,
   GalleryFilterQuery,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 import type { UseFilterChecksResult } from "./use-filter-checks.types";
 
 // 🧩 Hook

@@ -1,12 +1,13 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { DEFAULT_REPEATS } from "../../components/gallery-controls/gallery-controls.constants";
+
 import {
   DEFAULT_GALLERY_VIEW,
   DEFAULT_PAGE_SIZE,
-  DEFAULT_REPEATS,
 } from "./use-gallery-search.constants";
 
-import type { FilterLink } from "../../components/filter-query/filter-query.types";
+import type { FilterLink } from "../../components/gallery-controls/gallery-controls.types";
 import type {
   SortEntry,
   UseGallerySearchResult,

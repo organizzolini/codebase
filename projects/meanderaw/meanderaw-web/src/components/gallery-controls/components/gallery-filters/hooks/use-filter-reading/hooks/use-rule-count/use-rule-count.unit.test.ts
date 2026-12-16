@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useRuleCount } from "./use-rule-count";
 
-import type { FilterGroup } from "../../../../../../../filter-model/filter-model.types";
+import type { FilterGroup } from "../../../../../../gallery-controls.types";
 
 const { countRules } = renderHook(() => useRuleCount()).result.current;
 

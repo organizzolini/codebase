@@ -1,18 +1,16 @@
 import { useMemo } from "react";
 
-import { ROOT_ID } from "../../../../../../../filter-query/filter-query.constants";
+import { ROOT_ID } from "../../../../../../gallery-controls.constants";
 import { useCategoryTrails } from "../../../../../../hooks/use-category-trails/use-category-trails";
 import { useRequiredRules } from "../../../use-required-rules/use-required-rules";
 
 import type {
   FilterField,
-  FilterNode,
-} from "../../../../../../../filter-model/filter-model.types";
-import type {
   FilterLink,
+  FilterNode,
   GalleryFilterNode,
   GalleryFilterQuery,
-} from "../../../../../../../filter-query/filter-query.types";
+} from "../../../../../../gallery-controls.types";
 import type { UseFilterWritingResult } from "./use-filter-writing.types";
 
 // 🧩 Hook

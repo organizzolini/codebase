@@ -1,16 +1,12 @@
 import {
   DEFAULT_GROUP_FIELD,
   DEFAULT_SORTS,
-} from "../../hooks/use-gallery-search/use-gallery-search.constants";
-
-import {
   SHAPE_GROUP_FIELDS,
   SHAPE_SORT_FIELDS,
-} from "./sequence-model.constants";
+} from "./use-gallery-search.constants";
 
-import type { SortEntry } from "../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../meanders-api/meanders-api.types";
-import type { GroupField } from "./sequence-model.types";
+import type { GalleryCharacteristic } from "../use-meanders/use-meanders.types";
+import type { GroupField, SortEntry } from "./use-gallery-search.types";
 
 // 🌎 Public Functions
 

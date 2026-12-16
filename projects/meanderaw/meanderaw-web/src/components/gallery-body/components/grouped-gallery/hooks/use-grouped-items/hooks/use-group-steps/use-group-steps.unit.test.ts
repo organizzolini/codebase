@@ -5,7 +5,7 @@ import { fixtureMeander } from "../../../../../../../../../testing/meanders-api"
 
 import { useGroupSteps } from "./use-group-steps";
 
-import type { GroupField } from "../../../../../../../sequence-model/sequence-model.types";
+import type { GroupField } from "../../../../../../../../hooks/use-gallery-search/use-gallery-search.types";
 
 const { describeKey, readSteps } = renderHook(() => useGroupSteps()).result
   .current;

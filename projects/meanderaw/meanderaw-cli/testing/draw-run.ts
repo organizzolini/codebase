@@ -16,15 +16,15 @@ import { environmentSchema } from "../src/meanderaw-cli.constants";
 import { AggregateCommand } from "../src/modules/aggregate/aggregate.command";
 import { CharacteristicsModule } from "../src/modules/characteristics/characteristics.module";
 import { CharacteristicsService } from "../src/modules/characteristics/characteristics.service";
+import { CorpusService } from "../src/modules/corpus/corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
-import { CorpusService } from "../src/modules/draw/modules/corpus/corpus.service";
 import { DrawEnumerationService } from "../src/modules/draw/modules/draw-enumeration/draw-enumeration.service";
 import { DrawPoolService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "../src/modules/draw/modules/draw-enumeration/modules/draw-pool/modules/draw-worker/draw-worker.service";
 import { DrawIndexService } from "../src/modules/draw/modules/draw-index/draw-index.service";
 import { DrawRecordService } from "../src/modules/draw/modules/draw-record/draw-record.service";
-import { EnumerationModule } from "../src/modules/draw/modules/enumeration/enumeration.module";
-import { EnumerationService } from "../src/modules/draw/modules/enumeration/enumeration.service";
+import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
+import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
 
 import { DRAW_TEST_EDGE_BUDGET, DRAW_TEST_WORKERS } from "./draw-run-budget";
 

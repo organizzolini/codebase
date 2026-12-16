@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { serveMeandersApi } from "../../../testing/meanders-api";
 
-import { findGallery, parseGroups } from "./meanders-api.utilities";
+import { findGallery, parseGroups } from "./use-meanders.utilities";
 
 /** A request for the first 24 meanders, over the default rows rule. */
 const REQUEST = {

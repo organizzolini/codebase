@@ -2,8 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../testing/meanders-api";
-import { createFilterFields } from "../../../filter-model/filter-model.utilities";
-import { DEFAULT_FILTER_LINK } from "../../../filter-query/filter-query.constants";
+import { DEFAULT_FILTER_LINK } from "../../gallery-controls.constants";
+import { createFilterFields } from "../../gallery-controls.utilities";
 
 import { GalleryFilters } from "./gallery-filters";
 

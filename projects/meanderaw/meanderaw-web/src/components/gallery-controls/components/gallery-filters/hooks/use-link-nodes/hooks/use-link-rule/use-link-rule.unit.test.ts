@@ -7,8 +7,8 @@ describe(useLinkRule, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useLinkRule());
 
-    expect(Object.keys(result.current).toSorted()).toStrictEqual([
-      "toLinkRule",
-    ]);
+    expect(result.current).toStrictEqual({
+      toLinkRule: expect.any(Function) as unknown,
+    });
   });
 });

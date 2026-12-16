@@ -4,8 +4,8 @@ import { usePageReader } from "./hooks/use-page-reader/use-page-reader";
 import { usePagingState } from "./hooks/use-paging-state/use-paging-state";
 import { usePagingWindow } from "./hooks/use-paging-window/use-paging-window";
 
-import type { MeandersPage } from "../../components/meanders-api/meanders-api.types";
 import type {
+  MeandersPage,
   PageWindow,
   PagingQuery,
   PagingState,

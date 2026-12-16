@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../testing/meanders-api";
-import { createGroupFields } from "../../../sequence-model/sequence-model.utilities";
+import { createGroupFields } from "../../../../hooks/use-gallery-search/sequence-model.utilities";
 
 import { GalleryGroupBy } from "./gallery-group-by";
 

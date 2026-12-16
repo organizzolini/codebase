@@ -9,8 +9,8 @@ import {
   startDrawRun,
 } from "../../../testing/draw-run";
 import { meanderRecord } from "../../../testing/meanders";
+import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
 
-import { HISTORICAL_CORPUS } from "./modules/corpus/modules/historical/historical-corpus.constants";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 
 import type * as FileSystemHelpers from "@codebase/testing/file-system";

@@ -8,8 +8,9 @@ import {
 } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GraphService } from "../../../../../graph/graph.service";
+
 import { ConnectivityService } from "./connectivity.service";
-import { GraphService } from "./modules/graph/graph.service";
 
 // 🧪 Tests
 

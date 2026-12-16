@@ -5,8 +5,8 @@ import { useLinkRule } from "./hooks/use-link-rule/use-link-rule";
 import type {
   FilterField,
   FilterNode,
-} from "../../../../../filter-model/filter-model.types";
-import type { GalleryFilterNode } from "../../../../../filter-query/filter-query.types";
+  GalleryFilterNode,
+} from "../../../../gallery-controls.types";
 import type { UseLinkNodesResult } from "./use-link-nodes.types";
 
 // 🧩 Hook

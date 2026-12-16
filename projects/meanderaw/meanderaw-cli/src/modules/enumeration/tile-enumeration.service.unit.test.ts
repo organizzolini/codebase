@@ -8,7 +8,7 @@ import {
 } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { environmentSchema } from "../../../../meanderaw-cli.constants";
+import { environmentSchema } from "../../meanderaw-cli.constants";
 
 import { OversizedTileError } from "./enumeration.constants";
 import { TileEnumerationService } from "./tile-enumeration.service";

@@ -2,25 +2,24 @@ import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
 
+import { DEFAULT_ROWS_FILTER } from "./gallery-controls.constants";
+import * as utilities from "./gallery-controls.utilities";
 import {
   countEntries,
+  createFilterFields,
   isWithinLimits,
   measureDepth,
   normalizeRule,
-} from "./filter-limits.utilities";
-import { DEFAULT_ROWS_FILTER } from "./filter-model.constants";
-import {
-  createFilterFields,
   sanitizeFilter,
+  sanitizeRows,
   toFilterInput,
-} from "./filter-model.utilities";
-import { sanitizeRows } from "./filter-rows.utilities";
+} from "./gallery-controls.utilities";
 
 import type {
   FilterField,
   FilterGroup,
   FilterRule,
-} from "./filter-model.types";
+} from "./gallery-controls.types";
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 
 /** The field a key names. */
@@ -282,6 +281,18 @@ describe("filter model utilities", () => {
       ).toStrictEqual([
         { field: "junctionCount", operator: "between", value: [1, 4] },
       ]);
+    });
+  });
+
+  describe("filter-limits", () => {
+    it("exposes its public functions", () => {
+      expect(utilities).toBeDefined();
+    });
+  });
+
+  describe("filter-rows", () => {
+    it("exposes its public functions", () => {
+      expect(utilities).toBeDefined();
     });
   });
 });

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { GalleryGroup } from "../../../../../meanders-api/meanders-api.types";
+import type { GalleryGroup } from "../../../../../../hooks/use-meanders/use-meanders.types";
 import type { GroupExtent } from "../../grouped-gallery.types";
 import type { UseGroupIndexResult } from "./use-group-index.types";
 

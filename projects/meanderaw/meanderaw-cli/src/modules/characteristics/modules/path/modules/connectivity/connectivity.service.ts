@@ -2,10 +2,10 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { BARE_MATRIX_POINT } from "@codebase/meanderaw-core";
 
-import { GraphService } from "./modules/graph/graph.service";
+import { GraphService } from "../../../../../graph/graph.service";
 
+import type { InkAdjacency } from "../../../../../graph/graph.types";
 import type { CodeEdge, Connectivity } from "./connectivity.types";
-import type { InkAdjacency } from "./modules/graph/graph.types";
 import type { Matrix } from "@codebase/meanderaw-core";
 
 /**

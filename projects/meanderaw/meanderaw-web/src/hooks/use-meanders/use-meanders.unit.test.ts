@@ -8,7 +8,7 @@ import {
 
 import { useMeanders } from "./use-meanders";
 
-import type { MeandersPage } from "../../components/meanders-api/meanders-api.types";
+import type { MeandersPage } from "./use-meanders.types";
 
 /** A page of fixture meanders from `start` to `end`, of 100 in all. */
 function pageOf(start: number, end: number): MeandersPage {

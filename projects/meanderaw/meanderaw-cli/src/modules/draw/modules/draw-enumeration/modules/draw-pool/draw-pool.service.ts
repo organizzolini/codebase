@@ -5,12 +5,12 @@ import { Worker } from "node:worker_threads";
 import { Inject, Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { TileEnumerationService } from "../../../enumeration/tile-enumeration.service";
+import { TileEnumerationService } from "../../../../../enumeration/tile-enumeration.service";
 
 import { DRAW_POOL_BATCH_SIZE, DrawWorkerError } from "./draw-pool.constants";
 import { DrawWorkerService } from "./modules/draw-worker/draw-worker.service";
 
-import type { Environment } from "../../../enumeration/enumeration.types";
+import type { Environment } from "../../../../../enumeration/enumeration.types";
 import type { DrawWorkerReply, DrawWorkerTask } from "./draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 

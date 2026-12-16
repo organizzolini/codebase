@@ -14,7 +14,7 @@ import {
   LEGACY_TILE_CROSSING_COMPONENT_DELTAS,
 } from "../../../testing/legacy-characteristics";
 import { tiled } from "../../../testing/meanders";
-import { HISTORICAL_CORPUS } from "../draw/modules/corpus/modules/historical/historical-corpus.constants";
+import { HISTORICAL_CORPUS } from "../corpus/modules/historical/historical-corpus.constants";
 
 import { CHARACTERISTIC_KEYS } from "./characteristics.constants";
 import { CharacteristicsModule } from "./characteristics.module";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { MeanderCharacteristics } from "./meander-characteristics";
 
-import type { GalleryCharacteristic } from "../../../../../meanders-api/meanders-api.types";
+import type { GalleryCharacteristic } from "../../../../../../hooks/use-meanders/use-meanders.types";
 
 const CATALOG: GalleryCharacteristic[] = [
   {

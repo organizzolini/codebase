@@ -2,14 +2,14 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../../../testing/meanders-api";
-import { createFilterFields } from "../../../../../filter-model/filter-model.utilities";
+import { createFilterFields } from "../../../../gallery-controls.utilities";
 
 import { useFilterQueryFields } from "./use-filter-query-fields";
 
 import type {
   GalleryFilterField,
   GalleryFilterValue,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 import type { FilterValidateContext } from "@codebase/presentation";
 
 const { createFilterQueryFields } = renderHook(() => useFilterQueryFields())

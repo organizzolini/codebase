@@ -93,11 +93,13 @@ export function GalleryPager(
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <PageSizes
+              className="contents"
               onSizeChange={onSizeChange}
               size={size}
             />
             <DropdownMenuSeparator />
             <PageList
+              className="contents"
               first={first}
               last={last}
               onPage={onPage}

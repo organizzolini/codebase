@@ -6,11 +6,11 @@ import { useRequiredRules } from "../use-required-rules/use-required-rules";
 
 import { useFilterWriting } from "./hooks/use-filter-writing/use-filter-writing";
 
-import type { FilterField } from "../../../../../filter-model/filter-model.types";
 import type {
+  FilterField,
   FilterLink,
   GalleryFilterQuery,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 import type { UseFilterQueryResult } from "./use-filter-query.types";
 
 // 🧩 Hook

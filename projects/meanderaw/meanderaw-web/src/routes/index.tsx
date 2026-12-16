@@ -6,35 +6,37 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { DEFAULT_ROWS_FILTER } from "../components/filter-model/filter-model.constants";
+import { GalleryBody } from "../components/gallery-body/gallery-body";
+import { GalleryControls } from "../components/gallery-controls/gallery-controls";
+import {
+  DEFAULT_REPEATS,
+  DEFAULT_ROWS_FILTER,
+} from "../components/gallery-controls/gallery-controls.constants";
 import {
   createFilterFields,
   sanitizeFilter,
+  sanitizeRows,
   toFilterInput,
-} from "../components/filter-model/filter-model.utilities";
-import { sanitizeRows } from "../components/filter-model/filter-rows.utilities";
-import { GalleryBody } from "../components/gallery-body/gallery-body";
-import { GalleryControls } from "../components/gallery-controls/gallery-controls";
+} from "../components/gallery-controls/gallery-controls.utilities";
 import { GalleryError } from "../components/gallery-error/gallery-error";
 import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
-import {
-  findCharacteristics,
-  findGallery,
-} from "../components/meanders-api/meanders-api.utilities";
 import {
   createGroupFields,
   resolveGrouping,
   resolveSorts,
   toSequenceSorts,
-} from "../components/sequence-model/sequence-model.utilities";
+} from "../hooks/use-gallery-search/sequence-model.utilities";
 import { useGallerySearch } from "../hooks/use-gallery-search/use-gallery-search";
 import {
   DEFAULT_PAGE_SIZE,
-  DEFAULT_REPEATS,
   gallerySearchSchema,
 } from "../hooks/use-gallery-search/use-gallery-search.constants";
 import { toSortInput } from "../hooks/use-gallery-search/use-gallery-search.utilities";
 import { useMeanders } from "../hooks/use-meanders/use-meanders";
+import {
+  findCharacteristics,
+  findGallery,
+} from "../hooks/use-meanders/use-meanders.utilities";
 
 import type { ReactNode } from "react";
 
@@ -210,6 +212,7 @@ function IndexPage(): ReactNode {
       </h1>
       <GalleryControls
         characteristics={characteristics}
+        className="contents"
         groupFields={groupFields}
         grouping={grouping}
         link={link}
@@ -227,24 +230,23 @@ function IndexPage(): ReactNode {
           Loading…
         </p>
       ) : null}
-      <div className="mt-2 w-full">
-        <GalleryBody
-          catalog={characteristics}
-          fields={groupFields}
-          filter={filter}
-          grouping={loaded}
-          groups={groups}
-          isFiltered={
-            (filter?.rules.length ?? 0) > 0 ||
-            JSON.stringify(rows) !== JSON.stringify(DEFAULT_ROWS_FILTER)
-          }
-          paging={paging}
-          repeats={repeats}
-          size={size}
-          sorts={sorts}
-          view={view}
-        />
-      </div>
+      <GalleryBody
+        catalog={characteristics}
+        className="mt-2 w-full"
+        fields={groupFields}
+        filter={filter}
+        grouping={loaded}
+        groups={groups}
+        isFiltered={
+          (filter?.rules.length ?? 0) > 0 ||
+          JSON.stringify(rows) !== JSON.stringify(DEFAULT_ROWS_FILTER)
+        }
+        paging={paging}
+        repeats={repeats}
+        size={size}
+        sorts={sorts}
+        view={view}
+      />
     </section>
   );
 }

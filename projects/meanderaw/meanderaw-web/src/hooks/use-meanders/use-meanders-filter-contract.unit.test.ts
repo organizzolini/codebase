@@ -11,20 +11,20 @@ import {
   DEFAULT_ROWS_FILTER,
   MAXIMUM_FILTER_DEPTH,
   MAXIMUM_FILTER_ENTRIES,
-} from "../filter-model/filter-model.constants";
+} from "../../components/gallery-controls/gallery-controls.constants";
 import {
   createFilterFields,
   sanitizeFilter,
+  sanitizeRows,
   toFilterInput,
-} from "../filter-model/filter-model.utilities";
-import { sanitizeRows } from "../filter-model/filter-rows.utilities";
+} from "../../components/gallery-controls/gallery-controls.utilities";
 
-import type { MeanderFilterRuleInput } from "../../graphql/generated/operations";
 import type {
   FilterGroup,
   FilterRule,
   RowsFilter,
-} from "../filter-model/filter-model.types";
+} from "../../components/gallery-controls/gallery-controls.types";
+import type { MeanderFilterRuleInput } from "../../graphql/generated/operations";
 
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 

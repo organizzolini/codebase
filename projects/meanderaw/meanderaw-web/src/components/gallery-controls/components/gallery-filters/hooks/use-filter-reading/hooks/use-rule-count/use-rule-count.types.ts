@@ -1,4 +1,4 @@
-import type { FilterGroup } from "../../../../../../../filter-model/filter-model.types";
+import type { FilterGroup } from "../../../../../../gallery-controls.types";
 
 // 🏷️ Types
 

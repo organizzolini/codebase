@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../testing/meanders-api";
+import { createGroupFields } from "../../hooks/use-gallery-search/sequence-model.utilities";
 import { useGallerySearch } from "../../hooks/use-gallery-search/use-gallery-search";
-import { DEFAULT_ROWS_FILTER } from "../filter-model/filter-model.constants";
-import { createGroupFields } from "../sequence-model/sequence-model.utilities";
 
 import { GalleryControls } from "./gallery-controls";
+import { DEFAULT_ROWS_FILTER } from "./gallery-controls.constants";
 
 import type { UseGallerySearchResult } from "../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryControlsProperties } from "./gallery-controls";
@@ -64,6 +64,20 @@ function searchResult(): UseGallerySearchResult {
 }
 
 describe(GalleryControls, () => {
+  it("applies its class name", () => {
+    vi.mocked(useGallerySearch).mockReturnValue(searchResult());
+    render(
+      <GalleryControls
+        {...properties()}
+        className="gallery-controls"
+      />,
+    );
+
+    expect(screen.getByTestId("gallery-controls").className).toBe(
+      "gallery-controls",
+    );
+  });
+
   it("renders the view, group, sort, filter and pager controls", () => {
     vi.mocked(useGallerySearch).mockReturnValue(searchResult());
     render(<GalleryControls {...properties()} />);

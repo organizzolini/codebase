@@ -8,8 +8,8 @@ import {
 } from "@codebase/meanderaw-core";
 
 import { environmentSchema } from "../../../../../../../../meanderaw-cli.constants";
+import { EnumerationModule } from "../../../../../../../enumeration/enumeration.module";
 import { DrawRecordModule } from "../../../../../draw-record/draw-record.module";
-import { EnumerationModule } from "../../../../../enumeration/enumeration.module";
 
 import { DrawWorkerService } from "./draw-worker.service";
 

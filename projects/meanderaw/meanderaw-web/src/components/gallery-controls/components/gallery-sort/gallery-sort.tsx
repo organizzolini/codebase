@@ -28,7 +28,7 @@ import { DIRECTION_ARROWS } from "./gallery-sort.constants";
 import { useGallerySort } from "./hooks/use-gallery-sort/use-gallery-sort";
 
 import type { SortEntry } from "../../../../hooks/use-gallery-search/use-gallery-search.types";
-import type { GalleryCharacteristic } from "../../../meanders-api/meanders-api.types";
+import type { GalleryCharacteristic } from "../../../../hooks/use-meanders/use-meanders.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -5,15 +5,15 @@ import { useMeanderGallery } from "./hooks/use-meander-gallery/use-meander-galle
 
 import type {
   GalleryView,
+  GroupField,
   SortEntry,
 } from "../../hooks/use-gallery-search/use-gallery-search.types";
-import type { UseMeandersResult } from "../../hooks/use-meanders/use-meanders.types";
-import type { FilterGroup } from "../filter-model/filter-model.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
-} from "../meanders-api/meanders-api.types";
-import type { GroupField } from "../sequence-model/sequence-model.types";
+  UseMeandersResult,
+} from "../../hooks/use-meanders/use-meanders.types";
+import type { FilterGroup } from "../gallery-controls/gallery-controls.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
  */
 export interface GalleryBodyProperties {
   catalog: readonly GalleryCharacteristic[];
+  className?: string;
   fields: readonly GroupField[];
   filter: FilterGroup | undefined;
   grouping: readonly string[];
@@ -46,6 +47,7 @@ export function GalleryBody(
 ): ReactNode {
   const {
     catalog,
+    className,
     fields,
     filter,
     grouping,
@@ -75,7 +77,10 @@ export function GalleryBody(
 
   // 🎨 Markup
   return (
-    <>
+    <div
+      className={className}
+      data-testid="gallery-body"
+    >
       {isWaiting ? null : groups === undefined ? (
         <MeanderGallery
           activeKeys={activeKeys}
@@ -116,6 +121,6 @@ export function GalleryBody(
           Loading…
         </p>
       ) : null}
-    </>
+    </div>
   );
 }

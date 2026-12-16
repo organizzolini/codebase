@@ -10,10 +10,6 @@ import { serveGraphqlApi } from "./graphql-api";
 import { meanderawApi } from "./meanderaw-api";
 
 import type {
-  GalleryGroup,
-  GalleryMeander,
-} from "../src/components/meanders-api/meanders-api.types";
-import type {
   CharacteristicsQuery,
   MeanderFilterGroupInput,
   MeanderFilterRuleInput,
@@ -21,6 +17,10 @@ import type {
   MeanderSortInput,
   MeandersQueryVariables,
 } from "../src/graphql/generated/operations";
+import type {
+  GalleryGroup,
+  GalleryMeander,
+} from "../src/hooks/use-meanders/use-meanders.types";
 
 /**
  * A test's mock API: its requests, and a failure switch.

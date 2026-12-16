@@ -6,7 +6,7 @@ import { MeanderCard } from "./meander-card";
 import type {
   GalleryCharacteristic,
   GalleryMeander,
-} from "../../../meanders-api/meanders-api.types";
+} from "../../../../hooks/use-meanders/use-meanders.types";
 
 const CATALOG: GalleryCharacteristic[] = [
   {

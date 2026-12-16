@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 
-import type { MeandersPage } from "../../../../components/meanders-api/meanders-api.types";
-import type { PageWindow } from "../../use-meanders.types";
+import type { MeandersPage, PageWindow } from "../../use-meanders.types";
 import type { UsePagingWindowResult } from "./use-paging-window.types";
 
 // 🧩 Hook

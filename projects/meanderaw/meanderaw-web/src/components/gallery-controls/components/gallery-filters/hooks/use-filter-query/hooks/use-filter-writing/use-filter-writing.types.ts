@@ -1,8 +1,8 @@
-import type { FilterField } from "../../../../../../../filter-model/filter-model.types";
 import type {
+  FilterField,
   FilterLink,
   GalleryFilterQuery,
-} from "../../../../../../../filter-query/filter-query.types";
+} from "../../../../../../gallery-controls.types";
 
 // 🏷️ Types
 

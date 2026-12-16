@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { GraphModule } from "../../../../../graph/graph.module";
+
 import { ConnectivityService } from "./connectivity.service";
-import { GraphModule } from "./modules/graph/graph.module";
 
 /**
  * Provides and exports the one stateless `ConnectivityService` every path

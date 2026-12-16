@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 import {
+  DEFAULT_REPEATS,
   linkedFilterSchema,
   linkedRowsSchema,
   MAXIMUM_FILTER_TEXT_LENGTH,
-} from "../../components/filter-model/filter-model.constants";
-import { MAXIMUM_GROUP_LEVELS } from "../../components/sequence-model/sequence-model.constants";
+} from "../../components/gallery-controls/gallery-controls.constants";
 
 import { readSorts } from "./use-gallery-search.utilities";
 
@@ -47,11 +47,6 @@ export const MINIMUM_REPEATS = 1;
  * The most repeats, as the API's `MAXIMUM_SVG_REPEATS` allows.
  */
 export const MAXIMUM_REPEATS = 24;
-
-/**
- * Repeats a link opens on when it names no valid count.
- */
-export const DEFAULT_REPEATS = 12;
 
 /**
  * The page sizes on offer.
@@ -133,3 +128,56 @@ export const gallerySearchSchema = z
 
     return parsed;
   });
+
+/**
+ * The most levels a grouping may nest, as the API allows.
+ */
+export const MAXIMUM_GROUP_LEVELS = 4;
+
+/**
+ * The shape fields a grouping may name, each with what it holds.
+ */
+export const SHAPE_GROUP_FIELDS = [
+  {
+    description: "How many rows the meander has",
+    key: "rows",
+    label: "Rows",
+  },
+  {
+    description: "How many columns the meander has",
+    key: "columns",
+    label: "Columns",
+  },
+] as const;
+
+/**
+ * The shape fields a sort may name, each with what it holds.
+ */
+export const SHAPE_SORT_FIELDS = [
+  {
+    description: "How many rows the meander has",
+    key: "rows",
+    label: "Rows",
+  },
+  {
+    description: "How many columns the meander has",
+    key: "columns",
+    label: "Columns",
+  },
+  {
+    description: "Which lattice the meander sits on",
+    key: "lattice",
+    label: "Lattice",
+  },
+  {
+    description: "How many times the meander repeats",
+    key: "repeats",
+    label: "Repeats",
+  },
+  {
+    description: "Whether the meander comes from the historical corpus",
+    key: "isHardcoded",
+    label: "Hardcoded",
+  },
+  { description: "The meander's code", key: "code", label: "Code" },
+] as const;

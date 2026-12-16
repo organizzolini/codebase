@@ -1,16 +1,18 @@
-import { isWithinLimits, normalizeRule } from "./filter-limits.utilities";
 import {
+  DEFAULT_ROWS_FILTER,
+  MAXIMUM_FILTER_DEPTH,
+  MAXIMUM_FILTER_ENTRIES,
   OPERATOR_INPUTS,
   OPERATORS_BY_TYPE,
+  ROWS_FILTER_FIELD,
   SHAPE_FILTER_FIELDS,
-} from "./filter-model.constants";
-import { toRowsRule } from "./filter-rows.utilities";
+} from "./gallery-controls.constants";
 
 import type {
   MeanderFilterGroupInput,
   MeanderFilterRuleInput,
 } from "../../graphql/generated/operations";
-import type { GalleryCharacteristic } from "../meanders-api/meanders-api.types";
+import type { GalleryCharacteristic } from "../../hooks/use-meanders/use-meanders.types";
 import type {
   FilterField,
   FilterFieldType,
@@ -19,9 +21,23 @@ import type {
   FilterRule,
   FilterValue,
   RowsFilter,
-} from "./filter-model.types";
+} from "./gallery-controls.types";
 
 // 🌎 Public Functions
+
+/**
+ * Counts the rules and groups a tree holds in all, the root excepted, which
+ * is what the API caps.
+ */
+export function countEntries(group: FilterGroup): number {
+  let count = 0;
+
+  for (const node of group.rules) {
+    count += "rules" in node ? 1 + countEntries(node) : 1;
+  }
+
+  return count;
+}
 
 /**
  * Builds the picker's fields: the shape fields, then the catalog.
@@ -55,6 +71,42 @@ export function isFinished(rule: FilterRule): boolean {
 }
 
 /**
+ * Whether a tree is within the API's caps on nesting and on size.
+ */
+export function isWithinLimits(group: FilterGroup): boolean {
+  return (
+    measureDepth(group) <= MAXIMUM_FILTER_DEPTH &&
+    countEntries(group) <= MAXIMUM_FILTER_ENTRIES
+  );
+}
+
+/**
+ * Measures how deep groups nest, the root being level 1.
+ */
+export function measureDepth(group: FilterGroup): number {
+  let deepest = 0;
+
+  for (const node of group.rules) {
+    if ("rules" in node) {
+      deepest = Math.max(deepest, measureDepth(node));
+    }
+  }
+
+  return deepest + 1;
+}
+
+/**
+ * Puts a range's ends in order, low first, as the API takes it.
+ */
+export function normalizeRule(rule: FilterRule): FilterRule {
+  const { value } = rule;
+
+  return Array.isArray(value) && value[0] > value[1]
+    ? { ...rule, value: [value[1], value[0]] }
+    : rule;
+}
+
+/**
  * Drops from a filter a link carried every rule the catalog cannot answer,
  * and the groups that leaves empty; none when nothing is left.
  */
@@ -75,6 +127,25 @@ export function sanitizeFilter(
 }
 
 /**
+ * Keeps a linked rows rule that is a whole-number comparison, ranges low first; else the default.
+ */
+export function sanitizeRows(rows: RowsFilter | undefined): RowsFilter {
+  if (
+    rows === undefined ||
+    !OPERATORS_BY_TYPE.number.includes(rows.operator) ||
+    !hasSoundValue(rows)
+  ) {
+    return DEFAULT_ROWS_FILTER;
+  }
+
+  const { operator, value } = normalizeRule(toRowsRule(rows));
+
+  return { operator, value };
+}
+
+// 🔏 Private Functions
+
+/**
  * Words the rows rule and the tree as the API's filter argument: the rows
  * rule ANDed with the tree, whatever the tree's own combinator.
  */
@@ -89,6 +160,13 @@ export function toFilterInput(
     rules: [toRuleInput(toRowsRule(rows))],
     ...(tree !== undefined && { groups: [tree] }),
   };
+}
+
+/**
+ * Names the rows filter as the rule it is, on the rows field.
+ */
+export function toRowsRule(rows: RowsFilter): FilterRule {
+  return { field: ROWS_FILTER_FIELD.key, ...rows };
 }
 
 // 🔏 Private Functions
@@ -108,6 +186,20 @@ function hasSoundNumbers(rule: FilterRule, field: FilterField): boolean {
   return numbers.every((number) =>
     field.isInteger ? Number.isSafeInteger(number) : Number.isFinite(number),
   );
+}
+
+/**
+ * Whether the value suits the operator: whole numbers, a pair for a range.
+ */
+function hasSoundValue({ operator, value }: RowsFilter): boolean {
+  if (operator === "between") {
+    return (
+      Array.isArray(value) &&
+      value.every((number) => Number.isSafeInteger(number))
+    );
+  }
+
+  return typeof value === "number" && Number.isSafeInteger(value);
 }
 
 /**

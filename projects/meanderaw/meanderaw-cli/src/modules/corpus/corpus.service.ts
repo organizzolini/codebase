@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { CodeService } from "@codebase/meanderaw-core";
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+import { CharacteristicsService } from "../characteristics/characteristics.service";
 import { DRAW_MINIMUM_ROWS } from "../enumeration/enumeration.constants";
 import { TileEnumerationService } from "../enumeration/tile-enumeration.service";
 
@@ -12,7 +12,7 @@ import {
   HISTORICAL_CORPUS_EDGE_BUDGET,
 } from "./corpus.constants";
 
-import type { Characteristics } from "../../../characteristics/characteristics.types";
+import type { Characteristics } from "../characteristics/characteristics.types";
 import type { CorpusEntry } from "./corpus.types";
 import type { CodeObject } from "@codebase/meanderaw-core";
 import type { Meander } from "@codebase/meanderaw-db";

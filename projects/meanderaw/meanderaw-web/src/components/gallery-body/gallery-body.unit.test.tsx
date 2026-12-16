@@ -5,7 +5,7 @@ import {
   FIXTURE_CHARACTERISTICS,
   fixtureMeander,
 } from "../../../testing/meanders-api";
-import { createGroupFields } from "../sequence-model/sequence-model.utilities";
+import { createGroupFields } from "../../hooks/use-gallery-search/sequence-model.utilities";
 
 import { GalleryBody } from "./gallery-body";
 
@@ -45,6 +45,17 @@ function properties(
 }
 
 describe(GalleryBody, () => {
+  it("applies its class name", () => {
+    render(
+      <GalleryBody
+        {...properties()}
+        className="gallery-body"
+      />,
+    );
+
+    expect(screen.getByTestId("gallery-body").className).toBe("gallery-body");
+  });
+
   it("shows the meanders as a flat gallery when they are not grouped", () => {
     render(<GalleryBody {...properties()} />);
 

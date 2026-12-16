@@ -2,19 +2,19 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../../../testing/meanders-api";
-import { createFilterFields } from "../../../../../filter-model/filter-model.utilities";
-import { DEFAULT_FILTER_LINK } from "../../../../../filter-query/filter-query.constants";
+import { DEFAULT_FILTER_LINK } from "../../../../gallery-controls.constants";
+import { createFilterFields } from "../../../../gallery-controls.utilities";
 import { useFilterWriting } from "../use-filter-query/hooks/use-filter-writing/use-filter-writing";
 
 import { useFilterReading } from "./use-filter-reading";
 
-import type { FilterGroup } from "../../../../../filter-model/filter-model.types";
 import type {
+  FilterGroup,
   FilterLink,
   GalleryFilterNode,
   GalleryFilterQuery,
   GalleryFilterValue,
-} from "../../../../../filter-query/filter-query.types";
+} from "../../../../gallery-controls.types";
 
 const { countActiveRules, fromFilterQuery } = renderHook(() =>
   useFilterReading(),

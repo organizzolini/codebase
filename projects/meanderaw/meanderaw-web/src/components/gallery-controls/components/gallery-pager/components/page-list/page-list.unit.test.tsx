@@ -7,7 +7,17 @@ import { usePageOffset } from "./hooks/use-page-offset/use-page-offset";
 import { PageList } from "./page-list";
 
 import type { PageListProperties } from "./page-list";
+import type { ReactNode } from "react";
 const { startOffset } = renderHook(() => usePageOffset()).result.current;
+
+/** Puts what it holds in an open menu. */
+function OpenMenu(properties: Readonly<{ children: ReactNode }>): ReactNode {
+  return (
+    <DropdownMenu open>
+      <DropdownMenuContent>{properties.children}</DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 /** Renders the list in an open menu, over 7,600 pages with 25 and 26 showing. */
 function renderOpen(overrides: Partial<PageListProperties> = {}): void {
@@ -27,6 +37,21 @@ function renderOpen(overrides: Partial<PageListProperties> = {}): void {
 }
 
 describe(PageList, () => {
+  it("applies its class name", () => {
+    render(
+      <PageList
+        className="page-list"
+        first={25}
+        last={26}
+        onPage={vi.fn<(page: number) => void>()}
+        pageCount={7600}
+      />,
+      { wrapper: OpenMenu },
+    );
+
+    expect(screen.getByTestId("page-list").className).toBe("page-list");
+  });
+
   it("opens around the pages showing, mounting only the pages near", () => {
     renderOpen();
 

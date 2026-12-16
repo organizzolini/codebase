@@ -6,7 +6,7 @@ import { DEFAULT_VIEW_STATE, VIEW_PRESETS } from "../../gallery-view.constants";
 
 import { useGalleryView } from "./use-gallery-view";
 
-import type { GalleryCharacteristic } from "../../../../../meanders-api/meanders-api.types";
+import type { GalleryCharacteristic } from "../../../../../../hooks/use-meanders/use-meanders.types";
 
 /** A catalog entry for a key, as the API lists one. */
 function entry(key: string): GalleryCharacteristic {

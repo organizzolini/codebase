@@ -2,11 +2,11 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../../../testing/meanders-api";
-import { createFilterFields } from "../../../../../filter-model/filter-model.utilities";
+import { createFilterFields } from "../../../../gallery-controls.utilities";
 
 import { useLinkNodes } from "./use-link-nodes";
 
-import type { GalleryFilterNode } from "../../../../../filter-query/filter-query.types";
+import type { GalleryFilterNode } from "../../../../gallery-controls.types";
 
 const { toFieldMap, toLinkNodes } = renderHook(() => useLinkNodes()).result
   .current;

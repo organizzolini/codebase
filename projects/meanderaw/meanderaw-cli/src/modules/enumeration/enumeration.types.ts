@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { environmentSchema } from "../../../../meanderaw-cli.constants";
+import type { environmentSchema } from "../../meanderaw-cli.constants";
 import type { z } from "zod";
 
 /** An edge's grid, row, and column within an `EdgesDraft`. */

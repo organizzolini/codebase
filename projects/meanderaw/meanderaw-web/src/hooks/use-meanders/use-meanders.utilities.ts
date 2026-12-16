@@ -1,37 +1,37 @@
 import { print } from "graphql";
 import { z } from "zod";
 
+import { toFilterInput } from "../../components/gallery-controls/gallery-controls.utilities";
 import {
   CharacteristicsDocument,
   MeanderGroupsDocument,
   MeandersDocument,
 } from "../../graphql/generated/operations";
-import { toSortInput } from "../../hooks/use-gallery-search/use-gallery-search.utilities";
-import { toFilterInput } from "../filter-model/filter-model.utilities";
-import { MAXIMUM_GROUP_LEVELS } from "../sequence-model/sequence-model.constants";
-import { toSequenceSorts } from "../sequence-model/sequence-model.utilities";
+import { toSequenceSorts } from "../use-gallery-search/sequence-model.utilities";
+import { MAXIMUM_GROUP_LEVELS } from "../use-gallery-search/use-gallery-search.constants";
+import { toSortInput } from "../use-gallery-search/use-gallery-search.utilities";
 
 import {
   DEFAULT_MEANDERAW_API_URL,
   GALLERY_PAGE_SIZE,
   groupNodeSchema,
   responseSchema,
-} from "./meanders-api.constants";
+} from "./use-meanders.constants";
 
+import type {
+  FilterGroup,
+  RowsFilter,
+} from "../../components/gallery-controls/gallery-controls.types";
 import type {
   MeanderGroupsQueryVariables,
   MeandersQueryVariables,
 } from "../../graphql/generated/operations";
-import type { SortEntry } from "../../hooks/use-gallery-search/use-gallery-search.types";
-import type {
-  FilterGroup,
-  RowsFilter,
-} from "../filter-model/filter-model.types";
+import type { SortEntry } from "../use-gallery-search/use-gallery-search.types";
 import type {
   GalleryCharacteristic,
   GalleryGroup,
   MeandersPage,
-} from "./meanders-api.types";
+} from "./use-meanders.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
