@@ -1,3 +1,4 @@
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type {
   CoveredPeriod,
   DerivedEdge,
@@ -172,3 +173,26 @@ export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = [
  */
 export const DERIVED_GROUP_ICONS: Readonly<Record<string, string>> =
   Object.fromEntries(DERIVED_GROUPS.map((group) => [group.id, group.icon]));
+
+/**
+ * Each derived field's definition, by id.
+ */
+export const DERIVED_GROUPS_BY_ID: ReadonlyMap<string, DerivedGroupDefinition> =
+  new Map(DERIVED_GROUPS.map((group) => [group.id, group]));
+
+/**
+ * Layouts that already divide events by date.
+ */
+export const DATED_LAYOUTS: ReadonlySet<LayoutName> = new Set([
+  "day",
+  "month",
+  "week",
+]);
+
+/**
+ * The periods inside a day, which the timeline offers.
+ */
+export const TIMELINE_PERIODS: ReadonlySet<DerivedPeriodId> = new Set([
+  "hour",
+  "weekday",
+]);

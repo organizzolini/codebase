@@ -32,7 +32,7 @@ const FACETS = [
 
 async function renderStrip(
   group: readonly { field: string }[] | undefined,
-  layout: LayoutName = "timeline",
+  layout: LayoutName = "table",
   fold?: StripFold,
 ): Promise<ReturnType<typeof useGroupStrip>> {
   const { wrapper } = await createSearchWrapper(
@@ -131,5 +131,21 @@ describe(useGroupStrip, () => {
 
     expect(several.facets[0]?.ellipsis?.onOnly).toBeDefined();
     expect(alone.facets[0]?.ellipsis?.onOnly).toBeUndefined();
+  });
+
+  it("names only the groups the layout offers, the others waiting in the link", async () => {
+    const group = [{ field: "year" }, { field: "tag:type" }];
+
+    const month = await renderStrip(group, "month");
+    const table = await renderStrip(group, "table");
+
+    expect(month.names).toStrictEqual(["Type"]);
+    expect(table.names).toStrictEqual(["Start / Year", "Type"]);
+  });
+
+  it("reads as the default where the link names only groups the layout does not offer", async () => {
+    const result = await renderStrip([{ field: "year" }], "month");
+
+    expect(result.names).toStrictEqual(["Tags"]);
   });
 });

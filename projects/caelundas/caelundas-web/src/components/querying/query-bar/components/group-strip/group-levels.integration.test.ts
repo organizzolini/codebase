@@ -170,13 +170,15 @@ describe("event grouping", () => {
   );
 
   it("carries the grouping from the table to the timeline", async () => {
-    await renderCalendarRoute(groupedLink("2026-03-04", [{ field: "month" }]));
+    await renderCalendarRoute(
+      groupedLink("2026-03-04", [{ field: "weekday" }]),
+    );
 
     await pickCalendarLayout("Timeline");
 
     await expect(screen.findByTestId("layout-timeline")).resolves.toBeDefined();
 
-    await expect(readGrouping()).resolves.toBe("GroupStart / Month");
+    await expect(readGrouping()).resolves.toBe("GroupStart / Weekday");
   });
 
   it.each(["Charts", "Totals"])(

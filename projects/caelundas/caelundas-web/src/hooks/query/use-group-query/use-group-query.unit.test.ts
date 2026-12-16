@@ -88,4 +88,75 @@ describe(useGroupQuery, () => {
     expect(getSearch().group).toBeUndefined();
     expect(getSearch().fold).toBe("group");
   });
+
+  describe("with a layout", () => {
+    it("reads only the levels the layout offers, a table keeping what a month leaves out", async () => {
+      const { wrapper } = await createSearchWrapper({
+        group: [{ field: "during-day" }, { field: "tag:type" }],
+      });
+      const month = renderHook(() => useGroupQuery([], { layout: "month" }), {
+        wrapper,
+      });
+      const table = renderHook(() => useGroupQuery([], { layout: "table" }), {
+        wrapper,
+      });
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(month.result.current.value).toStrictEqual([{ field: "tag:type" }]);
+      expect(table.result.current.value).toStrictEqual([
+        { field: "during-day" },
+        { field: "tag:type" },
+      ]);
+    });
+
+    it("is the default when the link names only groups the layout does not offer", async () => {
+      const { wrapper } = await createSearchWrapper({
+        group: [{ field: "during-day" }],
+      });
+      const month = renderHook(() => useGroupQuery([], { layout: "month" }), {
+        wrapper,
+      });
+      const whole = renderHook(() => useGroupQuery(), { wrapper });
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(month.result.current).toMatchObject({
+        isDefault: true,
+        value: [],
+      });
+      expect(whole.result.current.isDefault).toBe(false);
+    });
+
+    it("keeps the unused levels in the link when it writes", async () => {
+      const { getSearch, wrapper } = await createSearchWrapper({
+        group: [{ field: "during-day" }, { field: "tag:type" }],
+      });
+      const { result } = renderHook(
+        () => useGroupQuery([], { layout: "month" }),
+        { wrapper },
+      );
+
+      await act(async () => {
+        result.current.onChange([{ field: "tag:sign" }]);
+        await Promise.resolve();
+      });
+
+      expect(getSearch().group).toStrictEqual([
+        { field: "during-day" },
+        { field: "tag:sign" },
+      ]);
+
+      await act(async () => {
+        result.current.onReset();
+        await Promise.resolve();
+      });
+
+      expect(getSearch().group).toStrictEqual([{ field: "during-day" }]);
+    });
+  });
 });

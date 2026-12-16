@@ -1,5 +1,6 @@
 import { createElement, useCallback } from "react";
 
+import { isOfferedGroup } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
@@ -46,7 +47,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       event: Readonly<CalendarEventRecord>,
       query: Readonly<EventQueryValue>,
     ): EventQuerySections => {
-      const { fields, isDefaultGrouping, onGroupingChange } = query;
+      const { fields, isDefaultGrouping, layout, onGroupingChange } = query;
       // The default's menu ticks every tag root, so a change edits that list.
       const grouping = isDefaultGrouping
         ? getRootGrouping(fields)
@@ -98,6 +99,10 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       });
 
       for (const group of DERIVED_GROUPS) {
+        if (!isOfferedGroup(group.id, layout)) {
+          continue;
+        }
+
         const item: EventQueryItem = {
           checked: ticked.includes(group.id),
           detail: detailDerivedGroup(event, group, formatPeriodValue),

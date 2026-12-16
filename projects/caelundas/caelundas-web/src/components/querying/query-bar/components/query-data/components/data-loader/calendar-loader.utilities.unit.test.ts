@@ -5,6 +5,7 @@ import {
   serveCalendarApi,
 } from "../../../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../../../testing/calendar/calendar-fixture";
+import { setViewportWidth } from "../../../../../../../../testing/viewport";
 import { EMPTY_EVENT_FILTER } from "../../../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { findEventPage } from "../data-api/events-api.utilities";
 import {
@@ -801,5 +802,92 @@ describe(loadCalendar, () => {
     await loadCalendar({ layout: "day", "layout.date": day(0) });
 
     expect(api.requests.tagRoots).toHaveLength(reads + 1);
+  });
+
+  describe("a date group the layout does not offer", () => {
+    const DORMANT = { field: "during-day" };
+
+    it("sends the request of a link with no group, in a week", async () => {
+      const api = serveCalendarApi();
+      const plain = await loadCalendar(MARCH);
+      // Another week, as an identical read is answered from the cache.
+      const dormant = await loadCalendar({
+        ...MARCH,
+        group: [DORMANT],
+        "layout.date": "2026-03-22",
+      });
+
+      expect(dormant.grouping).toStrictEqual(plain.grouping);
+      expect(api.requests.eventPages[1]?.grouping).toStrictEqual(
+        api.requests.eventPages[0]?.grouping,
+      );
+      expect(api.requests.eventPages[0]?.grouping?.levels).toHaveLength(1);
+    });
+
+    it("loads a month as it does a link with no group", async () => {
+      serveCalendarApi();
+
+      const plain = await loadCalendar({ ...MARCH, layout: "month" });
+      const dormant = await loadCalendar({
+        ...MARCH,
+        group: [DORMANT],
+        layout: "month",
+      });
+
+      expect(dormant.grouping).toStrictEqual(plain.grouping);
+      expect(dormant.groupsSettle).toStrictEqual(plain.groupsSettle);
+    });
+
+    it("keeps the tag levels beside it", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...MARCH,
+        group: [DORMANT, { field: "tag:tag-body" }],
+      });
+
+      expect(data.grouping).toStrictEqual([{ field: "tag:tag-body" }]);
+      expect(api.requests.eventPages[0]?.grouping).toStrictEqual({
+        levels: [{ field: "tag:tag-body" }],
+      });
+    });
+
+    it("loads a link with no layout as the month a desktop opens on, which divides by date", async () => {
+      serveCalendarApi();
+
+      const plain = await loadCalendar({ "layout.date": "2026-03-15" });
+      const dormant = await loadCalendar({
+        group: [DORMANT],
+        "layout.date": "2026-03-15",
+      });
+
+      expect(dormant.grouping).toStrictEqual(plain.grouping);
+    });
+
+    it("loads a link with no layout as the table a phone opens on, which groups by it", async () => {
+      serveCalendarApi();
+      setViewportWidth(375);
+
+      const data = await loadCalendar({
+        group: [DORMANT],
+        "layout.date": "2026-03-15",
+      });
+
+      expect(data.grouping).toStrictEqual([DORMANT]);
+    });
+
+    it("keeps the weekday and hour in the timeline and sets the rest aside", async () => {
+      serveCalendarApi();
+
+      const data = await loadCalendar({
+        group: [DORMANT, { field: "weekday" }, { field: "end-hour" }],
+        layout: "timeline",
+        "layout.date": "2026-03-15",
+      });
+
+      expect(data.grouping).toStrictEqual([
+        { field: "weekday" },
+        { field: "end-hour" },
+      ]);
+    });
   });
 });

@@ -1,5 +1,6 @@
 import type { EventGroupField } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -17,6 +18,10 @@ export interface UseFacetTreeProperties {
    * Whether the selected columns limit the tag roots listed.
    */
   isLimited?: boolean;
+  /**
+   * The layout whose date groups the tree lists; every one when absent.
+   */
+  layout?: LayoutName | undefined;
   /**
    * The link's columns, the default ones when absent.
    */

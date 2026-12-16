@@ -195,4 +195,27 @@ describe(useEventQueryGroup, () => {
     expect(tags.find((item) => item.label === "Body")?.disabled).toBe(true);
     expect(tags.find((item) => item.label === "Mars")?.disabled).toBe(false);
   });
+
+  it("lists no period in a month, as its days divide the events already", () => {
+    const { timings } = buildGroupSections(
+      QUERY_EVENT,
+      createQueryValue({ layout: "month" }),
+    );
+
+    expect(timings).toStrictEqual([]);
+  });
+
+  it("lists only the weekday and hour of Start and End in the timeline", () => {
+    const { timings } = buildGroupSections(
+      QUERY_EVENT,
+      createQueryValue({ layout: "timeline" }),
+    );
+
+    expect(timings.map((item) => item.id)).toStrictEqual([
+      "weekday",
+      "hour",
+      "end-weekday",
+      "end-hour",
+    ]);
+  });
 });

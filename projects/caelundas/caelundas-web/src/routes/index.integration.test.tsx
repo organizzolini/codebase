@@ -666,7 +666,7 @@ describe("index", () => {
     });
   });
 
-  it("filters, groups and sorts by an event's tags and timings from its right-click menu", async () => {
+  it("filters, groups and sorts by an event's tags from its right-click menu, which offers no timing in the month", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     const router = getRenderedRouter();
 
@@ -696,21 +696,12 @@ describe("index", () => {
       ]);
     });
 
+    // The month divides by date already, so its Group by menu lists tags and no timing.
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
-    fireEvent.click(
-      await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),
-    );
+    await screen.findByRole("treeitem", { name: /^Mars/u });
 
-    // The grouping already holds three levels, the most the client nests, so
-    // the fourth the pick would add is left out of the link.
-    await waitFor(() => {
-      expect(router.state.location.search.group).toHaveLength(3);
-    });
-
-    expect(JSON.stringify(router.state.location.search.group)).not.toContain(
-      "month",
-    );
+    expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
   it("drops a tag the Sort menu leaves out from the link, in place", async () => {

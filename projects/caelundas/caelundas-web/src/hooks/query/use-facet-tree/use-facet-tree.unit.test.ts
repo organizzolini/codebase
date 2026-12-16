@@ -15,6 +15,7 @@ import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../layouts/use-layout-parameters/layout-names.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -530,5 +531,53 @@ describe(useFacetTree, () => {
     const rows = build("group", [...fixture, ...DERIVED_FACETS]);
 
     expect(JSON.stringify(outline(rows))).not.toContain("duration");
+  });
+
+  describe("for a layout", () => {
+    const withLayout = (layout: LayoutName): CascaderNode[] =>
+      renderHook(() =>
+        useFacetTree({ capability: "group", facets: DERIVED_FACETS, layout }),
+      ).result.current.items;
+
+    it("lists every date group in the table", () => {
+      const [dates] = withLayout("table");
+
+      expect(dates?.children?.map((row) => row.children?.length)).toStrictEqual(
+        [4, 6, 6],
+      );
+    });
+
+    it("lists only the weekday and hour of Start and End in the timeline, and no During", () => {
+      const [dates] = withLayout("timeline");
+
+      expect(
+        dates?.children?.map((row) => [
+          row.label,
+          row.children?.map((period) => period.value),
+        ]),
+      ).toStrictEqual([
+        ["Start", ["weekday", "hour"]],
+        ["End", ["end-weekday", "end-hour"]],
+      ]);
+    });
+
+    it.each(["month", "week", "day"] as const)(
+      "lists no Date folder in %s",
+      (layout) => {
+        expect(withLayout(layout)).toStrictEqual([]);
+      },
+    );
+
+    it("keeps the Tags row where the Date folder is left out", () => {
+      const rows = renderHook(() =>
+        useFacetTree({
+          capability: "group",
+          facets: [facet({ id: "body", name: "Body" }), ...DERIVED_FACETS],
+          layout: "month",
+        }),
+      ).result.current.items;
+
+      expect(rows.map((row) => row.label)).toStrictEqual(["Tag"]);
+    });
   });
 });

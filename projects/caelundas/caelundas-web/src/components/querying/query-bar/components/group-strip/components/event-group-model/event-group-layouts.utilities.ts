@@ -1,0 +1,78 @@
+import {
+  DATED_LAYOUTS,
+  DERIVED_GROUPS_BY_ID,
+  MAXIMUM_GROUP_LEVELS,
+  TIMELINE_PERIODS,
+} from "./event-groups.constants";
+
+import type { EventGroupLevelInput } from "../../../../../../../graphql/generated/operations";
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
+
+// 🌎 Public Functions
+
+/**
+ * Whether the layout offers a field as a group: every tag, and the date groups it does not divide by.
+ */
+export function isOfferedGroup(field: string, layout: LayoutName): boolean {
+  const date = DERIVED_GROUPS_BY_ID.get(field);
+
+  if (date === undefined) {
+    return true;
+  }
+
+  if (layout === "timeline") {
+    return date.edge !== "during" && TIMELINE_PERIODS.has(date.period);
+  }
+
+  return !DATED_LAYOUTS.has(layout);
+}
+
+/**
+ * Puts the layout's unused levels back where they were, dropping them first past three levels.
+ */
+export function mergeDormantGroups(
+  next: readonly EventGroupLevelInput[],
+  previous: readonly EventGroupLevelInput[],
+  layout: LayoutName,
+): EventGroupLevelInput[] {
+  const merged: EventGroupLevelInput[] = [...next];
+  const dormant: EventGroupLevelInput[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const [index, level] of previous.entries()) {
+    if (!isOfferedGroup(level.field, layout)) {
+      merged.splice(Math.min(index, merged.length), 0, level);
+      dormant.push(level);
+    }
+  }
+
+  for (const level of dormant.toReversed()) {
+    if (merged.length <= MAXIMUM_GROUP_LEVELS) {
+      break;
+    }
+
+    merged.splice(merged.indexOf(level), 1);
+  }
+
+  return merged;
+}
+
+/**
+ * The levels the layout offers, in order.
+ */
+export function pickOfferedGroups(
+  group: readonly EventGroupLevelInput[],
+  layout: LayoutName,
+): EventGroupLevelInput[] {
+  const offered: EventGroupLevelInput[] = [];
+
+  for (const level of group) {
+    if (isOfferedGroup(level.field, layout)) {
+      offered.push(level);
+    }
+  }
+
+  return offered;
+}
+
+// 🔏 Private Functions

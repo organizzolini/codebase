@@ -460,7 +460,7 @@ describe(GroupStrip, () => {
         <GroupStrip
           facets={FACETS}
           fold={fold}
-          layout="timeline"
+          layout="table"
         />,
         isDefaultGrouping ? {} : { group: grouping },
       );

@@ -111,6 +111,7 @@ function IndexCalendar(
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
   const grouping = useGroupQuery(loaded.facets, {
     effectiveFilter: loaded.filter,
+    layout,
   });
   const selecting = useSelectQuery(layout, loaded.facets);
   const sorting = useSortQuery();
@@ -139,6 +140,7 @@ function IndexCalendar(
     filter: loaded.filter ?? EMPTY_EVENT_FILTER,
     grouping: grouping.value,
     isDefaultGrouping: grouping.isDefault,
+    layout,
     onFilterChange: filtering.onChange,
     onGroupingChange: grouping.onChange,
     onSortChange: handleSortChange,

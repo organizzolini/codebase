@@ -7,6 +7,7 @@ import {
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
+import { isOfferedGroup } from "../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
@@ -46,14 +47,20 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useFacetTree(
   properties: Readonly<UseFacetTreeProperties>,
 ): UseFacetTreeResult {
-  const { capability, facets, isLimited = false, selected } = properties;
+  const {
+    capability,
+    facets,
+    isLimited = false,
+    layout,
+    selected,
+  } = properties;
 
   // 🪝 Hooks
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => {
     const rows = buildTree(
       listFields(
-        fields,
+        keepOfferedFields(fields, layout),
         capability,
         isLimited ? getSelectedColumnIds(selected) : undefined,
       ),
@@ -64,7 +71,7 @@ export function useFacetTree(
     return capability === "group"
       ? rows
       : rows.filter((row) => row.value === ALL_TAGS_FIELD);
-  }, [capability, fields, isLimited, selected]);
+  }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
 
@@ -251,6 +258,29 @@ function isSelected(
   }
 
   return false;
+}
+
+/**
+ * The fields the layout offers, less its unoffered date groups.
+ */
+function keepOfferedFields(
+  fields: readonly EventGroupField[],
+  layout: UseFacetTreeProperties["layout"],
+): readonly EventGroupField[] {
+  if (layout === undefined) {
+    return fields;
+  }
+
+  const kept: EventGroupField[] = [];
+
+  // A loop rather than `filter` keeps the call stack shallow.
+  for (const field of fields) {
+    if (isOfferedGroup(field.id, layout)) {
+      kept.push(field);
+    }
+  }
+
+  return kept;
 }
 
 /**
