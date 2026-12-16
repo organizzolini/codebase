@@ -2,10 +2,10 @@ import type { MalformedGlossaryLocation } from "./coinagerie-interface.types";
 
 // 🔐 Private Constants
 
-// 🔑 Public Constants
+/** The toolchain's mark, used in its heading. */
+const COINAGERIE_EMOJI = "🪙";
 
-/** The toolchain's mark, used in its heading and its log lines. */
-export const COINAGERIE_EMOJI = "🪙";
+// 🔑 Public Constants
 
 /** The comment that opens a markdown glossary block. */
 export const COINAGERIE_START_ANCHOR = "<!-- coinagerie:start -->";

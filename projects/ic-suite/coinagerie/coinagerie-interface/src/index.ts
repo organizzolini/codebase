@@ -1,7 +1,6 @@
 // 📤 Exports
 
 export {
-  COINAGERIE_EMOJI,
   COINAGERIE_END_ANCHOR,
   COINAGERIE_HEADING,
   COINAGERIE_START_ANCHOR,
@@ -25,7 +24,6 @@ export { CoinagerieInterfaceModule } from "./modules/coinagerie-interface/coinag
 export { CoinagerieInterfaceService } from "./modules/coinagerie-interface/coinagerie-interface.service";
 export type {
   CoinagerieConfiguration,
-  CoinagerieExclusions,
   CoinagerieJsonOutput,
   CoinagerieMarkdownOutput,
   CoinagerieOutput,
@@ -35,7 +33,4 @@ export type {
   FoldWord,
   Glossary,
   GlossaryDifference,
-  GlossaryFormat,
-  MalformedGlossaryLocation,
-  VocabularyReport,
 } from "./modules/coinagerie-interface/coinagerie-interface.types";

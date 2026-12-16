@@ -22,18 +22,6 @@ export interface CoinagerieConfiguration {
   unfolded?: string[] | undefined;
 }
 
-/** What a run leaves out, on top of whatever `.gitignore` already ignores. */
-export interface CoinagerieExclusions {
-  /** Globs naming files left out of the scan. */
-  paths?: string[] | undefined;
-  /**
-   * Words left out of the glossary: a list, or a function returning one.
-   * Excluding `service` also excludes `services`, since exclusion applies after
-   * folding.
-   */
-  words?: ExcludedWords | undefined;
-}
-
 /** A JSON destination: a flat object, `""` for undefined words. */
 export interface CoinagerieJsonOutput {
   path: string;
@@ -90,9 +78,6 @@ export interface GlossaryDifference {
   type: GlossaryFormat;
 }
 
-/** The formats a glossary destination can be written in. */
-export type GlossaryFormat = "json" | "markdown";
-
 /** Where a glossary fault was found, and what it was. */
 export interface MalformedGlossaryLocation {
   /** One-indexed line of the file; absent when the fault is the whole file's. */
@@ -101,10 +86,17 @@ export interface MalformedGlossaryLocation {
   reason: string;
 }
 
-/** A run's vocabulary, and each destination's disagreement with it. */
-export interface VocabularyReport {
-  /** One entry per configured destination, in configuration order. */
-  destinations: GlossaryDifference[];
-  /** Every headword the code uses, sorted and de-duplicated. */
-  words: string[];
+/** What a run leaves out, on top of whatever `.gitignore` already ignores. */
+interface CoinagerieExclusions {
+  /** Globs naming files left out of the scan. */
+  paths?: string[] | undefined;
+  /**
+   * Words left out of the glossary: a list, or a function returning one.
+   * Excluding `service` also excludes `services`, since exclusion applies after
+   * folding.
+   */
+  words?: ExcludedWords | undefined;
 }
+
+/** The formats a glossary destination can be written in. */
+type GlossaryFormat = "json" | "markdown";
