@@ -1,5 +1,6 @@
 import type {
   Facet,
+  PromptRejectedAffirmation,
   PromptSubject,
   PromptTaggedAffirmation,
 } from "../../../prompt/prompt.types";
@@ -10,6 +11,7 @@ import type {
   IndexedGrammarOutcome,
   StoredAffirmation,
 } from "../../affirmation-graph.types";
+import type { FacetSwap } from "../facet-turn/facet-turn.types";
 import type { SubjectType } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
@@ -58,7 +60,7 @@ export interface GrammarBranchAttempt {
   readonly calls: readonly ModelCall[];
   readonly failures: readonly string[];
   readonly passed: readonly WrittenAffirmation[];
-  readonly rejectedCount: number;
+  readonly rejected: readonly PromptRejectedAffirmation[];
   readonly reviews: readonly AffirmationReview[];
   readonly usages: readonly TokenUsage[];
 }
@@ -78,7 +80,20 @@ export interface GrammarBranchInput {
   readonly subject: PromptSubject;
   readonly subjectId: string;
   readonly subjectType: SubjectType;
+  /** Trades a stuck facet for a free one; none when there is none. */
+  readonly swapFacet: (stuckName: string) => FacetSwap | undefined;
   readonly threadId: string;
+}
+
+/** What the graph sends to one grammar's branch. */
+export interface GrammarBranchSend extends Omit<
+  GrammarBranchInput,
+  "affirmations" | "swapFacet"
+> {
+  /** The facets each grammar was assigned. */
+  readonly plan: readonly (readonly Facet[])[];
+  /** Every facet of the subject, to swap from. */
+  readonly subjectFacets: readonly Facet[];
 }
 
 /** What a finished branch adds to the parent thread's state. */
@@ -109,6 +124,7 @@ export interface WriteLoop {
   /** Asks the creative tier for `wanted` texts. */
   readonly generate: (
     kept: readonly WrittenAffirmation[],
+    rejected: readonly PromptRejectedAffirmation[],
   ) => Promise<GeneratedCandidates>;
   /** How many more affirmations are wanted; none ends the loop. */
   readonly wanted: (kept: readonly WrittenAffirmation[]) => number;

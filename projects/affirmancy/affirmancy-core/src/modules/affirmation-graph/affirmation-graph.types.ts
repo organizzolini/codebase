@@ -104,7 +104,7 @@ export type ValidationCriterion = "grammar" | "subject";
 /** A validator's answer, the record of the call and what it cost. */
 export interface Verdict {
   readonly call: ModelCall;
-  readonly reason: null | string | undefined;
+  readonly reason: string;
   readonly usage: TokenUsage;
   readonly valid: boolean;
 }

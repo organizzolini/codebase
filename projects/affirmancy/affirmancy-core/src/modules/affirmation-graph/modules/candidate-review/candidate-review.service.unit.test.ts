@@ -31,7 +31,7 @@ describe(CandidateReviewService, () => {
     const inference = createMock<InferenceService>();
 
     inference.generateStructured.mockResolvedValue({
-      output: { valid: true },
+      output: { reason: "Fits", valid: true },
       usage: USAGE,
     });
     const { instance } = await buildTestingModule(CandidateReviewService, {
@@ -71,7 +71,10 @@ describe(CandidateReviewService, () => {
         output: { reason: "Wrong mood", valid: false },
         usage: USAGE,
       })
-      .mockResolvedValueOnce({ output: { valid: true }, usage: USAGE });
+      .mockResolvedValueOnce({
+        output: { reason: "Fits", valid: true },
+        usage: USAGE,
+      });
     const { instance } = await buildTestingModule(CandidateReviewService, {
       mocks: [],
       providers: [
@@ -103,7 +106,7 @@ describe(CandidateReviewService, () => {
     const controller = new AbortController();
 
     inference.generateStructured.mockResolvedValue({
-      output: { valid: true },
+      output: { reason: "Fits", valid: true },
       usage: USAGE,
     });
     const { instance } = await buildTestingModule(CandidateReviewService, {
@@ -128,7 +131,7 @@ describe(CandidateReviewService, () => {
     ).toStrictEqual([controller.signal, controller.signal]);
   });
 
-  it("names the grammar, the text and the reason of a rejection, or says no reason was given", async () => {
+  it("names the grammar, the text and the reason of each rejection", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -138,7 +141,10 @@ describe(CandidateReviewService, () => {
         output: { reason: "wrong tense", valid: false },
         usage: USAGE,
       })
-      .mockResolvedValueOnce({ output: { valid: false }, usage: USAGE });
+      .mockResolvedValueOnce({
+        output: { reason: "too generic", valid: false },
+        usage: USAGE,
+      });
     const { instance } = await buildTestingModule(CandidateReviewService, {
       mocks: [],
       providers: [
@@ -157,7 +163,7 @@ describe(CandidateReviewService, () => {
 
     expect(review.failures).toStrictEqual([
       "[⭐ Present Indicative] 'I am': wrong tense",
-      "[⭐ Present Indicative] 'I am': no reason given",
+      "[⭐ Present Indicative] 'I am': too generic",
     ]);
   });
 });

@@ -15,6 +15,7 @@ import type {
   PromptGrammar,
   PromptJudgeDistinctnessInput,
   PromptMessage,
+  PromptRejectedAffirmation,
   PromptRewriteAffirmationInput,
   PromptSourceAnalysisInput,
   PromptSourcesInput,
@@ -42,17 +43,27 @@ export class PromptService {
 
   // 🔏 Private Methods
 
-  /** Lists each facet with its number, imagery, lesson and any affirmations written from it, in order. */
+  /** Lists each facet with its number, imagery, lesson and any affirmations written from it or rejected for it, in order. */
   private describeFacets(
     facets: readonly Facet[],
     affirmations: readonly PromptTaggedAffirmation[] = [],
+    rejected: readonly PromptRejectedAffirmation[] = [],
   ): string {
     return facets
       .map(
         (facet, index) =>
-          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}${this.describeWritten(facet.name, affirmations)}`,
+          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}${this.describeWritten(facet.name, affirmations)}${this.describeRejected(rejected.filter(({ facetName }) => facetName === facet.name))}`,
       )
       .join("\n\n");
+  }
+
+  /** Quotes the rejected affirmations with their reasons, or nothing when there are none. */
+  private describeRejected(
+    rejected: readonly PromptRejectedAffirmation[],
+  ): string {
+    return rejected.length === 0
+      ? ""
+      : `\nRejected for this facet. Write something clearly different that avoids each problem, not a rewording:${rejected.map(({ reason, text }) => `\n- "${text}": ${reason}`).join("")}`;
   }
 
   /** Quotes the affirmations already written from a facet, or nothing when there are none. */
@@ -166,7 +177,11 @@ export class PromptService {
       ...this.grammarValues(input.grammar),
       affirmationCount: String(input.facets.length),
       documentAnalysis: input.documentAnalysis,
-      facets: this.describeFacets(input.facets, input.affirmations),
+      facets: this.describeFacets(
+        input.facets,
+        input.affirmations,
+        input.rejected,
+      ),
     });
   }
 
@@ -217,7 +232,7 @@ export class PromptService {
         .join("\n"),
       avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
       documentAnalysis: input.documentAnalysis,
-      facetDirection: this.facetDirection(input),
+      facetDirection: `${this.facetDirection(input)}${this.describeRejected(input.rejected ?? [])}`,
       facets: this.describeFacets(input.facets),
       facetUsage: input.facetUsage
         .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)
