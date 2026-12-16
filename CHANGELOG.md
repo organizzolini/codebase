@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.42.1](https://github.com/organizzolini/codebase/compare/v6.42.0...v6.42.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 name previous-only groups as the event tree does ([#3236](https://github.com/organizzolini/codebase/issues/3236)) ([23de006](https://github.com/organizzolini/codebase/commit/23de0067e3637e839b58ce52c0358d051b399e65)), closes [#3229](https://github.com/organizzolini/codebase/issues/3229) [#3224](https://github.com/organizzolini/codebase/issues/3224) [#3227](https://github.com/organizzolini/codebase/issues/3227)
+
 ## [6.42.0](https://github.com/organizzolini/codebase/compare/v6.41.1...v6.42.0) (2026-12-16)
 
 ### ✨ Features

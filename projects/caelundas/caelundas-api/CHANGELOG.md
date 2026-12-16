@@ -1,3 +1,9 @@
+## 0.0.40 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 name previous-only groups as the event tree does ([#3236](https://github.com/organizzolini/codebase/pull/3236), [#3227](https://github.com/organizzolini/codebase/issues/3227))
+
 ## 0.0.39 (2026-12-16)
 
 ### 🚀 Features
