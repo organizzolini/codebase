@@ -22,7 +22,7 @@ const service = new GroupingService(
   new GroupingLabelsService(),
   naturalOrder,
   periods,
-  new GroupingTreeService(naturalOrder),
+  new GroupingTreeService(naturalOrder, periods),
 );
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";

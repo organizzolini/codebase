@@ -146,8 +146,8 @@ export class GroupingPeriodsService {
   }
 
   /**
-   * The first and last local day a During key stands for, or null for a field
-   * that is not a During field or a key that is no period of its kind.
+   * The first and last local day a During key stands for, or null for a
+   * non-During field or malformed key.
    */
   public toDays(field: string, key: string): DateRange | null {
     const period = this.periodOf(field);
