@@ -200,7 +200,10 @@ describe(GateService, () => {
       expect.hasAssertions();
 
       expect(
-        service.judgeRun({ ...cleanRun(["alpha"]), rejections: ["no way"] }),
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: { kind: "command-line", reasons: ["no way"] },
+        }),
       ).toStrictEqual({
         success: false,
         terminalOutput: "Rejected the command line: no way",

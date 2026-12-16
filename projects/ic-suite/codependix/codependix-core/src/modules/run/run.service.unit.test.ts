@@ -155,7 +155,10 @@ describe(RunService, () => {
 
       const run = await service.mapWorkspace({ check: true }, "/workspace");
 
-      expect(run.rejections).toStrictEqual(["--check needs a value."]);
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: ["--check needs a value."],
+      });
       expect(runContextService.build).not.toHaveBeenCalled();
       expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
       expect(boundaryCheckService.judgeBoundaries).not.toHaveBeenCalled();
@@ -176,10 +179,10 @@ describe(RunService, () => {
         "/workspace",
       );
 
-      expect(run.rejections).toStrictEqual([
-        "--check needs a value.",
-        '--format does not accept "yaml".',
-      ]);
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: ["--check needs a value.", '--format does not accept "yaml".'],
+      });
     });
 
     it("hands the options to the configuration service for the mode", async () => {
@@ -201,7 +204,7 @@ describe(RunService, () => {
       const run = await service.mapWorkspace({}, "/workspace");
 
       expect(run.failure).toStrictEqual({ error });
-      expect(run.rejections).toStrictEqual([]);
+      expect(run.rejection).toBeUndefined();
       expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
     });
 
@@ -492,7 +495,10 @@ describe(RunService, () => {
     it("rejects when fewer than two positional arguments are passed", async () => {
       const run = await service.findPath(["only-one"], {}, "/workspace");
 
-      expect(run.rejections).toStrictEqual([PATH_MISSING_ARGUMENTS_ERROR]);
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: [PATH_MISSING_ARGUMENTS_ERROR],
+      });
       expect(run.content).toBeUndefined();
     });
 
@@ -503,7 +509,10 @@ describe(RunService, () => {
         "/workspace",
       );
 
-      expect(run.rejections).toStrictEqual(["--format does not accept it."]);
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: ["--format does not accept it."],
+      });
       expect(runContextService.build).not.toHaveBeenCalled();
     });
 
@@ -538,7 +547,10 @@ describe(RunService, () => {
         format: "markdown",
         results,
       });
-      expect(run).toStrictEqual({ content: "`app` → `lib`", rejections: [] });
+      expect(run).toStrictEqual({
+        content: "`app` → `lib`",
+        rejection: undefined,
+      });
     });
 
     it("throws what a refused configuration path raised", async () => {

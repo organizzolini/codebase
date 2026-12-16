@@ -50,9 +50,9 @@ export class MapCommand extends CommandRunner {
    * passes are weighed independently, so one failure never hides the other's.
    */
   private report(run: MapRun): void {
-    if (run.rejections.length > 0) {
+    if (run.rejection !== undefined) {
       this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: run.rejections,
+        reasons: run.rejection.reasons,
       });
       process.exitCode = 1;
       return;
