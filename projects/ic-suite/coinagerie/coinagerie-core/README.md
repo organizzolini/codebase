@@ -31,6 +31,15 @@ such as `pythonKeywords`, are exported by `@coinagerie/interface`.
 `VocabularyService` lists the files a run scans, tokenizes each with its
 language, splits names into words, and folds surface forms into one headword.
 
+## Run
+
+`RunService` is the whole run behind the `collect` command: it takes the working
+directory as an argument, loads the configuration, collects the vocabulary, and
+prints, checks, or writes the glossary, returning the verdict and the notices
+its host should log. `batch` judges or rewrites many projects in turn, one
+verdict apiece, for the Nx plugin. `CheckService` judges or rewrites one
+project's glossary and fails with the reason on any fault.
+
 ## Test
 
 ```bash

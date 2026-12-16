@@ -7,9 +7,10 @@
 This package is the analysis layer of the
 [`@callidescope/cli`](../callidescope-cli/README.md) package graph: it depends
 on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
-leaf, and `@codebase/observability`, and nothing here reaches into
-[`@callidescope/input`](../callidescope-input/README.md) or
-[`@callidescope/output`](../callidescope-output/README.md).
+leaf, [`@callidescope/input`](../callidescope-input/README.md) and
+[`@callidescope/output`](../callidescope-output/README.md), and
+`@codebase/observability`. It owns the whole run; the `cli` and `nx` hosts only
+wrap it.
 
 ```bash
 npm install --save-dev @callidescope/core

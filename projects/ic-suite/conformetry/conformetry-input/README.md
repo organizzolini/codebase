@@ -249,8 +249,7 @@ asserting that these paths _are_ instances:
 | ------ | ------- |
 | `ConfigurationService` | Everything this layer answers: loading a configuration file and resolving generator inputs from flags and prompts |
 | `ConfigurationModule` | The NestJS module that provides it |
-| `ConfigurationPathRequiredError` | Thrown by `ConfigurationService.requireConfigurationPath` for an absent or blank path, naming the flag or option the caller passed as the surface |
-| `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | Live in `@conformetry/interface`: author your config and type its hooks from there |
+| `ConfigurationPathRequiredError`, `InputError`, `ConformetryConfiguration`, `ConformetryGeneratorDefinition`, `ConformetryInstanceGroup`, `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks` | Live in `@conformetry/interface`: author your config and type its hooks from there |
 
 **One service and one module, and no other collaborator** — the same pair
 `@callidescope/input`, `@codependix/input` and
@@ -265,7 +264,7 @@ injects `ConfigurationService`.
 
 Whether a configuration path is required, and what the refusal says, is
 decided here and nowhere else: `ConfigurationService.requireConfigurationPath(path, surface)`
-returns the trimmed path or throws `ConfigurationPathRequiredError`. The CLI
+returns the trimmed path or throws `ConfigurationPathRequiredError` (declared in `@conformetry/interface`). The CLI
 passes `the --config flag`, and the Nx plugin passes its own option names;
 neither keeps a guard or a message of its own.
 

@@ -71,7 +71,7 @@ Renders one template folder into a target directory.
 | `--directory [path]` | Where to write the rendered files. Required: the run is refused without it                           |
 
 A blank `--config` is refused by `@conformetry/input` with a
-`ConfigurationPathRequiredError` naming the `--config` flag; commander refuses a
+`ConfigurationPathRequiredError` (from `@conformetry/interface`) naming the `--config` flag; commander refuses a
 missing one before that.
 
 A template's own inputs are passed as flags alongside these:

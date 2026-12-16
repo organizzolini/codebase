@@ -10,7 +10,7 @@ One package holds all of codependix's analysis, in four parts that were once pac
 - File imports: `file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
 - NestJS modules: `module-graph/`, `nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
-- The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and never logs; `@codependix/cli` logs what it returns and sets the exit code.
+- The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. The analysis services beneath it still log the inputs they skip through `LoggerService`.
 
 Codependix draws graphs at three levels and says nothing about whether their
 shape is allowed. This turns it from a documentation tool into a gate, at all

@@ -1,9 +1,10 @@
 # coinagerie-core
 
-Coinagerie's analysis: tokenizing source files by language, then discovering, splitting, and folding what they hold into a sorted list of headwords. It depends on `@coinagerie/input`.
+Coinagerie's analysis: tokenizing source files by language, then discovering, splitting, and folding what they hold into a sorted list of headwords. It depends on `@coinagerie/interface`, `@coinagerie/input`, and `@coinagerie/output`.
 
 ## Modules
 
+- `run/` — The whole run: `RunService` collects a project's vocabulary and prints, checks, or writes it (`collect`), or does so for many projects in turn (`batch`), and `CheckService` judges or rewrites one project's glossary. It takes the working directory as an argument, returns the notices its host logs, and the verdict it reports.
 - `languages/` — Picks the tokenizer for a file by extension (`LanguagesService`).
   - `modules/` — One tokenizer per language (`CssService`, `HclService`, `JsonService`, `PythonService`, `ShellService`, `SqlService`, `TomlService`, `TypescriptService`, `YamlService`), and the shared lexical `scanner`.
 - `vocabulary/` — The coinagerie pipeline: from a configuration to the sorted words the code uses (`VocabularyService`).

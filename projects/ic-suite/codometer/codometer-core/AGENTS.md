@@ -12,6 +12,6 @@ Codometer's analysis: language parsers, comment analyzers, file discovery, size 
 - `inputs/` — Lists the files an input holds (`InputsService`).
 - `limits/` — Holds measured metrics to the limits declared against them (`LimitsService`).
 - `measure/` — Aggregates every analyzer's report into a single set of statistics (`MeasureService`).
-- `run/` — The whole run: plans a measurement, measures and delivers it through the output package, lists configuration, and collects and emits the change report (`RunService`). It takes the working directory as an argument and never logs; `@codometer/cli` logs what it returns. Holds `run/modules/destinations/` (which file each output lands in, `DestinationsService`) and `run/modules/report/` (what a run measured, in codometer's own shape, `ReportService`).
+- `run/` — The whole run: plans a measurement, measures and delivers it through the output package, lists configuration, and collects and emits the change report (`RunService`). It takes the working directory as an argument and returns what its host should log; `@codometer/cli` logs it. The analysis services beneath it still log skipped inputs through `LoggerService`. Holds `run/modules/destinations/` (which file each output lands in, `DestinationsService`) and `run/modules/report/` (what a run measured, in codometer's own shape, `ReportService`).
 - `size/` — Measures how many bytes a target's files occupy once compressed (`SizeService`).
 - `tree/` — Measures the shape of a file tree (`TreeService`).

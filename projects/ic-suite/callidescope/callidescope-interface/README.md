@@ -7,8 +7,9 @@
 This package is the contracts leaf of the Callidescope spine: it declares what a
 run produces — call graphs, stacks, frames, findings — and what a user writes and
 reads, and depends on nothing.
-It holds no service and no NestJS module, so importing a result type never drags
-a configuration loader or a TypeScript program behind it.
+Its placeholder `CallidescopeInterfaceService` and module carry no behavior, so
+importing a result type never drags a configuration loader or a TypeScript
+program behind it.
 
 ```bash
 npm install --save-dev @callidescope/interface

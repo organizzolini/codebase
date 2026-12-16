@@ -3,11 +3,12 @@
 [![npm](https://img.shields.io/npm/v/@conformetry/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/interface)
 
 The shared contract every other [Conformetry](../conformetry-cli/README.md)
-package builds on. It is the contracts leaf of the five-layer spine — `interface <-
-configuration <- analysis <- output <- cli` — so it declares types and holds
-nothing executable: no service, no NestJS module, no dependency on anything
-else in the conformetry graph. Importing a result type from here therefore
-drags nothing behind it.
+package builds on. It is the contracts leaf of the six-package shape: `input`,
+`output`, `core`, `cli`, and `nx` all import it, and it imports none of them.
+Its only runtime values are constants and the error classes a user sees, plus a
+placeholder `ConformetryInterfaceService` and `ConformetryInterfaceModule` that
+carry no behavior. Importing a result type from here therefore drags nothing
+behind it.
 
 **What belongs here.** A type or value goes in this package only if a user meets it: what they write (the config shape, hook signatures), what they are handed (hook arguments, the JSON result shape, verdicts), or what they see (anchor markers, check names, format names, error classes). Every other type lives in the lowest package that uses it.
 
@@ -19,16 +20,14 @@ npm install --save-dev @conformetry/interface
 
 | File | Responsibility |
 | ---- | -------------- |
-| `lib/differences.types.ts` | The structured `ConformetryDifference` shape, and the language and category unions that discriminate it |
-| `lib/inventory.types.ts` | What discovery found, as the output layer renders it: templates, instances, and the pairings between them |
-| `lib/runner.types.ts` | The `ConformetryLanguageValidator` contract and the document, payload, and result shapes it is spoken in |
-| `lib/scoring.types.ts` | `InstanceScore`: how well one matched instance honours the template it matched |
+| `conformetry-interface.types.ts` | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the inventory shapes (templates, instances, pairings), the `ConformetryLanguageValidator` contract with the document, payload and result shapes it speaks, and `InstanceScore` |
+| `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `UnknownConfigurationFileTypeError` |
 
 The behavior these types describe lives above them. The difference and scoring
-primitives, the file-existence pass, and every per-format validator are in
-[`@conformetry/core`](../conformetry-core/README.md); the validator
-envelope is in [`@conformetry/core`](../conformetry-core/README.md);
-rendering is in [`@conformetry/output`](../conformetry-output/README.md).
+primitives, the file-existence pass, and every per-format validator, and the
+envelope that wraps a validator, are in
+[`@conformetry/core`](../conformetry-core/README.md); rendering is in
+[`@conformetry/output`](../conformetry-output/README.md).
 
 "Language" here means a validator for one file format — TypeScript, JSON,
 markdown, Python. The word "plugin" is reserved for the Nx plugin in
@@ -93,14 +92,16 @@ file conform. Prefer populating `instanceLine`/`templateLine` (or
 
 ## Exports
 
-Types only: `ConformetryDifference`, `ConformetryDifferenceLanguage`,
+Values: `ConfigurationPathRequiredError`, `DEFAULT_ERROR_WEIGHT`, `InputError`,
+`PERFECT_SCORE`, `UnknownConfigurationFileTypeError`, `ConformetryInterfaceModule`
+and `ConformetryInterfaceService`. Types: `ConformetryDifference`, `ConformetryDifferenceLanguage`,
 `ConformetryDifferenceType`, `ConformetryLanguageValidator`, `DirectoryEntry`,
 `DocumentValidationResult`, `FileSystemAdapter`, `GeneratorDefinition`,
 `GeneratorHook`, `GeneratorHookContext`, `GeneratorHooks`, `InstanceScore`,
 `InventoriedInstance`, `InventoriedPairing`, `InventoriedTemplate`,
 `LanguageValidatorDescriptor`, `LanguageValidatorResult`,
 `PreparedValidationDocument`, `PreparedValidationPayload`, and
-`ValidationFileResult`.
+`ValidationFileResult`, among others.
 
 ## Test
 
@@ -108,10 +109,8 @@ Types only: `ConformetryDifference`, `ConformetryDifferenceLanguage`,
 nx run conformetry-interface:vitest
 ```
 
-One test, and it asserts the property that makes this package a leaf: the
-module contributes nothing at runtime, so importing a result type from here
-cannot drag a service or a NestJS module behind it. Exporting one value fails
-it.
+The index test pins the export list, so a new export is a deliberate change,
+and the constants test covers the error classes.
 
 ## License
 
