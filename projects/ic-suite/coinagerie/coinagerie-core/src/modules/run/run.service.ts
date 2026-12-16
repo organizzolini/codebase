@@ -16,12 +16,14 @@ import { Injectable } from "@nestjs/common";
 
 import { VocabularyService } from "../vocabulary/vocabulary.service";
 
-import { CheckService } from "./check.service";
-import { COLLECT_FORMATS } from "./run.constants";
+import { COLLECT_FORMATS, REPORT_MARK } from "./run.constants";
 
 import type {
   BatchArguments,
   BatchVerdict,
+  Change,
+  CheckMode,
+  CheckVerdict,
   CollectEntry,
   CollectMode,
   CollectOptions,
@@ -42,7 +44,6 @@ export class RunService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly checkService: CheckService,
     private readonly comparisonService: ComparisonService,
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
@@ -76,36 +77,6 @@ export class RunService {
     }
   }
 
-  /** Checks or writes, refusing a glossary that cannot be parsed. */
-  private deliver(args: {
-    configuration: ResolvedCoinagerieConfiguration;
-    mode: "check" | "write";
-    words: string[];
-  }): CollectResult {
-    if (args.configuration.outputs.length === 0) {
-      return this.failed(`🪙 Found no glossary destination to ${args.mode}`, {
-        configurationPath: args.configuration.configurationPath,
-      });
-    }
-
-    try {
-      const destinations = args.configuration.outputs;
-      const { words } = args;
-
-      return args.mode === "check"
-        ? this.judged(this.deliveryService.check({ destinations, words }))
-        : this.written(this.deliveryService.write({ destinations, words }));
-    } catch (error: unknown) {
-      if (!(error instanceof MalformedGlossaryError)) {
-        throw error;
-      }
-
-      return this.failed("🪙 Refused a glossary it cannot parse", {
-        reason: error.message,
-      });
-    }
-  }
-
   /** A failed run that says why. */
   private failed(
     message: string,
@@ -126,14 +97,35 @@ export class RunService {
     return { context, level: "error", message };
   }
 
-  /** Judges a check: every destination that disagrees with the code fails the run. */
-  private judged(
-    differences: ReturnType<DeliveryService["check"]>,
-  ): CollectResult {
-    const disagreeing = differences.filter(
-      ({ missing, stale }) => missing.length > 0 || stale.length > 0,
-    );
+  /**
+   * Checks or writes the destinations, keeping what a check found out of
+   * step or a write changed; none without a destination.
+   */
+  private judge(args: {
+    configuration: ResolvedCoinagerieConfiguration;
+    mode: CheckMode;
+    words: string[];
+  }): Change[] | undefined {
+    const destinations = args.configuration.outputs;
+    const { words } = args;
 
+    if (destinations.length === 0) {
+      return undefined;
+    }
+
+    return args.mode === "check"
+      ? this.deliveryService
+          .check({ destinations, words })
+          .filter(
+            ({ missing, stale }) => missing.length > 0 || stale.length > 0,
+          )
+      : this.deliveryService
+          .write({ destinations, words })
+          .filter(({ written }) => written);
+  }
+
+  /** Judges a check: every destination that disagrees with the code fails the run. */
+  private judged(disagreeing: readonly Change[]): CollectResult {
     if (disagreeing.length === 0) {
       return this.succeeded([
         {
@@ -192,6 +184,34 @@ export class RunService {
     };
   }
 
+  /** Refuses the flags, reads the configuration, and collects the words, or reports why it cannot. */
+  private async prepare(
+    options: CollectOptions,
+    workingDirectory: string,
+  ): Promise<
+    | CollectResult
+    | { configuration: ResolvedCoinagerieConfiguration; words: string[] }
+  > {
+    const rejection = this.rejectionOf(options);
+
+    if (rejection !== undefined) {
+      return this.failed("🪙 Rejected the command line", { reason: rejection });
+    }
+
+    const configuration = await this.loadConfiguration(
+      options,
+      workingDirectory,
+    );
+
+    if ("failed" in configuration) {
+      return configuration;
+    }
+
+    const words = await this.collectWords(configuration);
+
+    return "failed" in words ? words : { configuration, words };
+  }
+
   /**
    * The glossary for the vocabulary, every definition empty: the markdown
    * block, or the flat JSON object when `--format json` asks.
@@ -234,36 +254,88 @@ export class RunService {
     return { entries, failed: false, printed: undefined };
   }
 
+  /** The batch's verdict for one project's changes, as the report lines naming them. */
+  private verdictOf(args: {
+    changes: readonly Change[] | undefined;
+    configurationPath: string;
+    mode: CheckMode;
+    workspaceRoot: string;
+  }): CheckVerdict {
+    const { changes, mode, workspaceRoot } = args;
+    const relative = (file: string): string =>
+      path.relative(workspaceRoot, file);
+
+    if (changes === undefined) {
+      return {
+        ok: false,
+        report: `${REPORT_MARK} Found no glossary destination to ${mode}: ${relative(args.configurationPath)}`,
+      };
+    }
+
+    return {
+      ok: mode === "write" || changes.length === 0,
+      report: changes
+        .map(({ missing, path: file, stale }) =>
+          mode === "write"
+            ? `${REPORT_MARK} Wrote the glossary: ${relative(file)}`
+            : `${REPORT_MARK} Found a glossary out of step with the code: ${relative(file)}\n  missing: ${missing.join(", ")}\n  stale: ${stale.join(", ")}`,
+        )
+        .join("\n"),
+    };
+  }
+
   /** A write, saying which files changed. */
-  private written(
-    results: ReturnType<DeliveryService["write"]>,
-  ): CollectResult {
+  private written(changes: readonly Change[]): CollectResult {
     return this.succeeded(
-      results
-        .filter((result) => result.written)
-        .map(({ missing, path: file, stale }) => ({
-          context: { added: missing, deleted: stale, path: file },
-          level: "info",
-          message: "🪙 Wrote the glossary",
-        })),
+      changes.map(({ missing, path: file, stale }) => ({
+        context: { added: missing, deleted: stale, path: file },
+        level: "info",
+        message: "🪙 Wrote the glossary",
+      })),
     );
   }
 
   // 🌎 Public Methods
 
-  /** Judges or rewrites each named project in turn, one verdict apiece. */
+  /**
+   * Judges or rewrites each named project in turn, one verdict apiece. A
+   * project that cannot be run fails with its reason, never throwing.
+   */
   public async batch(args: BatchArguments): Promise<BatchVerdict[]> {
     const verdicts: BatchVerdict[] = [];
+    const { mode, workspaceRoot } = args;
 
     for (const directory of args.directories) {
-      const verdict = await this.checkService.run({
-        directory: path.resolve(args.workspaceRoot, directory),
-        mode: args.mode,
-        projectConfigurationPath: args.projectConfigurationPath,
-        workspaceRoot: args.workspaceRoot,
-      });
+      const root = path.resolve(workspaceRoot, directory);
 
-      verdicts.push({ directory, ...verdict });
+      try {
+        const configuration = await this.configurationService.loadConfiguration(
+          {
+            configurationPath: args.projectConfigurationPath,
+            overrides: {},
+            rootDirectory: root,
+            workingDirectory: root,
+          },
+        );
+        const words = await this.vocabularyService.collect(configuration);
+        const changes = this.judge({ configuration, mode, words });
+
+        verdicts.push({
+          directory,
+          ...this.verdictOf({
+            changes,
+            configurationPath: configuration.configurationPath,
+            mode,
+            workspaceRoot,
+          }),
+        });
+      } catch (error) {
+        verdicts.push({
+          directory,
+          ok: false,
+          report: `${REPORT_MARK} Could not ${mode} ${path.relative(workspaceRoot, root)}: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
     }
 
     return verdicts;
@@ -277,35 +349,41 @@ export class RunService {
     options: CollectOptions,
     workingDirectory: string,
   ): Promise<CollectResult> {
-    const rejection = this.rejectionOf(options);
+    const prepared = await this.prepare(options, workingDirectory);
 
-    if (rejection !== undefined) {
-      return this.failed("🪙 Rejected the command line", { reason: rejection });
+    if ("failed" in prepared) {
+      return prepared;
     }
 
-    const configuration = await this.loadConfiguration(
-      options,
-      workingDirectory,
-    );
-
-    if ("failed" in configuration) {
-      return configuration;
-    }
-
-    const words = await this.collectWords(configuration);
-
-    if ("failed" in words) {
-      return words;
-    }
-
+    const { configuration, words } = prepared;
     const mode = this.selectMode(options);
 
-    return mode === "print"
-      ? {
-          entries: [],
-          failed: false,
-          printed: this.print(words, options.format),
-        }
-      : this.deliver({ configuration, mode, words });
+    if (mode === "print") {
+      return {
+        entries: [],
+        failed: false,
+        printed: this.print(words, options.format),
+      };
+    }
+
+    try {
+      const changes = this.judge({ configuration, mode, words });
+
+      if (changes === undefined) {
+        return this.failed(`🪙 Found no glossary destination to ${mode}`, {
+          configurationPath: configuration.configurationPath,
+        });
+      }
+
+      return mode === "check" ? this.judged(changes) : this.written(changes);
+    } catch (error: unknown) {
+      if (!(error instanceof MalformedGlossaryError)) {
+        throw error;
+      }
+
+      return this.failed("🪙 Refused a glossary it cannot parse", {
+        reason: error.message,
+      });
+    }
   }
 }

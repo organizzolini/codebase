@@ -5,6 +5,7 @@ import { ConfigurationModule } from "@coinagerie/input";
 import {
   ComparisonModule,
   DeliveryModule,
+  DeliveryService,
   JsonModule,
   MarkdownModule,
 } from "@coinagerie/output";
@@ -16,7 +17,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { VocabularyModule } from "../vocabulary/vocabulary.module";
 import { VocabularyService } from "../vocabulary/vocabulary.service";
 
-import { CheckService } from "./check.service";
 import { RunService } from "./run.service";
 
 import type { CollectOptions, CollectResult } from "./run.types";
@@ -32,7 +32,6 @@ const DEPENDENCIES = {
     MarkdownModule,
     VocabularyModule,
   ],
-  providers: [CheckService],
 } satisfies TestingModuleOptions;
 
 const CONFIGURATION = {
@@ -274,6 +273,245 @@ describe(RunService, () => {
       expect(existsSync(path.join(fixture, "GLOSSARY.md"))).toBe(false);
     },
   );
+
+  it("reports a passing check as one info entry", async () => {
+    const { fixture } = await runIn(
+      { ...CONFIGURATION, ...SOURCE },
+      { write: true },
+    );
+
+    const checked = await service.collect(
+      { check: true, config: "coinagerie.config.ts" },
+      fixture,
+    );
+
+    expect(checked.entries).toStrictEqual([
+      {
+        context: undefined,
+        level: "info",
+        message: "✅ Found every glossary in step with the code",
+      },
+    ]);
+  });
+
+  it("names each glossary out of step with the code, with its words", async () => {
+    const { fixture, result } = await runIn(
+      { ...CONFIGURATION, ...SOURCE },
+      { check: true },
+    );
+
+    expect(result.entries).toStrictEqual([
+      {
+        context: {
+          missing: ["answer", "main", "value"],
+          path: path.join(fixture, "GLOSSARY.md"),
+          stale: [],
+        },
+        level: "error",
+        message: "🪙 Found a glossary out of step with the code",
+      },
+    ]);
+  });
+
+  it("names only the glossaries a write changed", async () => {
+    const { fixture, result } = await runIn(
+      { ...CONFIGURATION, ...SOURCE },
+      { write: true },
+    );
+    const again = await service.collect(
+      { config: "coinagerie.config.ts", write: true },
+      fixture,
+    );
+
+    expect(result.entries).toStrictEqual([
+      {
+        context: {
+          added: ["answer", "main", "value"],
+          deleted: [],
+          path: path.join(fixture, "GLOSSARY.md"),
+        },
+        level: "info",
+        message: "🪙 Wrote the glossary",
+      },
+    ]);
+    expect(again.entries).toStrictEqual([]);
+  });
+
+  it("names the configuration when a check has no destination", async () => {
+    const { fixture, result } = await runIn(
+      { ...EMPTY_CONFIGURATION, ...SOURCE },
+      { check: true },
+    );
+
+    expect(result.entries).toStrictEqual([
+      {
+        context: {
+          configurationPath: path.join(fixture, "coinagerie.config.ts"),
+        },
+        level: "error",
+        message: "🪙 Found no glossary destination to check",
+      },
+    ]);
+  });
+
+  it("answers the batch with the verdicts the host prints as JSON", async () => {
+    expect.hasAssertions();
+
+    const root = createFileTree(
+      {
+        "a/coinagerie.config.ts": CONFIGURATION["coinagerie.config.ts"],
+        "a/main.ts": SOURCE["main.ts"],
+        "b/coinagerie.config.ts": EMPTY_CONFIGURATION["coinagerie.config.ts"],
+        "b/main.ts": SOURCE["main.ts"],
+      },
+      { git: true, label: "batch" },
+    );
+    const base = {
+      directories: ["a", "b"],
+      projectConfigurationPath: "coinagerie.config.ts",
+      workspaceRoot: root,
+    };
+
+    const checked = await service.batch({ ...base, mode: "check" });
+    const written = await service.batch({ ...base, mode: "write" });
+    const rewritten = await service.batch({ ...base, mode: "write" });
+
+    expect(JSON.stringify(checked)).toBe(
+      JSON.stringify([
+        {
+          directory: "a",
+          ok: false,
+          report:
+            "🪙 Found a glossary out of step with the code: a/GLOSSARY.md\n  missing: answer, main, value\n  stale: ",
+        },
+        {
+          directory: "b",
+          ok: false,
+          report:
+            "🪙 Found no glossary destination to check: b/coinagerie.config.ts",
+        },
+      ]),
+    );
+    expect(written).toStrictEqual([
+      {
+        directory: "a",
+        ok: true,
+        report: "🪙 Wrote the glossary: a/GLOSSARY.md",
+      },
+      {
+        directory: "b",
+        ok: false,
+        report:
+          "🪙 Found no glossary destination to write: b/coinagerie.config.ts",
+      },
+    ]);
+    expect(rewritten.map(({ report }) => report)).toStrictEqual([
+      "",
+      "🪙 Found no glossary destination to write: b/coinagerie.config.ts",
+    ]);
+  });
+
+  it("loads each project's configuration from its own directory", async () => {
+    expect.hasAssertions();
+
+    const root = createFileTree(
+      {
+        "a/coinagerie.config.ts": CONFIGURATION["coinagerie.config.ts"],
+        "a/GLOSSARY.md":
+          "<!-- coinagerie:start -->\n- **answer**:\n- **main**:\n- **old**:\n<!-- coinagerie:end -->\n",
+        "a/main.ts": SOURCE["main.ts"],
+      },
+      { git: true, label: "batch" },
+    );
+
+    const verdicts = await service.batch({
+      directories: [path.join(root, "a")],
+      mode: "check",
+      projectConfigurationPath: "coinagerie.config.ts",
+      workspaceRoot: root,
+    });
+
+    expect(verdicts).toStrictEqual([
+      {
+        directory: path.join(root, "a"),
+        ok: false,
+        report:
+          "🪙 Found a glossary out of step with the code: a/GLOSSARY.md\n  missing: value\n  stale: old",
+      },
+    ]);
+  });
+
+  it.each([
+    [
+      "collecting the words",
+      () =>
+        vi
+          .spyOn(VocabularyService.prototype, "collect")
+          .mockRejectedValue(new Error("boom")),
+      "boom",
+    ],
+    [
+      "checking a glossary",
+      () =>
+        vi.spyOn(DeliveryService.prototype, "check").mockImplementation(() => {
+          throw new Error("boom");
+        }),
+      "boom",
+    ],
+    [
+      "a fault that is not an error",
+      () =>
+        vi
+          .spyOn(VocabularyService.prototype, "collect")
+          .mockRejectedValue("plain"),
+      "plain",
+    ],
+  ])(
+    "fails one project, not the batch, when %s throws",
+    async (_case, breakIt, reason) => {
+      expect.hasAssertions();
+
+      const root = createFileTree(
+        {
+          "a/coinagerie.config.ts": CONFIGURATION["coinagerie.config.ts"],
+          "a/main.ts": SOURCE["main.ts"],
+        },
+        { git: true, label: "batch" },
+      );
+      breakIt();
+
+      const verdicts = await service.batch({
+        directories: ["a", "a"],
+        mode: "check",
+        projectConfigurationPath: "coinagerie.config.ts",
+        workspaceRoot: root,
+      });
+
+      expect(verdicts.map(({ ok }) => ok)).toStrictEqual([false, false]);
+      expect(verdicts.at(0)?.report).toBe(`🪙 Could not check a: ${reason}`);
+    },
+  );
+
+  it("fails a project whose configuration is missing, naming the directory", async () => {
+    expect.hasAssertions();
+
+    const root = createFileTree(
+      { "p/main.ts": SOURCE["main.ts"] },
+      { git: true, label: "batch" },
+    );
+
+    const [verdict] = await service.batch({
+      directories: ["p"],
+      mode: "write",
+      projectConfigurationPath: "missing.config.ts",
+      workspaceRoot: root,
+    });
+
+    expect(verdict?.ok).toBe(false);
+    expect(verdict?.report).toMatch(
+      /^🪙 Could not write p: .*missing\.config\.ts/u,
+    );
+  });
 
   it("judges each directory in turn, naming each verdict by the directory asked for", async () => {
     expect.hasAssertions();
