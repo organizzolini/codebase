@@ -48,6 +48,12 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   union: 0,
 };
 
+/** The aggregate a measure uses inside a During period, by slug. */
+export const PERIOD_AGGREGATES: Readonly<Record<string, AggregateKind>> = {
+  "covered-duration": "clipped-union",
+  duration: "clipped-sum",
+};
+
 /** What an operator makes of its operands; a none operand or a zero divisor makes none. */
 export const OPERATORS: Readonly<
   Record<

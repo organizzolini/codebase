@@ -6,6 +6,7 @@ import {
   facet,
   facetValue,
 } from "../../../../../../../../testing/calendar/calendar-builders";
+import { setViewportWidth } from "../../../../../../../../testing/viewport";
 import { ALL_TAGS_FIELD } from "../../../group-strip/components/event-group-model/event-group-fields.constants";
 import { findFacets } from "../data-api/events-api.utilities";
 
@@ -87,12 +88,30 @@ describe("calendar search", () => {
       );
     });
 
-    it("keeps the metrics, comparison, all-day state and folded strips out of what decides a reload", () => {
+    it("keys a link with no layout on the one its width opens on, and a link with a layout on its own", () => {
+      setViewportWidth(1280);
+      const desktop = getCalendarReloadKey({ "layout.date": "2026-03-01" });
+
+      setViewportWidth(375);
+
+      expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
+        desktop,
+      );
+
+      const phone = getCalendarReloadKey({ layout: "week" });
+
+      setViewportWidth(1280);
+
+      expect(getCalendarReloadKey({ layout: "week" })).toBe(phone);
+    });
+
+    it("keeps the metrics, comparison, all-day state, open groups and folded strips out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
           fold: "select",
           "layout.ad": "c",
           "layout.compare": true,
+          open: ["/0:Body"],
           "select.metrics": ["SPANS"],
         }),
       ).toBe(getCalendarReloadKey({}));
@@ -386,6 +405,10 @@ describe("calendar search", () => {
           "end-day",
           "end-weekday",
           "end-hour",
+          "during-year",
+          "during-month",
+          "during-week",
+          "during-day",
           "duration",
         ]);
         expect(
@@ -410,6 +433,15 @@ describe("calendar search", () => {
 
       it("describes a derived root the page has no period for, with no edge", () => {
         expect(fieldOf("duration").edge).toBeUndefined();
+      });
+
+      it("names a period a During group covers, nested beneath During", () => {
+        expect(fieldOf("during-month")).toMatchObject({
+          description: "The months an event covers",
+          edge: "during",
+          label: "During / Month",
+          menuLabel: "Month",
+        });
       });
 
       it("names a period of the start and of the end, nested beneath their edge", () => {

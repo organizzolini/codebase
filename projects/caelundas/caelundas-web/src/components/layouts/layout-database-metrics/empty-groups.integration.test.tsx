@@ -40,7 +40,7 @@ describe("empty groups", () => {
   it("draws a bar for every group, empty ones too", async () => {
     await renderCalendarRoute(
       `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events`,
-      { api: { emptyGroups: true } },
+      { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
     await waitFor(() => {
@@ -58,7 +58,7 @@ describe("empty groups", () => {
   it("ignores the removed hideEmpty parameter of an old link, drawing every bar", async () => {
     await renderCalendarRoute(
       `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events&hideEmpty=true`,
-      { api: { emptyGroups: true } },
+      { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
     await waitFor(() => {
@@ -76,10 +76,14 @@ describe("empty groups", () => {
   it("shows every subtotal card on the totals, empty ones too", async () => {
     await renderCalendarRoute(
       `/?layout=totals&layout.date=2026-03-04&group=${GROUP}&hideEmpty=true`,
-      { api: { emptyGroups: true } },
+      { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
-    const events = await screen.findByRole("article", { name: "Events" });
+    const events = await screen.findByRole(
+      "article",
+      { name: "Events" },
+      BUILDER_WAIT,
+    );
 
     await waitFor(() => {
       expect(hasText("Zero", events)).toBe(true);

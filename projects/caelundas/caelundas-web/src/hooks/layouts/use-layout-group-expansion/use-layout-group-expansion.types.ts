@@ -1,5 +1,14 @@
 import type { Dispatch } from "react";
 
+// 🏷️ Types
+/**
+ * An Expand all: its levels and a serial.
+ */
+export interface ExpansionRequest {
+  levels: readonly number[];
+  serial: number;
+}
+
 /**
  * Every change to the shared state.
  */
@@ -14,7 +23,20 @@ export type LayoutGroupsAction =
        * The group's name, kept while it is open, so the Group strip can list it.
        */
       picked?: PickedGroup | undefined;
+      /**
+       * Where the group opens, as `toPlace` names it; everywhere when absent.
+       */
+      place?: string | undefined;
       type: "toggle";
+    }
+  | {
+      /**
+       * Whether only places with no choice of their own change.
+       */
+      isFilling?: boolean | undefined;
+      isOpen: boolean;
+      places: readonly string[];
+      type: "place";
     }
   | {
       base?: ReadonlySet<string> | undefined;
@@ -22,7 +44,10 @@ export type LayoutGroupsAction =
        * The groups to open, the one picked last.
        */
       ids: readonly string[];
-      picked: PickedGroup;
+      /**
+       * Named for the Group strip when a click opened them; absent when a read did.
+       */
+      picked?: PickedGroup | undefined;
       type: "open";
     }
   | {
@@ -36,36 +61,34 @@ export type LayoutGroupsAction =
       type: "expand-all";
     }
   | {
-      firstPath: readonly string[];
       groupIds: readonly string[];
       groupLevels: readonly number[];
       type: "register";
     }
   | {
-      firstPath: readonly string[];
       groupIds: readonly string[];
       groupLevels: readonly number[];
       type: "reset";
     }
-  | { listId: string; shown: number; type: "more" };
+  | { ids: readonly string[]; type: "prune" };
 
 /**
- * What the toolbar and layouts share: open groups and list loading.
+ * What the toolbar and layouts share: open groups.
  */
 export interface LayoutGroupsState {
   /**
-   * The groups whose contents show; the rest show only their headers.
+   * The groups whose contents show, everywhere or in one place (see `toPlace`).
    */
   expanded: ReadonlySet<string>;
+  /**
+   * The last Expand all asked for; each ask has another serial.
+   */
+  expansion: ExpansionRequest | null;
   groupIds: readonly string[];
   /**
    * The level of each group id, in the ids' order.
    */
   groupLevels: readonly number[];
-  /**
-   * How far a list has been loaded by its own Show more row, by the list's id.
-   */
-  limits: ReadonlyMap<string, number>;
   /**
    * The groups opened by name, in the order they were, while they stay open.
    */
@@ -105,7 +128,6 @@ export interface LayoutGroupsValue {
   state: LayoutGroupsState;
 }
 
-// 🏷️ Types
 /**
  * A group opened by clicking it, named for the Group strip.
  */
@@ -120,7 +142,7 @@ export interface PickedGroup {
  */
 export interface UseLayoutGroupExpansionResult {
   /**
-   * Which groups are open and how far each list has loaded, with what to do to them; one object until the state changes.
+   * Which groups are open, with what to do to them; one object until the state changes.
    */
   groups: LayoutGroupsValue;
 }

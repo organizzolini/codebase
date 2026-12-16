@@ -2,6 +2,94 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.0](https://github.com/organizzolini/codebase/compare/v6.42.2...v6.43.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ show layout date groups and group by days covered ([#3263](https://github.com/organizzolini/codebase/issues/3263)) ([d4e5f70](https://github.com/organizzolini/codebase/commit/d4e5f706ca385e2b0b2a5e265ebfe19cde30233a)), closes [#3239](https://github.com/organizzolini/codebase/issues/3239) [#3238](https://github.com/organizzolini/codebase/issues/3238) [#3240](https://github.com/organizzolini/codebase/issues/3240) [#3241](https://github.com/organizzolini/codebase/issues/3241) [#3242](https://github.com/organizzolini/codebase/issues/3242) [#3243](https://github.com/organizzolini/codebase/issues/3243) [#3244](https://github.com/organizzolini/codebase/issues/3244) [#3245](https://github.com/organizzolini/codebase/issues/3245) [#3246](https://github.com/organizzolini/codebase/issues/3246)
+* **inference,sempientor:** ✨ share the resumable graph-run helper from inference ([#3194](https://github.com/organizzolini/codebase/issues/3194)) ([dc1a56f](https://github.com/organizzolini/codebase/commit/dc1a56fbe9897bc20dc3e57cb50ce1be8ecf4cf7)), closes [#3193](https://github.com/organizzolini/codebase/issues/3193) [organizzolini/codebase#3192](https://github.com/organizzolini/codebase/issues/3192) [#3101](https://github.com/organizzolini/codebase/issues/3101)
+* **sempientor,configuration:** ✨ rank every composed word on a simpler schema ([#3192](https://github.com/organizzolini/codebase/issues/3192)) ([6ee235f](https://github.com/organizzolini/codebase/commit/6ee235f3685256fa94b15d83eab643a9e83ebe35)), closes [#3101](https://github.com/organizzolini/codebase/issues/3101) [#3100](https://github.com/organizzolini/codebase/issues/3100)
+
+### 🐛 Bug Fixes
+
+* **affirmancy:** 🐛 keep a card's affirmations from repeating each other ([#3226](https://github.com/organizzolini/codebase/issues/3226)) ([74785ba](https://github.com/organizzolini/codebase/commit/74785ba4a2f77e3a78bba13ee8e65ef53c6b233d)), closes [#3225](https://github.com/organizzolini/codebase/issues/3225) [#3040](https://github.com/organizzolini/codebase/issues/3040) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from reading groups one level at a time ([#3247](https://github.com/organizzolini/codebase/issues/3247)) ([090f1ce](https://github.com/organizzolini/codebase/commit/090f1cea192383d5fb9a2bd1fc22efba02cb044d)), closes [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3237](https://github.com/organizzolini/codebase/issues/3237) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3196](https://github.com/organizzolini/codebase/issues/3196) [#3224](https://github.com/organizzolini/codebase/issues/3224) [#3198](https://github.com/organizzolini/codebase/issues/3198) [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3236](https://github.com/organizzolini/codebase/issues/3236) [#3237](https://github.com/organizzolini/codebase/issues/3237)
+
+## [6.42.2](https://github.com/organizzolini/codebase/compare/v6.42.1...v6.42.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 draw the charts in production builds ([#3237](https://github.com/organizzolini/codebase/issues/3237)) ([40c9f4a](https://github.com/organizzolini/codebase/commit/40c9f4a317f3977c0b5ae159a9d25e98049ceadc)), closes [#3235](https://github.com/organizzolini/codebase/issues/3235)
+
+## [6.42.1](https://github.com/organizzolini/codebase/compare/v6.42.0...v6.42.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 name previous-only groups as the event tree does ([#3236](https://github.com/organizzolini/codebase/issues/3236)) ([23de006](https://github.com/organizzolini/codebase/commit/23de0067e3637e839b58ce52c0358d051b399e65)), closes [#3229](https://github.com/organizzolini/codebase/issues/3229) [#3224](https://github.com/organizzolini/codebase/issues/3224) [#3227](https://github.com/organizzolini/codebase/issues/3227)
+
+## [6.42.0](https://github.com/organizzolini/codebase/compare/v6.41.1...v6.42.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the whole-tree group fields from the API ([#3224](https://github.com/organizzolini/codebase/issues/3224)) ([49b9c7f](https://github.com/organizzolini/codebase/commit/49b9c7f68a1ebd7920d5e538eede9371628569f5)), closes [#3134](https://github.com/organizzolini/codebase/issues/3134) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3196](https://github.com/organizzolini/codebase/issues/3196)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 delete gone facts with an anti-join ([#3230](https://github.com/organizzolini/codebase/issues/3230)) ([bf65b19](https://github.com/organizzolini/codebase/commit/bf65b1979dd91c9a58e017d899d7b77d959a2211)), closes [#3218](https://github.com/organizzolini/codebase/issues/3218) [#3228](https://github.com/organizzolini/codebase/issues/3228)
+* **persistence:** 🐛 hash the nullable keys a database merge matches on ([#3232](https://github.com/organizzolini/codebase/issues/3232)) ([8481240](https://github.com/organizzolini/codebase/commit/848124024f4b800df58594bb961378ed231bf4c0)), closes [#3231](https://github.com/organizzolini/codebase/issues/3231)
+
+## [6.41.1](https://github.com/organizzolini/codebase/compare/v6.41.0...v6.41.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 rename the filters' period to date where it never ran ([#3221](https://github.com/organizzolini/codebase/issues/3221)) ([b513380](https://github.com/organizzolini/codebase/commit/b5133800379d3405985c9f1e385081ab339aa59a)), closes [#3220](https://github.com/organizzolini/codebase/issues/3220)
+
+### 📦 Build System
+
+* **infrastructure:** 📦️ allow claude haiku 5.5 in the openrouter guardrail ([#3223](https://github.com/organizzolini/codebase/issues/3223)) ([e5910d2](https://github.com/organizzolini/codebase/commit/e5910d27f70d5b59fb5c68dfedc8cb0b0185db9c)), closes [#3222](https://github.com/organizzolini/codebase/issues/3222) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+## [6.41.0](https://github.com/organizzolini/codebase/compare/v6.40.0...v6.41.0) (2026-12-15)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ write distinct affirmations with a facet plan and a distinctness pass ([#3040](https://github.com/organizzolini/codebase/issues/3040)) ([2a808c4](https://github.com/organizzolini/codebase/commit/2a808c44b5df17ff4d6ef99566719676d00ef763)), closes [#2852](https://github.com/organizzolini/codebase/issues/2852) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#2853](https://github.com/organizzolini/codebase/issues/2853) [#2854](https://github.com/organizzolini/codebase/issues/2854) [#2855](https://github.com/organizzolini/codebase/issues/2855) [#2856](https://github.com/organizzolini/codebase/issues/2856) [#2857](https://github.com/organizzolini/codebase/issues/2857) [#2858](https://github.com/organizzolini/codebase/issues/2858) [#2859](https://github.com/organizzolini/codebase/issues/2859) [#2860](https://github.com/organizzolini/codebase/issues/2860)
+
+## [6.40.0](https://github.com/organizzolini/codebase/compare/v6.39.0...v6.40.0) (2026-12-15)
+
+### ✨ Features
+
+* **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/issues/3198)) ([e323a01](https://github.com/organizzolini/codebase/commit/e323a015316df88ccee0d6146b6abf449f97de38)), closes [#3197](https://github.com/organizzolini/codebase/issues/3197) [#3199](https://github.com/organizzolini/codebase/issues/3199) [#3200](https://github.com/organizzolini/codebase/issues/3200)
+
+## [6.39.0](https://github.com/organizzolini/codebase/compare/v6.38.5...v6.39.0) (2026-12-15)
+
+### ✨ Features
+
+* **caelundas:** ✨ load every layout's groups one level at a time ([#3196](https://github.com/organizzolini/codebase/issues/3196)) ([8e6d926](https://github.com/organizzolini/codebase/commit/8e6d9262fcf7d26bd806a66442e274049eef4941)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185) [#3138](https://github.com/organizzolini/codebase/issues/3138) [#3134](https://github.com/organizzolini/codebase/issues/3134) [#3121](https://github.com/organizzolini/codebase/issues/3121) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3134](https://github.com/organizzolini/codebase/issues/3134)
+
+### 📝 Documentation
+
+* **documentation,caelundas:** 📝 record the hook rules shipping lessons ([#3191](https://github.com/organizzolini/codebase/issues/3191)) ([dbcba23](https://github.com/organizzolini/codebase/commit/dbcba23957c9e22cf112101c9135eb7176923d10)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3190](https://github.com/organizzolini/codebase/issues/3190) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185) [#3042](https://github.com/organizzolini/codebase/issues/3042)
+
+## [6.38.5](https://github.com/organizzolini/codebase/compare/v6.38.4...v6.38.5) (2026-12-14)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ name the hooks the [#3042](https://github.com/organizzolini/codebase/issues/3042) review flagged ([#3185](https://github.com/organizzolini/codebase/issues/3185)) ([258f60e](https://github.com/organizzolini/codebase/commit/258f60e72c9f6e092e7b65cc9296d50f5c662011)), closes [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3184](https://github.com/organizzolini/codebase/issues/3184)
+
+## [6.38.4](https://github.com/organizzolini/codebase/compare/v6.38.3...v6.38.4) (2026-12-14)
+
+### 📝 Documentation
+
+* **documentation:** 📝 add ACCESSIBILITY.md ([#3181](https://github.com/organizzolini/codebase/issues/3181)) ([b7dadca](https://github.com/organizzolini/codebase/commit/b7dadcadd758038755852cd6e9438998caee1113)), closes [#3182](https://github.com/organizzolini/codebase/issues/3182)
+* **documentation:** 📝 name the accessibility owner left as a template placeholder ([#3187](https://github.com/organizzolini/codebase/issues/3187)) ([a591252](https://github.com/organizzolini/codebase/commit/a591252d282d7641d2d1e6cd581f7985291e9ce8)), closes [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3186](https://github.com/organizzolini/codebase/issues/3186) [#3181](https://github.com/organizzolini/codebase/issues/3181) [#3183](https://github.com/organizzolini/codebase/issues/3183) [#3185](https://github.com/organizzolini/codebase/issues/3185)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ finish the hook rules the layouts rebuild deferred ([#3183](https://github.com/organizzolini/codebase/issues/3183)) ([3584997](https://github.com/organizzolini/codebase/commit/3584997773740cc0459e305d2c98db9f36a8149c)), closes [#3042](https://github.com/organizzolini/codebase/issues/3042) [#3086](https://github.com/organizzolini/codebase/issues/3086) [#3099](https://github.com/organizzolini/codebase/issues/3099) [#3043](https://github.com/organizzolini/codebase/issues/3043) [#3046](https://github.com/organizzolini/codebase/issues/3046)
+
 ## [6.38.3](https://github.com/organizzolini/codebase/compare/v6.38.2...v6.38.3) (2026-12-13)
 
 ### 🐛 Bug Fixes

@@ -17,9 +17,6 @@ const ARPABET_PHONE = new RegExp(
 /** The language whose word rows a dictionary entry can match. */
 export const BACKFILL_LANGUAGE = "en";
 
-/** Prefixes each backfill checkpoint name, apart from ingestion's file-and-size names. */
-export const BACKFILL_CHECKPOINT_PREFIX = "pronunciation-dictionary:";
-
 /** A run that has written nothing, which batches add up from. */
 export const EMPTY_BACKFILL_SUMMARY = {
   entriesRead: 0,

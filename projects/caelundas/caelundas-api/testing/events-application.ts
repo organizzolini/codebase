@@ -17,6 +17,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
 import { FilteringModule } from "../src/modules/filtering/filtering.module";
+import { GroupPagesModule } from "../src/modules/group-pages/group-pages.module";
 import { GroupingModule } from "../src/modules/grouping/grouping.module";
 import { LayoutsModule } from "../src/modules/layouts/layouts.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
@@ -383,6 +384,7 @@ export async function startEventsApplication(): Promise<EventsApplication> {
       EventsModule,
       FilteringModule,
       GroupingModule,
+      GroupPagesModule,
       LayoutsModule,
       MetricsModule,
       ViewsModule,

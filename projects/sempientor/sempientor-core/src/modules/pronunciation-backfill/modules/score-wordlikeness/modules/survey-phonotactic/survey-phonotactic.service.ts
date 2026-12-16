@@ -4,10 +4,8 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   BATCH_SIZE,
-  CANDIDATES_SQL,
-  OCCUPANCY_COUNTS_SQL,
   SURVEY_MARKER,
-} from "../../../../../cluster-affix-senses/modules/compose-candidates/compose-candidates.constants";
+} from "../../../../../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 import {
   LEARN_LANGUAGE,
   PAGE_SIZE,
@@ -17,7 +15,9 @@ import { ScoreWordlikenessService } from "../../score-wordlikeness.service";
 import {
   OCCUPANTS_SQL,
   PAIRS_SQL,
-  PHONOTACTIC_OCCUPANCIES_SQL,
+  PHONOTACTIC_COUNTS_SQL,
+  PHONOTACTIC_GAPS_SQL,
+  PHONOTACTIC_PRUNE_SQL,
   PHONOTACTIC_SURVEY_KIND,
   PHONOTACTIC_SURVEY_SQL,
   SEGMENTS_SQL,
@@ -28,11 +28,13 @@ import {
   groupOccupants,
   onlyRow,
   rankSequences,
+  wordOf,
 } from "./survey-phonotactic.utilities";
 
 import type {
   Inventory,
   OccupantRow,
+  PhonotacticGapRow,
   SurveyPhonotacticInput,
   SurveyPhonotacticSummary,
 } from "./survey-phonotactic.types";
@@ -59,47 +61,36 @@ export class SurveyPhonotacticService {
 
   // 🔏 Private Methods
 
-  /** Adds the forms the survey lacks, in batches, and returns how many it added. */
-  private async insertForms(
+  /**
+   * Writes gap rows in batches, relinks those whose word or score changed,
+   * prunes the rest; returns how many it inserted.
+   */
+  private async insertGaps(
     manager: EntityManager,
     surveyId: string,
-    forms: readonly string[],
+    rows: readonly PhonotacticGapRow[],
   ): Promise<number> {
     let created = 0;
 
-    for (let start = 0; start < forms.length; start += BATCH_SIZE) {
-      const added = await manager.query<{ id: string }[]>(CANDIDATES_SQL, [
-        surveyId,
-        forms.slice(start, start + BATCH_SIZE),
-      ]);
-
-      created += added.length;
-    }
-
-    return created;
-  }
-
-  /** Links the forms to the words pronounced as them, in batches, and returns how many links it added. */
-  private async linkOccupants(
-    manager: EntityManager,
-    surveyId: string,
-    links: readonly [form: string, wordId: string][],
-  ): Promise<number> {
-    let created = 0;
-
-    for (let start = 0; start < links.length; start += BATCH_SIZE) {
-      const batch = links.slice(start, start + BATCH_SIZE);
-      const added = await manager.query<{ id: string }[]>(
-        PHONOTACTIC_OCCUPANCIES_SQL,
+    for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+      const batch = rows.slice(start, start + BATCH_SIZE);
+      const written = await manager.query<{ inserted: boolean }[]>(
+        PHONOTACTIC_GAPS_SQL,
         [
           surveyId,
-          batch.map(([form]) => form),
-          batch.map(([, wordId]) => wordId),
+          batch.map(({ form }) => form),
+          batch.map(({ score }) => score),
+          batch.map(({ wordId }) => wordId),
         ],
       );
 
-      created += added.length;
+      created += written.filter(({ inserted }) => inserted).length;
     }
+
+    await manager.query(PHONOTACTIC_PRUNE_SQL, [
+      surveyId,
+      rows.map(({ form }) => form),
+    ]);
 
     return created;
   }
@@ -168,33 +159,29 @@ export class SurveyPhonotacticService {
         ]),
         "The survey upsert returned no row",
       );
-      const forms = [...attested, ...gaps.map(({ form }) => form)];
-      const attestedForms = new Set(attested);
-      const created = await this.insertForms(manager, surveyId, forms);
-      const occupanciesCreated = await this.linkOccupants(
-        manager,
-        surveyId,
-        [...occupants]
-          .filter(([form]) => attestedForms.has(form))
-          .flatMap(([form, wordIds]) =>
-            wordIds.map((wordId): [string, string] => [form, wordId]),
-          ),
-      );
+      const rows: PhonotacticGapRow[] = [
+        ...attested.map(({ form, score }) => ({
+          form,
+          score,
+          wordId: wordOf(occupants.get(form)),
+        })),
+        ...gaps.map(({ form, score }) => ({ form, score, wordId: null })),
+      ];
+      const created = await this.insertGaps(manager, surveyId, rows);
       const { gap, occupied } = onlyRow(
         await manager.query<{ gap: number; occupied: number }[]>(
-          OCCUPANCY_COUNTS_SQL,
+          PHONOTACTIC_COUNTS_SQL,
           [surveyId],
         ),
-        "The occupancy count returned no row",
+        "The gap count returned no row",
       );
 
       return {
-        candidatesCreated: created,
-        candidatesExisting: forms.length - created,
-        candidatesGap: gap,
-        candidatesOccupied: occupied,
+        coinagesCreated: created,
+        coinagesExisting: rows.length - created,
+        coinagesGap: gap,
+        coinagesOccupied: occupied,
         gaps,
-        occupanciesCreated,
         occupantsSkipped: skipped,
         sequencesAttested: attested.length,
         sequencesEnumerated: enumerated,

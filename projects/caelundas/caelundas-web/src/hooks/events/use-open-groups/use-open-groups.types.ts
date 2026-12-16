@@ -1,3 +1,4 @@
+import type { CalendarCardBox } from "../../../components/event-groups/event-group-calendar/event-group-calendar.types";
 import type { CSSProperties } from "react";
 
 // 🏷️ Types
@@ -7,19 +8,23 @@ import type { CSSProperties } from "react";
  */
 export interface UseOpenGroupsResult {
   /**
-   * A card's classes: a pill when closed; open, a row-wide box.
+   * A calendar card's tint: open, or filling a subgroup's time.
    */
-  getCardClassName: (isOpen: boolean, nested: boolean) => string;
+  getCalendarCardStyle: (
+    isOpen: boolean,
+    color: string | undefined,
+    box?: CalendarCardBox,
+  ) => CSSProperties;
+  /**
+   * A card's classes: a pill, a row-wide box, or its time.
+   */
+  getCardClassName: (
+    isOpen: boolean,
+    nested: boolean,
+    box?: CalendarCardBox,
+  ) => string;
   /**
    * The tint of an open card in its group's color.
    */
   getCardStyle: (color: null | string) => CSSProperties;
-  /**
-   * The ids open to start with: the one asked.
-   */
-  getInitialOpen: (id: string | undefined) => Set<string>;
-  /**
-   * The open ids with one more opened, or closed again.
-   */
-  toggleOpen: (open: ReadonlySet<string>, id: string) => Set<string>;
 }

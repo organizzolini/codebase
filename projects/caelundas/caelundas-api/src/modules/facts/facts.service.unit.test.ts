@@ -155,6 +155,7 @@ describe(FactsService, () => {
     [DATE_RULE, [], null],
     [DATE_RULE, [{ field: "month" }], "month"],
     [DATE_RULE, [{ field: "tag:x" }], undefined],
+    [DATE_RULE, [{ field: "during-month" }], undefined],
     [DATE_RULE, [{ field: "month" }, { field: "day" }], undefined],
     [null, [], undefined],
     [{ ...DATE_RULE, combinator: "or" }, [], undefined],

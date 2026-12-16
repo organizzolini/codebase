@@ -128,17 +128,22 @@ largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.co
 
 #### Which instants are stored
 
-Every instant is stored, including the ones a span starts or ends on: forming and
+Every instant is stored. An instant a span of its family starts or ends on is
+tagged `Temporality / Perfective / Boundary`, as is every station: forming and
 dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
-ending, the points of the year, the twilight boundaries and the stations. Each is
-tagged as what it is, so a view can keep the spans, the instants, or both; a
-station is filed under `Planetary / Direction / Station` as `Retrograde` or
-`Prograde`.
+ending, the points of the year, the twilight boundaries and the stations. The
+spans show those periods, so the built-in views leave the tag out, and All Events
+keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
+other instants no span replaces stay visible. A station is filed under
+`Planetary / Direction / Station` as `Retrograde` or `Prograde`, beside the
+`Boundary` tag.
 
 The run writes as it goes: each local day's perfective events are stored as the
-day is detected, then the progressive events in chunks of 100, and the read model
-is refreshed once at the end. A run that fails part way keeps what it wrote, and a
-re-run updates those rows in place.
+day is detected, then the progressive events in chunks of 100. The boundary
+moments are then stored again with the tag, and the read model is refreshed once
+at the end. A run that fails part way keeps what it wrote, and a re-run updates
+those rows in place, so a re-run is also how existing rows gain the tag. Nothing is
+deleted.
 
 Mars has no greatest elongation, because it reaches 180° from the Sun. Its
 apparition runs from its rise in the morning sky, widening from the Sun to

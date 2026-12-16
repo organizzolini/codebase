@@ -1,19 +1,12 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { lexiconEntrySchema } from "./ingestion.constants";
 import type { z } from "zod";
 
-/** One lexicon stream and the name its checkpoint is kept under. */
-export interface IngestionInput {
-  /** Lines per transaction; defaults to the batch size constant. */
+/** What `ingestFile` can be told besides the file. */
+export interface IngestionOptions {
+  /** Lines per transaction; defaults to the graph runs line batch size. */
   readonly batchSize?: number;
-
-  /** Names the stream, so a rerun finds its checkpoint; a new snapshot needs a new name. */
-  readonly identity: string;
-
-  /** The stream's bytes or text, split into lines by the service. */
-  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */
@@ -21,7 +14,7 @@ export interface IngestionSummary {
   /** Valid English entries mapped and written. */
   readonly entriesRead: number;
 
-  /** Lines of the stream the run read after the resume point. */
+  /** Lines of the file the run read after the resume point. */
   readonly linesRead: number;
 
   /** Lines that were not valid entries, skipped. */
@@ -33,7 +26,7 @@ export interface IngestionSummary {
   /** Pronunciation rows upserted. */
   readonly pronunciationsWritten: number;
 
-  /** Lines the committed batches of an earlier run already covered, skipped. */
+  /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
 
   /** Sense rows upserted. */

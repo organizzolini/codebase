@@ -1,5 +1,8 @@
+import { useEffect } from "react";
+
 import { useLayoutGroupExpansion } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion";
 import { LayoutGroupsContext } from "../../../../../hooks/layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
+import { keepOpenGroups } from "../../../../querying/query-bar/components/query-data/components/data-search/open-groups.utilities";
 
 import type { ReactNode } from "react";
 
@@ -9,6 +12,10 @@ import type { ReactNode } from "react";
 export interface LayoutGroupsProviderProperties {
   children?: ReactNode;
   className?: string;
+  /** Writes the open groups back after a user changes them. */
+  onOpenChange?: (open: readonly string[]) => void;
+  /** The groups the link holds open, read once when the provider mounts. */
+  open?: readonly string[];
 }
 
 // 🧩 Component
@@ -19,10 +26,19 @@ export interface LayoutGroupsProviderProperties {
 export function LayoutGroupsProvider(
   properties: Readonly<LayoutGroupsProviderProperties>,
 ): ReactNode {
-  const { children, className } = properties;
+  const { children, className, onOpenChange, open } = properties;
 
   // 🪝 Hooks
-  const { groups } = useLayoutGroupExpansion();
+  // A child whose parent the link does not hold open is never seeded.
+  const { groups } = useLayoutGroupExpansion(keepOpenGroups(open ?? []));
+  const { state } = groups;
+
+  useEffect(() => {
+    // Only a user's change is written: a reset clears the state without touching the link.
+    if (state.touched) {
+      onOpenChange?.([...state.expanded]);
+    }
+  }, [onOpenChange, state.expanded, state.touched]);
 
   // 🏗 Setup
 

@@ -9,7 +9,7 @@ import {
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventPageInputEntity } from "./event-page-input.entities";
-import type { Page, PagedRows } from "./paging.types";
+import type { CutRows, Page, PagedRows } from "./paging.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -40,39 +40,51 @@ export class PagingService {
     groups: readonly GroupNode[],
     page: Page,
   ): PagedRows {
-    const total = groups.length > 0 ? groups.length : events.length;
-    const count = Math.max(1, Math.ceil(total / page.limit));
-    const place = Math.min(page.page, count);
-    const start = (place - 1) * page.limit;
-    const end = start + page.limit;
-
     if (groups.length === 0) {
+      const cut = this.cut(events, page);
+
       return {
-        count,
-        events: events.slice(start, end),
-        groups: [],
-        limit: page.limit,
-        page: place,
-        total,
+        count: cut.count,
+        events: cut.rows,
+        limit: cut.limit,
+        page: cut.page,
+        total: cut.total,
       };
     }
 
-    const shown = groups.slice(start, end);
+    const cut = this.cut(groups, page);
     const ids = new Set<string>();
 
-    for (const group of shown) {
+    for (const group of cut.rows) {
       for (const event of group.events) {
         ids.add(event.id);
       }
     }
 
     return {
-      count,
+      count: cut.count,
       events: events.filter((event) => ids.has(event.id)),
-      groups: shown,
+      limit: cut.limit,
+      page: cut.page,
+      total: cut.total,
+    };
+  }
+
+  /**
+   * One page of rows in their order, with the whole list's counts; a place
+   * past the last page reads as the last.
+   */
+  public cut<Row>(rows: readonly Row[], page: Page): CutRows<Row> {
+    const count = Math.max(1, Math.ceil(rows.length / page.limit));
+    const place = Math.min(page.page, count);
+    const start = (place - 1) * page.limit;
+
+    return {
+      count,
       limit: page.limit,
       page: place,
-      total,
+      rows: rows.slice(start, start + page.limit),
+      total: rows.length,
     };
   }
 

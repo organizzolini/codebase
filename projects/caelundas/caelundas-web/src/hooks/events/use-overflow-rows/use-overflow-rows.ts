@@ -1,8 +1,10 @@
 import { useCallback } from "react";
 
+import { addCalendarDays } from "../../../components/querying/query-bar/components/query-data/components/data-days/calendar-days.utilities";
 import { useTable } from "../../layout-database-table/use-table/use-table";
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
+import type { DayRange } from "../../../components/layouts/layout-database-table/layout-database-table.types";
 import type { CalendarEventRecord } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-records.types";
 import type {
   OverflowRow,
@@ -16,10 +18,19 @@ import type {
  */
 export function useOverflowRows(): UseOverflowRowsResult {
   // 🪝 Hooks
-  const { getDayListing, getDayRange } = useTable();
+  const { getDayListing } = useTable();
   const { getEventRowHeight } = useEventRowHeight();
 
   // 🏗 Setup
+  // The range of the one day, through the day after it.
+  const getDayRange = useCallback(
+    (day: string, timeZone: string): DayRange => ({
+      from: day,
+      through: addCalendarDays(day, 1),
+      timeZone,
+    }),
+    [],
+  );
 
   // 💪 Handlers
   const getRowKey = useCallback(

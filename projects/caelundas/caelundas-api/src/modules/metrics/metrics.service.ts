@@ -3,7 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { EventsService } from "../events/events.service";
 import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
@@ -12,15 +15,17 @@ import { DEFAULT_TIMEZONE } from "./metrics.constants";
 import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
+import type { DateRange } from "../filtering/filtering.types";
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
+import type { MeasuredSpan } from "../measures/modules/registry/measure-registry.types";
 import type {
+  MeasuredMetrics,
   MetricsMeasurer,
   MetricsQuery,
+  MetricsRequest,
   MetricsRows,
   MetricsSpan,
 } from "./metrics.types";
-import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
-import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Measures the events that meet a filter, whose date rule names the days, over
@@ -33,8 +38,11 @@ export class MetricsService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly factsService: FactsService,
+    private readonly filterableService: FilterableService,
     private readonly filteringService: FilteringService,
+    private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
+    private readonly labelsService: GroupingLabelsService,
     private readonly measuresService: MeasuresService,
     private readonly registry: MeasureRegistryService,
     private readonly tagsService: TagsService,
@@ -47,6 +55,43 @@ export class MetricsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * The instants of a group's days in the zone, never outside the span measured.
+   */
+  private clipDays(
+    days: DateRange,
+    options: Readonly<{
+      span: MetricsSpan;
+      spans: Map<string, MeasuredSpan>;
+      timezone: string;
+    }>,
+  ): MeasuredSpan {
+    const { span, spans, timezone } = options;
+    const id = days.join("/");
+    const known = spans.get(id);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const start = Math.max(
+      span.start,
+      this.rowsService.readZonedStart(days[0], timezone),
+    );
+    const end = Math.min(
+      span.end,
+      this.rowsService.readZonedStart(
+        this.rowsService.shiftDay(days[1], 1),
+        timezone,
+      ),
+    );
+    const clipped = { end: Math.max(start, end), start };
+
+    spans.set(id, clipped);
+
+    return clipped;
+  }
 
   /**
    * Measures a span in the database from the facts when they answer the query: whole days, a filter of only the date rule, and at most one calendar field to group by. Null when they do not.
@@ -84,7 +129,7 @@ export class MetricsService {
           groups.map(({ key, values }) => ({
             id: `/0:${key}`,
             key,
-            label: null,
+            label: this.labelsService.formatDerivedKey(field ?? "", key),
             parentId: "",
             path: null,
             rank: null,
@@ -108,9 +153,10 @@ export class MetricsService {
       names: ReadonlyMap<string, string>;
       slot: number;
       span: MetricsSpan;
+      timezone: string;
     }>,
   ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
-    const { catalog, metrics, names, slot, span } = options;
+    const { catalog, metrics, names, slot, span, timezone } = options;
     const measured = await this.measureFacts(query, options);
 
     if (measured !== null) {
@@ -122,12 +168,18 @@ export class MetricsService {
       this.filteringService.moveDateRange(query.filter, span.dates),
       { grouping: query.grouping, index: query.index },
     );
-    const measure: MetricsMeasurer = (group) =>
+    // A grouping can repeat one day under many tags, so each is converted once.
+    const spans = new Map<string, MeasuredSpan>();
+    const measure: MetricsMeasurer = (group, days) =>
       metrics.map((metric) =>
         this.registry.evaluate(metric.expression, catalog, (each) =>
           this.registry.aggregate(each, group, {
             index: query.index,
-            span: { end: span.end, start: span.start },
+            isPeriod: days !== undefined,
+            span:
+              days === undefined
+                ? { end: span.end, start: span.start }
+                : this.clipDays(days, { span, spans, timezone }),
             tagRoot: query.tagRoot,
           }),
         ),
@@ -152,9 +204,7 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(
-    query: MetricsQuery,
-  ): Promise<GraphQLData<MetricsResultEntity>> {
+  public async findMetrics(query: MetricsQuery): Promise<MeasuredMetrics> {
     const catalog = await this.measuresService.getCatalog();
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
@@ -172,7 +222,7 @@ export class MetricsService {
     }
 
     const names = this.tagsService.nameTags(query.index);
-    const options = { catalog, metrics, names };
+    const options = { catalog, metrics, names, timezone };
     const current = await this.measureSpan(query, {
       ...options,
       slot: 0,
@@ -196,7 +246,6 @@ export class MetricsService {
         compare: previous !== null,
         levels: query.grouping,
         metrics,
-        names,
         rows: current.rows.levels.map((rows, level) => [
           ...rows,
           ...(previous?.rows.levels[level] ?? []),
@@ -208,6 +257,28 @@ export class MetricsService {
         current: current.total,
         previous: previous?.total,
       }),
+    };
+  }
+
+  /**
+   * What the service measures: the filter and grouping of an input cleaned of what the menus leave out.
+   */
+  public async toQuery(input: MetricsRequest): Promise<MetricsQuery> {
+    const index = await this.tagsService.index();
+    const { levels } = this.groupableService.sanitize(
+      index,
+      input.grouping ?? undefined,
+    );
+
+    return {
+      compareToPrevious: input.compareToPrevious === true,
+      filter: this.filteringService.parse(
+        this.filterableService.sanitize(input.filter, index),
+      ),
+      grouping: this.groupingService.parse({ levels }),
+      index,
+      metrics: input.metrics,
+      tagRoot: input.tagRoot ?? null,
     };
   }
 }

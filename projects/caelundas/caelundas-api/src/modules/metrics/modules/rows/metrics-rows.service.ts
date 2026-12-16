@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { MILLISECONDS_PER_DAY } from "../../metrics.constants";
+import { MILLISECONDS_PER_DAY } from "../../../grouping/grouping.constants";
 
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
@@ -56,7 +56,7 @@ export class MetricsRowsService {
           path: path.path,
           rank: path.rankPath,
           slot: options.slot,
-          values: options.measure(events),
+          values: options.measure(events, node.days),
         });
       }
     }
@@ -102,7 +102,7 @@ export class MetricsRowsService {
   }
 
   /**
-   * A group as one slot's row; a derived key has no label, a tag its own.
+   * A group as one slot's row, labelled as the event tree labels it.
    */
   private toRow(
     node: GroupNode,
@@ -115,12 +115,12 @@ export class MetricsRowsService {
     return {
       id: node.id,
       key: node.key,
-      label: isTag ? node.label : null,
+      label: node.label,
       parentId: parent,
       path: isTag ? tagPath : null,
       rank: isTag ? node.rank : null,
       slot: options.slot,
-      values: options.measure(node.events),
+      values: options.measure(node.events, node.days),
     };
   }
 

@@ -14,6 +14,15 @@ describe(useNameTint, () => {
     });
   });
 
+  it("keeps its functions across a rerender", () => {
+    const { rerender, result } = renderHook(() => useNameTint());
+    const first = result.current;
+
+    rerender();
+
+    expect(result.current.getNameTint).toBe(first.getNameTint);
+  });
+
   describe(getNameTint, () => {
     it("mixes the color into the background", () => {
       expect(getNameTint("#b91c1c")).toStrictEqual({

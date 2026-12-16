@@ -12,7 +12,13 @@ import {
   vi,
 } from "vitest";
 
-import { ResearchService } from "@codebase/affirmancy-core";
+import {
+  distinctnessVerdictSchema,
+  facetAssignmentSchema,
+  generatedAffirmationsSchema,
+  ResearchService,
+  validationResultSchema,
+} from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   Color,
@@ -47,6 +53,12 @@ const ANALYSIS_USAGE = {
   outputTokens: 340,
   totalTokens: 1540,
 };
+const NO_USAGE = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+const WRITTEN = [
+  "I welcome what I have",
+  "I am grateful for today",
+  "I trust the path",
+];
 const GENERATION_USAGE = {
   inputTokens: 800,
   outputTokens: 120,
@@ -194,18 +206,35 @@ function succeedingStubs({ inference, research }: Stubs): void {
       output: "the document analysis",
       usage: ANALYSIS_USAGE,
     });
-  vi.spyOn(inference, "generateStructured")
-    .mockResolvedValueOnce({
-      output: {
-        affirmations: [
-          "I welcome what I have",
-          "I am grateful for today",
-          "I trust the path",
-        ],
-      },
-      usage: GENERATION_USAGE,
-    })
-    .mockResolvedValue({ output: { valid: true }, usage: VALIDATION_USAGE });
+  vi.spyOn(inference, "generateStructured").mockImplementation(
+    async (_tier, schema) => {
+      await Promise.resolve();
+
+      if (schema === facetAssignmentSchema) {
+        return { output: { assignments: [] }, usage: NO_USAGE };
+      }
+
+      if (schema === distinctnessVerdictSchema) {
+        return { output: { groups: [] }, usage: NO_USAGE };
+      }
+
+      if (schema === generatedAffirmationsSchema) {
+        return { output: { affirmations: WRITTEN }, usage: GENERATION_USAGE };
+      }
+
+      if (schema === validationResultSchema) {
+        return { output: { valid: true }, usage: VALIDATION_USAGE };
+      }
+
+      // The facet schema is built per run, so it is the one left.
+      return {
+        output: {
+          facets: [{ imagery: "warmth", lesson: "gratitude", name: "Glow" }],
+        },
+        usage: NO_USAGE,
+      };
+    },
+  );
 }
 
 /** Makes the application read the setting as unset, since it caches `.env` values at module load. */

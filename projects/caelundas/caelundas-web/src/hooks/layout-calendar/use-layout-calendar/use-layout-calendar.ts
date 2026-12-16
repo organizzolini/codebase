@@ -1,16 +1,14 @@
 import { useMemo } from "react";
 
 import {
-  NO_FACETS,
   NO_GROUPING,
   NO_NATIVE_TOOLTIP,
 } from "../../../components/layouts/layout-calendar/layout-calendar.constants";
 import { useLayoutCalendarClusters } from "../use-layout-calendar-clusters/use-layout-calendar-clusters";
 
 import { useCalendarGridRenderers } from "./hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { useGroupSort } from "./hooks/use-group-sort/use-group-sort";
+import { useEventCalendarEvents } from "./hooks/use-event-calendar-events/use-event-calendar-events";
 import { useLayoutCalendarScale } from "./hooks/use-layout-calendar-scale/use-layout-calendar-scale";
-import { useWeekEvents } from "./hooks/use-week-events/use-week-events";
 
 import type {
   UseLayoutCalendarProperties,
@@ -30,28 +28,27 @@ export function useLayoutCalendar(
     anchor,
     compact,
     events,
-    facets = NO_FACETS,
+    fields,
     groupColors,
     grouping = NO_GROUPING,
-    groupOrder,
     layout,
     onAllDayModeChange,
     onOpenDay,
+    opening,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const { toCalendarEvents } = useWeekEvents();
-  const { groupSort } = useGroupSort({ facets, groupOrder });
+  const { toCalendarEvents } = useEventCalendarEvents();
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
     events,
-    fields: groupSort.fields,
+    fields,
     groupColors,
     grouping,
-    groupOrder,
     layout,
+    opening,
     timeZone,
     tuning: scale.tuning,
   });
@@ -59,6 +56,7 @@ export function useLayoutCalendar(
     allDayMode,
     clustered,
     events,
+    fields,
     groupColors,
     grouping,
     onAllDayModeChange,
@@ -118,6 +116,5 @@ export function useLayoutCalendar(
     contentClassName: scale.geometry.contentClassName,
     frame,
     grid,
-    groupSort,
   };
 }

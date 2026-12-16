@@ -8,7 +8,7 @@ import {
 import { TagIcon } from "../../../components/tags/tag-icon/tag-icon";
 import { useEventQueryMenu } from "../../filter-strip/use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../../filter-strip/use-event-query-tags/use-event-query-tags";
-import { useCalendarFormat } from "../../query-data/use-calendar-format/use-calendar-format";
+import { useEventFormat } from "../../query-data/use-event-format/use-event-format";
 import { useSortLevels } from "../use-sort-strip/hooks/use-sort-levels/use-sort-levels";
 
 import type {
@@ -31,7 +31,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
   // 🪝 Hooks
   const { buildTagItems } = useEventQueryTags();
   const { listEventTags } = useEventQueryMenu();
-  const { formatDuration, formatEventStamp } = useCalendarFormat();
+  const { formatDuration, formatEventStamp } = useEventFormat();
   const { flipSortAt, toSorts, toSortValue } = useSortLevels();
 
   // 🏗 Setup

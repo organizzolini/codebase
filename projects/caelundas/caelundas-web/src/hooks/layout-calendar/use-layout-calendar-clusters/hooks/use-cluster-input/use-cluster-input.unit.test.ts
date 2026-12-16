@@ -11,14 +11,13 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Sign",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const FIELDS: never[] = [];
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
   enabled: true,
   events: EVENTS,
-  fields: FIELDS,
+  fields: [],
   firstDay: "2026-03-01",
   grouping: GROUPING,
   lastDay: "2026-03-31",
@@ -55,17 +54,33 @@ describe(useClusterInput, () => {
     ).toStrictEqual(["Aspect", "Sign"]);
   });
 
-  it("lists those groups in the API's order when it gave one", () => {
+  it("names a group by its key, and by its label when it has one", () => {
+    const keyed = {
+      ...BOTH,
+      groups: [[{ key: "2026-03", label: null, path: null, rank: null }]],
+    };
     const { result } = renderHook(() =>
       useClusterInput({
         ...OPTIONS,
-        groupOrder: [{ id: "/0:id-Sign" }, { id: "/0:id-Aspect" }],
+        events: [keyed],
+        grouping: [{ field: "month" }],
       }),
     );
 
-    expect(
-      result.current.groupsOf(BOTH).map((group) => group.label),
-    ).toStrictEqual(["Sign", "Aspect"]);
+    expect(result.current.groupsOf(keyed)).toStrictEqual([
+      { id: "/0:2026-03", key: "2026-03", label: "March 2026" },
+    ]);
+  });
+
+  it("puts an event with no key at the first level in the group the table names it, not Other", () => {
+    const keyless = { ...BOTH, groups: [[]] };
+    const { result } = renderHook(() =>
+      useClusterInput({ ...OPTIONS, events: [keyless] }),
+    );
+
+    expect(result.current.groupsOf(keyless)).toStrictEqual([
+      { id: "/0:", key: null, label: "No Tags" },
+    ]);
   });
 
   it("adds and groups nothing when the layout does not merge", () => {

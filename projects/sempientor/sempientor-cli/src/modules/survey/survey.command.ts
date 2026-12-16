@@ -5,25 +5,31 @@ import { LoggerService } from "@codebase/observability";
 import {
   parseSempientorAxis,
   parseSempientorProbeExpression,
-  SempientorComposeCandidatesService,
+  SempientorComposeCoinagesService,
+  SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
 } from "@codebase/sempientor-core";
+
+import {
+  positiveNumberSchema,
+  wholeNumberSchema,
+} from "../../sempientor-cli.constants";
 
 import { KIND_OPTIONS, toFlag, TOP_GAPS } from "./survey.constants";
 
 import type { SurveyCommandOptions } from "./survey.types";
 
 /**
- * Surveys a kind of gap and logs the counts: morphological composes candidate
- * forms from the induced affix senses, phonotactic enumerates the monosyllables
- * English permits, and each is linked to the attested words that occupy it;
- * semantic records the empty cells of a reduced space of meanings.
+ * Surveys one kind of gap and logs the counts. Morphological composes a reading
+ * of every affix sense on every root; phonotactic enumerates the English-
+ * permitted monosyllables, linking each to its attested words; semantic records
+ * empty cells of a reduced meaning space.
  */
 @Command({
   arguments: "<kind> [seed...]",
   description:
-    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies each induced affix sense to the attested roots it selects, to the depth asked, and records every form as a candidate: occupied when an attested word is spelled as it, a gap otherwise; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
+    "Survey a kind of gap: `morphological`, `phonotactic` or `semantic`. Morphological applies every induced affix sense to every root that is a word, and records each form with its parts and senses as a reading, flagged for a broken spelling, an existing word and a base part of speech the sense does not select, never dropped; run `induce` first. Phonotactic enumerates the monosyllables the learned phonotactic statistics permit, records those a word is pronounced as, linked to it, and the highest scoring of those none is. Semantic takes the seeds of a domain (a probe expression) and 2 to 5 --axis `name=positive vs negative`, cuts each axis into --bins equal-width bins and records the --limit empty cells touched by the most occupied ones; it needs OPENROUTER_EMBEDDING_MODEL to match the model that embedded the senses. Reruns under the same limits add nothing already recorded. No hosted model is called.",
   name: "survey",
 })
 @Injectable()
@@ -32,8 +38,10 @@ export class SurveyCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
-    @Inject(SempientorComposeCandidatesService)
-    private readonly composeService: SempientorComposeCandidatesService,
+    @Inject(SempientorComposeCoinagesService)
+    private readonly composeService: SempientorComposeCoinagesService,
+    @Inject(SempientorScoreCoinagesService)
+    private readonly scoreService: SempientorScoreCoinagesService,
     @Inject(SempientorSurveyPhonotacticService)
     private readonly phonotacticService: SempientorSurveyPhonotacticService,
     @Inject(SempientorSurveySemanticService)
@@ -115,7 +123,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--bins <count>",
   })
   parseBins(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--form`, the one affix spelling to survey, passed through unchanged. */
@@ -143,16 +151,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--limit <count>",
   })
   parseLimit(value: string): number {
-    return Number.parseInt(value, 10);
-  }
-
-  /** Parses `--maximum-candidates-per-sense`, the most bases per sense. */
-  @Option({
-    description: "Most roots or bases one affix sense is applied to",
-    flags: "-c, --maximum-candidates-per-sense <count>",
-  })
-  parseMaximumCandidatesPerSense(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-coda`, the most consonants closing a syllable. */
@@ -161,16 +160,16 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-coda <count>",
   })
   parseMaximumCoda(value: string): number {
-    return Number.parseInt(value, 10);
+    return wholeNumberSchema.parse(value);
   }
 
-  /** Parses `--maximum-depth`, the most affixes a candidate carries. */
+  /** Parses `--maximum-coinages-per-sense`, the most bases per sense. */
   @Option({
-    description: "Most affixes a candidate may carry, 1 by default",
-    flags: "-d, --maximum-depth <count>",
+    description: "Most roots one affix sense is applied to",
+    flags: "-c, --maximum-coinages-per-sense <count>",
   })
-  parseMaximumDepth(value: string): number {
-    return Number.parseInt(value, 10);
+  parseMaximumCoinagesPerSense(value: string): number {
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-nucleus`, the most vowel segments in a syllable. */
@@ -179,7 +178,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-nucleus <count>",
   })
   parseMaximumNucleus(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--maximum-onset`, the most consonants opening a syllable. */
@@ -188,7 +187,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--maximum-onset <count>",
   })
   parseMaximumOnset(value: string): number {
-    return Number.parseInt(value, 10);
+    return wholeNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-count`, the fewest occurrences that make a position or pair legal. */
@@ -198,16 +197,17 @@ export class SurveyCommand extends CommandRunner {
     flags: "--minimum-count <count>",
   })
   parseMinimumCount(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--minimum-productivity`, the fewest members a sense needs. */
   @Option({
-    description: "Fewest attested members an affix sense needs, 1 by default",
+    description:
+      "Fewest members a sense, or real splits an affix, needs; 1 by default",
     flags: "-p, --minimum-productivity <count>",
   })
   parseMinimumProductivity(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Parses `--part-of-speech`, to keep a semantic domain to one. */
@@ -225,7 +225,7 @@ export class SurveyCommand extends CommandRunner {
     flags: "--size <count>",
   })
   parseSize(value: string): number {
-    return Number.parseInt(value, 10);
+    return positiveNumberSchema.parse(value);
   }
 
   /** Surveys the kind asked for and logs the summary; rejects any other kind. */
@@ -263,12 +263,12 @@ export class SurveyCommand extends CommandRunner {
 
     this.rejectStrayOptions(kind, options);
 
-    const { senses, ...summary } =
-      await this.composeService.composeCandidates(options);
+    const summary = await this.composeService.composeCoinages(options);
+    const readingsScored = await this.scoreService.rescore(summary.surveyId);
 
     this.logger.log("🗺️ Surveyed the morphological gaps", undefined, {
       ...summary,
-      sensesTruncated: senses.filter(({ truncated }) => truncated).length,
+      readingsScored,
     });
   }
 }

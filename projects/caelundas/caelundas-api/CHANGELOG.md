@@ -1,3 +1,41 @@
+## 0.0.42 (2026-12-16)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show layout date groups and group by days covered ([#3263](https://github.com/organizzolini/codebase/pull/3263), [#3239](https://github.com/organizzolini/codebase/issues/3239))
+
+## 0.0.41 (2026-12-16)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.40 (2026-12-16)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 name previous-only groups as the event tree does ([#3236](https://github.com/organizzolini/codebase/pull/3236), [#3227](https://github.com/organizzolini/codebase/issues/3227))
+
+## 0.0.39 (2026-12-16)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the whole-tree group fields from the API ([#3224](https://github.com/organizzolini/codebase/pull/3224), [#3134](https://github.com/organizzolini/codebase/issues/3134))
+
+## 0.0.38 (2026-12-15)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.37 (2026-12-15)
+
+### 🚀 Features
+
+- **caelundas:** ✨ hide span-edge moments and stations from the built-in views ([#3198](https://github.com/organizzolini/codebase/pull/3198), [#3197](https://github.com/organizzolini/codebase/issues/3197), [#3199](https://github.com/organizzolini/codebase/issues/3199), [#3200](https://github.com/organizzolini/codebase/issues/3200))
+
+## 0.0.36 (2026-12-15)
+
+### 🚀 Features
+
+- **caelundas:** ✨ load every layout's groups one level at a time ([#3196](https://github.com/organizzolini/codebase/pull/3196), [#3121](https://github.com/organizzolini/codebase/issues/3121))
+
 ## 0.0.35 (2026-12-13)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

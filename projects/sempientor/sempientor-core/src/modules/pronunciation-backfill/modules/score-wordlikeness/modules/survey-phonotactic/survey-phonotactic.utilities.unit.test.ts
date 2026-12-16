@@ -10,6 +10,7 @@ import {
   groupOccupants,
   onlyRow,
   rankSequences,
+  wordOf,
 } from "./survey-phonotactic.utilities";
 
 import type { Inventory, SlotBounds } from "./survey-phonotactic.types";
@@ -155,7 +156,8 @@ describe("phonotactic survey utilities", () => {
         occupied: new Map([["/pat/", []]]),
       });
 
-      expect(ranking.attested).toStrictEqual(["/pat/"]);
+      expect(ranking.attested.map(({ form }) => form)).toStrictEqual(["/pat/"]);
+      expect(ranking.attested[0]?.score).toBeGreaterThan(0);
       expect(ranking.enumerated).toBe(10);
       expect(ranking.unattested).toBe(9);
       expect(ranking.gaps.map(({ form }) => form)).not.toContain("/pat/");
@@ -183,6 +185,14 @@ describe("phonotactic survey utilities", () => {
         expect(capped.gaps).toStrictEqual(all.gaps.slice(0, limit));
         expect(capped.unattested).toBe(10);
       }
+    });
+  });
+
+  describe(wordOf, () => {
+    it("picks the first word by id, and none when no word carries the sound", () => {
+      expect(wordOf(["b", "a"])).toBe("a");
+      expect(wordOf([])).toBeNull();
+      expect(wordOf(undefined)).toBeNull();
     });
   });
 

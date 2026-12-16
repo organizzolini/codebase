@@ -22,18 +22,29 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
 describe(useLayoutTimelineRows, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useLayoutTimelineRows({ events: EVENTS, facets: [], grouping: [] }),
+      useLayoutTimelineRows({
+        events: EVENTS,
+        expanded: new Set<string>(),
+        grouping: [],
+        groups: null,
+      }),
     );
 
     expect(result.current).toStrictEqual({
       columns: expect.any(Array) as unknown[],
       rows: expect.objectContaining({ resources: expect.any(Array) }) as object,
+      shown: null,
     });
   });
 
   it("draws every event in one row when not grouped, counting them", () => {
     const { result } = renderHook(() =>
-      useLayoutTimelineRows({ events: EVENTS, facets: [], grouping: [] }),
+      useLayoutTimelineRows({
+        events: EVENTS,
+        expanded: new Set<string>(),
+        grouping: [],
+        groups: null,
+      }),
     );
 
     expect(result.current.rows.resources.map((row) => row.title)).toStrictEqual(
@@ -44,7 +55,12 @@ describe(useLayoutTimelineRows, () => {
   });
 
   it("keeps its rows across a rerender of the same events", () => {
-    const options = { events: EVENTS, facets: [], grouping: [] };
+    const options = {
+      events: EVENTS,
+      expanded: new Set<string>(),
+      grouping: [],
+      groups: null,
+    };
     const { rerender, result } = renderHook(() =>
       useLayoutTimelineRows(options),
     );

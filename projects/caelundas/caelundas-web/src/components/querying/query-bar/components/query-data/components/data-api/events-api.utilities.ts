@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import {
   DatasetDocument,
-  EventGroupsDocument,
   EventPageDocument,
   TagRootsDocument,
   ViewsDocument,
@@ -52,7 +51,6 @@ import type { ResolvedView } from "../../../view-strip/components/views/views.ty
 import type {
   CalendarEventRecord,
   EventsDataset,
-  GroupOrder,
 } from "../data-loader/calendar-records.types";
 import type {
   EventPageRead,
@@ -80,25 +78,10 @@ export async function describeDataset(): Promise<EventsDataset | null> {
 }
 
 /**
- * Reads the ids of the groups of a grouping, in the order a sort gives them.
- */
-export async function findEventGroups(
-  query: EventsReadQuery,
-): Promise<GroupOrder[]> {
-  const { eventGroups } = await queryApi(EventGroupsDocument, {
-    filter: withDateRule(query.filter ?? null, query.days),
-    grouping: query.grouping ?? null,
-    sort: toSortLevelInputs(query.sort ?? []),
-  });
-
-  return eventGroups;
-}
-
-/**
- * Reads one page of events with its groups and place, once per query.
+ * Reads one page of events with its place, once per query.
  */
 export async function findEventPage(
-  query: EventsReadQuery & { page: PageQuery },
+  query: EventsReadQuery & { page: PageQuery; parent?: string },
 ): Promise<EventPageRead> {
   const key = JSON.stringify(query);
   // Kept without a callback, so the call stack beneath a page read stays short.
@@ -108,6 +91,7 @@ export async function findEventPage(
       filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
       page: query.page,
+      ...(query.parent === undefined ? {} : { parent: query.parent }),
       select: query.select ?? null,
       sort: toSortLevelInputs(query.sort ?? []),
     });
@@ -123,13 +107,7 @@ export async function findEventPage(
     events.push(toEventRecord(event));
   }
 
-  const { count, limit, page } = eventPage.pageInfo;
-
-  return {
-    events,
-    groupOrder: eventPage.groups,
-    page: { count, limit, page, total: eventPage.totalCount },
-  };
+  return toEventPageRead(eventPage, events);
 }
 
 /**
@@ -246,6 +224,42 @@ export function toEventGroupingInput(
   }
 
   return { levels };
+}
+
+/**
+ * A page of events as the page read: the records, and where the page sits among its pages.
+ */
+export function toEventPageRead(
+  eventPage: Pick<EventPageQuery["eventPage"], "pageInfo" | "totalCount">,
+  events: CalendarEventRecord[],
+): EventPageRead {
+  const { count, limit, page } = eventPage.pageInfo;
+
+  return {
+    events,
+    page: { count, limit, page, total: eventPage.totalCount },
+  };
+}
+
+/**
+ * Maps an event the API answered to the calendar's record, reading its
+ * instants as dates.
+ */
+export function toEventRecord(
+  event: CalendarEventFieldsFragment,
+): CalendarEventRecord {
+  return {
+    color: null,
+    durationMinutes: event.durationMinutes ?? 0,
+    end: new Date(event.end),
+    groups: event.groups,
+    id: event.id,
+    name: event.name ?? "",
+    note: event.note,
+    start: new Date(event.start),
+    tags: event.tags,
+    timezone: event.timezone,
+  };
 }
 
 /**
@@ -384,27 +398,6 @@ function pushWritten<TWritten>(
   if (written !== null) {
     list.push(written);
   }
-}
-
-/**
- * Maps an event the API answered to the calendar's record, reading its
- * instants as dates.
- */
-function toEventRecord(
-  event: CalendarEventFieldsFragment,
-): CalendarEventRecord {
-  return {
-    color: null,
-    durationMinutes: event.durationMinutes ?? 0,
-    end: new Date(event.end),
-    groups: event.groups,
-    id: event.id,
-    name: event.name ?? "",
-    note: event.note,
-    start: new Date(event.start),
-    tags: event.tags,
-    timezone: event.timezone,
-  };
 }
 
 /**

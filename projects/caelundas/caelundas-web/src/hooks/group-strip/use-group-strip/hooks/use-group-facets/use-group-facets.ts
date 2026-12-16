@@ -11,6 +11,7 @@ import {
 } from "../../../../../components/querying/query-bar/components/group-strip/group-strip.constants";
 import { LayoutGroupsContext } from "../../../../layouts/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { useGroupStripItems } from "../../../use-group-strip-items/use-group-strip-items";
+import { useLockedFacets } from "../../../use-locked-facets/use-locked-facets";
 import { useGroupLevels } from "../use-group-levels/use-group-levels";
 
 import type {
@@ -56,6 +57,7 @@ export function useGroupFacets(
   const groups = use(LayoutGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
+  const locked = useLockedFacets(layout);
   const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =
     runsApi;
 
@@ -98,7 +100,7 @@ export function useGroupFacets(
     ? [
         {
           ellipsis: {
-            ...getCollapseHandlers(layout, groups, defaultLevels),
+            ...getCollapseHandlers(groups, defaultLevels),
             onFold: fold,
           },
           icon: createElement(Tags, { "aria-hidden": true }),
@@ -113,7 +115,7 @@ export function useGroupFacets(
   for (const [index, run] of (isDefault ? [] : runs).entries()) {
     facets.push({
       ellipsis: {
-        ...getCollapseHandlers(layout, groups, runLevels[index] ?? []),
+        ...getCollapseHandlers(groups, runLevels[index] ?? []),
         ...createRunActions({ fold, index, onChange, runs, runsApi }),
       },
       icon: runsApi.iconGroupRun(run, fields),
@@ -140,10 +142,14 @@ export function useGroupFacets(
 
   // 🎁 Result
   return {
-    facets,
+    facets: [...locked.before, ...facets, ...locked.after],
     hint: getGroupHint(layout),
     menu: createOpenerMenu({ applyValues, isPickedRow, items, rowValues }),
-    names: listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
+    names: [
+      ...locked.names.before,
+      ...listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
+      ...locked.names.after,
+    ],
   };
 }
 

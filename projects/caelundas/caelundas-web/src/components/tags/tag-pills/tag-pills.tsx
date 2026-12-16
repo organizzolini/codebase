@@ -1,5 +1,5 @@
-import { useCalendarTagColors } from "../../../hooks/controls/use-calendar-tag-colors/use-calendar-tag-colors";
 import { usePill } from "../../../hooks/controls/use-pill/use-pill";
+import { useTagColors } from "../../../hooks/controls/use-tag-colors/use-tag-colors";
 import { Pill } from "../../controls/pill/pill";
 
 import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
@@ -24,7 +24,7 @@ export function TagPills(properties: Readonly<TagPillsProperties>): ReactNode {
   const { className, tags = [] } = properties;
 
   // 🪝 Hooks
-  const { getTagColor } = useCalendarTagColors();
+  const { getTagColor } = useTagColors();
   const { getTagPillProperties } = usePill();
 
   // 🏗 Setup

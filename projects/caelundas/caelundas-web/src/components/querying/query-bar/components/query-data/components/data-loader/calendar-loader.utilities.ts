@@ -1,8 +1,11 @@
-import { isMetricLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  readOpeningLayout,
+} from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
+import { pickOfferedGroups } from "../../../group-strip/components/event-group-model/event-group-layouts.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../page-strip/page-strip.constants";
 import {
   describeDataset,
-  findEventGroups,
   findEventPage,
   findFacets,
   findViews,
@@ -14,6 +17,7 @@ import {
 import {
   getLayoutDays,
   parseCalendarDate,
+  toDays,
 } from "../data-days/calendar-days.utilities";
 import { toSortLevels } from "../data-search/calendar-search.schemas";
 import {
@@ -26,16 +30,15 @@ import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
-  DAY_LENGTH,
   FACETS_CACHE,
   FIRST_PAINT_PAGES,
-  GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
 import type {
   EventGroupLevelInput,
   FacetFieldsFragment,
 } from "../../../../../../../graphql/generated/operations";
+import type { LayoutName } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.types";
 import type { EventFilterQuery } from "../../../filter-strip/components/event-filter-model/event-filters.types";
 import type { QuerySortLevel } from "../../../sort-strip/sort-strip.types";
 import type { ResolvedView } from "../../../view-strip/components/views/views.types";
@@ -56,7 +59,6 @@ import type {
   CalendarEventRecord,
   DateSpan,
   EventsDataset,
-  GroupOrder,
 } from "./calendar-records.types";
 
 // 🌎 Public Functions
@@ -114,15 +116,30 @@ export async function loadCalendar(
   const { dataset, defaultFilter, facets, views } = await readBasics(visible);
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
-  const grouping = resolveGrouping(search, facets);
-  const { events, following, groupOrder, page } = await readEvents(
+  const { grouping, isDefaultGrouping, layout } = resolveGrouping(
     search,
-    toQueries(search, { filter, grouping, read }),
+    facets,
+  );
+  const { events, following, page } = await readEvents(
+    search,
+    toQueries(search, {
+      filter,
+      grouping,
+      isDefaultGrouping,
+      layout,
+      read,
+    }),
     { grouping, visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
-    { events, following, layout: search.layout },
+    {
+      events,
+      following,
+      layout: search.layout,
+      // A grouped table, timeline, month, charts or totals reads its groups itself, so it loads no events to explain.
+      readsGroups: isGroupedLayout(search, grouping),
+    },
     settle,
   );
 
@@ -136,8 +153,12 @@ export async function loadCalendar(
     filtered: filter !== null,
     following: following === null ? null : { ...following, settle },
     grouping,
-    groupOrder,
+    groupsSettle: isGroupedLayout(search, grouping) ? settle : null,
     page,
+    pageQuery: {
+      limit: search.limit ?? DEFAULT_PAGE_SIZE,
+      page: search.page ?? 1,
+    },
     views,
   };
 }
@@ -152,10 +173,13 @@ async function describeLoadedEmptiness(
     events: readonly CalendarEventRecord[];
     following: unknown;
     layout: CalendarSearch["layout"];
+    readsGroups: boolean;
   }>,
   settle: EmptinessContext,
 ): Promise<CalendarEmptiness | null> {
-  return loaded.following === null && !isMetricLayout(loaded.layout)
+  return loaded.following === null &&
+    !loaded.readsGroups &&
+    !isMetricLayout(loaded.layout)
     ? describeEmptiness({ ...settle, events: loaded.events })
     : null;
 }
@@ -175,6 +199,23 @@ function hasShown(
   }
 
   return false;
+}
+
+/**
+ * Whether the layout reads its own groups a level at a time: table, timeline, month, charts, totals.
+ */
+function isGroupedLayout(
+  search: CalendarSearch,
+  grouping: readonly EventGroupLevelInput[],
+): boolean {
+  return (
+    (search.layout === undefined ||
+      search.layout === "table" ||
+      search.layout === "timeline" ||
+      search.layout === "month" ||
+      isMetricLayout(search.layout)) &&
+    grouping.length > 0
+  );
 }
 
 /**
@@ -260,11 +301,11 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events: the table's page, or a first flat page the rest follows; a sorted grid or timeline adds its group order.
+ * Reads the period's events: the table's page, or a first flat page the rest follows.
  */
 async function readEvents(
   search: CalendarSearch,
-  queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
+  selected: EventsReadQuery,
   context: Readonly<{
     grouping: readonly EventGroupLevelInput[];
     visible: DateSpan;
@@ -272,10 +313,11 @@ async function readEvents(
 ): Promise<{
   events: CalendarEventRecord[];
   following: null | Omit<FollowingPages, "settle">;
-  groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
-  const { query, selected } = queries;
+  if (isGroupedLayout(search, context.grouping)) {
+    return { events: [], following: null, page: null };
+  }
 
   if (search.layout === "table") {
     const paged = {
@@ -290,19 +332,11 @@ async function readEvents(
     return { ...(await findEventPage(paged)), following: null };
   }
 
-  const ordered = toGroupQuery(search, query, context.grouping);
   const flat = {
     ...selected,
     page: { flat: true, limit: CALENDAR_PAGE_SIZE, page: 1 },
   };
-  const [first, groupOrder] = await Promise.all([
-    findEventPage(flat),
-    ordered === null
-      ? null
-      : readCached(GROUPS_CACHE, JSON.stringify(ordered), async () =>
-          findEventGroups(ordered),
-        ),
-  ]);
+  const first = await findEventPage(flat);
   // A metric layout lists no events, so it reads no further.
   const read = isMetricLayout(search.layout)
     ? { events: first.events, next: first.page.count + 1 }
@@ -318,7 +352,6 @@ async function readEvents(
             next: read.next,
             query: flat,
           },
-    groupOrder,
     page: null,
   };
 }
@@ -372,61 +405,47 @@ function resolveDays(search: CalendarSearch): {
 }
 
 /**
- * The grouping for any view, kept to the fields the data has, the default's
- * every tag root when the link leaves none.
+ * The grouping for any view: offered levels the data has fields for, else every tag root.
  */
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevelInput[] {
+): {
+  grouping: EventGroupLevelInput[];
+  isDefaultGrouping: boolean;
+  layout: LayoutName | undefined;
+} {
+  const layout = readOpeningLayout(search.layout);
+  const named = search.group ?? [];
+  const offered =
+    layout === undefined ? named : pickOfferedGroups(named, layout);
   const fields = createEventGroupFields(facets);
-  const resolved = resolveEventGrouping(search.group ?? [], fields);
+  const resolved = resolveEventGrouping(offered, fields);
 
-  return resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved;
-}
-
-/**
- * The first and last local day of a span of UTC midnights, which stand for calendar days.
- */
-function toDays(span: DateSpan): readonly [string, string] {
-  return [
-    span.start.toISOString().slice(0, DAY_LENGTH),
-    new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
-  ];
-}
-
-/**
- * The query for the API's group order, under a sort and the full grouping; none for the table, metrics or no sort.
- */
-function toGroupQuery(
-  search: CalendarSearch,
-  query: EventsReadQuery,
-  grouping: readonly EventGroupLevelInput[],
-): EventsReadQuery | null {
-  const groups = toEventGroupingInput(grouping);
-
-  return search.layout === "table" ||
-    isMetricLayout(search.layout) ||
-    query.sort === undefined ||
-    groups === null
-    ? null
-    : { ...query, grouping: groups };
+  return {
+    grouping:
+      resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved,
+    isDefaultGrouping: offered.length === 0,
+    layout,
+  };
 }
 
 /**
  * The grouping the API reads: the default's first root alone on the month, week and day, which only color by it.
  */
 function toQueriedGrouping(
-  search: CalendarSearch,
-  grouping: readonly EventGroupLevelInput[],
+  context: Readonly<{
+    grouping: readonly EventGroupLevelInput[];
+    isDefaultGrouping: boolean;
+    layout: LayoutName | undefined;
+  }>,
 ): ReturnType<typeof toEventGroupingInput> {
+  const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
-    search.layout === "timeline" ||
-    search.layout === "table" ||
-    isMetricLayout(search.layout);
+    layout === "timeline" || layout === "table" || isMetricLayout(layout);
 
   return toEventGroupingInput(
-    search.group === undefined && search.layout !== undefined && !isSectioned
+    isDefaultGrouping && layout !== undefined && !isSectioned
       ? grouping.slice(0, 1)
       : grouping,
   );
@@ -470,15 +489,17 @@ function toQueries(
   context: Readonly<{
     filter: EventsReadQuery["filter"];
     grouping: readonly EventGroupLevelInput[];
+    isDefaultGrouping: boolean;
+    layout: LayoutName | undefined;
     read: DateSpan;
   }>,
-): { query: EventsReadQuery; selected: EventsReadQuery } {
+): EventsReadQuery {
   const query = {
     days: toDays(context.read),
     filter: context.filter,
-    grouping: toQueriedGrouping(search, context.grouping),
+    grouping: toQueriedGrouping(context),
     sort: toQueriedSort(search),
   };
 
-  return { query, selected: { ...query, select: toQueriedSelect(search) } };
+  return { ...query, select: toQueriedSelect(search) };
 }

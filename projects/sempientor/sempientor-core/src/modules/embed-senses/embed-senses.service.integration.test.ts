@@ -12,7 +12,11 @@ import {
   vi,
 } from "vitest";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  DailyQuotaExhaustedError,
+  GraphRunsService,
+} from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -20,6 +24,8 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { forgetRuns } from "../../../testing/forget-runs";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { DeterministicModelService } from "../deterministic-model/deterministic-model.service";
 import { hashVector } from "../deterministic-model/deterministic-model.utilities";
 import { IngestionModule } from "../ingestion/ingestion.module";
@@ -130,11 +136,12 @@ describe(EmbedSensesService, () => {
   let base: Model;
   let database: DatabaseTestingModule;
   let embedSenses: EmbedSensesService;
+  let graphRuns: GraphRunsService;
   let senseCount: number;
 
   /** A service over the real database that embeds with `model`. */
   function serviceWith(model: Model): EmbedSensesService {
-    return new EmbedSensesService(database.dataSource, model);
+    return new EmbedSensesService(database.dataSource, model, graphRuns);
   }
 
   /** Every sense with its embedding columns, by id. */
@@ -171,20 +178,22 @@ describe(EmbedSensesService, () => {
     return Number(rows[0]?.count);
   }
 
-  /** Gives the word an affix of that many words, creating the affix when it is new. */
-  async function bearAffix(
+  /** Splits the word on a suffix of that many words, creating the morpheme when it is new. */
+  async function bearMorpheme(
     wordId: string,
     form: string,
     wordCount: number,
   ): Promise<void> {
     await database.dataSource.query(
-      `with affix as (
-         insert into affixes (form, kind, language, word_count)
-         values ($1, 'suffix', 'en', $2)
-         on conflict on constraint affixes_natural_key do update set form = excluded.form
+      `with morpheme as (
+         insert into morphemes (form, kind, language, word_count, in_wiktionary)
+         values ($1, 'suffix', 'en', $2, true)
+         on conflict on constraint morphemes_natural_key
+         do update set word_count = excluded.word_count
          returning id)
-       insert into word_affixes (word_id, affix_id, stem)
-       select $3, id, 'stem' from affix`,
+       insert into word_morphemes (word_id, split, position, morpheme_id, in_wiktionary)
+       select $3, (select coalesce(max(split) + 1, 0) from word_morphemes where word_id = $3), 0, id, true
+         from morpheme`,
       [form, wordCount, wordId],
     );
   }
@@ -214,32 +223,42 @@ describe(EmbedSensesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
     base = new DeterministicModelService();
+    graphRuns = database.module.get(GraphRunsService);
     embedSenses = serviceWith(base);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table morphemes, word_morphemes, senses, pronunciations, words cascade",
     );
+    await forgetRuns(database);
 
     const text = await readFile(FIXTURE, "utf8");
     const lines = text.split("\n").filter(Boolean);
 
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: Readable.from(lines.map((line) => `${line}\n`)),
-    });
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(
+          Readable.from(lines.map((line) => `${line}\n`)),
+          "jsonl",
+        ),
+      );
     const stored = await storedSenses();
 
     senseCount = stored.size;
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -255,8 +274,10 @@ describe(EmbedSensesService, () => {
       batches: 1,
       dimensions: 4096,
       embedded: senseCount,
+      finished: true,
       model: BASE_MODEL,
       quotaExhausted: false,
+      resumed: false,
       skipped: 0,
       version: "deterministic-v1",
     });
@@ -309,7 +330,9 @@ describe(EmbedSensesService, () => {
     expect(summary).toMatchObject({
       batches: 0,
       embedded: 0,
+      finished: true,
       quotaExhausted: false,
+      resumed: false,
       skipped: senseCount,
     });
     expect(embed).not.toHaveBeenCalled();
@@ -434,7 +457,39 @@ describe(EmbedSensesService, () => {
     });
   });
 
-  it("embeds a --limit slice of the senses whose words bear the widest affixes first, then the second slice at --offset, with nothing skipped or repeated", async () => {
+  it("resumes a quota stop from its checkpoint, so every sense is sent exactly once", async () => {
+    expect.hasAssertions();
+
+    const embed = vi.spyOn(base, "embed");
+    const spent = new ScriptedModel(base, BASE_MODEL, {
+      failure: { afterCalls: 2, error: new DailyQuotaExhaustedError(1000) },
+    });
+    const first = await serviceWith(spent).embedSenses({
+      batchSize: SMALL_BATCH,
+    });
+    const second = await embedSenses.embedSenses({ batchSize: SMALL_BATCH });
+
+    expect(first).toMatchObject({
+      embedded: 2 * SMALL_BATCH,
+      finished: false,
+      quotaExhausted: true,
+      resumed: false,
+    });
+    expect(second).toMatchObject({
+      embedded: senseCount - 2 * SMALL_BATCH,
+      finished: true,
+      quotaExhausted: false,
+      resumed: true,
+      skipped: 2 * SMALL_BATCH,
+    });
+    expect(embed.mock.calls.flatMap(([texts]) => texts)).toHaveLength(
+      senseCount,
+    );
+
+    embed.mockRestore();
+  });
+
+  it("embeds a --limit slice of the senses whose words bear the widest morphemes first, and a rerun takes the next slice from its checkpoint", async () => {
     expect.hasAssertions();
 
     const words = await database.dataSource.query<{ id: string }[]>(
@@ -442,9 +497,9 @@ describe(EmbedSensesService, () => {
     );
     const [narrow, wide] = words.map(({ id }) => id) as [string, string];
 
-    await bearAffix(narrow, "ish", 5);
-    await bearAffix(wide, "ish", 5);
-    await bearAffix(wide, "ness", 50);
+    await bearMorpheme(narrow, "ish", 5);
+    await bearMorpheme(wide, "ish", 5);
+    await bearMorpheme(wide, "ness", 50);
 
     const everything = await firstIds(senseCount);
     const ranked = [...(await sensesOf([wide])), ...(await sensesOf([narrow]))];
@@ -461,36 +516,29 @@ describe(EmbedSensesService, () => {
       limit: slice,
     });
 
-    expect(first).toMatchObject({ embedded: slice, skipped: 0 });
+    expect(first).toMatchObject({
+      embedded: slice,
+      finished: false,
+      resumed: false,
+      skipped: 0,
+    });
     await expect(embeddedIds()).resolves.toStrictEqual(
       order.slice(0, slice).toSorted(),
     );
 
-    // Day 2: the offset is absolute, so it names the second slice exactly.
     const second = await embedSenses.embedSenses({
       batchSize: SMALL_BATCH,
       limit: slice,
-      offset: slice,
     });
 
-    expect(second).toMatchObject({ embedded: slice, skipped: slice });
+    expect(second).toMatchObject({
+      embedded: slice,
+      finished: false,
+      resumed: true,
+      skipped: slice,
+    });
     await expect(embeddedIds()).resolves.toStrictEqual(
       order.slice(0, 2 * slice).toSorted(),
     );
-
-    // Rerunning a window that is already done does nothing, and a window part done only embeds the rest.
-    const again = await embedSenses.embedSenses({
-      batchSize: SMALL_BATCH,
-      limit: slice,
-      offset: slice,
-    });
-    const overlapping = await embedSenses.embedSenses({
-      batchSize: SMALL_BATCH,
-      limit: slice,
-      offset: slice + 1,
-    });
-
-    expect(again.embedded).toBe(0);
-    expect(overlapping.embedded).toBe(1);
   });
 });

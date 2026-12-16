@@ -13,6 +13,7 @@ import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
 import { FactsModule } from "./modules/facts/facts.module";
 import { FilteringModule } from "./modules/filtering/filtering.module";
+import { GroupPagesModule } from "./modules/group-pages/group-pages.module";
 import { GroupingModule } from "./modules/grouping/grouping.module";
 import { HealthModule } from "./modules/health/health.module";
 import { LayoutsModule } from "./modules/layouts/layouts.module";
@@ -52,6 +53,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     FactsModule,
     FilteringModule,
     GroupingModule,
+    GroupPagesModule,
     HealthModule,
     LayoutsModule,
     MeasuresModule,

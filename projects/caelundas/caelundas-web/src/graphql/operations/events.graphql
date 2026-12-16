@@ -15,6 +15,7 @@ query EventPage(
   $sort: [EventSortLevelInput!]
   $select: EventSelectionInput
   $page: EventPageInput
+  $parent: ID
 ) {
   eventPage(
     filter: $filter
@@ -22,25 +23,11 @@ query EventPage(
     sort: $sort
     select: $select
     page: $page
+    parent: $parent
   ) {
     totalCount
     pageInfo {
       ...PageInfoFields
-    }
-    groups {
-      ...PageGroupNode
-      children {
-        ...PageGroupNode
-        children {
-          ...PageGroupNode
-          children {
-            ...PageGroupNode
-            children {
-              ...PageGroupNode
-            }
-          }
-        }
-      }
     }
     nodes {
       ...CalendarEventFields
@@ -78,11 +65,6 @@ fragment EventTagFields on CalendarEventTag {
   id
   name
   path
-}
-
-fragment PageGroupNode on EventGroupNode {
-  id
-  count
 }
 
 fragment PageInfoFields on NumberedPageInfo {

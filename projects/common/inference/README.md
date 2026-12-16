@@ -54,13 +54,33 @@ A thread is `completed`, `failed` (with the failed task's message) or
 channel is named, the messages they added to it. `renderThread` writes the whole
 thread as `json` or as formatted `markdown`.
 
+## Graph runs
+
+`GraphRunsModule` provides `GraphRunsService`, which makes a long command a
+resumable LangGraph thread. It names no project: the application imports
+`CheckpointerModule.forRoot({ project })` once, and the module connects as that
+project, with a checkpointer of its own as `ThreadModule` has.
+
+- `batchLoop({ nextBatch })` compiles a graph whose one node runs a batch, saves
+  it as a checkpoint, and loops until `nextBatch` returns `"done"`.
+- `run(graph, { command, arguments }, { budget, initial })` resumes the newest
+  unfinished thread of that command and arguments, or starts one, and stops
+  unfinished when the `budget` of items or the daily quota is spent.
+- `runFile({ command, file, commit })` runs a command over a file's lines, a batch
+  per checkpoint, resuming at the last byte offset.
+- `recordOnce(key, answer)` records one answer in a new thread, never resumed.
+
+The run key is a hash of the arguments with sorted keys (`stableHash`), kept in
+each checkpoint's metadata beside the command, so a thread saved before the
+helper moved here still resumes.
+
 ## Test
 
 ```bash
 nx run inference:vitest
 ```
 
-The checkpointer and thread tests start Postgres with testcontainers, so
+The checkpointer, thread and graph-run tests start Postgres with testcontainers, so
 Docker must be running.
 
 ## 👔 Conformetry

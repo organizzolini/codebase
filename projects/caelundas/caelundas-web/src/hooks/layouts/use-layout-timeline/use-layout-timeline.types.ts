@@ -1,28 +1,18 @@
 import type { TimelineBar } from "../../../components/events/event-timeline/event-timeline.types";
 import type { TimelineScale } from "../use-layout-parameters/layout-names.types";
 import type { UseLayoutTimelineBarDialogResult } from "./hooks/use-layout-timeline-bar-dialog/use-layout-timeline-bar-dialog.types";
-import type { UseLayoutTimelineRowsOptions } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows.types";
+import type { UseLayoutTimelineRowsResult } from "./hooks/use-layout-timeline-rows/use-layout-timeline-rows.types";
 import type { UseLayoutTimelineScaleResult } from "./hooks/use-layout-timeline-scale/use-layout-timeline-scale.types";
-import type { UseTimelineGroupsResult } from "./hooks/use-layout-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.types";
-import type { TreePanelBase } from "./hooks/use-layout-timeline-tree/hooks/use-tree-width/use-tree-width.types";
-import type {
-  GanttColumn,
-  GanttEvent,
-  GanttResource,
-} from "@codebase/presentation";
-import type { CSSProperties } from "react";
+import type { GanttEvent, GanttResource } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * The events and how the timeline draws them.
+ * The laid-out rows to draw, the scale and the zone.
  */
-export interface UseLayoutTimelineOptions extends UseLayoutTimelineRowsOptions {
-  /**
-   * Narrows the row names for a phone, leaving the time more room.
-   */
-  compact: boolean;
+export interface UseLayoutTimelineOptions {
   scale: TimelineScale;
+  timelineRows: UseLayoutTimelineRowsResult;
   timeZone: string;
 }
 
@@ -37,14 +27,6 @@ export interface UseLayoutTimelineResult
       "handleZoomChange" | "zoom" | "zoomRange"
     > {
   /**
-   * The tree panel's extra column of event counts.
-   */
-  columns: GanttColumn[];
-  /**
-   * The closed groups, their change handler and the row labels.
-   */
-  groups: UseTimelineGroupsResult;
-  /**
    * The rows drawn, lanes included.
    */
   resources: GanttResource[];
@@ -56,9 +38,4 @@ export interface UseLayoutTimelineResult
    * The bars of the rows in view.
    */
   shownBars: GanttEvent<TimelineBar>[];
-  treePanel: TreePanelBase;
-  /**
-   * The style that holds the pane at its fitted width.
-   */
-  treeStyle: CSSProperties;
 }

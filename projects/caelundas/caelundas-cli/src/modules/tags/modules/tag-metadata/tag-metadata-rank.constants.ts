@@ -163,6 +163,7 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Pisces",
   ],
   Temporality: ["Perfective", "Progressive"],
+  "Temporality / Perfective": ["Boundary"],
   "Temporality / Progressive": [
     "Minutes",
     "Hours",
