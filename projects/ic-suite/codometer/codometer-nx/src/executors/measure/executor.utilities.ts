@@ -60,7 +60,7 @@ export function groupTasks(
   return { failures, groups: [...groups.values()] };
 }
 
-/** Measures one task in this process, from its project's directory. A refused or thrown run fails it. */
+/** Measures one task in this process, from its project's directory. A refused or faulted run fails it. */
 export async function measureTask(args: {
   options: MeasureExecutorOptions;
   runService: RunService;
@@ -71,7 +71,7 @@ export async function measureTask(args: {
   const { check, config, outputJson, outputMarkdown } = args.options;
 
   try {
-    const start = await args.runService.planMeasurement(
+    const measured = await args.runService.measureDirectory(
       {
         check,
         config: path.resolve(directory, config),
@@ -81,19 +81,7 @@ export async function measureTask(args: {
       directory,
     );
 
-    if (start.plan === undefined) {
-      return {
-        success: false,
-        terminalOutput:
-          start.rejection.kind === "configuration"
-            ? start.rejection.reason
-            : start.rejection.reasons.join("\n"),
-      };
-    }
-
-    const run = args.runService.runMeasurement(start.plan, directory);
-
-    return { success: !run.failed, terminalOutput: run.report };
+    return { success: !measured.failed, terminalOutput: measured.report };
   } catch (error) {
     return {
       success: false,

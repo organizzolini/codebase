@@ -160,6 +160,7 @@ export type {
   ChangesRunOptions,
   ConfigurationRun,
   ConfigurationRunOptions,
+  MeasuredDirectory,
   MeasureFindings,
   MeasurementRun,
   MeasurementStart,

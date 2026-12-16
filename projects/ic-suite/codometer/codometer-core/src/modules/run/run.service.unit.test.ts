@@ -3,6 +3,13 @@ import path from "node:path";
 
 import { ConfigurationModule, ConfigurationService } from "@codometer/input";
 import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InvalidConfigurationError,
+  InvalidLimitValueError,
+  UnknownConfigurationFileTypeError,
+} from "@codometer/interface";
+import {
   buildCodeStatistics,
   throwUnknown,
 } from "@codometer/interface/testing";
@@ -33,6 +40,7 @@ import type { EvaluatedLimit } from "../limits/limits.types";
 import type { MeasureArguments } from "../measure/measure.types";
 import type {
   ChangesRunOptions,
+  MeasuredDirectory,
   MeasurementRun,
   MeasurementStart,
 } from "./run.types";
@@ -143,15 +151,7 @@ async function buildConfigurationService(): Promise<ConfigurationService> {
 
 /** The reasons a plan was refused, as one string to search. */
 function describeRejection(start: MeasurementStart): string {
-  const { rejection } = start;
-
-  if (rejection === undefined) {
-    return "";
-  }
-
-  return rejection.kind === "configuration"
-    ? rejection.reason
-    : rejection.reasons.join("\n");
+  return start.rejection?.reasons.join("\n") ?? "";
 }
 
 describe(RunService, () => {
@@ -180,27 +180,37 @@ describe(RunService, () => {
     );
   }
 
-  /** Plans a measurement over the mocked configuration. */
-  async function plan(
+  /** Measures a directory over the mocked configuration, in one call. */
+  async function measureDirectory(
     options: MeasureCommandOptions = {},
-  ): Promise<MeasurementStart> {
-    return buildService().planMeasurement(
+    directory = process.cwd(),
+  ): Promise<MeasuredDirectory> {
+    return buildService().measureDirectory(
       { config: "codometer.config.ts", ...options },
-      process.cwd(),
+      directory,
     );
   }
 
-  /** Plans a measurement, then runs it: what the command does between its logs. */
+  /** What planning the measurement settled. */
+  async function plan(
+    options: MeasureCommandOptions = {},
+  ): Promise<MeasurementStart> {
+    const { start } = await measureDirectory(options);
+
+    return start;
+  }
+
+  /** What the measurement found. */
   async function measure(
     options: MeasureCommandOptions = {},
   ): Promise<MeasurementRun> {
-    const start = await plan(options);
+    const { run } = await measureDirectory(options);
 
-    if (start.plan === undefined) {
+    if (run === undefined) {
       throw new Error("the plan was refused");
     }
 
-    return buildService().runMeasurement(start.plan, process.cwd());
+    return run;
   }
 
   /** Reports the limits the measurement found breached. */
@@ -262,7 +272,7 @@ describe(RunService, () => {
     expect(instance).toBeInstanceOf(RunService);
   });
 
-  describe("planMeasurement and runMeasurement", () => {
+  describe("measureDirectory", () => {
     describe("the command line", () => {
       it("refuses an unknown --check value and never measures", async () => {
         const start = await plan({ check: "bogus" });
@@ -281,7 +291,10 @@ describe(RunService, () => {
       });
 
       it("refuses a run that names no --config, naming the flag", async () => {
-        const start = await buildService().planMeasurement({}, process.cwd());
+        const { start } = await buildService().measureDirectory(
+          {},
+          process.cwd(),
+        );
 
         expect(configurationService.loadConfiguration).not.toHaveBeenCalled();
         expect(start.rejection?.kind).toBe("configuration");
@@ -301,9 +314,30 @@ describe(RunService, () => {
         );
       });
 
-      it("refuses a configuration nothing can read", async () => {
+      it.each<[string, Error]>([
+        [
+          "no configuration path",
+          new ConfigurationPathRequiredError("--config"),
+        ],
+        [
+          "a missing configuration file",
+          new ConfigurationFileNotFoundError("/missing.ts"),
+        ],
+        [
+          "an unknown configuration file type",
+          new UnknownConfigurationFileTypeError("/config.txt"),
+        ],
+        [
+          "a configuration that breaks the schema",
+          new InvalidConfigurationError("unknown key"),
+        ],
+        [
+          "a limit that is no number",
+          new InvalidLimitValueError("size", "lots"),
+        ],
+      ])("returns %s as a configuration rejection", async (_name, refusal) => {
         vi.mocked(configurationService.loadConfiguration).mockRejectedValue(
-          new Error("malformed configuration"),
+          refusal,
         );
 
         const start = await plan();
@@ -311,23 +345,26 @@ describe(RunService, () => {
         expect(start.configurationPath).toBeUndefined();
         expect(start.rejection).toStrictEqual({
           kind: "configuration",
-          reason: "malformed configuration",
+          reasons: [refusal.message],
         });
       });
 
-      it("reports a non-Error thrown value as a plain string", async () => {
+      it("lets a fault that is no refusal throw", async () => {
+        vi.mocked(configurationService.loadConfiguration).mockRejectedValue(
+          new Error("loader crashed"),
+        );
+
+        await expect(plan()).rejects.toThrow("loader crashed");
+      });
+
+      it("lets a thrown non-Error value throw", async () => {
         vi.mocked(configurationService.loadConfiguration).mockImplementation(
           () => {
             throwUnknown("not an Error");
           },
         );
 
-        const start = await plan();
-
-        expect(start.rejection).toStrictEqual({
-          kind: "configuration",
-          reason: "not an Error",
-        });
+        await expect(plan()).rejects.toBe("not an Error");
       });
 
       it("refuses a bare --output-json when the configuration names no json output, after reading the configuration", async () => {
@@ -345,16 +382,10 @@ describe(RunService, () => {
 
         expect(start.rejection?.kind).toBe("command-line");
       });
-
-      it("measures nothing while planning", async () => {
-        await plan();
-
-        expect(measureService.measure).not.toHaveBeenCalled();
-      });
     });
 
-    describe("a throw", () => {
-      it("propagates from the measurement, after planning has said what it left out", async () => {
+    describe("a fault in the measurement", () => {
+      it("is kept beside what planning settled, so the host can still log it", async () => {
         vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
           buildConfiguration([jsonOutput]),
         );
@@ -362,16 +393,64 @@ describe(RunService, () => {
           throw new Error("empty target");
         });
 
-        const start = await plan({ outputJson: true });
+        const measured = await measureDirectory({ outputJson: true });
 
-        expect(start.plan?.outputPaths).toStrictEqual([
+        expect(measured.start.plan?.outputPaths).toStrictEqual([
           "codometer-report.json",
         ]);
-        expect(() =>
-          start.plan === undefined
-            ? undefined
-            : buildService().runMeasurement(start.plan, process.cwd()),
-        ).toThrow("empty target");
+        expect(measured.run).toBeUndefined();
+        expect(measured.failed).toBe(true);
+        expect(measured.failure).toStrictEqual(new Error("empty target"));
+        expect(measured.report).toBe("empty target");
+      });
+
+      it("keeps a thrown non-Error value as an Error naming it", async () => {
+        vi.mocked(measureService.measure).mockImplementationOnce(() => {
+          throwUnknown("not an Error");
+        });
+
+        const measured = await measureDirectory();
+
+        expect(measured.failure).toStrictEqual(new Error("not an Error"));
+      });
+    });
+
+    describe("what it hands the host", () => {
+      it("returns the rejection reasons joined, and no run", async () => {
+        const measured = await measureDirectory({
+          check: "bogus",
+          outputJson: true,
+        });
+
+        expect(measured.run).toBeUndefined();
+        expect(measured.failed).toBe(true);
+        expect(measured.failure).toBeUndefined();
+        expect(measured.report).toBe(
+          measured.start.rejection?.reasons.join("\n"),
+        );
+        expect(measured.report).toContain('does not accept "bogus"');
+      });
+
+      it("returns findings and failed for a breached limit", async () => {
+        measured([buildBreach("fail")]);
+
+        const result = await measureDirectory({ check: "limits" });
+
+        expect(result.failed).toBe(true);
+        expect(result.failure).toBeUndefined();
+        expect(result.report).toBe("Breached size: measured 4529, limit 4000");
+        expect(result.run?.findings.failing).toStrictEqual([
+          buildBreach("fail"),
+        ]);
+        expect(result.start.rejection).toBeUndefined();
+      });
+
+      it("returns a pass with nothing to report", async () => {
+        const result = await measureDirectory();
+
+        expect(result.failed).toBe(false);
+        expect(result.report).toBe("");
+        expect(result.run).toBeDefined();
       });
     });
 
@@ -627,9 +706,7 @@ describe(RunService, () => {
           buildConfiguration([jsonOutput]),
         );
 
-        const start = await plan({ outputJson: true });
-
-        await measure({ outputJson: true });
+        const { start } = await measureDirectory({ outputJson: true });
 
         expect(measureService.measure).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ outputPaths: ["codometer-report.json"] }),
@@ -750,14 +827,7 @@ describe(RunService, () => {
 
     describe("the working directory", () => {
       it("measures the directory it is given, not the process's", async () => {
-        const start = await buildService().planMeasurement(
-          { config: "codometer.config.ts" },
-          "/a",
-        );
-
-        if (start.plan !== undefined) {
-          buildService().runMeasurement(start.plan, "/a");
-        }
+        await measureDirectory({}, "/a");
 
         expect(measureService.measure).toHaveBeenCalledWith(
           expect.objectContaining({ workingDirectory: "/a" }),

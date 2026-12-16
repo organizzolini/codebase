@@ -4,8 +4,8 @@ import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
 import type {
+  MeasuredDirectory,
   MeasurementRun,
-  MeasurementStart,
   RunPlan,
 } from "@codometer/core";
 import type { INestApplicationContext } from "@nestjs/common";
@@ -14,23 +14,41 @@ import type { MockInstance } from "vitest";
 /** The real boot, kept before any spy replaces it. */
 const create = NestFactory.createApplicationContext.bind(NestFactory);
 
-/** The run's two measurement calls, spied on, and its contexts' counts. */
+/** The run's measurement call, spied on, and its contexts' counts. */
 export interface RunSpies {
   /** How many contexts were closed. */
   readonly closed: () => number;
+  /** Every call the run's `measureDirectory` received. */
+  readonly measure: MockInstance<RunService["measureDirectory"]>;
   /** How many contexts were booted. */
   readonly opened: () => number;
-  /** Every call the run's `planMeasurement` received. */
-  readonly plan: MockInstance<RunService["planMeasurement"]>;
-  /** Every call the run's `runMeasurement` received. */
-  readonly run: MockInstance<RunService["runMeasurement"]>;
 }
 
-/** Measures by name: `bad` fails with a report, others pass. */
-export function measure(directory: string): MeasurementRun {
-  const bad = directory.includes("bad");
+/** Measures a directory by name: `bad` fails, `refused` is rejected, `crash` faults, others pass. */
+export function measureDirectoryFor(directory: string): MeasuredDirectory {
+  if (directory.includes("crash")) {
+    throw new Error("something broke");
+  }
 
-  return {
+  if (directory.includes("refused")) {
+    return {
+      failed: true,
+      failure: undefined,
+      report: "no such configuration",
+      run: undefined,
+      start: {
+        configurationPath: undefined,
+        plan: undefined,
+        rejection: {
+          kind: "configuration",
+          reasons: ["no such configuration"],
+        },
+      },
+    };
+  }
+
+  const bad = directory.includes("bad");
+  const run: MeasurementRun = {
     failed: bad,
     findings: {
       breachCount: 0,
@@ -42,31 +60,22 @@ export function measure(directory: string): MeasurementRun {
     },
     report: bad ? "limit breached" : "",
   };
-}
-
-/** Plans a measurement by name: `refused` is rejected, `crash` throws, others get a plan. */
-export function planFor(directory: string): MeasurementStart {
-  if (directory.includes("crash")) {
-    throw new Error("something broke");
-  }
-
-  if (directory.includes("refused")) {
-    return {
-      configurationPath: undefined,
-      plan: undefined,
-      rejection: { kind: "configuration", reason: "no such configuration" },
-    };
-  }
 
   return {
-    configurationPath: "codometer.config.ts",
-    plan: createMock<RunPlan>(),
-    rejection: undefined,
+    failed: run.failed,
+    failure: undefined,
+    report: run.report,
+    run,
+    start: {
+      configurationPath: "codometer.config.ts",
+      plan: createMock<RunPlan>(),
+      rejection: undefined,
+    },
   };
 }
 
 /**
- * Stands in for the run's two measurement calls and counts the contexts the
+ * Stands in for the run's measurement call and counts the contexts the
  * code under test opens and closes around them.
  */
 export function spyOnRun(): RunSpies {
@@ -88,20 +97,16 @@ export function spyOnRun(): RunSpies {
     },
   );
 
-  const plan = vi
-    .spyOn(RunService.prototype, "planMeasurement")
+  const measure = vi
+    .spyOn(RunService.prototype, "measureDirectory")
     .mockImplementation(
       async (_options, workingDirectory) =>
-        await Promise.resolve(planFor(workingDirectory)),
+        await Promise.resolve(measureDirectoryFor(workingDirectory)),
     );
-  const run = vi
-    .spyOn(RunService.prototype, "runMeasurement")
-    .mockImplementation((_plan, workingDirectory) => measure(workingDirectory));
 
   return {
     closed: () => closes.mock.calls.length,
+    measure,
     opened: () => contexts.length,
-    plan,
-    run,
   };
 }

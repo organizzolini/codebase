@@ -3,7 +3,7 @@ import path from "node:path";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { measure, planFor } from "../../../testing/run-spies";
+import { measureDirectoryFor } from "../../../testing/run-spies";
 
 import { describeOptions, measureTask } from "./executor.utilities";
 
@@ -36,8 +36,8 @@ describe("the measure executor's utilities", () => {
       expect.hasAssertions();
 
       const runService = createMock<RunService>({
-        planMeasurement: async () => await Promise.resolve(planFor("a")),
-        runMeasurement: () => measure("a"),
+        measureDirectory: async () =>
+          await Promise.resolve(measureDirectoryFor("a")),
       });
 
       await measureTask({
@@ -47,7 +47,7 @@ describe("the measure executor's utilities", () => {
         workspaceRoot: "/w",
       });
 
-      expect(runService.planMeasurement).toHaveBeenCalledExactlyOnceWith(
+      expect(runService.measureDirectory).toHaveBeenCalledExactlyOnceWith(
         {
           check: undefined,
           config: path.join("/w", "packages/a", "c.ts"),
@@ -58,17 +58,23 @@ describe("the measure executor's utilities", () => {
       );
     });
 
-    it("fails a task whose command line the run refuses, naming every reason", async () => {
+    it("fails a task whose command line the run refuses, with the rejection text", async () => {
       expect.hasAssertions();
 
       const runService = createMock<RunService>({
-        planMeasurement: async () =>
+        measureDirectory: async () =>
           await Promise.resolve({
-            configurationPath: undefined,
-            plan: undefined,
-            rejection: {
-              kind: "command-line" as const,
-              reasons: ["no such check", "no such format"],
+            failed: true,
+            failure: undefined,
+            report: "no such check\nno such format",
+            run: undefined,
+            start: {
+              configurationPath: undefined,
+              plan: undefined,
+              rejection: {
+                kind: "command-line" as const,
+                reasons: ["no such check", "no such format"],
+              },
             },
           }),
       });
@@ -83,6 +89,54 @@ describe("the measure executor's utilities", () => {
       ).resolves.toStrictEqual({
         success: false,
         terminalOutput: "no such check\nno such format",
+      });
+    });
+
+    it("fails a task whose measurement faulted, with the fault's message", async () => {
+      expect.hasAssertions();
+
+      const runService = createMock<RunService>({
+        measureDirectory: async () =>
+          await Promise.resolve({
+            ...measureDirectoryFor("a"),
+            failed: true,
+            failure: new Error("empty target"),
+            report: "empty target",
+            run: undefined,
+          }),
+      });
+
+      await expect(
+        measureTask({
+          options: { config: "c.ts" },
+          runService,
+          task: { id: "a", root: "packages/a" },
+          workspaceRoot: "/w",
+        }),
+      ).resolves.toStrictEqual({
+        success: false,
+        terminalOutput: "empty target",
+      });
+    });
+
+    it("fails a task whose planning throws, naming the error", async () => {
+      expect.hasAssertions();
+
+      const runService = createMock<RunService>({
+        measureDirectory: async () =>
+          await Promise.reject(new Error("loader crashed")),
+      });
+
+      await expect(
+        measureTask({
+          options: { config: "c.ts" },
+          runService,
+          task: { id: "a", root: "packages/a" },
+          workspaceRoot: "/w",
+        }),
+      ).resolves.toStrictEqual({
+        success: false,
+        terminalOutput: "loader crashed",
       });
     });
   });
