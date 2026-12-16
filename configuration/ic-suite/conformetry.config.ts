@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { ConformetryGeneratorInputDefinition } from "@conformetry/configuration";
 import type { ConformetryNxConfiguration } from "@conformetry/nx";
 
-// Every nested pattern sits behind this tag, which marks a project whose units
-// conform to the nested templates. A project without it still holds units that
-// predate them, so the tag is a per-project switch, not a guard on topic folders.
+// The nested NestJS patterns sit behind this tag, which marks a project whose
+// nested modules conform. A project without it still holds modules that predate
+// the templates. Every React application is validated, with no tag.
 
-/** Opts a project into validating its nested units. */
+/** Opts a NestJS project into validating its nested modules. */
 const NESTED_LAYOUT_TAG = "layout:nested";
 
 /** Names the unit a new one nests in. */
@@ -431,7 +431,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     instances: [
       {
         patterns: ["src/components/*", "src/components/**/components/*"],
-        tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
+        tags: ["framework:react", "type:application"],
       },
     ],
     name: "react-component-folder",
@@ -456,7 +456,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
           "src/components/**/components/*/!(*.test).tsx",
           "src/components/**/components/*/*.unit.test.tsx",
         ],
-        tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
+        tags: ["framework:react", "type:application"],
       },
     ],
     name: "react-component-file",
@@ -485,7 +485,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
           "src/hooks/**/hooks/use-+([a-z0-9-])",
           "src/components/**/hooks/use-+([a-z0-9-])",
         ],
-        tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
+        tags: ["framework:react", "type:application"],
       },
     ],
     name: "react-hook-folder",
@@ -515,7 +515,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
           "src/hooks/**/hooks/*/use-+([a-z0-9-]).ts",
           "src/components/**/hooks/*/use-+([a-z0-9-]).ts",
         ],
-        tags: ["framework:react", "type:application", NESTED_LAYOUT_TAG],
+        tags: ["framework:react", "type:application"],
       },
     ],
     name: "react-hook-file",

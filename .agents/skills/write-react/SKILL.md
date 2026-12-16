@@ -74,12 +74,13 @@ a kind it is not. A folder's own constants, types, or utilities file is
 optional: generate it when the folder needs one, and a utilities file comes
 with its unit test.
 
-The nested component patterns and the nested hook patterns validate only a
-project carrying the `layout:nested` tag, which marks a project whose units
-already conform; a React application without it keeps its components, and any
-hook nested below `src/hooks/use-*/`, unvalidated until they are rebuilt through
-the generators. Top-level `src/hooks/use-*` folders and their
-`src/hooks/*/use-*.ts` files are validated in every React application. Folder breadth is gated by codometer: no folder
+Every component and hook folder, at any depth, is validated against its template
+in every React application. The checker compares a component's root element, so
+that is a `div` carrying only `className` and the kebab-case test id; give it
+`contents` when it must add no box. A component cannot return a table row or
+section: its parent renders `tr` and `td`, and the component draws what is
+inside the cell. A folder holding only constants, types, or utilities matches no
+template, so put those files in the hook or component that owns them. Folder breadth is gated by codometer: no folder
 holds more than twelve entries, and the count of folders over eight may only
 descend.
 
