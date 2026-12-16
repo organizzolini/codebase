@@ -7,7 +7,7 @@
     "@nestjs/common": "catalog:ic-suite",
     "reflect-metadata": "catalog:"
   },
-  "description": "Contracts for the coinagerie vocabulary toolchain: the glossary, the vocabulary report, and shared constants",
+  "description": "Contracts for the coinagerie vocabulary toolchain: the glossary, the configuration shape, and shared constants",
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",

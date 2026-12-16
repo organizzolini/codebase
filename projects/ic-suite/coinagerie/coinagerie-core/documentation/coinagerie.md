@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **aspect**: Example word in folding tests, where `aspects` folds into the singular `aspect`; also a fixture file name.
 - **disagree**: Of a glossary whose words differ from the code's, missing some or listing stale ones, so a check fails on it.
+- **fault**: Failure of the filesystem on a glossary destination, such as a directory given as its path, which `collect` reports as a failed entry.
 - **glossary**: The `GLOSSARY.md` file discovery skips so a glossary's own headwords never count as codebase vocabulary.
 - **grammar**: The `LexicalGrammar` object a language constant supplies to the shared scanner, holding its rules and key patterns.
 - **headword**: The single form a word folds into, which the glossary lists once and exclusion compares against.

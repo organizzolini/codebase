@@ -219,18 +219,33 @@ describe(RunService, () => {
     ]);
   });
 
-  it("lets an error that is not a parse failure escape", async () => {
-    await expect(
-      runIn(
-        {
-          ...SOURCE,
-          "coinagerie.config.ts":
-            'export default { outputs: [{ path: "folder", type: "markdown" }] };\n',
-          "folder/inside.md": "",
-        },
-        { check: true },
-      ),
-    ).rejects.toThrow("EISDIR");
+  it("returns a destination the filesystem refuses as a failed entry", async () => {
+    const { result } = await runIn(
+      {
+        ...SOURCE,
+        "coinagerie.config.ts":
+          'export default { outputs: [{ path: "folder", type: "markdown" }] };\n',
+        "folder/inside.md": "",
+      },
+      { check: true },
+    );
+
+    expect(result.failed).toBe(true);
+    expect(reasonsOf(result)).toStrictEqual([
+      expect.stringContaining("EISDIR"),
+    ]);
+  });
+
+  it("returns a configuration with a syntax error as a failed entry", async () => {
+    const { fixture, result } = await runIn(
+      { ...SOURCE, "coinagerie.config.ts": "export default {" },
+      { check: true },
+    );
+
+    expect(result.failed).toBe(true);
+    expect(reasonsOf(result)).toStrictEqual([
+      expect.stringContaining(path.join(fixture, "coinagerie.config.ts")),
+    ]);
   });
 
   it("lets a failure that is not a configuration fault escape while collecting", async () => {
@@ -491,6 +506,58 @@ describe(RunService, () => {
       expect(verdicts.at(0)?.report).toBe(`🪙 Could not check a: ${reason}`);
     },
   );
+
+  it.each([
+    [
+      "a configuration with a syntax error",
+      { "coinagerie.config.ts": "export default {" },
+    ],
+    [
+      "an exclude.words that throws",
+      {
+        "coinagerie.config.ts":
+          "export default { exclude: { paths: [], words: () => { throw new Error('unreadable'); } }, outputs: [{ path: 'GLOSSARY.md', type: 'markdown' }] };\n",
+      },
+    ],
+    [
+      "a malformed glossary",
+      {
+        ...CONFIGURATION,
+        "GLOSSARY.md":
+          "<!-- coinagerie:start -->\n- **main**:\nstray\n<!-- coinagerie:end -->\n",
+      },
+    ],
+    [
+      "a directory as the destination",
+      {
+        "coinagerie.config.ts":
+          'export default { outputs: [{ path: "folder", type: "markdown" }] };\n',
+        "folder/inside.md": "",
+      },
+    ],
+  ])("fails the project, not the batch, on %s", async (_case, files) => {
+    expect.hasAssertions();
+
+    const root = createFileTree(
+      Object.fromEntries(
+        Object.entries({ ...files, ...SOURCE }).map(([name, content]) => [
+          `p/${name}`,
+          content,
+        ]),
+      ),
+      { git: true, label: "batch" },
+    );
+
+    const [verdict] = await service.batch({
+      directories: ["p"],
+      mode: "write",
+      projectConfigurationPath: "coinagerie.config.ts",
+      workspaceRoot: root,
+    });
+
+    expect(verdict?.ok).toBe(false);
+    expect(verdict?.report).toMatch(/^🪙 Could not write p: /u);
+  });
 
   it("fails a project whose configuration is missing, naming the directory", async () => {
     expect.hasAssertions();
