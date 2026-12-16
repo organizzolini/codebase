@@ -1,4 +1,3 @@
-import { InputError } from "@codependix/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -291,17 +290,6 @@ describe(ReportingService, () => {
   });
 
   describe("reportFailure", () => {
-    it("reports an InputError as a rejected command line and fails the run", () => {
-      service.reportFailure(new InputError("bad flag"));
-
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "🕸️ Rejected the command line",
-        undefined,
-        { reason: "bad flag" },
-      );
-      expect(readExitCode()).toBe(1);
-    });
-
     it("reports any other Error as a failed run", () => {
       service.reportFailure(new Error("boom"));
 
@@ -321,6 +309,36 @@ describe(ReportingService, () => {
         undefined,
         { reason: "boom" },
       );
+    });
+  });
+
+  describe("reportRejection", () => {
+    it("reports a command-line rejection with every reason and fails the run", () => {
+      service.reportRejection({
+        kind: "command-line",
+        reasons: ["first", "second"],
+      });
+
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Rejected the command line",
+        undefined,
+        { reasons: ["first", "second"] },
+      );
+      expect(readExitCode()).toBe(1);
+    });
+
+    it("reports a configuration rejection as a failed run and fails it", () => {
+      service.reportRejection({
+        kind: "configuration",
+        reasons: ["Configuration file not found: a.ts"],
+      });
+
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "Configuration file not found: a.ts" },
+      );
+      expect(readExitCode()).toBe(1);
     });
   });
 

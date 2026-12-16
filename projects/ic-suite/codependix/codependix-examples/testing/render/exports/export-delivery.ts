@@ -244,7 +244,7 @@ async function buildModesDocument(): Promise<ExampleDocument> {
         note: "Refused, because an export cannot be stale in the run that just wrote it. `--write --check boundaries` is legal for the mirror-image reason: a boundary has no destination to be stale, so writing every export and judging every graph in one run is two independent things rather than a contradiction.",
       },
       {
-        body: "`GraphRunService.exportGraphs` attempts every project regardless of whether an earlier one failed, collecting each failure as a `ProjectRunFailure` rather than aborting the loop. `MapCommand.reportOutcome` then reports the failures and the stale exports together, and fails the run if either list is non-empty. That is the whole of the guarantee: `--write` either fully succeeds, or names exactly which projects failed while still completing every other one.",
+        body: "`GraphRunService.exportGraphs` attempts every project regardless of whether an earlier one failed, collecting each failure as a `ProjectRunFailure` rather than aborting the loop. `ReportingService.reportOutcome` then reports the failures and the stale exports together, and fails the run if either list is non-empty. That is the whole of the guarantee: `--write` either fully succeeds, or names exactly which projects failed while still completing every other one.",
         heading: "One project failing names itself and stops nothing",
         note: "[container-rooting](../../graphs/container-rooting) shows the same guarantee acting on three real containers, one of which refuses to load.",
       },

@@ -210,6 +210,24 @@ describe(GateService, () => {
       });
     });
 
+    it("fails a run whose configuration was refused, saying why", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: {
+            kind: "configuration",
+            reasons: ["Configuration file not found: a.ts"],
+          },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput:
+          "Failed running codependix: Configuration file not found: a.ts",
+      });
+    });
+
     it("fails a run that stopped part-way, with the error's message", () => {
       expect.hasAssertions();
 

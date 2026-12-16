@@ -129,7 +129,7 @@ describe(PythonImportsService, () => {
       target: "none",
     });
 
-    const outcome = service.runGraphs(buildContext());
+    const outcome = service.exportGraphs(buildContext());
 
     expect(outcome).toStrictEqual({ failures: [], results: [] });
   });
@@ -141,7 +141,7 @@ describe(PythonImportsService, () => {
       target: "json",
     });
 
-    service.runGraphs(buildContext());
+    service.exportGraphs(buildContext());
 
     expect(pythonService.buildGraph).toHaveBeenCalledWith({
       absoluteRoot: projectRoot,
@@ -156,7 +156,7 @@ describe(PythonImportsService, () => {
       target: "json",
     });
 
-    const outcome = service.runGraphs(buildContext());
+    const outcome = service.exportGraphs(buildContext());
 
     expect(outcome).toStrictEqual({
       failures: [],
@@ -184,7 +184,7 @@ describe(PythonImportsService, () => {
       target: "json",
     });
 
-    const outcome = service.runGraphs(buildContext({ mode: "check" }));
+    const outcome = service.exportGraphs(buildContext({ mode: "check" }));
 
     expect(outcome).toStrictEqual({
       failures: [],
@@ -224,7 +224,7 @@ describe(PythonImportsService, () => {
       target: "markdown",
     });
 
-    const outcome = service.runGraphs(buildContext());
+    const outcome = service.exportGraphs(buildContext());
 
     expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -246,7 +246,7 @@ describe(PythonImportsService, () => {
       target: "json",
     });
 
-    const outcome = service.runGraphs(buildContext());
+    const outcome = service.exportGraphs(buildContext());
 
     expect(outcome.failures).toStrictEqual([
       { error: "boom", projectName: "affirmancy" },
@@ -274,7 +274,7 @@ describe(PythonImportsService, () => {
       target: "json",
     });
 
-    const outcome = service.runGraphs(
+    const outcome = service.exportGraphs(
       buildContext({
         projects: [
           { absoluteRoot: projectRoot, name: "affirmancy", tags: [] },

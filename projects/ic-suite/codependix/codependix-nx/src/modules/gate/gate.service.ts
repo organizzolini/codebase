@@ -230,12 +230,18 @@ export class GateService {
   }
 
   /**
-   * Reads a run's boundary findings, or why it gave none. A thrown `undefined` still fails.
+   * Reads a run's boundary findings, or why it gave none. A refusal is the rejection and a
+   * tool fault the failure.
    */
   public reviewRun(run: MapRun): RunReview {
     if (run.rejection !== undefined) {
+      const { kind, reasons } = run.rejection;
+
       return {
-        problem: `Rejected the command line: ${run.rejection.reasons.join("; ")}`,
+        problem:
+          kind === "command-line"
+            ? `Rejected the command line: ${reasons.join("; ")}`
+            : `Failed running codependix: ${reasons.join(" ")}`,
       };
     }
 

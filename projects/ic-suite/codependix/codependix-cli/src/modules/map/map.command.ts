@@ -51,10 +51,7 @@ export class MapCommand extends CommandRunner {
    */
   private report(run: MapRun): void {
     if (run.rejection !== undefined) {
-      this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: run.rejection.reasons,
-      });
-      process.exitCode = 1;
+      this.reportingService.reportRejection(run.rejection);
       return;
     }
 

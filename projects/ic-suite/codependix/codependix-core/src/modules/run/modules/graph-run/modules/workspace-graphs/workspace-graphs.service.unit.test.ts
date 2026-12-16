@@ -183,7 +183,7 @@ describe(WorkspaceGraphsService, () => {
     expect(instance).toBeInstanceOf(WorkspaceGraphsService);
   });
 
-  describe("runFileImportsWorkspaceGraph", () => {
+  describe("exportFileImportsWorkspaceGraph", () => {
     it("leaves the entry and result undefined when the resolved target is none", () => {
       vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
         json: undefined,
@@ -192,7 +192,7 @@ describe(WorkspaceGraphsService, () => {
       });
 
       expect(
-        service.runFileImportsWorkspaceGraph(buildContext()),
+        service.exportFileImportsWorkspaceGraph(buildContext()),
       ).toStrictEqual({ entry: undefined, result: undefined });
     });
 
@@ -207,7 +207,7 @@ describe(WorkspaceGraphsService, () => {
         { absoluteRoot: projectRoot, name: "logger", tags: [] },
       ];
 
-      service.runFileImportsWorkspaceGraph(
+      service.exportFileImportsWorkspaceGraph(
         buildContext({ selectedProjects: selected }),
       );
 
@@ -235,7 +235,7 @@ describe(WorkspaceGraphsService, () => {
         { absoluteRoot: projectRoot, name: "affirmancy" },
       ]);
 
-      service.runFileImportsWorkspaceGraph(buildContext());
+      service.exportFileImportsWorkspaceGraph(buildContext());
 
       expect(typescriptService.buildProgram).toHaveBeenCalledWith({
         absoluteRoot: projectRoot,
@@ -264,7 +264,7 @@ describe(WorkspaceGraphsService, () => {
         fileNames: ["logger/a.ts", "logger/b.ts"],
       });
 
-      const { entry } = service.runFileImportsWorkspaceGraph(buildContext());
+      const { entry } = service.exportFileImportsWorkspaceGraph(buildContext());
 
       expect(entry).toStrictEqual({
         json: {
@@ -288,7 +288,8 @@ describe(WorkspaceGraphsService, () => {
         fileNames: ["logger/a.ts", "logger/b.ts"],
       });
 
-      const { result } = service.runFileImportsWorkspaceGraph(buildContext());
+      const { result } =
+        service.exportFileImportsWorkspaceGraph(buildContext());
 
       expect(result).toStrictEqual({
         isCurrent: true,
@@ -317,7 +318,7 @@ describe(WorkspaceGraphsService, () => {
         target: "json",
       });
 
-      const { result } = service.runFileImportsWorkspaceGraph(
+      const { result } = service.exportFileImportsWorkspaceGraph(
         buildContext({ mode: "check" }),
       );
 
@@ -336,7 +337,7 @@ describe(WorkspaceGraphsService, () => {
     });
   });
 
-  describe("runNestjsModulesWorkspaceGraph", () => {
+  describe("exportNestjsModulesWorkspaceGraph", () => {
     it("leaves the entry and result undefined when the resolved target is none", async () => {
       vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
         json: undefined,
@@ -345,7 +346,7 @@ describe(WorkspaceGraphsService, () => {
       });
 
       await expect(
-        service.runNestjsModulesWorkspaceGraph(buildContext()),
+        service.exportNestjsModulesWorkspaceGraph(buildContext()),
       ).resolves.toStrictEqual({ entry: undefined, result: undefined });
     });
 
@@ -360,7 +361,7 @@ describe(WorkspaceGraphsService, () => {
         { absoluteRoot: projectRoot, name: "codependix-cli", tags: [] },
       ];
 
-      await service.runNestjsModulesWorkspaceGraph(
+      await service.exportNestjsModulesWorkspaceGraph(
         buildContext({ selectedProjects: selected }),
       );
 
@@ -386,7 +387,7 @@ describe(WorkspaceGraphsService, () => {
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockResolvedValue([]);
 
-      await service.runNestjsModulesWorkspaceGraph(buildContext());
+      await service.exportNestjsModulesWorkspaceGraph(buildContext());
 
       expect(nestjsProjectService.exploreProject).toHaveBeenCalledWith({
         absoluteRoot: projectRoot,
@@ -422,7 +423,7 @@ describe(WorkspaceGraphsService, () => {
       });
 
       const { entry } =
-        await service.runNestjsModulesWorkspaceGraph(buildContext());
+        await service.exportNestjsModulesWorkspaceGraph(buildContext());
 
       expect(entry).toStrictEqual({
         json: {
@@ -463,7 +464,7 @@ describe(WorkspaceGraphsService, () => {
       });
 
       const { result } =
-        await service.runNestjsModulesWorkspaceGraph(buildContext());
+        await service.exportNestjsModulesWorkspaceGraph(buildContext());
 
       expect(result).toStrictEqual({
         isCurrent: true,
@@ -500,7 +501,7 @@ describe(WorkspaceGraphsService, () => {
         target: "json",
       });
 
-      const { result } = await service.runNestjsModulesWorkspaceGraph(
+      const { result } = await service.exportNestjsModulesWorkspaceGraph(
         buildContext({ mode: "check" }),
       );
 
@@ -519,7 +520,7 @@ describe(WorkspaceGraphsService, () => {
     });
   });
 
-  describe("runNxWorkspaceGraph", () => {
+  describe("exportNxWorkspaceGraph", () => {
     it("leaves the entry and result undefined when the resolved target is none", () => {
       vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
         json: undefined,
@@ -527,7 +528,7 @@ describe(WorkspaceGraphsService, () => {
         target: "none",
       });
 
-      expect(service.runNxWorkspaceGraph(buildContext())).toStrictEqual({
+      expect(service.exportNxWorkspaceGraph(buildContext())).toStrictEqual({
         entry: undefined,
         result: undefined,
       });
@@ -544,7 +545,9 @@ describe(WorkspaceGraphsService, () => {
         { absoluteRoot: projectRoot, name: "logger", tags: [] },
       ];
 
-      service.runNxWorkspaceGraph(buildContext({ selectedProjects: selected }));
+      service.exportNxWorkspaceGraph(
+        buildContext({ selectedProjects: selected }),
+      );
 
       expect(workspaceGraphService.buildWorkspaceGraph).toHaveBeenCalledWith(
         expect.anything(),
@@ -563,7 +566,7 @@ describe(WorkspaceGraphsService, () => {
         projectNames: ["lexico", "logger"],
       });
 
-      const { entry } = service.runNxWorkspaceGraph(buildContext());
+      const { entry } = service.exportNxWorkspaceGraph(buildContext());
 
       expect(entry).toStrictEqual({
         json: {
@@ -585,7 +588,7 @@ describe(WorkspaceGraphsService, () => {
         projectNames: ["lexico", "logger"],
       });
 
-      const { result } = service.runNxWorkspaceGraph(buildContext());
+      const { result } = service.exportNxWorkspaceGraph(buildContext());
 
       expect(result).toStrictEqual({
         isCurrent: true,
@@ -614,7 +617,7 @@ describe(WorkspaceGraphsService, () => {
         target: "json",
       });
 
-      const { result } = service.runNxWorkspaceGraph(
+      const { result } = service.exportNxWorkspaceGraph(
         buildContext({ mode: "check" }),
       );
 
@@ -643,7 +646,7 @@ describe(WorkspaceGraphsService, () => {
 
       await writeFile(readmePath, "# Fixture\n", "utf8");
 
-      service.runNxWorkspaceGraph(buildContext());
+      service.exportNxWorkspaceGraph(buildContext());
 
       const written = await readFile(readmePath, "utf8");
 
