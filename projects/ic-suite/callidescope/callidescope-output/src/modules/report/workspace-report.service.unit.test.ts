@@ -1,4 +1,4 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -14,7 +14,7 @@ import {
 } from "./report.constants";
 import { WorkspaceReportService } from "./workspace-report.service";
 
-import type { ProjectReport } from "@callidescope/core";
+import type { ProjectReport } from "@callidescope/interface";
 
 /** A project report carrying only the numbers the index and scoreboard read. */
 function report(args: {

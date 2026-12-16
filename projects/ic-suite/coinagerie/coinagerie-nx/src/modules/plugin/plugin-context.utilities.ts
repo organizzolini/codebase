@@ -14,6 +14,14 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 // 🌎 Public Functions
 
+/** Boots a context for a run, apart from the cached one. Its caller closes it. */
+export async function openRunContext(): Promise<INestApplicationContext> {
+  return await NestFactory.createApplicationContext(
+    MainModule,
+    PLUGIN_CONTEXT_OPTIONS,
+  );
+}
+
 /** Resolves the service backing target inference. */
 export async function resolvePluginService(): Promise<PluginService> {
   const context = await resolvePluginContext();

@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // Run from the corpus directory with `codometer --config ../compression/gzip.config.ts`.
 /** Gzip level 9, file by file, matching what a browser downloads. */

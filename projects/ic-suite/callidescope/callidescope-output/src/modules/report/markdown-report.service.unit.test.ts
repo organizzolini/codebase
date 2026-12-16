@@ -1,4 +1,7 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -6,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
-  buildReactResult,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -21,14 +23,12 @@ import {
 } from "./report.constants";
 
 import type {
-  ProjectLimits,
-  ProjectLimitsLookup,
-} from "@callidescope/configuration";
-import type {
   CallableBreadthReport,
   CallStack,
+  ProjectLimits,
+  ProjectLimitsLookup,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** A callable with the given breadth and no callees, named uniquely. */
 function callableBreadth(args: {

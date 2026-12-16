@@ -114,7 +114,7 @@ call that leaves the package it was written in — which is the next section.
 [`dependency-closure`](examples/resolution/dependency-closure) makes the same injected hop
 as `injected-dependency` and lands in a different package —
 `ConfigurationService.resolveConfiguration`, declared in
-`@callidescope/configuration`. It resolves because a run scoped to one directory
+`@callidescope/input`. It resolves because a run scoped to one directory
 traces the projects that directory's imports transitively reach, rather than the
 directory alone.
 
@@ -125,13 +125,13 @@ was named at, and three its imports reached:
 | ------- | --------------- |
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
 | `.../examples/limits/gated-leaf` | Named — a nested project, for the reason [gated-leaf](examples/limits/gated-leaf/README.md) gives |
-| `projects/ic-suite/callidescope/callidescope-configuration` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
-| `projects/ic-suite/codometer/codometer-configuration` | Reached through the shared configuration [`codometer.config.ts`](codometer.config.ts) spreads |
+| `projects/ic-suite/callidescope/callidescope-input` | Imported by the fixture, and by [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) |
+| `projects/ic-suite/codometer/codometer-input` | Reached through the shared configuration [`codometer.config.ts`](codometer.config.ts) spreads |
 | `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts` |
 
 That is what the closure buys, and it is measurable: the fixture's stack is
 depth 4 as traced, and depth 2 when the same fixtures are traced again with
-`projects/ic-suite/callidescope/callidescope-configuration` excluded. Two rules keep the reached set
+`projects/ic-suite/callidescope/callidescope-input` excluded. Two rules keep the reached set
 from growing past those three — a project root holding no `package.json` is not
 a destination, and neither is the workspace root — and the example's guide works
 through both, including the shared
@@ -327,7 +327,7 @@ not redundant with `shared-globals` — which holds `configuration/tsconfig.json
 and nothing else. Two of the three dependency packages are in the closure only
 because this package's own `eslint.config.ts` and `codometer.config.ts` spread
 the root ones, and the root ones import `@codebase/observability/eslint` and
-`@codometer/configuration`. Delete an import there and these reports lose a
+`@codometer/input`. Delete an import there and these reports lose a
 whole project, with nothing else in `inputs` changed — a cached green replayed
 over exactly the drift this gate exists to catch.
 
@@ -393,7 +393,7 @@ because a machine reading it has no line width to respect.
 Start from
 [`callidescope.workspace.config.ts`](callidescope.workspace.config.ts) here,
 which is short on purpose, and read
-[the configuration reference](../callidescope-configuration/README.md) for every
+[the configuration reference](../callidescope-input/README.md) for every
 field. Yours will be called `callidescope.config.ts` — this one carries the
 longer name because it is a workspace configuration sitting at a project root,
 and only that name keeps it from also being read as this package's own project
@@ -848,7 +848,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   callidescope_cli["callidescope-cli"]
-  callidescope_configuration["callidescope-configuration"]
+  callidescope_configuration["callidescope-input"]
   callidescope_core["callidescope-core"]
   callidescope_examples["callidescope-examples"]
   configuration["configuration"]

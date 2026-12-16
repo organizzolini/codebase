@@ -30,13 +30,11 @@ describe("the conformetry plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@conformetry"],
     packages: [
-      "@conformetry/configuration",
+      "@conformetry/input",
+      "@conformetry/interface",
       "@conformetry/core",
-      "@conformetry/generation",
-      "@conformetry/languages",
       "@conformetry/nx",
       "@conformetry/output",
-      "@conformetry/validation",
     ],
     workspaceRoot: WORKSPACE_ROOT,
   });

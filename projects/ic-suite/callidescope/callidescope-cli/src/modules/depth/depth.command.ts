@@ -1,18 +1,17 @@
-import { ConfigurationService } from "@callidescope/configuration";
-import { AddressReportService } from "@callidescope/output";
-import { CallableDepthService } from "@callidescope/trace";
+import { AddressLookupService, AddressProblemsError } from "@callidescope/core";
+import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { REJECTED_ADDRESS } from "../address-lookup/address-lookup.constants";
-import { AddressLookupService } from "../address-lookup/address-lookup.service";
-import { readRefusalHeadline } from "../callidescope/callidescope.constants";
+import {
+  readRefusalHeadline,
+  REJECTED_ADDRESS,
+} from "../callidescope/callidescope.constants";
 
-import type { LocatedWorkspace } from "../address-lookup/address-lookup.types";
-import type { AddressCommandOptions } from "@callidescope/configuration";
-import type { CallableId } from "@callidescope/core";
+import type { LocatedWorkspace } from "@callidescope/core";
+import type { AddressCommandOptions } from "@callidescope/input";
 import type { LogData } from "@codebase/observability";
 
 /**
@@ -29,8 +28,6 @@ export class DepthCommand extends CommandRunner {
 
   constructor(
     private readonly addressLookupService: AddressLookupService,
-    private readonly addressReportService: AddressReportService,
-    private readonly callableDepthService: CallableDepthService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
   ) {
@@ -44,43 +41,6 @@ export class DepthCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /**
-   * Matches every address, or fails the run naming each one that did not match.
-   * All or nothing, so no partial report is printed.
-   */
-  private identifyAddresses(args: {
-    addresses: readonly string[];
-    workspace: LocatedWorkspace;
-  }): undefined | { address: string; id: CallableId }[] {
-    const identified: { address: string; id: CallableId }[] = [];
-    const problems: string[] = [];
-
-    for (const address of args.addresses) {
-      const resolution = this.addressLookupService.resolve({
-        address,
-        workspace: args.workspace,
-      });
-      const problem = this.addressLookupService.describeProblem({
-        address,
-        resolution,
-      });
-
-      if (problem !== undefined || resolution.kind !== "resolved") {
-        problems.push(problem ?? `"${address}" resolved to nothing.`);
-        continue;
-      }
-
-      identified.push({ address, id: resolution.id });
-    }
-
-    if (problems.length > 0) {
-      this.reject(REJECTED_ADDRESS, { problems });
-      return undefined;
-    }
-
-    return identified;
-  }
-
   /** Traces every path above and below each resolved address, and prints them. */
   private async printDepth(options: AddressCommandOptions): Promise<void> {
     const resolvedOptions =
@@ -88,35 +48,26 @@ export class DepthCommand extends CommandRunner {
     // Traced before the addresses are read, not after: the trace is what the
     // prompt completes against, and it is the same trace the lookup needs, so
     // asking first would either offer nothing or cost a second one.
-    const workspace = await this.addressLookupService.locate(resolvedOptions);
+    const workspace = await this.addressLookupService.locate(
+      resolvedOptions,
+      process.cwd(),
+    );
     const addresses = await this.resolveAddresses({
       options: resolvedOptions,
       workspace,
     });
-    const identified = this.identifyAddresses({ addresses, workspace });
 
-    if (identified === undefined) {
-      return;
+    try {
+      process.stdout.write(
+        this.addressLookupService.renderDepth({ addresses, workspace }),
+      );
+    } catch (error) {
+      if (!(error instanceof AddressProblemsError)) {
+        throw error;
+      }
+
+      this.reject(REJECTED_ADDRESS, { problems: error.problems });
     }
-
-    process.stdout.write(
-      this.addressReportService.renderDepthReports({
-        format: workspace.format,
-        reports: identified.map(({ address, id }) => ({
-          address,
-          downward: this.callableDepthService.buildDownwardStacks({
-            callablesById: workspace.located.callablesById,
-            graph: workspace.located.graph,
-            startId: id,
-          }),
-          upward: this.callableDepthService.buildUpwardStacks({
-            callablesById: workspace.located.callablesById,
-            graph: workspace.located.graph,
-            startId: id,
-          }),
-        })),
-      }),
-    );
   }
 
   /**

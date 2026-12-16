@@ -9,15 +9,15 @@ import { EMPTY_TRACE_REPORT } from "../plugin/plugin.constants";
 import { VerdictService } from "./verdict.service";
 
 import type { RunVerdict } from "../plugin/plugin.types";
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
 import type {
   CallGraphResult,
   CallGraphSummary,
   DeepStackFinding,
+  ProjectLimitsLookup,
   ProjectReport,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Stubbed run's resolved limits, so forwarded lookups can be pinned. */
 const LIMITS = createMock<ProjectLimitsLookup>();

@@ -257,11 +257,11 @@ describe(CatalogManifestsService, () => {
     });
 
     it.each([
-      "@callidescope/configuration",
+      "@callidescope/input",
       "@codebase/observability",
-      "@codometer/configuration",
-      "@coinagerie/core",
-      "@conformetry/core",
+      "@codometer/input",
+      "@coinagerie/interface",
+      "@conformetry/interface",
       "@jimmypaolini/anything",
     ])("treats %s as internal", (dependencyName) => {
       expect.hasAssertions();

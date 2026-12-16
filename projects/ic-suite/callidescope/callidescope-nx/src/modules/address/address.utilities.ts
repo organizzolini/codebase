@@ -43,6 +43,7 @@ export async function runAddressExecutor(args: {
     addresses,
     directories: scope.directories,
     ...lookupOptions,
+    workspaceRoot: args.context.root,
     // Resolved here, against the workspace root, so the loader never has to
     // guess which directory a relative path meant.
     configurationPath: path.resolve(

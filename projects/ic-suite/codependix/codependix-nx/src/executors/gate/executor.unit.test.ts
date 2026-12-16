@@ -1,17 +1,30 @@
-import { createMock } from "@golevelup/ts-vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { spawn } from "node:child_process";
+import path from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { captureOutput } from "@codebase/testing";
+
+import { spyOnRun } from "../../../testing/run-spies";
 
 import gateExecutor from "./executor";
 
-import type { GateService } from "../../modules/gate/gate.service";
+import type { RunSpies } from "../../../testing/run-spies";
+import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
+import type * as ChildProcessModule from "node:child_process";
 
-const gateService = createMock<GateService>();
-
-vi.mock("../../modules/plugin/plugin-context.utilities", () => ({
-  resolveGateService: async (): Promise<GateService> =>
-    await Promise.resolve(gateService),
+vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
+  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
 }));
+
+vi.mock("node:child_process", async (importOriginal) => ({
+  ...(await importOriginal<typeof ChildProcessModule>()),
+  spawn: vi.fn<typeof spawn>(),
+}));
+
+/** The registered configuration every case judges against. */
+const OPTIONS = { configuration: "codependix.config.ts" };
 
 /**
  * An executor context for one project, or none. Built literally, since `createMock` would
@@ -47,58 +60,117 @@ function buildContext(projectName?: string, cache = false): ExecutorContext {
 }
 
 describe(gateExecutor, () => {
+  let output: CapturedOutput;
+  let run: RunSpies;
+
   beforeEach(() => {
-    gateService.run.mockResolvedValue(true);
+    output = captureOutput();
+    run = spyOnRun();
   });
 
-  it("hands the options, the target's project, and the workspace root to the gate", async () => {
-    expect.hasAssertions();
-
-    await gateExecutor({ dependencies: false }, buildContext("alpha"));
-
-    expect(gateService.run).toHaveBeenCalledWith({
-      cached: false,
-      options: { dependencies: false },
-      projectName: "alpha",
-      workspaceRoot: "/workspace",
-    });
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("tells the gate its target is cached when Nx caches it", async () => {
+  it("runs codependix-core's run in this process, never spawning a command line", async () => {
     expect.hasAssertions();
 
-    await gateExecutor({}, buildContext("alpha", true));
+    await gateExecutor(OPTIONS, buildContext("alpha"));
 
-    expect(gateService.run).toHaveBeenCalledWith(
-      expect.objectContaining({ cached: true }),
+    expect(run.mapGraphs).toHaveBeenCalledExactlyOnceWith(
+      {
+        check: "boundaries",
+        config: path.resolve("/workspace", "codependix.config.ts"),
+        dependencies: true,
+        directory: "/workspace",
+        projects: "alpha",
+        tags: undefined,
+      },
+      "/workspace",
+    );
+    expect(spawn).not.toHaveBeenCalled();
+  });
+
+  it("judges the named projects and tags, narrowed when dependencies is false", async () => {
+    expect.hasAssertions();
+
+    await gateExecutor(
+      {
+        ...OPTIONS,
+        dependencies: false,
+        projects: ["beta, gamma"],
+        tags: ["type:package"],
+      },
+      buildContext("alpha"),
+    );
+
+    expect(run.mapGraphs).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dependencies: false,
+        projects: "beta,gamma",
+        tags: "type:package",
+      }),
+      "/workspace",
     );
   });
 
-  it("passes the task when the gate passed", async () => {
+  it("passes the task when the run found nothing to fail", async () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor({}, buildContext("alpha")),
+      gateExecutor(OPTIONS, buildContext("alpha")),
     ).resolves.toStrictEqual({ success: true });
   });
 
-  it("fails the task when the gate failed", async () => {
+  it("fails the task, printing the finding, when a violation is charged to it", async () => {
     expect.hasAssertions();
-
-    gateService.run.mockResolvedValue(false);
 
     await expect(
-      gateExecutor({}, buildContext("alpha")),
+      gateExecutor(OPTIONS, buildContext("bad-alpha")),
     ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("a-is-a-leaf");
   });
 
-  it("runs against no project when Nx names none", async () => {
+  it("fails the task, saying why, when the run throws", async () => {
     expect.hasAssertions();
 
-    await gateExecutor({ tags: ["type:package"] }, buildContext());
+    await expect(
+      gateExecutor(OPTIONS, buildContext("crash-alpha")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("something broke");
+  });
 
-    expect(gateService.run).toHaveBeenCalledWith(
-      expect.objectContaining({ projectName: undefined }),
+  it("closes the run's context once, after a passing run and after a failing one", async () => {
+    expect.hasAssertions();
+
+    await gateExecutor(OPTIONS, buildContext("alpha"));
+    await gateExecutor(OPTIONS, buildContext("bad-alpha"));
+
+    expect(run.opened()).toBe(2);
+    expect(run.closed()).toBe(2);
+  });
+
+  it("refuses a cached target that judges another project, closing nothing it never opened", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      gateExecutor(
+        { ...OPTIONS, projects: ["beta"] },
+        buildContext("alpha", true),
+      ),
+    ).rejects.toThrow("cache: false");
+    expect(run.mapGraphs).not.toHaveBeenCalled();
+    expect(run.closed()).toBe(run.opened());
+  });
+
+  it("runs against no project when Nx names none but the options do", async () => {
+    expect.hasAssertions();
+
+    await gateExecutor({ ...OPTIONS, tags: ["type:package"] }, buildContext());
+
+    expect(run.mapGraphs).toHaveBeenCalledWith(
+      expect.objectContaining({ projects: undefined, tags: "type:package" }),
+      "/workspace",
     );
   });
 });

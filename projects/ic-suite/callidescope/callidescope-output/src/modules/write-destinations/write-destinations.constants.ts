@@ -1,4 +1,4 @@
-import type { ResolvedCallidescopeWriteConfiguration } from "@callidescope/configuration";
+import type { ResolvedCallidescopeWriteConfiguration } from "@callidescope/interface";
 
 // 🔐 Private Constants
 

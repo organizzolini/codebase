@@ -1,4 +1,5 @@
-import { ConfigurationService } from "@callidescope/configuration";
+import { LimitsService } from "@callidescope/core";
+import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -6,7 +7,6 @@ import { LoggerService } from "@codebase/observability";
 
 import { readRefusalHeadline } from "../callidescope/callidescope.constants";
 
-import { LimitsService } from "./limits.service";
 import { RenderLimitsService } from "./render-limits.service";
 
 import type { LimitsCommandOptions } from "./limits.types";
@@ -78,7 +78,16 @@ export class LimitsCommand extends CommandRunner {
     options: LimitsCommandOptions,
   ): Promise<void> {
     try {
-      const rows = await this.limitsService.list(options);
+      const { declaringProjectCount, projectCount, rows } =
+        await this.limitsService.list({
+          config: options.config,
+          workspaceRoot: process.cwd(),
+        });
+
+      this.logger.info("🔬 Listed every project's limits", undefined, {
+        declaringProjectCount,
+        projectCount,
+      });
 
       process.stdout.write(`${this.renderLimitsService.render(rows)}\n`);
     } catch (error) {

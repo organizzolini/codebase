@@ -1,15 +1,12 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import type {
+  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
-} from "@callidescope/configuration";
-import type {
-  CallGraphResult,
-  ReactResult,
   StackFrame,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Default test date used across time-sensitive tests.
@@ -79,31 +76,6 @@ export function buildProjectLimitsLookup(
       maximumDomDepth: undefined,
       path: "configuration/callidescope.config.ts",
     },
-  };
-}
-
-/** Builds one React result, with the path that led to it. */
-export function buildReactResult(
-  overrides: Partial<ReactResult> = {},
-): ReactResult {
-  return {
-    frames: [
-      {
-        kind: "component",
-        location: buildSourceLocation({
-          filePath: "src/example.tsx",
-          line: 12,
-        }),
-        tagName: "Example",
-      },
-    ],
-    isLowerBound: false,
-    limit: 1,
-    metric: "component-depth",
-    projectName: "example",
-    rootId: "src/example.tsx#0",
-    value: 2,
-    ...overrides,
   };
 }
 

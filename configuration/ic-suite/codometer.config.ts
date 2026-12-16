@@ -1,9 +1,11 @@
 import {
   CODOMETER_COMMENT_LANGUAGES,
   CODOMETER_SYMBOL_KINDS,
-  type CodometerConfiguration,
-  type CodometerCustomStatistic,
-} from "@codometer/configuration";
+} from "@codometer/interface";
+import type {
+  CodometerConfiguration,
+  CodometerCustomStatistic,
+} from "@codometer/interface";
 
 // ♟️ Conventions
 

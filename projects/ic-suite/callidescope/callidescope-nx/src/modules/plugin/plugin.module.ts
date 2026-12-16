@@ -1,14 +1,16 @@
-import { CallidescopeModule } from "@callidescope/cli";
-import { ConfigurationModule } from "@callidescope/configuration";
+import {
+  CallidescopeModule,
+  RunModule,
+  WorkspaceModule,
+} from "@callidescope/core";
+import { ConfigurationModule } from "@callidescope/input";
 import { ReportModule } from "@callidescope/output";
-import { WorkspaceModule } from "@callidescope/trace";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
 import { OptionsModule } from "../options/options.module";
 import { ProjectsModule } from "../projects/projects.module";
-import { RunConfigurationModule } from "../run-configuration/run-configuration.module";
 import { VerdictModule } from "../verdict/verdict.module";
 
 import { PluginService } from "./plugin.service";
@@ -24,7 +26,7 @@ import { PluginService } from "./plugin.service";
     OptionsModule,
     ProjectsModule,
     ReportModule,
-    RunConfigurationModule,
+    RunModule,
     VerdictModule,
     WorkspaceModule,
   ],

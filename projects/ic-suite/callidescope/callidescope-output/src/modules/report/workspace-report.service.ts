@@ -21,8 +21,8 @@ import type {
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
-} from "@callidescope/configuration";
-import type { ProjectReport } from "@callidescope/core";
+  ProjectReport,
+} from "@callidescope/interface";
 
 /**
  * Renders what a whole run says about the projects in it.

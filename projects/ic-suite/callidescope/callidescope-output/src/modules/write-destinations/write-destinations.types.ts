@@ -1,11 +1,12 @@
 // 🏷️ Types
 
 import type {
+  CallGraphResult,
   ProjectLimitsLookup,
+  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
-import type { CallGraphResult, ProjectReport } from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Arguments for writing every configured destination. */
 export interface SyncDestinationsArguments {

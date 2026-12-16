@@ -1,7 +1,17 @@
 # codometer-core
 
-The contracts leaf of the codometer package graph: the report and statistics shapes every other package reads and writes, the severity and symbol-kind vocabularies, and the configuration errors. Keep it to types, constants, and error classes. The service and module beside them are the generator's unused placeholder, with a `TODO` for their JSDoc. It depends on no other workspace package.
+Codometer's analysis: language parsers, comment analyzers, file discovery, size measurement, custom metric evaluation, and limit checks, plus the whole run behind `measure`, `changes`, and `configuration`. It depends on `@codometer/input`, `@codometer/interface`, `@codometer/output`.
 
 ## Modules
 
-- `codometer-core/` — `codometer-core.types.ts` declares the report, metric, limit, and per-language statistics shapes, and `codometer-core.constants.ts` holds `CODOMETER_SEVERITIES`, `CODOMETER_SYMBOL_KINDS`, and the `ConfigurationFileNotFoundError` family.
+- `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), with one folder per language under `languages/modules/`.
+- `comments/` — Comment-length measurement for every language (`CommentsModule`).
+- `customization/` — Counts the conventions a repository holds itself to (`CustomizationService`).
+- `discovery/` — Discovers and categorizes the files of a codebase directory (`DiscoveryService`).
+- `discovery/modules/configuration-listing/` — Finds every codometer configuration in a tree and what each one holds (`ConfigurationListingService`).
+- `inputs/` — Lists the files an input holds (`InputsService`).
+- `limits/` — Holds measured metrics to the limits declared against them (`LimitsService`).
+- `measure/` — Aggregates every analyzer's report into a single set of statistics (`MeasureService`).
+- `run/` — The whole run: plans a measurement, measures and delivers it through the output package, lists configuration, and collects and emits the change report (`RunService`). It takes the working directory as an argument and returns what its host should log; `@codometer/cli` logs it. The analysis services beneath it still log skipped inputs through `LoggerService`. Holds `run/modules/destinations/` (which file each output lands in, `DestinationsService`) and `run/modules/report/` (what a run measured, in codometer's own shape, `ReportService`).
+- `size/` — Measures how many bytes a target's files occupy once compressed (`SizeService`).
+- `tree/` — Measures the shape of a file tree (`TreeService`).

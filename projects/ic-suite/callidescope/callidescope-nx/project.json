@@ -7,7 +7,7 @@
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
-    "layer:cli",
+    "layer:nx",
     "name:callidescope-nx",
     "type:package"
   ],

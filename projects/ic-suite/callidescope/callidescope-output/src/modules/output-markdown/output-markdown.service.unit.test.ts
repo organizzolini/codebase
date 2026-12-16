@@ -16,7 +16,7 @@ import { OutputMarkdownService } from "./output-markdown.service";
 import type {
   ResolvedCallidescopeMarkdownOutputConfiguration,
   WriteMarkdownOutput,
-} from "@callidescope/configuration";
+} from "@callidescope/interface";
 import type { LoggerService } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

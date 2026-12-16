@@ -1,4 +1,4 @@
-import type { ConformetryConfiguration } from "@conformetry/configuration";
+import type { ConformetryConfiguration } from "@conformetry/interface";
 
 /** The example's own folder, since every path resolves from the root. */
 const EXAMPLE_PATH =

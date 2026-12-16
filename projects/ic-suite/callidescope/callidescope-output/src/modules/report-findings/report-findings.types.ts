@@ -1,7 +1,6 @@
 // 🏷️ Types
 
-import type { RunMode } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { CallGraphResult, RunMode } from "@callidescope/interface";
 
 /** Arguments accepted when weighing what a run found. */
 export interface ReportFindingsArguments {

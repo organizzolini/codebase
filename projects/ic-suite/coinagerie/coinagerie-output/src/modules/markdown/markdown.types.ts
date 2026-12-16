@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { Glossary } from "@coinagerie/core";
+import type { Glossary } from "@coinagerie/interface";
 
 /** Where a file's glossary block sits, as zero-indexed line numbers. */
 export interface AnchorRange {

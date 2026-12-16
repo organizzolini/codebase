@@ -13,7 +13,7 @@ without `include` selects no project. Either way the run exits 0 and writes
 nothing.
 
 ```ts
-import { type CodependixConfiguration } from "@codependix/configuration";
+import { type CodependixConfiguration } from "@codependix/interface";
 
 const codependixConfiguration: CodependixConfiguration = {
   exclude: ["fixtures/**"],
@@ -33,7 +33,7 @@ export default codependixConfiguration;
 
 ```ts
 // <project root>/codependix.config.ts, at projectConfigurationPath
-import { type CodependixProjectConfiguration } from "@codependix/configuration";
+import { type CodependixProjectConfiguration } from "@codependix/interface";
 
 const projectConfiguration: CodependixProjectConfiguration = {
   nxProjects: {

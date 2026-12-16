@@ -4,16 +4,27 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@conformetry/input": "workspace:*",
+    "@conformetry/interface": "workspace:*",
+    "@conformetry/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "reflect-metadata": "catalog:"
+    "jsonc-parser": "catalog:",
+    "lodash": "catalog:",
+    "mdast-util-to-string": "catalog:",
+    "mustache": "catalog:",
+    "reflect-metadata": "catalog:",
+    "remark": "catalog:",
+    "remark-gfm": "catalog:",
+    "typescript": "catalog:"
   },
-  "description": "Core types and structured contracts for the Conformetry code generation and conformance toolchain",
+  "description": "Analysis for the Conformetry toolchain: template generation, per-language conformance comparison, and validation orchestration",
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/mustache": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
@@ -30,12 +41,12 @@
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/conformetry/conformetry-core#readme",
   "keywords": [
-    "code-generation",
+    "analysis",
     "conformance",
     "conformetry",
-    "contracts",
+    "generation",
     "templates",
-    "types"
+    "validation"
   ],
   "license": "MIT",
   "main": "src/index.ts",

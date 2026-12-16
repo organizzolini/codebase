@@ -18,15 +18,15 @@ import type {
   BuildAnchorHelpersArguments,
   RenderBadgesArguments,
   RenderDocumentArguments,
+  ResolvedMarkdownDestination,
   SyncAnchoredBlockArguments,
   SyncMarkdownArguments,
   WrapInAnchorsArguments,
 } from "./markdown.types";
 import type {
+  CodeStatisticsResult,
   MarkdownAnchorHelpers,
-  ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
-import type { CodeStatisticsResult } from "@codometer/core";
+} from "@codometer/interface";
 
 /**
  * Writes generated code statistics badges into a markdown file.
@@ -134,7 +134,7 @@ export class MarkdownService {
    */
   private scopeCustomStatistics(
     statistics: CodeStatisticsResult,
-    destination: ResolvedCodometerMarkdownOutput,
+    destination: ResolvedMarkdownDestination,
   ): CodeStatisticsResult {
     const labels = new Set(
       destination.custom.map((statistic) => statistic.label),

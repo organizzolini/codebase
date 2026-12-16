@@ -1,7 +1,19 @@
 # callidescope-core
 
-The contracts leaf of the callidescope package graph: the types every other package speaks, covering call graphs, stacks, frames, findings, and entry points. Keep it to types; logic belongs in the package that owns the behavior. The service and module beside the types are the generator's unused placeholder, with a `TODO` for their JSDoc. It depends on no other workspace package.
+TypeScript AST graph builder and depth and breadth measurement engine for
+callables and React component trees in Callidescope. It depends on
+`@callidescope/interface`, `@callidescope/input`, and `@callidescope/output`, and owns the whole run that `callidescope-cli` and `callidescope-nx` wrap.
 
 ## Modules
 
-- `callidescope-core/` — `callidescope-core.types.ts` declares the call-graph, stack, and finding contracts, and `src/index.ts` re-exports them.
+- `callidescope/` — Runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder/` (`ReportBuilderService`, which scopes a run's graph and measurements to one report per traced project), `address-lookup/` (`AddressLookupService`, which locates a workspace and renders `depth` and `breadth` reports), `run/` (`RunService`, which prepares a command line, renders a traced run's report and syncs its destinations, and plans a plugin's trace) and `limits/` (`LimitsService`) beneath it. The run takes the working directory as an argument, returns its outcome or throws typed errors, and leaves user-visible log lines to its host.
+- `callables/` — Resolves a human-typed callable address to the callable it names (`AddressService`).
+- `classes/` — Resolves an interface or abstract member to the classes that implement it (`ClassesService`).
+- `documentation/` — Reads what a callable's documentation comment says about it (`DocumentationService`).
+- `edges/` — Finds the calls one callable makes, skipping nested bodies (`CallSitesService`).
+- `entries/` — Decides which callables are the roots of a call stack (`EntriesService`).
+- `graph/` — Shares generic cycle condensation and depth measurement (`GraphService`, `StronglyConnectedComponentsService`, `GraphDepthService`) across its `callables/`, `components/`, and `dom/` submodules.
+- `program/` — Builds compiler hosts that share parsed source files across programs (`CompilerHostService`).
+- `signatures/` — Reads what a callable takes and what it gives back (`SignaturesService`).
+- `tags/` — Classifies JSX tags with the owning program's TypeScript checker (`TagsService`).
+- `workspace/` — Decides which files a run leaves out of the graph (`FileFilterService`).

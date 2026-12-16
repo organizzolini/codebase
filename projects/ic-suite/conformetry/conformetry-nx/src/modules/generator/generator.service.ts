@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { PROJECT_INPUT_NAME } from "../paths/paths.constants";
@@ -14,7 +14,7 @@ import {
 
 import type { ProjectScope } from "../instances/instances.types";
 import type { EmitPluginArguments, EmittedFile } from "./generator.types";
-import type { ConformetryGeneratorDefinition } from "@conformetry/configuration";
+import type { ConformetryGeneratorDefinition } from "@conformetry/interface";
 
 /**
  * Derives an Nx generator plugin from the conformetry configuration.

@@ -1,4 +1,4 @@
-import { MalformedGlossaryError } from "@coinagerie/core";
+import { MalformedGlossaryError } from "@coinagerie/interface";
 import { Injectable } from "@nestjs/common";
 
 import { STRUCTURAL_CHARACTERS } from "./json.constants";
@@ -8,7 +8,7 @@ import type {
   WriteGlossaryArguments,
 } from "../delivery/delivery.types";
 import type { JsonParseContext } from "./json.types";
-import type { Glossary } from "@coinagerie/core";
+import type { Glossary } from "@coinagerie/interface";
 
 /**
  * Renders and parses the JSON glossary: a flat object sorted by word, each

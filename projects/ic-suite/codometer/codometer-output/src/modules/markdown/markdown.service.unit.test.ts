@@ -14,30 +14,17 @@ import { MarkdownGroupsService } from "./markdown-groups.service";
 import { MissingMarkdownPathError } from "./markdown.constants";
 import { MarkdownService } from "./markdown.service";
 
-import type {
-  ResolvedCodometerCustomStatistic,
-  ResolvedCodometerMarkdownOutput,
-} from "@codometer/configuration";
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { ResolvedMarkdownDestination } from "./markdown.types";
+import type { CodeStatisticsResult } from "@codometer/interface";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-/** Builds a resolved custom statistic naming only the fields a test needs. */
-function buildCustomStatistic(
-  label: string,
-  overrides: Partial<ResolvedCodometerCustomStatistic> = {},
-): ResolvedCodometerCustomStatistic {
-  return {
-    color: "000000",
-    comment: undefined,
-    group: "conventions",
-    label,
-    patterns: [],
-    ...overrides,
-  };
+/** Builds a destination's counter naming only its label. */
+function buildCustomStatistic(label: string): { label: string } {
+  return { label };
 }
 
 /** Every `sampleStatistics.custom` counter, declared as this destination's own. */
-const DEFAULT_CUSTOM_STATISTICS: ResolvedCodometerCustomStatistic[] = [
+const DEFAULT_CUSTOM_STATISTICS = [
   buildCustomStatistic("Service Files"),
   buildCustomStatistic("Unit Tests"),
   buildCustomStatistic("Static Methods"),
@@ -46,15 +33,14 @@ const DEFAULT_CUSTOM_STATISTICS: ResolvedCodometerCustomStatistic[] = [
 /** Builds a markdown destination pointing at the given path. */
 function buildDestination(
   markdownPath: string | undefined,
-  overrides: Partial<ResolvedCodometerMarkdownOutput> = {},
-): ResolvedCodometerMarkdownOutput {
+  overrides: Partial<ResolvedMarkdownDestination> = {},
+): ResolvedMarkdownDestination {
   return {
     custom: DEFAULT_CUSTOM_STATISTICS,
     description: undefined,
     endMarker: "<!-- codometer:end -->",
     path: markdownPath,
     startMarker: "<!-- codometer:start -->",
-    type: "markdown",
     write: undefined,
     ...overrides,
   };

@@ -1,15 +1,14 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { InstanceDiscoveryService } from "@conformetry/core";
+import { ConfigurationService } from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 
 import { ScopeService } from "../scope/scope.service";
 
 import type { FindProjectInstancesArguments } from "./instances.types";
-import type {
-  ConformetryInstanceGroup,
-  Instance,
-} from "@conformetry/configuration";
+import type { Instance } from "@conformetry/core";
+import type { ConformetryInstanceGroup } from "@conformetry/interface";
 
 /**
  * Turns Nx project knowledge into the instances conformetry validates.
@@ -22,6 +21,7 @@ export class InstancesService {
 
   constructor(
     private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryService: InstanceDiscoveryService,
     private readonly scopeService: ScopeService,
   ) {}
 
@@ -58,7 +58,7 @@ export class InstancesService {
       return cached;
     }
 
-    const instances = this.configurationService.findInstances(request);
+    const instances = this.instanceDiscoveryService.findInstances(request);
 
     args.cache?.set(key, instances);
 

@@ -21,7 +21,7 @@ import type {
   CallGraphResult,
   DeepStackFinding,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 // 🔬 Fixture expectations
 
@@ -512,23 +512,19 @@ describe("callidescope examples (integration)", () => {
       // The closure as a set. Absent projects are the narrowing rule this run exercises:
       // a project root with a tsconfig and no package.json, and the workspace root.
       //
-      // Every `*-core` arrives behind its `configuration` package, which moved its result vocabulary into a contracts leaf.
+      // The shared configurations import each toolchain's `-interface` leaf, so no other package arrives.
       expect(
         result.projects.map((project) => project.projectName),
       ).toStrictEqual([
         "projects/common/observability",
         "projects/common/processes",
-        "projects/ic-suite/callidescope/callidescope-configuration",
-        "projects/ic-suite/callidescope/callidescope-core",
         EXAMPLES_DIRECTORY,
         GATED_LEAF_DIRECTORY,
-        "projects/ic-suite/codependix/codependix-configuration",
-        "projects/ic-suite/codependix/codependix-core",
-        "projects/ic-suite/codometer/codometer-configuration",
-        "projects/ic-suite/codometer/codometer-core",
-        "projects/ic-suite/coinagerie/coinagerie-configuration",
-        "projects/ic-suite/coinagerie/coinagerie-core",
-        "projects/ic-suite/coinagerie/coinagerie-languages",
+        "projects/ic-suite/callidescope/callidescope-input",
+        "projects/ic-suite/callidescope/callidescope-interface",
+        "projects/ic-suite/codependix/codependix-interface",
+        "projects/ic-suite/codometer/codometer-interface",
+        "projects/ic-suite/coinagerie/coinagerie-interface",
       ]);
     });
 
@@ -588,9 +584,7 @@ describe("callidescope examples (integration)", () => {
       const withoutDependency = await traceFixtures(
         createTemporaryDirectory("callidescope-examples"),
         {
-          exclude: [
-            "projects/ic-suite/callidescope/callidescope-configuration/**",
-          ],
+          exclude: ["projects/ic-suite/callidescope/callidescope-input/**"],
         },
       );
 
@@ -605,16 +599,16 @@ describe("callidescope examples (integration)", () => {
         },
         {
           displayName: "ConfigurationService.resolveConfiguration",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
         // Two frames sit inside the dependency: the package's facade forwards to the loader behind it.
         {
           displayName: "ConfigurationFileService.resolveConfiguration",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
         {
           displayName: "ConfigurationFileService.resolveEntryPoints",
-          project: "projects/ic-suite/callidescope/callidescope-configuration",
+          project: "projects/ic-suite/callidescope/callidescope-input",
         },
       ]);
 

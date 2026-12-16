@@ -7,10 +7,10 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@callidescope/configuration": "workspace:*",
     "@callidescope/core": "workspace:*",
+    "@callidescope/input": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@callidescope/output": "workspace:*",
-    "@callidescope/trace": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:ic-suite",
@@ -55,9 +55,6 @@
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@callidescope/cli",
-  "peerDependencies": {
-    "typescript": "catalog:"
-  },
   "publishConfig": {
     "access": "public",
     "bin": {

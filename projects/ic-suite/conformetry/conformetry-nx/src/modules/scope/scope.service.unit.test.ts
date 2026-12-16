@@ -1,4 +1,4 @@
-import { ConfigurationModule } from "@conformetry/configuration";
+import { InstanceGroupModule } from "@conformetry/core";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -24,7 +24,7 @@ describe(ScopeService, () => {
 
   beforeAll(async () => {
     const built = await buildTestingModule(ScopeService, {
-      imports: [ConfigurationModule],
+      imports: [InstanceGroupModule],
     });
 
     service = built.instance;
@@ -32,7 +32,7 @@ describe(ScopeService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ScopeService, {
-      imports: [ConfigurationModule],
+      imports: [InstanceGroupModule],
     });
 
     expect(instance).toBeInstanceOf(ScopeService);

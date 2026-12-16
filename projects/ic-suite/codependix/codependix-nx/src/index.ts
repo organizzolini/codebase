@@ -18,10 +18,7 @@ export { MainModule } from "./codependix-nx.module";
 export { GateModule } from "./modules/gate/gate.module";
 export { GateService } from "./modules/gate/gate.service";
 export type { GateOptions, GateSelection } from "./modules/gate/gate.types";
-export {
-  resolveGateService,
-  resolvePluginService,
-} from "./modules/plugin/plugin-context.utilities";
+export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
 export {
   CODEPENDIX_NX_PLUGIN_NAME,
   DEFAULT_GATE_TARGET_NAME,

@@ -1,19 +1,14 @@
-import {
-  BoundaryOutcomeReportService,
-  BoundaryReportService,
-} from "@codependix/boundaries";
-import { InputError } from "@codependix/configuration";
+import { InputError } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { MapRunResult } from "../graph-run/graph-run.types";
-import type {
-  BoundaryCheckOutcome,
-  BoundaryVerdict,
-  UnmatchedSelection,
-} from "@codependix/boundaries";
-import type { GraphRunOutcome } from "@codependix/core";
+import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
+import { BoundaryReportService } from "../boundary-report/boundary-report.service";
+
+import type { BoundaryCheckOutcome } from "../boundary-report/boundary-report.types";
+import type { UnmatchedSelection } from "./reporting.types";
+import type { BoundaryVerdict, GraphRunOutcome } from "@codependix/interface";
 
 /**
  * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.
@@ -185,7 +180,7 @@ export class ReportingService {
    */
   reportPassOutcomes(args: {
     boundaryOutcome: BoundaryCheckOutcome | undefined;
-    exportRun: MapRunResult | undefined;
+    exportRun: undefined | { outcome: GraphRunOutcome };
     selectedProjects: readonly { readonly name: string }[];
   }): boolean {
     const exportsPassed =

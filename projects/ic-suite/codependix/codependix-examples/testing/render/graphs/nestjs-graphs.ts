@@ -1,15 +1,16 @@
 import path from "node:path";
 
-import { moduleGraphService, nestjsProjectService } from "../builders";
+import {
+  mermaidService,
+  moduleGraphService,
+  nestjsProjectService,
+} from "../builders";
 import { fence } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
-import type {
-  NestjsModuleGraph,
-  NestjsProject,
-  NestjsRootModule,
-} from "@codependix/nestjs-modules";
+import type { NestjsProject, NestjsRootModule } from "@codependix/core";
+import type { NestjsModuleGraph } from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -178,12 +179,12 @@ export async function exploreAll(
 export async function renderContainer(
   segments: ContainerPath,
 ): Promise<string> {
-  return moduleGraphService.renderMermaid(await buildContainerGraph(segments));
+  return mermaidService.renderModuleGraph(await buildContainerGraph(segments));
 }
 
 /** Renders one project's module graph, given its root on disk. */
 export async function renderGraphAt(absoluteRoot: string): Promise<string> {
-  return moduleGraphService.renderMermaid(await buildGraphAt(absoluteRoot));
+  return mermaidService.renderModuleGraph(await buildGraphAt(absoluteRoot));
 }
 
 // 📄 Documents

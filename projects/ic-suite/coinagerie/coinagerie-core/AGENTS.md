@@ -1,7 +1,11 @@
 # coinagerie-core
 
-The contracts leaf of the coinagerie package graph: the glossary and vocabulary-report shapes, the anchor, heading, and emoji constants that mark a generated glossary block, and the configuration and glossary errors. Keep it to types, constants, and error classes. It depends on no other workspace package.
+Coinagerie's analysis: tokenizing source files by language, then discovering, splitting, and folding what they hold into a sorted list of headwords. It depends on `@coinagerie/interface`, `@coinagerie/input`, and `@coinagerie/output`.
 
 ## Modules
 
-- `coinagerie-core/` — `coinagerie-core.types.ts` declares `Glossary`, `GlossaryDifference`, and `VocabularyReport`, and `coinagerie-core.constants.ts` holds `COINAGERIE_START_ANCHOR`, `COINAGERIE_END_ANCHOR`, `COINAGERIE_HEADING`, and the error classes.
+- `run/` — The whole run: `RunService` collects a project's vocabulary and prints, checks, or writes it (`collect`), or does so for many projects in turn (`batch`), and `CheckService` judges or rewrites one project's glossary. It takes the working directory as an argument, returns the notices its host logs, and the verdict it reports.
+- `languages/` — Picks the tokenizer for a file by extension (`LanguagesService`).
+  - `modules/` — One tokenizer per language (`CssService`, `HclService`, `JsonService`, `PythonService`, `ShellService`, `SqlService`, `TomlService`, `TypescriptService`, `YamlService`), and the shared lexical `scanner`.
+- `vocabulary/` — The coinagerie pipeline: from a configuration to the sorted words the code uses (`VocabularyService`).
+  - `modules/` — `discovery` lists the files a run scans, `folding` folds a word's surface forms into one headword, and `words` splits names into the words a glossary lists.

@@ -1,9 +1,6 @@
-import {
-  type GraphRunContext,
-  RunContextService,
-} from "@codependix/boundaries";
-import { ConfigurationService } from "@codependix/configuration";
-import { PathQueryService, ReportingService } from "@codependix/output";
+import { RunService } from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
+import { ReportingService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,7 +9,6 @@ import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PathCommand } from "./path.command";
-import { PATH_MISSING_ARGUMENTS_ERROR } from "./path.constants";
 
 import type { LoggerService } from "@codebase/observability";
 
@@ -21,52 +17,19 @@ describe(PathCommand, () => {
   let command: PathCommand;
   let configurationService: ConfigurationService;
   let loggerService: LoggerService;
-  let pathQueryService: PathQueryService;
   let reportingService: ReportingService;
-  let runContextService: RunContextService;
+  let runService: RunService;
 
   beforeEach(() => {
     configurationService = createMock<ConfigurationService>();
     loggerService = createMock<LoggerService>();
-    pathQueryService = createMock<PathQueryService>();
     reportingService = createMock<ReportingService>();
-    runContextService = createMock<RunContextService>();
-    vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
-      "codependix.config.ts",
-    );
-
-    pathQueryService.resolveFormat = vi
-      .fn<typeof pathQueryService.resolveFormat>()
-      .mockImplementation((fmt: string | undefined) => {
-        if (fmt === "invalid-fmt") {
-          return {
-            errors: [
-              '--format does not accept "invalid-fmt". It takes one of "json" and "markdown" and "mermaid", as in "--format markdown".',
-            ],
-            format: "markdown",
-          };
-        }
-        if (fmt === "json" || fmt === "mermaid") {
-          return {
-            errors: [],
-            format: fmt,
-          };
-        }
-        return {
-          errors: [],
-          format: "markdown",
-        };
-      });
-    pathQueryService.render = vi
-      .fn<typeof pathQueryService.render>()
-      .mockReturnValue("### Nx Neighborhood\n\n`app` → `lib`");
-
+    runService = createMock<RunService>();
     command = new PathCommand(
       configurationService,
       loggerService,
-      pathQueryService,
       reportingService,
-      runContextService,
+      runService,
     );
 
     readExitCode = captureExitCode();
@@ -74,12 +37,7 @@ describe(PathCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PathCommand, {
-      mocks: [
-        ConfigurationService,
-        PathQueryService,
-        ReportingService,
-        RunContextService,
-      ],
+      mocks: [ConfigurationService, ReportingService, RunService],
     });
 
     expect(instance).toBeInstanceOf(PathCommand);
@@ -87,12 +45,7 @@ describe(PathCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(PathCommand, {
-      mocks: [
-        ConfigurationService,
-        PathQueryService,
-        ReportingService,
-        RunContextService,
-      ],
+      mocks: [ConfigurationService, ReportingService, RunService],
     });
   });
 
@@ -143,85 +96,45 @@ describe(PathCommand, () => {
   });
 
   describe("run", () => {
-    it("rejects when fewer than two positional arguments are passed", async () => {
+    it("logs every rejection and fails", async () => {
+      vi.mocked(runService.findPath).mockResolvedValue({
+        content: undefined,
+        rejections: ["first reason", "second reason"],
+      });
+
       await command.run(["only-one"]);
 
       expect(loggerService.error).toHaveBeenCalledWith(
         "🕸️ Rejected the command line",
         undefined,
-        { reasons: [PATH_MISSING_ARGUMENTS_ERROR] },
+        { reasons: ["first reason", "second reason"] },
       );
       expect(readExitCode()).toBe(1);
     });
 
-    it("rejects when format is invalid", async () => {
-      await command.run(["a", "b"], { format: "invalid-fmt" });
-
-      expect(loggerService.error).toHaveBeenCalledWith(
-        "🕸️ Rejected the command line",
-        undefined,
-        {
-          reasons: [
-            '--format does not accept "invalid-fmt". It takes one of "json" and "markdown" and "mermaid", as in "--format markdown".',
-          ],
-        },
-      );
-      expect(readExitCode()).toBe(1);
-    });
-
-    it("executes query and prints report to stdout", async () => {
+    it("runs the service for the working directory and prints the report", async () => {
       const output = captureOutput();
-      const mockContext = createMock<GraphRunContext>();
-      vi.mocked(runContextService.build).mockResolvedValue(mockContext);
-      vi.mocked(pathQueryService.query).mockResolvedValue({
-        nxProjects: {
-          from: "app",
-          path: ["app", "lib"],
-          to: "lib",
-        },
+
+      vi.mocked(runService.findPath).mockResolvedValue({
+        content: "`app` → `lib`",
+        rejections: [],
       });
 
-      await command.run(["app", "lib"], {
-        config: "named.config.ts",
-        format: "markdown",
-      });
+      await command.run(["app", "lib"], { format: "markdown" });
 
-      expect(
-        configurationService.requireConfigurationPath,
-      ).toHaveBeenCalledWith("named.config.ts", "`--config` flag");
-      expect(runContextService.build).toHaveBeenCalledWith(
-        expect.objectContaining({
-          configuration: "codependix.config.ts",
-          mode: "check",
-          options: { config: "named.config.ts", format: "markdown" },
-        }),
+      expect(runService.findPath).toHaveBeenCalledExactlyOnceWith(
+        ["app", "lib"],
+        { format: "markdown" },
+        process.cwd(),
       );
-      expect(pathQueryService.query).toHaveBeenCalledWith({
-        context: mockContext,
-        from: "app",
-        to: "lib",
-      });
-      expect(output.stdout()).toContain("`app` → `lib`");
+      expect(output.stdout()).toBe("`app` → `lib`\n");
       expect(readExitCode() ?? 0).toBe(0);
     });
 
-    it("reports a refused configuration path without building a context", async () => {
-      const error = new Error("a configuration path is required");
-      vi.mocked(
-        configurationService.requireConfigurationPath,
-      ).mockImplementation(() => {
-        throw error;
-      });
-
-      await command.run(["app", "lib"]);
-
-      expect(runContextService.build).not.toHaveBeenCalled();
-      expect(reportingService.reportFailure).toHaveBeenCalledWith(error);
-    });
-
-    it("handles errors by delegating to reportingService.reportFailure", async () => {
+    it("hands what the run threw to reportingService.reportFailure", async () => {
       const error = new Error("Failed query");
-      vi.mocked(runContextService.build).mockRejectedValue(error);
+
+      vi.mocked(runService.findPath).mockRejectedValue(error);
 
       await command.run(["app", "lib"]);
 

@@ -1,11 +1,11 @@
+import { LimitsService, ProgramConfigurationError } from "@callidescope/core";
+import { ConfigurationModule } from "@callidescope/input";
 import {
-  ConfigurationModule,
   ConfigurationPathRequiredError,
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/configuration";
-import { ProgramConfigurationError } from "@callidescope/trace";
+} from "@callidescope/interface";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -13,7 +13,6 @@ import { captureExitCode, captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LimitsCommand } from "./limits.command";
-import { LimitsService } from "./limits.service";
 import { RenderLimitsService } from "./render-limits.service";
 
 import type { CapturedOutput } from "@codebase/testing";
@@ -24,6 +23,9 @@ import type {
 
 /** The workspace configuration every run must be pointed at with `--config`. */
 const CONFIGURATION_PATH = "callidescope.config.ts";
+
+/** A listing that found nothing, for tests that care about what the command does with it. */
+const EMPTY_LISTING = { declaringProjectCount: 0, projectCount: 0, rows: [] };
 
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
@@ -49,9 +51,10 @@ describe(LimitsCommand, () => {
   });
 
   beforeEach(() => {
-    vi.mocked(limitsService.list).mockResolvedValue([]);
+    vi.mocked(limitsService.list).mockResolvedValue(EMPTY_LISTING);
     vi.mocked(renderLimitsService.render).mockReturnValue("rendered");
     vi.mocked(logger.error).mockClear();
+    vi.mocked(logger.info).mockClear();
     output = captureOutput();
     exitCode = captureExitCode();
   });
@@ -67,6 +70,25 @@ describe(LimitsCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(LimitsCommand, COMMAND_MODULE);
+  });
+
+  it("logs the projects it walked and read before it prints the listing", async () => {
+    vi.mocked(limitsService.list).mockResolvedValue({
+      declaringProjectCount: 1,
+      projectCount: 2,
+      rows: [],
+    });
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Listed every project's limits",
+      undefined,
+      { declaringProjectCount: 1, projectCount: 2 },
+    );
+    expect(logger.info).toHaveBeenCalledBefore(
+      vi.mocked(renderLimitsService.render),
+    );
   });
 
   it("writes the rendered listing to standard output", async () => {
@@ -86,7 +108,7 @@ describe(LimitsCommand, () => {
       },
     ];
 
-    vi.mocked(limitsService.list).mockResolvedValue(rows);
+    vi.mocked(limitsService.list).mockResolvedValue({ ...EMPTY_LISTING, rows });
 
     await command.run([], { config: CONFIGURATION_PATH });
 
@@ -98,6 +120,7 @@ describe(LimitsCommand, () => {
 
     expect(limitsService.list).toHaveBeenCalledWith({
       config: "configuration/callidescope.config.ts",
+      workspaceRoot: process.cwd(),
     });
   });
 
@@ -136,6 +159,8 @@ describe(LimitsCommand, () => {
       "a project configuration setting a workspace-only field",
       new ProjectConfigurationFieldNotPermittedError({
         field: "output",
+        permittedFields:
+          "entryPoints, exclude, limits, write.markdown, and write.mermaid",
         project: "packages/alpha",
       }),
       "🔬 Rejected a project configuration",

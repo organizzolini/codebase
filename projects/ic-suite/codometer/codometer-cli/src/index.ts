@@ -6,7 +6,3 @@ export { ConfigurationCommand } from "./modules/configuration/configuration.comm
 export { ConfigurationModule } from "./modules/configuration/configuration.module";
 export { MeasureCommand } from "./modules/measure/measure.command";
 export { MeasureModule } from "./modules/measure/measure.module";
-export type {
-  ReportFindingsArguments,
-  RunPlan,
-} from "./modules/measure/measure.types";

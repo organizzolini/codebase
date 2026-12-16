@@ -11,12 +11,16 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // Ignored as test-only or build-time: testing and ts-vitest serve tests;
-          // reflect-metadata is needed at runtime, yet only the test setup imports it;
-          // vitest is referenced via tsconfig "types", which the rule misreads as production use.
+          // Ignored as build-time or test-only: pino rides inside observability, which Vite
+          // inlined; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
+          // yet only the test setup imports it; vitest is referenced via tsconfig "types",
+          // which the rule misreads as production use.
           ignoredDependencies: [
+            "@codebase/observability",
             "@codebase/testing",
             "@golevelup/ts-vitest",
+            "pino",
+            "pino-pretty",
             "reflect-metadata",
             "vitest",
           ],

@@ -465,7 +465,7 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 ```mermaid
 graph LR
   codometer_cli["codometer-cli"]
-  codometer_configuration["codometer-configuration"]
+  codometer_configuration["codometer-input"]
   codometer_core["codometer-core"]
   codometer_examples["codometer-examples"]
   configuration["configuration"]

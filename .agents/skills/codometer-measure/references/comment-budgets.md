@@ -24,7 +24,7 @@ limits: [{ metric: "custom.YAML Comment Budget", value: 0 }],
 
 - **No inheritance.** "Every language at 128 words except shell at 256" is one
   selector per language. A newly supported language is not gated until named.
-  `CODOMETER_COMMENT_LANGUAGES` from `@codometer/configuration` lists them.
+  `CODOMETER_COMMENT_LANGUAGES` from `@codometer/interface` lists them.
 - **The three maxima are independent and never defaulted.** A block can be in
   a line budget and over a word one; an omitted field is simply not measured.
 - **The budget is per block, never file-wide.** A blank line ends a block, a

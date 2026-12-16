@@ -1,6 +1,10 @@
 // 🛠️ Utilities
 
-import { runGroup } from "./executor.utilities";
+import { RunService } from "@codometer/core";
+
+import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
+
+import { measureTask, resolveTask } from "./executor.utilities";
 
 import type {
   MeasureExecutorContext,
@@ -8,36 +12,28 @@ import type {
 } from "./executor.types";
 
 /**
- * Measures one project and fails the task when codometer says the run failed.
+ * Measures one project in this process and fails the task when the run fails.
  * Runs when batching is off.
  */
 export default async function measureExecutor(
   options: MeasureExecutorOptions,
   context: MeasureExecutorContext,
 ): Promise<{ success: boolean }> {
-  const projectName = context.projectName;
+  const task = resolveTask({ context, options });
+  const runContext = await openRunContext();
 
-  if (projectName === undefined) {
-    throw new Error(
-      "The codometer measure executor must be run against a project.",
-    );
+  try {
+    const result = await measureTask({
+      options,
+      runService: runContext.get(RunService),
+      task,
+      workspaceRoot: context.root,
+    });
+
+    process.stdout.write(`${result.terminalOutput}\n`);
+
+    return { success: result.success };
+  } finally {
+    await runContext.close();
   }
-
-  const projectConfiguration =
-    context.projectsConfigurations.projects[projectName];
-
-  if (projectConfiguration === undefined) {
-    throw new Error(`Unknown project: ${projectName}.`);
-  }
-
-  const results = await runGroup({
-    options,
-    tasks: [{ id: projectName, root: projectConfiguration.root }],
-    workspaceRoot: context.root,
-  });
-  const result = results[projectName] ?? { success: false, terminalOutput: "" };
-
-  process.stdout.write(`${result.terminalOutput}\n`);
-
-  return { success: result.success };
 }

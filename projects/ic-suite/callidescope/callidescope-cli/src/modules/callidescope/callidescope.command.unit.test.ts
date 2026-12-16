@@ -1,13 +1,18 @@
 import path from "node:path";
 
 import {
-  ConfigurationModule,
+  AddressService,
+  CallidescopeService,
+  ProgramConfigurationError,
+  RunService,
+} from "@callidescope/core";
+import { ConfigurationModule, ConfigurationService } from "@callidescope/input";
+import {
   ConfigurationPathRequiredError,
-  ConfigurationService,
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-} from "@callidescope/configuration";
+} from "@callidescope/interface";
 import {
   MarkdownReportService,
   MermaidReportService,
@@ -18,7 +23,6 @@ import {
   WorkspaceReportService,
   WriteDestinationsService,
 } from "@callidescope/output";
-import { AddressService, ProgramConfigurationError } from "@callidescope/trace";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,19 +34,21 @@ import { buildCallGraphResult, buildStackFrame } from "../../../testing/mocks";
 
 import { CallidescopeCommand } from "./callidescope.command";
 import { buildUnknownCommandMessage } from "./callidescope.constants";
-import { CallidescopeService } from "./callidescope.service";
 
+import type { UnresolvedEntryPointAddress } from "@callidescope/core";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
+} from "@callidescope/input";
+import type {
+  CallGraphResult,
   ProjectLimits,
   ProjectLimitsLookup,
+  ProjectReport,
   ResolvedCallidescopeConfiguration,
   ResolvedCallidescopeMarkdownOutputConfiguration,
   ResolvedCallidescopeWriteConfiguration,
-} from "@callidescope/configuration";
-import type { CallGraphResult, ProjectReport } from "@callidescope/core";
-import type { UnresolvedEntryPointAddress } from "@callidescope/trace";
+} from "@callidescope/interface";
 import type { CapturedOutput } from "@codebase/testing";
 import type {
   BuiltTestingModule,
@@ -202,6 +208,7 @@ function buildRealProviders(): Provider[] {
     },
     AddressService,
     ReportFindingsService,
+    RunService,
     WriteDestinationsService,
   ];
 }
@@ -548,6 +555,33 @@ describe(CallidescopeCommand, () => {
     );
   });
 
+  it("logs the workspace it traces", async () => {
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Tracing a workspace",
+      undefined,
+      { workspaceRoot: process.cwd() },
+    );
+  });
+
+  it("logs a summary of the analysis, naming the depth as traced rather than as one project's", async () => {
+    stubDeepStack();
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenCalledWith(
+      "🔬 Finished an analysis",
+      undefined,
+      {
+        callableCount: 1,
+        edgeCount: 0,
+        entryPointCount: 0,
+        maximumDepthTraced: 0,
+      },
+    );
+  });
+
   it("logs the finish of a trace with its findings", async () => {
     stubDeepStack();
 
@@ -665,6 +699,29 @@ describe(CallidescopeCommand, () => {
     );
 
     expect(written).toStrictEqual(["REPORT.md", "DIAGRAM.md"]);
+  });
+
+  // The report reads first, and each destination's own log line follows it.
+  it("prints the report before it writes any destination", async () => {
+    stubConfiguration(
+      buildConfiguration({
+        write: {
+          json: undefined,
+          markdown: buildDestination("REPORT.md"),
+          mermaid: undefined,
+        },
+      }),
+    );
+    let printedBeforeWriting = "";
+
+    outputMarkdownService.sync.mockImplementation(() => {
+      printedBeforeWriting = output.stdout();
+      return true;
+    });
+
+    await command.run([], { config: CONFIGURATION_PATH, write: true });
+
+    expect(printedBeforeWriting).toContain("# 🔬 Callidescope");
   });
 
   it("draws the stacks in the diagram destination and prints them in the other", async () => {
@@ -1026,6 +1083,8 @@ describe(CallidescopeCommand, () => {
     callidescopeService.trace.mockImplementation(() => {
       throw new ProjectConfigurationFieldNotPermittedError({
         field: "write.json",
+        permittedFields:
+          "entryPoints, exclude, limits, write.markdown, and write.mermaid",
         project: "broken",
       });
     });
@@ -1536,11 +1595,13 @@ describe(CallidescopeCommand, () => {
     ).toStrictEqual(["alpha"]);
   });
 
+  // Resolved against the working directory the run was started in, so the
+  // loader is never left to guess which directory a relative path meant.
   it("loads the configuration file a flag named", async () => {
     await command.run([], { config: "custom.config.ts" });
 
     expect(loadConfigurationFile.mock.calls[0]?.[0]?.configurationPath).toBe(
-      "custom.config.ts",
+      path.resolve(process.cwd(), "custom.config.ts"),
     );
   });
 

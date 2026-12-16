@@ -7,9 +7,9 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
-    "@codependix/boundaries": "workspace:*",
-    "@codependix/configuration": "workspace:*",
     "@codependix/core": "workspace:*",
+    "@codependix/input": "workspace:*",
+    "@codependix/interface": "workspace:*",
     "@codependix/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",

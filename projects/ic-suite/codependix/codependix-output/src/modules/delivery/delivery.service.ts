@@ -26,7 +26,7 @@ import type {
   ProjectRunResult,
   StaleExport,
   StaleExportDifference,
-} from "@codependix/core";
+} from "@codependix/interface";
 
 /**
  * Delivers a resolved graph export to whichever destinations it names. Every graph type shares

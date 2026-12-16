@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { Instance } from "@conformetry/configuration";
+import type { Instance } from "@conformetry/core";
 
 /** Arguments for collecting the instances that belong to one project. */
 export interface FindProjectInstancesArguments {

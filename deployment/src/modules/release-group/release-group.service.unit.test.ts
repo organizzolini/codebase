@@ -102,16 +102,19 @@ describe(ReleaseGroupService, () => {
       expect.hasAssertions();
 
       const { fake, service: subject } = await createService(
-        { [SHOW]: succeeded('["codometer-cli","codometer-core"]\n') },
+        { [SHOW]: succeeded('["codometer-cli","codometer-interface"]\n') },
         graphOf({
           "codometer-cli": "projects/ic-suite/codometer/cli",
-          "codometer-core": "projects/ic-suite/codometer/core",
+          "codometer-interface": "projects/ic-suite/codometer/core",
         }),
       );
 
       expect(subject.readGroup()).toStrictEqual([
         { project: "codometer-cli", root: "projects/ic-suite/codometer/cli" },
-        { project: "codometer-core", root: "projects/ic-suite/codometer/core" },
+        {
+          project: "codometer-interface",
+          root: "projects/ic-suite/codometer/core",
+        },
       ]);
       expect(fake.commands).toHaveLength(2);
     });

@@ -2,9 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
-  ConfigurationModule,
-  ConfigurationService,
-} from "@conformetry/configuration";
+  InstanceDiscoveryModule,
+  InstanceDiscoveryService,
+} from "@conformetry/core";
+import { ConfigurationModule } from "@conformetry/input";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
@@ -18,7 +19,7 @@ import { ScopeModule } from "../scope/scope.module";
 import { InstancesService } from "./instances.service";
 
 import type { ProjectScope } from "./instances.types";
-import type { Instance } from "@conformetry/configuration";
+import type { Instance } from "@conformetry/core";
 
 const PROJECT: ProjectScope = {
   name: "widgets",
@@ -66,16 +67,16 @@ async function populateWorkspace(workspaceRoot: string): Promise<void> {
 
 describe(InstancesService, () => {
   const readWorkspaceRoot = useTemporaryDirectory("nx-workspace");
-  let configurationService: ConfigurationService;
+  let instanceDiscoveryService: InstanceDiscoveryService;
   let service: InstancesService;
   let workspaceRoot: string;
 
   beforeAll(async () => {
     const built = await buildTestingModule(InstancesService, {
-      imports: [ConfigurationModule, ScopeModule],
+      imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
     });
 
-    configurationService = built.module.get(ConfigurationService);
+    instanceDiscoveryService = built.module.get(InstanceDiscoveryService);
     service = built.instance;
     workspaceRoot = readWorkspaceRoot();
     await populateWorkspace(workspaceRoot);
@@ -83,7 +84,7 @@ describe(InstancesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(InstancesService, {
-      imports: [ConfigurationModule, ScopeModule],
+      imports: [ConfigurationModule, InstanceDiscoveryModule, ScopeModule],
     });
 
     expect(instance).toBeInstanceOf(InstancesService);
@@ -288,7 +289,10 @@ describe(InstancesService, () => {
       it("globs an untagged group once and still scopes each project", async () => {
         const configurationPath = await writeUntaggedConfiguration();
         const discoveryCache = new Map<string, Instance[]>();
-        const findInstances = vi.spyOn(configurationService, "findInstances");
+        const findInstances = vi.spyOn(
+          instanceDiscoveryService,
+          "findInstances",
+        );
 
         const widgets = await service.findProjectInstances({
           configurationPath,
@@ -314,7 +318,10 @@ describe(InstancesService, () => {
 
       it("globs again for every project without a cache", async () => {
         const configurationPath = await writeUntaggedConfiguration();
-        const findInstances = vi.spyOn(configurationService, "findInstances");
+        const findInstances = vi.spyOn(
+          instanceDiscoveryService,
+          "findInstances",
+        );
 
         await service.findProjectInstances({
           configurationPath,

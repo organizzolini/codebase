@@ -1,12 +1,14 @@
 # conformetry-core
 
-The shared contract every other conformetry package depends on: the structured
-`ConformetryError` shape, the validator plugin interface plus its shared
-execution envelope, and error reporting. This package is a graph leaf — it must
-never import another conformetry package, or it would create a cycle.
-
-The service and module beside the types are the generator's unused placeholder, with a `TODO` for their JSDoc.
+Analysis and the run for Conformetry: template discovery and rendering, instance discovery, template generation, per-language conformance comparison, validation orchestration, and the run that resolves a configuration and renders through the output layer. It depends on `@conformetry/interface`, `@conformetry/input`, and `@conformetry/output`.
 
 ## Modules
 
-- `conformetry-core/` — `conformetry-core.types.ts` declares `ConformetryDifference`, `ConformetryLanguageValidator`, `FileSystemAdapter`, `GeneratorDefinition`, and the inventory types; `src/index.ts` re-exports them.
+- `generation/` — `GenerationService` renders a template tree onto disk through the shared renderer (`GenerationModule`).
+- `instance-discovery/` — Expands instance globs into instances and matches them to templates (`InstanceDiscoveryService`).
+- `instance-group/` — Reads an instance group's own fields, for every host that resolves one (`InstanceGroupService`).
+- `languages/` — One comparison engine per file family (`json`, `markdown`, `python`, `text`, `typescript`, `jupyter`), plus file checks, scoring, and differences. The Python bridge reads `src/python/`.
+- `rendering/` — Renders conformetry template placeholders (`RenderingService`).
+- `run/` — The whole run behind the command line and the Nx plugin: resolves the configuration, narrows templates and instances, analyzes, renders through the output layer, and writes (`RunService`). Hosts keep option parsing, printing, logging, and exit codes (`RunModule`).
+- `template-discovery/` — Reads template folders and maps their files onto instance files (`TemplateDiscoveryService`).
+- `validation/` — Matches instances to templates, routes each document to its validator, deduplicates, and scores (`ValidationModule`).
