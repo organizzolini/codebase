@@ -349,22 +349,38 @@ describe(RunService, () => {
         });
       });
 
-      it("lets a fault that is no refusal throw", async () => {
+      it.each<[string, Error]>([
+        [
+          "a configuration module that fails to import",
+          new Error("Cannot find module './x'"),
+        ],
+        ["a configuration with a syntax error", new SyntaxError("bad JSON")],
+      ])("returns %s as a configuration rejection", async (_name, fault) => {
         vi.mocked(configurationService.loadConfiguration).mockRejectedValue(
-          new Error("loader crashed"),
+          fault,
         );
 
-        await expect(plan()).rejects.toThrow("loader crashed");
+        const start = await plan();
+
+        expect(start.rejection).toStrictEqual({
+          kind: "configuration",
+          reasons: [fault.message],
+        });
       });
 
-      it("lets a thrown non-Error value throw", async () => {
+      it("returns a thrown non-Error value as a configuration rejection naming it", async () => {
         vi.mocked(configurationService.loadConfiguration).mockImplementation(
           () => {
             throwUnknown("not an Error");
           },
         );
 
-        await expect(plan()).rejects.toBe("not an Error");
+        const start = await plan();
+
+        expect(start.rejection).toStrictEqual({
+          kind: "configuration",
+          reasons: ["not an Error"],
+        });
       });
 
       it("refuses a bare --output-json when the configuration names no json output, after reading the configuration", async () => {

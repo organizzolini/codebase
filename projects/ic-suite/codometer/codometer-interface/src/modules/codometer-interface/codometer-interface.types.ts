@@ -108,6 +108,12 @@ export interface CustomStatisticResult {
   label: string;
 }
 
+// 🏷️ Types
+
+// What a measurement produces, as opposed to what a configuration asks
+// for. This half imports nothing, so the authoring vocabulary can read it
+// without the two sides forming a cycle.
+
 /** One measured occurrence a per-instance selector found. */
 export interface CustomStatisticResultInstance {
   /** The file, or for a `tree` selector the directory. */
@@ -116,11 +122,6 @@ export interface CustomStatisticResultInstance {
   line?: number | undefined;
   measured: number;
 }
-// 🏷️ Types
-
-// What a measurement produces, as opposed to what a configuration asks
-// for. This half imports nothing, so the authoring vocabulary can read it
-// without the two sides forming a cycle.
 
 /** What a metric's number counts: bytes, or a unitless count. */
 export type MetricUnit = "bytes" | null;

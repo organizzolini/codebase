@@ -18,7 +18,6 @@ import { DestinationsService } from "./modules/destinations/destinations.service
 import { ReportService } from "./modules/report/report.service";
 import {
   CONFIGURATION_FORMATS,
-  CONFIGURATION_REFUSALS,
   DEFAULT_CONFIGURATION_FORMAT,
   SOURCE_INPUT,
   UnsupportedConfigurationFormatError,
@@ -160,11 +159,6 @@ export class RunService {
     };
   }
 
-  /** Whether an error is the configuration refused, rather than a fault in codometer. */
-  private isConfigurationRefusal(error: unknown): error is Error {
-    return CONFIGURATION_REFUSALS.some((refusal) => error instanceof refusal);
-  }
-
   /** Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default. */
   private limitTargetsInput(
     configuration: ResolvedCodometerConfiguration,
@@ -284,11 +278,12 @@ export class RunService {
         configurationPath,
       };
     } catch (error: unknown) {
-      if (!this.isConfigurationRefusal(error)) {
-        throw error;
-      }
-
-      return { rejection: { kind: "configuration", reasons: [error.message] } };
+      return {
+        rejection: {
+          kind: "configuration",
+          reasons: [error instanceof Error ? error.message : String(error)],
+        },
+      };
     }
   }
 
@@ -408,15 +403,12 @@ export class RunService {
     };
   }
 
-  /**
-   * Measures one directory from plan to delivered outputs, in one frame so
-   * the call stack stays within the callidescope depth limit. A refusal
-   * comes back as `start.rejection`; a fault mid-run as `failure`.
-   */
+  /** Measures one directory from plan to delivered outputs. A refusal is `start.rejection`; a fault mid-run is `failure`. */
   async measureDirectory(
     options: MeasureCommandOptions,
     directory: string,
   ): Promise<MeasuredDirectory> {
+    // One frame, for the callidescope depth limit.
     const start = await this.planMeasurement(options, directory);
 
     if (start.plan === undefined) {
