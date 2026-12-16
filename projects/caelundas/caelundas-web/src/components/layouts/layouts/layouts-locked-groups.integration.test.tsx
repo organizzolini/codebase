@@ -91,13 +91,20 @@ describe("the Group strip's locked facets", () => {
       },
     ],
     ["focus", (button: HTMLElement) => fireEvent.focus(button)],
-    ["tap", (button: HTMLElement) => fireEvent.click(button)],
+    [
+      "tap",
+      (button: HTMLElement) => {
+        fireEvent.pointerDown(button, { pointerType: "touch" });
+        fireEvent.focus(button);
+        fireEvent.click(button);
+      },
+    ],
   ])("explains itself on %s, and opens nothing", async (_name, act) => {
     await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}`);
 
     act(await findLocked("Month"));
 
-    const tooltip = await screen.findByRole("tooltip");
+    const tooltip = await screen.findByRole("tooltip", { hidden: true });
 
     expect(tooltip.textContent).toBe("Set by the Month layout");
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -149,8 +156,11 @@ describe("the Group strip's locked facets", () => {
   it("writes nothing to the link", async () => {
     await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}`);
 
-    fireEvent.click(await findLocked("Week"));
-    await screen.findByRole("tooltip");
+    const week = await findLocked("Week");
+
+    fireEvent.pointerDown(week, { pointerType: "touch" });
+    fireEvent.click(week);
+    await screen.findByRole("tooltip", { hidden: true });
 
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
 

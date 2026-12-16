@@ -23,7 +23,7 @@ import type { UseLockedFacetsResult } from "./use-locked-facets.types";
 // 🧩 Hook
 
 /**
- * Gives the facets a layout sets itself: a calendar's periods before the user's groups, the timeline's after them, none of which reach the link.
+ * Gives the facets a layout sets itself: a calendar's before the user's groups, the timeline's after, none reaching the link.
  */
 export function useLockedFacets(layout: LayoutName): UseLockedFacetsResult {
   // 🪝 Hooks

@@ -1,9 +1,48 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { QueryFacetLocked } from "./query-facet-locked";
 
 const REASON = "Set by the Month layout";
+
+/**
+ * A click of the mouse on a button it already hovers.
+ */
+function click(target: HTMLElement): void {
+  fireEvent.pointerDown(target, { pointerType: "mouse" });
+  fireEvent.mouseDown(target);
+  fireEvent.pointerUp(target, { pointerType: "mouse" });
+  fireEvent.mouseUp(target);
+  fireEvent.click(target);
+}
+
+/**
+ * Waits for the tooltip, which a hover opens after its delay.
+ */
+async function expectOpen(): Promise<void> {
+  await waitFor(() => {
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
+  });
+}
+
+/**
+ * The tooltip drawn now, if any; it is hidden from a reader, so the query asks for hidden roles.
+ */
+function findOpenTooltip(): HTMLElement | undefined {
+  return screen.queryAllByRole("tooltip", { hidden: true })[0];
+}
+
+function hover(target: HTMLElement): void {
+  fireEvent.pointerEnter(target, { pointerType: "mouse" });
+  fireEvent.mouseEnter(target);
+  fireEvent.mouseMove(target);
+}
 
 function renderLocked(): HTMLElement {
   render(
@@ -16,6 +55,31 @@ function renderLocked(): HTMLElement {
   return screen.getByRole("button", { name: "Month" });
 }
 
+/**
+ * Lets pending timers and state settle, as a pause between a user's steps.
+ */
+async function settle(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+  });
+}
+
+/**
+ * One tap of a finger, as a browser sends it: the button takes focus before the click.
+ */
+function tap(target: HTMLElement): void {
+  fireEvent.pointerOver(target, { pointerType: "touch" });
+  fireEvent.pointerEnter(target, { pointerType: "touch" });
+  fireEvent.pointerDown(target, { pointerType: "touch" });
+  fireEvent.mouseDown(target);
+  fireEvent.focus(target);
+  fireEvent.pointerUp(target, { pointerType: "touch" });
+  fireEvent.mouseUp(target);
+  fireEvent.click(target);
+}
+
 describe(QueryFacetLocked, () => {
   it("looks like any facet, without the pointer", () => {
     const button = renderLocked();
@@ -26,6 +90,22 @@ describe(QueryFacetLocked, () => {
     expect(button.getAttribute("aria-disabled")).toBe("true");
   });
 
+  it("cancels the hover and press feedback the outline button brings, keeping its focus ring", () => {
+    const { className } = renderLocked();
+    const classes = className.split(/\s+/u);
+
+    expect(classes).not.toContain("hover:bg-muted");
+    expect(classes).not.toContain("hover:text-foreground");
+    expect(classes).not.toContain("dark:hover:bg-input/50");
+    expect(
+      classes.filter((name) => name.includes("translate-y")),
+    ).toStrictEqual(["active:not-aria-[haspopup]:translate-y-0"]);
+    expect(classes).toContain("hover:bg-background");
+    expect(classes).toContain("dark:hover:bg-input/30");
+    expect(classes).toContain("active:not-aria-[haspopup]:translate-y-0");
+    expect(classes).toContain("focus-visible:ring-3");
+  });
+
   it("is a single button with no menu or ellipsis", () => {
     const button = renderLocked();
 
@@ -34,81 +114,139 @@ describe(QueryFacetLocked, () => {
     expect(button.getAttribute("aria-haspopup")).toBeNull();
   });
 
-  it("is described by the reason, which sits in the document", () => {
+  it("gives the reason once: as the button's description, in text hidden from browsing", () => {
     const button = renderLocked();
+    const id = button.getAttribute("aria-describedby") ?? "";
+    const description = button.ownerDocument.querySelector(
+      `#${CSS.escape(id)}`,
+    );
 
-    expect(button.getAttribute("aria-describedby")).not.toBeNull();
-    expect(
-      button.ownerDocument.querySelector(
-        `#${CSS.escape(button.getAttribute("aria-describedby") ?? "")}`,
-      )?.textContent,
-    ).toBe(REASON);
+    expect(id.split(/\s+/u)).toHaveLength(1);
+    expect(description?.textContent).toBe(REASON);
+    expect(description?.hasAttribute("hidden")).toBe(true);
+    expect(screen.queryByRole("tooltip", { hidden: true })).toBeNull();
   });
 
   it("draws no title of its own, which would be a second tooltip", () => {
     expect(renderLocked().hasAttribute("title")).toBe(false);
   });
 
-  it("explains itself on hover", async () => {
+  it("draws an open tooltip that a reader does not announce again", async () => {
     const button = renderLocked();
 
-    fireEvent.pointerEnter(button);
-    fireEvent.mouseEnter(button);
-    fireEvent.mouseMove(button);
+    hover(button);
+    await expectOpen();
 
-    const tooltip = await screen.findByRole("tooltip");
+    const tooltip = findOpenTooltip();
 
-    expect(tooltip.textContent).toBe(REASON);
+    expect(tooltip?.getAttribute("aria-hidden")).toBe("true");
+    expect(button.getAttribute("aria-describedby")).not.toBeNull();
   });
 
-  it("explains itself on focus", async () => {
+  it("opens on hover, stays open through a click, and closes on leaving", async () => {
+    const button = renderLocked();
+
+    hover(button);
+    await expectOpen();
+    click(button);
+    await settle();
+
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
+
+    fireEvent.pointerLeave(button, { pointerType: "mouse" });
+    fireEvent.mouseLeave(button);
+    fireEvent.mouseMove(document.body);
+    await settle();
+
+    expect(findOpenTooltip()).toBeUndefined();
+  });
+
+  it("opens on focus, stays steady on Enter and Space, and closes on Escape and on blur", async () => {
     const button = renderLocked();
 
     fireEvent.focus(button);
+    await expectOpen();
 
-    const tooltip = await screen.findByRole("tooltip");
+    for (const key of ["Enter", " "]) {
+      fireEvent.keyDown(button, { key });
+      fireEvent.keyUp(button, { key });
+      fireEvent.click(button);
+      await settle();
 
-    expect(tooltip.textContent).toBe(REASON);
-  });
+      expect(findOpenTooltip()?.textContent).toBe(REASON);
+    }
 
-  it("explains itself on a tap, and a second tap closes it", async () => {
-    const button = renderLocked();
-
-    fireEvent.click(button);
-
-    const tooltip = await screen.findByRole("tooltip");
-
-    expect(tooltip.textContent).toBe(REASON);
-
-    fireEvent.click(button);
-
-    await waitFor(() => {
-      expect(screen.queryByRole("tooltip")).toBeNull();
-    });
-  });
-
-  it("closes on Escape", async () => {
-    const button = renderLocked();
-
-    fireEvent.click(button);
-    await screen.findByRole("tooltip");
     fireEvent.keyDown(button, { key: "Escape" });
+    await settle();
 
-    await waitFor(() => {
-      expect(screen.queryByRole("tooltip")).toBeNull();
-    });
+    expect(findOpenTooltip()).toBeUndefined();
+
+    fireEvent.blur(button);
+    fireEvent.focus(button);
+    await expectOpen();
+    fireEvent.blur(button);
+    await settle();
+
+    expect(findOpenTooltip()).toBeUndefined();
+  });
+
+  it("opens on a first tap and stays open", async () => {
+    const button = renderLocked();
+
+    tap(button);
+    await expectOpen();
+    await settle();
+
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
+  });
+
+  it("closes on a second tap", async () => {
+    const button = renderLocked();
+
+    tap(button);
+    await expectOpen();
+    tap(button);
+    await settle();
+
+    expect(findOpenTooltip()).toBeUndefined();
+  });
+
+  it("opens again on a third tap", async () => {
+    const button = renderLocked();
+
+    tap(button);
+    await expectOpen();
+    tap(button);
+    await settle();
+    tap(button);
+    await expectOpen();
+
+    expect(findOpenTooltip()?.textContent).toBe(REASON);
   });
 
   it("closes on a tap elsewhere", async () => {
     const button = renderLocked();
 
-    fireEvent.click(button);
-    await screen.findByRole("tooltip");
-    fireEvent.pointerDown(document.body);
+    tap(button);
+    await expectOpen();
+    fireEvent.pointerDown(document.body, { pointerType: "touch" });
     fireEvent.mouseDown(document.body);
+    fireEvent.pointerUp(document.body, { pointerType: "touch" });
+    fireEvent.mouseUp(document.body);
+    fireEvent.click(document.body);
+    await settle();
 
-    await waitFor(() => {
-      expect(screen.queryByRole("tooltip")).toBeNull();
-    });
+    expect(findOpenTooltip()).toBeUndefined();
+  });
+
+  it("closes on Escape after a tap", async () => {
+    const button = renderLocked();
+
+    tap(button);
+    await expectOpen();
+    fireEvent.keyDown(button, { key: "Escape" });
+    await settle();
+
+    expect(findOpenTooltip()).toBeUndefined();
   });
 });

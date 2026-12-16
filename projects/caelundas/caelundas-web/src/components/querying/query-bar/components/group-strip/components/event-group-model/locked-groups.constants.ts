@@ -9,7 +9,7 @@ import type { DerivedPeriodId } from "./event-groups.types";
 // 🔑 Public Constants
 
 /**
- * The periods a calendar layout divides by, drawn before the user's groups.
+ * The periods a calendar layout divides by.
  */
 export const LOCKED_CALENDAR_GROUPS: Readonly<
   Partial<Record<LayoutName, readonly DerivedPeriodId[]>>
@@ -20,7 +20,7 @@ export const LOCKED_CALENDAR_GROUPS: Readonly<
 };
 
 /**
- * The periods the timeline divides by at each scale, drawn after the user's groups.
+ * The periods the timeline divides by at each scale.
  */
 export const LOCKED_TIMELINE_GROUPS: Readonly<
   Record<TimelineScale, readonly DerivedPeriodId[]>

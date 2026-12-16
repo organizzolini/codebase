@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef as useReference, useState } from "react";
 
 import {
   ButtonGroup,
@@ -9,11 +9,13 @@ import {
 
 import { QueryFacetButton } from "../query-facet-button/query-facet-button";
 
-import type { ReactNode } from "react";
+import { PLAIN_CLASS_NAME } from "./query-facet-locked.constants";
+
+import type { PointerEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** A facet the layout sets, its symbol, label and the reason it is locked. */
+/** A locked facet's symbol, label and the reason it is locked. */
 export interface QueryFacetLockedProperties {
   className?: string;
   icon?: ReactNode;
@@ -34,10 +36,22 @@ export function QueryFacetLocked(
   // 🪝 Hooks
   const [open, setOpen] = useState(false);
   const reasonId = useId();
+  // Whether the tooltip was open when a touch began; a tap toggles from that.
+  const openBeforeTouch = useReference<boolean | null>(null);
 
   // 🏗 Setup
 
   // 💪 Handlers
+  // Hover, focus, Escape and a tap elsewhere are the tooltip's own; only a tap needs this, as touch opens nothing.
+  const startPress = (event: PointerEvent<HTMLButtonElement>): void => {
+    openBeforeTouch.current = event.pointerType === "mouse" ? null : open;
+  };
+  const endPress = (): void => {
+    if (openBeforeTouch.current !== null) {
+      setOpen(!openBeforeTouch.current);
+      openBeforeTouch.current = null;
+    }
+  };
 
   // ♻️ Lifecycle
 
@@ -56,24 +70,29 @@ export function QueryFacetLocked(
         open={open}
       >
         <TooltipTrigger
+          closeOnClick={false}
           render={
             <QueryFacetButton
               aria-describedby={reasonId}
               aria-disabled="true"
-              className="cursor-default"
+              className={PLAIN_CLASS_NAME}
               icon={icon}
               label={label}
-              onClick={() => {
-                setOpen((current) => !current);
-              }}
+              onClick={endPress}
+              onPointerDown={startPress}
             />
           }
         />
-        <TooltipContent role="tooltip">{reason}</TooltipContent>
+        <TooltipContent
+          aria-hidden="true"
+          role="tooltip"
+        >
+          {reason}
+        </TooltipContent>
       </Tooltip>
       <span
-        className="sr-only"
         id={reasonId}
+        hidden
       >
         {reason}
       </span>

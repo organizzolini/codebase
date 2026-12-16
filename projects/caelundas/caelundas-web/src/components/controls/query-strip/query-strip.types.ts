@@ -36,7 +36,7 @@ export interface QueryFacetModel {
   key: string;
   label: string;
   /**
-   * Why the layout sets this facet; when set, it draws locked and its menu, segments and ellipsis are ignored.
+   * Why the layout sets it; the facet draws locked, ignoring its menu.
    */
   lockedReason?: string | undefined;
   /**
