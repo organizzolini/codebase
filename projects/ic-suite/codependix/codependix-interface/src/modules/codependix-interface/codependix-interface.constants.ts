@@ -77,7 +77,7 @@ export class InputError extends Error {
 export class ProjectConfigurationPathRequiredError extends Error {
   constructor(surface: string) {
     super(
-      `A project configuration path is required, but the ${surface} named none: give it where each project's own codependix configuration file sits, relative to the project root.`,
+      `A project configuration path is required, but the ${surface} named none: pass the codependix file, relative to the root.`,
     );
     this.name = "ProjectConfigurationPathRequiredError";
   }
@@ -92,7 +92,7 @@ export class ProjectConfigurationPathRequiredError extends Error {
 export class ProjectTsconfigPathRequiredError extends Error {
   constructor(surface: string) {
     super(
-      `A project TypeScript configuration path is required, but the ${surface} named none: give it where each project's tsconfig file sits, relative to the project root.`,
+      `A project TypeScript configuration path is required, but the ${surface} named none: pass the tsconfig file, relative to the root.`,
     );
     this.name = "ProjectTsconfigPathRequiredError";
   }
