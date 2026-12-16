@@ -5,7 +5,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { readRefusalHeadline } from "../callidescope/callidescope.constants";
+import {
+  readRefusalHeadline,
+  readRejectionHeadline,
+} from "../callidescope/callidescope.constants";
 
 import { RenderLimitsService } from "./render-limits.service";
 
@@ -78,11 +81,21 @@ export class LimitsCommand extends CommandRunner {
     options: LimitsCommandOptions,
   ): Promise<void> {
     try {
-      const { declaringProjectCount, projectCount, rows } =
-        await this.limitsService.list({
-          config: options.config,
-          workspaceRoot: process.cwd(),
+      const listed = await this.limitsService.list({
+        config: options.config,
+        workspaceRoot: process.cwd(),
+      });
+
+      if (listed.failed) {
+        this.reject(readRejectionHeadline(listed.rejection), {
+          reason: listed.rejection.reasons.join(" "),
         });
+        return;
+      }
+
+      const {
+        listing: { declaringProjectCount, projectCount, rows },
+      } = listed;
 
       this.logger.info("🔬 Listed every project's limits", undefined, {
         declaringProjectCount,

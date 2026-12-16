@@ -48,6 +48,8 @@ export class AddressService {
       workspace: located.workspace,
     });
 
+    // A refused configuration is one sentence, joined with a space as the trace does;
+    // unmatched addresses are one line each, as the command line prints them.
     return rendered.failed
       ? { ok: false, report: rendered.rejection.reasons.join("\n") }
       : { ok: true, report: rendered.report };

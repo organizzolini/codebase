@@ -25,7 +25,10 @@ import type {
 const CONFIGURATION_PATH = "callidescope.config.ts";
 
 /** A listing that found nothing, for tests that care about what the command does with it. */
-const EMPTY_LISTING = { declaringProjectCount: 0, projectCount: 0, rows: [] };
+const EMPTY_LISTING = {
+  failed: false as const,
+  listing: { declaringProjectCount: 0, projectCount: 0, rows: [] },
+};
 
 /** What the command is built from in every test that builds it. */
 const COMMAND_MODULE: TestingModuleOptions = {
@@ -74,9 +77,8 @@ describe(LimitsCommand, () => {
 
   it("logs the projects it walked and read before it prints the listing", async () => {
     vi.mocked(limitsService.list).mockResolvedValue({
-      declaringProjectCount: 1,
-      projectCount: 2,
-      rows: [],
+      failed: false,
+      listing: { declaringProjectCount: 1, projectCount: 2, rows: [] },
     });
 
     await command.run([], { config: CONFIGURATION_PATH });
@@ -108,7 +110,10 @@ describe(LimitsCommand, () => {
       },
     ];
 
-    vi.mocked(limitsService.list).mockResolvedValue({ ...EMPTY_LISTING, rows });
+    vi.mocked(limitsService.list).mockResolvedValue({
+      failed: false,
+      listing: { ...EMPTY_LISTING.listing, rows },
+    });
 
     await command.run([], { config: CONFIGURATION_PATH });
 
@@ -192,6 +197,28 @@ describe(LimitsCommand, () => {
       });
     },
   );
+
+  // A configuration file that is not there is the reader's to fix, so the listing
+  // returns it as a rejection and it reaches them as a message, not a stack.
+  it("reports a missing configuration file instead of crashing", async () => {
+    vi.mocked(limitsService.list).mockResolvedValue({
+      failed: true,
+      rejection: {
+        kind: "configuration",
+        reasons: ["Configuration file not found: callidescope.config.ts"],
+      },
+    });
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected a project configuration",
+      undefined,
+      { reason: "Configuration file not found: callidescope.config.ts" },
+    );
+    expect(exitCode()).toBe(1);
+    expect(output.stdout()).toBe("");
+  });
 
   it("lets an unexpected failure through rather than reporting it as a refusal", async () => {
     vi.mocked(limitsService.list).mockRejectedValue(new Error("boom"));

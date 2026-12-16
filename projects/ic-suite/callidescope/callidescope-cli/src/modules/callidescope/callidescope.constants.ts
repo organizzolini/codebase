@@ -1,11 +1,9 @@
 import { ProgramConfigurationError } from "@callidescope/core";
 import {
-  ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
   InputError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
-  UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 
 import type { RunRejection } from "@callidescope/core";
@@ -48,11 +46,7 @@ export const readRefusalHeadline = (error: unknown): string | undefined => {
     return REJECTED_PROJECT;
   }
 
-  if (
-    isRefusedProjectConfiguration(error) ||
-    error instanceof ConfigurationFileNotFoundError ||
-    error instanceof UnknownConfigurationFileTypeError
-  ) {
+  if (isRefusedProjectConfiguration(error)) {
     return REJECTED_PROJECT_CONFIGURATION;
   }
 

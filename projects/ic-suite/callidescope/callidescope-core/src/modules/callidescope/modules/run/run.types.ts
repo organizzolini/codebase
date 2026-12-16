@@ -1,6 +1,10 @@
 // 🏷️ Types
 
-import type { TraceArguments, TraceOutcome } from "../../callidescope.types";
+import type {
+  RunRejection,
+  TraceArguments,
+  TraceOutcome,
+} from "../../callidescope.types";
 import type {
   CallidescopeCommandOptions,
   ProjectLimitsLookup,
@@ -12,7 +16,7 @@ import type {
   CallidescopeOutputFormat,
 } from "@callidescope/interface";
 
-/** A configuration file read into the arguments of one trace, or why it was refused. */
+/** A configuration file read into one trace's arguments, or refused. */
 export type PlanResult =
   | { readonly failed: false; readonly trace: TraceArguments }
   | { readonly failed: true; readonly rejection: RunRejection };
@@ -53,17 +57,6 @@ export interface RenderMarkdownArguments {
   readonly format: CallidescopeOutputFormat;
   readonly projectLimits: ProjectLimitsLookup;
   readonly result: CallGraphResult;
-}
-
-/** A rendered report, or why the run was refused before rendering anything. */
-export type RenderResult =
-  | { readonly failed: false; readonly report: string }
-  | { readonly failed: true; readonly rejection: RunRejection };
-
-/** Why a run was refused: which kind of mistake, and every reason at once. */
-export interface RunRejection {
-  readonly kind: "command-line" | "configuration";
-  readonly reasons: readonly string[];
 }
 
 /** A traced run, ready to render and to sync. */

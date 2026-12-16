@@ -1,5 +1,7 @@
 // 🏷️ Types
 
+import type { RunRejection } from "../../callidescope.types";
+
 /** Which of the gated limits a row resolves. */
 export type LimitName =
   | "maximumCallableBreadth"
@@ -25,6 +27,11 @@ export interface ListLimitsArguments {
   /** Directory the run reads from, which every row's file path is relative to. */
   readonly workspaceRoot: string;
 }
+
+/** A listing of every project's limits, or the refusal that stopped it. */
+export type ListResult =
+  | { readonly failed: false; readonly listing: LimitsListing }
+  | { readonly failed: true; readonly rejection: RunRejection };
 
 /** One project's resolved limit, and the file it came from. */
 export interface ProjectLimitRow {

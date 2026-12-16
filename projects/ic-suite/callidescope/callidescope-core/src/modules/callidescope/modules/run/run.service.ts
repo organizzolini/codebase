@@ -14,19 +14,19 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { AddressService } from "../../../callables/address.service";
+import { readRejection } from "../../callidescope.constants";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
-import { joinUnresolvedDescriptions, readRejection } from "./run.constants";
+import { joinUnresolvedDescriptions } from "./run.constants";
 
 import type { UnresolvedEntryPointAddress } from "../../../entries/entries.types";
+import type { RenderResult, RunRejection } from "../../callidescope.types";
 import type {
   PlanResult,
   PlanTraceArguments,
   PrepareArguments,
   PrepareResult,
   RenderMarkdownArguments,
-  RenderResult,
-  RunRejection,
   TracedRunArguments,
 } from "./run.types";
 
@@ -37,8 +37,9 @@ import type {
  * what it found: what to log, what to print, and which destinations are stale.
  * A run is four calls, `prepare`, the trace, `render`, and `sync`, so the host can log
  * between them in the order the run happened. A refusal of the command line, the
- * configuration file, or a declared address is a returned rejection; only the tool's
- * own faults, and a project's refused configuration found while tracing, throw.
+ * configuration file, or a declared address is a returned rejection. Still thrown:
+ * tool faults, trace-time program and project configuration errors, and the
+ * required `--config` path commander parses.
  */
 @Injectable()
 export class RunService {
@@ -145,9 +146,8 @@ export class RunService {
   // 🌎 Public Methods
 
   /**
-   * Reads a configuration file into the arguments of one trace, resolving a relative
-   * path against the workspace root. A file that is missing or of an unknown type
-   * comes back as a rejection.
+   * Reads a configuration file into one trace's arguments, resolving a relative path
+   * against the workspace root. A refused file is a rejection.
    */
   public async plan(args: PlanTraceArguments): Promise<PlanResult> {
     try {
@@ -173,8 +173,8 @@ export class RunService {
   }
 
   /**
-   * Reads the command line and its configuration into one run, offering a format when
-   * there is a terminal to ask. A refused command line comes back as a rejection.
+   * Reads the command line and its configuration into one run, offering a format at a
+   * terminal. A refused command line is a rejection.
    */
   public async prepare(args: PrepareArguments): Promise<PrepareResult> {
     try {

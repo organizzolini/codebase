@@ -1,7 +1,6 @@
 // 🏷️ Types
 
-import type { LocateOutcome } from "../../callidescope.types";
-import type { RunRejection } from "../run/run.types";
+import type { LocateOutcome, RunRejection } from "../../callidescope.types";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
@@ -14,7 +13,7 @@ export interface LocatedWorkspace {
   readonly workspaceRoot: string;
 }
 
-/** A workspace traced for a lookup, or why the lookup was refused before tracing. */
+/** A workspace traced for a lookup, or refused before tracing. */
 export type LocateResult =
   | { readonly failed: false; readonly workspace: LocatedWorkspace }
   | { readonly failed: true; readonly rejection: RunRejection };
