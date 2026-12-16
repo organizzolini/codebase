@@ -28,7 +28,7 @@ import type {
  * Builds and delivers every configured Python file-level import graph export.
  *
  * Split out of `GraphRunService` to keep that file under the per-file line limit. The pass follows
- * `GraphRunService.runImportGraphs`, with one collaborator per language rather than one compiler-backed `ts.Program` per project.
+ * `GraphRunService.exportImportGraphs`, with one collaborator per language rather than one compiler-backed `ts.Program` per project.
  */
 @Injectable()
 export class PythonImportsService {
@@ -66,32 +66,8 @@ export class PythonImportsService {
     };
   }
 
-  /**
-   * Resolves one project's export target, matching `include`/`exclude` against its root and tags.
-   */
-  private resolveProjectOutput(args: {
-    context: GraphRunContext;
-    project: { absoluteRoot: string; name: string };
-  }): ResolvedCodependixGraphOutput {
-    const { context, project } = args;
-
-    return this.configurationService.resolveForProject({
-      configuration: context.configuration,
-      graphType: FILE_IMPORTS_GRAPH_TYPE,
-      projectConfiguration: context.projectConfigurations.get(project.name),
-      projectName: project.name,
-      projectRoot: path.relative(
-        context.workingDirectory,
-        project.absoluteRoot,
-      ),
-      projectTags: context.projects.find(
-        (candidate) => candidate.name === project.name,
-      )?.tags,
-    });
-  }
-
   /** Builds, renders, and delivers one project's Python import graph. */
-  private runProject(args: {
+  private exportProject(args: {
     mode: CodependixRunMode;
     project: PythonProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
@@ -116,13 +92,37 @@ export class PythonImportsService {
     });
   }
 
+  /**
+   * Resolves one project's export target, matching `include`/`exclude` against its root and tags.
+   */
+  private resolveProjectOutput(args: {
+    context: GraphRunContext;
+    project: { absoluteRoot: string; name: string };
+  }): ResolvedCodependixGraphOutput {
+    const { context, project } = args;
+
+    return this.configurationService.resolveForProject({
+      configuration: context.configuration,
+      graphType: FILE_IMPORTS_GRAPH_TYPE,
+      projectConfiguration: context.projectConfigurations.get(project.name),
+      projectName: project.name,
+      projectRoot: path.relative(
+        context.workingDirectory,
+        project.absoluteRoot,
+      ),
+      projectTags: context.projects.find(
+        (candidate) => candidate.name === project.name,
+      )?.tags,
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
    * Builds and delivers the Python file-level import graphs. Only `language:python` projects
    * participate; a project that raises is recorded as a failure, not an abort.
    */
-  runGraphs(context: GraphRunContext): GraphRunOutcome {
+  exportGraphs(context: GraphRunContext): GraphRunOutcome {
     const pythonProjects = this.pythonService.discoverProjects(
       context.projects,
     );
@@ -138,7 +138,7 @@ export class PythonImportsService {
 
       try {
         results.push(
-          this.runProject({ mode: context.mode, project, resolvedOutput }),
+          this.exportProject({ mode: context.mode, project, resolvedOutput }),
         );
       } catch (error) {
         failures.push(this.collectProjectFailure(project.name, error));

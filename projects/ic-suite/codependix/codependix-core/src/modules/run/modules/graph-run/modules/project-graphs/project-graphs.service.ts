@@ -94,31 +94,8 @@ export class ProjectGraphsService {
     };
   }
 
-  /** Resolves one project's export target for a graph type, carrying its root/tags. */
-  private resolveProjectOutput(args: {
-    context: GraphRunContext;
-    graphType: CodependixGraphType;
-    project: { absoluteRoot: string; name: string };
-  }): ResolvedCodependixGraphOutput {
-    const { context, graphType, project } = args;
-
-    return this.configurationService.resolveForProject({
-      configuration: context.configuration,
-      graphType,
-      projectConfiguration: context.projectConfigurations.get(project.name),
-      projectName: project.name,
-      projectRoot: path.relative(
-        context.workingDirectory,
-        project.absoluteRoot,
-      ),
-      projectTags: context.projects.find(
-        (candidate) => candidate.name === project.name,
-      )?.tags,
-    });
-  }
-
   /** Builds, renders, and delivers one project's file-level import Graph. */
-  private runImportProject(args: {
+  private exportImportProject(args: {
     mode: CodependixRunMode;
     project: TypescriptProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
@@ -147,7 +124,7 @@ export class ProjectGraphsService {
   }
 
   /** Explores, renders, and delivers one NestJS project's module graph. */
-  private async runNestjsProject(args: {
+  private async exportNestjsProject(args: {
     mode: CodependixRunMode;
     project: NestjsProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
@@ -176,7 +153,7 @@ export class ProjectGraphsService {
   }
 
   /** Renders and delivers one project's Nx Neighborhood. */
-  private runNxProject(args: {
+  private exportNxProject(args: {
     mode: CodependixRunMode;
     neighborhood: Neighborhood;
     project: NxProject;
@@ -204,10 +181,33 @@ export class ProjectGraphsService {
     });
   }
 
+  /** Resolves one project's export target for a graph type, carrying its root/tags. */
+  private resolveProjectOutput(args: {
+    context: GraphRunContext;
+    graphType: CodependixGraphType;
+    project: { absoluteRoot: string; name: string };
+  }): ResolvedCodependixGraphOutput {
+    const { context, graphType, project } = args;
+
+    return this.configurationService.resolveForProject({
+      configuration: context.configuration,
+      graphType,
+      projectConfiguration: context.projectConfigurations.get(project.name),
+      projectName: project.name,
+      projectRoot: path.relative(
+        context.workingDirectory,
+        project.absoluteRoot,
+      ),
+      projectTags: context.projects.find(
+        (candidate) => candidate.name === project.name,
+      )?.tags,
+    });
+  }
+
   // 🌎 Public Methods
 
   /** Builds, renders, and delivers every included TypeScript project's own file-level import graph. */
-  runFileImportsProjects(context: GraphRunContext): GraphRunOutcome {
+  exportFileImportsProjects(context: GraphRunContext): GraphRunOutcome {
     const typescriptProjects = this.typescriptService.discoverProjects(
       context.projects,
       context.configuration.projectTsconfigPath,
@@ -228,7 +228,7 @@ export class ProjectGraphsService {
 
       try {
         results.push(
-          this.runImportProject({
+          this.exportImportProject({
             mode: context.mode,
             project,
             resolvedOutput,
@@ -243,7 +243,7 @@ export class ProjectGraphsService {
   }
 
   /** Explores, builds, renders, and delivers every included NestJS project's own module graph. */
-  async runNestjsModulesProjects(
+  async exportNestjsModulesProjects(
     context: GraphRunContext,
   ): Promise<GraphRunOutcome> {
     const nestjsProjects = this.nestjsProjectService.discoverProjects(
@@ -266,7 +266,7 @@ export class ProjectGraphsService {
 
       try {
         results.push(
-          await this.runNestjsProject({
+          await this.exportNestjsProject({
             mode: context.mode,
             project,
             resolvedOutput,
@@ -281,7 +281,7 @@ export class ProjectGraphsService {
   }
 
   /** Renders and delivers every included project's own Nx Neighborhood. */
-  runNxProjectsGraphs(args: {
+  exportNxProjectsGraphs(args: {
     context: GraphRunContext;
     neighborhoods: Map<string, Neighborhood>;
   }): GraphRunOutcome {
@@ -303,7 +303,7 @@ export class ProjectGraphsService {
 
       try {
         results.push(
-          this.runNxProject({
+          this.exportNxProject({
             mode: context.mode,
             neighborhood,
             project,

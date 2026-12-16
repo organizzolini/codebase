@@ -823,10 +823,26 @@ describe("map command", () => {
         "🕸️ Rejected the command line",
         undefined,
         {
-          reason:
+          reasons: [
             "--projects a-typo matched no project, so there is nothing to judge or draw.",
+          ],
         },
       ]);
+    });
+
+    it("fails with a log line, not a throw, when the configuration file is missing", async () => {
+      const { exitCode, loggedErrors } = await check(cycleWorkspace, {
+        config: "missing.config.ts",
+      });
+
+      expect(exitCode).toBe(1);
+      expect(loggedErrors).toHaveLength(1);
+      expect(loggedErrors[0]?.[0]).toBe("💥 Failed running codependix");
+      expect(loggedErrors[0]?.[2]).toStrictEqual({
+        reason: expect.stringContaining(
+          "Configuration file not found",
+        ) as unknown,
+      });
     });
 
     // A typo beside a correct name used to narrow the run silently, judging

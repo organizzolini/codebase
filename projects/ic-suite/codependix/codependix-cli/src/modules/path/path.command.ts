@@ -188,10 +188,7 @@ export class PathCommand extends CommandRunner {
         return;
       }
 
-      this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: rejection.reasons,
-      });
-      process.exitCode = 1;
+      this.reportingService.reportRejection(rejection);
     } catch (error) {
       this.reportingService.reportFailure(error);
     }

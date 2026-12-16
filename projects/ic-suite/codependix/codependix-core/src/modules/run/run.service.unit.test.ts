@@ -1,5 +1,12 @@
 import { ConfigurationService } from "@codependix/input";
-import { InputError } from "@codependix/interface";
+import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InputError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@codependix/interface";
 import { CombinedOutputService, PathReportService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +75,40 @@ function buildMode(overrides: Partial<RunMode> = {}): RunMode {
     ...overrides,
   };
 }
+
+/** Each user refusal a run can hit, and the kind of rejection it becomes. */
+const REFUSALS = [
+  {
+    build: () => new ConfigurationPathRequiredError("`--config` flag"),
+    kind: "configuration",
+    name: "ConfigurationPathRequiredError",
+  },
+  {
+    build: () => new ProjectConfigurationPathRequiredError("`--config` flag"),
+    kind: "configuration",
+    name: "ProjectConfigurationPathRequiredError",
+  },
+  {
+    build: () => new ProjectTsconfigPathRequiredError("`--config` flag"),
+    kind: "configuration",
+    name: "ProjectTsconfigPathRequiredError",
+  },
+  {
+    build: () => new ConfigurationFileNotFoundError("missing.config.ts"),
+    kind: "configuration",
+    name: "ConfigurationFileNotFoundError",
+  },
+  {
+    build: () => new UnknownConfigurationFileTypeError("codependix.config.txt"),
+    kind: "configuration",
+    name: "UnknownConfigurationFileTypeError",
+  },
+  {
+    build: () => new InputError("--projects selected nothing."),
+    kind: "command-line",
+    name: "InputError",
+  },
+] as const;
 
 describe(RunService, () => {
   let boundaryCheckService: BoundaryCheckService;
@@ -196,8 +237,23 @@ describe(RunService, () => {
       });
     });
 
-    it("carries what mode resolution threw", async () => {
+    it("rejects the command line when mode resolution is refused", async () => {
       const error = new InputError("a run mode is required");
+
+      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+
+      const run = await service.mapWorkspace({}, "/workspace");
+
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: ["a run mode is required"],
+      });
+      expect(run.failure).toBeUndefined();
+      expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
+    });
+
+    it("still carries a tool fault from mode resolution as the failure", async () => {
+      const error = new TypeError("boom");
 
       vi.mocked(configurationService.selectMode).mockRejectedValue(error);
 
@@ -205,7 +261,6 @@ describe(RunService, () => {
 
       expect(run.failure).toStrictEqual({ error });
       expect(run.rejection).toBeUndefined();
-      expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
     });
 
     it("asks the configuration package to require the --config flag", async () => {
@@ -216,19 +271,55 @@ describe(RunService, () => {
       ).toHaveBeenCalledWith("named.config.ts", "`--config` flag");
     });
 
-    it("carries a refused configuration path without building a context", async () => {
-      const error = new Error("a configuration path is required");
+    it.each(REFUSALS)(
+      "rejects with a $kind rejection when $name is raised for the configuration path",
+      async ({ build, kind }) => {
+        const error = build();
 
-      vi.mocked(
-        configurationService.requireConfigurationPath,
-      ).mockImplementation(() => {
-        throw error;
-      });
+        vi.mocked(
+          configurationService.requireConfigurationPath,
+        ).mockImplementation(() => {
+          throw error;
+        });
+
+        const run = await service.mapWorkspace({}, "/workspace");
+
+        expect(run.rejection).toStrictEqual({
+          kind,
+          reasons: [error.message],
+        });
+        expect(run.failure).toBeUndefined();
+        expect(runContextService.build).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(REFUSALS)(
+      "rejects with a $kind rejection when $name is raised building the context",
+      async ({ build, kind }) => {
+        const error = build();
+
+        vi.mocked(runContextService.build).mockRejectedValue(error);
+
+        const run = await service.mapWorkspace({}, "/workspace");
+
+        expect(run.rejection).toStrictEqual({
+          kind,
+          reasons: [error.message],
+        });
+        expect(run.failure).toBeUndefined();
+        expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
+      },
+    );
+
+    it("carries a tool fault raised building the context as the failure", async () => {
+      const error = new TypeError("boom");
+
+      vi.mocked(runContextService.build).mockRejectedValue(error);
 
       const run = await service.mapWorkspace({}, "/workspace");
 
       expect(run.failure).toStrictEqual({ error });
-      expect(runContextService.build).not.toHaveBeenCalled();
+      expect(run.rejection).toBeUndefined();
     });
 
     it("builds a write context once and hands it to both passes", async () => {
@@ -326,7 +417,7 @@ describe(RunService, () => {
       );
     });
 
-    it("carries a refused --include as the failure, keeping nothing else", async () => {
+    it("rejects a refused --include, keeping nothing else", async () => {
       const error = new InputError("--include overrides nothing declared.");
 
       vi.mocked(runContextService.build).mockRejectedValue(error);
@@ -336,7 +427,11 @@ describe(RunService, () => {
         "/workspace",
       );
 
-      expect(run.failure).toStrictEqual({ error });
+      expect(run.rejection).toStrictEqual({
+        kind: "command-line",
+        reasons: ["--include overrides nothing declared."],
+      });
+      expect(run.failure).toBeUndefined();
       expect(run.unmatched).toBeUndefined();
       expect(graphRunService.exportGraphs).not.toHaveBeenCalled();
     });
@@ -553,23 +648,46 @@ describe(RunService, () => {
       });
     });
 
-    it("throws what a refused configuration path raised", async () => {
-      const error = new Error("a configuration path is required");
+    it.each(REFUSALS)(
+      "rejects with a $kind rejection when $name is raised for the configuration path",
+      async ({ build, kind }) => {
+        const error = build();
 
-      vi.mocked(
-        configurationService.requireConfigurationPath,
-      ).mockImplementation(() => {
-        throw error;
-      });
+        vi.mocked(
+          configurationService.requireConfigurationPath,
+        ).mockImplementation(() => {
+          throw error;
+        });
 
-      await expect(
-        service.findPath(["app", "lib"], {}, "/workspace"),
-      ).rejects.toBe(error);
-      expect(runContextService.build).not.toHaveBeenCalled();
-    });
+        const run = await service.findPath(["app", "lib"], {}, "/workspace");
 
-    it("throws what building the context raised", async () => {
-      const error = new Error("Failed query");
+        expect(run).toStrictEqual({
+          content: undefined,
+          rejection: { kind, reasons: [error.message] },
+        });
+        expect(runContextService.build).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(REFUSALS)(
+      "rejects with a $kind rejection when $name is raised building the context",
+      async ({ build, kind }) => {
+        const error = build();
+
+        vi.mocked(runContextService.build).mockRejectedValue(error);
+
+        const run = await service.findPath(["app", "lib"], {}, "/workspace");
+
+        expect(run).toStrictEqual({
+          content: undefined,
+          rejection: { kind, reasons: [error.message] },
+        });
+        expect(pathQueryService.query).not.toHaveBeenCalled();
+      },
+    );
+
+    it("throws a tool fault raised building the context", async () => {
+      const error = new TypeError("Failed query");
 
       vi.mocked(runContextService.build).mockRejectedValue(error);
 

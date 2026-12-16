@@ -1,6 +1,14 @@
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
+import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InputError,
+  ProjectConfigurationPathRequiredError,
+  ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
+} from "@codependix/interface";
 import { CombinedOutputService, PathReportService } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
@@ -15,7 +23,7 @@ import {
 } from "./run.constants";
 
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
-import type { MapRun, PathRun } from "./run.types";
+import type { MapRun, PathRun, RunRejection } from "./run.types";
 import type {
   CodependixRunMode,
   MapCommandOptions,
@@ -30,8 +38,10 @@ import type {
 /**
  * The whole run behind `codependix map` and `codependix path`.
  *
- * Takes the working directory as an argument, never logs, and hands its host
- * what it found: findings to log, a report to print, an exit code to set.
+ * Takes the working directory as an argument, never logs, and hands its host what it found.
+ * A user refusal comes back as a `rejection`, never a throw; only a fault in the tool throws or
+ * lands in `failure`. A refusal raised before any run starts, such as the commander `--config`
+ * parser's, stays the host's.
  */
 @Injectable()
 export class RunService {
@@ -74,24 +84,40 @@ export class RunService {
   }
 
   /**
+   * Reads what a step resolves, or the rejection a user refusal in it becomes. A fault in the
+   * tool still throws.
+   */
+  private async guardRefusal<T>(
+    step: () => Promise<T> | T,
+  ): Promise<
+    | { rejection: RunRejection; value: undefined }
+    | { rejection: undefined; value: T }
+  > {
+    try {
+      return { rejection: undefined, value: await step() };
+    } catch (error) {
+      const rejection = this.readRejection(error);
+
+      if (rejection === undefined) throw error;
+
+      return { rejection, value: undefined };
+    }
+  }
+
+  /**
    * Runs a resolved mode's passes into `run`, then writes the combined output: every active
    * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
    * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
    * not in a helper, to keep the call stack within the callidescope depth limit.
    */
   private async mapMode(args: {
+    context: GraphRunContext;
     format: CombinedOutputFormat;
     mode: RunMode;
     options: MapCommandOptions;
     run: MapRun;
-    workingDirectory: string;
   }): Promise<void> {
-    const { format, mode, options, run } = args;
-    const context = await this.resolveContext({
-      mode: mode.writes ? "write" : "check",
-      options,
-      workingDirectory: args.workingDirectory,
-    });
+    const { context, format, mode, options, run } = args;
 
     run.selectedProjects = context.selectedProjects;
     run.unmatched = this.runContextService.findUnmatchedSelection(context);
@@ -118,6 +144,24 @@ export class RunService {
       markdownOutputPath: options.markdownOutput,
       workingDirectory: context.workingDirectory,
     });
+  }
+
+  /**
+   * Reads a thrown user refusal as a rejection, or nothing for a fault in the tool. An
+   * `InputError` is a command-line mistake; the rest come from the configuration file or paths.
+   */
+  private readRejection(error: unknown): RunRejection | undefined {
+    if (error instanceof InputError) {
+      return { kind: "command-line", reasons: [error.message] };
+    }
+
+    return error instanceof ConfigurationFileNotFoundError ||
+      error instanceof ConfigurationPathRequiredError ||
+      error instanceof ProjectConfigurationPathRequiredError ||
+      error instanceof ProjectTsconfigPathRequiredError ||
+      error instanceof UnknownConfigurationFileTypeError
+      ? { kind: "configuration", reasons: [error.message] }
+      : undefined;
   }
 
   /** Resolves the context every pass reads, from the configuration this run was given. */
@@ -170,11 +214,12 @@ export class RunService {
       };
     }
 
-    const context = await this.resolveContext({
-      mode: "check",
-      options,
-      workingDirectory,
-    });
+    const { rejection, value: context } = await this.guardRefusal(async () =>
+      this.resolveContext({ mode: "check", options, workingDirectory }),
+    );
+
+    if (rejection !== undefined) return { content: undefined, rejection };
+
     const results = await this.pathQueryService.query({ context, from, to });
 
     return {
@@ -184,8 +229,9 @@ export class RunService {
   }
 
   /**
-   * Runs whatever the command line asked for: exports, boundaries, or both. A throw lands in
-   * `failure`, beside what ran before it, so the host reports both.
+   * Runs whatever the command line asked for: exports, boundaries, or both. A user refusal is
+   * the `rejection`; a fault in the tool lands in `failure`, beside what ran before it, so the
+   * host reports both.
    */
   async mapWorkspace(
     options: MapCommandOptions,
@@ -201,17 +247,41 @@ export class RunService {
     };
 
     try {
-      const { errors, mode } =
-        await this.configurationService.selectMode(options);
-      const { errors: formatErrors, format } =
-        this.combinedOutputService.resolveFormat(options.format);
+      const { rejection, value } = await this.guardRefusal(
+        async (): Promise<
+          | {
+              context: GraphRunContext;
+              format: CombinedOutputFormat;
+              mode: RunMode;
+            }
+          | { reasons: string[] }
+        > => {
+          const { errors, mode } =
+            await this.configurationService.selectMode(options);
+          const { errors: formatErrors, format } =
+            this.combinedOutputService.resolveFormat(options.format);
+          const reasons = [...errors, ...formatErrors];
 
-      const reasons = [...errors, ...formatErrors];
+          return reasons.length > 0
+            ? { reasons }
+            : {
+                context: await this.resolveContext({
+                  mode: mode.writes ? "write" : "check",
+                  options,
+                  workingDirectory,
+                }),
+                format,
+                mode,
+              };
+        },
+      );
 
-      if (reasons.length > 0) {
-        run.rejection = { kind: "command-line", reasons };
+      if (rejection !== undefined) {
+        run.rejection = rejection;
+      } else if ("reasons" in value) {
+        run.rejection = { kind: "command-line", reasons: value.reasons };
       } else {
-        await this.mapMode({ format, mode, options, run, workingDirectory });
+        await this.mapMode({ ...value, options, run });
       }
     } catch (error) {
       run.failure = { error };
