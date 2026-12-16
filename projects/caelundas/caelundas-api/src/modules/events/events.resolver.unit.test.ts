@@ -16,6 +16,7 @@ import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping/modules/periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
@@ -98,6 +99,7 @@ describe(EventsResolver, () => {
         FilteringReadService,
         EventFilterValuesService,
         GroupingLabelsService,
+        GroupingPeriodsService,
         GroupingTreeService,
         NaturalOrderService,
         GroupingService,
@@ -363,6 +365,10 @@ describe(EventsResolver, () => {
       "end-day",
       "end-weekday",
       "end-hour",
+      "during-year",
+      "during-month",
+      "during-week",
+      "during-day",
       "duration",
     ]);
     expect(derived.every(({ isDerived }) => isDerived)).toBe(true);

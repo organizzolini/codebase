@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { readOpeningLayout } from "../../../../../../../hooks/layouts/use-layout-parameters/layout-names.utilities";
 import { OPTION_DEPTH } from "../../../../../../../hooks/query/use-query-menu-tree/hooks/use-filter-cascader/use-filter-cascader.constants";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
@@ -154,14 +155,17 @@ export function describeRoot(facet: FacetFieldsFragment): string {
 }
 
 /**
- * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips read themselves.
+ * The route reloads for a calendar search change, and for the layout its width opens on, not a sky or strip one.
  */
 export function getCalendarReloadKey(
   search: Readonly<Record<string, unknown>>,
 ): string {
+  const read = readCalendarSearch(search);
+
   return JSON.stringify({
-    ...readCalendarSearch(search),
+    ...read,
     fold: undefined,
+    layout: readOpeningLayout(read.layout),
     "layout.ad": undefined,
     "layout.compare": undefined,
     open: undefined,

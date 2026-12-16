@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
+  insertCalendarEvent,
   MARCH_FILTER,
+  refreshTagViews,
   seedEvents,
   seedFilterTags,
   startEventsApplication,
@@ -52,6 +55,7 @@ const DAYS = { levels: [{ field: "month" }, { field: "day" }] };
 const THREE_LEVELS = {
   levels: [{ field: "year" }, { field: "month" }, { field: "day" }],
 };
+const MONTH_TURN = "Month Turn";
 const NEWEST_FIRST = [
   { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
 ];
@@ -304,6 +308,39 @@ describe("group pages end-to-end suite", { timeout: 60_000 }, () => {
       { count: 1, day: "2026-03-21" },
     ]);
     expect(first(top).columnCounts).toBeNull();
+  });
+
+  it("keeps each nested During period to the days its parent holds, not the days beside it", async () => {
+    expect.hasAssertions();
+
+    // An event from April into the month after, whose days there would otherwise sit under April.
+    await insertCalendarEvent(application.database, {
+      end: "2026-05-02T13:00:00.000Z",
+      name: MONTH_TURN,
+      start: "2026-04-29T13:00:00.000Z",
+      tags: [],
+    });
+    await refreshTagViews(application.database);
+
+    const [top] = await read({
+      depth: 2,
+      filter: dateFilter("2026-04-01", "2026-05-31"),
+      grouping: {
+        levels: [{ field: "during-month" }, { field: "during-day" }],
+      },
+    });
+    const [april, after] = top?.nodes ?? [];
+
+    expect(april?.key).toBe("2026-04");
+    expect(april?.childPage?.nodes.map(({ key }) => key)).toStrictEqual([
+      "2026-04-29",
+      "2026-04-30",
+    ]);
+    expect(after?.key).toBe("2026-05");
+    expect(after?.childPage?.nodes.map(({ key }) => key)).toStrictEqual([
+      "2026-05-01",
+      "2026-05-02",
+    ]);
   });
 
   it("rejects a depth below one and a query with no date filter", async () => {

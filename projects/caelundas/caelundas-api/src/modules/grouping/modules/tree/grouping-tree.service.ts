@@ -7,8 +7,10 @@ import {
   NO_GROUP_RANK,
   TAG_PREFIX,
 } from "../../grouping.constants";
+import { GroupingPeriodsService } from "../periods/grouping-periods.service";
 
 import type { EventRecord } from "../../../events/events.types";
+import type { DateRange } from "../../../filtering/filtering.types";
 import type { EventGroupKeyEntity } from "../../event-group-key.entities";
 import type {
   EventGroupLevel,
@@ -16,6 +18,7 @@ import type {
   GroupLabels,
   GroupLevelContext,
   GroupNode,
+  GroupScope,
 } from "../../grouping.types";
 
 /**
@@ -25,21 +28,24 @@ import type {
 export class GroupingTreeService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly naturalOrder: NaturalOrderService) {}
+  constructor(
+    private readonly naturalOrder: NaturalOrderService,
+    private readonly periodsService: GroupingPeriodsService,
+  ) {}
 
   // 🔏 Private Methods
 
   /** Gathers one level's events into a bucket a key, each event once. */
   private collect(
     events: readonly EventRecord[],
-    level: number,
-    within: string | undefined,
+    context: GroupLevelContext,
+    scope: GroupScope,
   ): GroupBucket[] {
     const buckets = new Map<string, GroupBucket>();
     const lacking: EventRecord[] = [];
 
     for (const event of events) {
-      const keys = this.listKeys(event, level, within);
+      const keys = this.listKeys(event, context, scope);
 
       if (keys.length === 0) {
         lacking.push(event);
@@ -61,6 +67,25 @@ export class GroupingTreeService {
       : [...buckets.values(), { events: lacking, groupKey: null }];
   }
 
+  /** The days a group stands for: its own period cut to its parent's, or its parent's when no period names it. */
+  private daysOf(
+    field: string,
+    key: null | string,
+    parentDays: DateRange | undefined,
+  ): DateRange | undefined {
+    const own = key === null ? null : this.periodsService.toDays(field, key);
+
+    if (own === null) {
+      return parentDays;
+    }
+
+    if (parentDays === undefined) {
+      return own;
+    }
+
+    return this.periodsService.intersect(own, parentDays);
+  }
+
   /** A group's heading: its "No ..." name, a tag's label, or a derived key as the web writes it. */
   private labelGroup(
     groupKey: EventGroupKeyEntity | null,
@@ -76,16 +101,20 @@ export class GroupingTreeService {
       : (groupKey.label ?? groupKey.key);
   }
 
-  /** The keys an event has at a level, kept to those beneath a tag path when given one. */
+  /** The keys an event has at a level, kept to those beneath a tag path and reaching the parent's days when given them. */
   private listKeys(
     event: EventRecord,
-    level: number,
-    within: string | undefined,
+    context: GroupLevelContext,
+    scope: GroupScope,
   ): EventGroupKeyEntity[] {
     const keys: EventGroupKeyEntity[] = [];
 
-    for (const key of event.groups[level] ?? []) {
-      if (within === undefined || key.path?.startsWith(within) === true) {
+    for (const key of event.groups[context.index] ?? []) {
+      if (
+        (scope.within === undefined ||
+          key.path?.startsWith(scope.within) === true) &&
+        this.reaches(context.level.field, key.key, scope.days)
+      ) {
         keys.push(key);
       }
     }
@@ -108,12 +137,29 @@ export class GroupingTreeService {
     );
   }
 
+  /** Whether a During key's days reach the parent's days; any other key does. */
+  private reaches(
+    field: string,
+    key: string,
+    parentDays: DateRange | undefined,
+  ): boolean {
+    if (parentDays === undefined) {
+      return true;
+    }
+
+    const days = this.periodsService.toDays(field, key);
+
+    return (
+      days === null || (days[0] <= parentDays[1] && days[1] >= parentDays[0])
+    );
+  }
+
   /** One parent's events split into the groups of a level, in default order. */
   private splitParent(
     parent: GroupNode,
     context: GroupLevelContext,
   ): GroupNode[] {
-    const { index, level } = context;
+    const { level } = context;
     const scoped = level.field === ALL_TAGS_FIELD && level.depth !== undefined;
 
     if (scoped && parent.tagPath === null) {
@@ -124,7 +170,10 @@ export class GroupingTreeService {
       scoped && typeof parent.tagPath === "string"
         ? `${parent.tagPath} / `
         : undefined;
-    const buckets = this.collect(parent.events, index, within);
+    const buckets = this.collect(parent.events, context, {
+      days: parent.days,
+      within,
+    });
 
     // A group none of whose events have a tag beneath its own stays whole.
     if (scoped && buckets[0]?.groupKey === null) {
@@ -158,9 +207,12 @@ export class GroupingTreeService {
         ? parent.label
         : this.nameLevel(context);
 
+    const days = this.daysOf(context.level.field, key, parent.days);
+
     return {
       children: [],
       count: events.length,
+      ...(days === undefined ? {} : { days }),
       events,
       hasChildren: false,
       id: `${parent.id}/${String(context.index)}:${key ?? ""}`,

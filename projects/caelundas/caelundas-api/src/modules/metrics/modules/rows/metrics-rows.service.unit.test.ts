@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tag-index";
 
+import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { MetricsMeasurer } from "../../metrics.types";
 
@@ -205,6 +206,43 @@ describe(MetricsRowsService, () => {
             values: [2],
           },
         ]);
+      });
+
+      it("measures a group and its previews inside the days the group holds", async () => {
+        expect.hasAssertions();
+
+        const index = await createTagIndex([
+          {
+            children: [{ id: MARS, name: "Mars" }],
+            id: PLANET,
+            name: "Planet",
+          },
+        ]);
+        const asked: (DateRange | undefined)[] = [];
+        const measure: MetricsMeasurer = (events, days) => {
+          asked.push(days);
+
+          return [events.length];
+        };
+        const days: DateRange = ["2026-03-01", "2026-03-31"];
+
+        service.collectRows(
+          [
+            node({
+              days,
+              events: [
+                createEventRecord({ allTagIds: new Set([MARS]), id: "a" }),
+              ],
+              id: `/0:${PLANET}`,
+              key: PLANET,
+              tagPath: "Planet",
+            }),
+            node({ id: "/0:none", key: null }),
+          ],
+          { index, levels: 1, measure, slot: 0 },
+        );
+
+        expect(asked).toStrictEqual([undefined, days, days]);
       });
 
       it("previews nothing for a group with no tag key", async () => {

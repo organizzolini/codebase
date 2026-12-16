@@ -1,8 +1,13 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { readServedApi } from "../../../../testing/calendar/calendar-api";
 import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
-import { renderCalendarRoute } from "../../../../testing/render-route";
+import {
+  navigateCalendarRoute,
+  readLinkSearch,
+  renderCalendarRoute,
+} from "../../../../testing/render-route";
 
 // Each test renders the whole route, which a loaded continuous integration
 // runner needs seconds for.
@@ -96,6 +101,35 @@ describe("compare-only groups", () => {
       expect(names).toStrictEqual(["Alpha", "Beta", "Azure"]);
     },
   );
+
+  it("asks for no comparison while grouped by a date, and asks again once the date goes", async () => {
+    const dated = encodeURIComponent(JSON.stringify([{ field: "during-day" }]));
+
+    await renderCalendarRoute(
+      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${dated}&select.metrics=events`,
+      API,
+    );
+
+    await waitFor(() => {
+      expect(readServedApi().requests.groupPages.length).toBeGreaterThan(0);
+    }, BUILDER_WAIT);
+
+    expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
+      compareToPrevious: false,
+    });
+
+    await navigateCalendarRoute(
+      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=events`,
+    );
+
+    await waitFor(() => {
+      expect(readServedApi().requests.groupPages.at(-1)?.extras).toMatchObject({
+        compareToPrevious: true,
+      });
+    }, BUILDER_WAIT);
+
+    expect(readLinkSearch()).toMatchObject({ "layout.compare": true });
+  });
 
   it("shows a dash for a metric the group has no value for", async () => {
     await renderCalendarRoute(link("totals", ["events", "first-start"]), API);

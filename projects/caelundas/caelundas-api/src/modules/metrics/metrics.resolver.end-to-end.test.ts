@@ -601,4 +601,32 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       [3, 0],
     ]);
   });
+
+  it("measures each During period only for the time it holds, the event once whole", async () => {
+    expect.hasAssertions();
+
+    // Three days over the turn of the month, which clocks in New York at 39 hours and 33.
+    await insertEvent({
+      end: "2026-05-02T13:00:00.000Z",
+      name: "Month Turn",
+      start: "2026-04-29T13:00:00.000Z",
+      tags: [],
+    });
+    await refreshTagViews(application.database);
+
+    const { groups } = await measure({
+      days: ["2026-04-01", "2026-05-31"],
+      grouping: [{ field: "during-month" }],
+      metrics: ["events", "duration", "covered-duration", "longest-duration"],
+    });
+    const [april, next] = groups;
+
+    expect(groups.map(({ key }) => key)).toStrictEqual(["2026-04", "2026-05"]);
+    expect(april?.values.map(({ value }) => value)).toStrictEqual([
+      1, 2340, 2340, 4320,
+    ]);
+    expect(next?.values.map(({ value }) => value)).toStrictEqual([
+      1, 1980, 1980, 4320,
+    ]);
+  });
 });

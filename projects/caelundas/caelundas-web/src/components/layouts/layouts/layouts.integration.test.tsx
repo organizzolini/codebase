@@ -24,6 +24,25 @@ import {
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { setViewportWidth } from "../../../../testing/viewport";
+import { getRouter } from "../../../router";
+import { loadCalendar } from "../../querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
+
+// The loader is spied on, to count the loads a width change asks for.
+vi.mock(
+  import("../../querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities"),
+  async (importOriginal) => {
+    const original = await importOriginal();
+
+    return { ...original, loadCalendar: vi.fn(original.loadCalendar) };
+  },
+);
+
+// The route helper builds its own router, so the one it built is kept to read the link from.
+vi.mock(import("../../../router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
 
 /**
  * The fixture's events with a run of busy ones from an instant.
@@ -33,6 +52,47 @@ function withBusyEvents(
   count: number,
 ): { events: typeof FIXTURE_EVENTS } {
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
+}
+
+const DAY = encodeURIComponent(JSON.stringify([{ field: "during-day" }]));
+
+/**
+ * The grouping the link holds, as the last rendered router holds it.
+ */
+function readGroup(): unknown {
+  return vi.mocked(getRouter).mock.results.at(-1)?.value?.state.location.search
+    .group;
+}
+
+/**
+ * The names of the Group strip's buttons, once it is drawn.
+ */
+async function readGroupNames(): Promise<string[]> {
+  const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+
+  return within(strip)
+    .getAllByRole("button")
+    .map((button) => button.ariaLabel ?? "");
+}
+
+/**
+ * The grouping the last load returned.
+ */
+async function readLoadedGrouping(): Promise<unknown> {
+  const result = vi.mocked(loadCalendar).mock.results.at(-1)?.value;
+  const loaded = await result;
+
+  return loaded.grouping;
+}
+
+/**
+ * Resizes the window, as a rotation would.
+ */
+async function resizeTo(width: number): Promise<void> {
+  await act(async () => {
+    setViewportWidth(width);
+    await Promise.resolve();
+  });
 }
 
 // Each test renders the whole route; a loaded continuous integration runner
@@ -290,5 +350,147 @@ describe("calendar views", () => {
 
     expect(screen.queryByText("No events this month")).toBeNull();
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
+  });
+
+  // A date group picked in the table stays in the link for every layout; the ones that divide by date leave it unused.
+  it("keeps a date group through a visit to the month, which sets it aside", async () => {
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
+    );
+
+    await waitFor(async () => {
+      await expect(readGroupNames()).resolves.toContain("During / Day options");
+    }, BUILDER_WAIT);
+
+    await pickCalendarLayout("Month");
+
+    await waitFor(async () => {
+      await expect(readGroupNames()).resolves.not.toContain(
+        "During / Day options",
+      );
+    }, BUILDER_WAIT);
+
+    expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+
+    await pickCalendarLayout("Table");
+
+    await waitFor(async () => {
+      await expect(readGroupNames()).resolves.toContain("During / Day options");
+    }, BUILDER_WAIT);
+
+    expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+  });
+
+  it.each([
+    { hasDate: false, layout: "month" },
+    { hasDate: false, layout: "day" },
+    { hasDate: true, layout: "table" },
+    { hasDate: true, layout: "charts" },
+  ])(
+    "gives the $layout Group menu a Date folder: $hasDate",
+    async ({ hasDate, layout }) => {
+      await renderCalendarRoute(`/?layout=${layout}&layout.date=2026-03-04`);
+
+      const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+
+      fireEvent.click(
+        await within(strip).findByRole("button", { name: /^Group/u }),
+      );
+
+      await screen.findByText("Every tag root, in order.", {}, BUILDER_WAIT);
+
+      expect(
+        screen
+          .getAllByRole("treeitem")
+          .some((row) => row.textContent.startsWith("Date")),
+      ).toBe(hasDate);
+    },
+  );
+
+  describe("a width change with no layout in the link", () => {
+    const NO_LAYOUT = `/?layout.date=2026-03-04&group=${DAY}`;
+
+    it("reloads when a rotation turns the table into the month, which sets the date group aside", async () => {
+      setViewportWidth(375);
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(NO_LAYOUT);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+      await expect(readLoadedGrouping()).resolves.toStrictEqual([
+        { field: "during-day" },
+      ]);
+
+      await resizeTo(1280);
+
+      await waitFor(() => {
+        expect(loadCalendar).toHaveBeenCalledTimes(2);
+      }, BUILDER_WAIT);
+
+      await expect(readLoadedGrouping()).resolves.not.toContainEqual({
+        field: "during-day",
+      });
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.not.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(readGroup()).toStrictEqual([{ field: "during-day" }]);
+    });
+
+    it("reloads when a rotation turns the month into the table, which groups by the date", async () => {
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(NO_LAYOUT);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.not.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+
+      await resizeTo(375);
+
+      await waitFor(() => {
+        expect(loadCalendar).toHaveBeenCalledTimes(2);
+      }, BUILDER_WAIT);
+
+      await expect(readLoadedGrouping()).resolves.toStrictEqual([
+        { field: "during-day" },
+      ]);
+
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+    });
+
+    it("does not reload when the link names the layout", async () => {
+      vi.mocked(loadCalendar).mockClear();
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-04&group=${DAY}`,
+      );
+      await waitFor(async () => {
+        await expect(readGroupNames()).resolves.toContain(
+          "During / Day options",
+        );
+      }, BUILDER_WAIT);
+
+      await resizeTo(375);
+      await new Promise((done) => {
+        setTimeout(done, 500);
+      });
+
+      expect(loadCalendar).toHaveBeenCalledTimes(1);
+    });
   });
 });

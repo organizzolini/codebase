@@ -11,6 +11,7 @@ import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingExtrasService } from "../grouping/modules/extras/grouping-extras.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingPeriodsService } from "../grouping/modules/periods/grouping-periods.service";
 import { MetricsService } from "../metrics/metrics.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
@@ -69,6 +70,7 @@ describe(GroupPagesService, () => {
         EventsReadService,
         GroupPagesMetricsService,
         GroupingExtrasService,
+        GroupingPeriodsService,
         PagingService,
         {
           provide: MetricsService,

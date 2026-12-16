@@ -17,6 +17,16 @@ import {
   readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
+import { getRouter } from "../../../router";
+
+import type { CalendarApiOptions } from "../../../../testing/calendar/calendar-api";
+
+// The route helper builds its own router, so the one it built is kept to read the link from.
+vi.mock(import("../../../router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
 
 /**
  * The timeline's tree of rows, as each row's title reads, in order.
@@ -38,6 +48,24 @@ async function findTimelineRows(): Promise<string[]> {
   }, BUILDER_WAIT);
 }
 
+/**
+ * Right-clicks the bar of an event the link has opened the groups above.
+ */
+async function openBarMenu(name: RegExp): Promise<void> {
+  fireEvent.contextMenu(await screen.findByRole("button", { name }));
+}
+
+/**
+ * The labels of the choices beneath a submenu of the event menu.
+ */
+async function readMenuLabels(submenu: string): Promise<string[]> {
+  fireEvent.click(await screen.findByRole("menuitem", { name: submenu }));
+
+  const items = await screen.findAllByRole("menuitemcheckbox");
+
+  return items.map((item) => item.textContent.replaceAll(/\s+/gu, " ").trim());
+}
+
 // Aspect's children, then the bodies, as a link holds them.
 const NESTED_GROUPING = encodeURIComponent(
   JSON.stringify([{ field: "tag:tag-aspect" }, { field: "tag:tag-body" }]),
@@ -48,21 +76,29 @@ const BODY_GROUPING = encodeURIComponent(
   JSON.stringify([{ field: "tag:tag-body" }]),
 );
 
-// Grouped by year, which holds every event once, as the markers these tests count are.
-const YEAR_GROUPING = encodeURIComponent(JSON.stringify([{ field: "year" }]));
+// Grouped by Planetary's children, which every event below is tagged with, so one group holds every event once, as the markers these tests count are.
+const ONE_GROUPING = encodeURIComponent(
+  JSON.stringify([{ field: "tag:tag-planetary" }]),
+);
+
+// The fixture's events, each tagged Direction, the one tag beneath Planetary.
+const ONE_GROUP_EVENTS = FIXTURE_EVENTS.map((event) => ({
+  ...event,
+  tagIds: [...event.tagIds, "tag-direction"],
+}));
 
 /**
- * The caret that opens the year group of a timeline grouped by year.
+ * The caret that opens the one group of a timeline grouped by it.
  */
-async function findYearToggle(): Promise<HTMLElement> {
+async function findGroupToggle(): Promise<HTMLElement> {
   const timeline = await screen.findByTestId("layout-timeline");
   const [toggle] = await within(
     timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
       timeline,
-  ).findAllByRole("button", { name: "2026" });
+  ).findAllByRole("button", { name: "Direction" });
 
   if (toggle === undefined) {
-    throw new Error("No toggle named 2026");
+    throw new Error("No toggle named Direction");
   }
 
   return toggle;
@@ -74,13 +110,33 @@ function openGroups(...ids: string[]): string {
 }
 
 /**
- * The fixture's events with a run of busy ones from an instant.
+ * Renders the timeline over events that one group holds, with the options of the API a test serves.
+ */
+async function renderGroupedOnce(
+  path: string,
+  api: CalendarApiOptions = {},
+): Promise<void> {
+  await renderCalendarRoute(path, {
+    api: { ...api, events: ONE_GROUP_EVENTS },
+  });
+}
+
+/**
+ * The events one group holds, with a run of busy ones from an instant.
  */
 function withBusyEvents(
   start: string,
   count: number,
-): { events: typeof FIXTURE_EVENTS } {
-  return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
+): { events: typeof ONE_GROUP_EVENTS } {
+  return {
+    events: [
+      ...ONE_GROUP_EVENTS,
+      ...createBusyEvents(start, count).map((event) => ({
+        ...event,
+        tagIds: ["tag-direction"],
+      })),
+    ],
+  };
 }
 
 // Tested through the `/` route, as the page uses it; each test needs up to 30 seconds on a loaded CI runner.
@@ -227,11 +283,11 @@ describe("calendar timeline", () => {
 
   describe("timeline reads its groups one level at a time", () => {
     it("draws a closed group as its title and count with no bars, reading no flat page and no whole tree", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
-      await expect(findTimelineRows()).resolves.toStrictEqual(["20264"]);
+      await expect(findTimelineRows()).resolves.toStrictEqual(["Direction4"]);
 
       const { eventPages, groupPages } = readServedApi().requests;
 
@@ -244,18 +300,18 @@ describe("calendar timeline", () => {
     });
 
     it("draws a leaf's events once it is opened, from its own page", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
       const timeline = await screen.findByTestId("layout-timeline");
       const [toggle] = await within(
         timeline.querySelector<HTMLElement>('[data-slot="gantt-tree-pane"]') ??
           timeline,
-      ).findAllByRole("button", { name: "2026" });
+      ).findAllByRole("button", { name: "Direction" });
 
       if (toggle === undefined) {
-        throw new Error("No toggle named 2026");
+        throw new Error("No toggle named Direction");
       }
 
       fireEvent.click(toggle);
@@ -264,7 +320,7 @@ describe("calendar timeline", () => {
 
       expect(
         readServedApi().requests.eventPages.map(({ parent }) => parent),
-      ).toStrictEqual(["/0:2026"]);
+      ).toStrictEqual(["/0:tag-direction"]);
     });
 
     it("reads every level beneath the top in one request on a pill's Expand all", async () => {
@@ -292,11 +348,11 @@ describe("calendar timeline", () => {
     });
 
     it("draws no bar of a leaf once it is closed again, though its events were read", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
-      const toggle = await findYearToggle();
+      const toggle = await findGroupToggle();
 
       fireEvent.click(toggle);
       await screen.findByRole("button", { name: /^Mercury Retrograde/u });
@@ -310,11 +366,11 @@ describe("calendar timeline", () => {
     });
 
     it("says so, over the rows that are there, when a page it reads fails", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
-      const toggle = await findYearToggle();
+      const toggle = await findGroupToggle();
 
       readServedApi().fail("page lost");
       fireEvent.click(toggle);
@@ -325,15 +381,18 @@ describe("calendar timeline", () => {
         ),
       ).resolves.toBeDefined();
       expect(screen.getByTestId("layout-timeline")).toBeDefined();
-      await expect(findTimelineRows()).resolves.toStrictEqual(["20264", ""]);
+      await expect(findTimelineRows()).resolves.toStrictEqual([
+        "Direction4",
+        "",
+      ]);
     });
 
     it("offers a Retry when a page it reads fails, and Retry reads it and draws the bars", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
       );
 
-      const toggle = await findYearToggle();
+      const toggle = await findGroupToggle();
 
       readServedApi().fail("page lost");
       fireEvent.click(toggle);
@@ -348,9 +407,9 @@ describe("calendar timeline", () => {
     });
 
     it("keeps the Gantt drawn while a new scale reads its top level", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
-        { api: { delay: 400 } },
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
+        { delay: 400 },
       );
 
       await findTimelineRows();
@@ -386,8 +445,8 @@ describe("calendar timeline", () => {
     });
 
     it("names why a grouped timeline is empty once its top level answers with none", async () => {
-      await renderCalendarRoute(
-        `/?layout=timeline&layout.date=2026-05-01&group=${YEAR_GROUPING}`,
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-05-01&group=${ONE_GROUPING}`,
       );
 
       await expect(screen.findByText(/^No events/u)).resolves.toBeDefined();
@@ -452,8 +511,8 @@ describe("calendar timeline", () => {
   });
 
   it("draws an instant as a circle and a span as a bar", async () => {
-    await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
+    await renderGroupedOnce(
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
     );
 
     const instants = await screen.findAllByRole("button", {
@@ -471,7 +530,7 @@ describe("calendar timeline", () => {
 
   it("clusters crowded markers into a count", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -492,7 +551,7 @@ describe("calendar timeline", () => {
 
   it("lists the events behind a count when it is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -522,8 +581,8 @@ describe("calendar timeline", () => {
   });
 
   it("opens one event by its name when its marker is clicked", async () => {
-    await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
+    await renderGroupedOnce(
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
     );
 
     fireEvent.click(
@@ -535,14 +594,18 @@ describe("calendar timeline", () => {
     expect(within(dialog).getAllByText(/Mercury Retrograde/u)).toHaveLength(2);
   });
 
-  it("draws every event in one row when grouped by a year alone", async () => {
-    await renderCalendarRoute(
-      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}${openGroups("/0:2026")}`,
+  it("draws every event in one row when one group holds them", async () => {
+    await renderGroupedOnce(
+      `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
     );
 
     // The events that overlap in time are drawn in a second lane beneath,
     // a row with no title.
-    await expect(findTimelineRows()).resolves.toStrictEqual(["20264", "", ""]);
+    await expect(findTimelineRows()).resolves.toStrictEqual([
+      "Direction4",
+      "",
+      "",
+    ]);
   });
 
   it("nests a tag grouped below its root's children under each tag between", async () => {
@@ -566,5 +629,109 @@ describe("calendar timeline", () => {
       "Square1",
       "No Aspect4",
     ]);
+  });
+
+  describe("the date groups the timeline offers", () => {
+    it("lists only the weekday and hour of Start and End in the event menu, and no During", async () => {
+      await renderGroupedOnce(
+        `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}${openGroups("/0:tag-direction")}`,
+      );
+      await openBarMenu(/^Mercury Retrograde/u);
+
+      const labels = await readMenuLabels("Group by");
+
+      for (const timing of ["Start", "End"]) {
+        for (const period of ["Weekday", "Hour"]) {
+          expect(
+            labels.some((label) => label.startsWith(`${timing} · ${period}`)),
+          ).toBe(true);
+        }
+      }
+
+      expect(labels).toHaveLength(4);
+    });
+
+    it("lists only Start and End, each with its Weekday and Hour, in the Group menu", async () => {
+      await renderGroupedOnce(`/?layout=timeline&layout.date=2026-03-04`);
+
+      const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+
+      fireEvent.click(
+        await within(strip).findByRole("button", { name: /^Group/u }),
+      );
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Date/u }));
+
+      const edgeRows = await screen.findAllByRole("treeitem");
+      const edges = edgeRows.map((row) => row.textContent);
+
+      expect(edges.some((name) => name.startsWith("During"))).toBe(false);
+      expect(edges.some((name) => name.startsWith("Start"))).toBe(true);
+
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
+
+      const periodRows = await screen.findAllByRole("treeitem");
+      const periods = periodRows.map((row) => row.textContent);
+
+      expect(periods.some((name) => name.startsWith("Weekday"))).toBe(true);
+      expect(periods.some((name) => name.startsWith("Hour"))).toBe(true);
+      expect(periods.some((name) => name.startsWith("Year"))).toBe(false);
+
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^End/u }));
+
+      const endRows = await screen.findAllByRole("treeitem");
+      const endPeriods = endRows.map((row) => row.textContent);
+
+      expect(endPeriods.some((name) => name.startsWith("Weekday"))).toBe(true);
+      expect(endPeriods.some((name) => name.startsWith("Hour"))).toBe(true);
+      expect(endPeriods.some((name) => name.startsWith("Year"))).toBe(false);
+    });
+
+    it("keeps to three levels when a timing is picked past the third", async () => {
+      const group = encodeURIComponent(
+        JSON.stringify([
+          { field: "weekday" },
+          { field: "hour" },
+          { field: "tag:tag-planetary" },
+        ]),
+      );
+
+      await renderCalendarRoute(
+        `/?layout=timeline&layout.date=2026-03-10&group=${group}`,
+        { api: withBusyEvents("2026-03-10T14:00:00.000Z", 1) },
+      );
+
+      // Three levels deep, each opened in turn: a weekday, an hour, then Direction.
+      for (const level of [/^Tuesday/u, /^10 AM/u, /^Direction/u]) {
+        const buttons = await screen.findAllByRole("button", { name: level });
+
+        fireEvent.click(buttons[0] ?? document.body);
+      }
+
+      await openBarMenu(/^Busy Event 1/u);
+
+      const router: ReturnType<typeof getRouter> | undefined = vi
+        .mocked(getRouter)
+        .mock.results.at(-1)?.value;
+      const startLength = router?.history.length ?? 0;
+
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Group by" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", { name: /^End · Hour/u }),
+      );
+
+      // The link starts with three levels, so wait for the pick to be handled: its menu closing and the history gaining an entry.
+      await waitFor(() => {
+        expect(screen.queryByRole("menuitem", { name: "Group by" })).toBeNull();
+        expect(router?.history.length).toBeGreaterThan(startLength);
+      });
+
+      expect(router?.state.location.search.group).toStrictEqual([
+        { field: "weekday" },
+        { field: "hour" },
+        { field: "tag:tag-planetary", tags: ["tag-direction"] },
+      ]);
+    });
   });
 });

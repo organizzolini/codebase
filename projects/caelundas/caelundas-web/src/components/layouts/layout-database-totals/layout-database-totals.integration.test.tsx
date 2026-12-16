@@ -11,6 +11,7 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../testing/calendar/calendar-api";
+import { createLevelsLink } from "../../../../testing/calendar/calendar-links";
 import { BUILDER_WAIT } from "../../../../testing/calendar/calendar-page";
 import { LayoutGroupsSpy } from "../../../../testing/layout-groups-spy";
 import {
@@ -27,29 +28,14 @@ vi.setConfig({ testTimeout: 30_000 });
 
 // The Totals are tested through the `/` route, the way the page uses them,
 // with the mocked API's one small tree of metrics.
-/**
- * The link of totals grouped by year, then month, over March 2026, with the groups it holds open and extra parameters.
- */
-function levelsLink(
-  options: Readonly<{ extra?: string; open?: readonly string[] }> = {},
-): string {
-  const group = encodeURIComponent(
-    JSON.stringify([{ field: "year" }, { field: "month" }]),
-  );
-  const open =
-    options.open === undefined
-      ? ""
-      : `&open=${encodeURIComponent(JSON.stringify(options.open))}`;
-
-  return `/?layout=totals&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${options.extra ?? ""}&select.metrics=${encodeURIComponent('["events"]')}`;
-}
-
 describe("totals layout", () => {
   describe("totals read their groups one level at a time", () => {
     const year = "/0:2026";
 
     it("draws each group's own card closed on first load, reading no events and no group order", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(
+        createLevelsLink("totals", { metrics: ["events"] }),
+      );
 
       const events = await screen.findByRole(
         "article",
@@ -72,7 +58,9 @@ describe("totals layout", () => {
     });
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {
-      await renderCalendarRoute(levelsLink());
+      await renderCalendarRoute(
+        createLevelsLink("totals", { metrics: ["events"] }),
+      );
 
       const events = await screen.findByRole(
         "article",
@@ -92,7 +80,9 @@ describe("totals layout", () => {
     });
 
     it("shows the groups a link holds open, read with the first level", async () => {
-      await renderCalendarRoute(levelsLink({ open: [year] }));
+      await renderCalendarRoute(
+        createLevelsLink("totals", { metrics: ["events"], open: [year] }),
+      );
 
       const events = await screen.findByRole(
         "article",
@@ -152,25 +142,35 @@ describe("totals layout", () => {
     });
 
     it("shows each group's change against the period before when the link compares", async () => {
-      await renderCalendarRoute(levelsLink({ extra: "&layout.compare=true" }));
+      await renderCalendarRoute(
+        createLevelsLink("totals", {
+          extra: "&layout.compare=true",
+          group: [{ field: "weekday" }],
+          metrics: ["events"],
+        }),
+      );
 
       const events = await screen.findByRole(
         "article",
         { name: "Events" },
         BUILDER_WAIT,
       );
-      const group = await within(events).findByTestId(
+      const [group] = await within(events).findAllByTestId(
         "event-group-database-totals",
         {},
         BUILDER_WAIT,
       );
 
+      if (group === undefined) {
+        throw new Error("No group under Events");
+      }
+
       expect(readServedApi().requests.groupPages[0]?.extras).toMatchObject({
         compareToPrevious: true,
       });
-      // Four events against the three of the days before.
+      // The first weekday, Wednesday: two events against the one before.
       expect(within(group).getByTestId("totals-change").textContent).toContain(
-        "+33.3%",
+        "+100%",
       );
     });
   });
@@ -210,7 +210,9 @@ describe("totals layout", () => {
   });
 
   it("breaks each metric down by its top-level group only, until a group is toggled", async () => {
-    await renderCalendarRoute(levelsLink());
+    await renderCalendarRoute(
+      createLevelsLink("totals", { metrics: ["events"] }),
+    );
 
     const events = await screen.findByRole(
       "article",
@@ -237,8 +239,8 @@ describe("totals layout", () => {
 
   it("nests an open group's subtotals in its card, shares the open group with the other metrics, with no sum line", async () => {
     await renderCalendarRoute(
-      levelsLink({
-        extra: `&select.metrics=${encodeURIComponent('["events","unique-names"]')}`,
+      createLevelsLink("totals", {
+        metrics: ["events", "unique-names"],
       }),
     );
 
@@ -272,7 +274,9 @@ describe("totals layout", () => {
   });
 
   it("breaks a metric down by the table's groups, and opens and closes them", async () => {
-    await renderCalendarRoute(levelsLink());
+    await renderCalendarRoute(
+      createLevelsLink("totals", { metrics: ["events"] }),
+    );
 
     const events = await screen.findByRole(
       "article",

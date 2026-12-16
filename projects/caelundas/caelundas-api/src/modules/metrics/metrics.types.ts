@@ -29,9 +29,10 @@ export interface MetricsDraft {
   previous: (null | number)[] | undefined;
 }
 
-/** Measures a group's events, one value a metric. */
+/** Measures a group's events inside its days, one value a metric. */
 export type MetricsMeasurer = (
   events: readonly EventRecord[],
+  days?: DateRange,
 ) => (null | number)[];
 
 /** What a metrics query measures, its filter and grouping already cleaned. */
