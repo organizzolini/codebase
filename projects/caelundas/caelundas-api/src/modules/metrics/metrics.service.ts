@@ -6,6 +6,7 @@ import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { MeasuresService } from "../measures/measures.service";
 import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
@@ -39,6 +40,7 @@ export class MetricsService {
     private readonly filteringService: FilteringService,
     private readonly groupableService: GroupableService,
     private readonly groupingService: GroupingService,
+    private readonly labelsService: GroupingLabelsService,
     private readonly measuresService: MeasuresService,
     private readonly registry: MeasureRegistryService,
     private readonly tagsService: TagsService,
@@ -88,7 +90,7 @@ export class MetricsService {
           groups.map(({ key, values }) => ({
             id: `/0:${key}`,
             key,
-            label: null,
+            label: this.labelsService.formatDerivedKey(field ?? "", key),
             parentId: "",
             path: null,
             rank: null,
@@ -198,7 +200,6 @@ export class MetricsService {
         compare: previous !== null,
         levels: query.grouping,
         metrics,
-        names,
         rows: current.rows.levels.map((rows, level) => [
           ...rows,
           ...(previous?.rows.levels[level] ?? []),

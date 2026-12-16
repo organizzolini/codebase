@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
   inMarch,
   insertCalendarEvent,
   MARCH_FILTER,
@@ -314,4 +315,65 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
       venus.values?.find(({ metric }) => metric === "events"),
     ).toStrictEqual({ metric: "events", previous: 1, value: 0 });
   });
+
+  // The facts answer "events"; "unique-names" sends the query to the events.
+  describe.each(["events", "unique-names"])(
+    "labels of the groups only the previous days had, measuring %s",
+    (metric) => {
+      it.each([
+        {
+          field: "day",
+          labels: ["Monday, February 9, 2026", "Saturday, February 14, 2026"],
+        },
+        { field: "week", labels: ["Week of February 8, 2026"] },
+        { field: "month", labels: ["February 2026"] },
+        { field: "weekday", labels: ["Monday", "Saturday"] },
+        { field: "hour", labels: ["7 PM"] },
+        {
+          field: "end-day",
+          labels: ["Monday, February 9, 2026", "Saturday, February 14, 2026"],
+        },
+        { field: "end-week", labels: ["Week of February 8, 2026"] },
+        { field: "end-month", labels: ["February 2026"] },
+        { field: "end-weekday", labels: ["Monday"] },
+        { field: "end-hour", labels: ["7 PM", "9 PM"] },
+      ])("writes $field as $labels", async ({ field, labels }) => {
+        expect.hasAssertions();
+
+        const [page] = await read({
+          extras: { compareToPrevious: true, metrics: [metric] },
+          grouping: { levels: [{ field }] },
+        });
+
+        expect(
+          page?.nodes
+            .filter(({ count }) => count === 0)
+            .map(({ label }) => label),
+        ).toStrictEqual(labels);
+      });
+
+      it("names the group with no tag as the event tree does", async () => {
+        expect.hasAssertions();
+
+        const tags = [base["retrograde"], base["conjunct"], filterTags.aries];
+        const variables = {
+          extras: { compareToPrevious: true, metrics: [metric] },
+          grouping: {
+            levels: [{ field: "tag:*", tags: tags.map((tag) => tag?.id) }],
+          },
+        };
+        const [compared] = await read(variables);
+        const [previous] = await read({
+          ...variables,
+          filter: dateFilter("2026-02-01", "2026-02-28"),
+        });
+        const none = compared?.nodes.find(({ key }) => key === null);
+
+        expect(none).toMatchObject({ count: 0, label: "No Tags" });
+        expect(previous?.nodes.find(({ key }) => key === null)?.label).toBe(
+          none?.label,
+        );
+      });
+    },
+  );
 });

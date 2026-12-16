@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 
 import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
@@ -125,21 +124,6 @@ export class MetricsTreeService {
   }
 
   /**
-   * The name the group with no key at a level is called after.
-   */
-  private nameLevel(source: MetricsTreeSource, level: number): string {
-    const group = source.levels[level];
-
-    if (!group?.field.startsWith(TAG_FIELD_PREFIX)) {
-      return group?.field ?? "group";
-    }
-
-    const id = group.parent ?? group.field.slice(TAG_FIELD_PREFIX.length);
-
-    return source.names.get(id) ?? "tag";
-  }
-
-  /**
    * A group's rank: a tag's own, or a derived value's.
    */
   private rankOf(
@@ -170,11 +154,6 @@ export class MetricsTreeService {
   ): MetricsDraft {
     const { isPreview, level } = position;
 
-    const label =
-      row.key === null
-        ? `No ${this.nameLevel(source, level)}`
-        : (row.label ?? row.key);
-
     return {
       current: undefined,
       entity: {
@@ -182,7 +161,7 @@ export class MetricsTreeService {
         id: row.id,
         isPreview,
         key: row.key,
-        label,
+        label: row.label,
         level,
         path: row.path,
         rank: this.rankOf(row, source, level),

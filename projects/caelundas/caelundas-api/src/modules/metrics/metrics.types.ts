@@ -53,7 +53,7 @@ export type MetricsRequest = GraphQLData<MetricsInputEntity> & {
 export interface MetricsRow {
   id: string;
   key: null | string;
-  label: null | string;
+  label: string;
   parentId: string;
   path: null | string;
   rank: null | string;
@@ -90,6 +90,5 @@ export interface MetricsTreeSource {
   compare: boolean;
   levels: readonly EventGroupLevel[];
   metrics: readonly CatalogMetric[];
-  names: ReadonlyMap<string, string>;
   rows: readonly (readonly MetricsRow[])[];
 }
