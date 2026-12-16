@@ -4,6 +4,7 @@ import { InstanceGroupModule } from "../instance-group/instance-group.module";
 import { RenderingModule } from "../rendering/rendering.module";
 import { TemplateDiscoveryModule } from "../template-discovery/template-discovery.module";
 
+import { InstanceDiscoveryDirectoriesService } from "./instance-discovery-directories.service";
 import { InstanceDiscoveryLocatingService } from "./instance-discovery-locating.service";
 import { InstanceDiscoveryMatchingService } from "./instance-discovery-matching.service";
 import { InstanceDiscoveryService } from "./instance-discovery.service";
@@ -19,6 +20,7 @@ import { InstanceDiscoveryService } from "./instance-discovery.service";
 @Module({
   controllers: [],
   exports: [
+    InstanceDiscoveryDirectoriesService,
     InstanceDiscoveryLocatingService,
     InstanceDiscoveryMatchingService,
     InstanceDiscoveryService,
@@ -26,6 +28,7 @@ import { InstanceDiscoveryService } from "./instance-discovery.service";
   ],
   imports: [InstanceGroupModule, RenderingModule, TemplateDiscoveryModule],
   providers: [
+    InstanceDiscoveryDirectoriesService,
     InstanceDiscoveryLocatingService,
     InstanceDiscoveryMatchingService,
     InstanceDiscoveryService,

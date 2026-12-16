@@ -10,6 +10,7 @@ import { InstanceDiscoveryMatchingService } from "./instance-discovery-matching.
 
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types.js";
 import type {
+  FindGroupInstancesArguments,
   FindInstancesArguments,
   Instance,
   InstanceFile,
@@ -108,6 +109,11 @@ export class InstanceDiscoveryService {
     instance: Instance,
   ): ReturnType<InstanceDiscoveryMatchingService["buildSubstitutions"]> {
     return this.instanceDiscoveryMatchingService.buildSubstitutions(instance);
+  }
+
+  /** Expands instance groups into the instances inside one folder. */
+  public findGroupInstances(args: FindGroupInstancesArguments): Instance[] {
+    return this.instanceDiscoveryLocatingService.findGroupInstances(args);
   }
 
   /** Expands instance globs into the instances that exist. */

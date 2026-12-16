@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { MissingTemplateError } from "@conformetry/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -258,6 +259,44 @@ describe(TemplateDiscoveryService, () => {
           ),
         }),
       ).toBeUndefined();
+    });
+  });
+
+  describe("assertTemplatesExist", () => {
+    const GENERATOR = {
+      inputs: {},
+      instances: [],
+      name: "widget",
+      templatePath: "templates/widget",
+    };
+
+    it("passes when every template folder exists", () => {
+      const workingDirectory = createTemporaryDirectory("assert-present");
+
+      writeFileTree(workingDirectory, { "templates/widget/readme.md": "" });
+
+      expect(() => {
+        service.assertTemplatesExist({
+          configuration: [GENERATOR],
+          workingDirectory,
+        });
+      }).not.toThrow();
+    });
+
+    it("names the first generator whose template folder is gone", () => {
+      const workingDirectory = createTemporaryDirectory("assert-missing");
+
+      expect(() => {
+        service.assertTemplatesExist({
+          configuration: [GENERATOR],
+          workingDirectory,
+        });
+      }).toThrow(
+        new MissingTemplateError({
+          generatorName: "widget",
+          templatePath: "templates/widget",
+        }),
+      );
     });
   });
 });

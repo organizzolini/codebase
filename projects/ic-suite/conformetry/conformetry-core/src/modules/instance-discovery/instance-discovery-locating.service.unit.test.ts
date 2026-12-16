@@ -1,11 +1,13 @@
 import path from "node:path";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { InstanceDiscoveryLocatingService } from "./instance-discovery-locating.service";
+
+import type { Instance } from "./instance-discovery.types";
 
 /**
  * Builds a workspace holding two module directories, so directory globs and
@@ -203,6 +205,138 @@ describe(InstanceDiscoveryLocatingService, () => {
           workingDirectory,
         }),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("findGroupInstances", () => {
+    const GADGETS_ROOT = "packages/gadgets";
+    const WIDGETS_ROOT = "packages/widgets";
+
+    it("keeps only the instances inside the root", () => {
+      writeFileTree(workingDirectory, {
+        "packages/gadgets/src/modules/orders/orders.service.ts": "",
+      });
+
+      const instances = service.findGroupInstances({
+        groups: [{ patterns: ["packages/*/src/modules/*"] }],
+        rootPath: path.join(workingDirectory, GADGETS_ROOT),
+        workingDirectory,
+      });
+
+      expect(instances.map((instance) => instance.name)).toStrictEqual([
+        "orders",
+      ]);
+    });
+
+    it("drops what a group's workspace-relative exclude matches", () => {
+      expect(
+        service.findGroupInstances({
+          groups: [
+            {
+              exclude: ["packages/widgets/src/modules/*"],
+              patterns: ["packages/*/src/modules/*"],
+            },
+          ],
+          rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+          workingDirectory,
+        }),
+      ).toStrictEqual([]);
+    });
+
+    it("carries a group's threshold onto the instances it locates", () => {
+      const instances = service.findGroupInstances({
+        groups: [{ patterns: ["packages/*/src/modules/*"], threshold: 0.7 }],
+        rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+        workingDirectory,
+      });
+
+      expect(instances.length).toBeGreaterThan(0);
+      expect(instances.every((instance) => instance.threshold === 0.7)).toBe(
+        true,
+      );
+    });
+
+    it("skips a group with no patterns", () => {
+      expect(
+        service.findGroupInstances({
+          groups: [{ tags: ["type:package"] }],
+          rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+          workingDirectory,
+        }),
+      ).toStrictEqual([]);
+    });
+
+    it("keeps two file instances that share a name but not their files", () => {
+      const instances = service.findGroupInstances({
+        groups: [
+          { patterns: ["packages/*/src/modules/*/*.service.ts"] },
+          { patterns: ["packages/*/src/modules/*/*.service.unit.test.ts"] },
+        ],
+        rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+        workingDirectory,
+      });
+
+      expect(instances).toHaveLength(4);
+    });
+
+    it("keeps an instance two groups both locate once, first match winning", () => {
+      const instances = service.findGroupInstances({
+        groups: [
+          { patterns: ["packages/*/src/modules/*"], threshold: 0.5 },
+          { patterns: ["packages/*/src/modules/*"], threshold: 0.9 },
+        ],
+        rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+        workingDirectory,
+      });
+
+      expect(instances).toHaveLength(2);
+      expect(instances.every((instance) => instance.threshold === 0.5)).toBe(
+        true,
+      );
+    });
+
+    describe("with a shared cache", () => {
+      const GROUPS = [{ patterns: ["packages/*/src/modules/*"] }];
+
+      it("expands a group once across calls and still scopes each root", () => {
+        const cache = new Map<string, Instance[]>();
+        const findInstances = vi.spyOn(service, "findInstances");
+
+        const widgets = service.findGroupInstances({
+          cache,
+          groups: GROUPS,
+          rootPath: path.join(workingDirectory, WIDGETS_ROOT),
+          workingDirectory,
+        });
+        const gadgets = service.findGroupInstances({
+          cache,
+          groups: GROUPS,
+          rootPath: path.join(workingDirectory, GADGETS_ROOT),
+          workingDirectory,
+        });
+
+        expect(findInstances).toHaveBeenCalledTimes(1);
+        expect(widgets).toHaveLength(2);
+        expect(gadgets).toHaveLength(1);
+
+        findInstances.mockRestore();
+      });
+
+      it("expands again for every call without a cache", () => {
+        const findInstances = vi.spyOn(service, "findInstances");
+
+        for (const rootPath of [WIDGETS_ROOT, GADGETS_ROOT]) {
+          service.findGroupInstances({
+            groups: GROUPS,
+            rootPath: path.join(workingDirectory, rootPath),
+            workingDirectory,
+          });
+        }
+
+        expect(findInstances).toHaveBeenCalledTimes(2);
+
+        findInstances.mockRestore();
+      });
     });
   });
 });

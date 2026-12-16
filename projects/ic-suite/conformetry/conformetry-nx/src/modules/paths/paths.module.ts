@@ -1,4 +1,7 @@
-import { InstanceGroupModule } from "@conformetry/core";
+import {
+  InstanceDiscoveryModule,
+  InstanceGroupModule,
+} from "@conformetry/core";
 import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
@@ -19,6 +22,7 @@ import { PathsService } from "./paths.service";
   exports: [
     InstancesModule,
     ConfigurationModule,
+    InstanceDiscoveryModule,
     InstanceGroupModule,
     PathsService,
     ScopeModule,
@@ -26,6 +30,7 @@ import { PathsService } from "./paths.service";
   imports: [
     InstancesModule,
     ConfigurationModule,
+    InstanceDiscoveryModule,
     InstanceGroupModule,
     ScopeModule,
   ],

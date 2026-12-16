@@ -5,10 +5,10 @@ Analysis and the run for Conformetry: template discovery and rendering, instance
 ## Modules
 
 - `generation/` — `GenerationService` renders a template tree onto disk through the shared renderer (`GenerationModule`).
-- `instance-discovery/` — Expands instance globs into instances and matches them to templates (`InstanceDiscoveryService`).
+- `instance-discovery/` — Expands instance globs and groups into instances, matches directories against glob patterns, and matches instances to templates (`InstanceDiscoveryService`, `InstanceDiscoveryDirectoriesService`).
 - `instance-group/` — Reads an instance group's own fields, for every host that resolves one (`InstanceGroupService`).
 - `languages/` — One comparison engine per file family (`json`, `markdown`, `python`, `text`, `typescript`, `jupyter`), plus file checks, scoring, and differences. The Python bridge reads `src/python/`.
 - `rendering/` — Renders conformetry template placeholders (`RenderingService`).
 - `run/` — The whole run behind the command line and the Nx plugin: resolves the configuration, narrows templates and instances, analyzes, renders through the output layer, and writes (`RunService`). Hosts keep option parsing, printing, logging, and exit codes (`RunModule`).
-- `template-discovery/` — Reads template folders and maps their files onto instance files (`TemplateDiscoveryService`).
+- `template-discovery/` — Reads template folders, asserts they exist, and maps their files onto instance files (`TemplateDiscoveryService`).
 - `validation/` — Matches instances to templates, routes each document to its validator, deduplicates, and scores (`ValidationModule`).

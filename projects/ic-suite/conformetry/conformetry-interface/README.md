@@ -21,7 +21,7 @@ npm install --save-dev @conformetry/interface
 | File | Responsibility |
 | ---- | -------------- |
 | `conformetry-interface.types.ts` | The configuration and generator shapes, the structured `ConformetryDifference` and its unions, the inventory shapes (templates, instances, pairings), the `ConformetryLanguageValidator` contract with the document, payload and result shapes it speaks, and `InstanceScore` |
-| `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `UnknownConfigurationFileTypeError` |
+| `conformetry-interface.constants.ts` | `DEFAULT_ERROR_WEIGHT`, `PERFECT_SCORE`, and the errors a user is refused with: `InputError`, `ConfigurationPathRequiredError`, `MissingTemplateError`, `UnknownConfigurationFileTypeError` |
 
 The behavior these types describe lives above them. The difference and scoring
 primitives, the file-existence pass, and every per-format validator, and the
@@ -93,7 +93,7 @@ file conform. Prefer populating `instanceLine`/`templateLine` (or
 ## Exports
 
 Values: `ConfigurationPathRequiredError`, `DEFAULT_ERROR_WEIGHT`, `InputError`,
-`PERFECT_SCORE`, `UnknownConfigurationFileTypeError`, `ConformetryInterfaceModule`
+`MissingTemplateError`, `PERFECT_SCORE`, `UnknownConfigurationFileTypeError`, `ConformetryInterfaceModule`
 and `ConformetryInterfaceService`. Types: `ConformetryDifference`, `ConformetryDifferenceLanguage`,
 `ConformetryDifferenceType`, `ConformetryLanguageValidator`, `DirectoryEntry`,
 `DocumentValidationResult`, `FileSystemAdapter`, `GeneratorDefinition`,

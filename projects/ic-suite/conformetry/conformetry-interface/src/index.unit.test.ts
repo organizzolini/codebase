@@ -8,6 +8,7 @@ describe("@conformetry/interface", () => {
       "ConfigurationPathRequiredError",
       "DEFAULT_ERROR_WEIGHT",
       "InputError",
+      "MissingTemplateError",
       "PERFECT_SCORE",
       "UnknownConfigurationFileTypeError",
       "ConformetryInterfaceModule",
