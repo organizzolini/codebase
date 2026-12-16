@@ -41,17 +41,16 @@ export type {
 export { ReportBuilderModule } from "./modules/callidescope/modules/report-builder/report-builder.module";
 export { ReportBuilderService } from "./modules/callidescope/modules/report-builder/report-builder.service";
 export type { BuildProjectReportsArguments } from "./modules/callidescope/modules/report-builder/report-builder.types";
-export {
-  CommandLineRejectedError,
-  UnresolvedEntryPointAddressError,
-} from "./modules/callidescope/modules/run/run.constants";
 export { RunModule } from "./modules/callidescope/modules/run/run.module";
 export { RunService } from "./modules/callidescope/modules/run/run.service";
 export type {
   PlanTraceArguments,
   PrepareArguments,
   PreparedRun,
+  PrepareResult,
   RenderMarkdownArguments,
+  RenderResult,
+  RunRejection,
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";

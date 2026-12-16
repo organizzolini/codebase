@@ -1,7 +1,4 @@
-import {
-  ProgramConfigurationError,
-  UnresolvedEntryPointAddressError,
-} from "@callidescope/core";
+import { ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationPathRequiredError,
   InputError,
@@ -47,10 +44,7 @@ export const readRefusalHeadline = (error: unknown): string | undefined => {
     return REJECTED_PROJECT;
   }
 
-  if (
-    isRefusedProjectConfiguration(error) ||
-    error instanceof UnresolvedEntryPointAddressError
-  ) {
+  if (isRefusedProjectConfiguration(error)) {
     return REJECTED_PROJECT_CONFIGURATION;
   }
 
