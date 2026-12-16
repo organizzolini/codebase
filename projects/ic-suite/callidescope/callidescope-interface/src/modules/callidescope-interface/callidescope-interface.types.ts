@@ -328,6 +328,17 @@ export interface WideCallableFinding
   readonly value: number;
 }
 
+/** What a `writeBlock` function is handed. */
+export interface WriteMarkdownArguments {
+  /** True when nothing may be written and staleness is the only question. */
+  check: boolean;
+  /** The rendered markdown, before any anchoring. */
+  content: string;
+  helpers: MarkdownAnchorHelpers;
+  path: string | undefined;
+  result: CallGraphResult;
+}
+
 /** Chooses where markdown lands; `false` marks it stale, failing checks. */
 export type WriteMarkdownOutput = (args: WriteMarkdownArguments) => boolean;
 
@@ -349,15 +360,4 @@ interface MeasurementResult<Metric extends string> {
 interface WideCallableCallee {
   readonly displayName: string;
   readonly id: CallableId;
-}
-
-/** What a `writeBlock` function is handed. */
-interface WriteMarkdownArguments {
-  /** True when nothing may be written and staleness is the only question. */
-  check: boolean;
-  /** The rendered markdown, before any anchoring. */
-  content: string;
-  helpers: MarkdownAnchorHelpers;
-  path: string | undefined;
-  result: CallGraphResult;
 }

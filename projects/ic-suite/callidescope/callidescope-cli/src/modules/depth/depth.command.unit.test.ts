@@ -1,6 +1,5 @@
 import {
   AddressLookupService,
-  AddressProblemsError,
   ProgramConfigurationError,
 } from "@callidescope/core";
 import {
@@ -187,13 +186,17 @@ describe(DepthCommand, () => {
 
   it("rejects a run whose address could not be resolved", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockImplementation(() => {
-      throw new AddressProblemsError(["No callable matches it."]);
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: ["No callable matches it."] },
     });
 
     await command.run([], {
@@ -219,8 +222,11 @@ describe(DepthCommand, () => {
       workspaceRoot: "/workspace",
     };
 
-    addressLookupService.locate.mockResolvedValue(workspace);
-    addressLookupService.renderDepth.mockReturnValue("rendered depth\n");
+    addressLookupService.locate.mockResolvedValue({ failed: false, workspace });
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "rendered depth\n",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -248,12 +254,18 @@ describe(DepthCommand, () => {
       "b.ts#Bar.baz",
     ]);
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockReturnValue("");
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     // A format is passed explicitly so this test exercises only the address
     // prompt, not the separate format prompt that would otherwise also run.
@@ -281,12 +293,18 @@ describe(DepthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForAutocompleteMultiselect");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockReturnValue("");
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -303,12 +321,18 @@ describe(DepthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForSelect").mockResolvedValue("json");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockReturnValue("");
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -336,12 +360,18 @@ describe(DepthCommand, () => {
     process.stdin.isTTY = true;
     vi.spyOn(configurationService, "promptForSelect");
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockReturnValue("");
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -376,7 +406,10 @@ describe(DepthCommand, () => {
       '--format does not accept "markdwon". It takes one of "markdown", "mermaid", "json".',
     ]);
 
-    addressLookupService.locate.mockRejectedValue(error);
+    addressLookupService.locate.mockResolvedValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: [error.message] },
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar"],
@@ -388,6 +421,32 @@ describe(DepthCommand, () => {
       "🔬 Rejected the command line",
       undefined,
       { reason: error.message },
+    );
+    expect(exitCode()).toBe(1);
+    expect(output.stdout()).toBe("");
+  });
+
+  // A configuration file that is not there is the reader's to fix, so the lookup
+  // returns it as a rejection and it reaches them as a message, not a stack.
+  it("reports a missing configuration file instead of crashing", async () => {
+    addressLookupService.locate.mockResolvedValue({
+      failed: true,
+      rejection: {
+        kind: "configuration",
+        reasons: ["Configuration file not found: callidescope.config.ts"],
+      },
+    });
+
+    await command.run([], {
+      addresses: ["a.ts#Foo.bar"],
+      config: CONFIGURATION_PATH,
+      format: "markdown",
+    });
+
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "🔬 Rejected a project configuration",
+      undefined,
+      { reason: "Configuration file not found: callidescope.config.ts" },
     );
     expect(exitCode()).toBe(1);
     expect(output.stdout()).toBe("");
@@ -454,10 +513,13 @@ describe(DepthCommand, () => {
   // lookup keeps its stack.
   it("lets a failure that is not an unmatched address propagate", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
     addressLookupService.renderDepth.mockImplementation(() => {
       throw new Error("Render failed.");
@@ -474,12 +536,18 @@ describe(DepthCommand, () => {
 
   it("renders every address it was given together", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockReturnValue("two reports\n");
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: false,
+      report: "two reports\n",
+    });
 
     await command.run([], {
       addresses: ["a.ts#Foo.bar", "b.ts#Bar.baz"],
@@ -498,13 +566,17 @@ describe(DepthCommand, () => {
   // succeeded for the addresses it did understand is worse than no report.
   it("prints nothing when any one of several addresses does not resolve", async () => {
     addressLookupService.locate.mockResolvedValue({
-      configuration: buildConfiguration(),
-      format: "markdown",
-      located: buildLocated(),
-      workspaceRoot: "/workspace",
+      failed: false,
+      workspace: {
+        configuration: buildConfiguration(),
+        format: "markdown",
+        located: buildLocated(),
+        workspaceRoot: "/workspace",
+      },
     });
-    addressLookupService.renderDepth.mockImplementation(() => {
-      throw new AddressProblemsError(["No callable matches it."]);
+    addressLookupService.renderDepth.mockReturnValue({
+      failed: true,
+      rejection: { kind: "command-line", reasons: ["No callable matches it."] },
     });
 
     await command.run([], {

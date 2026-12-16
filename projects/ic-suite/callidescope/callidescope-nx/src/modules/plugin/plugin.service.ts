@@ -42,6 +42,7 @@ import type {
 } from "./plugin.types";
 import type {
   FileFilter,
+  RunRejection,
   TraceArguments,
   TraceOutcome,
 } from "@callidescope/core";
@@ -186,6 +187,14 @@ export class PluginService {
         options,
       },
     };
+  }
+
+  /**
+   * Answers a task whose configuration was refused with the reasons in place of a
+   * report, failing it, so the executor prints them rather than a stack.
+   */
+  private describeRefusedPlan(rejection: RunRejection): RunTraceResult {
+    return { ok: false, report: rejection.reasons.join(" ") };
   }
 
   /** Whether a project's directory holds a TypeScript program to trace. */
@@ -393,13 +402,17 @@ export class PluginService {
    * declared limits.
    */
   public async runGate(args: RunGateArguments): Promise<RunTraceResult> {
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: args.directories,
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: args.directories,
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (planned.failed) {
+      return this.describeRefusedPlan(planned.rejection);
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
 
     return this.renderGateVerdict({
       judgedProjectNames: args.judgedProjectNames,
@@ -418,15 +431,19 @@ export class PluginService {
       return {};
     }
 
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: [
-          ...new Set(args.tasks.flatMap((task) => task.directories)),
-        ],
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
+      workspaceRoot: args.workspaceRoot,
+    });
+
+    if (planned.failed) {
+      const refused = this.describeRefusedPlan(planned.rejection);
+
+      return Object.fromEntries(args.tasks.map((task) => [task.id, refused]));
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
 
     return Object.fromEntries(
       args.tasks.map((task) => [
@@ -449,14 +466,17 @@ export class PluginService {
     // a configuration file writes down.
     const format = args.format ?? DEFAULT_OUTPUT_FORMAT;
 
-    const outcome = await this.traceWorkspace(
-      await this.runService.plan({
-        configurationPath: args.configurationPath,
-        directories: args.directories,
-        workspaceRoot: args.workspaceRoot,
-      }),
-    );
+    const planned = await this.runService.plan({
+      configurationPath: args.configurationPath,
+      directories: args.directories,
+      workspaceRoot: args.workspaceRoot,
+    });
 
+    if (planned.failed) {
+      return this.describeRefusedPlan(planned.rejection);
+    }
+
+    const outcome = await this.traceWorkspace(planned.trace);
     const verdict = this.verdictService.judge({
       judgedProjectNames: args.judgedProjectNames,
       projectLimits: outcome.projectLimits,

@@ -12,6 +12,11 @@ import type {
   CallidescopeOutputFormat,
 } from "@callidescope/interface";
 
+/** A configuration file read into the arguments of one trace, or why it was refused. */
+export type PlanResult =
+  | { readonly failed: false; readonly trace: TraceArguments }
+  | { readonly failed: true; readonly rejection: RunRejection };
+
 /** Arguments for reading a configuration file into one trace. */
 export interface PlanTraceArguments {
   /** The workspace configuration file, absolute or relative to `workspaceRoot`. */

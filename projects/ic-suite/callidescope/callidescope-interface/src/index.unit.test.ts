@@ -11,6 +11,8 @@ import type {
   ReactResult,
   SourceLocation,
   WideCallableFinding,
+  WriteMarkdownArguments,
+  WriteMarkdownOutput,
 } from "./index";
 
 const location: SourceLocation = {
@@ -83,5 +85,13 @@ describe("@callidescope/interface", () => {
     expectTypeOf<DeepStackFinding["metric"]>().toEqualTypeOf<"depth">();
     expectTypeOf<WideCallableFinding["metric"]>().toEqualTypeOf<"breadth">();
     expectTypeOf<ReactResult["metric"]>().toEqualTypeOf<ReactMetric>();
+  });
+
+  // A user writes the `writeBlock` hook, so they must be able to name what it is handed.
+  it("exports the arguments of the user's writeBlock hook", () => {
+    expectTypeOf<
+      Parameters<WriteMarkdownOutput>[0]
+    >().toEqualTypeOf<WriteMarkdownArguments>();
+    expectTypeOf<WriteMarkdownArguments["check"]>().toEqualTypeOf<boolean>();
   });
 });

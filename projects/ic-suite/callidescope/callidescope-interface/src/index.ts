@@ -67,5 +67,6 @@ export type {
   SourceLocation,
   StackFrame,
   WideCallableFinding,
+  WriteMarkdownArguments,
   WriteMarkdownOutput,
 } from "./modules/callidescope-interface/callidescope-interface.types";

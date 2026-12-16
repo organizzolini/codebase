@@ -10,7 +10,6 @@ describe("callidescope-core index", () => {
         "ANONYMOUS_MEMBER_NAME",
         "AddressLookupModule",
         "AddressLookupService",
-        "AddressProblemsError",
         "AddressService",
         "BARREL_FILE_SUFFIX",
         "BOOTSTRAP_FILE_SUFFIX",

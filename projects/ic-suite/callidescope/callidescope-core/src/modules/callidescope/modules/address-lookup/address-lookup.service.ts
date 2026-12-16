@@ -6,6 +6,7 @@ import { AddressService } from "../../../callables/address.service";
 import { CallableBreadthService } from "../../../graph/modules/callables/callable-breadth.service";
 import { CallableDepthService } from "../../../graph/modules/callables/callable-depth.service";
 import { CallidescopeService } from "../../callidescope.service";
+import { readRejection } from "../run/run.constants";
 
 import {
   ADDRESS_NOT_FOUND_ADVICE,
@@ -13,11 +14,16 @@ import {
 } from "./address-lookup.constants";
 
 import type { CallableAddressResolution } from "../../../callables/address.types";
+import type { RenderResult } from "../run/run.types";
 import type {
   LocatedWorkspace,
+  LocateResult,
   ResolveLocatedAddressArguments,
 } from "./address-lookup.types";
-import type { AddressCommandOptions } from "@callidescope/input";
+import type {
+  AddressCommandOptions,
+  PreparedLookup,
+} from "@callidescope/input";
 import type { CallableId } from "@callidescope/interface";
 import type { BreadthReport } from "@callidescope/output";
 
@@ -45,6 +51,74 @@ export class AddressLookupService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Renders each address's direct callers and callees, throwing every address that did not match. */
+  private buildBreadth(args: {
+    addresses: readonly string[];
+    workspace: LocatedWorkspace;
+  }): string {
+    const { located } = args.workspace;
+    const reports: BreadthReport[] = [];
+    const problems: string[] = [];
+
+    for (const { address, id } of this.identifyAddresses(args)) {
+      const callable = located.callablesById.get(id);
+
+      if (callable === undefined) {
+        problems.push(
+          `"${address}" resolved to a callable that was not traced.`,
+        );
+        continue;
+      }
+
+      reports.push({
+        address,
+        directCalls: this.callableBreadthService.describeDirectCalls({
+          callablesById: located.callablesById,
+          graph: located.graph,
+          id,
+        }),
+        displayName: callable.node.displayName,
+        id,
+        location: callable.node.location,
+      });
+    }
+
+    if (problems.length > 0) {
+      throw new AddressProblemsError(problems);
+    }
+
+    return this.addressReportService.renderBreadthReports({
+      format: args.workspace.format,
+      reports,
+    });
+  }
+
+  /** Renders every call stack above and below each address, throwing every address that did not match. */
+  private buildDepth(args: {
+    addresses: readonly string[];
+    workspace: LocatedWorkspace;
+  }): string {
+    const { located } = args.workspace;
+
+    return this.addressReportService.renderDepthReports({
+      format: args.workspace.format,
+      reports: this.identifyAddresses(args).map(({ address, id }) => {
+        const stackArguments = {
+          callablesById: located.callablesById,
+          graph: located.graph,
+          startId: id,
+        };
+
+        return {
+          address,
+          downward:
+            this.callableDepthService.buildDownwardStacks(stackArguments),
+          upward: this.callableDepthService.buildUpwardStacks(stackArguments),
+        };
+      }),
+    });
+  }
 
   /**
    * Matches every address, or throws naming each one that did not match.
@@ -74,6 +148,25 @@ export class AddressLookupService {
     }
 
     return identified;
+  }
+
+  /**
+   * Turns the problems an address render threw into a command-line rejection, and
+   * lets anything else through.
+   */
+  private rejectProblems(render: () => string): RenderResult {
+    try {
+      return { failed: false, report: render() };
+    } catch (error) {
+      if (!(error instanceof AddressProblemsError)) {
+        throw error;
+      }
+
+      return {
+        failed: true,
+        rejection: { kind: "command-line", reasons: error.problems },
+      };
+    }
   }
 
   // 🌎 Public Methods
@@ -115,22 +208,37 @@ export class AddressLookupService {
 
   /**
    * Loads the configuration from the working directory and traces the workspace,
-   * matching nothing yet.
+   * matching nothing yet. A refused command line or configuration file comes back as
+   * a rejection, before anything is traced.
    */
   public async locate(
     options: AddressCommandOptions,
     workingDirectory: string,
-  ): Promise<LocatedWorkspace> {
+  ): Promise<LocateResult> {
+    let prepared: PreparedLookup;
+
+    try {
+      prepared = await this.configurationService.prepareLookup(
+        options,
+        workingDirectory,
+      );
+    } catch (error) {
+      const rejection = readRejection(error);
+
+      if (rejection === undefined) {
+        throw error;
+      }
+
+      return { failed: true, rejection };
+    }
+
     const {
       authoredLimits,
       configuration,
       configurationPath,
       format,
       workspaceRoot,
-    } = await this.configurationService.prepareLookup(
-      options,
-      workingDirectory,
-    );
+    } = prepared;
     const located = await this.callidescopeService.locate({
       authoredLimits,
       configuration,
@@ -142,81 +250,32 @@ export class AddressLookupService {
       workspaceRoot,
     });
 
-    return { configuration, format, located, workspaceRoot };
+    return {
+      failed: false,
+      workspace: { configuration, format, located, workspaceRoot },
+    };
   }
 
   /**
-   * Renders each address's direct callers and callees. Throws, naming every address
-   * that did not match.
+   * Renders each address's direct callers and callees. Every address that did not
+   * match comes back in one rejection.
    */
   public renderBreadth(args: {
     addresses: readonly string[];
     workspace: LocatedWorkspace;
-  }): string {
-    const { located } = args.workspace;
-    const reports: BreadthReport[] = [];
-    const problems: string[] = [];
-
-    for (const { address, id } of this.identifyAddresses(args)) {
-      const callable = located.callablesById.get(id);
-
-      if (callable === undefined) {
-        problems.push(
-          `"${address}" resolved to a callable that was not traced.`,
-        );
-        continue;
-      }
-
-      reports.push({
-        address,
-        directCalls: this.callableBreadthService.describeDirectCalls({
-          callablesById: located.callablesById,
-          graph: located.graph,
-          id,
-        }),
-        displayName: callable.node.displayName,
-        id,
-        location: callable.node.location,
-      });
-    }
-
-    if (problems.length > 0) {
-      throw new AddressProblemsError(problems);
-    }
-
-    return this.addressReportService.renderBreadthReports({
-      format: args.workspace.format,
-      reports,
-    });
+  }): RenderResult {
+    return this.rejectProblems(() => this.buildBreadth(args));
   }
 
   /**
-   * Renders every call stack above and below each address. Throws, naming every
-   * address that did not match.
+   * Renders every call stack above and below each address. Every address that did
+   * not match comes back in one rejection.
    */
   public renderDepth(args: {
     addresses: readonly string[];
     workspace: LocatedWorkspace;
-  }): string {
-    const { located } = args.workspace;
-
-    return this.addressReportService.renderDepthReports({
-      format: args.workspace.format,
-      reports: this.identifyAddresses(args).map(({ address, id }) => {
-        const stackArguments = {
-          callablesById: located.callablesById,
-          graph: located.graph,
-          startId: id,
-        };
-
-        return {
-          address,
-          downward:
-            this.callableDepthService.buildDownwardStacks(stackArguments),
-          upward: this.callableDepthService.buildUpwardStacks(stackArguments),
-        };
-      }),
-    });
+  }): RenderResult {
+    return this.rejectProblems(() => this.buildDepth(args));
   }
 
   /** Matches an address against a workspace already traced. */

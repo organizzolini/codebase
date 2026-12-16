@@ -10,8 +10,8 @@ import { LoggerService } from "@codebase/observability";
 import {
   buildUnknownCommandMessage,
   readRefusalHeadline,
+  readRejectionHeadline,
   REJECTED_COMMAND_LINE,
-  REJECTED_PROJECT_CONFIGURATION,
 } from "./callidescope.constants";
 
 import type { RunRejection, TracedRunArguments } from "@callidescope/core";
@@ -146,14 +146,12 @@ export class CallidescopeCommand extends CommandRunner {
 
   /** Logs a rejection the run returned under the headline its kind names. */
   private reportRejection(rejection: RunRejection): void {
-    if (rejection.kind === "command-line") {
-      this.reject(REJECTED_COMMAND_LINE, { reasons: rejection.reasons });
-      return;
-    }
-
-    this.reject(REJECTED_PROJECT_CONFIGURATION, {
-      reason: rejection.reasons.join(" "),
-    });
+    this.reject(
+      readRejectionHeadline(rejection),
+      rejection.kind === "command-line"
+        ? { reasons: rejection.reasons }
+        : { reason: rejection.reasons.join(" ") },
+    );
   }
 
   // 🌎 Public Methods
