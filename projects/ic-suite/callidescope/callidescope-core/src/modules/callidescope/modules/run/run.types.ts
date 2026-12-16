@@ -36,11 +36,27 @@ export interface PreparedRun {
   readonly trace: TraceArguments;
 }
 
+/** A command line read into one run, or why it was refused. */
+export type PrepareResult =
+  | { readonly failed: false; readonly prepared: PreparedRun }
+  | { readonly failed: true; readonly rejection: RunRejection };
+
 /** Arguments for rendering one result as markdown or mermaid. */
 export interface RenderMarkdownArguments {
   readonly format: CallidescopeOutputFormat;
   readonly projectLimits: ProjectLimitsLookup;
   readonly result: CallGraphResult;
+}
+
+/** A rendered report, or why the run was refused before rendering anything. */
+export type RenderResult =
+  | { readonly failed: false; readonly report: string }
+  | { readonly failed: true; readonly rejection: RunRejection };
+
+/** Why a run was refused: which kind of mistake, and every reason at once. */
+export interface RunRejection {
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
 }
 
 /** A traced run, ready to render and to sync. */

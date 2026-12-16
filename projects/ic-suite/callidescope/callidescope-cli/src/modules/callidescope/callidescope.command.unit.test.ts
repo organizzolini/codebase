@@ -1332,6 +1332,42 @@ describe(CallidescopeCommand, () => {
     expect(exitCode()).toBe(1);
   });
 
+  it("logs the start and the analysis before refusing a declared entry point, then prints nothing", async () => {
+    stubUnresolvedEntryPointAddresses([
+      {
+        address: "packages/broken/src/gone.service.ts#GoneService.run",
+        projectName: "broken",
+        resolution: { kind: "not-found" },
+      },
+    ]);
+
+    await command.run([], { config: CONFIGURATION_PATH });
+
+    expect(logger.info).toHaveBeenNthCalledWith(
+      1,
+      "🔬 Tracing a workspace",
+      undefined,
+      { workspaceRoot: process.cwd() },
+    );
+    expect(logger.info).toHaveBeenNthCalledWith(
+      2,
+      "🔬 Finished an analysis",
+      undefined,
+      expect.objectContaining({ callableCount: 1 }),
+    );
+    expect(logger.info).toHaveBeenCalledTimes(2);
+    expect(logger.error).toHaveBeenCalledTimes(1);
+    expect(output.stdout()).toBe("");
+  });
+
+  it("refuses a command line before logging any start", async () => {
+    await command.run([], { check: "limits", config: CONFIGURATION_PATH });
+
+    expect(logger.debug).not.toHaveBeenCalled();
+    expect(logger.info).not.toHaveBeenCalled();
+    expect(output.stdout()).toBe("");
+  });
+
   it("leaves a run whose declared addresses all resolve unaffected", async () => {
     stubUnresolvedEntryPointAddresses([]);
 
