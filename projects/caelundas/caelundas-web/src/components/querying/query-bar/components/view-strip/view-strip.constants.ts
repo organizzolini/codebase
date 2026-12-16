@@ -18,7 +18,7 @@ const SIGNS: readonly string[] = [
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
 
-/** Every body beneath its class, in rank order, which Signs groups by one at a time. */
+/** Every body beneath its class, in rank order, one group each. */
 const BODIES: readonly string[] = [
   "Luminary / Sun",
   "Luminary / Moon",
@@ -42,7 +42,7 @@ const BODIES: readonly string[] = [
   "Point / Lunar Perigee",
 ];
 
-/** The kinds of aspect pattern, simple and compound, which the aspect views group by. */
+/** The kinds of aspect pattern the aspect views group by. */
 const ASPECT_KINDS: readonly string[] = [
   "Simple / Major",
   "Simple / Minor",
@@ -54,7 +54,7 @@ const ASPECT_KINDS: readonly string[] = [
   "Compound / Stellium",
 ];
 
-/** Each planet's synodic stages, in the order a cycle runs through them, beneath its cycle. */
+/** Each planet's synodic stages, in the order its cycle runs. */
 const SYNODIC_STAGES: readonly string[] = [
   "Mercurian",
   "Venusian",

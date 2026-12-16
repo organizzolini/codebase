@@ -8,7 +8,7 @@ import type {
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ViewLevelReference } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
 
-/** The ids of the tags a group level picks, in path order: each path's tag, or with `leaves` the leaf tags beneath it, once each. */
+/** The ids a group level picks, in path order: each path's tag, or with `leaves` the leaf tags beneath it, once each. */
 export function listPickedTagIds(
   values: readonly Readonly<{ id: string; path: string }>[],
   reference: Readonly<ViewLevelReference>,
