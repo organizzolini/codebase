@@ -4,7 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **gamma**:
+- **gamma**: Placeholder project name for a third fixture task, as in an alpha-beta-gamma chain in tests.
 - **transpiler**:
 - **unregister**:
 
