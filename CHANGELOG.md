@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.1](https://github.com/organizzolini/codebase/compare/v7.0.0...v7.0.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **sempientor:** 🐛 skip affix senses whose definitions keep timing out ([#3278](https://github.com/organizzolini/codebase/issues/3278)) ([ba48edf](https://github.com/organizzolini/codebase/commit/ba48edf95f68d01c5b28170bd57a14658efa0864)), closes [#3277](https://github.com/organizzolini/codebase/issues/3277)
+
 ## [7.0.0](https://github.com/organizzolini/codebase/compare/v6.43.3...v7.0.0) (2026-12-16)
 
 ### ⚠ BREAKING CHANGES
