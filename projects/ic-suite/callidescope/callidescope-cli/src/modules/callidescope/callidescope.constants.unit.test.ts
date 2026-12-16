@@ -1,5 +1,4 @@
 import {
-  ConfigurationFileNotFoundError,
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/interface";
@@ -7,7 +6,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   isRefusedProjectConfiguration,
-  readRefusalHeadline,
   readRejectionHeadline,
   REJECTED_COMMAND_LINE,
   REJECTED_PROJECT_CONFIGURATION,
@@ -63,14 +61,5 @@ describe("callidescope.constants", () => {
         );
       },
     );
-  });
-
-  describe(readRefusalHeadline, () => {
-    // Read by `limits`, which loads the file itself and has no run to return a rejection.
-    it("reports a missing configuration file as a refused configuration", () => {
-      expect(
-        readRefusalHeadline(new ConfigurationFileNotFoundError("missing.ts")),
-      ).toBe(REJECTED_PROJECT_CONFIGURATION);
-    });
   });
 });

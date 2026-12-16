@@ -66,6 +66,17 @@ export interface ProjectDeclarations {
   >;
 }
 
+/** A rendered report, or why the run was refused before rendering anything. */
+export type RenderResult =
+  | { readonly failed: false; readonly report: string }
+  | { readonly failed: true; readonly rejection: RunRejection };
+
+/** Why a run was refused: which kind of mistake, and every reason at once. */
+export interface RunRejection {
+  readonly kind: "command-line" | "configuration";
+  readonly reasons: readonly string[];
+}
+
 /** Arguments for one full trace of a workspace. */
 export interface TraceArguments {
   /** The limits the workspace file wrote, as authored. Resolution defaults `maximumCallableDepth`, so only this names the file for the row. */

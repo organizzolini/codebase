@@ -23,6 +23,8 @@ export { CallidescopeModule } from "./modules/callidescope/callidescope.module";
 export { CallidescopeService } from "./modules/callidescope/callidescope.service";
 export type {
   LocateOutcome,
+  RenderResult,
+  RunRejection,
   TraceArguments,
   TraceOutcome,
 } from "./modules/callidescope/callidescope.types";
@@ -38,6 +40,7 @@ export { LimitsService } from "./modules/callidescope/modules/limits/limits.serv
 export type {
   LimitsListing,
   ListLimitsArguments,
+  ListResult,
   ProjectLimitRow,
 } from "./modules/callidescope/modules/limits/limits.types";
 export { ReportBuilderModule } from "./modules/callidescope/modules/report-builder/report-builder.module";
@@ -52,8 +55,6 @@ export type {
   PreparedRun,
   PrepareResult,
   RenderMarkdownArguments,
-  RenderResult,
-  RunRejection,
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
 export { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./modules/classes/classes.constants";

@@ -6,8 +6,10 @@ import {
   DEFAULT_MAXIMUM_DEPTH,
 } from "@callidescope/input";
 import {
+  ConfigurationFileNotFoundError,
   ProjectConfigurationMissingError,
   ProjectTsconfigPathRequiredError,
+  UnknownConfigurationFileTypeError,
 } from "@callidescope/interface";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +21,7 @@ import { WorkspaceService } from "../../../workspace/workspace.service";
 
 import { LimitsService } from "./limits.service";
 
+import type { LimitsListing, ListLimitsArguments } from "./limits.types";
 import type {
   LoadConfigurationArguments,
   LoadedCallidescopeConfiguration,
@@ -157,6 +160,19 @@ describe(LimitsService, () => {
   let fileFilterService: ReturnType<typeof createMock<FileFilterService>>;
   let workspaceService: ReturnType<typeof createMock<WorkspaceService>>;
 
+  /** The listing a run found; fails the test when the run was refused instead. */
+  const listLimits = async (
+    args: ListLimitsArguments,
+  ): Promise<LimitsListing> => {
+    const result = await service.list(args);
+
+    if (result.failed) {
+      throw new Error(`Refused: ${result.rejection.reasons.join(" ")}`);
+    }
+
+    return result.listing;
+  };
+
   /** Declares which projects the walk finds, in the order it finds them. */
   function discover(projects: readonly string[]): void {
     workspaceService.discoverProjects.mockReturnValue(
@@ -266,7 +282,7 @@ describe(LimitsService, () => {
   it("names the workspace's own numbers, in the file they are written in", async () => {
     discover([]);
 
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -306,7 +322,7 @@ describe(LimitsService, () => {
       }),
     );
 
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -332,7 +348,7 @@ describe(LimitsService, () => {
   });
 
   it("names the quiet project's own file, the defaults having been spread into it", async () => {
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -375,13 +391,44 @@ describe(LimitsService, () => {
     ).rejects.toThrow(ProjectConfigurationMissingError);
   });
 
+  it.each([
+    new ConfigurationFileNotFoundError("missing.config.ts"),
+    new UnknownConfigurationFileTypeError("callidescope.config.txt"),
+  ])(
+    "returns a configuration rejection for %s instead of throwing",
+    async (error) => {
+      loadConfigurationFile.mockRejectedValue(error);
+
+      await expect(
+        service.list({
+          config: CONFIGURATION_PATH,
+          workspaceRoot: process.cwd(),
+        }),
+      ).resolves.toStrictEqual({
+        failed: true,
+        rejection: { kind: "configuration", reasons: [error.message] },
+      });
+    },
+  );
+
+  it("lets a tool fault through rather than returning it as a rejection", async () => {
+    loadConfigurationFile.mockRejectedValue(new TypeError("boom"));
+
+    await expect(
+      service.list({
+        config: CONFIGURATION_PATH,
+        workspaceRoot: process.cwd(),
+      }),
+    ).rejects.toThrow("boom");
+  });
+
   it("names a project that declared both limits as declaring them, in its own file", async () => {
     declareProjectLimits({
       maximumCallableBreadth: 6,
       maximumCallableDepth: 10,
     });
 
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -416,7 +463,7 @@ describe(LimitsService, () => {
       maximumComponentDepth: 3,
     });
 
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -507,7 +554,7 @@ describe(LimitsService, () => {
   });
 
   it("lists the workspace default ahead of every project it walked", async () => {
-    const { rows } = await service.list({
+    const { rows } = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -553,7 +600,7 @@ describe(LimitsService, () => {
       path: WORKSPACE_CONFIGURATION_PATH,
     });
 
-    await service.list({
+    await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -585,7 +632,7 @@ describe(LimitsService, () => {
   it("reads the configuration file the command line named", async () => {
     discover([]);
 
-    await service.list({
+    await listLimits({
       config: "configuration/callidescope.config.ts",
       workspaceRoot: process.cwd(),
     });
@@ -607,7 +654,7 @@ describe(LimitsService, () => {
       path: WORKSPACE_CONFIGURATION_PATH,
     });
 
-    await service.list({
+    await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
@@ -622,7 +669,7 @@ describe(LimitsService, () => {
   it("counts the projects it walked and the ones that declared anything", async () => {
     declareProjectLimits({ maximumCallableDepth: 10 });
 
-    const listing = await service.list({
+    const listing = await listLimits({
       config: CONFIGURATION_PATH,
       workspaceRoot: process.cwd(),
     });
