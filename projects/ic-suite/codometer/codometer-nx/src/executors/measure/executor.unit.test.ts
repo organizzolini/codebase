@@ -71,17 +71,13 @@ describe(measureExecutor, () => {
 
     const directory = path.join(ROOT, "packages/a");
 
-    expect(spies.plan).toHaveBeenCalledExactlyOnceWith(
+    expect(spies.measure).toHaveBeenCalledExactlyOnceWith(
       {
         check: "limits",
         config: path.join(directory, "codometer.config.ts"),
         outputJson: true,
         outputMarkdown: undefined,
       },
-      directory,
-    );
-    expect(spies.run).toHaveBeenCalledExactlyOnceWith(
-      expect.anything(),
       directory,
     );
   });
@@ -110,7 +106,6 @@ describe(measureExecutor, () => {
       measureExecutor(OPTIONS, contextFor("refused-d")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("no such configuration");
-    expect(spies.run).not.toHaveBeenCalled();
   });
 
   it("fails a project whose run throws, and prints the error", async () => {

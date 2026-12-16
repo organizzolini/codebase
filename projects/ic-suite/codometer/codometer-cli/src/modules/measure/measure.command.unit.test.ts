@@ -1,5 +1,4 @@
 import { RunService } from "@codometer/core";
-import { throwUnknown } from "@codometer/interface/testing";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +13,7 @@ import type { CapturedOutput } from "@codebase/testing";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type {
   EvaluatedLimit,
+  MeasuredDirectory,
   MeasureFindings,
   MeasurementRun,
   MeasurementStart,
@@ -47,6 +47,40 @@ function buildFindings(found: Partial<MeasureFindings> = {}): MeasureFindings {
   };
 }
 
+/** What measuring a directory hands back for a plan and what its measurement did. */
+function buildMeasured(
+  start: MeasurementStart,
+  outcome: Error | MeasurementRun,
+): MeasuredDirectory {
+  if (start.plan === undefined) {
+    return {
+      failed: true,
+      failure: undefined,
+      report: start.rejection.reasons.join("\n"),
+      run: undefined,
+      start,
+    };
+  }
+
+  if (outcome instanceof Error) {
+    return {
+      failed: true,
+      failure: outcome,
+      report: outcome.message,
+      run: undefined,
+      start,
+    };
+  }
+
+  return {
+    failed: outcome.failed,
+    failure: undefined,
+    report: outcome.report,
+    run: outcome,
+    start,
+  };
+}
+
 /** Builds a measurement that passed, unless told otherwise. */
 function buildRun(found: Partial<MeasurementRun> = {}): MeasurementRun {
   return { failed: false, findings: buildFindings(), report: "", ...found };
@@ -72,6 +106,8 @@ describe(MeasureCommand, () => {
   let command: MeasureCommand;
   let output: CapturedOutput;
   let readExitCode: () => typeof process.exitCode;
+  let start: MeasurementStart;
+  let outcomes: (Error | MeasurementRun)[];
 
   /** Builds a command over the mocked run. */
   function buildCommand(): MeasureCommand {
@@ -109,8 +145,14 @@ describe(MeasureCommand, () => {
     runService = createMock<RunService>();
     loggerService = createMock<LoggerService>();
     output = captureOutput();
-    vi.mocked(runService.planMeasurement).mockResolvedValue(buildStart());
-    vi.mocked(runService.runMeasurement).mockReturnValue(buildRun());
+    start = buildStart();
+    outcomes = [];
+    vi.mocked(runService.measureDirectory).mockImplementation(
+      async () =>
+        await Promise.resolve(
+          buildMeasured(start, outcomes.shift() ?? buildRun()),
+        ),
+    );
   });
 
   it("resolves with its dependencies", async () => {
@@ -129,12 +171,12 @@ describe(MeasureCommand, () => {
         config: "codometer.config.ts",
       });
 
-      expect(runService.planMeasurement).toHaveBeenNthCalledWith(
+      expect(runService.measureDirectory).toHaveBeenNthCalledWith(
         1,
         { config: "/a/codometer.config.ts" },
         "/a",
       );
-      expect(runService.planMeasurement).toHaveBeenNthCalledWith(
+      expect(runService.measureDirectory).toHaveBeenNthCalledWith(
         2,
         { config: "/b/codometer.config.ts" },
         "/b",
@@ -145,32 +187,29 @@ describe(MeasureCommand, () => {
     it("leaves a run that names no --config to refuse itself", async () => {
       await buildCommand().run(["/a"], {});
 
-      expect(runService.planMeasurement).toHaveBeenCalledExactlyOnceWith(
+      expect(runService.measureDirectory).toHaveBeenCalledExactlyOnceWith(
         {},
         "/a",
       );
     });
 
     it("fails the run when one directory fails but still measures the rest", async () => {
-      vi.mocked(runService.runMeasurement)
-        .mockReturnValueOnce(buildRun({ failed: true, report: "Breached" }))
-        .mockReturnValueOnce(buildRun());
+      outcomes = [buildRun({ failed: true, report: "Breached" }), buildRun()];
 
       await buildCommand().run(["/a", "/b"], {
         check: "limits",
         config: "codometer.config.ts",
       });
 
-      expect(runService.runMeasurement).toHaveBeenCalledTimes(2);
+      expect(runService.measureDirectory).toHaveBeenCalledTimes(2);
       expect(readExitCode()).toBe(1);
     });
 
     it("prints a verdict and the failing lines for each directory", async () => {
-      vi.mocked(runService.runMeasurement)
-        .mockReturnValueOnce(
-          buildRun({ failed: true, report: "Breached size: measured 2" }),
-        )
-        .mockReturnValueOnce(buildRun());
+      outcomes = [
+        buildRun({ failed: true, report: "Breached size: measured 2" }),
+        buildRun(),
+      ];
 
       await buildCommand().run(["/a", "/b"], {
         check: "limits",
@@ -192,15 +231,13 @@ describe(MeasureCommand, () => {
     });
 
     it("fails the run when a measurement throws and still measures the rest", async () => {
-      vi.mocked(runService.runMeasurement).mockImplementationOnce(() => {
-        throw new Error("empty target");
-      });
+      outcomes = [new Error("empty target")];
 
       await buildCommand().run(["/a", "/b"], {
         config: "codometer.config.ts",
       });
 
-      expect(runService.runMeasurement).toHaveBeenCalledTimes(2);
+      expect(runService.measureDirectory).toHaveBeenCalledTimes(2);
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Failed to measure /a",
@@ -209,18 +246,28 @@ describe(MeasureCommand, () => {
       );
     });
 
-    it("reports a thrown non-Error as a plain string", async () => {
-      vi.mocked(runService.runMeasurement).mockImplementationOnce(() => {
-        throwUnknown("not an Error");
+    it("fails a directory whose planning throws, and still measures the rest", async () => {
+      vi.mocked(runService.measureDirectory).mockRejectedValueOnce(
+        new Error("loader crashed"),
+      );
+
+      await buildCommand().run(["/a", "/b"], {
+        config: "codometer.config.ts",
       });
 
-      await buildCommand().run(["/a"], { config: "codometer.config.ts" });
-
+      expect(runService.measureDirectory).toHaveBeenCalledTimes(2);
+      expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Failed to measure /a",
         undefined,
-        { reason: "not an Error" },
+        { reason: "loader crashed" },
       );
+    });
+
+    it("lets a throw out of a single run, after logging what planning settled", async () => {
+      outcomes = [new Error("empty target")];
+
+      await expect(run()).rejects.toThrow("empty target");
     });
   });
 
@@ -228,7 +275,7 @@ describe(MeasureCommand, () => {
     it("measures the process's working directory when none is named", async () => {
       await run();
 
-      expect(runService.planMeasurement).toHaveBeenCalledExactlyOnceWith(
+      expect(runService.measureDirectory).toHaveBeenCalledExactlyOnceWith(
         { config: "codometer.config.ts" },
         process.cwd(),
       );
@@ -242,15 +289,14 @@ describe(MeasureCommand, () => {
 
   describe("a refusal", () => {
     it("logs a refused command line, measures nothing, and fails", async () => {
-      vi.mocked(runService.planMeasurement).mockResolvedValue({
+      start = {
         configurationPath: undefined,
         plan: undefined,
         rejection: { kind: "command-line", reasons: ["bad --check"] },
-      });
+      };
 
       await run();
 
-      expect(runService.runMeasurement).not.toHaveBeenCalled();
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Rejected the command line",
@@ -260,15 +306,14 @@ describe(MeasureCommand, () => {
     });
 
     it("logs a refused configuration with its reason, and fails", async () => {
-      vi.mocked(runService.planMeasurement).mockResolvedValue({
+      start = {
         configurationPath: undefined,
         plan: undefined,
-        rejection: { kind: "configuration", reason: "malformed" },
-      });
+        rejection: { kind: "configuration", reasons: ["malformed"] },
+      };
 
       await run();
 
-      expect(runService.runMeasurement).not.toHaveBeenCalled();
       expect(readExitCode()).toBe(1);
       expect(loggerService.error).toHaveBeenCalledWith(
         "📊 Rejected the configuration",
@@ -280,11 +325,11 @@ describe(MeasureCommand, () => {
     it("logs the configuration it read before refusing the command line", async () => {
       const messages = recordLogs();
 
-      vi.mocked(runService.planMeasurement).mockResolvedValue({
+      start = {
         configurationPath: "codometer.config.ts",
         plan: undefined,
         rejection: { kind: "command-line", reasons: ["--output-json"] },
-      });
+      };
 
       await run();
 
@@ -296,11 +341,11 @@ describe(MeasureCommand, () => {
     });
 
     it("reports the reasons of a refusal as the directory's verdict", async () => {
-      vi.mocked(runService.planMeasurement).mockResolvedValue({
+      start = {
         configurationPath: undefined,
         plan: undefined,
         rejection: { kind: "command-line", reasons: ["one", "two"] },
-      });
+      };
 
       await buildCommand().run(["/a", "/b"], {});
 
@@ -315,9 +360,7 @@ describe(MeasureCommand, () => {
 
   describe("what it excludes from measurement", () => {
     it("says on the console which files it left out", async () => {
-      vi.mocked(runService.planMeasurement).mockResolvedValue(
-        buildStart(["codometer-report.json"]),
-      );
+      start = buildStart(["codometer-report.json"]);
 
       await run();
 
@@ -341,14 +384,14 @@ describe(MeasureCommand, () => {
 
   describe("what it reports", () => {
     it("reports a warn breach without touching the exit code", async () => {
-      vi.mocked(runService.runMeasurement).mockReturnValue(
+      outcomes = [
         buildRun({
           findings: buildFindings({
             breachCount: 1,
             warnings: [buildBreach("warn")],
           }),
         }),
-      );
+      ];
 
       await run();
 
@@ -361,7 +404,7 @@ describe(MeasureCommand, () => {
     });
 
     it("reports a failing breach and fails the run when the run says so", async () => {
-      vi.mocked(runService.runMeasurement).mockReturnValue(
+      outcomes = [
         buildRun({
           failed: true,
           findings: buildFindings({
@@ -369,7 +412,7 @@ describe(MeasureCommand, () => {
             failing: [buildBreach("fail")],
           }),
         }),
-      );
+      ];
 
       await run();
 
@@ -386,9 +429,7 @@ describe(MeasureCommand, () => {
         { kind: "input" as const, reason: "gone", subject: "compiled" },
       ];
 
-      vi.mocked(runService.runMeasurement).mockReturnValue(
-        buildRun({ findings: buildFindings({ failures }) }),
-      );
+      outcomes = [buildRun({ findings: buildFindings({ failures }) })];
 
       await run();
 
@@ -400,12 +441,12 @@ describe(MeasureCommand, () => {
     });
 
     it("reports the stale reports it found", async () => {
-      vi.mocked(runService.runMeasurement).mockReturnValue(
+      outcomes = [
         buildRun({
           failed: true,
           findings: buildFindings({ stalePaths: ["codometer-report.json"] }),
         }),
-      );
+      ];
 
       await run();
 
@@ -417,11 +458,11 @@ describe(MeasureCommand, () => {
     });
 
     it("logs completion with the input count and breach count", async () => {
-      vi.mocked(runService.runMeasurement).mockReturnValue(
+      outcomes = [
         buildRun({
           findings: buildFindings({ breachCount: 1, inputCount: 2 }),
         }),
-      );
+      ];
 
       await run();
 
@@ -437,10 +478,8 @@ describe(MeasureCommand, () => {
     it("logs a full run in the order the run weighs it", async () => {
       const messages = recordLogs();
 
-      vi.mocked(runService.planMeasurement).mockResolvedValue(
-        buildStart(["codometer-report.json"]),
-      );
-      vi.mocked(runService.runMeasurement).mockReturnValue(
+      start = buildStart(["codometer-report.json"]);
+      outcomes = [
         buildRun({
           failed: true,
           findings: buildFindings({
@@ -451,7 +490,7 @@ describe(MeasureCommand, () => {
             warnings: [buildBreach("warn")],
           }),
         }),
-      );
+      ];
 
       await run();
 
@@ -470,12 +509,8 @@ describe(MeasureCommand, () => {
     it("logs the files it left out before it measures, so a throw keeps that line", async () => {
       const messages = recordLogs();
 
-      vi.mocked(runService.planMeasurement).mockResolvedValue(
-        buildStart(["codometer-report.json"]),
-      );
-      vi.mocked(runService.runMeasurement).mockImplementation(() => {
-        throw new Error("empty target");
-      });
+      start = buildStart(["codometer-report.json"]);
+      outcomes = [new Error("empty target")];
 
       await expect(run()).rejects.toThrow("empty target");
       expect(messages).toStrictEqual([

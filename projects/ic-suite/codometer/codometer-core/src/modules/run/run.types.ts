@@ -37,6 +37,18 @@ export interface ConfigurationRunOptions {
   limits?: boolean | undefined;
 }
 
+/** What measuring one directory settled, for its host to log and print. */
+export interface MeasuredDirectory {
+  failed: boolean;
+  /** A fault in the tool mid-run, kept beside what planning settled. */
+  failure: Error | undefined;
+  /** What failed the directory as plain lines; empty when it passed. */
+  report: string;
+  /** Undefined when the run was refused or faulted. */
+  run: MeasurementRun | undefined;
+  start: MeasurementStart;
+}
+
 /** What a measurement found, for its host to log. */
 export interface MeasureFindings {
   breachCount: number;
@@ -96,7 +108,8 @@ export interface RunPlan {
   outputPaths: string[];
 }
 
-/** A run stopped at its command line or configuration, with the reasons. */
-export type RunRejection =
-  | { kind: "command-line"; reasons: string[] }
-  | { kind: "configuration"; reason: string };
+/** A refusal at the command line or configuration, with its reasons. */
+export interface RunRejection {
+  kind: "command-line" | "configuration";
+  reasons: string[];
+}

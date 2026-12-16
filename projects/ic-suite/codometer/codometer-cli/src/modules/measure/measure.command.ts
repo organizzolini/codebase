@@ -7,11 +7,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { MeasureOutcome, MeasureVerdict } from "./measure.types";
+import type { MeasureVerdict } from "./measure.types";
 import type {
+  MeasuredDirectory,
   MeasurementRun,
   MeasurementStart,
-  RunRejection,
 } from "@codometer/core";
 import type { MeasureCommandOptions } from "@codometer/input";
 
@@ -42,13 +42,6 @@ export class MeasureCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Says why a run was refused, as the lines that fail its directory. */
-  private describeRejection(rejection: RunRejection): string {
-    return rejection.kind === "configuration"
-      ? rejection.reason
-      : rejection.reasons.join("\n");
-  }
-
   /**
    * Says a directory could not be measured, and why. A single run in the
    * working directory leaves its failure to the command line; named
@@ -58,7 +51,7 @@ export class MeasureCommand extends CommandRunner {
     error: unknown,
     directory: string,
     named: boolean,
-  ): MeasureOutcome {
+  ): Pick<MeasuredDirectory, "failed" | "report"> {
     if (!named) {
       throw error;
     }
@@ -73,9 +66,9 @@ export class MeasureCommand extends CommandRunner {
   }
 
   /**
-   * Says what a measurement found, in the order the run weighs it: what could not be measured, stale reports, then the breached limits, then that the run is done. Returns how the run went.
+   * Says what a measurement found, in the order the run weighs it: what could not be measured, stale reports, then the breached limits, then that the run is done.
    */
-  private logFindings(run: MeasurementRun): MeasureOutcome {
+  private logFindings(run: MeasurementRun): void {
     const { findings } = run;
 
     if (findings.failures.length > 0) {
@@ -106,8 +99,6 @@ export class MeasureCommand extends CommandRunner {
       breachCount: findings.breachCount,
       inputCount: findings.inputCount,
     });
-
-    return { failed: run.failed, report: run.report };
   }
 
   /**
@@ -123,7 +114,7 @@ export class MeasureCommand extends CommandRunner {
 
     if (start.rejection?.kind === "configuration") {
       this.logger.error(`📊 Rejected the configuration`, undefined, {
-        reason: start.rejection.reason,
+        reason: start.rejection.reasons.join(" "),
       });
     } else if (start.rejection !== undefined) {
       this.logger.error(`📊 Rejected the command line`, undefined, {
@@ -264,21 +255,25 @@ export class MeasureCommand extends CommandRunner {
     const verdicts: MeasureVerdict[] = [];
 
     for (const directory of this.resolveTargets(directories)) {
-      let outcome: MeasureOutcome;
+      let outcome: Pick<MeasuredDirectory, "failed" | "report">;
 
       try {
-        const start = await this.runService.planMeasurement(
+        const measured = await this.runService.measureDirectory(
           named ? this.scopeConfiguration(options, directory) : options,
           directory,
         );
 
-        this.logStart(start);
-        outcome =
-          start.plan === undefined
-            ? { failed: true, report: this.describeRejection(start.rejection) }
-            : this.logFindings(
-                this.runService.runMeasurement(start.plan, directory),
-              );
+        this.logStart(measured.start);
+
+        if (measured.run !== undefined) {
+          this.logFindings(measured.run);
+        }
+
+        if (measured.failure !== undefined) {
+          throw measured.failure;
+        }
+
+        outcome = measured;
       } catch (error: unknown) {
         outcome = this.failDirectory(error, directory, named);
       }

@@ -90,7 +90,7 @@ describe(measureBatchExecutor, () => {
       },
       "c:codometer-limit": { success: true, terminalOutput: "" },
     });
-    expect(spies.run).toHaveBeenCalledTimes(3);
+    expect(spies.measure).toHaveBeenCalledTimes(3);
 
     expect(spawn).not.toHaveBeenCalled();
   });
@@ -101,7 +101,7 @@ describe(measureBatchExecutor, () => {
     await measureBatchExecutor(...buildArguments(["a", "b"]));
 
     expect(
-      spies.plan.mock.calls.map(([, directory]) => directory),
+      spies.measure.mock.calls.map(([, directory]) => directory),
     ).toStrictEqual([
       path.join(ROOT, "packages/a"),
       path.join(ROOT, "packages/b"),
@@ -131,7 +131,7 @@ describe(measureBatchExecutor, () => {
     );
 
     expect(
-      spies.plan.mock.calls.map(([options]) => options.check),
+      spies.measure.mock.calls.map(([options]) => options.check),
     ).toStrictEqual(["limits", undefined]);
   });
 
@@ -161,7 +161,7 @@ describe(measureBatchExecutor, () => {
   it("reports a run that rejects with something that is no error", async () => {
     expect.hasAssertions();
 
-    spies.plan.mockRejectedValue("not an error");
+    spies.measure.mockRejectedValue("not an error");
 
     const results = await measureBatchExecutor(...buildArguments(["a"]));
 

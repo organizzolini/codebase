@@ -1,6 +1,23 @@
+import {
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InvalidConfigurationError,
+  InvalidLimitValueError,
+  UnknownConfigurationFileTypeError,
+} from "@codometer/interface";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The errors that mean the configuration was refused, not that codometer broke. */
+export const CONFIGURATION_REFUSALS = [
+  ConfigurationFileNotFoundError,
+  ConfigurationPathRequiredError,
+  InvalidConfigurationError,
+  InvalidLimitValueError,
+  UnknownConfigurationFileTypeError,
+];
 
 /** Output formats the configuration listing renders. */
 export const CONFIGURATION_FORMATS = ["json", "markdown"] as const;
