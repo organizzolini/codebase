@@ -45,6 +45,33 @@ try {
 
 Report through the injected `LoggerService` from `@codebase/observability`, whose `error` takes a message, a trace, and a context object; reach for `console` only in code with no logger, such as a script's entry point. Narrow with `error instanceof Error` before reading `.message` or `.stack`.
 
+## Open a File Before Checking It Exists
+
+An existence check followed by an open is a race: the file can appear, vanish,
+or be swapped for a link between the two calls, and CodeQL flags it. Open
+first, and handle the missing file from the error's `code`.
+
+```ts
+// ❌ WRONG
+if (!existsSync(filePath))
+  mkdirSync(path.dirname(filePath), { recursive: true });
+const descriptor = openSync(filePath, "a+");
+
+// ✅ CORRECT
+try {
+  return openSync(filePath, "r+");
+} catch (error) {
+  const isMissing =
+    error instanceof Error && "code" in error && error.code === "ENOENT";
+  if (!isMissing) throw error;
+}
+
+mkdirSync(path.dirname(filePath), { recursive: true });
+return openSync(filePath, "wx+");
+```
+
+`wx+` refuses a file created since, instead of writing through it.
+
 ## Retry with Backoff
 
 Retry only an operation that can succeed on a second try — a rate-limited or flaky network call — and bound it. Look for an existing helper in the project first: lexico-cli's `backoffMilliseconds` honors a `Retry-After` header. A minimal bounded loop:
