@@ -2,9 +2,11 @@
 export { GenerationModule } from "./modules/generation/generation.module";
 export { GenerationService } from "./modules/generation/generation.service";
 export type { FormatterAdapter } from "./modules/generation/generation.types";
+export { InstanceDiscoveryDirectoriesService } from "./modules/instance-discovery/instance-discovery-directories.service";
 export { InstanceDiscoveryModule } from "./modules/instance-discovery/instance-discovery.module";
 export { InstanceDiscoveryService } from "./modules/instance-discovery/instance-discovery.service";
 export type {
+  FindGroupInstancesArguments,
   FindInstancesArguments,
   Instance,
   InstanceFile,

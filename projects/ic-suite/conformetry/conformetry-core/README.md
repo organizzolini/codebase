@@ -36,9 +36,12 @@ const result = validationService.validate({
 // → { ok, fileResults, checkedPaths, scores, unmatched }
 ```
 
-Instances arrive from the caller: this package does not scan the workspace for
-`project.json` files or infer scope from generator names, so it stays
-independent of any one repository's layout.
+Instances arrive from the caller as plain paths and groups: this package
+expands globs, but does not scan the workspace for `project.json` files or infer
+scope from generator names, so it stays independent of any one repository's
+layout. `InstanceDiscoveryService.findGroupInstances` expands groups inside a
+folder, and `TemplateDiscoveryService.assertTemplatesExist` refuses a missing
+template, so every host resolves instances by the same rules.
 
 ## Exports
 

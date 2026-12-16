@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ConfigurationPathRequiredError,
   InputError,
+  MissingTemplateError,
   UnknownConfigurationFileTypeError,
 } from "./conformetry-interface.constants";
 
@@ -27,5 +28,19 @@ describe("conformetry-interface constants", () => {
 
     expect(error.name).toBe("UnknownConfigurationFileTypeError");
     expect(error.message).toBe("Unsupported configuration file type: a.toml");
+  });
+
+  it("names the generator and the template folder that is gone", () => {
+    const error = new MissingTemplateError({
+      generatorName: "widget",
+      templatePath: "templates/widget",
+    });
+
+    expect(error.name).toBe("MissingTemplateError");
+    expect(error.generatorName).toBe("widget");
+    expect(error.templatePath).toBe("templates/widget");
+    expect(error.message).toBe(
+      "Generator widget names a template at templates/widget, which does not exist.",
+    );
   });
 });

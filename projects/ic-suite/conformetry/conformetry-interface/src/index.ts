@@ -3,6 +3,7 @@ export {
   ConfigurationPathRequiredError,
   DEFAULT_ERROR_WEIGHT,
   InputError,
+  MissingTemplateError,
   PERFECT_SCORE,
   UnknownConfigurationFileTypeError,
 } from "./modules/conformetry-interface/conformetry-interface.constants";

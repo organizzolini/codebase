@@ -13,6 +13,7 @@ describe("conformetry-core index", () => {
         "FilesService",
         "GenerationModule",
         "GenerationService",
+        "InstanceDiscoveryDirectoriesService",
         "InstanceDiscoveryModule",
         "InstanceDiscoveryService",
         "InstanceGroupModule",
