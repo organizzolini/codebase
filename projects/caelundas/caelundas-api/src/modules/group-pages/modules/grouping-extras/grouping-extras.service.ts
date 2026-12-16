@@ -8,6 +8,7 @@ import {
   START_COLUMN_ID,
   TAG_PATH_SEPARATOR,
 } from "../../../grouping/grouping.constants";
+import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 
 import type { EventRecord } from "../../../events/events.types";
 import type {
@@ -25,7 +26,7 @@ import type { TagIndex } from "../../../tags/tags.types";
 export class GroupingExtrasService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly periodsService: GroupingPeriodsService) {}
 
   // 🔐 Private Fields
 
@@ -60,25 +61,6 @@ export class GroupingExtrasService {
     }
 
     return values.size;
-  }
-
-  /**
-   * Each local day an event covers, from its start day through its end day.
-   */
-  private daysCovered(event: EventRecord): string[] {
-    const days: string[] = [];
-
-    for (
-      let day = event.startLocalDay;
-      day <= event.endLocalDay;
-      day = new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000)
-        .toISOString()
-        .slice(0, 10)
-    ) {
-      days.push(day);
-    }
-
-    return days;
   }
 
   /**
@@ -146,7 +128,10 @@ export class GroupingExtrasService {
     const counts = new Map<string, number>();
 
     for (const event of node.events) {
-      for (const day of this.daysCovered(event)) {
+      for (const day of this.periodsService.listKeys("day", [
+        event.startLocalDay,
+        event.endLocalDay,
+      ])) {
         counts.set(day, (counts.get(day) ?? 0) + 1);
       }
     }

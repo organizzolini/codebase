@@ -10,11 +10,18 @@ import {
 import { PromptService } from "../../../prompt/prompt.service";
 import { describeGrammar } from "../../../prompt/prompt.utilities";
 import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
-import { AFFIRMATION_MAXIMUM_ATTEMPTS } from "../../affirmation-graph.constants";
+import {
+  AFFIRMATION_MAXIMUM_ATTEMPTS,
+  AFFIRMATION_MAXIMUM_FACET_REJECTIONS,
+} from "../../affirmation-graph.constants";
 import { CandidateReviewService } from "../candidate-review/candidate-review.service";
 import { RetryDelayService } from "../retry-delay/retry-delay.service";
 
-import type { Facet, PromptGrammar } from "../../../prompt/prompt.types";
+import type {
+  Facet,
+  PromptGrammar,
+  PromptRejectedAffirmation,
+} from "../../../prompt/prompt.types";
 import type {
   CandidateReview,
   StoredAffirmation,
@@ -33,7 +40,7 @@ import type {
 } from "./grammar-branch.types";
 import type { TokenUsage } from "@codebase/inference";
 
-/** Writes one grammar's affirmations, or rewrites one clashing line, with one loop: generate, validate, retry, then store the kept texts. */
+/** Writes one grammar's affirmations, or rewrites one clashing affirmation, with one loop: generate, validate, retry, then store the kept texts. */
 @Injectable()
 export class GrammarBranchService {
   // 🏗 Dependency Injection
@@ -59,28 +66,37 @@ export class GrammarBranchService {
       .trim();
   }
 
-  /** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
-  private describeMissingAffirmations(
+  /** The failure kept when an attempt wrote fewer affirmations than were still wanted, or none. */
+  private describeShortfall(
     grammar: PromptGrammar,
     written: number,
     wanted: number,
-  ): string {
+  ): string[] {
+    if (written >= wanted) {
+      return [];
+    }
+
     const name = describeGrammar(grammar).name;
 
-    return written === 0
-      ? `[${name}] no affirmations were written`
-      : `[${name}] ${written} of ${wanted} wanted affirmations were written`;
+    return [
+      written === 0
+        ? `[${name}] no affirmations were written`
+        : `[${name}] ${written} of ${wanted} wanted affirmations were written`,
+    ];
   }
 
   /** Asks the creative tier for one affirmation per pending facet and ties each answer to the facet it was requested for. */
   private async generateCandidates(
     input: GrammarBranchInput,
     pending: readonly PendingFacet[],
+    rejected: readonly PromptRejectedAffirmation[],
   ): Promise<GeneratedCandidates> {
     const messages = this.prompts.affirmationsGenerateAffirmations({
+      affirmations: input.affirmations,
       documentAnalysis: input.documentAnalysis,
       facets: pending.map(({ facet }) => facet),
       grammar: input.grammar,
+      rejected,
       subject: input.subject,
     });
     const result = await this.inference.generateStructured(
@@ -113,9 +129,10 @@ export class GrammarBranchService {
     };
   }
 
-  /** Asks the creative tier to rewrite the clashing line from its assigned facet; the candidate names the facet the model wrote from. */
+  /** Asks the creative tier to rewrite the clashing affirmation from its assigned facet; the candidate names the facet the model wrote from. */
   private async generateRewrite(
     input: ClashRewriteInput,
+    rejected: readonly PromptRejectedAffirmation[],
   ): Promise<GeneratedCandidates> {
     const messages = this.prompts.affirmationsRewriteAffirmation({
       affirmations: input.affirmations,
@@ -125,6 +142,7 @@ export class GrammarBranchService {
       facets: input.facets,
       facetUsage: input.facetUsage,
       grammar: input.grammar,
+      rejected,
       replacing: input.replacing.text,
       subject: input.subject,
     });
@@ -143,7 +161,7 @@ export class GrammarBranchService {
         tier: "creative",
         usage: result.usage,
       },
-      // A rewrite has one line and no facet position, so the index is not read.
+      // A rewrite has one affirmation and no facet position, so the index is not read.
       candidates:
         text === ""
           ? []
@@ -152,7 +170,7 @@ export class GrammarBranchService {
     };
   }
 
-  /** The facets no kept line was written for yet, with their positions, in the grammar's facet order. */
+  /** The facets no kept affirmation was written for yet, with their positions, in the grammar's facet order. */
   private pendingFacets(
     facets: readonly Facet[],
     kept: readonly WrittenAffirmation[],
@@ -162,6 +180,27 @@ export class GrammarBranchService {
     return facets.flatMap((facet, index) =>
       covered.has(index) ? [] : [{ facet, index }],
     );
+  }
+
+  /** The candidates a validator rejected, each with the reasons it gave. */
+  private rejectedCandidates(
+    candidates: readonly WrittenAffirmation[],
+    judged: readonly CandidateReview[],
+  ): PromptRejectedAffirmation[] {
+    return candidates.flatMap(({ facetName, text }, position) => {
+      const review = judged.at(position)?.review;
+
+      if (review === undefined || review.passed) {
+        return [];
+      }
+
+      const reason = [review.grammar, review.subject]
+        .filter(({ valid }) => !valid)
+        .map((verdict) => verdict.reason)
+        .join("; ");
+
+      return [{ facetName, reason, text }];
+    });
   }
 
   /** Has both validators judge each candidate, in order. */
@@ -188,7 +227,7 @@ export class GrammarBranchService {
     return reviews;
   }
 
-  /** Stores the kept lines in the grammar's facet order in one call and returns them with their ids, ranks and facets. */
+  /** Stores the kept affirmations in the grammar's facet order in one call and returns them with their ids, ranks and facets. */
   private async storeKept(
     input: GrammarBranchInput,
     kept: readonly WrittenAffirmation[],
@@ -208,12 +247,7 @@ export class GrammarBranchService {
       { grammarId: input.grammar.id, texts },
     );
 
-    return this.toStoredAffirmations({
-      facetNames: ordered.map(({ facetName }) => facetName),
-      grammarId: input.grammar.id,
-      ids,
-      texts,
-    });
+    return this.toStoredAffirmations(input.grammar.id, ids, ordered);
   }
 
   /** Adds up token counts. */
@@ -226,6 +260,50 @@ export class GrammarBranchService {
       }),
       NO_TOKEN_USAGE,
     );
+  }
+
+  /** The input with every pending facet that was rejected too often traded for a free one, where there is one. */
+  private swapStuckFacets(
+    input: GrammarBranchInput,
+    pending: readonly PendingFacet[],
+    rejected: readonly PromptRejectedAffirmation[],
+  ): GrammarBranchInput {
+    let { affirmations, facets } = input;
+
+    for (const { facet: stuck, index } of pending) {
+      const rejections = rejected.filter(
+        ({ facetName }) => facetName === stuck.name,
+      );
+      const swap =
+        rejections.length < AFFIRMATION_MAXIMUM_FACET_REJECTIONS
+          ? undefined
+          : input.swapFacet(stuck.name);
+
+      if (swap !== undefined) {
+        ({ affirmations } = swap);
+        facets = facets.with(index, swap.facet);
+      }
+    }
+
+    return { ...input, affirmations, facets };
+  }
+
+  /** Sums up one attempt: what it called, which candidates passed, and which were rejected and why. */
+  private toAttempt(
+    { call, candidates, usage }: GeneratedCandidates,
+    judged: readonly CandidateReview[],
+    shortfall: readonly string[],
+  ): GrammarBranchAttempt {
+    return {
+      calls: [call, ...judged.flatMap(({ calls }) => calls)],
+      failures: [...judged.flatMap(({ failures }) => failures), ...shortfall],
+      passed: candidates.filter(
+        (_candidate, position) => judged.at(position)?.review.passed === true,
+      ),
+      rejected: this.rejectedCandidates(candidates, judged),
+      reviews: judged.map(({ review }) => review),
+      usages: [usage, ...judged.flatMap(({ usages }) => usages)],
+    };
   }
 
   /** What the branch merges into the graph state: its calls, outcome, reviews and stored lines. */
@@ -249,7 +327,7 @@ export class GrammarBranchService {
           grammarIndex: input.grammarIndex,
           keptCount: kept.length,
           rejectedCount: attempts.reduce(
-            (total, { rejectedCount }) => total + rejectedCount,
+            (total, { rejected }) => total + rejected.length,
             0,
           ),
         },
@@ -261,73 +339,50 @@ export class GrammarBranchService {
     };
   }
 
-  /** Pairs the row ids a store returned, in insert order, with their texts, ranks and facet names. */
-  private toStoredAffirmations({
-    facetNames,
-    grammarId,
-    ids,
-    texts,
-  }: {
-    readonly facetNames: readonly string[];
-    readonly grammarId: string;
-    readonly ids: readonly string[];
-    readonly texts: readonly string[];
-  }): StoredAffirmation[] {
+  /** Pairs the row ids a store returned, in insert order, with the affirmations they were stored for. */
+  private toStoredAffirmations(
+    grammarId: string,
+    ids: readonly string[],
+    ordered: readonly WrittenAffirmation[],
+  ): StoredAffirmation[] {
     return ids.map((id, index) => {
-      const text = texts.at(index);
+      const written = ordered.at(index);
 
-      if (text === undefined) {
+      if (written === undefined) {
         throw new Error(`There is no text for the stored affirmation ${id}`);
       }
 
-      const facetName = facetNames.at(index);
+      const { facetName, text } = written;
 
-      return {
-        grammarId,
-        id,
-        rank: index + 1,
-        text,
-        ...(facetName === undefined ? {} : { facetName }),
-      };
+      return { facetName, grammarId, id, rank: index + 1, text };
     });
   }
 
-  /** One attempt: generate, then have both validators judge what was kept of it. */
+  /** One attempt, given the ones before it: generate, then have both validators judge what was kept of it. */
   private async writeAttempt(
     loop: WriteLoop,
-    attempt: number,
-    kept: readonly WrittenAffirmation[],
+    earlier: readonly GrammarBranchAttempt[],
   ): Promise<GrammarBranchAttempt> {
+    const kept = earlier.flatMap(({ passed }) => passed);
+    const rejections = earlier.flatMap(({ rejected }) => rejected);
     const wanted = loop.wanted(kept);
-    const generated = await loop.generate(kept);
+    const generated = await loop.generate(kept, rejections);
     const judged = await this.reviewCandidates(
       loop.context,
-      attempt,
+      earlier.length + 1,
       generated.candidates,
     );
-    const passed = generated.candidates.filter(
-      (_candidate, position) => judged.at(position)?.review.passed === true,
-    );
-    // A short attempt is a failure too, so the shortfall is recorded with the rejections.
-    const shortfall =
-      generated.candidates.length < wanted
-        ? [
-            this.describeMissingAffirmations(
-              loop.context.grammar,
-              generated.candidates.length,
-              wanted,
-            ),
-          ]
-        : [];
 
-    return {
-      calls: [generated.call, ...judged.flatMap(({ calls }) => calls)],
-      failures: [...judged.flatMap(({ failures }) => failures), ...shortfall],
-      passed,
-      rejectedCount: generated.candidates.length - passed.length,
-      reviews: judged.map(({ review }) => review),
-      usages: [generated.usage, ...judged.flatMap(({ usages }) => usages)],
-    };
+    // A short attempt is a failure too, so the shortfall is recorded with the rejections.
+    return this.toAttempt(
+      generated,
+      judged,
+      this.describeShortfall(
+        loop.context.grammar,
+        generated.candidates.length,
+        wanted,
+      ),
+    );
   }
 
   /** Attempts until nothing is wanted, attempts run out or the run aborts; a throw becomes the failure the loop describes, unless aborted. */
@@ -347,7 +402,7 @@ export class GrammarBranchService {
       }
 
       try {
-        const result = await this.writeAttempt(loop, attempts.length + 1, kept);
+        const result = await this.writeAttempt(loop, attempts);
 
         kept.push(...result.passed);
         attempts.push(result);
@@ -368,13 +423,16 @@ export class GrammarBranchService {
 
   // 🌎 Public Methods
 
-  /** Rewrites one clashing line until a rewrite passes both validators, then updates its row. */
-  async rewriteLine(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
+  /** Rewrites one clashing affirmation until a rewrite passes both validators, then updates its row. */
+  async rewriteAffirmation(
+    input: ClashRewriteInput,
+  ): Promise<ClashRewriteUpdate> {
     const { attempts, failure, kept } = await this.writeUntilDone({
       context: input,
       describeFailure: (error) =>
         `Rewrite of '${input.replacing.text}' failed: ${error instanceof Error ? error.message : String(error)}`,
-      generate: async () => this.generateRewrite(input),
+      generate: async (_passed, rejected) =>
+        this.generateRewrite(input, rejected),
       wanted: (passed) => (passed.length === 0 ? 1 : 0),
     });
     const [rewrite] = kept;
@@ -383,7 +441,7 @@ export class GrammarBranchService {
       await this.generation.updateText(input.replacing.id, rewrite.text);
     }
 
-    // The line takes the facet the rewrite named when it is a known one, otherwise keeps its tag.
+    // The affirmation takes the facet the rewrite named when it is a known one, otherwise keeps its tag.
     const facetName = input.facets.some(
       ({ name }) => name === rewrite?.facetName,
     )
@@ -414,13 +472,23 @@ export class GrammarBranchService {
 
   /** Writes one grammar until it has its affirmations or runs out of attempts, stores the kept ones and reports how it went. */
   async writeGrammar(input: GrammarBranchInput): Promise<GrammarBranchUpdate> {
+    // Swaps change the facets between attempts, never how many there are.
+    let current = input;
     const { attempts, kept } = await this.writeUntilDone({
       context: input,
-      generate: async (passed) =>
-        this.generateCandidates(
-          input,
-          this.pendingFacets(input.facets, passed),
-        ),
+      generate: async (passed, rejected) => {
+        current = this.swapStuckFacets(
+          current,
+          this.pendingFacets(current.facets, passed),
+          rejected,
+        );
+
+        return this.generateCandidates(
+          current,
+          this.pendingFacets(current.facets, passed),
+          rejected,
+        );
+      },
       wanted: (passed) => this.pendingFacets(input.facets, passed).length,
     });
     const storedAffirmations = await this.storeKept(input, kept);

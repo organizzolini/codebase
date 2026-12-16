@@ -46,8 +46,3 @@ export function seededVectors(options: {
     ),
   );
 }
-
-/** A vector as the text Postgres reads into a `halfvec`. */
-export function vectorLiteral(vector: readonly number[]): string {
-  return `[${vector.join(",")}]`;
-}

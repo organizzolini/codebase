@@ -23,6 +23,13 @@ export const DISPLAY_MENU_TITLE = "Display";
 /** What the display search asks for. */
 export const DISPLAY_PLACEHOLDER = "Search displays...";
 
+/** The comparison row while grouped by dates: disabled, with its reason. */
+export const COMPARE_UNAVAILABLE = {
+  description:
+    "Not available while grouped by dates: the period before has different ones.",
+  disabled: true,
+} as const;
+
 /** The icon and name of each symbol set. */
 export const SYMBOL_CHOICES: Readonly<
   Record<CalendarSymbols, { icon: LucideIcon; label: string }>

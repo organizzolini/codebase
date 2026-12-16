@@ -48,10 +48,9 @@ describe("the callidescope plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@callidescope"],
     packages: [
-      "@callidescope/cli",
-      "@callidescope/configuration",
+      "@callidescope/input",
+      "@callidescope/interface",
       "@callidescope/core",
-      "@callidescope/trace",
       "@callidescope/nx",
       "@callidescope/output",
     ],

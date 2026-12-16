@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { MILLISECONDS_PER_DAY } from "./metrics-rows.constants";
+import { MILLISECONDS_PER_DAY } from "../../../grouping/grouping.constants";
 
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
@@ -60,7 +60,7 @@ export class MetricsRowsService {
           path: path.path,
           rank: path.rankPath,
           slot: options.slot,
-          values: options.measure(events),
+          values: options.measure(events, node.days),
         });
       }
     }
@@ -124,7 +124,7 @@ export class MetricsRowsService {
       path: isTag ? tagPath : null,
       rank: isTag ? node.rank : null,
       slot: options.slot,
-      values: options.measure(node.events),
+      values: options.measure(node.events, node.days),
     };
   }
 

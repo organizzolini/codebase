@@ -1,7 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ParentService } from "@conformetry/generation";
+import {
+  InstanceDiscoveryDirectoriesService,
+  ParentService,
+} from "@conformetry/core";
 import { createMock } from "@golevelup/ts-vitest";
 import { FsTree } from "nx/src/generators/tree";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -15,10 +18,8 @@ import { PathsService } from "./paths.service";
 
 import type { InstancesService } from "../instances/instances.service";
 import type { ScopeService } from "../scope/scope.service";
-import type {
-  ConfigurationService,
-  Instance,
-} from "@conformetry/configuration";
+import type { Instance, InstanceGroupService } from "@conformetry/core";
+import type { ConfigurationService } from "@conformetry/input";
 import type { Tree } from "@nx/devkit";
 
 /**
@@ -516,6 +517,8 @@ describe(PathsService, () => {
      * Builds a `PathsService` whose collaborators are stubbed, so instances can be shaped by hand.
      */
     function createIsolatedService(instances: Instance[]): PathsService {
+      const directoriesService = new InstanceDiscoveryDirectoriesService();
+
       return new PathsService(
         createMock<InstancesService>({
           findProjectInstances: vi
@@ -523,8 +526,10 @@ describe(PathsService, () => {
             .mockResolvedValue(instances),
         }),
         createMock<ConfigurationService>(),
+        directoriesService,
+        createMock<InstanceGroupService>(),
         createMock<ScopeService>(),
-        new PatternsService(),
+        new PatternsService(directoriesService),
         new ParentService(),
       );
     }

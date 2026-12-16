@@ -5,7 +5,7 @@ import {
   expectModuleImports,
 } from "@codebase/testing/nestjs";
 
-import { SimilarSensesModule } from "../../../compose-candidates/modules/similar-senses/similar-senses.module";
+import { SimilarSensesModule } from "../../../similar-senses/similar-senses.module";
 
 import { ProbePointsModule } from "./modules/probe-points/probe-points.module";
 import { ReduceDomainModule } from "./reduce-domain.module";

@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [limits guide](./README.md).
 /** A path with no input name binds to nothing without `defaultInput`. */

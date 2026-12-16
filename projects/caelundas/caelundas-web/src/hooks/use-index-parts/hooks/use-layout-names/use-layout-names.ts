@@ -1,7 +1,6 @@
-import type {
-  GridLayoutName,
-  LayoutName,
-} from "../../../use-layout-parameters/layout-names.types";
+import { getDefaultLayout } from "../../../use-layout-parameters/layout-names.utilities";
+
+import type { GridLayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { UseLayoutNamesResult } from "./use-layout-names.types";
 import type { CalendarView } from "@codebase/presentation";
 
@@ -24,14 +23,6 @@ export function useLayoutNames(): UseLayoutNamesResult {
 }
 
 // 🔏 Private Functions
-
-/**
- * The layout to show when the link names none: the table, which reads at a
- * phone's width, or the whole month on anything wider.
- */
-function getDefaultLayout(isWide: boolean): LayoutName {
-  return isWide ? "month" : "table";
-}
 
 /**
  * The calendar's view for one of the app's; the table, timeline and metric layouts have none.

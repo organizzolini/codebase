@@ -1,30 +1,39 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DailyQuotaExhaustedError } from "@codebase/inference";
+import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { MODEL } from "../model/model.constants";
 
 import {
+  embedCursorSchema,
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
   embedSensesInputSchema,
-  PENDING_SENSE_IDS_SQL,
-  PENDING_SENSES_SQL,
+  PENDING_SENSES_AFTER_SQL,
 } from "./embed-senses.constants";
-import { senseDocument } from "./embed-senses.utilities";
+import {
+  assertVectorWidth,
+  senseDocument,
+  vectorLiteral,
+} from "./embed-senses.utilities";
 
 import type { Model } from "../model/model.types";
 import type {
+  BatchOptions,
   EmbedSensesInput,
   EmbedSensesSummary,
   PendingSense,
+  Tally,
 } from "./embed-senses.types";
+import type { BatchResult, BatchState } from "@codebase/inference";
 
 /**
- * Embeds each sense from `word (part of speech): gloss` into its vector column
- * with the model and dimensions it records. A sense is left alone only when
- * both match the configured ones, so a replaced model re-embeds its own rows.
+ * Embeds each sense, from its word, part of speech and gloss, as a graph run
+ * that checkpoints every batch, recording the model and dimensions.
+ *
+ * A sense is left alone only when both match the configured ones, so a replaced
+ * model re-embeds its rows.
  */
 @Injectable()
 export class EmbedSensesService {
@@ -33,6 +42,7 @@ export class EmbedSensesService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
+    private readonly graphRuns: GraphRunsService,
   ) {}
 
   // 🔐 Private Fields
@@ -53,69 +63,44 @@ export class EmbedSensesService {
     return Number(rows[0]?.count);
   }
 
-  /** Sends one batch and stores it; false when the daily quota refused it. */
-  private async embedBatch(
-    senses: PendingSense[],
-    dimensions: number,
-  ): Promise<boolean> {
-    try {
-      const { output } = await this.model.embed(
-        senses.map((sense) => senseDocument(sense)),
-        { dimensions },
-      );
+  /** Embeds the batch after the cursor and stores it, then moves the cursor to its last sense; `"done"` when nothing is left. */
+  private async embedNextBatch(
+    { budget, cursor, processed }: BatchState,
+    { batchSize, dimensions, tally }: BatchOptions,
+  ): Promise<"done" | BatchResult<BatchState>> {
+    const after =
+      cursor === null ? undefined : embedCursorSchema.parse(JSON.parse(cursor));
+    const senses = await this.dataSource.query<PendingSense[]>(
+      PENDING_SENSES_AFTER_SQL,
+      [
+        this.model.embeddingModel,
+        dimensions,
+        after?.width ?? null,
+        after?.id ?? null,
+        budget === null ? batchSize : Math.min(batchSize, budget),
+      ],
+    );
+    const last = senses.at(-1);
 
-      this.assertVectorWidth(output.vectors, dimensions);
-      await this.write(senses, output.vectors, dimensions);
-
-      return true;
-    } catch (error) {
-      if (error instanceof DailyQuotaExhaustedError) {
-        return false;
-      }
-
-      throw error;
-    }
-  }
-
-  /** Embeds the given senses batch by batch until all are done or the quota is spent. */
-  private async embedPending(
-    ids: readonly string[],
-    batchSize: number,
-    dimensions: number,
-  ): Promise<
-    Pick<EmbedSensesSummary, "batches" | "embedded" | "quotaExhausted">
-  > {
-    const total = { batches: 0, embedded: 0, quotaExhausted: false };
-
-    for (let start = 0; start < ids.length; start += batchSize) {
-      const senses = await this.dataSource.query<PendingSense[]>(
-        PENDING_SENSES_SQL,
-        [ids.slice(start, start + batchSize)],
-      );
-
-      if (!(await this.embedBatch(senses, dimensions))) {
-        return { ...total, quotaExhausted: true };
-      }
-
-      total.batches += 1;
-      total.embedded += senses.length;
+    if (last === undefined) {
+      return "done";
     }
 
-    return total;
-  }
-
-  /** The ids of the senses to embed: those lacking a current embedding, after skipping `offset` of them, up to `limit`. */
-  private async findPendingIds(
-    dimensions: number,
-    offset: number,
-    limit: number | undefined,
-  ): Promise<string[]> {
-    const rows = await this.dataSource.query<{ id: string }[]>(
-      PENDING_SENSE_IDS_SQL,
-      [this.model.embeddingModel, dimensions, offset, limit ?? null],
+    const { output } = await this.model.embed(
+      senses.map((sense) => senseDocument(sense)),
+      { dimensions },
     );
 
-    return rows.map(({ id }) => id);
+    assertVectorWidth(output.vectors, dimensions);
+    await this.write(senses, output.vectors, dimensions);
+
+    tally.batches += 1;
+    tally.embedded += senses.length;
+
+    return {
+      cursor: JSON.stringify({ id: last.id, width: last.width }),
+      processed: processed + senses.length,
+    };
   }
 
   /** Stores one batch's vectors and what produced them, in a single statement. */
@@ -133,7 +118,7 @@ export class EmbedSensesService {
         where senses.id = v.id`,
       [
         senses.map(({ id }) => id),
-        vectors.map((vector) => this.vectorLiteral(vector)),
+        vectors.map((vector) => vectorLiteral(vector)),
         dimensions,
         this.model.embeddingModel,
         this.model.embeddingVersion,
@@ -143,21 +128,12 @@ export class EmbedSensesService {
 
   // 🌎 Public Methods
 
-  /** Throws unless every vector fits `width`, so nothing half-fitting is stored. */
-  assertVectorWidth(
-    vectors: readonly (readonly number[])[],
-    width: number,
-  ): void {
-    for (const vector of vectors) {
-      if (vector.length !== width) {
-        throw new EmbeddingWidthError(vector.length);
-      }
-    }
-  }
-
-  /** Embeds a slice of the pending senses in batches, each written before the next; a spent quota sets `quotaExhausted`. */
+  /**
+   * Embeds up to `limit` senses per call; a spent quota or budget leaves the
+   * run unfinished for the next call to resume.
+   */
   async embedSenses(input: EmbedSensesInput = {}): Promise<EmbedSensesSummary> {
-    const { batchSize, dimensions, limit, offset } =
+    const { batchSize, dimensions, limit } =
       embedSensesInputSchema.parse(input);
 
     if (dimensions !== EMBEDDING_COLUMN_WIDTH) {
@@ -165,20 +141,30 @@ export class EmbedSensesService {
     }
 
     const skipped = await this.countUpToDate(dimensions);
-    const ids = await this.findPendingIds(dimensions, offset, limit);
-    const progress = await this.embedPending(ids, batchSize, dimensions);
+    const tally: Tally = { batches: 0, embedded: 0 };
+    const graph = await this.graphRuns.batchLoop<BatchState>({
+      nextBatch: async (state) =>
+        this.embedNextBatch(state, { batchSize, dimensions, tally }),
+    });
+    const outcome = await this.graphRuns.run(
+      graph,
+      {
+        arguments: { dimensions, model: this.model.embeddingModel },
+        command: "embed",
+      },
+      { budget: limit ?? null, initial: { cursor: null, processed: 0 } },
+    );
 
     return {
-      ...progress,
+      batches: tally.batches,
       dimensions,
+      embedded: tally.embedded,
+      finished: outcome.finished,
       model: this.model.embeddingModel,
+      quotaExhausted: outcome.stoppedBy === "quota",
+      resumed: outcome.resumed,
       skipped,
       version: this.model.embeddingVersion,
     };
-  }
-
-  /** A vector as the text Postgres reads into a `halfvec`. */
-  vectorLiteral(vector: readonly number[]): string {
-    return `[${vector.join(",")}]`;
   }
 }

@@ -1,9 +1,10 @@
-import { glob, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -11,6 +12,8 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
+import { seedReading, seedSurvey } from "../../../testing/coinages";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
@@ -19,9 +22,7 @@ import { MorphemizeService } from "../core/modules/morphemize/morphemize.service
 import { DiscoverAffixesModule } from "./discover-affixes.module";
 import { DiscoverAffixesService } from "./discover-affixes.service";
 
-import type { LineChunks } from "../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { MigrationInterface } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -74,7 +75,7 @@ describe(DiscoverAffixesService, () => {
   }
 
   /** A stream of `lines`. */
-  function streamOf(lines: string[]): LineChunks {
+  function streamOf(lines: string[]): Readable {
     return Readable.from(lines.map((line) => `${line}\n`));
   }
 
@@ -87,21 +88,35 @@ describe(DiscoverAffixesService, () => {
     );
   }
 
-  /** Every affix, every column, in a stable order. */
-  async function affixRows(): Promise<unknown[]> {
-    return database.dataSource.query(
-      "select * from affixes order by language, kind, form",
+  /** Runs morphemize over the stated-splits fixture. */
+  async function morphemizeStated(): Promise<void> {
+    await morphemize.morphemizeFile(
+      await writeStreamFile(
+        streamOf(await readLines("morphemization-lexicon.jsonl")),
+        "jsonl",
+      ),
     );
   }
 
-  /** Every link, with its word and affix named, every column, in a stable order. */
-  async function linkRows(): Promise<unknown[]> {
+  /** Every affix morpheme, every column, in a stable order. */
+  async function affixRows(): Promise<unknown[]> {
     return database.dataSource.query(
-      `select wa.*, w.lemma, a.form, a.kind
-         from word_affixes wa
-         join words w on w.id = wa.word_id
-         join affixes a on a.id = wa.affix_id
-        order by w.lemma, w.part_of_speech, a.kind, a.form`,
+      `select * from morphemes where kind in ('prefix', 'suffix')
+        order by language, kind, form`,
+    );
+  }
+
+  /** Every split on an affix, with its word and morphemes named, every column, in a stable order. */
+  async function splitRows(): Promise<unknown[]> {
+    return database.dataSource.query(
+      `select wm.*, w.lemma, m.form, m.kind
+         from word_morphemes wm
+         join words w on w.id = wm.word_id
+         join morphemes m on m.id = wm.morpheme_id
+        where wm.split in (
+          select x.split from word_morphemes x join morphemes a on a.id = x.morpheme_id
+           where x.word_id = wm.word_id and a.kind in ('prefix', 'suffix'))
+        order by w.lemma, w.part_of_speech, wm.split, wm.position`,
     );
   }
 
@@ -112,57 +127,48 @@ describe(DiscoverAffixesService, () => {
     language = "en",
   ): Promise<(AffixRow & { id: string }) | undefined> {
     const rows = await database.dataSource.query<(AffixRow & { id: string })[]>(
-      `select id, language, form, kind, word_count::int as word_count, attested
-         from affixes where language = $1 and form = $2 and kind::text = $3`,
+      `select id, language, form, kind, word_count::int as word_count,
+              in_wiktionary as attested
+         from morphemes where language = $1 and form = $2 and kind::text = $3`,
       [language, form, kind],
     );
 
     return rows[0];
   }
 
-  /** The stem links of one affix as `[lemma, stem, stem word's lemma]`, ordered by lemma. */
+  /** The discovered splits of one affix as `[lemma, root]`, ordered by lemma. */
   async function stemsOf(
     form: string,
     kind: string,
-  ): Promise<[string, string, null | string][]> {
+  ): Promise<[string, string][]> {
     const rows = await database.dataSource.query<
-      { lemma: string; stem: string; stem_lemma: null | string }[]
+      { lemma: string; stem: string }[]
     >(
-      `select w.lemma, wa.stem, s.lemma as stem_lemma
-         from word_affixes wa
-         join affixes a on a.id = wa.affix_id
+      `select w.lemma, r.form as stem
+         from word_morphemes wa
+         join morphemes a on a.id = wa.morpheme_id
          join words w on w.id = wa.word_id
-         left join words s on s.id = wa.stem_word_id
+         join word_morphemes wr on wr.word_id = wa.word_id and wr.split = wa.split
+         join morphemes r on r.id = wr.morpheme_id and r.kind = 'root'
         where a.form = $1 and a.kind::text = $2
         order by w.lemma, w.part_of_speech`,
       [form, kind],
     );
 
-    return rows.map(({ lemma, stem, stem_lemma }) => [lemma, stem, stem_lemma]);
+    return rows.map(({ lemma, stem }) => [lemma, stem]);
   }
 
-  /** The migration that moves affix parts onto affixes, loaded from its file. */
-  async function partsMigration(): Promise<MigrationInterface> {
-    const [pattern] = SEMPIENTOR_DATABASE_MIGRATIONS;
-    const files: string[] = [];
+  /** How many rows a query counts. */
+  async function countOf(
+    sql: string,
+    parameters: unknown[] = [],
+  ): Promise<number> {
+    const rows = await database.dataSource.query<{ count: string }[]>(
+      sql,
+      parameters,
+    );
 
-    for await (const found of glob(
-      pattern.replace("*-migration", "1797244800321-migration"),
-    )) {
-      files.push(found);
-    }
-
-    const [file] = files;
-
-    if (file === undefined) {
-      throw new Error(`No migration file matches ${pattern}`);
-    }
-
-    const { Migration1797244800321 } = (await import(file)) as {
-      Migration1797244800321: new () => MigrationInterface;
-    };
-
-    return new Migration1797244800321();
+    return Number(rows[0]?.count);
   }
 
   beforeAll(async () => {
@@ -170,7 +176,12 @@ describe(DiscoverAffixesService, () => {
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule, MorphemizeModule, DiscoverAffixesModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+        MorphemizeModule,
+        DiscoverAffixesModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -186,13 +197,14 @@ describe(DiscoverAffixesService, () => {
     const lines = files.flat();
 
     await database.dataSource.query(
-      "truncate table surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+      "truncate table surveys, morphemes, senses, pronunciations, words cascade",
     );
-    await lexicon.ingest({ identity: "lexicon", stream: streamOf(lines) });
+    await lexicon.ingestFile(await writeStreamFile(streamOf(lines), "jsonl"));
     await addWords(ADDED_WORDS);
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -201,75 +213,60 @@ describe(DiscoverAffixesService, () => {
 
     const first = await discover.discoverAffixes();
     const affixes = await affixRows();
-    const links = await linkRows();
+    const splits = await splitRows();
     const second = await discover.discoverAffixes();
 
     expect(first.affixes).toBeGreaterThan(0);
     expect(second).toStrictEqual(first);
     await expect(affixRows()).resolves.toStrictEqual(affixes);
-    await expect(linkRows()).resolves.toStrictEqual(links);
+    await expect(splitRows()).resolves.toStrictEqual(splits);
   });
 
-  it("records -tion and -etry with the words that share them", async () => {
+  it("records -ness with the words that split on it, each with its root", async () => {
     expect.hasAssertions();
 
     await discover.discoverAffixes();
 
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      word_count: 4,
+    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
+      word_count: 2,
     });
-    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
-      word_count: 3,
-    });
-    await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual(
-      ["geometry", "poetry", "symmetry"].map((word) => [
-        word,
-        word.slice(0, -4),
-        null,
-      ]),
-    );
-  });
-
-  it("counts a lemma once however many entries spell it, and links each entry", async () => {
-    expect.hasAssertions();
-
-    await discover.discoverAffixes();
-
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      word_count: 8,
-    });
-    await expect(stemsOf("un", "prefix")).resolves.toHaveLength(10);
-  });
-
-  it("links a word to the word spelled as its stem, and to none when no word is", async () => {
-    expect.hasAssertions();
-
-    await discover.discoverAffixes();
-
     await expect(stemsOf("ness", "suffix")).resolves.toStrictEqual([
-      ["darkness", "dark", "dark"],
-      ["happiness", "happiness".slice(0, -4), null],
-      ["kindness", "kind", "kind"],
-    ]);
-    await expect(stemsOf("un", "prefix")).resolves.toContainEqual([
-      "unwrap",
-      "wrap",
-      "wrap",
+      ["darkness", "dark"],
+      ["kindness", "kind"],
     ]);
   });
 
-  it("strips letters only, so a silent-e stem is left without a stem word", async () => {
+  it("splits a word only where the rest is a word, so -etry has no split", async () => {
     expect.hasAssertions();
 
-    await addWords(["baker", "bake"]);
     await discover.discoverAffixes();
 
-    // `baker` leaves `bak`, not `bake`, so no stem word is linked: a known recall gap.
-    await expect(stemsOf("er", "suffix")).resolves.toContainEqual([
-      "baker",
-      "bak",
-      null,
-    ]);
+    await expect(affixOf("etry", "suffix")).resolves.toBeUndefined();
+    await expect(affixOf("tion", "suffix")).resolves.toBeUndefined();
+  });
+
+  it("counts a lemma once however many entries spell it", async () => {
+    expect.hasAssertions();
+
+    await discover.discoverAffixes();
+
+    const un = await affixOf("un", "prefix");
+    const stems = await stemsOf("un", "prefix");
+
+    expect(un?.word_count).toBe(new Set(stems.map(([lemma]) => lemma)).size);
+    expect(stems).toContainEqual(["unwrap", "wrap"]);
+  });
+
+  it("links a root to the word spelled as it", async () => {
+    expect.hasAssertions();
+
+    await discover.discoverAffixes();
+
+    await expect(
+      database.dataSource.query(
+        `select 1 from morphemes where kind = 'root' and word_id is null`,
+      ),
+    ).resolves.toStrictEqual([]);
   });
 
   it("scans only single-token lowercase words of letters", async () => {
@@ -278,17 +275,14 @@ describe(DiscoverAffixesService, () => {
     await addWords(["Nation", "sea-station", "ice station", "tion9"]);
     await discover.discoverAffixes();
 
-    const forms = await database.dataSource.query<{ form: string }[]>(
-      "select form from affixes where form !~ '^[a-z]+$'",
-    );
-
-    expect(forms).toStrictEqual([]);
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      word_count: 4,
-    });
+    await expect(
+      database.dataSource.query(
+        "select form from morphemes where form !~ '^[a-z]+$'",
+      ),
+    ).resolves.toStrictEqual([]);
   });
 
-  it("marks an affix attested when Wiktionary has an entry for it, and not otherwise", async () => {
+  it("marks an affix stated when Wiktionary has an entry for it, and not otherwise", async () => {
     expect.hasAssertions();
 
     await discover.discoverAffixes();
@@ -296,320 +290,175 @@ describe(DiscoverAffixesService, () => {
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
     });
-    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
-      attested: false,
-    });
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      attested: false,
-    });
-  });
-
-  it("marks an affix attested when a morphemization part declares it, and flips it back when none does", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.query(
-      "delete from words where part_of_speech in ('prefix', 'suffix')",
-    );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
-    await database.dataSource.query("update affixes set attested = false");
-    await discover.discoverAffixes();
-
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      attested: true,
-    });
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      attested: false,
-    });
-
-    await database.dataSource.query(
-      `delete from morphemization_parts p using affixes a
-        where a.id = p.affix_id and a.form = 'un'`,
-    );
-    await discover.discoverAffixes();
-
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      attested: false,
-    });
-  });
-
-  it("does not read the morphemes for an affix, so a prefix or suffix morpheme attests nothing", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.query(
-      "delete from words where part_of_speech in ('prefix', 'suffix')",
-    );
-    await database.dataSource.query(
-      `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
-    );
-    await discover.discoverAffixes();
-
     await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
       attested: false,
     });
   });
 
-  it("keeps the id of an affix that already exists and takes over its count and attestation", async () => {
+  it("marks an affix stated when a stated split names it", async () => {
     expect.hasAssertions();
 
     await database.dataSource.query(
-      `insert into affixes (language, form, kind, attested, word_count)
-       values ('en', 'etry', 'suffix', true, 99)`,
+      "delete from words where part_of_speech in ('prefix', 'suffix')",
     );
-
-    const before = await affixOf("etry", "suffix");
-
+    await morphemizeStated();
     await discover.discoverAffixes();
 
-    await expect(affixOf("etry", "suffix")).resolves.toStrictEqual({
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      attested: true,
+    });
+    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
       attested: false,
-      form: "etry",
-      id: before?.id,
-      kind: "suffix",
-      language: "en",
-      word_count: 3,
     });
   });
 
-  it("drops the affixes and links that no longer meet a raised minimum", async () => {
+  it("keeps the id of an affix that already exists and takes over its count", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.query(
+      `insert into morphemes (language, form, kind, in_wiktionary, word_count)
+       values ('en', 'ness', 'suffix', false, 99)`,
+    );
+
+    const before = await affixOf("ness", "suffix");
+
+    await discover.discoverAffixes();
+
+    await expect(affixOf("ness", "suffix")).resolves.toStrictEqual({
+      attested: false,
+      form: "ness",
+      id: before?.id,
+      kind: "suffix",
+      language: "en",
+      word_count: 2,
+    });
+  });
+
+  it("drops the undeclared affixes and splits that no longer meet a raised minimum", async () => {
     expect.hasAssertions();
 
     await discover.discoverAffixes();
 
-    const tion = await affixOf("tion", "suffix");
+    const un = await affixOf("un", "prefix");
 
-    await discover.discoverAffixes({ minimumWords: 4 });
+    await discover.discoverAffixes({ minimumWords: 3 });
 
-    await expect(affixOf("etry", "suffix")).resolves.toBeUndefined();
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      id: tion?.id,
-      word_count: 4,
+    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
+    await expect(stemsOf("ness", "suffix")).resolves.toStrictEqual([]);
+    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
+      id: un?.id,
     });
-    await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual([]);
-
-    const thin = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from affixes where word_count < 4",
-    );
-
-    expect(Number(thin[0]?.count)).toBe(0);
+    await expect(
+      countOf(
+        `select count(*) from morphemes
+          where kind in ('prefix', 'suffix') and not in_wiktionary and word_count < 3`,
+      ),
+    ).resolves.toBe(0);
   });
 
   it("honours the minimum affix length", async () => {
     expect.hasAssertions();
 
-    await discover.discoverAffixes({ minimumAffixLength: 4 });
+    await discover.discoverAffixes({ minimumAffixLength: 5 });
 
-    const short = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from affixes where length(form) < 4",
-    );
-
-    expect(Number(short[0]?.count)).toBe(0);
-    await expect(affixOf("tion", "suffix")).resolves.toMatchObject({
-      word_count: 4,
-    });
-    await expect(affixOf("un", "prefix")).resolves.toBeUndefined();
+    await expect(
+      countOf(
+        `select count(*) from morphemes
+          where kind in ('prefix', 'suffix') and not in_wiktionary and length(form) < 5`,
+      ),
+    ).resolves.toBe(0);
+    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
   });
 
-  it("honours the minimum stem length, recounting the words an affix leaves too short a stem", async () => {
+  it("honours the minimum stem length", async () => {
     expect.hasAssertions();
 
-    await discover.discoverAffixes();
-    await discover.discoverAffixes({ minimumStemLength: 3 });
+    await discover.discoverAffixes({ minimumStemLength: 5 });
 
-    await expect(affixOf("tion", "suffix")).resolves.toBeUndefined();
-    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
-      word_count: 2,
-    });
-    await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual(
-      ["geometry", "symmetry"].map((word) => [word, word.slice(0, -4), null]),
-    );
-
-    const short = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from word_affixes where length(stem) < 3",
-    );
-
-    expect(Number(short[0]?.count)).toBe(0);
+    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
+    await expect(
+      countOf(
+        `select count(*) from word_morphemes wm join morphemes m on m.id = wm.morpheme_id
+          where m.kind = 'root' and length(m.form) < 5 and not wm.in_wiktionary`,
+      ),
+    ).resolves.toBe(0);
   });
 
   it("scans one language and leaves another's affixes alone", async () => {
     expect.hasAssertions();
 
-    await addWords(["nation", "station", "action"], "fr");
+    await addWords(["dark", "darkness", "kind", "kindness"], "fr");
     await discover.discoverAffixes();
 
-    const english = await affixOf("tion", "suffix");
+    const english = await affixOf("ness", "suffix");
 
-    await expect(affixOf("tion", "suffix", "fr")).resolves.toBeUndefined();
+    await expect(affixOf("ness", "suffix", "fr")).resolves.toBeUndefined();
 
     await discover.discoverAffixes({ language: "fr" });
 
-    await expect(affixOf("tion", "suffix", "fr")).resolves.toMatchObject({
-      word_count: 3,
+    await expect(affixOf("ness", "suffix", "fr")).resolves.toMatchObject({
+      word_count: 2,
     });
-    await expect(affixOf("etry", "suffix", "fr")).resolves.toBeUndefined();
-    await expect(affixOf("tion", "suffix")).resolves.toStrictEqual(english);
+    await expect(affixOf("ness", "suffix")).resolves.toStrictEqual(english);
   });
 
   it("takes the place of an affix a morphemize run left, keeping its id", async () => {
     expect.hasAssertions();
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
+    await morphemizeStated();
 
-    const declared = await affixOf("un", "prefix");
+    const stated = await affixOf("un", "prefix");
 
     await discover.discoverAffixes();
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
-      id: declared?.id,
-      word_count: 8,
+      id: stated?.id,
     });
   });
 
-  it("keeps an affix that carries a sense, with its id and a recomputed count, but not its links", async () => {
+  it("keeps an affix that carries a sense, with its id and a recomputed count, but not its splits", async () => {
     expect.hasAssertions();
 
     await discover.discoverAffixes();
 
-    const etry = await affixOf("etry", "suffix");
+    const ness = await affixOf("ness", "suffix");
 
     await database.dataSource.query(
-      "insert into morpheme_senses (affix_id, position) values ($1, 0)",
-      [etry?.id],
+      "insert into morpheme_senses (morpheme_id, position, selected_parts_of_speech) values ($1, 0, '{}')",
+      [ness?.id],
     );
-    await discover.discoverAffixes({ minimumWords: 4 });
-
-    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
-      id: etry?.id,
-      word_count: 3,
-    });
-    await expect(stemsOf("etry", "suffix")).resolves.toStrictEqual([]);
-
-    const senses = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from morpheme_senses where affix_id = $1",
-      [etry?.id],
-    );
-
-    expect(Number(senses[0]?.count)).toBe(1);
-    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
-  });
-
-  it("keeps an affix a candidate was composed from, so a survey's parts never lose it", async () => {
-    expect.hasAssertions();
-
-    await discover.discoverAffixes();
-
-    const etry = await affixOf("etry", "suffix");
-
-    await database.dataSource.query(
-      "insert into surveys (kind, parameters) values ('morphological', '{}')",
-    );
-    await database.dataSource.query(
-      "insert into candidates (survey_id, form) select id, 'unkind' from surveys",
-    );
-    await database.dataSource.query(
-      "insert into candidate_parts (candidate_id, affix_id, position) select id, $1, 0 from candidates",
-      [etry?.id],
-    );
-    await discover.discoverAffixes({ minimumWords: 4 });
-
-    await expect(affixOf("etry", "suffix")).resolves.toMatchObject({
-      id: etry?.id,
-    });
-    await expect(affixOf("ness", "suffix")).resolves.toBeUndefined();
-  });
-
-  it("keeps an affix a part declared attested through the parts migration, then lets discovery recompute it", async () => {
-    expect.hasAssertions();
-
-    const migration = await partsMigration();
-
-    await database.dataSource.query(
-      "delete from words where part_of_speech in ('prefix', 'suffix')",
-    );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(await readLines("morphemization-lexicon.jsonl")),
-    });
-
-    const runner = database.dataSource.createQueryRunner();
-
-    await runner.connect();
-
-    try {
-      await migration.down(runner);
-      await runner.query(
-        `insert into morphemes (language, form, kind) values ('en', 'ness', 'suffix')`,
-      );
-      await runner.query("update affixes set attested = false");
-      await migration.up(runner);
-    } finally {
-      await runner.release();
-    }
+    await discover.discoverAffixes({ minimumWords: 3 });
 
     await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
-      attested: true,
+      id: ness?.id,
+      word_count: 0,
     });
+    await expect(stemsOf("ness", "suffix")).resolves.toStrictEqual([]);
     await expect(
-      database.dataSource.query(
-        "select 1 from morphemes where kind in ('prefix', 'suffix')",
-      ),
-    ).resolves.toStrictEqual([]);
-
-    await discover.discoverAffixes();
-
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      attested: true,
-    });
-    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
-      attested: false,
-    });
+      countOf("select count(*) from morpheme_senses where morpheme_id = $1", [
+        ness?.id,
+      ]),
+    ).resolves.toBe(1);
   });
 
-  it("keeps an affix with a part attested after the migration, then morphemize, then discover-affixes", async () => {
+  it("keeps an affix a coinage was composed from, so a survey's parts never lose it", async () => {
     expect.hasAssertions();
 
-    const migration = await partsMigration();
-    const lines = await readLines("morphemization-lexicon.jsonl");
-
-    await database.dataSource.query(
-      "delete from words where part_of_speech in ('prefix', 'suffix')",
-    );
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
-
-    const runner = database.dataSource.createQueryRunner();
-
-    await runner.connect();
-
-    try {
-      await migration.down(runner);
-      await runner.query("update affixes set attested = false");
-      await migration.up(runner);
-    } finally {
-      await runner.release();
-    }
-
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      attested: true,
-    });
-
-    // The regeneration order the migration names: morphemize, then discover-affixes.
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
     await discover.discoverAffixes();
 
-    await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      attested: true,
+    const ness = await affixOf("ness", "suffix");
+    const surveyId = await seedSurvey(database.dataSource, "discover");
+
+    await seedReading(database.dataSource, {
+      form: "darkness",
+      parts: [{ morphemeId: ness?.id ?? "" }],
+      surveyId,
+    });
+    await discover.discoverAffixes({ minimumWords: 3 });
+
+    await expect(affixOf("ness", "suffix")).resolves.toMatchObject({
+      id: ness?.id,
     });
   });
 
@@ -618,25 +467,23 @@ describe(DiscoverAffixesService, () => {
 
     const lines = await readLines("morphemization-lexicon.jsonl");
 
-    await morphemize.morphemize({
-      identity: "lexicon",
-      stream: streamOf(lines),
-    });
+    await morphemizeStated();
 
-    const declared = await affixOf("un", "prefix");
+    const stated = await affixOf("un", "prefix");
 
     await discover.discoverAffixes({ minimumWords: 100 });
 
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
       attested: true,
-      id: declared?.id,
+      id: stated?.id,
     });
-    await expect(stemsOf("un", "prefix")).resolves.toStrictEqual([]);
     await expect(
-      morphemize.morphemize({ identity: "again", stream: streamOf(lines) }),
+      morphemize.morphemizeFile(
+        await writeStreamFile(streamOf(lines), "jsonl"),
+      ),
     ).resolves.toMatchObject({ decomposed: expect.any(Number) as number });
     await expect(affixOf("un", "prefix")).resolves.toMatchObject({
-      id: declared?.id,
+      id: stated?.id,
     });
   });
 
@@ -658,7 +505,7 @@ describe(DiscoverAffixesService, () => {
     });
   });
 
-  it("reports the ten affixes with the most words, each with its kind, count and attestation", async () => {
+  it("reports the affixes with the most words, each with its kind, count and attestation", async () => {
     expect.hasAssertions();
 
     const { topAffixes } = await discover.discoverAffixes();
@@ -670,24 +517,28 @@ describe(DiscoverAffixesService, () => {
         wordCount: number;
       }[]
     >(
-      `select form, kind::text as kind, word_count::int as "wordCount", attested
-         from affixes where language = 'en'
+      `select form, kind::text as kind, word_count::int as "wordCount",
+              in_wiktionary as attested
+         from morphemes where language = 'en' and kind in ('prefix', 'suffix')
         order by word_count desc, form, kind limit 10`,
     );
 
-    expect(topAffixes).toHaveLength(10);
+    expect(topAffixes.length).toBeGreaterThan(0);
+    expect(topAffixes).toHaveLength(expected.length);
     expect(topAffixes).toStrictEqual(expected);
   });
 
-  it("reports each chunk of links and commits the affixes before them, so a rerun heals an interrupted run", async () => {
+  it("reports each chunk of splits and commits the affixes before them, so a rerun heals an interrupted run", async () => {
     expect.hasAssertions();
 
     await discover.discoverAffixes();
 
-    const complete = await linkRows();
+    const complete = await splitRows();
     const chunks: string[] = [];
 
-    await database.dataSource.query("delete from word_affixes");
+    await database.dataSource.query(
+      "delete from word_morphemes where not in_wiktionary",
+    );
 
     let seen = 0;
 
@@ -695,26 +546,24 @@ describe(DiscoverAffixesService, () => {
       discover.discoverAffixes({}, () => {
         seen += 1;
 
-        if (seen === 3) {
+        if (seen === 2) {
           throw new Error("interrupted");
         }
       }),
     ).rejects.toThrow("interrupted");
 
-    const interrupted = await database.dataSource.query<{ count: string }[]>(
-      "select count(*) from word_affixes",
-    );
+    const interrupted = await countOf("select count(*) from word_morphemes");
 
-    expect(Number(interrupted[0]?.count)).toBeGreaterThan(0);
-    expect(Number(interrupted[0]?.count)).toBeLessThan(complete.length);
+    expect(interrupted).toBeGreaterThan(0);
+    expect(interrupted).toBeLessThan(complete.length);
 
     await discover.discoverAffixes({}, ({ kind, letter }) => {
       chunks.push(`${kind}:${letter}`);
     });
 
     expect(chunks).toContain("prefix:u");
-    expect(chunks).toContain("suffix:n");
-    await expect(linkRows()).resolves.toHaveLength(complete.length);
+    expect(chunks).toContain("suffix:s");
+    await expect(splitRows()).resolves.toHaveLength(complete.length);
   });
 
   it("refuses a minimum that is not a positive whole number", async () => {

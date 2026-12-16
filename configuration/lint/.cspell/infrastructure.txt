@@ -105,9 +105,11 @@ readyz
 recordset
 regclass
 regconfig
+reltuples
 resolv
 retag
 rhysd
+ryuk
 schemaname
 SEARCHPATH
 seccomp

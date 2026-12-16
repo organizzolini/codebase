@@ -2,10 +2,10 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { SenseNotEmbeddedError } from "../../../../../compose-candidates/modules/similar-senses/similar-senses.constants";
-import { SimilarSensesService } from "../../../../../compose-candidates/modules/similar-senses/similar-senses.service";
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../embed-senses/embed-senses.constants";
 import { MODEL } from "../../../../../model/model.constants";
+import { SenseNotEmbeddedError } from "../../../../../similar-senses/similar-senses.constants";
+import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
 
 import {
   AmbiguousSenseError,

@@ -14,6 +14,7 @@ import { MeasureRegistryService } from "./modules/measures/modules/measure-regis
 import { MetricsRowsService } from "./modules/metrics-rows/metrics-rows.service";
 import { MetricsTreeService } from "./modules/metrics-tree/metrics-tree.service";
 
+import type { DateRange } from "../filtering/filtering.types";
 import type {
   MeasuredMetrics,
   MetricsQuery,
@@ -23,6 +24,7 @@ import type {
   CatalogMetric,
   MetricCatalog,
 } from "./modules/measures/measures.types";
+import type { MeasuredSpan } from "./modules/measures/modules/measure-registry/measure-registry.types";
 import type {
   MetricsMeasurer,
   MetricsRows,
@@ -61,6 +63,43 @@ export class MetricsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * The instants of a group's days in the zone, never outside the span measured.
+   */
+  private clipDays(
+    days: DateRange,
+    options: Readonly<{
+      span: MetricsSpan;
+      spans: Map<string, MeasuredSpan>;
+      timezone: string;
+    }>,
+  ): MeasuredSpan {
+    const { span, spans, timezone } = options;
+    const id = days.join("/");
+    const known = spans.get(id);
+
+    if (known !== undefined) {
+      return known;
+    }
+
+    const start = Math.max(
+      span.start,
+      this.rowsService.readZonedStart(days[0], timezone),
+    );
+    const end = Math.min(
+      span.end,
+      this.rowsService.readZonedStart(
+        this.rowsService.shiftDay(days[1], 1),
+        timezone,
+      ),
+    );
+    const clipped = { end: Math.max(start, end), start };
+
+    spans.set(id, clipped);
+
+    return clipped;
+  }
 
   /**
    * Measures a span in the database from the facts when they answer the query: whole days, a filter of only the date rule, and at most one calendar field to group by. Null when they do not.
@@ -122,9 +161,10 @@ export class MetricsService {
       names: ReadonlyMap<string, string>;
       slot: number;
       span: MetricsSpan;
+      timezone: string;
     }>,
   ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
-    const { catalog, metrics, names, slot, span } = options;
+    const { catalog, metrics, names, slot, span, timezone } = options;
     const measured = await this.measureFacts(query, options);
 
     if (measured !== null) {
@@ -136,12 +176,18 @@ export class MetricsService {
       this.filteringService.moveDateRange(query.filter, span.dates),
       { grouping: query.grouping, index: query.index },
     );
-    const measure: MetricsMeasurer = (group) =>
+    // A grouping can repeat one day under many tags, so each is converted once.
+    const spans = new Map<string, MeasuredSpan>();
+    const measure: MetricsMeasurer = (group, days) =>
       metrics.map((metric) =>
         this.registry.evaluate(metric.expression, catalog, (each) =>
           this.registry.aggregate(each, group, {
             index: query.index,
-            span: { end: span.end, start: span.start },
+            isPeriod: days !== undefined,
+            span:
+              days === undefined
+                ? { end: span.end, start: span.start }
+                : this.clipDays(days, { span, spans, timezone }),
             tagRoot: query.tagRoot,
           }),
         ),
@@ -194,7 +240,7 @@ export class MetricsService {
     const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const { spans, timezone } = await this.resolveSpans(query);
     const names = this.tagsService.nameTags(query.index);
-    const options = { catalog, metrics, names };
+    const options = { catalog, metrics, names, timezone };
     const current = await this.measureSpan(query, {
       ...options,
       slot: 0,

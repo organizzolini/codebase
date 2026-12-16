@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SimilarSensesService } from "../../../compose-candidates/modules/similar-senses/similar-senses.service";
+import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 
 import { ProbePointsService } from "./modules/probe-points/probe-points.service";
 import { ReduceDomainService } from "./reduce-domain.service";

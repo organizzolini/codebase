@@ -1,6 +1,6 @@
 # coinagerie-nx
 
-Nx plugin that infers a coinagerie check target for every project with a coinagerie configuration. It depends on `@coinagerie/configuration`.
+Nx plugin that infers a coinagerie check target for every project with a coinagerie configuration. It depends on `@coinagerie/input`.
 
 ## Modules
 

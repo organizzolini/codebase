@@ -3,14 +3,13 @@ import path from "node:path";
 import { Readable } from "node:stream";
 
 import { ClusterAffixSensesService } from "../src/modules/cluster-affix-senses/cluster-affix-senses.service";
-import { ComposeCandidatesService } from "../src/modules/compose-candidates/compose-candidates.service";
-import { AssayCandidatesService } from "../src/modules/compose-candidates/modules/assay-survey/modules/assay-candidates/assay-candidates.service";
-import { ModelVerdictsService } from "../src/modules/compose-candidates/modules/block-meaning/modules/model-verdicts/model-verdicts.service";
+import { ComposeCoinagesService } from "../src/modules/cluster-affix-senses/modules/compose-coinages/compose-coinages.service";
 import { IngestionService } from "../src/modules/core/modules/ingestion/ingestion.service";
 import { MorphemizeService } from "../src/modules/core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesService } from "../src/modules/discover-affixes/discover-affixes.service";
+import { vectorLiteral } from "../src/modules/embed-senses/embed-senses.utilities";
 
-import { vectorLiteral } from "./seeded-vectors";
+import { writeStreamFile } from "./line-files";
 
 import type { DataSource } from "@codebase/sempientor-db";
 import type { Type } from "@nestjs/common";
@@ -50,30 +49,6 @@ export async function addSingWord(dataSource: DataSource): Promise<void> {
   );
 }
 
-/** Records a passing meaning verdict from a model for the candidate spelled `form`. */
-export async function judgePassed(
-  database: ReviewDatabase,
-  form: string,
-): Promise<void> {
-  const [row] = await database.dataSource.query<{ id: string }[]>(
-    "select id from candidates where form = $1",
-    [form],
-  );
-
-  await database.module.get(ModelVerdictsService).recordVerdicts({
-    assay: "meaning",
-    judgments: [
-      {
-        candidateId: row?.id ?? "",
-        input: `Does ${form} carry its meaning?`,
-        verdict: "passed",
-      },
-    ],
-    model: "judge",
-    modelVersion: "1",
-  });
-}
-
 /** The review text with `form`'s decision and definition set, as a person marks it up. */
 export function markReview(
   text: string,
@@ -99,14 +74,14 @@ export function markReview(
 }
 
 /**
- * Rebuilds the fixture survey through the real services, leaving five
- * candidates that pass both deterministic assays. Returns the survey's id.
+ * Rebuilds the fixture survey through the real services, leaving its
+ * readings composed. Returns the survey's id.
  */
 export async function seedReviewSurvey(
   database: ReviewDatabase,
 ): Promise<string> {
   await database.dataSource.query(
-    "truncate table review_decisions, coinages, surveys, ingestion_checkpoints, affixes, morphemes, senses, pronunciations, words cascade",
+    "truncate table coinages, surveys, morphemes, senses, pronunciations, words cascade",
   );
 
   const bases = await readFile(BASES_FIXTURE, "utf8");
@@ -118,10 +93,10 @@ export async function seedReviewSurvey(
 
   await database.module
     .get(IngestionService)
-    .ingest({ identity: "lexicon", stream: everything });
+    .ingestFile(await writeStreamFile(everything, "jsonl"));
   await database.module
     .get(MorphemizeService)
-    .morphemize({ identity: "lexicon", stream: words });
+    .morphemizeFile(await writeStreamFile(words, "jsonl"));
   await addSingWord(database.dataSource);
   await database.module.get(DiscoverAffixesService).discoverAffixes();
 
@@ -145,23 +120,8 @@ export async function seedReviewSurvey(
     .clusterAffixSenses({ embeddingModel: MODEL, minimumWords: 1 });
 
   const composed = await database.module
-    .get(ComposeCandidatesService)
-    .composeCandidates();
-  const assays = database.module.get(AssayCandidatesService);
-
-  await assays.assayFormBlocking(composed.surveyId);
-
-  const passed = await database.dataSource.query<{ id: string }[]>(
-    "select id from candidates where form_verdict = 'passed' order by form",
-  );
-
-  await assays.recordVerdicts({
-    assay: "attestation",
-    verdicts: passed.map(({ id }) => ({
-      candidateId: id,
-      verdict: "passed" as const,
-    })),
-  });
+    .get(ComposeCoinagesService)
+    .composeCoinages();
 
   return composed.surveyId;
 }

@@ -5,21 +5,20 @@
   },
   "description": "",
   "devDependencies": {
-    "@callidescope/configuration": "workspace:*",
+    "@callidescope/interface": "workspace:*",
     "@callidescope/nx": "workspace:*",
     "@codebase/configuration": "workspace:*",
     "@codebase/observability": "workspace:*",
-    "@codependix/configuration": "workspace:*",
+    "@codependix/interface": "workspace:*",
     "@codependix/nx": "workspace:*",
-    "@codometer/configuration": "workspace:*",
+    "@codometer/interface": "workspace:*",
     "@codometer/nx": "workspace:*",
-    "@coinagerie/configuration": "workspace:*",
-    "@coinagerie/languages": "workspace:*",
+    "@coinagerie/interface": "workspace:*",
     "@coinagerie/nx": "workspace:*",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@conformetry/cli": "workspace:*",
-    "@conformetry/configuration": "workspace:*",
+    "@conformetry/interface": "workspace:*",
     "@conformetry/nx": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@nx/eslint": "catalog:",
@@ -112,5 +111,5 @@
     ]
   },
   "type": "module",
-  "version": "6.42.2"
+  "version": "7.0.0"
 }

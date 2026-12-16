@@ -36,17 +36,20 @@ export const surveySemanticInputSchema = reduceDomainInputSchema.extend({
   limit: z.int().min(1).max(MAXIMUM_LIMIT).default(DEFAULT_LIMIT),
 });
 
-// $1 is the survey, $2 the forms, $3 their ranks, $4 their occupied neighbors and $5 their cells as JSON; a cell already recorded stays as it was.
-/** Records the cell of each candidate that has none. */
-export const SEMANTIC_CELLS_SQL = `
-  insert into semantic_cells (candidate_id, rank, occupied_neighbors, cell)
-  select c.id, x.rank, x.occupied_neighbors, x.cell::jsonb
-    from unnest($2::text[], $3::smallint[], $4::smallint[], $5::text[])
-           as x (form, rank, occupied_neighbors, cell)
-    join candidates c on c.survey_id = $1 and c.form = x.form
-  on conflict on constraint semantic_cells_candidate do nothing`;
+// $1 is the survey; its recorded cells are compared by label, which the bounds spell.
+/** The cells the survey already holds. */
+export const RECORDED_CELLS_SQL = `
+  select cell from semantic_gaps where survey_id = $1`;
+
+// $1 is the survey, $2 the cells as JSON, $3 their ranks and $4 their occupied neighbors, position by position.
+/** Adds the cell rows the survey lacks. */
+export const SEMANTIC_GAPS_SQL = `
+  insert into semantic_gaps (survey_id, cell, rank, occupied_neighbors)
+  select $1, x.cell::jsonb, x.rank, x.occupied_neighbors
+    from unnest($2::text[], $3::smallint[], $4::smallint[])
+      as x (cell, rank, occupied_neighbors)`;
 
 // $1 is the survey.
-/** Counts the candidates the survey holds. */
-export const CANDIDATE_COUNT_SQL = `
-  select count(*)::int as count from candidates where survey_id = $1`;
+/** Counts the cells the survey holds. */
+export const GAP_COUNT_SQL = `
+  select count(*)::int as count from semantic_gaps where survey_id = $1`;

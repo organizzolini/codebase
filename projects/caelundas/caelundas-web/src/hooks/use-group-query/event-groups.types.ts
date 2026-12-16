@@ -12,19 +12,24 @@ import type { ReactNode } from "react";
 // 🏷️ Types
 
 /**
- * The event time a derived field reads.
+ * A period a During group covers, the only periods a span has.
  */
-export type DerivedEdge = "end" | "start";
+export type CoveredPeriod = "day" | "month" | "week" | "year";
 
 /**
- * A derived field: a period of an event's start or end.
+ * An event time a derived field reads: start, end or covered span.
+ */
+export type DerivedEdge = "during" | "end" | "start";
+
+/**
+ * A derived field: a period of an event's start, end or span.
  */
 export interface DerivedGroupDefinition {
   description: string;
   edge: DerivedEdge;
   icon: string;
   /**
-   * The period's id, prefixed `end-` for the end; bare for the start.
+   * The period's id, prefixed `during-` or `end-`; bare for the start.
    */
   id: string;
   /**

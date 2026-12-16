@@ -114,6 +114,15 @@ the modules, so the roots carry no `moved` blocks.
   `array[a] = array[b]`, which matches nulls, not `is not distinct from`. Read
   `explain` against a full-size local database before a large ingest or sync,
   and assert the plan's join in an integration test.
+- **Run `analyze` after a bulk insert that the same command then queries.**
+  Until Postgres next analyzes them itself, the statistics describe only the
+  earlier rows, so the planner expects about one row for a new key and picks
+  nested loops that never finish. Analyze the tables written, inside the same
+  transaction. A test proves it only when earlier rows were already analyzed,
+  since tables with no statistics plan differently.
+- **Test a migration against populated tables.** An empty database passes a
+  `set not null` or a validated check that aborts on real rows. Insert rows in
+  the old shape, migrate, then assert what was kept, moved, and deleted.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`

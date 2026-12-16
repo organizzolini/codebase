@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -12,13 +13,13 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { vectorLiteral } from "../../../testing/seeded-vectors";
+import { splitWordsByAffix } from "../../../testing/affix-splits";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
+import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
 import { DiffAffixSensesModule } from "./diff-affix-senses.module";
 import { DiffAffixSensesService } from "./diff-affix-senses.service";
@@ -118,7 +119,7 @@ describe(DiffAffixSensesService, () => {
   ): Promise<void> {
     await database.dataSource.query(
       `update morpheme_senses set definition = case position when 0 then $1 else $2 end
-        where affix_id = (select id from affixes where form = 'un' and kind = 'prefix')`,
+        where morpheme_id = (select id from morphemes where form = 'un' and kind = 'prefix')`,
       [reversive, negative],
     );
   }
@@ -134,8 +135,8 @@ describe(DiffAffixSensesService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
-        DiscoverAffixesModule,
         ClusterAffixSensesModule,
         DiffAffixSensesModule,
       ],
@@ -147,13 +148,17 @@ describe(DiffAffixSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
+      "truncate table senses, pronunciations, words cascade",
     );
-    await database.module.get(IngestionService).ingest({
-      identity: "lexicon",
-      stream: stream([...wordLines, ...affixLines]),
-    });
-    await database.module.get(DiscoverAffixesService).discoverAffixes();
+    await database.module
+      .get(IngestionService)
+      .ingestFile(
+        await writeStreamFile(stream([...wordLines, ...affixLines]), "jsonl"),
+      );
+    await splitWordsByAffix(database.dataSource, [
+      ["un", "prefix"],
+      ["er", "suffix"],
+    ]);
 
     const senses = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
@@ -181,6 +186,7 @@ describe(DiffAffixSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

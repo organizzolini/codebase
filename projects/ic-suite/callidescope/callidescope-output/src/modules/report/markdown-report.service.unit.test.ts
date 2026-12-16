@@ -1,4 +1,7 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import {
+  buildReactResult,
+  buildSourceLocation,
+} from "@callidescope/interface/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -6,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   buildEmptyCallGraphResult,
   buildProjectLimitsLookup,
-  buildReactResult,
   buildStackFrame,
 } from "../../../testing/mocks";
 import { ANALYSIS_MODULES } from "../../../testing/modules";
@@ -23,12 +25,12 @@ import {
 import type {
   ProjectLimits,
   ProjectLimitsLookup,
-} from "@callidescope/configuration";
+} from "../project-reports/project-reports.types";
 import type {
   CallableBreadthReport,
   CallStack,
   ProjectReport,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** A callable with the given breadth and no callees, named uniquely. */
 function callableBreadth(args: {
@@ -684,11 +686,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: 7,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",
@@ -709,11 +706,6 @@ describe(MarkdownReportService, () => {
       limits: limitsLookup({
         maximumCallableBreadth: undefined,
         maximumCallableDepth: 4,
-        maximumComponentBreadth: undefined,
-        maximumComponentDepth: undefined,
-        maximumDomBreadth: undefined,
-        maximumDomDepth: undefined,
-        path: "packages/example/callidescope.config.ts",
       }),
       previewCount: 3,
       rendering: "tree",

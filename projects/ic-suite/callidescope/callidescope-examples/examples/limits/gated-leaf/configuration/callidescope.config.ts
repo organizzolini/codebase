@@ -1,4 +1,4 @@
-import type { CallidescopeProjectConfiguration } from "@callidescope/configuration";
+import type { CallidescopeProjectConfiguration } from "@callidescope/interface";
 
 /** Leaf project's full configuration, with no `projectDefaults` spread. */
 const callidescopeConfiguration: CallidescopeProjectConfiguration = {
@@ -28,7 +28,7 @@ const callidescopeConfiguration: CallidescopeProjectConfiguration = {
      * The tool's own list, written out rather than imported.
      *
      * A value import here would be a real call-graph edge from this fixture
-     * into `@callidescope/configuration`, widening the closure this run
+     * into `@callidescope/input`, widening the closure this run
      * measures. A real package spreads `projectDefaults` and never has to
      * think about it.
      */

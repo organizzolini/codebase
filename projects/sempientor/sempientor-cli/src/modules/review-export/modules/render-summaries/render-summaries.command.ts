@@ -13,11 +13,11 @@ import type { RenderSummariesCommandOptions } from "./render-summaries.types";
 
 /**
  * Writes one Markdown summary per survey, and an index of them, to a folder:
- * how many candidates each survey generated and how each assay narrowed them.
+ * how many readings each survey composed and how many carry each flag.
  * It logs how many surveys it summarized.
  */
 @Command({
-  description: `Render a Markdown summary of every survey, with the candidates it generated and how each assay narrowed them, and an index.md, to ${DEFAULT_SUMMARIES_OUTPUT_DIRECTORY} unless --output-directory names another folder. Any existing file is refused, and nothing is written, unless --overwrite. It reads only the database, so running it again on the same data writes the same files`,
+  description: `Render a Markdown summary of every survey, with the readings it composed, how many carry each flag, and the review, and an index.md, to ${DEFAULT_SUMMARIES_OUTPUT_DIRECTORY} unless --output-directory names another folder. Any existing file is refused, and nothing is written, unless --overwrite. It reads only the database, so running it again on the same data writes the same files`,
   name: "render-summaries",
 })
 @Injectable()

@@ -6,7 +6,7 @@ import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
 /**
  * Registers the phonotactic survey, which scores sequences with the
- * wordlikeness model and writes candidates to the database; it calls no model.
+ * wordlikeness model and writes gaps to the database; it calls no model.
  */
 @Module({
   controllers: [],

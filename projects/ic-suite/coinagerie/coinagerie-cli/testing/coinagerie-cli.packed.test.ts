@@ -15,11 +15,10 @@ describe("the packed coinagerie command", () => {
     binary: "coinagerie",
     packages: [
       "@coinagerie/cli",
-      "@coinagerie/configuration",
       "@coinagerie/core",
-      "@coinagerie/languages",
+      "@coinagerie/input",
+      "@coinagerie/interface",
       "@coinagerie/output",
-      "@coinagerie/vocabulary",
     ],
     workspaceRoot: WORKSPACE_ROOT,
   });
@@ -107,5 +106,30 @@ describe("the packed coinagerie command", () => {
 
     expect(stale.exitCode).toBe(1);
     expect(stale.stderr).toContain("comet");
+  });
+
+  it("types a configuration imported from its interface package", async () => {
+    expect.hasAssertions();
+
+    fs.writeFileSync(
+      path.join(packed.directory, "consumer.ts"),
+      `import type { CoinagerieConfiguration } from "@coinagerie/interface";\nexport const configuration: Partial<CoinagerieConfiguration> = {};\n`,
+    );
+
+    const result = await packed
+      .command(process.execPath, [
+        path.join(WORKSPACE_ROOT, "node_modules/typescript/bin/tsc"),
+        "--noEmit",
+        "--strict",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "consumer.ts",
+      ])
+      .run();
+
+    expect(result.stdout).toBe("");
+    expect(result.exitCode).toBe(0);
   });
 });

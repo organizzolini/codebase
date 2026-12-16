@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { SimilarSensesModule } from "../../../compose-candidates/modules/similar-senses/similar-senses.module";
+import { SimilarSensesModule } from "../../../similar-senses/similar-senses.module";
 
 import { ProbePointsModule } from "./modules/probe-points/probe-points.module";
 import { ReduceDomainService } from "./reduce-domain.service";

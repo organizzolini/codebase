@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { SimilarSensesModule } from "../../../../../compose-candidates/modules/similar-senses/similar-senses.module";
 import { ModelModule } from "../../../../../model/model.module";
+import { SimilarSensesModule } from "../../../../../similar-senses/similar-senses.module";
 
 import { ProbePointsService } from "./probe-points.service";
 

@@ -13,4 +13,8 @@ describe(CheckpointerModule, () => {
     });
     expect(dynamicModule.global).toBe(true);
   });
+
+  it("shares the options, so a module of the application can connect as its project", () => {
+    expect(dynamicModule.exports).toContain(CHECKPOINTER_OPTIONS);
+  });
 });

@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it } from "vitest";
 
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -11,6 +12,11 @@ import type {
   ReducedPoint,
   ReducedSubspace,
 } from "./modules/reduce-domain/reduce-domain.types";
+
+const service = new SurveySemanticService(
+  createMock<DataSource>(),
+  createMock<ReduceDomainService>(),
+);
 
 /** An axis with the extremes the reduction found and the rest filled in. */
 function axis(name: string, minimum: number, maximum: number): ReducedAxis {
@@ -55,14 +61,6 @@ const SQUARE: ReducedSubspace = {
 };
 
 describe(SurveySemanticService, () => {
-  let service: SurveySemanticService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(SurveySemanticService, {
-      mocks: [DataSource, ReduceDomainService],
-    }));
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SurveySemanticService, {
       mocks: [DataSource, ReduceDomainService],

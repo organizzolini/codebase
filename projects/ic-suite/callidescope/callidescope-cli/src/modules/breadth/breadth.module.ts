@@ -1,11 +1,8 @@
-import { ConfigurationModule } from "@callidescope/configuration";
-import { AddressReportModule } from "@callidescope/output";
-import { GraphModule } from "@callidescope/trace";
+import { AddressLookupModule } from "@callidescope/core";
+import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { AddressLookupModule } from "../address-lookup/address-lookup.module";
 
 import { BreadthCommand } from "./breadth.command";
 
@@ -15,13 +12,7 @@ import { BreadthCommand } from "./breadth.command";
 @Module({
   controllers: [],
   exports: [BreadthCommand],
-  imports: [
-    AddressLookupModule,
-    AddressReportModule,
-    GraphModule,
-    ConfigurationModule,
-    LoggerModule,
-  ],
+  imports: [AddressLookupModule, ConfigurationModule, LoggerModule],
   providers: [BreadthCommand],
 })
 export class BreadthModule {}

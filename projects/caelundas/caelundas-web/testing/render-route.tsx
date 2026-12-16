@@ -43,6 +43,24 @@ export interface RenderRouteOptions {
 let rendered: ReturnType<typeof getRouter> | undefined;
 
 /**
+ * Moves the last rendered route to another link on the same router, as a strip change does, without rendering it again.
+ */
+export async function navigateCalendarRoute(path: string): Promise<void> {
+  if (rendered === undefined) {
+    throw new Error("No route is rendered to navigate");
+  }
+
+  await rendered.navigate({ href: path });
+}
+
+/**
+ * The search of the link the last rendered route shows, as a strip change leaves it.
+ */
+export function readLinkSearch(): Readonly<Record<string, unknown>> {
+  return rendered?.state.location.search ?? {};
+}
+
+/**
  * The groups the link holds open, as the last rendered router holds it.
  */
 export function readOpenLink(): string[] {

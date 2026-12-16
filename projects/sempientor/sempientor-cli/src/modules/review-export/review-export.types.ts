@@ -2,16 +2,16 @@
 
 /** The parsed `review-export` options; the output file is required. */
 export interface ReviewExportCommandOptions {
-  /** Include candidates already decided, prefilled. */
+  /** Include coinages already decided, prefilled. */
   readonly includeDecided?: boolean;
 
-  /** Include candidates whose deterministic assays have not all run. */
+  /** Include coinages whose deterministic assays have not all run. */
   readonly includePending?: boolean;
 
-  /** The most candidates in the batch. */
+  /** The most coinages in the batch. */
   readonly limit?: number;
 
-  /** Candidates to skip from the top of the ranking. */
+  /** Coinages to skip from the top of the ranking. */
   readonly offset?: number;
 
   /** The file the review is written to. */

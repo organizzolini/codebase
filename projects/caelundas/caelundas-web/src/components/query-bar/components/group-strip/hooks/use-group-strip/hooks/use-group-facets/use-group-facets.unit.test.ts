@@ -1,10 +1,11 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
+import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
@@ -40,22 +41,29 @@ const REPLACE = renderHook(() => useGroupStripReplace()).result.current;
 const RUNS_API = renderHook(() => useGroupStripRuns()).result.current;
 
 describe(useGroupFacets, () => {
-  it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useGroupFacets({
-        defaultLevels: [0],
-        fields,
-        grouping: ROOT_GROUPING,
-        isDefault: true,
-        items,
-        layout: "timeline",
-        menus: MENUS,
-        onChange: vi.fn<() => void>(),
-        replace: REPLACE,
-        rootGrouping: ROOT_GROUPING,
-        runsApi: RUNS_API,
-      }),
+  it("returns its result", async () => {
+    const { wrapper } = await createSearchWrapper({});
+    const { result } = renderHook(
+      () =>
+        useGroupFacets({
+          defaultLevels: [0],
+          fields,
+          grouping: ROOT_GROUPING,
+          isDefault: true,
+          items,
+          layout: "table",
+          menus: MENUS,
+          onChange: vi.fn<() => void>(),
+          replace: REPLACE,
+          rootGrouping: ROOT_GROUPING,
+          runsApi: RUNS_API,
+        }),
+      { wrapper },
     );
+
+    await act(async () => {
+      await Promise.resolve();
+    });
 
     expect(result.current).toStrictEqual({
       facets: [expect.objectContaining({ label: "Tags" })],

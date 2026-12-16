@@ -1,6 +1,5 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { Pronunciation } from "@codebase/sempientor-db";
 
 /** What one batch writes, with its counts. */
@@ -24,16 +23,10 @@ export type ParsedDictionaryLine =
   | { readonly kind: "blank" }
   | { readonly kind: "malformed" };
 
-/** One pronunciation dictionary stream and the name its checkpoint is kept under. */
-export interface PronunciationBackfillInput {
-  /** Lines per transaction; defaults to the batch size constant. */
+/** What `backfillFile` can be told besides the file. */
+export interface PronunciationBackfillOptions {
+  /** Lines per transaction; defaults to the graph runs line batch size. */
   readonly batchSize?: number;
-
-  /** Names the stream's checkpoint; a new snapshot needs a new name. */
-  readonly identity: string;
-
-  /** The dictionary's bytes or text, split into lines by the service. */
-  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */
@@ -41,7 +34,7 @@ export interface PronunciationBackfillSummary {
   /** Valid dictionary entries read, alternates included. */
   readonly entriesRead: number;
 
-  /** Lines of the stream the run read after the resume point. */
+  /** Lines of the file the run read after the resume point. */
   readonly linesRead: number;
 
   /** Lines that were not blank, not comments and not valid entries, skipped. */
@@ -50,7 +43,7 @@ export interface PronunciationBackfillSummary {
   /** Pronunciation rows upserted, once per word and transcription in a batch. */
   readonly pronunciationsWritten: number;
 
-  /** Lines the committed batches of an earlier run already covered, skipped. */
+  /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
 
   /** Matches left alone because the word already has a lexicon pronunciation. */

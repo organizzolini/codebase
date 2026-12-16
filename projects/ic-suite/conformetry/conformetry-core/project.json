@@ -8,6 +8,7 @@
     "generator:nestjs-service-project",
     "language:typescript",
     "layer:core",
+    "layout:nested",
     "name:conformetry-core",
     "type:package"
   ],

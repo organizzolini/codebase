@@ -1,6 +1,5 @@
 // 🏷️ Types
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { morphemizeEntrySchema } from "./morphemize.constants";
 import type { MorphemeKind } from "@codebase/sempientor-db";
 import type { z } from "zod";
@@ -11,16 +10,10 @@ export type Decomposition = Piece[];
 /** An entry as the stream writes it, after validation. */
 export type MorphemizeEntry = z.infer<typeof morphemizeEntrySchema>;
 
-/** One lexicon stream and the name its checkpoint is kept under. */
-export interface MorphemizeInput {
-  /** Lines per transaction; defaults to the batch size constant. */
+/** What `morphemizeFile` can be told besides the file. */
+export interface MorphemizeOptions {
+  /** Lines per transaction; defaults to the graph runs line batch size. */
   readonly batchSize?: number;
-
-  /** Names the stream's checkpoint; a new snapshot needs a new name. */
-  readonly identity: string;
-
-  /** The stream's bytes or text, split into lines by the service. */
-  readonly stream: LineChunks;
 }
 
 /** What one run did; counts cover committed batches only. */
@@ -31,14 +24,11 @@ export interface MorphemizeSummary {
   /** Valid English entries read. */
   readonly entriesRead: number;
 
-  /** Lines of the stream the run read after the resume point. */
+  /** Lines of the file the run read after the resume point. */
   readonly linesRead: number;
 
   /** Lines that were not valid entries, skipped. */
   readonly malformed: number;
-
-  /** Morphemization rows upserted, one per reading. */
-  readonly morphemizationsWritten: number;
 
   /** Entries of another language, skipped. */
   readonly otherLanguage: number;
@@ -46,13 +36,16 @@ export interface MorphemizeSummary {
   /** Part rows upserted. */
   readonly partsWritten: number;
 
-  /** Lines the committed batches of an earlier run already covered, skipped. */
+  /** Lines an earlier run of the same thread already covered, skipped. */
   readonly resumedFrom: number;
+
+  /** Splits upserted, one per reading. */
+  readonly splitsWritten: number;
 
   /** Entries no ingested word row matches, skipped. */
   readonly unmatched: number;
 
-  /** Words recorded as unmorphemized. */
+  /** Words with no decomposition, whose stated splits are removed. */
   readonly unmorphemized: number;
 }
 
@@ -71,12 +64,6 @@ export type ParsedMorphemizeLine =
   | { readonly kind: "malformed" }
   | { readonly kind: "other-language" }
   | { readonly kind: "word"; readonly word: MorphemizeWord };
-
-/** The affix or the morpheme a piece fills, never both. */
-export interface PartReference {
-  readonly affixId: null | string;
-  readonly rootId: null | string;
-}
 
 /** One morpheme as a template states it, in word order. */
 export interface Piece {
@@ -104,4 +91,11 @@ export interface Slot {
   readonly argument: string;
   readonly index: number;
   readonly last: number;
+}
+
+/** One split of a word: its morphemes' form ids in word order. */
+export interface WordSplit {
+  readonly morphemeIds: string[];
+  readonly split: number;
+  readonly wordId: string;
 }

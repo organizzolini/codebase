@@ -1,12 +1,12 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@conformetry/configuration";
+import { GLOB_SEGMENT_PATTERN, InstanceGroupService } from "@conformetry/core";
 import { Injectable } from "@nestjs/common";
 
-import { GLOB_SEGMENT_PATTERN, PROJECT_ROOT_PATTERN } from "./scope.constants";
+import { PROJECT_ROOT_PATTERN } from "./scope.constants";
 
 import type { ProjectScope } from "../instances/instances.types";
-import type { ConformetryInstanceGroup } from "@conformetry/configuration";
+import type { ConformetryInstanceGroup } from "@conformetry/interface";
 
 /**
  * Reads an instance group as Nx resolves it.
@@ -17,7 +17,7 @@ import type { ConformetryInstanceGroup } from "@conformetry/configuration";
 export class ScopeService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly configurationService: ConfigurationService) {}
+  constructor(private readonly instanceGroupService: InstanceGroupService) {}
 
   // 🔐 Private Fields
 
@@ -27,7 +27,7 @@ export class ScopeService {
 
   /** Whether a group locates its instances by project tag. */
   private isProjectGroup(group: ConformetryInstanceGroup): boolean {
-    return this.configurationService.isProjectScoped(group);
+    return this.instanceGroupService.isProjectScoped(group);
   }
 
   // 🌎 Public Methods

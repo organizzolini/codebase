@@ -1,17 +1,16 @@
 // 🏷️ Types
 
+import type { ResolvedJsonDestination } from "./modules/json/json.types";
 import type {
   MeasurementScope,
   ResolvedMarkdownDestination,
-  RunDestinations,
-} from "../destinations/destinations.types";
+} from "./modules/markdown/markdown.types";
 import type {
+  CodeStatisticsResult,
   CodometerCompression,
-  MeasureFormat,
-  RunMode,
-} from "@codometer/configuration";
-import type { CodometerReport } from "@codometer/core";
-import type { MeasurementResult } from "@codometer/measurement";
+  CodometerFormat,
+  CodometerReport,
+} from "@codometer/interface";
 
 /** Arguments accepted when producing every one of a run's outputs. */
 export interface DeliverArguments {
@@ -20,16 +19,40 @@ export interface DeliverArguments {
   consoleMarkdown: ResolvedMarkdownDestination | undefined;
   destinations: RunDestinations;
   /** What goes to standard output, or nothing when the run prints nothing. */
-  format: MeasureFormat | undefined;
-  measurement: MeasurementResult;
-  mode: RunMode;
+  format: CodometerFormat | undefined;
+  measurement: DeliveredMeasurement;
+  mode: DeliveryMode;
   report: CodometerReport;
   scope: MeasurementScope;
 }
 
-/** A declared target's size; only measured targets reach the badges. */
-export interface TargetSize {
-  bytes: number;
-  compression: CodometerCompression;
+/** What a run measured that its outputs show. */
+export interface DeliveredMeasurement {
+  inputs: readonly MeasuredInput[];
+  statistics: CodeStatisticsResult;
+}
+
+/** What a run writes or compares. */
+export interface DeliveryMode {
+  checksReports: boolean;
+  writesJson: boolean;
+  writesMarkdown: boolean;
+}
+
+/** One input a run measured; its size is absent when none was asked for. */
+export interface MeasuredInput {
   name: string;
+  size:
+    | undefined
+    | {
+        bytes: number;
+        compression: CodometerCompression;
+        files: number;
+      };
+}
+
+/** Files a run writes: `json` report, `markdown` badges; never stdout. */
+export interface RunDestinations {
+  json: ResolvedJsonDestination | undefined;
+  markdown: ResolvedMarkdownDestination | undefined;
 }

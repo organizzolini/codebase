@@ -13,6 +13,8 @@ import {
   GROUP_PLACEHOLDER,
 } from "../../../../group-strip.constants";
 
+import { useLockedFacets } from "./hooks/use-locked-facets/use-locked-facets";
+
 import type { EventGroupLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { UseGroupStripItemsResult } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
@@ -56,6 +58,7 @@ export function useGroupFacets(
   const groups = use(LayoutGroupsContext);
   const { createGroupHandlers, replaceGroupRun } = replace;
   const { getGroupHint } = useGroupLevels();
+  const locked = useLockedFacets(layout);
   const { getCollapseHandlers, listGroupFacetNames, toGroupRuns, toRunLevels } =
     runsApi;
 
@@ -140,10 +143,14 @@ export function useGroupFacets(
 
   // 🎁 Result
   return {
-    facets,
+    facets: [...locked.before, ...facets, ...locked.after],
     hint: getGroupHint(layout),
     menu: createOpenerMenu({ applyValues, isPickedRow, items, rowValues }),
-    names: listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
+    names: [
+      ...locked.names.before,
+      ...listGroupFacetNames({ fields, isDefaultGrouping: isDefault, runs }),
+      ...locked.names.after,
+    ],
   };
 }
 

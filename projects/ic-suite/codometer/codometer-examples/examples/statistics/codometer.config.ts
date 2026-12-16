@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [statistics guide](./README.md).
 /** A counter with `patterns` counts files; one with `symbols` counts declarations. */

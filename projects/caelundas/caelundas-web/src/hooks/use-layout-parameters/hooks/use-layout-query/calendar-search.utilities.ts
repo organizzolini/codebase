@@ -12,6 +12,7 @@ import {
   ALL_TAGS_FIELD,
   DERIVED_GROUPS,
 } from "../../../use-group-query/event-groups.constants";
+import { readOpeningLayout } from "../../layout-names.utilities";
 
 import {
   calendarSearchSchema,
@@ -156,14 +157,17 @@ export function describeRoot(facet: FacetFieldsFragment): string {
 }
 
 /**
- * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips read themselves.
+ * The route reloads for a calendar search change, and for the layout its width opens on, not a sky or strip one.
  */
 export function getCalendarReloadKey(
   search: Readonly<Record<string, unknown>>,
 ): string {
+  const read = readCalendarSearch(search);
+
   return JSON.stringify({
-    ...readCalendarSearch(search),
+    ...read,
     fold: undefined,
+    layout: readOpeningLayout(read.layout),
     "layout.ad": undefined,
     "layout.compare": undefined,
     open: undefined,

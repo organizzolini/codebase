@@ -5,6 +5,7 @@ import { Readable } from "node:stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
   SEMPIENTOR_DATABASE_ENTITIES,
@@ -12,11 +13,11 @@ import {
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
 
-import { vectorLiteral } from "../../../testing/seeded-vectors";
+import { splitWordsByAffix } from "../../../testing/affix-splits";
+import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
-import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
+import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
 
 import { ClusterAffixSensesModule } from "./cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "./cluster-affix-senses.service";
@@ -156,9 +157,9 @@ describe(ClusterAffixSensesService, () => {
               coalesce(array_agg(w.lemma order by w.lemma)
                        filter (where w.id is not null), array[]::text[]) as lemmas
          from morpheme_senses s
-         join affixes e on e.id = s.affix_id
+         join morphemes e on e.id = s.morpheme_id
          left join morpheme_sense_members t on t.sense_id = s.id
-         left join word_affixes l on l.id = t.word_affix_id
+         left join word_morphemes l on l.id = t.word_morpheme_id
          left join words w on w.id = l.word_id
         where e.form = $1 and e.kind = $2
         group by s.id order by s.position`,
@@ -194,7 +195,7 @@ describe(ClusterAffixSensesService, () => {
               cs.position as "chosenPosition"
          from morpheme_sense_members t
          join morpheme_senses ms on ms.id = t.sense_id
-         join word_affixes l on l.id = t.word_affix_id
+         join word_morphemes l on l.id = t.word_morpheme_id
          join words w on w.id = l.word_id
          left join senses cs on cs.id = t.word_sense_id
          left join words cw on cw.id = cs.word_id
@@ -220,8 +221,8 @@ describe(ClusterAffixSensesService, () => {
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
       imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
         IngestionModule,
-        DiscoverAffixesModule,
         ClusterAffixSensesModule,
       ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
@@ -232,13 +233,15 @@ describe(ClusterAffixSensesService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, affixes, senses, pronunciations, words cascade",
+      "truncate table senses, pronunciations, words cascade",
     );
     const ingestService = database.module.get(IngestionService);
-    const discoverService = database.module.get(DiscoverAffixesService);
 
-    await ingestService.ingest({ identity: "lexicon", stream: stream() });
-    await discoverService.discoverAffixes();
+    await ingestService.ingestFile(await writeStreamFile(stream(), "jsonl"));
+    await splitWordsByAffix(database.dataSource, [
+      ["un", "prefix"],
+      ["er", "suffix"],
+    ]);
     senseIds = await database.dataSource.query<
       { id: string; lemma: string; position: number }[]
     >(
@@ -249,6 +252,7 @@ describe(ClusterAffixSensesService, () => {
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -261,7 +265,7 @@ describe(ClusterAffixSensesService, () => {
 
     await expect(
       database.dataSource.query(
-        `select attested from affixes where form = 'un' and kind = 'prefix'`,
+        `select in_wiktionary as attested from morphemes where form = 'un' and kind = 'prefix'`,
       ),
     ).resolves.toStrictEqual([{ attested: false }]);
 
@@ -277,7 +281,6 @@ describe(ClusterAffixSensesService, () => {
 
     expect(affixes).toStrictEqual([
       {
-        affixId: expect.any(String) as string,
         assignedWords: UN_WORDS,
         clusters: 2,
         droppedForAssignment: 0,
@@ -285,6 +288,7 @@ describe(ClusterAffixSensesService, () => {
         embeddingModel: MODEL,
         form: "un",
         kind: "prefix",
+        morphemeId: expect.any(String) as string,
         outlierSenses: 3,
         sensesClustered: 22,
         skipped: false,
@@ -543,10 +547,10 @@ describe(ClusterAffixSensesService, () => {
 
     const all = await service.clusterAffixSenses({ minimumWords: 1 });
     const ordered = await database.dataSource.query<{ id: string }[]>(
-      `select id from affixes order by word_count desc, id`,
+      `select id from morphemes where kind in ('prefix', 'suffix') order by word_count desc, id`,
     );
 
-    expect(all.affixes.map(({ affixId }) => affixId)).toStrictEqual(
+    expect(all.affixes.map(({ morphemeId }) => morphemeId)).toStrictEqual(
       ordered.map(({ id }) => id),
     );
     expect(all.affixes[0]).toMatchObject({ form: "un", kind: "prefix" });
@@ -570,8 +574,8 @@ describe(ClusterAffixSensesService, () => {
     const expected = await database.dataSource.query<{ id: string }[]>(
       `select s.id from senses s
         where s.embedding is not null
-          and s.word_id in (select l.word_id from word_affixes l
-                              join affixes a on a.id = l.affix_id
+          and s.word_id in (select l.word_id from word_morphemes l
+                              join morphemes a on a.id = l.morpheme_id
                              where a.form = 'un' and a.kind = 'prefix')
         order by md5(s.id::text), s.id limit $1`,
       [maximumSenses],
@@ -647,7 +651,7 @@ describe(ClusterAffixSensesService, () => {
       `select 1 - (m.embedding <=> c.centroid) as agreement,
               l2_norm(m.embedding) as norm, m.embedding_model as model
          from morpheme_senses m
-         join affixes a on a.id = m.affix_id and a.form = 'un'
+         join morphemes a on a.id = m.morpheme_id and a.form = 'un'
          cross join lateral (
            select l2_normalize(avg(s.embedding)) as centroid
              from morpheme_sense_members x join senses s on s.id = x.word_sense_id

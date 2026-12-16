@@ -1,7 +1,6 @@
 {
   "dependencies": {
-    "@codometer/configuration": "workspace:*",
-    "@codometer/core": "workspace:*"
+    "@codometer/interface": "workspace:*"
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { WIDE_QUERY } from "./use-wide-viewport.constants";
+import { readWideViewport } from "./use-wide-viewport.utilities";
 
 import type { UseWideViewportResult } from "./use-wide-viewport.types";
 
@@ -19,7 +20,7 @@ export function useWideViewport(): UseWideViewportResult {
    * Whether the page is tablet-wide, read synchronously so the first render knows.
    */
   const isWideViewport = useCallback(
-    (): boolean => globalThis.matchMedia(WIDE_QUERY).matches,
+    (): boolean => readWideViewport() === true,
     [],
   );
 

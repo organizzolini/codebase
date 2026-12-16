@@ -454,7 +454,7 @@ const config: KnipConfig = {
       entry: ["src/callidescope-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/callidescope/callidescope-configuration": {
+    "projects/ic-suite/callidescope/callidescope-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -476,7 +476,7 @@ const config: KnipConfig = {
       project:
         "{callidescope.workspace.config.ts,examples/**/*.ts,src/**/*.ts,testing/**/*.ts}",
     },
-    "projects/ic-suite/callidescope/callidescope-trace": {
+    "projects/ic-suite/callidescope/callidescope-core": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -499,7 +499,7 @@ const config: KnipConfig = {
       entry: ["src/codometer-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/codometer/codometer-configuration": {
+    "projects/ic-suite/codometer/codometer-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -545,12 +545,12 @@ const config: KnipConfig = {
       entry: ["src/conformetry-cli.repl.ts"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/conformetry/conformetry-core": {
+    "projects/ic-suite/conformetry/conformetry-interface": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
     },
-    "projects/ic-suite/conformetry/conformetry-configuration": {
+    "projects/ic-suite/conformetry/conformetry-input": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -563,12 +563,7 @@ const config: KnipConfig = {
       ignore: ["examples/*/instances/**", "examples/*/templates/**"],
       project: "examples/**/*.ts",
     },
-    "projects/ic-suite/conformetry/conformetry-generation": {
-      entry: ["src/index.ts"],
-      ignore: ["src/**/*.test.ts", "testing/**"],
-      project: "src/**/*.ts",
-    },
-    "projects/ic-suite/conformetry/conformetry-languages": {
+    "projects/ic-suite/conformetry/conformetry-core": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",
@@ -579,11 +574,6 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
     "projects/ic-suite/conformetry/conformetry-output": {
-      entry: ["src/index.ts"],
-      ignore: ["src/**/*.test.ts", "testing/**"],
-      project: "src/**/*.ts",
-    },
-    "projects/ic-suite/conformetry/conformetry-validation": {
       entry: ["src/index.ts"],
       ignore: ["src/**/*.test.ts", "testing/**"],
       project: "src/**/*.ts",

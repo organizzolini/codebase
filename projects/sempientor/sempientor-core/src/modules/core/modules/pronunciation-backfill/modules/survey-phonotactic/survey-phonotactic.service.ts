@@ -4,10 +4,8 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   BATCH_SIZE,
-  CANDIDATES_SQL,
-  OCCUPANCY_COUNTS_SQL,
   SURVEY_MARKER,
-} from "../../../../../compose-candidates/compose-candidates.constants";
+} from "../../../../../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 import {
   KEY_SEPARATOR,
   LEARN_LANGUAGE,
@@ -25,7 +23,9 @@ import { scoreSyllables } from "../score-wordlikeness/score-wordlikeness.utiliti
 import {
   OCCUPANTS_SQL,
   PAIRS_SQL,
-  PHONOTACTIC_OCCUPANCIES_SQL,
+  PHONOTACTIC_COUNTS_SQL,
+  PHONOTACTIC_GAPS_SQL,
+  PHONOTACTIC_PRUNE_SQL,
   PHONOTACTIC_SURVEY_KIND,
   PHONOTACTIC_SURVEY_SQL,
   SEGMENTS_SQL,
@@ -37,6 +37,7 @@ import type { WordlikenessModel } from "../score-wordlikeness/score-wordlikeness
 import type {
   Inventory,
   OccupantRow,
+  PhonotacticGapRow,
   PhonotacticRun,
   RankedGap,
   SequenceRanking,
@@ -67,61 +68,36 @@ export class SurveyPhonotacticService {
 
   // 🔏 Private Methods
 
-  /** How many of the survey's candidates are gaps and how many are occupied. */
-  private async countOccupancies(
+  /**
+   * Writes gap rows in batches, relinks those whose word or score changed,
+   * prunes the rest; returns how many it inserted.
+   */
+  private async insertGaps(
     manager: EntityManager,
     surveyId: string,
-  ): Promise<{ gap: number; occupied: number }> {
-    return this.onlyRow(
-      await manager.query<{ gap: number; occupied: number }[]>(
-        OCCUPANCY_COUNTS_SQL,
-        [surveyId],
-      ),
-      "The occupancy count returned no row",
-    );
-  }
-
-  /** Adds the forms the survey lacks, in batches, and returns how many it added. */
-  private async insertForms(
-    manager: EntityManager,
-    surveyId: string,
-    forms: readonly string[],
+    rows: readonly PhonotacticGapRow[],
   ): Promise<number> {
     let created = 0;
 
-    for (let start = 0; start < forms.length; start += BATCH_SIZE) {
-      const added = await manager.query<{ id: string }[]>(CANDIDATES_SQL, [
-        surveyId,
-        forms.slice(start, start + BATCH_SIZE),
-      ]);
-
-      created += added.length;
-    }
-
-    return created;
-  }
-
-  /** Links the forms to the words pronounced as them, in batches, and returns how many links it added. */
-  private async linkOccupants(
-    manager: EntityManager,
-    surveyId: string,
-    links: readonly [form: string, wordId: string][],
-  ): Promise<number> {
-    let created = 0;
-
-    for (let start = 0; start < links.length; start += BATCH_SIZE) {
-      const batch = links.slice(start, start + BATCH_SIZE);
-      const added = await manager.query<{ id: string }[]>(
-        PHONOTACTIC_OCCUPANCIES_SQL,
+    for (let start = 0; start < rows.length; start += BATCH_SIZE) {
+      const batch = rows.slice(start, start + BATCH_SIZE);
+      const written = await manager.query<{ inserted: boolean }[]>(
+        PHONOTACTIC_GAPS_SQL,
         [
           surveyId,
-          batch.map(([form]) => form),
-          batch.map(([, wordId]) => wordId),
+          batch.map(({ form }) => form),
+          batch.map(({ score }) => score),
+          batch.map(({ wordId }) => wordId),
         ],
       );
 
-      created += added.length;
+      created += written.filter(({ inserted }) => inserted).length;
     }
+
+    await manager.query(PHONOTACTIC_PRUNE_SQL, [
+      surveyId,
+      rows.map(({ form }) => form),
+    ]);
 
     return created;
   }
@@ -143,36 +119,6 @@ export class SurveyPhonotacticService {
     cache.set(key, value);
 
     return value;
-  }
-
-  /** The form and word of each occupant of an attested form. */
-  private occupantLinks(
-    occupants: ReadonlyMap<string, readonly string[]>,
-    attested: readonly string[],
-  ): [form: string, wordId: string][] {
-    const wanted = new Set(attested);
-
-    return [...occupants]
-      .filter(([form]) => wanted.has(form))
-      .flatMap(([form, wordIds]) =>
-        wordIds.map((wordId): [string, string] => [form, wordId]),
-      );
-  }
-
-  /** The id of the survey for the parameters, created once. */
-  private async openSurvey(
-    manager: EntityManager,
-    parameters: object,
-  ): Promise<string> {
-    const { id } = this.onlyRow(
-      await manager.query<{ id: string }[]>(PHONOTACTIC_SURVEY_SQL, [
-        PHONOTACTIC_SURVEY_KIND,
-        JSON.stringify(parameters),
-      ]),
-      "The survey upsert returned no row",
-    );
-
-    return id;
   }
 
   /** Reads the segments and pairs the corpus shows at least `minimumCount` times. */
@@ -212,27 +158,6 @@ export class SurveyPhonotacticService {
     return { occupants, skipped };
   }
 
-  /** Adds the forms and the links to their words, and returns how many of each it added. */
-  private async recordForms(
-    manager: EntityManager,
-    surveyId: string,
-    records: {
-      forms: readonly string[];
-      links: readonly [form: string, wordId: string][];
-    },
-  ): Promise<{ created: number; occupanciesCreated: number }> {
-    return {
-      created: await this.insertForms(manager, surveyId, records.forms),
-      occupanciesCreated: await this.linkOccupants(
-        manager,
-        surveyId,
-        records.links,
-      ),
-    };
-  }
-
-  // 🌎 Public Methods
-
   /** Every run of shown segments, up to `maximum` long, that may follow `previous`, the empty run first. */
   private runs(request: {
     inventory: Inventory;
@@ -264,6 +189,8 @@ export class SurveyPhonotacticService {
 
     return found;
   }
+
+  // 🌎 Public Methods
 
   /** Indexes the rows the corpus shows often enough: the segments at each position and the pairs. */
   buildInventory(
@@ -388,7 +315,7 @@ export class SurveyPhonotacticService {
     return row;
   }
 
-  /** Scores the unattested sequences and keeps the `limit` that sound most English. */
+  /** Scores every enumerated sequence, and keeps the `limit` unattested ones that sound most English. */
   rankSequences(request: {
     bounds: SlotBounds;
     inventory: Inventory;
@@ -397,28 +324,27 @@ export class SurveyPhonotacticService {
     occupied: ReadonlyMap<string, unknown>;
   }): SequenceRanking {
     const { bounds, inventory, limit, model, occupied } = request;
-    const attested: string[] = [];
+    const attested: RankedGap[] = [];
     let enumerated = 0;
     let gaps: RankedGap[] = [];
     let unattested = 0;
 
     for (const syllable of this.enumerateSyllables(inventory, bounds)) {
       const form = this.formOf(syllable);
+      const { score, unseen } = scoreSyllables(model, [syllable]);
 
       enumerated += 1;
 
       if (occupied.has(form)) {
-        attested.push(form);
+        attested.push({ form, score, unseen });
       } else {
-        const { score, unseen } = scoreSyllables(model, [syllable]);
-
         unattested += 1;
         gaps.push({ form, score, unseen });
 
         // Trimming at twice the cap keeps memory bounded while the order stays exact.
         if (gaps.length >= limit * 2) {
           gaps = gaps
-            .toSorted((a, b) => this.compareGaps(a, b))
+            .toSorted((a0, a1) => this.compareGaps(a0, a1))
             .slice(0, limit);
         }
       }
@@ -427,7 +353,7 @@ export class SurveyPhonotacticService {
     return {
       attested,
       enumerated,
-      gaps: gaps.toSorted((a, b) => this.compareGaps(a, b)).slice(0, limit),
+      gaps: gaps.toSorted((a0, a1) => this.compareGaps(a0, a1)).slice(0, limit),
       unattested,
     };
   }
@@ -450,22 +376,36 @@ export class SurveyPhonotacticService {
         model,
         occupied: occupants,
       });
-      const surveyId = await this.openSurvey(manager, parameters);
-      const forms = [...attested, ...gaps.map(({ form }) => form)];
-      const { created, occupanciesCreated } = await this.recordForms(
-        manager,
-        surveyId,
-        { forms, links: this.occupantLinks(occupants, attested) },
+      const { id: surveyId } = this.onlyRow(
+        await manager.query<{ id: string }[]>(PHONOTACTIC_SURVEY_SQL, [
+          PHONOTACTIC_SURVEY_KIND,
+          JSON.stringify(parameters),
+        ]),
+        "The survey upsert returned no row",
       );
-      const { gap, occupied } = await this.countOccupancies(manager, surveyId);
+      const rows: PhonotacticGapRow[] = [
+        ...attested.map(({ form, score }) => ({
+          form,
+          score,
+          wordId: this.wordOf(occupants.get(form)),
+        })),
+        ...gaps.map(({ form, score }) => ({ form, score, wordId: null })),
+      ];
+      const created = await this.insertGaps(manager, surveyId, rows);
+      const { gap, occupied } = this.onlyRow(
+        await manager.query<{ gap: number; occupied: number }[]>(
+          PHONOTACTIC_COUNTS_SQL,
+          [surveyId],
+        ),
+        "The gap count returned no row",
+      );
 
       return {
-        candidatesCreated: created,
-        candidatesExisting: forms.length - created,
-        candidatesGap: gap,
-        candidatesOccupied: occupied,
+        coinagesCreated: created,
+        coinagesExisting: rows.length - created,
+        coinagesGap: gap,
+        coinagesOccupied: occupied,
         gaps,
-        occupanciesCreated,
         occupantsSkipped: skipped,
         sequencesAttested: attested.length,
         sequencesEnumerated: enumerated,
@@ -474,5 +414,10 @@ export class SurveyPhonotacticService {
         truncated: unattested > limit,
       };
     });
+  }
+
+  /** The word that carries a sound, the first by id so reruns agree, or null when none does. */
+  wordOf(wordIds: readonly string[] | undefined): null | string {
+    return wordIds?.toSorted()[0] ?? null;
   }
 }

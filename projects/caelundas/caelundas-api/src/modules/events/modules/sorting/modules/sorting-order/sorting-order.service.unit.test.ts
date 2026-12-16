@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../../../testing/event-record";
 import { GroupingLabelsService } from "../../../../../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../../../../../grouping/modules/grouping-tree/grouping-tree.service";
 
 import type { GroupNode } from "../../../../../grouping/grouping.types";
@@ -411,6 +412,7 @@ describe(SortingOrderService, () => {
         ];
         const tree = new GroupingTreeService(
           new NaturalOrderService(),
+          new GroupingPeriodsService(),
         ).buildGroupTree(
           [...derived("2026-03"), ...derived("2026-04"), ...derived("2026-01")],
           [{ field: "month", tags: [] }],

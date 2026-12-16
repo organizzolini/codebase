@@ -1,29 +1,24 @@
-import { ConfigurationModule } from "@callidescope/configuration";
-import { WorkspaceModule } from "@callidescope/trace";
+import { LimitsModule as RunLimitsModule } from "@callidescope/core";
+import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
 import { LimitsCommand } from "./limits.command";
-import { LimitsService } from "./limits.service";
 import { RenderLimitsModule } from "./modules/render-limits/render-limits.module";
 
 /**
- * NestJS module that wires the `limits` command.
- *
- * Imports callidescope's configuration and workspace modules rather than
- * reimplementing them, so the listing finds the same projects, skips the same
- * exclusions, and resolves limits through the one resolver a gate reads.
+ * NestJS module that wires the `limits` command over the run's limits listing.
  */
 @Module({
   controllers: [],
-  exports: [LimitsCommand, LimitsService],
+  exports: [LimitsCommand],
   imports: [
     ConfigurationModule,
     LoggerModule,
     RenderLimitsModule,
-    WorkspaceModule,
+    RunLimitsModule,
   ],
-  providers: [LimitsCommand, LimitsService],
+  providers: [LimitsCommand],
 })
 export class LimitsModule {}

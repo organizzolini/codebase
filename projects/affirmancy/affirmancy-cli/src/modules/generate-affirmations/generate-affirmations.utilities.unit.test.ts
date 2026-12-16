@@ -43,7 +43,7 @@ describe("generate-affirmations utilities", () => {
   });
 
   describe(summarizeResult, () => {
-    it("counts rewritten lines and known repeats", () => {
+    it("counts rewritten affirmations and known repeats", () => {
       const result = {
         distinctness: {
           knownRepeats: [

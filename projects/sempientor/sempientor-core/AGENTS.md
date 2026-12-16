@@ -26,14 +26,18 @@ pnpm exec nx run sempientor-core:type-coverage
 - Keep `private: true`; this package is consumed inside the workspace only.
 - Nest a module under the one that calls it, never above its own caller: `core/modules/` holds ingestion,
   morphemize and pronunciation-backfill. Modules several others use (`model`,
-  `embed-senses`, and `resumable-lines`, which `core` and the attest step of
-  `compose-candidates` share) stay in `src/modules`.
-- A utilities file that outgrew its service becomes a child service module under
-  the unit that calls it: `cluster-vectors` and `cluster-centroids` under
-  `cluster-affix-senses`, `review-document` under `import-review`,
-  `morphemize-entries` under `core/modules/morphemize`, and `composition-steps`
-  under `compose-candidates-from-matches`.
-- `retrieval-quality` is published and must not need a `DataSource`, so `senseDocument` stays a plain function in `embed-senses.utilities.ts` instead of a method of the database-bound service.
-- `retrieval-quality` is published and must not need a `DataSource`, so `senseDocument` stays a plain function in `embed-senses.utilities.ts` instead of a method of the database-bound service.
+  `embed-senses`) stay in `src/modules`.
+- Fold a unit's own helpers into its service as methods; a utilities file stays
+  only when another unit, or `src/index.ts`, imports it (`embed-senses.utilities.ts`
+  keeps `senseDocument` a plain function so the published `retrieval-quality`
+  needs no `DataSource`).
 - Keep `src/index.ts` names unchanged when a module moves; the CLI imports only from it.
 - Scaffold new files with `conformetry-generate` rather than by hand.
+- Measure a similarity cutoff before choosing it: score true matches and
+  wrong-word controls that share the affix, then place the cutoff between the two.
+  Glosses of one affix resemble each other, so a guessed value flags nearly
+  everything or nothing. Record the measurement beside the constant.
+- Before merging a change to a survey, assay, or ingest, run its command through
+  `sempientor-cli` against a copy of a full-size database, never the shared one.
+  Fixtures of a few rows hide queries that never finish and flags that are
+  nearly always set.

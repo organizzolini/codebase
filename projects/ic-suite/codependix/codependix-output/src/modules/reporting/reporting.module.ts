@@ -1,7 +1,8 @@
-import { BoundaryCheckModule } from "@codependix/boundaries";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+
+import { BoundaryReportModule } from "../boundary-report/boundary-report.module";
 
 import { ReportingService } from "./reporting.service";
 
@@ -9,7 +10,7 @@ import { ReportingService } from "./reporting.service";
 @Module({
   controllers: [],
   exports: [ReportingService],
-  imports: [BoundaryCheckModule, LoggerModule],
+  imports: [BoundaryReportModule, LoggerModule],
   providers: [ReportingService],
 })
 export class ReportingModule {}

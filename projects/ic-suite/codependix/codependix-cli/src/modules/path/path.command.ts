@@ -1,11 +1,8 @@
-import path from "node:path";
-
-import { RunContextService } from "@codependix/boundaries";
-import { ConfigurationService } from "@codependix/configuration";
+import { RunService } from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import {
   FORMAT_MARKDOWN,
   PATH_FORMAT_NAMES,
-  PathQueryService,
   ReportingService,
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
@@ -13,12 +10,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  CONFIG_FLAG_SURFACE,
-  PATH_MISSING_ARGUMENTS_ERROR,
-} from "./path.constants";
-
-import type { PathCommandOptions } from "./path.types";
+import type { PathCommandOptions } from "@codependix/interface";
 
 /**
  * CLI entry point for finding connecting paths in codependix dependency graphs.
@@ -38,9 +30,8 @@ export class PathCommand extends CommandRunner {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
-    private readonly pathQueryService: PathQueryService,
     private readonly reportingService: ReportingService,
-    private readonly runContextService: RunContextService,
+    private readonly runService: RunService,
   ) {
     super();
     this.logger.setContext(PathCommand.name);
@@ -51,40 +42,6 @@ export class PathCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Validates the required positional arguments and format option. */
-  private validateInputs(
-    passedParameters: string[],
-    options: PathCommandOptions,
-  ): null | {
-    format: "json" | "markdown" | "mermaid";
-    from: string;
-    to: string;
-  } {
-    const from = passedParameters[0];
-    const to = passedParameters[1];
-
-    if (!from || !to) {
-      this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: [PATH_MISSING_ARGUMENTS_ERROR],
-      });
-      process.exitCode = 1;
-      return null;
-    }
-
-    const { errors: formatErrors, format } =
-      this.pathQueryService.resolveFormat(options.format);
-
-    if (formatErrors.length > 0) {
-      this.logger.error("🕸️ Rejected the command line", undefined, {
-        reasons: formatErrors,
-      });
-      process.exitCode = 1;
-      return null;
-    }
-
-    return { format, from, to };
-  }
 
   // 🌎 Public Methods
 
@@ -214,38 +171,24 @@ export class PathCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Runs the path query between two nodes across active graph levels. */
+  /** Runs the path query in the working directory, then prints its report or logs why it could not. */
   async run(
     passedParameters: string[],
     options: PathCommandOptions = {},
   ): Promise<void> {
     try {
-      const inputs = this.validateInputs(passedParameters, options);
-      if (!inputs) {
+      const { content, rejection } = await this.runService.findPath(
+        passedParameters,
+        options,
+        process.cwd(),
+      );
+
+      if (content !== undefined) {
+        process.stdout.write(`${content}\n`);
         return;
       }
 
-      const context = await this.runContextService.build({
-        configuration: this.configurationService.requireConfigurationPath(
-          options.config,
-          CONFIG_FLAG_SURFACE,
-        ),
-        mode: "check",
-        options,
-        workingDirectory: path.resolve(options.directory ?? process.cwd()),
-      });
-
-      const results = await this.pathQueryService.query({
-        context,
-        from: inputs.from,
-        to: inputs.to,
-      });
-
-      const content = this.pathQueryService.render({
-        format: inputs.format,
-        results,
-      });
-      process.stdout.write(`${content}\n`);
+      this.reportingService.reportRejection(rejection);
     } catch (error) {
       this.reportingService.reportFailure(error);
     }

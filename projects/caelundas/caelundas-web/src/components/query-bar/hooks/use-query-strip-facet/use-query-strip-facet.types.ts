@@ -1,6 +1,7 @@
 // 🏷️ Types
 
 import type { QueryFacetButtonProperties } from "../../components/query-facet-button/query-facet-button";
+import type { QueryFacetEllipsisProperties } from "../../components/query-strip/components/query-facet/components/query-facet-ellipsis/query-facet-ellipsis";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
@@ -91,6 +92,12 @@ export interface TagsMenuContext {
  * The menus a facet opens.
  */
 export interface UseQueryStripFacetResult {
+  /**
+   * The facet's ellipsis, named by its full path where it has one.
+   */
+  createEllipsis: (
+    facet: QueryFacetModel,
+  ) => QueryFacetEllipsisProperties | undefined;
   /**
    * The menu of a one-row facet, its row picked.
    */

@@ -1,20 +1,24 @@
 // 🏷️ Types
 
-import type { MeasurementScope } from "../../../destinations/destinations.types";
-import type { TargetSize } from "../../delivery.types";
-import type { ResolvedCodometerMarkdownOutput } from "@codometer/configuration";
-import type { CodeStatisticsResult } from "@codometer/core";
+import type {
+  CodeStatisticsResult,
+  CodometerCompression,
+  WriteMarkdownOutput,
+} from "@codometer/interface";
 
 /** Arguments accepted when building the anchor helpers a writer is handed. */
 export interface BuildAnchorHelpersArguments {
   check: boolean;
   content: string;
-  destination: ResolvedCodometerMarkdownOutput;
+  destination: ResolvedMarkdownDestination;
 }
+
+/** Measured scope: one project, or the repository holding it. */
+export type MeasurementScope = "project" | "repository";
 
 /** Arguments accepted when rendering the built-in badge report. */
 export interface RenderBadgesArguments {
-  destination: ResolvedCodometerMarkdownOutput;
+  destination: ResolvedMarkdownDestination;
   scope: MeasurementScope;
   statistics: CodeStatisticsResult;
   targets: readonly TargetSize[];
@@ -29,25 +33,42 @@ export interface RenderDocumentArguments {
   targets: readonly TargetSize[];
 }
 
+/** A markdown output destination, resolved for this run. */
+export interface ResolvedMarkdownDestination {
+  custom: readonly { label: string }[];
+  description: string | undefined;
+  endMarker: string;
+  path: string | undefined;
+  startMarker: string;
+  write: undefined | WriteMarkdownOutput;
+}
+
 /** Arguments accepted when splicing a rendered block into a file. */
 export interface SyncAnchoredBlockArguments {
   check: boolean;
   content: string;
-  destination: ResolvedCodometerMarkdownOutput;
+  destination: ResolvedMarkdownDestination;
   path: string | undefined;
 }
 
 /** Arguments accepted when syncing a markdown destination with the statistics. */
 export interface SyncMarkdownArguments {
   check: boolean;
-  destination: ResolvedCodometerMarkdownOutput;
+  destination: ResolvedMarkdownDestination;
   scope: MeasurementScope;
   statistics: CodeStatisticsResult;
   targets: readonly TargetSize[];
 }
 
+/** A declared target's size; only measured targets reach the badges. */
+export interface TargetSize {
+  bytes: number;
+  compression: CodometerCompression;
+  name: string;
+}
+
 /** Arguments accepted when wrapping rendered content in the anchor markers. */
 export interface WrapInAnchorsArguments {
   content: string;
-  destination: ResolvedCodometerMarkdownOutput;
+  destination: ResolvedMarkdownDestination;
 }

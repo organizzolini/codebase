@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { CallableId } from "@callidescope/core";
+import type { CallableId } from "@callidescope/interface";
 
 /** A diagram under construction. Mutable, since stacks add nodes and edges. */
 export interface MermaidDiagram {

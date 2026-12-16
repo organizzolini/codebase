@@ -1,22 +1,8 @@
+import { RunService } from "@codependix/core";
+import { ConfigurationService } from "@codependix/input";
 import {
-  type BoundaryCheckOutcome,
-  BoundaryCheckService,
   BoundaryOutcomeReportService,
   BoundaryReportService,
-  type BoundaryViolation,
-  type GraphRunContext,
-  type JudgedBoundaryFinding,
-  RunContextService,
-} from "@codependix/boundaries";
-import {
-  ConfigurationService,
-  InputError,
-  missingInputError,
-  RUN_MODE_SUBJECT,
-} from "@codependix/configuration";
-import {
-  CombinedOutputService,
-  GraphRunService,
   ReportingService,
 } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
@@ -29,30 +15,45 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MapCommand } from "./map.command";
 
 import type { LoggerService } from "@codebase/observability";
-import type { MapCommandOptions } from "@codependix/configuration";
-import type { GraphRunOutcome, RunMode } from "@codependix/core";
-import type { CombinedGraphExports } from "@codependix/output";
+import type { MapRun } from "@codependix/core";
+import type { GraphRunOutcome, MapCommandOptions } from "@codependix/interface";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryViolation,
+  JudgedBoundaryFinding,
+} from "@codependix/output";
 
-/**
- * Builds the shape `GraphRunService.run` resolves — a `GraphRunOutcome` and every
- * active graph type's combined-output data, empty unless a test names one.
- */
-function buildMapRun(
-  outcome: GraphRunOutcome,
-  combinedGraphs: CombinedGraphExports = {},
-): { combinedGraphs: CombinedGraphExports; outcome: GraphRunOutcome } {
-  return { combinedGraphs, outcome };
-}
-
-/** Builds a run mode, defaulting every flag a test does not name. */
-function buildMode(overrides: Partial<RunMode> = {}): RunMode {
+/** Builds what `RunService.mapWorkspace` resolves: a run that found nothing, unless a test names it. */
+function buildRun(overrides: Partial<MapRun> = {}): MapRun {
   return {
-    checksBoundaries: false,
-    checksReports: false,
-    writes: true,
+    boundaryOutcome: undefined,
+    exportRun: undefined,
+    failure: undefined,
+    rejection: undefined,
+    selectedProjects: [],
+    unmatched: { projects: [], tags: [] },
     ...overrides,
   };
 }
+
+/** Wraps an outcome as the export pass's result. */
+function exportRunOf(outcome: GraphRunOutcome): MapRun["exportRun"] {
+  return { combinedGraphs: {}, outcome };
+}
+
+const STALE_OUTCOME: GraphRunOutcome = {
+  failures: [],
+  results: [
+    {
+      isCurrent: false,
+      projectName: "codependix-nx",
+      staleExports: [
+        { anchor: undefined, difference: "graph", path: "codependix-nx.json" },
+      ],
+      stalePaths: ["codependix-nx.json"],
+    },
+  ],
+};
 
 const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
   cycle: undefined,
@@ -68,27 +69,26 @@ const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
 
 describe(MapCommand, () => {
   let readExitCode: () => typeof process.exitCode;
-  let boundaryCheckService: BoundaryCheckService;
-  let codependixService: GraphRunService;
-  let combinedOutputService: CombinedOutputService;
   let configurationService: ConfigurationService;
   let loggerService: LoggerService;
-  let reportingService: ReportingService;
-  let runContextService: RunContextService;
+  let runService: RunService;
 
   /**
    * Builds a command over freshly mocked collaborators. `reportingService` is real, built over the
    * mocked logger, so assertions on what the run logged still hold.
    */
   function buildCommand(): MapCommand {
+    const boundaryReportService = new BoundaryReportService();
+
     return new MapCommand(
-      codependixService,
-      boundaryCheckService,
-      combinedOutputService,
       configurationService,
       loggerService,
-      reportingService,
-      runContextService,
+      new ReportingService(
+        new BoundaryOutcomeReportService(boundaryReportService),
+        boundaryReportService,
+        loggerService,
+      ),
+      runService,
     );
   }
 
@@ -97,124 +97,51 @@ describe(MapCommand, () => {
     await buildCommand().run([], options);
   }
 
-  /** Hands the command a context, as `RunContextService.build` resolves one. */
-  function buildContextWithInclude(include: string[]): GraphRunContext {
-    return {
-      buildProjects: [],
-      configuration: {
-        boundaries: {
-          fileImports: { python: [], typescript: [] },
-          nestjsModules: [],
-          nxProjects: [],
-        },
-        exclude: [],
-        include,
-        nestjsRootModules: {},
-        projectConfigurationPath: "codependix.config.ts",
-        projectGraph: undefined,
-        projectTsconfigPath: "tsconfig.json",
-        selection: { dependencies: true, projects: [], tags: [] },
-        workspace: {},
-      },
-      enabledGraphTypes: new Set([
-        "fileImports",
-        "nestjsModules",
-        "nxProjects",
-      ]),
-      graph: { dependencies: {}, nodes: {} },
-      mode: "write",
-      projectConfigurations: new Map(),
-      projects: [],
-      selectedProjects: [],
-      workingDirectory: "/workspace",
-    };
-  }
-
-  /** Hands the command a mode, as the configuration service would resolve one. */
-  function selectMode(overrides: Partial<RunMode> = {}): RunMode {
-    const mode = buildMode(overrides);
-
-    vi.mocked(configurationService.selectMode).mockResolvedValue({
-      errors: [],
-      mode,
-    });
-    vi.mocked(configurationService.touchesFiles).mockReturnValue(
-      mode.checksReports || mode.writes,
-    );
-
-    return mode;
+  /** Hands the command the run the service resolves. */
+  function resolveRun(overrides: Partial<MapRun> = {}): void {
+    vi.mocked(runService.mapWorkspace).mockResolvedValue(buildRun(overrides));
   }
 
   beforeEach(() => {
     readExitCode = captureExitCode();
-    boundaryCheckService = createMock<BoundaryCheckService>();
-    codependixService = createMock<GraphRunService>();
-    combinedOutputService = createMock<CombinedOutputService>();
     configurationService = createMock<ConfigurationService>();
     loggerService = createMock<LoggerService>();
-    const boundaryReportService = new BoundaryReportService();
-
-    reportingService = new ReportingService(
-      new BoundaryOutcomeReportService(boundaryReportService),
-      boundaryReportService,
-      loggerService,
-    );
-    runContextService = createMock<RunContextService>();
-    vi.mocked(runContextService.build).mockResolvedValue(
-      buildContextWithInclude(["**"]),
-    );
-    vi.mocked(runContextService.findUnmatchedSelection).mockReturnValue({
-      projects: [],
-      tags: [],
-    });
-    vi.mocked(codependixService.run).mockResolvedValue(
-      buildMapRun({ failures: [], results: [] }),
-    );
-    vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
-      errors: [],
-      format: "markdown",
-    });
-    vi.mocked(boundaryCheckService.run).mockResolvedValue({
-      failures: [],
-      violations: [],
-    });
+    runService = createMock<RunService>();
+    resolveRun();
     vi.mocked(configurationService.parseOptionalOption).mockImplementation(
       (value) => value,
     );
-    vi.mocked(configurationService.parsePathOption).mockImplementation(
-      (value) => value ?? process.cwd(),
-    );
-    vi.mocked(configurationService.parseFlagOption).mockImplementation(
-      (value) => value ?? true,
-    );
-    vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
-      "codependix.config.ts",
-    );
-    selectMode();
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MapCommand, {
-      mocks: [
-        BoundaryCheckService,
-        GraphRunService,
-        CombinedOutputService,
-        ConfigurationService,
-        ReportingService,
-        RunContextService,
-      ],
+      mocks: [ConfigurationService, ReportingService, RunService],
     });
 
     expect(instance).toBeInstanceOf(MapCommand);
+  });
+
+  it("sets logger context", async () => {
+    await expectLoggerContext(MapCommand, {
+      mocks: [ConfigurationService, ReportingService, RunService],
+    });
+  });
+
+  it("runs the service for the process's working directory", async () => {
+    await run({ write: true });
+
+    expect(runService.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+      { write: true },
+      process.cwd(),
+    );
+    expect(readExitCode() ?? 0).toBe(0);
   });
 
   describe("an empty project selection", () => {
     // Nothing else catches it: --check boundaries judges every project
     // regardless of include, so the gate stays green while exports go silent.
     it("warns when no project was selected", async () => {
-      vi.mocked(codependixService.run).mockResolvedValue(
-        buildMapRun({ failures: [], results: [] }),
-      );
+      resolveRun({ exportRun: exportRunOf({ failures: [], results: [] }) });
 
       await run({ write: true });
 
@@ -226,8 +153,8 @@ describe(MapCommand, () => {
     });
 
     it("stays quiet when projects were selected", async () => {
-      vi.mocked(codependixService.run).mockResolvedValue(
-        buildMapRun({
+      resolveRun({
+        exportRun: exportRunOf({
           failures: [],
           results: [
             {
@@ -238,7 +165,7 @@ describe(MapCommand, () => {
             },
           ],
         }),
-      );
+      });
 
       await run({ write: true });
 
@@ -247,11 +174,7 @@ describe(MapCommand, () => {
 
     // The boundary gate reads no include, so an empty one says nothing there.
     it("stays quiet on a boundaries-only run", async () => {
-      selectMode({
-        checksBoundaries: true,
-        checksReports: false,
-        writes: false,
-      });
+      resolveRun({ boundaryOutcome: { failures: [], violations: [] } });
 
       await run({ check: "boundaries" });
 
@@ -259,377 +182,292 @@ describe(MapCommand, () => {
     });
   });
 
-  it("sets logger context", async () => {
-    await expectLoggerContext(MapCommand, {
-      mocks: [
-        BoundaryCheckService,
-        GraphRunService,
-        CombinedOutputService,
-        ConfigurationService,
-        ReportingService,
-        RunContextService,
-      ],
-    });
-  });
+  describe("a selection matching only in part", () => {
+    // The names that did match were judged, so the run is no worse for it.
+    it("warns naming each unmatched entry and leaves the exit code alone", async () => {
+      resolveRun({
+        boundaryOutcome: { failures: [], violations: [] },
+        unmatched: { projects: ["typo"], tags: ["scope:nothing"] },
+      });
 
-  it("reports a rejected command line without attempting anything", async () => {
-    vi.mocked(configurationService.selectMode).mockResolvedValue({
-      errors: ["--check needs a value."],
-      mode: buildMode({ writes: false }),
-    });
+      await run({ check: "boundaries", projects: "widgets,typo" });
 
-    await run({ check: true });
-
-    expect(readExitCode()).toBe(1);
-    expect(codependixService.run).not.toHaveBeenCalled();
-    expect(boundaryCheckService.run).not.toHaveBeenCalled();
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Rejected the command line",
-      undefined,
-      { reasons: ["--check needs a value."] },
-    );
-  });
-
-  it("reports an unanswerable prompt as a rejected command line", async () => {
-    vi.mocked(configurationService.selectMode).mockRejectedValue(
-      missingInputError(RUN_MODE_SUBJECT),
-    );
-
-    await run({});
-
-    expect(readExitCode()).toBe(1);
-    expect(codependixService.run).not.toHaveBeenCalled();
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Rejected the command line",
-      undefined,
-      {
-        reason:
-          "A run mode (--check or --write) is required, and stdin is not a terminal so it cannot be asked for.",
-      },
-    );
-  });
-
-  it("reports anything else the resolution threw as a failed run", async () => {
-    vi.mocked(configurationService.selectMode).mockRejectedValue(
-      new Error("boom"),
-    );
-
-    await run({});
-
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { reason: "boom" },
-    );
-  });
-
-  it("asks the configuration package to require the --config flag", async () => {
-    selectMode({ checksBoundaries: true, writes: true });
-
-    await run({ config: "named.config.ts" });
-
-    expect(configurationService.requireConfigurationPath).toHaveBeenCalledWith(
-      "named.config.ts",
-      "`--config` flag",
-    );
-  });
-
-  it("reports a refused configuration path without building a context", async () => {
-    selectMode({ checksBoundaries: true, writes: true });
-    vi.mocked(configurationService.requireConfigurationPath).mockImplementation(
-      () => {
-        throw new Error("a configuration path is required");
-      },
-    );
-
-    await run({});
-
-    expect(runContextService.build).not.toHaveBeenCalled();
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { reason: "a configuration path is required" },
-    );
-  });
-
-  it("builds the context once and hands it to both passes", async () => {
-    selectMode({ checksBoundaries: true, writes: true });
-
-    await run({ directory: "/workspace" });
-
-    expect(runContextService.build).toHaveBeenCalledWith({
-      configuration: "codependix.config.ts",
-      mode: "write",
-      options: { directory: "/workspace" },
-      workingDirectory: "/workspace",
-    });
-    expect(codependixService.run).toHaveBeenCalledTimes(1);
-    expect(boundaryCheckService.run).toHaveBeenCalledTimes(1);
-  });
-
-  it("builds a check-mode context when the run writes nothing", async () => {
-    selectMode({ checksReports: true, writes: false });
-
-    await run({});
-
-    expect(runContextService.build).toHaveBeenCalledWith({
-      configuration: "codependix.config.ts",
-      mode: "check",
-      options: {},
-      workingDirectory: process.cwd(),
-    });
-  });
-
-  it("delivers no export when only boundaries are checked", async () => {
-    selectMode({ checksBoundaries: true, writes: false });
-
-    await run({ check: "boundaries" });
-
-    expect(codependixService.run).not.toHaveBeenCalled();
-    expect(boundaryCheckService.run).toHaveBeenCalledTimes(1);
-    expect(readExitCode() ?? 0).toBe(0);
-    expect(loggerService.info).toHaveBeenCalledWith(
-      "🕸️ Verified every declared codependix boundary holds",
-    );
-  });
-
-  it("judges no boundary when only exports are checked", async () => {
-    selectMode({ checksReports: true, writes: false });
-
-    await run({ check: "reports" });
-
-    expect(boundaryCheckService.run).not.toHaveBeenCalled();
-    expect(readExitCode() ?? 0).toBe(0);
-    expect(loggerService.info).toHaveBeenCalledWith(
-      "🕸️ Verified every configured codependix export is current",
-      undefined,
-      { projects: 0 },
-    );
-  });
-
-  it("succeeds when every result is current and nothing failed", async () => {
-    await run({ write: true });
-
-    expect(readExitCode() ?? 0).toBe(0);
-  });
-
-  it("fails in check mode when a result is stale", async () => {
-    selectMode({ checksReports: true, writes: false });
-    const outcome: GraphRunOutcome = {
-      failures: [],
-      results: [
+      expect(loggerService.warn).toHaveBeenCalledWith(
+        "🕸️ Ignored selection entries that matched no project",
+        undefined,
         {
-          isCurrent: false,
-          projectName: "codependix-nx",
-          staleExports: [
-            {
-              anchor: undefined,
-              difference: "graph",
-              path: "codependix-nx.json",
-            },
-          ],
-          stalePaths: ["codependix-nx.json"],
+          hint: "check the spelling — the run judged only the entries that matched",
+          projects: ["typo"],
+          tags: ["scope:nothing"],
         },
-      ],
-    };
-    vi.mocked(codependixService.run).mockResolvedValue(buildMapRun(outcome));
-
-    await run({ check: "reports" });
-
-    expect(readExitCode()).toBe(1);
+      );
+      expect(readExitCode() ?? 0).toBe(0);
+    });
   });
 
-  it("fails and logs when a project fails, without a thrown error", async () => {
-    const outcome: GraphRunOutcome = {
-      failures: [{ error: "boom", projectName: "codependix-nestjs" }],
-      results: [
+  describe("a rejected command line", () => {
+    it("logs every reason and fails", async () => {
+      resolveRun({
+        rejection: {
+          kind: "command-line",
+          reasons: ["--check needs a value.", '--format does not accept "x".'],
+        },
+      });
+
+      await run({ check: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Rejected the command line",
+        undefined,
         {
-          isCurrent: true,
-          projectName: "codependix-nx",
-          staleExports: [],
-          stalePaths: [],
+          reasons: ["--check needs a value.", '--format does not accept "x".'],
         },
-      ],
-    };
-    vi.mocked(codependixService.run).mockResolvedValue(buildMapRun(outcome));
-
-    await run({ write: true });
-
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { failures: outcome.failures },
-    );
-  });
-
-  it("reports both a failed project and a stale export together", async () => {
-    selectMode({ checksReports: true, writes: false });
-    const outcome: GraphRunOutcome = {
-      failures: [{ error: "boom", projectName: "codependix-nestjs" }],
-      results: [
-        {
-          isCurrent: false,
-          projectName: "codependix-nx",
-          staleExports: [
-            {
-              anchor: undefined,
-              difference: "graph",
-              path: "codependix-nx.json",
-            },
-          ],
-          stalePaths: ["codependix-nx.json"],
-        },
-      ],
-    };
-    vi.mocked(codependixService.run).mockResolvedValue(buildMapRun(outcome));
-
-    await run({ check: "reports" });
-
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { failures: outcome.failures },
-    );
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Found stale codependix exports",
-      undefined,
-      {
-        exports: [
-          {
-            anchor: undefined,
-            difference: "graph",
-            path: "codependix-nx.json",
-            project: "codependix-nx",
-          },
-        ],
-        projects: ["codependix-nx"],
-      },
-    );
-  });
-
-  it("fails and names every boundary violation it found", async () => {
-    selectMode({ checksBoundaries: true, writes: false });
-    const outcome: BoundaryCheckOutcome = {
-      failures: [],
-      violations: [VIOLATION],
-    };
-    vi.mocked(boundaryCheckService.run).mockResolvedValue(outcome);
-
-    await run({ check: "boundaries" });
-
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Found codependix boundary violations",
-      undefined,
-      {
-        summary: "1 boundary violation across 1 rule.",
-        violations: ["nxProjects a: layers: a must not depend on b."],
-      },
-    );
-  });
-
-  it("fails and logs a project whose graph could not be judged", async () => {
-    selectMode({ checksBoundaries: true, writes: false });
-    vi.mocked(boundaryCheckService.run).mockResolvedValue({
-      failures: [
-        {
-          error: "boom",
-          level: "nestjsModules",
-          projects: ["lexico"],
-          verdict: "fail",
-        },
-      ],
-      violations: [],
+      );
     });
 
-    await run({ check: "boundaries" });
+    it("reports a configuration rejection as a failed run", async () => {
+      resolveRun({
+        rejection: {
+          kind: "configuration",
+          reasons: ["Configuration file not found: missing.config.ts"],
+        },
+      });
 
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { failures: ["nestjsModules lexico: boom"] },
-    );
+      await run({ config: "missing.config.ts", write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledExactlyOnceWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "Configuration file not found: missing.config.ts" },
+      );
+    });
+
+    it("reports a refused --include as a rejected command line", async () => {
+      resolveRun({
+        rejection: {
+          kind: "command-line",
+          reasons: ["--include overrides nothing declared."],
+        },
+      });
+
+      await run({ include: ["applications/**"], write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Rejected the command line",
+        undefined,
+        { reasons: ["--include overrides nothing declared."] },
+      );
+    });
   });
 
-  it("reports a stale export and a broken boundary in the same run", async () => {
-    selectMode({ checksBoundaries: true, writes: true });
-    vi.mocked(codependixService.run).mockResolvedValue(
-      buildMapRun({
+  describe("a failed run", () => {
+    it("reports anything else the run carried as a failed run", async () => {
+      resolveRun({ failure: { error: new Error("boom") } });
+
+      await run({ write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "boom" },
+      );
+    });
+
+    it("reports a failure that came before any selection was read", async () => {
+      resolveRun({
+        failure: { error: new Error("boom") },
+        unmatched: undefined,
+      });
+
+      await run({ write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.warn).not.toHaveBeenCalled();
+    });
+
+    it("reports a non-Error rejection as its string form", async () => {
+      resolveRun({ failure: { error: "boom" } });
+
+      await run({ write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { reason: "boom" },
+      );
+    });
+
+    it("still warns about what ran before the failure", async () => {
+      resolveRun({
+        exportRun: exportRunOf({ failures: [], results: [] }),
+        failure: { error: new Error("boom") },
+        unmatched: { projects: ["typo"], tags: [] },
+      });
+
+      await run({ write: true });
+
+      const warn = vi.mocked(loggerService.warn);
+      const error = vi.mocked(loggerService.error);
+      const [unmatchedWarn, emptyWarn] = warn.mock.invocationCallOrder;
+      const [failureError] = error.mock.invocationCallOrder;
+
+      expect(warn.mock.calls.map(([message]) => message)).toStrictEqual([
+        "🕸️ Ignored selection entries that matched no project",
+        "🕸️ Selected no project to export",
+      ]);
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(unmatchedWarn).toBeLessThan(emptyWarn ?? 0);
+      expect(emptyWarn).toBeLessThan(failureError ?? 0);
+    });
+  });
+
+  describe("the passes it weighs", () => {
+    it("verifies a boundary pass that found nothing", async () => {
+      resolveRun({ boundaryOutcome: { failures: [], violations: [] } });
+
+      await run({ check: "boundaries" });
+
+      expect(readExitCode() ?? 0).toBe(0);
+      expect(loggerService.info).toHaveBeenCalledWith(
+        "🕸️ Verified every declared codependix boundary holds",
+      );
+    });
+
+    it("verifies an export pass that found nothing stale", async () => {
+      resolveRun({ exportRun: exportRunOf({ failures: [], results: [] }) });
+
+      await run({ check: "reports" });
+
+      expect(readExitCode() ?? 0).toBe(0);
+      expect(loggerService.info).toHaveBeenCalledWith(
+        "🕸️ Verified every configured codependix export is current",
+        undefined,
+        { projects: 0 },
+      );
+    });
+
+    it("fails in check mode when a result is stale", async () => {
+      resolveRun({ exportRun: exportRunOf(STALE_OUTCOME) });
+
+      await run({ check: "reports" });
+
+      expect(readExitCode()).toBe(1);
+    });
+
+    it("fails and logs when a project fails, without a thrown error", async () => {
+      const outcome: GraphRunOutcome = {
+        failures: [{ error: "boom", projectName: "codependix-nestjs" }],
+        results: [],
+      };
+
+      resolveRun({ exportRun: exportRunOf(outcome) });
+
+      await run({ write: true });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { failures: outcome.failures },
+      );
+    });
+
+    it("fails and names every boundary violation it found", async () => {
+      const outcome: BoundaryCheckOutcome = {
         failures: [],
-        results: [
-          {
-            isCurrent: false,
-            projectName: "codependix-nx",
-            staleExports: [
-              {
-                anchor: undefined,
-                difference: "graph",
-                path: "a",
-              },
-            ],
-            stalePaths: ["a"],
-          },
-        ],
-      }),
-    );
-    vi.mocked(boundaryCheckService.run).mockResolvedValue({
-      failures: [],
-      violations: [VIOLATION],
+        violations: [VIOLATION],
+      };
+
+      resolveRun({ boundaryOutcome: outcome });
+
+      await run({ check: "boundaries" });
+
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Found codependix boundary violations",
+        undefined,
+        {
+          summary: "1 boundary violation across 1 rule.",
+          violations: ["nxProjects a: layers: a must not depend on b."],
+        },
+      );
     });
 
-    await run({ check: "boundaries", write: true });
+    it("fails and logs a project whose graph could not be judged", async () => {
+      resolveRun({
+        boundaryOutcome: {
+          failures: [
+            {
+              error: "boom",
+              level: "nestjsModules",
+              projects: ["lexico"],
+              verdict: "fail",
+            },
+          ],
+          violations: [],
+        },
+      });
 
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Found stale codependix exports",
-      undefined,
-      {
-        exports: [
-          {
-            anchor: undefined,
-            difference: "graph",
-            path: "a",
-            project: "codependix-nx",
-          },
-        ],
-        projects: ["codependix-nx"],
-      },
-    );
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Found codependix boundary violations",
-      undefined,
-      expect.anything(),
-    );
-  });
+      await run({ check: "boundaries" });
 
-  it("fails and logs when the run throws", async () => {
-    vi.mocked(codependixService.run).mockRejectedValue(new Error("boom"));
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "💥 Failed running codependix",
+        undefined,
+        { failures: ["nestjsModules lexico: boom"] },
+      );
+    });
 
-    await run({ write: true });
+    it("reports a stale export and a broken boundary in the same run", async () => {
+      resolveRun({
+        boundaryOutcome: { failures: [], violations: [VIOLATION] },
+        exportRun: exportRunOf(STALE_OUTCOME),
+      });
 
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { reason: "boom" },
-    );
-  });
+      await run({ check: "boundaries", write: true });
 
-  it("fails and logs a non-Error rejection as its string form", async () => {
-    vi.mocked(codependixService.run).mockRejectedValue("boom");
+      expect(readExitCode()).toBe(1);
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Found stale codependix exports",
+        undefined,
+        {
+          exports: [
+            {
+              anchor: undefined,
+              difference: "graph",
+              path: "codependix-nx.json",
+              project: "codependix-nx",
+            },
+          ],
+          projects: ["codependix-nx"],
+        },
+      );
+      expect(loggerService.error).toHaveBeenCalledWith(
+        "🕸️ Found codependix boundary violations",
+        undefined,
+        expect.anything(),
+      );
+    });
 
-    await run({ write: true });
+    it("judges a boundary finding only against the projects the run selected", async () => {
+      resolveRun({
+        boundaryOutcome: {
+          failures: [],
+          violations: [{ ...VIOLATION, verdict: "note" }],
+        },
+        selectedProjects: [{ name: "b" }],
+      });
 
-    expect(readExitCode()).toBe(1);
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "💥 Failed running codependix",
-      undefined,
-      { reason: "boom" },
-    );
+      await run({ check: "boundaries" });
+
+      expect(readExitCode() ?? 0).toBe(0);
+      expect(loggerService.warn).toHaveBeenCalledTimes(1);
+    });
   });
 
   // Each of these asserts the hand-off, not the parsed value: the rules
@@ -652,38 +490,21 @@ describe(MapCommand, () => {
     );
   });
 
-  it("delegates --config to the configuration service", () => {
+  it.each([
+    ["parseConfig", "  codependix.config.ts  "],
+    ["parseProjects", "  lexico,caelundas  "],
+    ["parseTags", "  type:package  "],
+    ["parseJsonOutput", "out.json"],
+    ["parseMarkdownOutput", "out.md"],
+    ["parseFormat", "json"],
+  ] as const)("delegates %s to the configuration service", (method, value) => {
     vi.mocked(configurationService.parseOptionalOption).mockReturnValue(
       "parsed",
     );
 
-    expect(buildCommand().parseConfig("  codependix.config.ts  ")).toBe(
-      "parsed",
-    );
+    expect(buildCommand()[method](value)).toBe("parsed");
     expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "  codependix.config.ts  ",
-    );
-  });
-
-  it("delegates --projects to the configuration service", () => {
-    vi.mocked(configurationService.parseOptionalOption).mockReturnValue(
-      "parsed",
-    );
-
-    expect(buildCommand().parseProjects("  lexico,caelundas  ")).toBe("parsed");
-    expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "  lexico,caelundas  ",
-    );
-  });
-
-  it("delegates --tags to the configuration service", () => {
-    vi.mocked(configurationService.parseOptionalOption).mockReturnValue(
-      "parsed",
-    );
-
-    expect(buildCommand().parseTags("  type:package  ")).toBe("parsed");
-    expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "  type:package  ",
+      value,
     );
   });
 
@@ -696,378 +517,33 @@ describe(MapCommand, () => {
     );
   });
 
-  it("delegates mode resolution to the configuration service", async () => {
-    await run({ directory: "packages/logging" });
-
-    expect(configurationService.selectMode).toHaveBeenCalledWith({
-      directory: "packages/logging",
-    });
-  });
-
-  // 🚫 Strict override flags
-
-  it("delegates --include to the shared comma-delimited parser", () => {
-    vi.mocked(configurationService.parseCommaDelimitedOption).mockReturnValue([
-      "applications/**",
-    ]);
-
-    expect(buildCommand().parseInclude("applications/**")).toStrictEqual([
-      "applications/**",
-    ]);
-    expect(configurationService.parseCommaDelimitedOption).toHaveBeenCalledWith(
-      "applications/**",
-    );
-  });
-
-  it("delegates --exclude to the shared comma-delimited parser", () => {
-    vi.mocked(configurationService.parseCommaDelimitedOption).mockReturnValue([
-      "fixtures-*",
-    ]);
-
-    expect(buildCommand().parseExclude("fixtures-*")).toStrictEqual([
-      "fixtures-*",
-    ]);
-    expect(configurationService.parseCommaDelimitedOption).toHaveBeenCalledWith(
-      "fixtures-*",
-    );
-  });
-
-  // `ConfigurationService.loadConfiguration` refuses `--include`/`--exclude` when undeclared; its own
-  // tests cover that. This asserts the refusal reaches the reader like any rejected command line.
-  describe("a selection matching only in part", () => {
-    beforeEach(() => {
-      selectMode({ checksBoundaries: true });
-      vi.mocked(runContextService.findUnmatchedSelection).mockReturnValue({
-        projects: ["typo"],
-        tags: ["scope:nothing"],
-      });
-    });
-
-    // The names that did match were judged, so the run is no worse for it.
-    it("warns naming each unmatched entry and leaves the exit code alone", async () => {
-      await run({ check: "boundaries", projects: "widgets,typo" });
-
-      expect(loggerService.warn).toHaveBeenCalledWith(
-        "🕸️ Ignored selection entries that matched no project",
-        undefined,
-        {
-          hint: "check the spelling — the run judged only the entries that matched",
-          projects: ["typo"],
-          tags: ["scope:nothing"],
-        },
-      );
-      expect(readExitCode() ?? 0).toBe(0);
-    });
-  });
-
-  it("reports an --include/--exclude refusal as a rejected command line", async () => {
-    const error = new InputError(
-      "--include overrides a value the configuration does not declare. Add `include` to the configuration this run reads, then use --include to change it.",
-    );
-
-    vi.mocked(runContextService.build).mockRejectedValue(error);
-
-    await run({ include: ["applications/**"], write: true });
-
-    expect(readExitCode()).toBe(1);
-    expect(codependixService.run).not.toHaveBeenCalled();
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Rejected the command line",
-      undefined,
-      { reason: error.message },
-    );
-  });
-
-  // 🧭 Dependency closure
-
-  it("delegates --dependencies to an unconditional true", () => {
-    expect(buildCommand().parseDependencies()).toBe(true);
-  });
-
-  it("delegates --no-dependencies to an unconditional false", () => {
-    expect(buildCommand().parseNoDependencies()).toBe(false);
-  });
-
-  it("hands --no-dependencies to the run context builder", async () => {
-    await run({ check: "boundaries", dependencies: false, projects: "a" });
-
-    expect(runContextService.build).toHaveBeenCalledWith(
-      expect.objectContaining({
-        options: expect.objectContaining({ dependencies: false }) as unknown,
-      }),
-    );
-  });
-
-  // 🎛️ Graph-type toggles
-
-  it("delegates --file-imports to an unconditional true", () => {
-    expect(buildCommand().parseFileImports()).toBe(true);
-  });
-
-  it("delegates --no-file-imports to an unconditional false", () => {
-    expect(buildCommand().parseNoFileImports()).toBe(false);
-  });
-
-  it("delegates --nestjs-modules to an unconditional true", () => {
-    expect(buildCommand().parseNestjsModules()).toBe(true);
-  });
-
-  it("delegates --no-nestjs-modules to an unconditional false", () => {
-    expect(buildCommand().parseNoNestjsModules()).toBe(false);
-  });
-
-  it("delegates --nx-projects to an unconditional true", () => {
-    expect(buildCommand().parseNxProjects()).toBe(true);
-  });
-
-  it("delegates --no-nx-projects to an unconditional false", () => {
-    expect(buildCommand().parseNoNxProjects()).toBe(false);
-  });
-
-  it("hands the graph-type toggles to the run context builder", async () => {
-    await run({ fileImports: false, write: true });
-
-    expect(runContextService.build).toHaveBeenCalledWith(
-      expect.objectContaining({
-        options: expect.objectContaining({ fileImports: false }) as unknown,
-      }),
-    );
-  });
-
-  // 🧾 Combined output and format flags
-
-  it("delegates --json-output to the configuration service", () => {
-    vi.mocked(configurationService.parseOptionalOption).mockReturnValue(
-      "out.json",
-    );
-
-    expect(buildCommand().parseJsonOutput("out.json")).toBe("out.json");
-    expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "out.json",
-    );
-  });
-
-  it("delegates --markdown-output to the configuration service", () => {
-    vi.mocked(configurationService.parseOptionalOption).mockReturnValue(
-      "out.md",
-    );
-
-    expect(buildCommand().parseMarkdownOutput("out.md")).toBe("out.md");
-    expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "out.md",
-    );
-  });
-
-  it("delegates --format to the configuration service", () => {
-    vi.mocked(configurationService.parseOptionalOption).mockReturnValue("json");
-
-    expect(buildCommand().parseFormat("json")).toBe("json");
-    expect(configurationService.parseOptionalOption).toHaveBeenCalledWith(
-      "json",
-    );
-  });
-
-  it("rejects the command line when --format names something CombinedOutputService refuses", async () => {
-    vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
-      errors: ['--format does not accept "yaml".'],
-      format: "markdown",
-    });
-
-    await run({ format: "yaml", write: true });
-
-    expect(readExitCode()).toBe(1);
-    expect(codependixService.run).not.toHaveBeenCalled();
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Rejected the command line",
-      undefined,
-      { reasons: ['--format does not accept "yaml".'] },
-    );
-  });
-
-  it("combines a --format rejection with a --check rejection in the same report", async () => {
-    vi.mocked(configurationService.selectMode).mockResolvedValue({
-      errors: ["--check needs a value."],
-      mode: buildMode({ writes: false }),
-    });
-    vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
-      errors: ['--format does not accept "yaml".'],
-      format: "markdown",
-    });
-
-    await run({ check: true, format: "yaml" });
-
-    expect(loggerService.error).toHaveBeenCalledWith(
-      "🕸️ Rejected the command line",
-      undefined,
-      {
-        reasons: ["--check needs a value.", '--format does not accept "yaml".'],
-      },
-    );
-  });
-
-  it("prints and writes the combined output whenever the export pass ran", async () => {
-    vi.mocked(codependixService.run).mockResolvedValue(
-      buildMapRun(
-        { failures: [], results: [] },
-        {
-          nxProjects: {
-            json: { projectNames: [] },
-            markdown: "```mermaid\n```",
-          },
-        },
-      ),
-    );
-
-    await run({
-      directory: "/workspace",
-      jsonOutput: "combined.json",
-      markdownOutput: "combined.md",
-      write: true,
-    });
-
-    expect(combinedOutputService.run).toHaveBeenCalledWith({
-      format: "markdown",
-      graphs: {
-        nxProjects: { json: { projectNames: [] }, markdown: "```mermaid\n```" },
-      },
-      jsonOutputPath: "combined.json",
-      markdownOutputPath: "combined.md",
-      workingDirectory: "/workspace",
-    });
-  });
-
-  it("never calls CombinedOutputService on a boundaries-only run, which built no export to combine", async () => {
-    selectMode({ checksBoundaries: true, writes: false });
-
-    await run({ check: "boundaries" });
-
-    expect(combinedOutputService.run).not.toHaveBeenCalled();
-  });
-
-  describe("the boundary report", () => {
-    const FAILING_OUTCOME: BoundaryCheckOutcome = {
-      failures: [],
-      violations: [VIOLATION],
-    };
-
-    /** Judges `b` and `a`, as a run narrowed to them would. */
-    function judgeProjects(): GraphRunContext {
-      const context = buildContextWithInclude(["**"]);
-      const judged = {
-        ...context,
-        selectedProjects: ["b", "a"].map((name) => ({
-          absoluteRoot: `/workspace/${name}`,
-          name,
-          tags: [],
-        })),
-      };
-
-      vi.mocked(runContextService.build).mockResolvedValue(judged);
-
-      return judged;
-    }
-
-    it("prints a boundaries-only run's findings when --format was given", async () => {
-      judgeProjects();
-      vi.mocked(combinedOutputService.resolveFormat).mockReturnValue({
-        errors: [],
-        format: "json",
-      });
-      selectMode({ checksBoundaries: true, writes: false });
-      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
-
-      await run({
-        check: "boundaries",
-        directory: "/workspace",
-        format: "json",
-      });
-
-      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith({
-        boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
-        format: "json",
-        graphs: {},
-        jsonOutputPath: undefined,
-        markdownOutputPath: undefined,
-        workingDirectory: "/workspace",
-      });
-    });
-
-    it("still fails the run whose findings it printed", async () => {
-      judgeProjects();
-      selectMode({ checksBoundaries: true, writes: false });
-      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
-
-      await run({ check: "boundaries", format: "json" });
-
-      expect(combinedOutputService.run).toHaveBeenCalledTimes(1);
-      expect(readExitCode()).toBe(1);
-    });
-
-    it.each([
-      ["--json-output", { jsonOutput: "boundaries.json" }],
-      ["--markdown-output", { markdownOutput: "boundaries.md" }],
-    ])(
-      "prints a boundaries-only run's findings when %s was given",
-      async (_flag, flag) => {
-        judgeProjects();
-        selectMode({ checksBoundaries: true, writes: false });
-
-        await run({ check: "boundaries", ...flag });
-
-        expect(combinedOutputService.run).toHaveBeenCalledTimes(1);
-      },
-    );
-
-    it("carries the boundaries and the exports in one combined document", async () => {
-      judgeProjects();
-      selectMode({ checksBoundaries: true, writes: true });
-      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
-      vi.mocked(codependixService.run).mockResolvedValue(
-        buildMapRun(
-          { failures: [], results: [] },
-          { nxProjects: { json: {}, markdown: "diagram" } },
-        ),
+  it.each([
+    ["parseInclude", "applications/**"],
+    ["parseExclude", "fixtures-*"],
+  ] as const)(
+    "delegates %s to the shared comma-delimited parser",
+    (method, value) => {
+      vi.mocked(configurationService.parseCommaDelimitedOption).mockReturnValue(
+        [value],
       );
 
-      await run({ check: "boundaries", format: "json", write: true });
+      expect(buildCommand()[method](value)).toStrictEqual([value]);
+      expect(
+        configurationService.parseCommaDelimitedOption,
+      ).toHaveBeenCalledWith(value);
+    },
+  );
 
-      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
-          graphs: { nxProjects: { json: {}, markdown: "diagram" } },
-        }),
-      );
-    });
-
-    it("leaves the boundaries out of an export run that asked for no output", async () => {
-      judgeProjects();
-      selectMode({ checksBoundaries: true, writes: true });
-      vi.mocked(codependixService.run).mockResolvedValue(
-        buildMapRun(
-          { failures: [], results: [] },
-          { nxProjects: { json: {}, markdown: "diagram" } },
-        ),
-      );
-
-      await run({ check: "boundaries", write: true });
-
-      expect(combinedOutputService.run).toHaveBeenCalledExactlyOnceWith({
-        format: "markdown",
-        graphs: { nxProjects: { json: {}, markdown: "diagram" } },
-        jsonOutputPath: undefined,
-        markdownOutputPath: undefined,
-        workingDirectory: "/workspace",
-      });
-    });
-
-    it("prints nothing for a boundaries-only run that asked for no output", async () => {
-      judgeProjects();
-      selectMode({ checksBoundaries: true, writes: false });
-      vi.mocked(boundaryCheckService.run).mockResolvedValue(FAILING_OUTCOME);
-
-      await run({ check: "boundaries" });
-
-      expect(combinedOutputService.run).not.toHaveBeenCalled();
-    });
+  it.each([
+    ["parseDependencies", true],
+    ["parseNoDependencies", false],
+    ["parseFileImports", true],
+    ["parseNoFileImports", false],
+    ["parseNestjsModules", true],
+    ["parseNoNestjsModules", false],
+    ["parseNxProjects", true],
+    ["parseNoNxProjects", false],
+  ] as const)("delegates %s to an unconditional %s", (method, expected) => {
+    expect(buildCommand()[method]()).toBe(expected);
   });
 });

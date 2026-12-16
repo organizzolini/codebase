@@ -7,8 +7,8 @@ import {
 } from "../../plugin.constants";
 
 import type { RunVerdict } from "../../plugin.types";
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
-import type { CallGraphResult } from "@callidescope/core";
+import type { ProjectLimitsLookup } from "@callidescope/input";
+import type { CallGraphResult } from "@callidescope/interface";
 
 /**
  * Decides whether a traced result passes, for every target that reads one.

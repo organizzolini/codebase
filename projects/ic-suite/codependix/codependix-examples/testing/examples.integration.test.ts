@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { codependixConfigurationSchema } from "@codependix/configuration";
+import { codependixConfigurationSchema } from "@codependix/input";
 import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";

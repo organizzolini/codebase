@@ -90,6 +90,34 @@ export const DERIVED_FACETS: readonly FacetFieldsFragment[] = [
     "The hour of the day an event ends in",
     false,
   ],
+  [
+    "during-year",
+    "calendar",
+    "During / Year",
+    "The years an event covers",
+    false,
+  ],
+  [
+    "during-month",
+    "calendar-days",
+    "During / Month",
+    "The months an event covers",
+    false,
+  ],
+  [
+    "during-week",
+    "calendar-clock",
+    "During / Week",
+    "The weeks, Sunday to Saturday, an event covers",
+    false,
+  ],
+  [
+    "during-day",
+    "calendar-1",
+    "During / Day",
+    "The days an event covers",
+    false,
+  ],
   ["duration", "timer", "Duration", "How long an event lasts", true],
 ].map(([id, icon, name, note, isFilterable]) =>
   facet({

@@ -1,5 +1,9 @@
-import { ConfigurationModule } from "@conformetry/configuration";
-import { ParentModule } from "@conformetry/generation";
+import {
+  InstanceDiscoveryModule,
+  InstanceGroupModule,
+  ParentModule,
+} from "@conformetry/core";
+import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { InstancesModule } from "../instances/instances.module";
@@ -20,6 +24,8 @@ import { PathsService } from "./paths.service";
   exports: [
     InstancesModule,
     ConfigurationModule,
+    InstanceDiscoveryModule,
+    InstanceGroupModule,
     ParentModule,
     PatternsModule,
     PathsService,
@@ -28,6 +34,8 @@ import { PathsService } from "./paths.service";
   imports: [
     InstancesModule,
     ConfigurationModule,
+    InstanceDiscoveryModule,
+    InstanceGroupModule,
     ParentModule,
     PatternsModule,
     ScopeModule,

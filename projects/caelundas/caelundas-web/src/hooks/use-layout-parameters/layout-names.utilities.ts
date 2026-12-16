@@ -1,3 +1,5 @@
+import { readWideViewport } from "../use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
+
 import {
   layoutNameSchema,
   METRIC_LAYOUTS,
@@ -11,6 +13,14 @@ import type {
 } from "./layout-names.types";
 
 // 🌎 Public Functions
+
+/**
+ * The layout to show when the link names none: the table, which reads at a
+ * phone's width, or the whole month on anything wider.
+ */
+export function getDefaultLayout(isWide: boolean): LayoutName {
+  return isWide ? "month" : "table";
+}
 
 /**
  * Whether a layout measures the events, drawing metrics and not the events.
@@ -36,6 +46,17 @@ export function parseLayoutName(value: unknown): LayoutName | undefined {
  */
 export function parseTimelineScale(value: unknown): TimelineScale | undefined {
   return timelineScaleSchema.safeParse(toLowerText(value)).data;
+}
+
+/**
+ * The layout the link names, else the one the page opens on; none without a page to measure.
+ */
+export function readOpeningLayout(
+  named: LayoutName | undefined,
+): LayoutName | undefined {
+  const isWide = readWideViewport();
+
+  return named ?? (isWide === undefined ? undefined : getDefaultLayout(isWide));
 }
 
 /**

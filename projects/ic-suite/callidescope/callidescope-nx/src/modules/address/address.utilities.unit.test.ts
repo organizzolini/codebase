@@ -10,7 +10,7 @@ import { runAddressExecutor } from "./address.utilities";
 import type { PluginService } from "../plugin/plugin.service";
 import type { ResolvedTraceScope } from "../plugin/plugin.types";
 import type { AddressService } from "./address.service";
-import type { ConfigurationService } from "@callidescope/configuration";
+import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 

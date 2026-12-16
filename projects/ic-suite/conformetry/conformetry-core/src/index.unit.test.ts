@@ -1,12 +1,65 @@
 import { describe, expect, it } from "vitest";
 
-import * as core from "./index";
+import * as core from "./index.js";
 
-describe("@conformetry/core", () => {
-  it("exports the service module components", () => {
-    expect(Object.keys(core)).toStrictEqual([
-      "ConformetryCoreModule",
-      "ConformetryCoreService",
-    ]);
+describe("conformetry-core index", () => {
+  it("exports the analysis, discovery, and rendering surface", () => {
+    expect(Object.keys(core).toSorted()).toStrictEqual(
+      [
+        "DifferencesModule",
+        "DifferencesService",
+        "EMPTY_TEMPLATE_SCORE",
+        "FilesModule",
+        "FilesService",
+        "GLOB_SEGMENT_PATTERN",
+        "GenerationModule",
+        "GenerationService",
+        "InstanceDiscoveryDirectoriesService",
+        "InstanceDiscoveryModule",
+        "InstanceDiscoveryService",
+        "InstanceGroupModule",
+        "InstanceGroupService",
+        "JsonComparisonService",
+        "JsonModule",
+        "JsonService",
+        "JupyterModule",
+        "JupyterNotebookService",
+        "JupyterService",
+        "LanguagesModule",
+        "LanguagesService",
+        "MarkdownModule",
+        "MarkdownNodesService",
+        "MarkdownService",
+        "MarkdownTreeService",
+        "MissingSubstitutionError",
+        "ParentModule",
+        "ParentService",
+        "PythonBridgeService",
+        "PythonModule",
+        "PythonService",
+        "RenderingModule",
+        "RenderingService",
+        "RunModule",
+        "RunService",
+        "RunnerModule",
+        "RunnerService",
+        "ScoringModule",
+        "ScoringService",
+        "TemplateDiscoveryModule",
+        "TemplateDiscoveryService",
+        "TextModule",
+        "TextService",
+        "TypescriptCommentsService",
+        "TypescriptModule",
+        "TypescriptNodesService",
+        "TypescriptService",
+        "TypescriptTreeService",
+        "ValidationDeduplicationService",
+        "ValidationFindingsService",
+        "ValidationModule",
+        "ValidationScoringService",
+        "ValidationService",
+      ].toSorted(),
+    );
   });
 });

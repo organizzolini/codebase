@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { MarkdownBadgeService } from "../markdown-badge/markdown-badge.service";
 
-import type { CodeStatisticsResult } from "@codometer/core";
+import type { CodeStatisticsResult } from "@codometer/interface";
 
 /**
  * Builds the badge group of each language codometer counts.

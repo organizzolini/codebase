@@ -5,6 +5,7 @@ import { TagsModule } from "../tags/tags.module";
 import { GroupingService } from "./grouping.service";
 import { GroupableModule } from "./modules/groupable/groupable.module";
 import { GroupingLabelsModule } from "./modules/grouping-labels/grouping-labels.module";
+import { GroupingPeriodsModule } from "./modules/grouping-periods/grouping-periods.module";
 import { GroupingTreeModule } from "./modules/grouping-tree/grouping-tree.module";
 
 /**
@@ -20,6 +21,7 @@ import { GroupingTreeModule } from "./modules/grouping-tree/grouping-tree.module
     TagsModule,
     GroupingLabelsModule,
     GroupingTreeModule,
+    GroupingPeriodsModule,
   ],
   providers: [GroupingService],
 })

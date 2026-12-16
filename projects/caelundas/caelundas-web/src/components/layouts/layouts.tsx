@@ -1,3 +1,4 @@
+import { isComparing } from "../../hooks/use-group-query/event-group-layouts.utilities";
 import { useLayouts } from "../../hooks/use-index-parts/hooks/use-layouts/use-layouts";
 import { DEFAULT_TIMELINE_SCALE } from "../../hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.utilities";
@@ -247,7 +248,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
         ) : isMetricLayout(layout) ? (
           <LayoutDatabaseMetrics
             {...shared}
-            compare={properties.compare}
+            compare={isComparing(properties.compare, grouping)}
             {...groups}
             lastDay={properties.lastDay}
             layout={layout}

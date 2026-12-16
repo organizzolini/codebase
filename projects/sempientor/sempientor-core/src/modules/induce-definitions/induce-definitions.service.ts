@@ -1,16 +1,17 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import {
-  DailyQuotaExhaustedError,
-  InferenceMissError,
-} from "@codebase/inference";
+import { GraphRunsService, InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
+import {
+  clusterAffixSensesInputSchema,
+  morphemeCursorSchema,
+} from "../cluster-affix-senses/cluster-affix-senses.constants";
+import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 import { MODEL } from "../model/model.constants";
 
 import {
-  DEFINED_SENSES_SQL,
   definitionOutputSchema,
   definitionSchema,
   FAILURE_REASONS,
@@ -18,24 +19,32 @@ import {
   INDUCTION_PROMPT_VERSION,
   MAX_GLOSS_LENGTH,
   MAX_GLOSSES_PER_WORD,
-  PENDING_SENSES_SQL,
+  MAX_TIMEOUTS_IN_A_ROW,
   SENSE_WORDS_SQL,
 } from "./induce-definitions.constants";
 
+import type {
+  MorphemePlan,
+  PlannedCluster,
+  SenseDefinition,
+  WrittenPlan,
+} from "../cluster-affix-senses/cluster-affix-senses.types";
 import type { Model } from "../model/model.types";
 import type {
   AffixEvidence,
   CheckedInduceDefinitionsInput,
   InduceDefinitionsInput,
   InduceDefinitionsSummary,
-  InductionFailure,
-  PendingMorphemeSense,
+  Tally,
 } from "./induce-definitions.types";
+import type { BatchResult, BatchState } from "@codebase/inference";
 
 /**
- * Writes a definition for each affix sense from the attested words that bear it
- * and their dictionary glosses, and records the model and implementation that
- * wrote it. A sense that has a definition is left alone unless forced.
+ * Clusters each morpheme's words into senses, merges near-duplicates, and
+ * writes a definition for each from its attested words and glosses.
+ *
+ * A run stopped partway through a morpheme writes the definitions it has, and
+ * the next run asks for the rest. A defined sense is left alone unless forced.
  */
 @Injectable()
 export class InduceDefinitionsService {
@@ -44,6 +53,8 @@ export class InduceDefinitionsService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
+    private readonly graphRuns: GraphRunsService,
+    private readonly cluster: ClusterAffixSensesService,
   ) {}
 
   // 🔐 Private Fields
@@ -52,25 +63,15 @@ export class InduceDefinitionsService {
 
   // 🔏 Private Methods
 
-  /** The affix as a dictionary writes it: `un-`, `-er`, or the bare form. */
-  private affixLabel(form: string, kind: string): string {
-    switch (kind) {
-      case "prefix": {
-        return `${form}-`;
-      }
-      case "suffix": {
-        return `-${form}`;
-      }
-      default: {
-        return form;
-      }
-    }
-  }
-
-  /** Asks the model for the definition; the reason when the answer is unusable. */
+  /** Asks the model for the definition; the reason when none is usable. Repeated timeouts throw. */
   private async ask(
     prompt: string,
+    tally: Tally,
   ): Promise<{ definition: string } | { reason: string }> {
+    const { timeouts } = tally;
+
+    tally.timeouts = 0;
+
     try {
       const { output } = await this.model.generateStructured(
         "analytical",
@@ -87,26 +88,209 @@ export class InduceDefinitionsService {
         return { reason: FAILURE_REASONS.badResponse };
       }
 
+      if (this.isTimeout(error)) {
+        tally.timeouts = timeouts + 1;
+
+        if (tally.timeouts < MAX_TIMEOUTS_IN_A_ROW) {
+          return { reason: FAILURE_REASONS.timeout };
+        }
+      }
+
       throw error;
     }
   }
 
-  /** How many matching senses already have a definition. */
-  private async countDefined({
-    form,
-    kind,
-    language,
-  }: CheckedInduceDefinitionsInput): Promise<number> {
-    const rows = await this.dataSource.query<{ count: string }[]>(
-      DEFINED_SENSES_SQL,
-      [language, form ?? null, kind ?? null],
+  /** Yields a definition for each planned cluster that lacks one, or for all when forced; a spent quota throws. */
+  private async *defineClusters(
+    plan: MorphemePlan,
+    { exampleWords, force }: CheckedInduceDefinitionsInput,
+    tally: Tally,
+  ): AsyncGenerator<[signature: string, definition: SenseDefinition]> {
+    const { form, id: morphemeId, kind } = plan.morpheme;
+
+    for (const planned of plan.planned) {
+      if (!force && planned.kept?.defined === true) {
+        tally.skipped += 1;
+        continue;
+      }
+
+      const evidence = await this.evidenceOf(plan, planned, exampleWords);
+
+      tally.asked = true;
+
+      const outcome = await this.ask(this.definitionPrompt(evidence), tally);
+
+      if ("reason" in outcome) {
+        tally.failures.push({
+          form,
+          kind,
+          morphemeId,
+          position: planned.position,
+          reason: outcome.reason,
+        });
+        continue;
+      }
+
+      yield [
+        planned.signature,
+        {
+          definition: outcome.definition,
+          model: this.model.generationModel,
+          version: this.inducedVersion(this.model.generationVersion),
+        },
+      ];
+    }
+  }
+
+  /** The cluster's morpheme, and up to `exampleWords` of its words with the glosses of the senses they used. */
+  private async evidenceOf(
+    { morpheme, occurrences }: MorphemePlan,
+    { cluster }: PlannedCluster,
+    exampleWords: number,
+  ): Promise<AffixEvidence> {
+    const wordOf = new Map(
+      occurrences.map(({ wordId, wordMorphemeId }) => [wordMorphemeId, wordId]),
+    );
+    const rows = await this.dataSource.query<
+      {
+        glosses: string[];
+        id: string;
+        lemma: string;
+        partOfSpeech: string;
+        totalWords: string;
+      }[]
+    >(SENSE_WORDS_SQL, [
+      cluster.assignments.map(
+        ({ wordMorphemeId }) => wordOf.get(wordMorphemeId) ?? null,
+      ),
+      exampleWords,
+      cluster.assignments.map(({ wordSenseId }) => wordSenseId),
+    ]);
+
+    return {
+      form: morpheme.form,
+      kind: morpheme.kind,
+      totalWords: Number(rows[0]?.totalWords ?? 0),
+      words: rows.map(({ glosses, lemma, partOfSpeech }) => ({
+        glosses: glosses
+          .slice(0, MAX_GLOSSES_PER_WORD)
+          .map((gloss) => this.shortenGloss(gloss)),
+        lemma,
+        partOfSpeech,
+      })),
+    };
+  }
+
+  /** Clusters, defines and writes the morpheme after the cursor, then moves the cursor to it; `"done"` when none is left. */
+  private async induceNextBatch(
+    { cursor, processed }: BatchState,
+    checked: CheckedInduceDefinitionsInput,
+    tally: Tally,
+  ): Promise<"done" | BatchResult<BatchState>> {
+    const after =
+      cursor === null
+        ? undefined
+        : morphemeCursorSchema.parse(JSON.parse(cursor));
+    const morpheme = await this.cluster.nextMorpheme(
+      { form: checked.form, kind: checked.kind, language: checked.language },
+      after,
     );
 
-    return Number(rows[0]?.count);
+    if (morpheme === undefined) {
+      return "done";
+    }
+
+    const plan = await this.cluster.planMorpheme(
+      morpheme,
+      clusterAffixSensesInputSchema.parse({
+        embeddingModel: checked.embeddingModel,
+        maximumSenses: checked.maximumSenses,
+      }),
+    );
+    const definitions = new Map<string, SenseDefinition>();
+    const write = async (): Promise<WrittenPlan> => {
+      const written = await this.cluster.writePlan(plan, {
+        definitions,
+        force: checked.force,
+      });
+
+      tally.induced += written.definitionsWritten;
+      tally.skipped += definitions.size - written.definitionsWritten;
+
+      return written;
+    };
+
+    try {
+      for await (const [signature, definition] of this.defineClusters(
+        plan,
+        checked,
+        tally,
+      )) {
+        definitions.set(signature, definition);
+      }
+    } catch (error) {
+      // 💾 Keep the answers already paid for; the cursor stays, so a rerun asks for the rest.
+      if (definitions.size > 0) {
+        await write();
+      }
+
+      throw error;
+    }
+
+    const { clustering } = await write();
+
+    tally.morphemes += clustering.skipped ? 0 : 1;
+
+    return {
+      cursor: JSON.stringify({
+        id: morpheme.id,
+        wordCount: morpheme.wordCount,
+      }),
+      processed: processed + 1,
+    };
+  }
+
+  /** The model the run clusters by: the one asked for, else the only one that embedded a sense; null when none did. */
+  private async resolveEmbeddingModel(
+    requested: string | undefined,
+  ): Promise<null | string> {
+    if (requested !== undefined) {
+      return requested;
+    }
+
+    const rows = await this.dataSource.query<{ model: string }[]>(
+      `select distinct embedding_model as model from senses
+        where embedding is not null limit 2`,
+    );
+
+    if (rows.length > 1) {
+      throw new Error(
+        "Senses are embedded by several models; pass --embedding-model to choose one.",
+      );
+    }
+
+    return rows[0]?.model ?? null;
+  }
+
+  // 🌎 Public Methods
+
+  /** The affix as a dictionary writes it: `un-`, `-er`, or the bare form. */
+  affixLabel(form: string, kind: string): string {
+    switch (kind) {
+      case "prefix": {
+        return `${form}-`;
+      }
+      case "suffix": {
+        return `-${form}`;
+      }
+      default: {
+        return form;
+      }
+    }
   }
 
   /** The prompt that asks for one sense's definition; the same evidence gives the same text. */
-  private definitionPrompt(evidence: AffixEvidence): string {
+  definitionPrompt(evidence: AffixEvidence): string {
     const label = this.affixLabel(evidence.form, evidence.kind);
     const lines = evidence.words.map(
       ({ glosses, lemma, partOfSpeech }) =>
@@ -123,174 +307,93 @@ export class InduceDefinitionsService {
     ].join("\n");
   }
 
-  /** The sense's affix, and up to `exampleWords` of its words with the glosses of the senses they used. */
-  private async evidenceOf(
-    sense: PendingMorphemeSense,
-    exampleWords: number,
-  ): Promise<AffixEvidence> {
-    const rows = await this.dataSource.query<
+  /**
+   * Defines morphemes, most words first, up to `limit` per call. A spent quota
+   * leaves the run to resume; timed-out senses are skipped.
+   */
+  async induceDefinitions(
+    input: InduceDefinitionsInput = {},
+  ): Promise<InduceDefinitionsSummary> {
+    const parsed = induceDefinitionsInputSchema.parse(input);
+    const embeddingModel = await this.resolveEmbeddingModel(
+      parsed.embeddingModel,
+    );
+    const tally: Tally = {
+      asked: false,
+      failures: [],
+      induced: 0,
+      morphemes: 0,
+      skipped: 0,
+      timeouts: 0,
+    };
+
+    if (embeddingModel === null) {
+      return {
+        failures: [],
+        finished: true,
+        induced: 0,
+        model: null,
+        morphemes: 0,
+        quotaExhausted: false,
+        resumed: false,
+        skipped: 0,
+        version: null,
+      };
+    }
+
+    const checked = { ...parsed, embeddingModel };
+    const graph = await this.graphRuns.batchLoop<BatchState>({
+      nextBatch: async (state) => this.induceNextBatch(state, checked, tally),
+    });
+    const { form, kind, language } = checked;
+    const outcome = await this.graphRuns.run(
+      graph,
       {
-        glosses: string[];
-        id: string;
-        lemma: string;
-        partOfSpeech: string;
-        totalWords: string;
-      }[]
-    >(SENSE_WORDS_SQL, [sense.id, exampleWords]);
+        arguments: {
+          embeddingModel,
+          language,
+          ...(form === undefined ? {} : { form }),
+          ...(kind === undefined ? {} : { kind }),
+        },
+        command: "induce",
+      },
+      {
+        budget: checked.limit ?? null,
+        initial: { cursor: null, processed: 0 },
+      },
+    );
 
     return {
-      form: sense.form,
-      kind: sense.kind,
-      totalWords: Number(rows[0]?.totalWords ?? 0),
-      words: rows.map(({ glosses, lemma, partOfSpeech }) => ({
-        glosses: glosses
-          .slice(0, MAX_GLOSSES_PER_WORD)
-          .map((gloss) => this.shortenGloss(gloss)),
-        lemma,
-        partOfSpeech,
-      })),
+      failures: tally.failures,
+      finished: outcome.finished,
+      induced: tally.induced,
+      model: tally.asked ? this.model.generationModel : null,
+      morphemes: tally.morphemes,
+      quotaExhausted: outcome.stoppedBy === "quota",
+      resumed: outcome.resumed,
+      skipped: tally.skipped,
+      version: tally.asked
+        ? this.inducedVersion(this.model.generationVersion)
+        : null,
     };
   }
 
-  /** The senses to define in the window of affixes, the widest affix first. */
-  private async findPending({
-    affixes,
-    force,
-    form,
-    kind,
-    language,
-    limit,
-    offset,
-  }: CheckedInduceDefinitionsInput): Promise<PendingMorphemeSense[]> {
-    return this.dataSource.query<PendingMorphemeSense[]>(PENDING_SENSES_SQL, [
-      language,
-      form ?? null,
-      kind ?? null,
-      force,
-      limit ?? null,
-      offset,
-      affixes,
-    ]);
-  }
-
-  /** Defines one sense: its failure, `unchanged` if the write found it gone or defined, else `written`. */
-  private async induce(
-    sense: PendingMorphemeSense,
-    { exampleWords, force }: CheckedInduceDefinitionsInput,
-  ): Promise<"unchanged" | "written" | InductionFailure> {
-    const { form, id, kind, position } = sense;
-    const evidence = await this.evidenceOf(sense, exampleWords);
-    const outcome =
-      evidence.words.length === 0
-        ? { reason: FAILURE_REASONS.noWords }
-        : await this.ask(this.definitionPrompt(evidence));
-
-    if ("reason" in outcome) {
-      return { form, kind, position, reason: outcome.reason, senseId: id };
-    }
-
-    return (await this.write(id, outcome.definition, force))
-      ? "written"
-      : "unchanged";
-  }
-
-  /** Defines the senses in order; stops at a spent quota and reports it. */
-  private async induceAll(
-    pending: PendingMorphemeSense[],
-    checked: CheckedInduceDefinitionsInput,
-  ): Promise<
-    Pick<
-      InduceDefinitionsSummary,
-      "failures" | "induced" | "quotaExhausted" | "skipped"
-    >
-  > {
-    const failures: InductionFailure[] = [];
-    let induced = 0;
-    let skipped = 0;
-
-    for (const sense of pending) {
-      try {
-        const outcome = await this.induce(sense, checked);
-
-        if (outcome === "written") {
-          induced += 1;
-        } else if (outcome === "unchanged") {
-          skipped += 1;
-        } else {
-          failures.push(outcome);
-        }
-      } catch (error) {
-        if (error instanceof DailyQuotaExhaustedError) {
-          return { failures, induced, quotaExhausted: true, skipped };
-        }
-
-        throw error;
-      }
-    }
-
-    return { failures, induced, quotaExhausted: false, skipped };
-  }
-
   /** The version stored with a definition: the model's, then the prompt's. */
-  private inducedVersion(generationVersion: string): string {
+  inducedVersion(generationVersion: string): string {
     return `${generationVersion}+${INDUCTION_PROMPT_VERSION}`;
   }
 
+  /** Whether the request outlasted its time limit. */
+  isTimeout(error: unknown): boolean {
+    return error instanceof Error && error.name === "TimeoutError";
+  }
+
   /** A gloss on one line, cut to `MAX_GLOSS_LENGTH` characters. */
-  private shortenGloss(gloss: string): string {
+  shortenGloss(gloss: string): string {
     const line = gloss.replaceAll(/\s+/gu, " ").trim();
 
     return line.length > MAX_GLOSS_LENGTH
       ? `${line.slice(0, MAX_GLOSS_LENGTH - 1)}…`
       : line;
-  }
-
-  /** Stores the definition and what produced it; false if the sense is gone or already defined. */
-  private async write(
-    senseId: string,
-    definition: string,
-    force: boolean,
-  ): Promise<boolean> {
-    const result = await this.dataSource.query<[{ id: string }[], number]>(
-      `update morpheme_senses
-          set definition = $2, induced_model = $3, induced_version = $4,
-              updated_at = now()
-        where id = $1 and ($5::boolean or definition is null)
-        returning id`,
-      [
-        senseId,
-        definition,
-        this.model.generationModel,
-        this.inducedVersion(this.model.generationVersion),
-        force,
-      ],
-    );
-
-    return result[0].length > 0;
-  }
-
-  // 🌎 Public Methods
-
-  /**
-   * Defines each pending sense, writing each at once. A spent quota ends the
-   * run; unusable answers are reported, never stored.
-   */
-  async induceDefinitions(
-    input: InduceDefinitionsInput = {},
-  ): Promise<InduceDefinitionsSummary> {
-    const checked = induceDefinitionsInputSchema.parse(input);
-    const pending = await this.findPending(checked);
-    const skipped = checked.force ? 0 : await this.countDefined(checked);
-    const progress = await this.induceAll(pending, checked);
-
-    return {
-      ...progress,
-      model: pending.length > 0 ? this.model.generationModel : null,
-      skipped: skipped + progress.skipped,
-      version:
-        pending.length > 0
-          ? this.inducedVersion(this.model.generationVersion)
-          : null,
-    };
   }
 }

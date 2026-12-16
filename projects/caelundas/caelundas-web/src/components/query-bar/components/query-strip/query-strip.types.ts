@@ -36,6 +36,10 @@ export interface QueryFacetModel {
   key: string;
   label: string;
   /**
+   * Why the layout sets it; the facet draws locked, ignoring its menu.
+   */
+  lockedReason?: string | undefined;
+  /**
    * The tree the button opens; the button is plain when absent.
    */
   menu?: QueryMenuModel | undefined;

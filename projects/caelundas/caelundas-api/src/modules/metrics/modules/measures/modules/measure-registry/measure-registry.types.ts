@@ -8,6 +8,8 @@ import type { MetricUnit } from "../catalog-builder/metric-unit.entities";
 /** What a measure reads of the events it measures. */
 export interface AggregateContext {
   index: TagIndex;
+  /** Whether the group lies inside a During period. */
+  isPeriod: boolean;
   /** The span the clipped measures cut events to, in epoch milliseconds. */
   span: MeasuredSpan;
   /** Limits the tags counted to those beneath this tag. */

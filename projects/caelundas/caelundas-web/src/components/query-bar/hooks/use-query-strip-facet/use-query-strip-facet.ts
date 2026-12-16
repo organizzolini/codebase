@@ -1,6 +1,7 @@
 import { useQueryMenuItems } from "../use-query-menu-items/use-query-menu-items";
 
 import type { QueryFacetButtonProperties } from "../../components/query-facet-button/query-facet-button";
+import type { QueryFacetEllipsisProperties } from "../../components/query-strip/components/query-facet/components/query-facet-ellipsis/query-facet-ellipsis";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
@@ -41,6 +42,7 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
 
   // 🎁 Result
   return {
+    createEllipsis: toEllipsis,
     createFacetMenu,
     createMenuModel: toMenuModel,
     createPanel: toPanel,
@@ -51,6 +53,17 @@ export function useQueryStripFacet(): UseQueryStripFacetResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * The facet's ellipsis, named by its full path where it has one.
+ */
+function toEllipsis(
+  facet: QueryFacetModel,
+): QueryFacetEllipsisProperties | undefined {
+  return facet.ellipsis === undefined
+    ? undefined
+    : { ...facet.ellipsis, label: facet.title ?? facet.label };
+}
 
 /**
  * The menu of a one-row facet: the whole list, its row picked, the newly picked row handed on.

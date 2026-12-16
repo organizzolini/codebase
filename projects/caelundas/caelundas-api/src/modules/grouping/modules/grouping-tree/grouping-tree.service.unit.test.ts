@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../../../testing/event-record";
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { GroupingLabelsService } from "../grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.service";
+
+import { GroupingTreeService } from "./grouping-tree.service";
 
 import type { EventRecord } from "../../../events/events.types";
 import type { EventGroupKeyEntity } from "../../event-group-key.entities";
@@ -57,16 +61,20 @@ const NAMES = new Map([
   ["planet", "Planet"],
 ]);
 
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-
-import { GroupingTreeService } from "./grouping-tree.service";
+/** The children of the group with a key, or none when the list holds no such group. */
+function under(nodes: readonly GroupNode[], key: string): GroupNode[] {
+  return nodes.find((node) => node.key === key)?.children ?? [];
+}
 
 describe(GroupingTreeService, () => {
-  const service = new GroupingTreeService(new NaturalOrderService());
+  const service = new GroupingTreeService(
+    new NaturalOrderService(),
+    new GroupingPeriodsService(),
+  );
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GroupingTreeService, {
-      providers: [NaturalOrderService],
+      providers: [GroupingPeriodsService, NaturalOrderService],
     });
 
     expect(instance).toBeInstanceOf(GroupingTreeService);
@@ -314,6 +322,128 @@ describe(GroupingTreeService, () => {
       expect(
         service.buildGroupTree([event("a", [])], [], { format, names: NAMES }),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("days", () => {
+    const MONTHS = [derivedKey("2026-03"), derivedKey("2026-04")];
+    const DAYS = [
+      "2026-03-30",
+      "2026-03-31",
+      "2026-04-01",
+      "2026-04-02",
+      "2026-04-03",
+    ].map((key) => derivedKey(key));
+
+    it("holds only the parent period's days under it, with each day's id unchanged", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [event("a", [MONTHS, DAYS])],
+        [level("during-month"), level("during-day")],
+        { format, names: NAMES },
+      );
+
+      expect(under(tree, "2026-03").map(({ key }) => key)).toStrictEqual([
+        "2026-03-30",
+        "2026-03-31",
+      ]);
+      expect(under(tree, "2026-04").map(({ key }) => key)).toStrictEqual([
+        "2026-04-01",
+        "2026-04-02",
+        "2026-04-03",
+      ]);
+      expect(ids(under(tree, "2026-03"))).toStrictEqual([
+        "/0:2026-03/1:2026-03-30",
+        "/0:2026-03/1:2026-03-31",
+      ]);
+    });
+
+    it("gives each During group its own period's days, cut to its parent's", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [event("a", [MONTHS, DAYS])],
+        [level("during-month"), level("during-day")],
+        { format, names: NAMES },
+      );
+
+      expect(tree.map(({ days }) => days)).toStrictEqual([
+        ["2026-03-01", "2026-03-31"],
+        ["2026-04-01", "2026-04-30"],
+      ]);
+      expect(under(tree, "2026-03")[0]?.days).toStrictEqual([
+        "2026-03-30",
+        "2026-03-30",
+      ]);
+    });
+
+    it("cuts a week that crosses into the parent month to the parent's days", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [event("a", [MONTHS, [derivedKey("2026-03-29")]])],
+        [level("during-month"), level("during-week")],
+        { format, names: NAMES },
+      );
+
+      expect(
+        under(tree, "2026-04").find(({ key }) => key === "2026-03-29")?.days,
+      ).toStrictEqual(["2026-04-01", "2026-04-04"]);
+    });
+
+    it("keeps the limit through a level between two During levels", () => {
+      expect.hasAssertions();
+
+      const mars = tagKey("mars", "Planet / Mars");
+      const tree = service.buildGroupTree(
+        [event("a", [MONTHS, [mars], DAYS])],
+        [level("during-month"), level("tag:planet"), level("during-day")],
+        { format, names: NAMES },
+      );
+
+      expect(
+        under(under(tree, "2026-04"), "mars").map(({ key }) => key),
+      ).toStrictEqual(["2026-04-01", "2026-04-02", "2026-04-03"]);
+      expect(
+        under(under(tree, "2026-03"), "mars").map(({ key }) => key),
+      ).toStrictEqual(["2026-03-30", "2026-03-31"]);
+    });
+
+    it("lists every day a Start group's event covers, those past the Start month included, as intended", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [
+          event("a", [
+            [derivedKey("2026-01")],
+            ["2026-01-30", "2026-01-31", "2026-02-01", "2026-02-02"].map(
+              (key) => derivedKey(key),
+            ),
+          ]),
+        ],
+        [level("month"), level("during-day")],
+        { format, names: NAMES },
+      );
+
+      expect(under(tree, "2026-01").map(({ key }) => key)).toStrictEqual([
+        "2026-01-30",
+        "2026-01-31",
+        "2026-02-01",
+        "2026-02-02",
+      ]);
+    });
+
+    it("gives no days to a tree with no During level", () => {
+      expect.hasAssertions();
+
+      const tree = service.buildGroupTree(
+        [event("a", [[tagKey("mars", "Planet / Mars")]])],
+        [level("tag:planet")],
+        { format, names: NAMES },
+      );
+
+      expect(tree[0]).not.toHaveProperty("days");
     });
   });
 });

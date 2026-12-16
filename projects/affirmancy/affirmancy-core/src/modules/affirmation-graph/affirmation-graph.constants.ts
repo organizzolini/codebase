@@ -20,10 +20,16 @@ import type { ClashGroup } from "./modules/distinctness/distinctness.types";
 /** Attempts per grammar, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
+/** Rejections a grammar takes on one facet before it swaps the facet. */
+export const AFFIRMATION_MAXIMUM_FACET_REJECTIONS = 2;
+
 /** Affirmations kept per grammar: the generation prompt asks for exactly three. */
 export const AFFIRMATIONS_PER_GRAMMAR = 3;
 
-/** Grammars written at once; the rest wait. */
+/** Most affirmations one facet serves: 48 affirmations need 24 facets. */
+export const AFFIRMATIONS_PER_FACET = 2;
+
+/** Grammars, or rewrites, written at once; the rest wait for a turn. */
 export const AFFIRMATION_MAXIMUM_CONCURRENCY = 4;
 
 /** Rewrite rounds a thread runs, each followed by a distinctness check. */
@@ -65,7 +71,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** The facets each grammar gets, one per line, in grammar order. */
+  /** The facets each grammar gets, one per affirmation, in grammar order. */
   grammarFacets: Annotation<readonly (readonly Facet[])[]>({
     default: () => [],
     reducer: (_current, update) => update,
@@ -85,6 +91,11 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
+  /** The affirmations as the judge last saw them; none when its last call failed. */
+  judgedAffirmations: Annotation<readonly StoredAffirmation[]>({
+    default: () => [],
+    reducer: (_current, update) => update,
+  }),
   /** How many distinctness checks have run. */
   distinctnessRounds: Annotation<number>({
     default: () => 0,
@@ -95,7 +106,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** How many clashing lines the rewrites have changed, summed over the rounds. */
+  /** How many clashing affirmations the rewrites have changed, summed over the rounds. */
   rewrittenCount: Annotation<number>({
     default: () => 0,
     reducer: (current, update) => current + update,

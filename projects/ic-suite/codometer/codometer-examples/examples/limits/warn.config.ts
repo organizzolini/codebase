@@ -1,4 +1,4 @@
-import type { CodometerConfiguration } from "@codometer/configuration";
+import type { CodometerConfiguration } from "@codometer/interface";
 
 // See the [limits guide](./README.md).
 /** A limit at `severity: "warn"`: printed, exit code left alone. */

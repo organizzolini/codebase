@@ -26,6 +26,7 @@ describe(useQueryStripFacet, () => {
     const { result } = renderHook(() => useQueryStripFacet());
 
     expect(result.current).toStrictEqual({
+      createEllipsis: expect.any(Function),
       createFacetMenu: expect.any(Function),
       createMenuModel: expect.any(Function),
       createPanel: expect.any(Function),

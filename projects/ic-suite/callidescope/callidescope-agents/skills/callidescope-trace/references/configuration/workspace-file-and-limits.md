@@ -6,7 +6,7 @@ A `.ts` (preferred), `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`, `.json`, or
 `.jsonc` file, pointed at by `--config`:
 
 ```ts
-import { type CallidescopeConfiguration } from "@callidescope/configuration";
+import type { CallidescopeConfiguration } from "@callidescope/interface";
 
 export default {
   limits: { maximumCallableDepth: 6 },

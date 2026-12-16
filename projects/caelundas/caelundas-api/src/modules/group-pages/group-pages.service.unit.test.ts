@@ -13,6 +13,7 @@ import { SortingService } from "../events/modules/sorting/sorting.service";
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { MetricsService } from "../metrics/metrics.service";
 import { TagsService } from "../tags/tags.service";
 
@@ -69,6 +70,7 @@ describe(GroupPagesService, () => {
         EventsReadService,
         GroupPagesMetricsService,
         GroupingExtrasService,
+        GroupingPeriodsService,
         PagingService,
         {
           provide: MetricsService,

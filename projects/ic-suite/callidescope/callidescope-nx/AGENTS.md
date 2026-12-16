@@ -17,8 +17,8 @@ passes on it, because an excluded project reads nothing of its own by
 definition and keeps its trace after losing its gate, so failing it there would
 be permanently red. This is the
 only package in the callidescope toolchain that depends on `@nx/devkit`:
-`@callidescope/cli` and `@callidescope/trace` are deliberately Nx-free and take
-plain `--directories`.
+`@callidescope/cli` and `@callidescope/core` are deliberately Nx-free and take
+plain `--directories`. This plugin runs the trace in-process over `@callidescope/core`, never importing `@callidescope/cli`, and writes the same `Tracing a workspace` and `Finished an analysis` log lines the command does.
 
 It deliberately ships **no CLI of its own**. Selecting projects is the task
 runner's job — `nx affected`, `nx run-many --projects=tag:…` — so a second
@@ -28,12 +28,11 @@ binary would only duplicate it with flags that drift.
 
 - `address/` — Answers `depth` and `breadth` about the callables it is named, inside a resolved selection of Nx projects (`AddressService`). `address.utilities.ts` holds the one prologue its two executors share.
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
-- `plugin/` — Everything this plugin does, behind one injectable: inference, the trace, and the gate (`PluginService`).
+- `plugin/` — Everything this plugin does, behind one injectable: inference, the trace, and the gate (`PluginService`), over `@callidescope/core`'s `RunService` for the configuration a run reads and the report it renders.
 - `projects/` — Resolves Nx project names to the directories a callidescope run traces (`ProjectsService`). It takes the Nx graph as an argument everywhere but `readProjectGraph`, so every resolution rule is testable without a workspace.
 
-`plugin/` nests the two modules only it calls, under `plugin/modules/`:
+`plugin/` nests the one module only it calls, under `plugin/modules/`:
 
-- `run-configuration/` — Answers which configuration file a run is judged by, the question every other module starts with (`RunConfigurationService`).
 - `verdict/` — Decides whether a traced result passes, for every target that reads one (`VerdictService`).
 
 `src/index.ts` is the plugin entry Nx loads. `src/plugin-context.utilities.ts` and `src/plugin.utilities.ts` resolve the services for it and for the executors, which is why they sit beside it rather than inside `plugin/`.

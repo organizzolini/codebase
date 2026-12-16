@@ -20,7 +20,10 @@ import { ImageBuildFilesService } from "./image-build-files.service";
 import type { ScriptedCommand } from "../../../../../testing/mocks";
 
 const API = { project: "caelundas-api", root: "projects/caelundas/api" };
-const PACKAGE = { project: "codometer-core", root: "projects/ic-suite/core" };
+const PACKAGE = {
+  project: "codometer-interface",
+  root: "projects/ic-suite/core",
+};
 
 const TAGS = "git tag --list caelundas-api@* --sort=-v:refname";
 const LOG =

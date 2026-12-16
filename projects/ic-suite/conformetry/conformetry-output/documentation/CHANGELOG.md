@@ -1,3 +1,27 @@
+## 0.0.134 (2026-12-16)
+
+### 💅 Refactors
+
+- ⚠️  **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+### ⚠️  Breaking Changes
+
+- **ic-suite:** 💥 give every toolchain the same six packages  ([#3261](https://github.com/organizzolini/codebase/pull/3261), [#3143](https://github.com/organizzolini/codebase/issues/3143))
+
+## 0.0.133 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-languages to 0.0.133
+- Updated conformetry-core to 0.0.132
+
+## 0.0.132 (2026-12-16)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-languages to 0.0.132
+- Updated conformetry-core to 0.0.131
+
 ## 0.0.131 (2026-12-16)
 
 ### 🧱 Updated Dependencies

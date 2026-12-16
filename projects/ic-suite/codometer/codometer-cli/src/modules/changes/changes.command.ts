@@ -1,16 +1,11 @@
-import { ConfigurationService } from "@codometer/configuration";
-import {
-  ChangesService,
-  CODOMETER_MARKERS,
-  DocumentsService,
-  RenderService,
-} from "@codometer/output";
+import { RunService } from "@codometer/core";
+import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { ChangesCommandOptions } from "./changes.types";
+import type { ChangesRunOptions } from "@codometer/core";
 
 /**
  * CLI entry point for the pull request change report.
@@ -29,9 +24,7 @@ export class ChangesCommand extends CommandRunner {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly changesService: ChangesService,
-    private readonly documentsService: DocumentsService,
-    private readonly renderService: RenderService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -94,43 +87,15 @@ export class ChangesCommand extends CommandRunner {
   /** Diffs every project's report against the baseline, and emits the result. */
   async run(
     _passedParameters: string[],
-    options: ChangesCommandOptions,
+    options: ChangesRunOptions,
   ): Promise<void> {
-    const baseline = this.configurationService.parseOptionalOption(
-      options.baseline,
-    );
-    const workingDirectory = this.configurationService.parseDirectoryOption(
-      options.directory,
-    );
-
-    const collection = this.changesService.collect({
-      baselineDirectory: baseline,
-      workingDirectory,
-    });
+    const collection = this.runService.collectChanges(options, process.cwd());
 
     this.logger.info("⏲️ Collected the codometer change report", undefined, {
       failures: collection.failures.length,
       rows: collection.rows.length,
     });
 
-    const body = this.renderService.renderSection({
-      baselineUrl: this.configurationService.parseOptionalOption(
-        options.baselineUrl,
-      ),
-      failures: collection.failures,
-      rows: collection.rows,
-    });
-
-    await this.documentsService.emit({
-      body,
-      destination: {
-        markdown: this.configurationService.parseOptionalOption(
-          options.markdown,
-        ),
-        output: this.configurationService.parseOptionalOption(options.output),
-      },
-      label: "codometer changes",
-      markers: CODOMETER_MARKERS,
-    });
+    await this.runService.emitChanges(options, collection);
   }
 }

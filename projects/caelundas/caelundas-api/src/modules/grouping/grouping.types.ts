@@ -1,6 +1,8 @@
 import type { EventRecord } from "../events/events.types";
+import type { DateRange } from "../filtering/filtering.types";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type { COVERED_PERIODS } from "./grouping.constants";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
@@ -10,6 +12,9 @@ export interface CellReader {
   format: Intl.DateTimeFormat;
   index: TagIndex;
 }
+
+/** A period a During field groups by. */
+export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
 
 /** How many events of a group fall on one local day. */
 export interface DayCount {
@@ -59,6 +64,8 @@ export interface GroupNode {
   children: GroupNode[];
   /** How many distinct events the group holds. */
   count: number;
+  /** Days the group stands for; absent with no During ancestor. */
+  days?: DateRange;
   events: EventRecord[];
   /** Whether the group has children in the full tree. */
   hasChildren: boolean;
@@ -73,4 +80,12 @@ export interface GroupNode {
   rank: string;
   /** The group's tag path; null for a "No ..." group, undefined at the top. */
   tagPath?: null | string;
+}
+
+/** The days and tag path a group's children are limited to. */
+export interface GroupScope {
+  /** The parent's days, which a During key must reach. */
+  days: DateRange | undefined;
+  /** The tag path a scoped level's keys lie beneath. */
+  within: string | undefined;
 }

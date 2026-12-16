@@ -11,7 +11,7 @@ import { CodometerCliModule } from "../../codometer-cli.module";
 
 import { MeasureCommand } from "./measure.command";
 
-import type { CodometerReport } from "@codometer/core";
+import type { CodometerReport } from "@codometer/interface";
 
 const REPORT_FILE_NAME = "codometer-report.json";
 

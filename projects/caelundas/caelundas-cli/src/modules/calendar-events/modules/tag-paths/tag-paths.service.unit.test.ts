@@ -290,7 +290,7 @@ describe(TagPathsService, () => {
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
     ])(
-      "files a %s %s event under Planetary Synodic, with its planet and the %s stage",
+      "files a %s %s event under Planetary Synodic, beneath its %s stage",
       (marker, planet, phase, stage) => {
         const paths = classify([
           "Astronomy",
@@ -301,8 +301,7 @@ describe(TagPathsService, () => {
         ]);
 
         expect(under(paths, "Planetary")).toStrictEqual([
-          ["Planetary", "Synodic", marker, phase],
-          ["Planetary", "Synodic Stage", planet, stage],
+          ["Planetary", "Synodic", marker, stage, phase],
         ]);
         expect(under(paths, "Body")).toStrictEqual([
           ["Body", "Planet", "Inner", "Personal", planet],
@@ -310,12 +309,11 @@ describe(TagPathsService, () => {
       },
     );
 
-    it("files Mars's opposition under the Opposition stage, its leaf named for the planet", () => {
+    it("files Mars's opposition as the Opposition stage itself", () => {
       const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
 
       expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Martian", "Martian Opposition"],
-        ["Planetary", "Synodic Stage", "Mars", "Opposition"],
+        ["Planetary", "Synodic", "Martian", "Opposition"],
       ]);
     });
 
@@ -325,9 +323,10 @@ describe(TagPathsService, () => {
       expect(under(paths, "Lunar")).toStrictEqual([]);
       expect(under(paths, "Planetary")).toContainEqual([
         "Planetary",
-        "Synodic Stage",
-        "Venus",
+        "Synodic",
+        "Venusian",
         "Conjunction",
+        "Full",
       ]);
     });
 
@@ -489,11 +488,11 @@ describe(TagPathsService, () => {
       ],
       [
         ["Planetary Phase", "Venusian", "Evening Widening"],
-        ["Planetary", "Synodic", "Venusian", "Evening Widening"],
+        ["Planetary", "Synodic", "Venusian", "Widening", "Evening Widening"],
       ],
       [
         ["Planetary Phase", "Mercurian", "Morning Closing"],
-        ["Planetary", "Synodic Stage", "Mercury", "Closing"],
+        ["Planetary", "Synodic", "Mercurian", "Closing", "Morning Closing"],
       ],
       [
         ["Annual Solar Cycle", "Solar", "Perihelion"],

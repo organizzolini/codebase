@@ -81,7 +81,7 @@ gh stack merge <top-pr> --yes --squash   # stack: gh pr merge cannot merge one
 
 A missing required review or an unresolved thread is a **wait**, not a stop: say once on the pull request's thread what it is waiting on, arm the [Watching](#watching) wait, and enqueue on the wake that finds it cleared. An unresolved thread blocks the queue even when every check is green (`mergeable_state: blocked`); resolve threads your commits answered with the GraphQL `resolveReviewThread` mutation, since REST has no call. Never route around it, and never pass `--admin`. Stop and report only when the wait hits its bound.
 
-The queue re-runs the check workflows on a merge commit built from `main` plus the queued pull requests (`merge_group` events; minimum wait 6 minutes, response timeout 32). Watch with `gh run list --event merge_group` and `gh api repos/{owner}/{repo}/pulls/<n> --jq '[.state, .merged]'`. A queued pull request reports no `auto_merge`, so judge it by that state and the queue run, not by `auto_merge`. A pull request ejected from the queue returns to step 1 with the failing run's logs; usually `main` moved, so step 2 applies. If the failing project is one the pull request never touched, see "Red that is not yours" in step 1. Re-enqueue after the fix.
+The queue re-runs the check workflows on a merge commit built from `main` plus the queued pull requests (`merge_group` events; minimum wait 6 minutes, response timeout 32). Watch with `gh run list --event merge_group` and `gh api repos/{owner}/{repo}/pulls/<n> --jq '[.state, .merged]'`. A queued pull request reports no `auto_merge`, so judge it by that state and the queue run, not by `auto_merge`. A pull request ejected from the queue returns to step 1 with the failing run's logs; usually `main` moved, so step 2 applies. If the failing project is one the pull request never touched, see "Red that is not yours" in step 1. Re-enqueue after the fix. For a flaky cause, re-enqueue once instead of re-running the failed jobs: the pull request has already left the queue, so a re-run cannot merge it.
 
 ## 4. Deploy and release
 
@@ -107,7 +107,7 @@ Check out the merge commit (or install the published version) and run every chec
 
 - **Repro**: the scenario from the pull request's 🧪 Testing section or linked issue, which failed before and must pass now.
 - **Published artifacts**: install each new version from a scratch directory _outside_ the workspace and import or run it. A workspace install proves nothing about the tarball.
-- **Deployed environment**: when the change's scope deploys (`infrastructure/`, an application with a chart), read [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) and confirm the rollout and the service's behavior.
+- **Deployed environment**: when the change's scope deploys (`infrastructure/`, an application with a chart), read [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) and confirm the rollout and the service's behavior through the cluster. The public host answers a script with a Cloudflare challenge (403), which says nothing about the rollout and must not be worked around.
 - **Docs, skills, and other non-code changes**: every added or changed file exists on the merge commit with its merged content (`git fetch origin main`, then `git show origin/main:<path>`), and a skill is listed under `.agents/skills/`. With the check below, this is their evidence.
 - **Post-release `main`**: the CI run on the tip, including the release commit, is green.
 

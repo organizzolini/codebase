@@ -7,7 +7,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * this plugin exposes.
  *
  * Fourteen of those fifteen are the same invocation as before. The fifteenth
- * is `ConfigurationService`: `@conformetry/configuration` now publishes one
+ * is `ConfigurationService`: `@conformetry/input` now publishes one
  * facade, so this plugin injects it rather than `InstanceDiscoveryService`,
  * `TemplateDiscoveryService` and `InstanceGroupService`, and every stack
  * through it gains exactly one delegating frame. The measured depth moved

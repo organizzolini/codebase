@@ -3,9 +3,10 @@ import type { DateRange } from "../../../filtering/filtering.types";
 
 // 🏷️ Types
 
-/** Measures a group's events, one value a metric. */
+/** Measures a group's events inside its days, one value a metric. */
 export type MetricsMeasurer = (
   events: readonly EventRecord[],
+  days?: DateRange,
 ) => (null | number)[];
 
 /** One group's metrics in one slot. */

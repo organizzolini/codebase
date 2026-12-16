@@ -117,4 +117,33 @@ describe(QueryStripFacet, () => {
       expect(onPress).toHaveBeenCalledTimes(2);
     });
   });
+
+  it("draws a locked facet as one button that ignores its menu and ellipsis", () => {
+    render(
+      <QueryStripFacet
+        facet={{
+          ellipsis: { onRemove: vi.fn<() => void>() },
+          key: "locked-month",
+          label: "Month",
+          lockedReason: "Set by the Month layout",
+          menu: {
+            items: [],
+            multiple: true,
+            onValueChange: vi.fn(),
+            value: [],
+          },
+        }}
+        onOpenChange={toOpenChange}
+        openKey={undefined}
+        toMenu={(source) => source}
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Month" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
 });

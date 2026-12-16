@@ -10,6 +10,7 @@ import {
 import {
   POSTGRES_CONTAINER_IMAGES,
   POSTGRES_CONTAINER_INITIALIZATION_PATH,
+  REAPER_CONTAINER_IMAGE,
 } from "./postgres-container.constants";
 
 import type { PostgresConnection } from "../../src/modules/postgresql/postgresql.types";
@@ -54,6 +55,9 @@ export async function startPostgresContainer({
   migrations,
   project,
 }: PostgresContainerOptions): Promise<StartedPostgresContainer> {
+  // Testcontainers reads this before starting its reaper; only Postgres falls back.
+  process.env["RYUK_CONTAINER_IMAGE"] ??= REAPER_CONTAINER_IMAGE;
+
   const layout = postgresConnection({
     environment: {},
     project,

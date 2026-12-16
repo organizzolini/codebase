@@ -1,6 +1,5 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["codometer-cli"],
   "name": "codometer-nx",
   "projectType": "library",
   "sourceRoot": "projects/ic-suite/codometer/codometer-nx",
@@ -8,7 +7,7 @@
     "framework:nestjs",
     "generator:nestjs-service-project",
     "language:typescript",
-    "layer:cli",
+    "layer:nx",
     "layout:nested",
     "name:codometer-nx",
     "type:package"

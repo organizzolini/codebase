@@ -1,13 +1,15 @@
 // 🏷️ Types
 
-import type { OwnedFindings } from "../project-reports/project-reports.types";
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
+import type {
+  OwnedFindings,
+  ProjectLimitsLookup,
+} from "../project-reports/project-reports.types";
 import type {
   CallGraphResult,
   CallStack,
   ProjectReport,
   StackFrame,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /** Anything holding a frame list, such as a `CallStack`. */
 export interface FramedStack {
@@ -43,6 +45,8 @@ export interface RenderRunArguments {
 /** Arguments for rendering a run's stacks, preview then disclosure. */
 export interface RenderStacksArguments {
   readonly previewCount: number;
+  /** Drawn as a diagram when `diagram`; printed as a tree otherwise. */
+  readonly rendering?: StackRendering;
   readonly stacks: readonly CallStack[];
 }
 

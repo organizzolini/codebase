@@ -207,6 +207,39 @@ describe(useDisplayStrip, () => {
       expect(result.current.menu.value).toContain("compare");
     });
 
+    it("is not ticked and is disabled, with its note, while grouped by a date", async () => {
+      const { result } = await render("charts", {
+        group: [{ field: "month" }],
+        "layout.compare": true,
+      });
+      const row = find(result.current.menu.items, "compare");
+
+      expect(result.current.menu.value).not.toContain("compare");
+      expect(row?.disabled).toBe(true);
+      expect(row?.description).toBe(
+        "Not available while grouped by dates: the period before has different ones.",
+      );
+    });
+
+    it("stays enabled while grouped by weekday or hour", async () => {
+      const { result } = await render("charts", {
+        group: [{ field: "weekday" }, { field: "hour" }],
+      });
+
+      expect(find(result.current.menu.items, "compare")?.disabled).not.toBe(
+        true,
+      );
+    });
+
+    it("keeps the link's comparison while grouped by a date", async () => {
+      const { getSearch } = await render("charts", {
+        group: [{ field: "during-day" }],
+        "layout.compare": true,
+      });
+
+      expect(getSearch()).toMatchObject({ "layout.compare": true });
+    });
+
     it("writes the comparison in place of a new history entry", async () => {
       const { getHistoryLength, getSearch, result } = await render("charts");
       const before = getHistoryLength();

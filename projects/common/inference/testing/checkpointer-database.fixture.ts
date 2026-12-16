@@ -4,6 +4,7 @@ import { Test } from "@nestjs/testing";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
 import { CheckpointerModule } from "../src/modules/checkpointer/checkpointer.module";
+import { GraphRunsModule } from "../src/modules/graph-runs/graph-runs.module";
 import { ThreadModule } from "../src/modules/thread/thread.module";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
@@ -36,6 +37,7 @@ export async function startCheckpointerDatabase(): Promise<CheckpointerDatabase>
         load: [() => ({ ...container.environment })],
       }),
       CheckpointerModule.forRoot({ project: CHECKPOINTER_TEST_PROJECT }),
+      GraphRunsModule,
       ThreadModule.forRoot({ project: CHECKPOINTER_TEST_PROJECT }),
     ],
   }).compile();

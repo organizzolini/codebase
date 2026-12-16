@@ -17,19 +17,13 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
-### Coinages and decisions
+### Morphemes and coinages
 
-The tie between a coinage and an approved `review_decisions` row, and between their two definitions, is enforced by the application only; the database holds no constraint for it.
+`morphemes` holds every piece of words of a language: roots, prefixes, suffixes and the rarer kinds, unique on `language`, `form` (spelled without hyphens) and `kind`, so `er` as a prefix and as a suffix are two rows. `word_morphemes` links each word's split to its morphemes in word order; `morpheme_speech_parts` counts the words that split on a morpheme per part of speech.
 
-### Affixes
-
-`affixes` holds each prefix and suffix that words of a language share, and `word_affixes` links each word to the affixes it bears. Both are filled by the `discover-affixes` command, which finds every shared beginning and ending from the spellings alone; see the [CLI README](../sempientor-cli/README.md#discover-affixes).
-
-- `affixes` is unique on `language`, `form` (spelled without hyphens) and `kind` (`prefix` or `suffix`), so `er` as a prefix and as a suffix are two rows. `word_count` is the number of distinct lemmas that bear the affix with a stem left, while `word_affixes` holds one link per word row, so a lemma with several parts of speech has several links and a count of one. `attested` is true when an etymology part references the affix or a Wiktionary prefix or suffix entry spells it, and false for a form found only by spelling.
-- `word_affixes` is unique on `word_id` and `affix_id`, and both cascade on delete. `stem` is the word without the affix, kept as letters; `stem_word_id` points at a word spelled as the stem and is null when none is (`SET NULL` on delete), so an affix and a root can be composed into a candidate.
-- `morpheme_senses` and its members are keyed to `affixes` and `word_affixes`. A sense also stores its centroid in `embedding` (with `embedding_model`), the normalized mean of its members' embeddings, which `syntax` matches against; senses induced before it existed get one on the next `induce` run.
-- `morpheme_senses`, `morpheme_sense_members` and the `MorphemeSense` entity keep their `morpheme` names although they are now keyed to affixes only: renaming them costs a migration, so it is a follow-up.
-- Etymology parts that are prefixes or suffixes reference `affixes` through `morphemization_parts.affix_id` (and `candidate_parts.affix_id`). `morphemes` now holds only roots and the circumfix, infix and interfix kinds, referenced through `root_id`.
+- `morpheme_senses` and `morpheme_sense_members` are keyed to `morphemes` and `word_morphemes`; every sense has a morpheme and `selected_parts_of_speech`, and every member has a `word_morpheme_id`. A sense also stores its centroid in `embedding` (with `embedding_model`), the normalized mean of its members' embeddings, which `syntax` matches against.
+- `coinages` holds one reading of a composed form per survey, with its score, flags, gloss embedding and `review_decision`, and `coinage_parts` holds its morphemes in word order. The tie between a reviewed coinage and its definition is enforced by the application only.
+- The affix, morphemization, candidate and resume tables were dropped by the contract migration; see the [CLI README](../sempientor-cli/README.md) for the commands that fill the tables above.
 
 ### Embeddings
 

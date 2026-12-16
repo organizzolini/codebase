@@ -4,6 +4,10 @@ import { useMemo } from "react";
 import { EMPTY_EVENT_FILTER } from "../use-filter-query/event-filters.constants";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
+import {
+  mergeDormantGroups,
+  pickOfferedGroups,
+} from "./event-group-layouts.utilities";
 import { useGroupRules } from "./hooks/use-group-rules/use-group-rules";
 
 import type {
@@ -28,7 +32,7 @@ export function useGroupQuery(
   facets: readonly FacetFieldsFragment[] = [],
   options: Readonly<UseGroupQueryOptions> = {},
 ): UseGroupQueryResult {
-  const { effectiveFilter = EMPTY_EVENT_FILTER } = options;
+  const { effectiveFilter = EMPTY_EVENT_FILTER, layout } = options;
 
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
@@ -39,6 +43,13 @@ export function useGroupQuery(
     structuralSharing: true,
   });
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const levels = useMemo(
+    () =>
+      layout === undefined
+        ? (group ?? [])
+        : pickOfferedGroups(group ?? [], layout),
+    [group, layout],
+  );
 
   // 🏗 Setup
 
@@ -47,11 +58,17 @@ export function useGroupQuery(
     void navigate({
       replace: false,
       search: (previous) => ({
-        ...toGroupSearch(previous, next, {
-          applyGroupRules,
-          effectiveFilter,
-          fields,
-        }),
+        ...toGroupSearch(
+          previous,
+          layout === undefined
+            ? next
+            : mergeDormantGroups(next, previous.group ?? [], layout),
+          {
+            applyGroupRules,
+            effectiveFilter,
+            fields,
+          },
+        ),
         page: undefined,
       }),
     });
@@ -64,10 +81,10 @@ export function useGroupQuery(
 
   // 🎁 Result
   return {
-    isDefault: group === undefined,
+    isDefault: levels.length === 0,
     onChange,
     onReset,
-    value: group ?? [],
+    value: levels,
   };
 }
 

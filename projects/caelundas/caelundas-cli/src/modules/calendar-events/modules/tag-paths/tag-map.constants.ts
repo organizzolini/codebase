@@ -190,7 +190,6 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   Martian: mapPlanetaryPhases({
     marker: "Martian",
     phases: [...Object.keys(symbolByMartianPhase), ...MARTIAN_SPAN_PHASES],
-    planet: "Mars",
     planetPaths: bodyPaths("mars"),
     stageByPhase: MARTIAN_SYNODIC_STAGE_BY_PHASE,
   }),
@@ -201,7 +200,6 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
       ...VISIBILITY_PHASES,
       ...ELONGATION_PHASES,
     ],
-    planet: "Mercury",
     planetPaths: bodyPaths("mercury"),
   }),
   Venusian: mapPlanetaryPhases({
@@ -211,7 +209,6 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
       ...VISIBILITY_PHASES,
       ...ELONGATION_PHASES,
     ],
-    planet: "Venus",
     planetPaths: bodyPaths("venus"),
   }),
 };

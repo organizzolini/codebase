@@ -4,18 +4,18 @@ import { DataSource } from "@codebase/sempientor-db";
 
 import {
   BATCH_SIZE,
-  CANDIDATES_SQL,
   SEMANTIC_SURVEY_MARKER,
   SURVEY_SQL,
-} from "../compose-candidates/compose-candidates.constants";
+} from "../cluster-affix-senses/modules/compose-coinages/compose-coinages.constants";
 
 import { ReduceDomainService } from "./modules/reduce-domain/reduce-domain.service";
 import {
-  CANDIDATE_COUNT_SQL,
   DEGENERATE_RANGE,
   EDGE_TOLERANCE,
+  GAP_COUNT_SQL,
   NEIGHBOR_COUNT,
-  SEMANTIC_CELLS_SQL,
+  RECORDED_CELLS_SQL,
+  SEMANTIC_GAPS_SQL,
   surveySemanticInputSchema,
 } from "./survey-semantic.constants";
 
@@ -29,6 +29,7 @@ import type {
   CellBound,
   CellNeighbor,
   CellRanking,
+  CellRecord,
   RankedCell,
   SurveySemanticInput,
   SurveySemanticSummary,
@@ -38,7 +39,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Surveys the empty cells of a reduced semantic space: reduces a domain to
  * named axes, cuts each into equal bins, and records the cells no sense falls
- * in as candidates, ranked by occupied cells touching them. A rerun only adds.
+ * in as gap rows, ranked by occupied cells touching them. A rerun only adds.
  */
 @Injectable()
 export class SurveySemanticService {
@@ -74,6 +75,15 @@ export class SurveySemanticService {
     });
   }
 
+  /** The cell's identity: each axis with its one-based bin out of the axis's bins. */
+  private cellKey(
+    bounds: readonly Pick<CellBound, "axis" | "bin" | "bins">[],
+  ): string {
+    return bounds
+      .map(({ axis, bin, bins }) => `${axis}:${bin}/${bins}`)
+      .join(" | ");
+  }
+
   /** How many occupied cells touch each unoccupied cell the grid holds, corners included. */
   private countTouching(
     axes: readonly BinnedAxis[],
@@ -102,6 +112,28 @@ export class SurveySemanticService {
     return touching;
   }
 
+  /** The cells of the grid no point falls in, the most touched by occupied cells first. */
+  private emptyCells(
+    binned: readonly BinnedAxis[],
+    occupied: ReadonlyMap<string, readonly number[]>,
+  ): { indices: number[]; key: string; touching: number }[] {
+    const touching = this.countTouching(
+      binned,
+      [...occupied.values()],
+      occupied,
+    );
+
+    return [...this.gridOf(binned)]
+      .filter((indices) => !occupied.has(indices.join(",")))
+      .map((indices) => ({
+        indices,
+        // Bin indices are single digits, so text order is numeric order.
+        key: indices.join(""),
+        touching: touching.get(indices.join(",")) ?? 0,
+      }))
+      .toSorted((a, b) => b.touching - a.touching || (a.key < b.key ? -1 : 1));
+  }
+
   /** Every cell of the grid as zero-based bin indices, the last axis varying fastest. */
   private *gridOf(axes: readonly BinnedAxis[]): Generator<number[]> {
     const indices = axes.map(() => 0);
@@ -125,33 +157,31 @@ export class SurveySemanticService {
     }
   }
 
-  /** Adds the cells the survey lacks, as candidates with their cells, in batches; returns how many candidates it added. */
-  private async insertCells(
+  /** Adds the cells the survey does not hold yet, in batches; a cell is held once, by its label. */
+  private async insertGaps(
     manager: EntityManager,
     surveyId: string,
     cells: readonly RankedCell[],
   ): Promise<number> {
-    let created = 0;
+    const rows = await manager.query<{ cell: CellRecord }[]>(
+      RECORDED_CELLS_SQL,
+      [surveyId],
+    );
+    const recorded = new Set(rows.map(({ cell }) => this.cellKey(cell.bounds)));
+    const missing = cells.filter(({ form }) => !recorded.has(form));
 
-    for (let start = 0; start < cells.length; start += BATCH_SIZE) {
-      const batch = cells.slice(start, start + BATCH_SIZE);
-      const forms = batch.map(({ form }) => form);
-      const added = await manager.query<{ id: string }[]>(CANDIDATES_SQL, [
-        surveyId,
-        forms,
-      ]);
+    for (let start = 0; start < missing.length; start += BATCH_SIZE) {
+      const batch = missing.slice(start, start + BATCH_SIZE);
 
-      await manager.query(SEMANTIC_CELLS_SQL, [
+      await manager.query(SEMANTIC_GAPS_SQL, [
         surveyId,
-        forms,
+        batch.map(({ cell }) => JSON.stringify(cell)),
         batch.map(({ rank }) => rank),
         batch.map(({ occupiedNeighbors }) => occupiedNeighbors),
-        batch.map(({ cell }) => JSON.stringify(cell)),
       ]);
-      created += added.length;
     }
 
-    return created;
+    return missing.length;
   }
 
   /** The domain senses nearest the cell's centre, nearest first, ties by sense id. */
@@ -179,10 +209,10 @@ export class SurveySemanticService {
       .slice(0, NEIGHBOR_COUNT);
   }
 
-  /** The occupied cells of the grid, by joined bin indices, each with its indices. */
+  /** The cells the points fall in, by their bin indices joined with commas. */
   private occupiedCells(
     binned: readonly BinnedAxis[],
-    points: readonly ReducedPoint[],
+    points: ReducedSubspace["points"],
   ): Map<string, readonly number[]> {
     const occupied = new Map<string, readonly number[]>();
 
@@ -213,26 +243,27 @@ export class SurveySemanticService {
     }
   }
 
-  /** The empty cells of the grid, most occupied neighbors first, ties by position. */
-  private rankedEmpty(
-    binned: readonly BinnedAxis[],
-    occupied: ReadonlyMap<string, readonly number[]>,
-  ): { indices: number[]; key: string; touching: number }[] {
-    const touching = this.countTouching(
-      binned,
-      [...occupied.values()],
-      occupied,
-    );
+  /** One ranked empty cell: its bounds, its nearest points and its label. */
+  private rankedCell(
+    context: {
+      binned: readonly BinnedAxis[];
+      grid: { cells: number; occupied: number };
+      points: ReducedSubspace["points"];
+    },
+    cell: { indices: readonly number[]; rank: number; touching: number },
+  ): RankedCell {
+    const { binned, grid, points } = context;
 
-    return [...this.gridOf(binned)]
-      .filter((indices) => !occupied.has(indices.join(",")))
-      .map((indices) => ({
-        indices,
-        // Bin indices are single digits, so text order is numeric order.
-        key: indices.join(""),
-        touching: touching.get(indices.join(",")) ?? 0,
-      }))
-      .toSorted((a, b) => b.touching - a.touching || (a.key < b.key ? -1 : 1));
+    return {
+      cell: {
+        bounds: this.boundsOf(binned, cell.indices),
+        grid,
+        neighbors: this.nearestPoints(binned, cell.indices, points),
+      },
+      form: this.cellLabel(binned, cell.indices),
+      occupiedNeighbors: cell.touching,
+      rank: cell.rank,
+    };
   }
 
   // 🌎 Public Methods
@@ -267,12 +298,7 @@ export class SurveySemanticService {
 
   /** The label of a cell: each axis with its one-based bin out of the axis's bins. */
   cellLabel(axes: readonly BinnedAxis[], indices: readonly number[]): string {
-    return axes
-      .map(
-        ({ bins, name }, axis) =>
-          `${name}:${Number(indices[axis]) + 1}/${bins}`,
-      )
-      .join(" | ");
+    return this.cellKey(this.boundsOf(axes, indices));
   }
 
   /** The one row a statement must return, or an error naming what was missing. */
@@ -292,7 +318,7 @@ export class SurveySemanticService {
   ): CellRanking {
     const binned = this.binAxes(axes, bins);
     const occupied = this.occupiedCells(binned, points);
-    const empty = this.rankedEmpty(binned, occupied);
+    const empty = this.emptyCells(binned, occupied);
     const cells = binned.reduce((total, { bins: count }) => total * count, 1);
     const grid = { cells, occupied: occupied.size };
 
@@ -303,16 +329,12 @@ export class SurveySemanticService {
       occupied: occupied.size,
       ranked: empty
         .slice(0, limit)
-        .map(({ indices, touching: count }, index): RankedCell => ({
-          cell: {
-            bounds: this.boundsOf(binned, indices),
-            grid,
-            neighbors: this.nearestPoints(binned, indices, points),
-          },
-          form: this.cellLabel(binned, indices),
-          occupiedNeighbors: count,
-          rank: index + 1,
-        })),
+        .map(({ indices, touching }, index) =>
+          this.rankedCell(
+            { binned, grid, points },
+            { indices, rank: index + 1, touching },
+          ),
+        ),
     };
   }
 
@@ -332,23 +354,21 @@ export class SurveySemanticService {
         ]),
         "The survey upsert returned no row",
       );
-      const created = await this.insertCells(manager, surveyId, ranking.ranked);
+      const created = await this.insertGaps(manager, surveyId, ranking.ranked);
       const { count } = this.onlyRow(
-        await manager.query<{ count: number }[]>(CANDIDATE_COUNT_SQL, [
-          surveyId,
-        ]),
-        "The candidate count returned no row",
+        await manager.query<{ count: number }[]>(GAP_COUNT_SQL, [surveyId]),
+        "The gap count returned no row",
       );
 
       return {
         axes: ranking.axes,
-        candidatesCreated: created,
-        candidatesExisting: ranking.ranked.length - created,
-        candidatesRecorded: count,
         cells: ranking.ranked,
         cellsEmpty: ranking.empty,
         cellsOccupied: ranking.occupied,
         cellsTotal: ranking.cells,
+        coinagesCreated: created,
+        coinagesExisting: ranking.ranked.length - created,
+        coinagesRecorded: count,
         domainSize: subspace.points.length,
         surveyId,
         truncated: ranking.empty > limit,

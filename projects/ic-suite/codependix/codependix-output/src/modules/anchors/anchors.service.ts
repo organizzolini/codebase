@@ -11,7 +11,7 @@ import type {
   AnchorLocationArguments,
   AnchorSectionInsertArguments,
 } from "./anchors.types";
-import type { AnchorCheckResult } from "@codependix/core";
+import type { AnchorCheckResult } from "@codependix/interface";
 
 /**
  * Reads and rewrites codependix's named anchor blocks in a Markdown file. Markers are HTML

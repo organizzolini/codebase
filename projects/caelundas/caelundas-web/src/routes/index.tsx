@@ -33,6 +33,7 @@ import { useGroupQuery } from "../hooks/use-group-query/use-group-query";
 import { loadedKeys } from "../hooks/use-grouped-emptiness/calendar-loader.constants";
 import { loadCalendar } from "../hooks/use-grouped-emptiness/calendar-loader.utilities";
 import { useGroupedEmptiness } from "../hooks/use-grouped-emptiness/use-grouped-emptiness";
+import { useWidthReload } from "../hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
 import { useIndexParts } from "../hooks/use-index-parts/use-index-parts";
 import {
   createEventGroupFields,
@@ -111,6 +112,7 @@ function IndexCalendar(
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
   const grouping = useGroupQuery(loaded.facets, {
     effectiveFilter: loaded.filter,
+    layout,
   });
   const selecting = useSelectQuery(layout, loaded.facets);
   const sorting = useSortQuery();
@@ -139,6 +141,7 @@ function IndexCalendar(
     filter: loaded.filter ?? EMPTY_EVENT_FILTER,
     grouping: grouping.value,
     isDefaultGrouping: grouping.isDefault,
+    layout,
     onFilterChange: filtering.onChange,
     onGroupingChange: grouping.onChange,
     onSortChange: handleSortChange,
@@ -304,6 +307,10 @@ function IndexPage(): ReactNode {
   const layoutHandlers = useLayoutParameters(timeZone);
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   const navigate = useNavigate({ from: "/" });
+  useWidthReload({
+    isLayoutNamed: layoutHandlers.params.layout !== undefined,
+    isWide,
+  });
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isReloading = Route.useMatch({
     select: (match) => match.isFetching !== false || loaded.isLoadingMore,

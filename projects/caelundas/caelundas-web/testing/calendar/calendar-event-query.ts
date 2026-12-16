@@ -78,6 +78,7 @@ export function createQueryValue(
     filter: EMPTY_EVENT_FILTER,
     grouping: [],
     isDefaultGrouping: true,
+    layout: "table",
     onFilterChange: vi.fn<EventQueryValue["onFilterChange"]>(),
     onGroupingChange: vi.fn<EventQueryValue["onGroupingChange"]>(),
     onSortChange: vi.fn<EventQueryValue["onSortChange"]>(),

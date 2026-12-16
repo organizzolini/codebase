@@ -5,6 +5,7 @@ import type {
 } from "../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
+import type { LayoutName } from "../../../../hooks/use-layout-parameters/layout-names.types";
 import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
@@ -92,6 +93,10 @@ export interface EventQueryValue {
    * Whether the link names no grouping, which means every tag root.
    */
   isDefaultGrouping: boolean;
+  /**
+   * The layout shown, whose date groups the menu lists.
+   */
+  layout: LayoutName;
   onFilterChange: (filter: EventFilterQuery) => void;
   onGroupingChange: (grouping: EventGroupLevelInput[]) => void;
   onSortChange: (sort: QuerySortLevel[] | undefined) => void;

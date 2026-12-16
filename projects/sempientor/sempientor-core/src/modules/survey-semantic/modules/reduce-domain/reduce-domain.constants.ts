@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MAXIMUM_POOL } from "../../../compose-candidates/modules/similar-senses/similar-senses.constants";
+import { MAXIMUM_POOL } from "../../../similar-senses/similar-senses.constants";
 
 import { operandsSchema } from "./modules/probe-points/probe-points.constants";
 

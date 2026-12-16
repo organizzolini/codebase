@@ -5,7 +5,7 @@ import { SurveySemanticService } from "./survey-semantic.service";
 
 /**
  * Registers the semantic survey over the reduce domain service. It reads the
- * embedded senses and writes candidates, and it calls no hosted model.
+ * embedded senses and writes gaps, and it calls no hosted model.
  */
 @Module({
   controllers: [],

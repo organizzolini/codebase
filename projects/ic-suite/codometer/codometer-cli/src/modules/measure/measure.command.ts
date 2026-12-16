@@ -1,32 +1,15 @@
 import path from "node:path";
 
-import { ConfigurationService, FORMAT_NAMES } from "@codometer/configuration";
-import { MeasureService } from "@codometer/measurement";
-import {
-  DeliveryService,
-  DestinationsService,
-  ReportService,
-} from "@codometer/output";
+import { RunService } from "@codometer/core";
+import { FORMAT_NAMES } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { SOURCE_INPUT } from "./measure.constants";
-
-import type {
-  MeasureOutcome,
-  MeasureVerdict,
-  ReportFindingsArguments,
-  RunPlan,
-  RunRejection,
-} from "./measure.types";
-import type {
-  MeasureCommandOptions,
-  ResolvedCodometerConfiguration,
-  RunMode,
-} from "@codometer/configuration";
-import type { MeasurementResult } from "@codometer/measurement";
+import type { MeasureVerdict } from "./measure.types";
+import type { MeasurementRun, MeasurementStart } from "@codometer/core";
+import type { MeasureCommandOptions } from "@codometer/input";
 
 /**
  * CLI entry point for the repository measurement workflow.
@@ -42,11 +25,7 @@ export class MeasureCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly configurationService: ConfigurationService,
-    private readonly measureService: MeasureService,
-    private readonly deliveryService: DeliveryService,
-    private readonly reportService: ReportService,
-    private readonly destinationsService: DestinationsService,
+    private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -59,292 +38,108 @@ export class MeasureCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Replaces every configured input with the `--inputs` globs, measured as the `language` analysis with no other input active. */
-  private applyInputsOverride(
-    configuration: ResolvedCodometerConfiguration,
-    globs: string[] | undefined,
-  ): ResolvedCodometerConfiguration {
-    if (globs === undefined) {
-      return configuration;
+  /**
+   * Says a directory could not be measured, and why. A single run in the
+   * working directory leaves its failure to the command line; named
+   * directories each fail alone.
+   */
+  private failDirectory(
+    error: unknown,
+    directory: string,
+    named: boolean,
+  ): MeasureVerdict {
+    if (!named) {
+      throw error;
     }
 
-    return {
-      ...configuration,
-      inputs: [
-        {
-          analyses: ["language"],
-          compression: "none",
-          directory: ".",
-          exclude: [],
-          include: globs,
-          name: "Command Line",
-        },
-      ],
-    };
-  }
+    const reason = error instanceof Error ? error.message : String(error);
 
-  /** Says what failed a run as plain lines: each failing limit, each part that could not be measured, each stale report. */
-  private describeFindings(args: ReportFindingsArguments): string {
-    const limits = this.enforcedFailures(args).map(
-      (limit) =>
-        `Breached ${limit.metric}: measured ${String(limit.measured)}, limit ${String(limit.limit)}`,
-    );
-    const failures = args.measurement.failures.map(
-      (failure) => `Failed to measure ${failure.subject}: ${failure.reason}`,
-    );
-    const stale = args.stalePaths.map((file) => `Stale report ${file}`);
-
-    return [...limits, ...failures, ...stale].join("\n");
-  }
-
-  /** The breached failing limits the run was asked to fail on: `--check limits` takes those on the source tree, `--check weigh` those on every other input. */
-  private enforcedFailures(
-    args: ReportFindingsArguments,
-  ): ReportFindingsArguments["measurement"]["limits"] {
-    return args.measurement.limits.filter(
-      (limit) =>
-        limit.breached &&
-        limit.severity === "fail" &&
-        (limit.target === SOURCE_INPUT
-          ? args.mode.checksLimits
-          : args.mode.checksWeigh),
-    );
-  }
-
-  /** Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default. */
-  private limitTargetsInput(
-    configuration: ResolvedCodometerConfiguration,
-    metric: string,
-    input: string,
-  ): boolean {
-    if (metric.startsWith(`${input}.`)) {
-      return true;
-    }
-
-    const isQualified = configuration.inputs.some((configured) =>
-      metric.startsWith(`${configured.name}.`),
-    );
-
-    return !isQualified && configuration.defaultInput === input;
-  }
-
-  /** Lists the files codometer writes and says they were left out of what it measures, so a missing file does not read as a measurement bug. */
-  private listOutputFiles(
-    destinations: RunPlan["destinations"],
-    workingDirectory: string,
-  ): string[] {
-    const outputPaths = this.destinationsService.listOutputPaths({
-      destinations,
-      workingDirectory,
+    this.logger.error(`📊 Failed to measure ${directory}`, undefined, {
+      reason,
     });
 
-    if (outputPaths.length > 0) {
+    return { directory, ok: false, report: reason };
+  }
+
+  /**
+   * Says what a measurement found, in the order the run weighs it: what could not be measured, stale reports, then the breached limits, then that the run is done.
+   */
+  private logFindings(run: MeasurementRun): void {
+    const { findings } = run;
+
+    if (findings.failures.length > 0) {
+      this.logger.error(`📊 Failed to measure part of the run`, undefined, {
+        failures: findings.failures,
+      });
+    }
+
+    if (findings.stalePaths.length > 0) {
+      this.logger.error(`📊 Found stale reports`, undefined, {
+        paths: findings.stalePaths,
+      });
+    }
+
+    if (findings.warnings.length > 0) {
+      this.logger.warn(`📊 Breached a warning limit`, undefined, {
+        limits: findings.warnings,
+      });
+    }
+
+    if (findings.failing.length > 0) {
+      this.logger.error(`📊 Breached a failing limit`, undefined, {
+        limits: findings.failing,
+      });
+    }
+
+    this.logger.info("✅ Finished the measurement run", undefined, {
+      breachCount: findings.breachCount,
+      inputCount: findings.inputCount,
+    });
+  }
+
+  /**
+   * Says what planning a measurement settled: the configuration it read, then
+   * a refusal or the files it will leave out of the measurement.
+   */
+  private logStart(start: MeasurementStart): void {
+    if (start.configurationPath !== undefined) {
+      this.logger.debug("🗂️ Loaded the configuration", undefined, {
+        configuredPath: start.configurationPath,
+      });
+    }
+
+    if (start.rejection?.kind === "configuration") {
+      this.logger.error(`📊 Rejected the configuration`, undefined, {
+        reason: start.rejection.reasons.join(" "),
+      });
+    } else if (start.rejection !== undefined) {
+      this.logger.error(`📊 Rejected the command line`, undefined, {
+        reasons: start.rejection.reasons,
+      });
+    } else if (start.plan.outputPaths.length > 0) {
       this.logger.info(
         `📊 Excluded the files codometer writes from what it measures`,
         undefined,
-        { paths: outputPaths },
+        { paths: start.plan.outputPaths },
       );
     }
-
-    return outputPaths;
   }
 
   /**
-   * Measure one directory and say whether the run failed, and why. Sets no
-   * exit code, so many directories can be measured in one process.
+   * One directory keeps standard output for its report; a caller measuring
+   * several has no single report to pipe, and needs to know who failed.
    */
-  private async measureDirectory(
-    options: MeasureCommandOptions,
-    workingDirectory: string,
-  ): Promise<MeasureOutcome> {
-    const plan = await this.resolveRunPlan(options, workingDirectory);
-
-    if ("rejected" in plan) {
-      return { failed: true, report: plan.rejected.join("\n") };
-    }
-
-    const { configuration, consoleMarkdown, destinations, format, mode } = plan;
-    const outputPaths = this.listOutputFiles(destinations, workingDirectory);
-
-    const measurement: MeasurementResult = this.measureService.measure({
-      configuration,
-      outputPaths,
-      workingDirectory,
-    });
-    const report = this.reportService.build(measurement);
-    const stalePaths = this.deliveryService.deliver({
-      consoleMarkdown,
-      destinations,
-      format,
-      measurement,
-      mode,
-      report,
-      scope: this.destinationsService.selectScope(workingDirectory),
-    });
-
-    const findings = { measurement, mode, stalePaths };
-    const failed = this.reportFindings(findings);
-
-    return { failed, report: failed ? this.describeFindings(findings) : "" };
-  }
-
-  /**
-   * Read the configuration, or report why it could not be read and say so.
-   * `--config` is required; no file is searched for.
-   */
-  private async readConfiguration(
-    options: MeasureCommandOptions,
-  ): Promise<ResolvedCodometerConfiguration | RunRejection> {
-    try {
-      const configurationPath =
-        this.configurationService.requireConfigurationPath(
-          options.config,
-          "--config",
-        );
-
-      const configuration = await this.configurationService.loadConfiguration({
-        configurationPath,
-      });
-
-      this.logger.debug("🗂️ Loaded the configuration", undefined, {
-        configuredPath: configurationPath,
-      });
-
-      return configuration;
-    } catch (error: unknown) {
-      const reason = error instanceof Error ? error.message : String(error);
-
-      this.logger.error(`📊 Rejected the configuration`, undefined, { reason });
-
-      return { rejected: [reason] };
+  private printVerdicts(verdicts: MeasureVerdict[]): void {
+    if (verdicts.length > 1) {
+      process.stdout.write(`${JSON.stringify(verdicts)}\n`);
     }
   }
 
-  /** Says the command line could not be made sense of, and why. */
-  private rejectCommandLine(reasons: string[]): RunRejection {
-    this.logger.error(`📊 Rejected the command line`, undefined, { reasons });
-
-    return { rejected: reasons };
-  }
-
-  /** Report every breached limit, and say whether one the run checks fails it. */
-  private reportBreaches(args: ReportFindingsArguments): boolean {
-    const breached = args.measurement.limits.filter((limit) => limit.breached);
-    const failing = breached.filter((limit) => limit.severity === "fail");
-    const warning = breached.filter((limit) => limit.severity === "warn");
-
-    if (warning.length > 0) {
-      this.logger.warn(`📊 Breached a warning limit`, undefined, {
-        limits: warning,
-      });
-    }
-
-    if (failing.length > 0) {
-      this.logger.error(`📊 Breached a failing limit`, undefined, {
-        limits: failing,
-      });
-    }
-
-    return this.enforcedFailures(args).length > 0;
-  }
-
-  /**
-   * Reports what the run could not measure. Says whether it fails the run: writing or gating outputs cannot pass on partial data.
-   */
-  private reportFailures(args: ReportFindingsArguments): boolean {
-    if (args.measurement.failures.length === 0) {
-      return false;
-    }
-
-    this.logger.error(`📊 Failed to measure part of the run`, undefined, {
-      failures: args.measurement.failures,
-    });
-
-    return (
-      args.mode.checksLimits ||
-      args.mode.checksWeigh ||
-      args.mode.checksReports ||
-      args.mode.writesJson ||
-      args.mode.writesMarkdown
-    );
-  }
-
-  /** Weigh every finding, say the run is done, and say whether it failed. */
-  private reportFindings(args: ReportFindingsArguments): boolean {
-    const failed = this.reportFailures(args);
-    const stale = this.reportStaleness(args);
-    const breached = this.reportBreaches(args);
-
-    this.logger.info("✅ Finished the measurement run", undefined, {
-      breachCount: args.measurement.limits.filter((limit) => limit.breached)
-        .length,
-      inputCount: args.measurement.inputs.length,
-    });
-
-    return failed || stale || breached;
-  }
-
-  /** Report every stale destination, and say whether that fails the run. */
-  private reportStaleness(args: ReportFindingsArguments): boolean {
-    if (args.stalePaths.length === 0) {
-      return false;
-    }
-
-    this.logger.error(`📊 Found stale reports`, undefined, {
-      paths: args.stalePaths,
-    });
-
-    return true;
-  }
-
-  /**
-   * Reads the flags into the mode, configuration, print format, and output destinations. Returns the reasons after reporting a refusal, so callers stop there.
-   */
-  private async resolveRunPlan(
-    options: MeasureCommandOptions,
-    workingDirectory: string,
-  ): Promise<RunPlan | RunRejection> {
-    const { errors: modeErrors, mode } =
-      this.configurationService.selectMode(options);
-
-    if (modeErrors.length > 0) {
-      return this.rejectCommandLine(modeErrors);
-    }
-
-    const loadedConfiguration = await this.readConfiguration(options);
-
-    if ("rejected" in loadedConfiguration) {
-      return loadedConfiguration;
-    }
-
-    const configuration = this.scopeToMode(
-      this.applyInputsOverride(loadedConfiguration, options.inputs),
-      mode,
-    );
-    const formatErrors: string[] = [];
-    const format = this.configurationService.resolveFormat(
-      options.format,
-      configuration.format,
-      formatErrors,
-    );
-    const { destinations, errors: destinationErrors } =
-      this.destinationsService.resolveDestinations({
-        configuration,
-        options,
-        workingDirectory,
-      });
-
-    if (formatErrors.length > 0 || destinationErrors.length > 0) {
-      return this.rejectCommandLine([...formatErrors, ...destinationErrors]);
-    }
-
-    const consoleMarkdown = this.destinationsService.resolveConsoleMarkdown({
-      configuration,
-      options,
-      workingDirectory,
-    });
-
-    return { configuration, consoleMarkdown, destinations, format, mode };
+  /** The directories to measure: each one named, or the process's working directory. */
+  private resolveTargets(directories: string[]): string[] {
+    return directories.length > 0
+      ? directories.map((directory) => path.resolve(directory))
+      : [this.resolveWorkingDirectory()];
   }
 
   /**
@@ -360,31 +155,14 @@ export class MeasureCommand extends CommandRunner {
     return workingDirectory;
   }
 
-  /** Narrows a source-only run, `--check limits` without `--check weigh`, to the `codebase` input, dropping the others and the limits written against them so no build is needed. */
-  private scopeToMode(
-    configuration: ResolvedCodometerConfiguration,
-    mode: RunMode,
-  ): ResolvedCodometerConfiguration {
-    if (!mode.checksLimits || mode.checksWeigh) {
-      return configuration;
-    }
-
-    const dropped = configuration.inputs
-      .map((input) => input.name)
-      .filter((name) => name !== SOURCE_INPUT);
-
-    return {
-      ...configuration,
-      inputs: configuration.inputs.filter(
-        (input) => input.name === SOURCE_INPUT,
-      ),
-      limits: configuration.limits.filter(
-        (limit) =>
-          !dropped.some((input) =>
-            this.limitTargetsInput(configuration, limit.metric, input),
-          ),
-      ),
-    };
+  /** Reads the configuration a named directory holds, not the one beside the process. */
+  private scopeConfiguration(
+    options: MeasureCommandOptions,
+    directory: string,
+  ): MeasureCommandOptions {
+    return options.config === undefined
+      ? options
+      : { ...options, config: path.resolve(directory, options.config) };
   }
 
   // 🌎 Public Methods
@@ -461,49 +239,44 @@ export class MeasureCommand extends CommandRunner {
 
   /**
    * Measure the working directory, or each named directory, and fail on any
-   * failed run. Named directories avoid repeated start-up.
+   * failed run. Named directories avoid repeated start-up. The run is called
+   * from here, not from a helper, to keep the call stack within the
+   * callidescope depth limit.
    */
   async run(
     directories: string[],
     options: MeasureCommandOptions,
   ): Promise<void> {
-    if (directories.length === 0) {
-      const outcome = await this.measureDirectory(
-        options,
-        this.resolveWorkingDirectory(),
-      );
-
-      process.exitCode = outcome.failed ? 1 : process.exitCode;
-
-      return;
-    }
-
+    const named = directories.length > 0;
     const verdicts: MeasureVerdict[] = [];
 
-    for (const directory of directories.map((named) => path.resolve(named))) {
-      const outcome = await this.measureDirectory(
-        options.config === undefined
-          ? options
-          : { ...options, config: path.resolve(directory, options.config) },
-        directory,
-      ).catch((error: unknown) => {
-        const reason = error instanceof Error ? error.message : String(error);
+    for (const directory of this.resolveTargets(directories)) {
+      let verdict: MeasureVerdict;
 
-        this.logger.error(`📊 Failed to measure ${directory}`, undefined, {
-          reason,
-        });
+      try {
+        const measured = await this.runService.measureDirectory(
+          named ? this.scopeConfiguration(options, directory) : options,
+          directory,
+        );
 
-        return { failed: true, report: reason };
-      });
+        this.logStart(measured.start);
 
-      process.exitCode = outcome.failed ? 1 : process.exitCode;
-      verdicts.push({ directory, ok: !outcome.failed, report: outcome.report });
+        if (measured.run !== undefined) {
+          this.logFindings(measured.run);
+        }
+
+        verdict =
+          measured.failure === undefined
+            ? { directory, ok: !measured.failed, report: measured.report }
+            : this.failDirectory(measured.failure, directory, named);
+      } catch (error: unknown) {
+        verdict = this.failDirectory(error, directory, named);
+      }
+
+      process.exitCode = verdict.ok ? process.exitCode : 1;
+      verdicts.push(verdict);
     }
 
-    // One directory keeps standard output for its report; a caller measuring
-    // several has no single report to pipe, and needs to know who failed.
-    if (verdicts.length > 1) {
-      process.stdout.write(`${JSON.stringify(verdicts)}\n`);
-    }
+    this.printVerdicts(verdicts);
   }
 }

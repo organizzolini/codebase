@@ -80,6 +80,7 @@ function stateOf(
       name: `Grammar ${index + 1}`,
       note: "note",
     })),
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],
@@ -276,7 +277,7 @@ describe(FacetAssignmentService, () => {
     expect(update.modelCalls).toBeUndefined();
   });
 
-  it("assignFacets gives every line its own facet in the fallback when there are as many facets as lines", async () => {
+  it("assignFacets gives every affirmation its own facet in the fallback when there are as many facets as affirmations", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(

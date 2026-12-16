@@ -2,13 +2,12 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { RenderFormatService } from "../../../../../render/render-format.service";
 
-import type { MeasurementScope } from "../../../../../destinations/destinations.types";
-import type { TargetSize } from "../../../../delivery.types";
+import type { MeasurementScope, TargetSize } from "../../markdown.types";
 import type {
   CodeStatisticsResult,
   CodometerStatisticGroup,
   CustomStatisticResultInstance,
-} from "@codometer/core";
+} from "@codometer/interface";
 
 /**
  * Builds the shields.io badges and badge groups a codometer README block holds.

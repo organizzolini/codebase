@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { GroupingPeriodsModule } from "../../../grouping/modules/grouping-periods/grouping-periods.module";
+
 import { GroupingExtrasService } from "./grouping-extras.service";
 
 /**
@@ -8,7 +10,7 @@ import { GroupingExtrasService } from "./grouping-extras.service";
 @Module({
   controllers: [],
   exports: [GroupingExtrasService],
-  imports: [],
+  imports: [GroupingPeriodsModule],
   providers: [GroupingExtrasService],
 })
 export class GroupingExtrasModule {}

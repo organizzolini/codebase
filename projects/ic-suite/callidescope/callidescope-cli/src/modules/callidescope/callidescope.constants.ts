@@ -1,17 +1,19 @@
+import { ProgramConfigurationError } from "@callidescope/core";
 import {
   ConfigurationPathRequiredError,
   InputError,
-} from "@callidescope/configuration";
-import { ProgramConfigurationError } from "@callidescope/trace";
+  ProjectConfigurationError,
+  ProjectConfigurationFieldNotPermittedError,
+} from "@callidescope/interface";
 
-import { isRefusedProjectConfiguration } from "../address-lookup/address-lookup.constants";
+import type { RunRejection } from "@callidescope/core";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** Whether a `new` expression pushes a frame; constructors do real work. */
-export const INCLUDE_CONSTRUCTOR_EDGES = true;
+/** Headline an address a lookup could not act on is reported under. */
+export const REJECTED_ADDRESS = "🔬 Rejected a callable address";
 
 // 🚫 Refusals
 
@@ -29,16 +31,22 @@ export const REJECTED_PROJECT_CONFIGURATION =
 export const buildUnknownCommandMessage = (name: string): string =>
   `${name} is not a callidescope command, and the trace takes no positional arguments. Run one of depth, breadth, or limits, or drop the argument to trace the workspace.`;
 
+/** Whether an error is a project's refused configuration, not a bug. */
+export const isRefusedProjectConfiguration = (
+  error: unknown,
+): error is
+  | ProjectConfigurationError
+  | ProjectConfigurationFieldNotPermittedError =>
+  error instanceof ProjectConfigurationError ||
+  error instanceof ProjectConfigurationFieldNotPermittedError;
+
 /** The headline a refused error is reported under, or nothing. */
 export const readRefusalHeadline = (error: unknown): string | undefined => {
   if (error instanceof ProgramConfigurationError) {
     return REJECTED_PROJECT;
   }
 
-  if (
-    isRefusedProjectConfiguration(error) ||
-    error instanceof UnresolvedEntryPointAddressError
-  ) {
+  if (isRefusedProjectConfiguration(error)) {
     return REJECTED_PROJECT_CONFIGURATION;
   }
 
@@ -48,36 +56,8 @@ export const readRefusalHeadline = (error: unknown): string | undefined => {
     : undefined;
 };
 
-// 🚨 Errors
-
-/**
- * Raised when a declared `entryPoints.addresses` entry names no callable, or more than one.
- *
- * Fatal to the whole run: a root dropped without a word would silently lower a measured depth.
- *
- * Takes finished sentences rather than addresses; `CallidescopeCommand` writes them.
- */
-export class UnresolvedEntryPointAddressError extends Error {
-  constructor(descriptions: readonly string[]) {
-    super(UnresolvedEntryPointAddressError.joinDescriptions(descriptions));
-    this.name = "UnresolvedEntryPointAddressError";
-  }
-
-  /**
-   * Joins one sentence per unresolved address into one refusal, numbered so each
-   * problem is distinct. A lone problem stays unnumbered.
-   */
-  private static joinDescriptions(descriptions: readonly string[]): string {
-    const [only] = descriptions;
-
-    if (only !== undefined && descriptions.length === 1) {
-      return only;
-    }
-
-    const numbered = descriptions
-      .map((description, index) => `(${String(index + 1)}) ${description}`)
-      .join(" ");
-
-    return `${String(descriptions.length)} declared entry points did not resolve. ${numbered}`;
-  }
-}
+/** The headline a rejection the run returned is reported under, by the kind of mistake. */
+export const readRejectionHeadline = (rejection: RunRejection): string =>
+  rejection.kind === "command-line"
+    ? REJECTED_COMMAND_LINE
+    : REJECTED_PROJECT_CONFIGURATION;

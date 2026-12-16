@@ -133,8 +133,9 @@ describe("the event menu on every surface", () => {
 
     rightClick(pill);
 
-    await expect(screen.findByText("Group by")).resolves.toBeDefined();
-    expect(screen.getByText("Sort by")).toBeDefined();
+    // The busy events have no tags, and a month offers no period to group by.
+    await expect(screen.findByText("Sort by")).resolves.toBeDefined();
+    expect(screen.queryByText("Group by")).toBeNull();
     expect(screen.getByText("Filter by")).toBeDefined();
   });
 });

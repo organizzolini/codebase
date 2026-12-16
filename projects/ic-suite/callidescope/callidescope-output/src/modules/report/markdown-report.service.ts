@@ -15,6 +15,7 @@ import {
 } from "./report.constants";
 import { ReportService } from "./report.service";
 
+import type { ProjectLimits } from "../project-reports/project-reports.types";
 import type {
   ReactResultsArguments,
   RenderProjectSectionArguments,
@@ -22,7 +23,6 @@ import type {
   RenderStacksArguments,
   StackRendering,
 } from "./report.types";
-import type { ProjectLimits } from "@callidescope/configuration";
 import type {
   CallableBreadthReport,
   CallGraphResult,
@@ -30,7 +30,7 @@ import type {
   CallStack,
   ReactResult,
   WideCallableFinding,
-} from "@callidescope/core";
+} from "@callidescope/interface";
 
 /**
  * Renders a run, or one project's slice of it, as markdown.
@@ -209,20 +209,6 @@ export class MarkdownReportService {
     ].join("\n");
   }
 
-  /** Renders the stacks of one scope, drawn or printed as asked. */
-  private renderStacksAs(args: {
-    previewCount: number;
-    rendering: StackRendering;
-    stacks: readonly CallStack[];
-  }): string {
-    return args.rendering === "diagram"
-      ? this.mermaidReportService.renderStacks({ stacks: args.stacks })
-      : this.renderStacks({
-          previewCount: args.previewCount,
-          stacks: args.stacks,
-        });
-  }
-
   /** Renders the counts describing what a run, or a project, produced. */
   private renderSummaryTable(summary: CallGraphSummary): string {
     return [
@@ -333,7 +319,7 @@ export class MarkdownReportService {
       "",
       "### Call stacks (depth)",
       "",
-      this.renderStacksAs({
+      this.renderStacks({
         previewCount: args.previewCount,
         rendering: args.rendering,
         stacks: report.stacks,
@@ -379,7 +365,7 @@ export class MarkdownReportService {
       "",
       `${subsection} ${MARKDOWN_DEEP_STACKS_HEADING} (${String(result.deepStacks.length)})`,
       "",
-      this.renderStacksAs({
+      this.renderStacks({
         previewCount: args.previewCount,
         rendering: args.rendering,
         stacks: result.deepStacks,
@@ -396,10 +382,14 @@ export class MarkdownReportService {
   }
 
   /**
-   * Renders every stack, the first few openly and the rest behind a disclosure, so a large package
-   * stays complete.
+   * Renders every stack, drawn as a diagram when asked, otherwise the first few openly and the rest
+   * behind a disclosure, so a large package stays complete.
    */
   public renderStacks(args: RenderStacksArguments): string {
+    if (args.rendering === "diagram") {
+      return this.mermaidReportService.renderStacks({ stacks: args.stacks });
+    }
+
     if (args.stacks.length === 0) {
       return "None.";
     }

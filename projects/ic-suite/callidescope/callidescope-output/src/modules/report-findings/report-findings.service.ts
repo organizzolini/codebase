@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import type { ReportFindingsArguments } from "./report-findings.types";
-import type { ReactMetric } from "@callidescope/core";
+import type { ReactMetric } from "@callidescope/interface";
 
 /**
  * Weighs every finding a run produces, failing on the ones it gates.

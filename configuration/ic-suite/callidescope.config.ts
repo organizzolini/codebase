@@ -1,10 +1,13 @@
 import {
-  type CallidescopeConfiguration,
-  type CallidescopeLimits,
-  type CallidescopeProjectConfiguration,
   DEFAULT_ENTRY_POINT_DECORATORS,
   DEFAULT_PROJECT_README_HEADING,
-} from "@callidescope/configuration";
+} from "@callidescope/interface";
+
+import type {
+  CallidescopeConfiguration,
+  CallidescopeLimits,
+  CallidescopeProjectConfiguration,
+} from "@callidescope/interface";
 
 // Breadth only descends, from what a project measures today. Depth may rise
 // in the commit that lowers breadth, since narrowing a callable adds frames.

@@ -1,5 +1,5 @@
-import { ConfigurationModule } from "@conformetry/configuration";
-import { GenerationModule } from "@conformetry/generation";
+import { ParentModule, RunModule } from "@conformetry/core";
+import { ConfigurationModule } from "@conformetry/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -12,7 +12,7 @@ import { GenerateCommand } from "./generate.command";
 @Module({
   controllers: [],
   exports: [GenerateCommand],
-  imports: [ConfigurationModule, GenerationModule, LoggerModule],
+  imports: [ConfigurationModule, LoggerModule, ParentModule, RunModule],
   providers: [GenerateCommand],
 })
 export class GenerateModule {}

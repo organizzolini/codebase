@@ -88,6 +88,12 @@ describe("calendar-format utilities", () => {
         "1 century, 1 decade, 1 year, 1 month",
       );
     });
+
+    it("never counts twelve months in what is left of a year", () => {
+      expect(formatDuration(359 * 1440)).toBe("11 months, 29 days");
+      expect(formatDuration(364 * 1440)).toBe("11 months, 34 days");
+      expect(formatDuration(365 * 1440)).toBe("1 year");
+    });
   });
 
   describe(formatEventWhen, () => {

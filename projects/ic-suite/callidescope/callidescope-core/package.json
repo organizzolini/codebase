@@ -4,11 +4,17 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@callidescope/input": "workspace:*",
+    "@callidescope/interface": "workspace:*",
+    "@callidescope/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:"
   },
-  "description": "Domain vocabulary, call-graph representations, and limit contracts for the Callidescope toolchain",
+  "description": "TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -16,6 +22,7 @@
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {
@@ -31,16 +38,19 @@
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-core#readme",
   "keywords": [
+    "ast",
     "call-graph",
-    "call-stack",
     "callidescope",
-    "contracts",
-    "depth-analysis",
-    "types"
+    "graph-builder",
+    "traversal",
+    "typescript"
   ],
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@callidescope/core",
+  "peerDependencies": {
+    "typescript": "catalog:"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
@@ -65,5 +75,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.129"
+  "version": "0.0.132"
 }

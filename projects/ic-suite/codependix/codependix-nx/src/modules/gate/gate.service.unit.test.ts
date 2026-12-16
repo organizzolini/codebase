@@ -1,77 +1,34 @@
-import { ChildProcess, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { PassThrough } from "node:stream";
-import { pathToFileURL } from "node:url";
 
-import { ConfigurationModule } from "@codependix/configuration";
+import { ConfigurationModule } from "@codependix/input";
+import { BoundaryReportModule } from "@codependix/output";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutput } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { cleanRun, violation } from "../../../testing/run-spies";
 import { PluginService } from "../plugin/plugin.service";
 
 import { GateService } from "./gate.service";
 
-import type * as Testing from "@codebase/testing";
-import type { CapturedOutput } from "@codebase/testing";
-import type * as ChildProcessModule from "node:child_process";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal<typeof ChildProcessModule>());
-});
+import type { MapRun } from "@codependix/core";
 
 vi.mock("node:fs", () => ({
   readFileSync: vi.fn<() => string>(() => "{}"),
 }));
 
-/** A child process that prints, then exits with the given code or fails. */
-function buildChild(args: {
-  error?: Error;
-  exitCode: null | number;
-  standardError?: string;
-  standardOutput?: string;
-}): ChildProcess {
-  const child = new ChildProcess();
-  const stdout = new PassThrough();
-  const stderr = new PassThrough();
-
-  child.stdout = stdout;
-  child.stderr = stderr;
-
-  setImmediate(() => {
-    stdout.end(args.standardOutput ?? "");
-    stderr.end(args.standardError ?? "");
-    if (args.error === undefined) {
-      child.emit("close", args.exitCode);
-    } else {
-      child.emit("error", args.error);
-    }
-  });
-
-  return child;
-}
-
-/** The arguments the gate's last spawn was handed. */
-function spawnedArguments(): readonly string[] {
-  const [, argv] = vi.mocked(spawn).mock.lastCall ?? [];
-
-  return argv ?? [];
-}
+/** The testing module a gate service is built in. */
+const MODULE = {
+  imports: [BoundaryReportModule, ConfigurationModule],
+  providers: [PluginService],
+};
 
 describe(GateService, () => {
-  let output: CapturedOutput;
   let service: GateService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(GateService, {
-      imports: [ConfigurationModule],
-      providers: [PluginService],
-    }));
+    ({ instance: service } = await buildTestingModule(GateService, MODULE));
   });
 
   beforeEach(() => {
@@ -89,87 +46,270 @@ describe(GateService, () => {
         ],
       }),
     );
-    vi.mocked(spawn).mockReturnValue(buildChild({ exitCode: 0 }));
-    output = captureOutput();
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(GateService, {
-      imports: [ConfigurationModule],
-      providers: [PluginService],
-    });
+    const { instance } = await buildTestingModule(GateService, MODULE);
 
     expect(instance).toBeInstanceOf(GateService);
   });
 
-  describe("buildCommandArguments", () => {
+  describe("buildRunOptions", () => {
     const base = {
-      cliEntryPath: "/cli/main.ts",
       configurationPath: "configuration/codependix.config.ts",
       dependencies: true,
-      loaderUrl: "file:///plugin/loader.js",
       projects: ["alpha"],
       tags: [],
       workspaceRoot: "/workspace",
     };
 
-    it("checks the boundaries of the named projects through the loader shim", () => {
+    it("checks the boundaries of the named projects, with the configuration resolved from the workspace root", () => {
       expect.hasAssertions();
 
-      expect(service.buildCommandArguments(base)).toStrictEqual([
-        "--import",
-        "file:///plugin/loader.js",
-        "/cli/main.ts",
-        "map",
-        "--directory",
-        "/workspace",
-        "--config",
-        "configuration/codependix.config.ts",
-        "--check",
-        "boundaries",
-        "--projects",
-        "alpha",
-      ]);
+      expect(service.buildRunOptions(base)).toStrictEqual({
+        check: "boundaries",
+        config: path.resolve(
+          "/workspace",
+          "configuration/codependix.config.ts",
+        ),
+        dependencies: true,
+        directory: "/workspace",
+        projects: "alpha",
+        tags: undefined,
+      });
     });
 
     it("joins several projects and tags with commas", () => {
       expect.hasAssertions();
 
       expect(
-        service.buildCommandArguments({
+        service.buildRunOptions({
           ...base,
           projects: ["alpha", "beta"],
-          tags: ["type:package", "layer:cli"],
+          tags: ["type:package", "scope:data"],
         }),
-      ).toStrictEqual(
-        expect.arrayContaining([
-          "--projects",
-          "alpha,beta",
-          "--tags",
-          "type:package,layer:cli",
-        ]),
-      );
+      ).toMatchObject({
+        projects: "alpha,beta",
+        tags: "type:package,scope:data",
+      });
     });
 
     it("selects by tags alone when no project is named", () => {
       expect.hasAssertions();
 
-      const argv = service.buildCommandArguments({
-        ...base,
-        projects: [],
-        tags: ["type:package"],
-      });
-
-      expect(argv).not.toContain("--projects");
-      expect(argv.slice(-2)).toStrictEqual(["--tags", "type:package"]);
+      expect(
+        service.buildRunOptions({ ...base, projects: [], tags: ["a"] }),
+      ).toMatchObject({ projects: undefined, tags: "a" });
     });
 
     it("narrows the build to the named set under dependencies false", () => {
       expect.hasAssertions();
 
       expect(
-        service.buildCommandArguments({ ...base, dependencies: false }).at(-1),
-      ).toBe("--no-dependencies");
+        service.buildRunOptions({ ...base, dependencies: false }),
+      ).toMatchObject({ dependencies: false });
+    });
+  });
+
+  describe("describeFindings", () => {
+    it("passes a pass that found nothing, with nothing to print", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.describeFindings({
+          judgedProjects: ["alpha"],
+          outcome: { failures: [], violations: [] },
+        }),
+      ).toStrictEqual({ success: true, terminalOutput: "" });
+    });
+
+    it("fails a pass whose violation is charged to a judged project, naming its rule", () => {
+      expect.hasAssertions();
+
+      const verdict = service.describeFindings({
+        judgedProjects: ["alpha"],
+        outcome: { failures: [], violations: [violation(["alpha"])] },
+      });
+
+      expect(verdict.success).toBe(false);
+      expect(verdict.terminalOutput).toContain("a-is-a-leaf");
+    });
+
+    it("passes a pass whose only findings are notes in a dependency, printing them", () => {
+      expect.hasAssertions();
+
+      const verdict = service.describeFindings({
+        judgedProjects: ["alpha"],
+        outcome: {
+          failures: [],
+          violations: [violation(["beta"], "note")],
+        },
+      });
+
+      expect(verdict.success).toBe(true);
+      expect(verdict.terminalOutput).toContain("in dependency beta");
+    });
+
+    it("fails a pass whose container failed for a judged project", () => {
+      expect.hasAssertions();
+
+      const verdict = service.describeFindings({
+        judgedProjects: ["alpha"],
+        outcome: {
+          failures: [
+            {
+              error: "cannot boot",
+              level: "nestjsModules",
+              projects: ["alpha"],
+              verdict: "fail",
+            },
+          ],
+          violations: [],
+        },
+      });
+
+      expect(verdict.success).toBe(false);
+      expect(verdict.terminalOutput).toContain("cannot boot");
+    });
+
+    it("passes a pass whose container failed only in a dependency, printing it", () => {
+      expect.hasAssertions();
+
+      const verdict = service.describeFindings({
+        judgedProjects: ["alpha"],
+        outcome: {
+          failures: [
+            {
+              error: "cannot boot",
+              level: "nestjsModules",
+              projects: ["beta"],
+              verdict: "note",
+            },
+          ],
+          violations: [],
+        },
+      });
+
+      expect(verdict.success).toBe(true);
+      expect(verdict.terminalOutput).toContain("cannot boot");
+    });
+  });
+
+  describe("judgeRun", () => {
+    it("fails a run the command line was refused, saying why", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: { kind: "command-line", reasons: ["no way"] },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput: "Rejected the command line: no way",
+      });
+    });
+
+    it("fails a run whose configuration was refused, saying why", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          rejection: {
+            kind: "configuration",
+            reasons: ["Configuration file not found: a.ts"],
+          },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput:
+          "Failed running codependix: Configuration file not found: a.ts",
+      });
+    });
+
+    it("fails a run that stopped part-way, with the error's message", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          failure: { error: new Error("it broke") },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput: "Failed running codependix: it broke",
+      });
+    });
+
+    it("fails a run that stopped on something other than an error, even a thrown undefined", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          failure: { error: undefined },
+        }),
+      ).toStrictEqual({
+        success: false,
+        terminalOutput: "Failed running codependix: undefined",
+      });
+    });
+
+    it("fails a run that made no boundary pass", () => {
+      expect.hasAssertions();
+
+      const run: MapRun = {
+        ...cleanRun(["alpha"]),
+        boundaryOutcome: undefined,
+      };
+
+      expect(service.judgeRun(run)).toStrictEqual({
+        success: false,
+        terminalOutput: "The codependix run made no boundary pass.",
+      });
+    });
+
+    it("judges the findings against the projects the run selected", () => {
+      expect.hasAssertions();
+
+      const run: MapRun = {
+        ...cleanRun(["alpha"]),
+        boundaryOutcome: { failures: [], violations: [violation(["alpha"])] },
+      };
+
+      expect(service.judgeRun(run).success).toBe(false);
+      expect(service.judgeRun(cleanRun(["alpha"])).success).toBe(true);
+    });
+
+    it("says which selection entries matched no project", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgeRun({
+          ...cleanRun(["alpha"]),
+          unmatched: { projects: ["ghost"], tags: ["type:none"] },
+        }),
+      ).toStrictEqual({
+        success: true,
+        terminalOutput:
+          "Ignored selection entries that matched no project: ghost, type:none",
+      });
+    });
+  });
+
+  describe("judgesOwnProject", () => {
+    it.each([
+      [{ projects: ["alpha"], tags: [] }, true],
+      [{ projects: ["alpha", "beta"], tags: [] }, false],
+      [{ projects: ["beta"], tags: [] }, false],
+      [{ projects: ["alpha"], tags: ["type:package"] }, false],
+    ])("reads %j as judging its own project: %j", (selection, expected) => {
+      expect.hasAssertions();
+
+      expect(
+        service.judgesOwnProject({ projectName: "alpha", selection }),
+      ).toBe(expected);
     });
   });
 
@@ -301,184 +441,93 @@ describe(GateService, () => {
     });
   });
 
-  describe("run", () => {
-    it("runs the codependix command line from the workspace root", async () => {
+  describe("prepareRun", () => {
+    it("prepares the run of the target's own project, over the registered configuration", () => {
       expect.hasAssertions();
 
-      await service.run({
-        cached: false,
-        options: { configuration: "codependix.config.ts" },
-        projectName: "alpha",
-        workspaceRoot: "/workspace",
-      });
-
-      expect(spawn).toHaveBeenCalledWith(
-        process.execPath,
-        expect.any(Array),
-        expect.objectContaining({ cwd: "/workspace" }),
-      );
-    });
-
-    it("resolves the command line through its package exports", async () => {
-      expect.hasAssertions();
-
-      await service.run({
-        cached: false,
-        options: {},
-        projectName: "alpha",
-        workspaceRoot: "/workspace",
-      });
-
-      const entry = spawnedArguments()[2];
-
-      expect(entry).toMatch(/codependix-cli\/src\/codependix-cli\.main\.ts$/u);
-    });
-
-    it("registers the swc loader through this plugin's own shim, by file URL", async () => {
-      expect.hasAssertions();
-
-      await service.run({
-        cached: false,
-        options: {},
-        projectName: "alpha",
-        workspaceRoot: "/workspace",
-      });
-
-      const [flag, loader] = spawnedArguments();
-
-      // A file URL rather than the hook's bare specifier: a bare one resolves
-      // from the working directory, which is the consumer's workspace root,
-      // and only this plugin is guaranteed to have the hook installed.
-      expect(flag).toBe("--import");
-      expect(loader).toBe(
-        pathToFileURL(
-          path.resolve(import.meta.dirname, "../../executors/gate/loader.mjs"),
-        ).href,
-      );
-    });
-
-    it("passes when the command line exits zero", async () => {
-      expect.hasAssertions();
-
-      await expect(
-        service.run({
+      expect(
+        service.prepareRun({
           cached: false,
           options: {},
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).resolves.toBe(true);
-    });
-
-    it.each([
-      ["exits non-zero", 1],
-      ["is killed by a signal", null],
-    ])("fails when the command line %s", async (_description, exitCode) => {
-      expect.hasAssertions();
-
-      vi.mocked(spawn).mockReturnValue(buildChild({ exitCode }));
-
-      await expect(
-        service.run({
-          cached: false,
-          options: {},
-          projectName: "alpha",
-          workspaceRoot: "/workspace",
-        }),
-      ).resolves.toBe(false);
-    });
-
-    it("streams what the command line prints to the task's own streams", async () => {
-      expect.hasAssertions();
-
-      vi.mocked(spawn).mockReturnValue(
-        buildChild({
-          exitCode: 1,
-          standardError: "a boundary finding",
-          standardOutput: "a report",
-        }),
-      );
-
-      await service.run({
-        cached: false,
-        options: {},
-        projectName: "alpha",
-        workspaceRoot: "/workspace",
+      ).toStrictEqual({
+        check: "boundaries",
+        config: path.resolve("/workspace", "codependix.config.ts"),
+        dependencies: true,
+        directory: "/workspace",
+        projects: "alpha",
+        tags: undefined,
       });
-
-      expect(output.stdout()).toContain("a report");
-      expect(output.stderr()).toContain("a boundary finding");
     });
 
-    it("rejects when the command line cannot be started", async () => {
+    it("builds over the judged project alone when dependencies is false", () => {
       expect.hasAssertions();
 
-      vi.mocked(spawn).mockReturnValue(
-        buildChild({ error: new Error("spawn ENOENT"), exitCode: null }),
-      );
-
-      await expect(
-        service.run({
+      expect(
+        service.prepareRun({
           cached: false,
-          options: {},
+          options: { configuration: "other.ts", dependencies: false },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("spawn ENOENT");
+      ).toMatchObject({
+        config: path.resolve("/workspace", "other.ts"),
+        dependencies: false,
+      });
     });
-  });
 
-  describe("run with a cached target", () => {
-    it("refuses a cached target that judges another project", async () => {
+    it("refuses a cached target that judges another project", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.run({
+      expect(() =>
+        service.prepareRun({
           cached: true,
           options: { projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("must set `cache: false`");
+      ).toThrow("must set `cache: false`");
     });
 
-    it("refuses a cached target that selects projects by tag", async () => {
+    it("refuses a cached target that selects projects by tag", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.run({
+      expect(() =>
+        service.prepareRun({
           cached: true,
           options: { tags: ["type:package"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).rejects.toThrow("must set `cache: false`");
+      ).toThrow("must set `cache: false`");
     });
 
-    it("runs a cached target that names only its own project", async () => {
+    it("prepares a cached target that names only its own project", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.run({
+      expect(
+        service.prepareRun({
           cached: true,
           options: { projects: ["alpha"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).resolves.toBe(true);
+      ).toMatchObject({ projects: "alpha" });
     });
 
-    it("runs an uncached target that judges another project", async () => {
+    it("prepares an uncached target that judges another project", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.run({
+      expect(
+        service.prepareRun({
           cached: false,
           options: { projects: ["beta"] },
           projectName: "alpha",
           workspaceRoot: "/workspace",
         }),
-      ).resolves.toBe(true);
+      ).toMatchObject({ projects: "beta" });
     });
   });
 });

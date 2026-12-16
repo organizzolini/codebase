@@ -79,10 +79,22 @@ describe("the prompt schemas", () => {
   });
 
   describe("validationResultSchema", () => {
-    it("accepts a valid verdict with no reason", () => {
-      expect(validationResultSchema.parse({ valid: true })).toStrictEqual({
-        valid: true,
-      });
+    it("refuses a verdict with no reason", () => {
+      for (const answer of [
+        { valid: true },
+        { valid: false },
+        { reason: null, valid: false },
+        { reason: "", valid: false },
+      ]) {
+        expect(validationResultSchema.safeParse(answer).success).toBe(false);
+      }
+    });
+
+    it("asks for the reason before the verdict", () => {
+      expect(Object.keys(validationResultSchema.shape)).toStrictEqual([
+        "reason",
+        "valid",
+      ]);
     });
 
     it("accepts an invalid verdict with a reason", () => {
@@ -91,17 +103,12 @@ describe("the prompt schemas", () => {
       ).toStrictEqual({ reason: "Too generic.", valid: false });
     });
 
-    it("accepts a null reason", () => {
-      expect(
-        validationResultSchema.parse({ reason: null, valid: true }),
-      ).toStrictEqual({ reason: null, valid: true });
-    });
-
     it("rejects a missing or non-boolean verdict and a non-string reason", () => {
       expect(validationResultSchema.safeParse({}).success).toBe(false);
-      expect(validationResultSchema.safeParse({ valid: "yes" }).success).toBe(
-        false,
-      );
+      expect(
+        validationResultSchema.safeParse({ reason: "Fits.", valid: "yes" })
+          .success,
+      ).toBe(false);
       expect(
         validationResultSchema.safeParse({ reason: 3, valid: false }).success,
       ).toBe(false);

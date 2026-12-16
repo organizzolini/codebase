@@ -34,6 +34,7 @@ async function contextOf(
     index: await createTagIndex([
       { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
     ]),
+    isPeriod: false,
     span: { end: START + 6 * HOUR, start: START },
     tagRoot,
   };
@@ -231,6 +232,26 @@ describe(MeasureRegistryService, () => {
           context,
         ),
       ).toBe(0);
+    });
+
+    it("clips only the duration and covered duration inside a During period", async () => {
+      expect.hasAssertions();
+
+      const context = { ...(await contextOf()), isPeriod: true };
+      const events = [span("a", -2, 4), span("b", 1, 3)];
+      const sum = measureOf("sum", {
+        read: (event) => event.durationMinutes,
+        slug: "duration",
+      });
+      const union = measureOf("union", { slug: "covered-duration" });
+      const count = measureOf("sum", { read: () => 1, slug: "events" });
+
+      expect(service.aggregate(sum, events, context)).toBe((2 + 3) * 60);
+      expect(service.aggregate(union, events, context)).toBe(4 * 60);
+      expect(service.aggregate(count, events, context)).toBe(2);
+      expect(
+        service.aggregate(sum, events, { ...context, isPeriod: false }),
+      ).toBe((4 + 3) * 60);
     });
 
     it("reads the longest, shortest and median of the events that last", async () => {

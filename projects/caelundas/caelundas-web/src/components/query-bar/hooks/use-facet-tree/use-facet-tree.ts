@@ -6,10 +6,11 @@ import {
   EVENT_COUNT_NOUNS,
 } from "../../../../hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../../../hooks/use-filter-query/event-filters.constants";
+import { isOfferedGroup } from "../../../../hooks/use-group-query/event-group-layouts.utilities";
 import {
   ALL_TAGS_FIELD,
   DERIVED_EDGES,
-  TEMPORALITY_ROOT,
+  DERIVED_GROUPS,
 } from "../../../../hooks/use-group-query/event-groups.constants";
 import {
   createEventGroupFields,
@@ -30,10 +31,7 @@ import type {
   OfferedValue,
   TagMenuFlag,
 } from "../../../../hooks/use-event-pages/hooks/use-page-readers/events-api.types";
-import type {
-  DerivedEdge,
-  EventGroupField,
-} from "../../../../hooks/use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../hooks/use-group-query/event-groups.types";
 import type { TagItemRow } from "../../components/group-strip/group-strip.types";
 import type {
   UseFacetTreeProperties,
@@ -49,14 +47,20 @@ import type { CascaderNode } from "@codebase/presentation";
 export function useFacetTree(
   properties: Readonly<UseFacetTreeProperties>,
 ): UseFacetTreeResult {
-  const { capability, facets, isLimited = false, selected } = properties;
+  const {
+    capability,
+    facets,
+    isLimited = false,
+    layout,
+    selected,
+  } = properties;
 
   // 🪝 Hooks
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => {
     const rows = buildTree(
       listFields(
-        fields,
+        keepOfferedFields(fields, layout),
         capability,
         isLimited ? getSelectedColumnIds(selected) : undefined,
       ),
@@ -67,7 +71,7 @@ export function useFacetTree(
     return capability === "group"
       ? rows
       : rows.filter((row) => row.value === ALL_TAGS_FIELD);
-  }, [capability, fields, isLimited, selected]);
+  }, [capability, fields, isLimited, layout, selected]);
 
   // 🏗 Setup
 
@@ -82,23 +86,33 @@ export function useFacetTree(
 // 🔏 Private Functions
 
 /**
- * The Tag row, with Start and End rows of derived periods beneath Temporality's tags, or beside it without one.
+ * The Tag row, then a Date folder of the During, Start and End rows that have periods, each period in picker order.
  */
-function attachEdgeRows(
+function attachDateRows(
   roots: readonly CascaderNode[],
-  edges: Readonly<Record<DerivedEdge, CascaderNode[]>>,
-  temporality: CascaderNode | undefined,
+  periods: ReadonlyMap<string, CascaderNode>,
 ): CascaderNode[] {
-  const rows: CascaderNode[] = [];
+  const dates: CascaderNode[] = [];
 
-  for (const edge of ["start", "end"] as const) {
-    const { icon, label, value, verb } = DERIVED_EDGES[edge];
+  // Walking the catalog, not the facets, fixes the order whatever the API sends.
+  for (const edge of ["during", "start", "end"] as const) {
+    const children: CascaderNode[] = [];
 
-    if (edges[edge].length > 0) {
-      rows.push({
-        children: edges[edge],
+    for (const group of DERIVED_GROUPS) {
+      const node = periods.get(group.id);
+
+      if (group.edge === edge && node !== undefined) {
+        children.push(node);
+      }
+    }
+
+    if (children.length > 0) {
+      const { description, icon, label, value } = DERIVED_EDGES[edge];
+
+      dates.push({
+        children,
         data: { folder: true },
-        description: `Periods of when an event ${verb}.`,
+        description,
         icon: createElement(TagIcon, { name: icon }),
         keywords: [label],
         label,
@@ -107,22 +121,30 @@ function attachEdgeRows(
     }
   }
 
-  if (temporality !== undefined) {
-    temporality.children = [...(temporality.children ?? []), ...rows];
+  const rows: CascaderNode[] =
+    roots.length === 0
+      ? []
+      : [
+          {
+            ...TAG_PARENT,
+            children: [...roots],
+            icon: createElement(TagIcon, { name: "tags" }),
+          },
+        ];
+
+  if (dates.length > 0) {
+    rows.push({
+      children: dates,
+      data: { folder: true },
+      description: "Periods an event covers, starts in or ends in.",
+      icon: createElement(TagIcon, { name: "calendar" }),
+      keywords: ["Date"],
+      label: "Date",
+      value: "date",
+    });
   }
 
-  const beside = temporality === undefined ? rows : [];
-
-  return roots.length === 0
-    ? beside
-    : [
-        {
-          ...TAG_PARENT,
-          children: [...roots],
-          icon: createElement(TagIcon, { name: "tags" }),
-        },
-        ...beside,
-      ];
+  return rows;
 }
 
 /**
@@ -134,8 +156,7 @@ function buildTree(
 ): CascaderNode[] {
   const { flag, leaves } = FACET_MENUS[capability];
   const roots: CascaderNode[] = [];
-  const edges: Record<DerivedEdge, CascaderNode[]> = { end: [], start: [] };
-  const byLabel = new Map<string, CascaderNode>();
+  const periods = new Map<string, CascaderNode>();
 
   // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
   for (const field of fields) {
@@ -156,12 +177,15 @@ function buildTree(
         item.value = field.id.slice(TAG_FIELD_PREFIX.length);
       }
 
-      byLabel.set(item.label, item);
-      (field.edge === undefined ? roots : edges[field.edge]).push(item);
+      if (field.edge === undefined) {
+        roots.push(item);
+      } else {
+        periods.set(field.id, item);
+      }
     }
   }
 
-  return attachEdgeRows(roots, edges, byLabel.get(TEMPORALITY_ROOT));
+  return attachDateRows(roots, periods);
 }
 
 /**
@@ -234,6 +258,29 @@ function isSelected(
   }
 
   return false;
+}
+
+/**
+ * The fields the layout offers, less its unoffered date groups.
+ */
+function keepOfferedFields(
+  fields: readonly EventGroupField[],
+  layout: UseFacetTreeProperties["layout"],
+): readonly EventGroupField[] {
+  if (layout === undefined) {
+    return fields;
+  }
+
+  const kept: EventGroupField[] = [];
+
+  // A loop rather than `filter` keeps the call stack shallow.
+  for (const field of fields) {
+    if (isOfferedGroup(field.id, layout)) {
+      kept.push(field);
+    }
+  }
+
+  return kept;
 }
 
 /**

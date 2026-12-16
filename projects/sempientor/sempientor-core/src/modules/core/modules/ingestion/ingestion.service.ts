@@ -1,37 +1,46 @@
 import { Injectable } from "@nestjs/common";
 import { MoreThanOrEqual } from "typeorm";
 
+import { GraphRunsService } from "@codebase/inference";
 import {
+  DataSource,
   Pronunciation,
   pronunciationSource,
   Sense,
   Word,
 } from "@codebase/sempientor-db";
 
-import { ResumableLinesService } from "../../../resumable-lines/resumable-lines.service";
-import { openLinesFile } from "../../../resumable-lines/resumable-lines.utilities";
-
-import { EMPTY_SUMMARY } from "./ingestion.constants";
-import { addSummaries, parseLexiconLine, sum } from "./ingestion.utilities";
+import {
+  EMPTY_SUMMARY,
+  LEXICON_LANGUAGE,
+  lexiconEntrySchema,
+} from "./ingestion.constants";
 
 import type {
-  IngestionInput,
+  IngestionOptions,
   IngestionSummary,
+  LexiconEntry,
   LexiconPronunciation,
+  LexiconSense,
   LexiconWord,
+  ParsedLine,
 } from "./ingestion.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Reads a lexicon stream of Wiktionary-derived entries into words, senses and
- * pronunciations, so it can resume. Words upsert on language, lemma, part of speech
- * and etymology number; when two entries share that key the later one wins.
+ * Reads a lexicon file of Wiktionary-derived entries into words, senses and
+ * pronunciations, a batch per graph checkpoint so it resumes by byte offset.
+ * Words upsert on language, lemma, part of speech and etymology number; when
+ * two entries share that key the later one wins.
  */
 @Injectable()
 export class IngestionService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly resumableLines: ResumableLinesService) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly graphRuns: GraphRunsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -39,12 +48,30 @@ export class IngestionService {
 
   // 🔏 Private Methods
 
-  /** Writes one batch in the transaction that moves the checkpoint, then returns what it wrote. */
+  /** The two runs' counts added; the resume point stays the first's. */
+  private addSummaries(
+    first: IngestionSummary,
+    second: IngestionSummary,
+  ): IngestionSummary {
+    return {
+      entriesRead: first.entriesRead + second.entriesRead,
+      linesRead: first.linesRead + second.linesRead,
+      malformed: first.malformed + second.malformed,
+      otherLanguage: first.otherLanguage + second.otherLanguage,
+      pronunciationsWritten:
+        first.pronunciationsWritten + second.pronunciationsWritten,
+      resumedFrom: first.resumedFrom,
+      sensesWritten: first.sensesWritten + second.sensesWritten,
+      wordsWritten: first.wordsWritten + second.wordsWritten,
+    };
+  }
+
+  /** Writes one batch, then returns what it wrote. */
   private async commitBatch(
     lines: string[],
     manager: EntityManager,
   ): Promise<IngestionSummary> {
-    const parsed = lines.map((line) => parseLexiconLine(line));
+    const parsed = lines.map((line) => this.parseLexiconLine(line));
     const words = parsed.flatMap((line) =>
       line.kind === "word" ? [line.word] : [],
     );
@@ -61,12 +88,75 @@ export class IngestionService {
       linesRead: lines.length,
       malformed: count("malformed"),
       otherLanguage: count("other-language"),
-      pronunciationsWritten: sum(
+      pronunciationsWritten: this.sum(
         words.map((word) => word.pronunciations.length),
       ),
-      sensesWritten: sum(words.map((word) => word.senses.length)),
+      sensesWritten: this.sum(words.map((word) => word.senses.length)),
       wordsWritten: words.length,
     };
+  }
+
+  /** The entry as the word it writes. */
+  private mapEntry(entry: LexiconEntry): LexiconWord {
+    const etymology = entry.etymology_text?.trim() ?? "";
+
+    return {
+      etymology: etymology === "" ? null : etymology,
+      etymologyNumber: entry.etymology_number ?? 0,
+      hyphenation: entry.hyphenations?.[0]?.parts ?? null,
+      language: entry.lang_code,
+      lemma: entry.word,
+      partOfSpeech: entry.pos,
+      pronunciations: this.mapPronunciations(entry),
+      senses: this.mapSenses(entry),
+    };
+  }
+
+  /** Each distinct transcription, named by the accent tags the lexicon gives it. */
+  private mapPronunciations(entry: LexiconEntry): LexiconPronunciation[] {
+    const distinct = new Map<string, LexiconPronunciation>();
+
+    for (const { ipa, tags = [] } of entry.sounds ?? []) {
+      if (ipa !== undefined && ipa !== "") {
+        const accent = tags.join(", ");
+
+        distinct.set(`${accent}\u0000${ipa}`, { accent, ipa });
+      }
+    }
+
+    return [...distinct.values()];
+  }
+
+  /** The sense, with the lexicon's nested glosses joined parent first. */
+  private mapSenses(entry: LexiconEntry): LexiconSense[] {
+    return entry.senses.flatMap(({ examples = [], glosses = [] }) =>
+      glosses.length === 0
+        ? []
+        : [
+            {
+              examples: examples.flatMap(({ text }) =>
+                text === undefined || text === "" ? [] : [text],
+              ),
+              gloss: glosses.join(": "),
+            },
+          ],
+    );
+  }
+
+  /** The validated entry, or undefined when the line is not JSON or not an entry. */
+  private readEntry(line: string): LexiconEntry | undefined {
+    try {
+      const parsed = lexiconEntrySchema.safeParse(JSON.parse(line));
+
+      return parsed.success ? parsed.data : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** The total of `numbers`. */
+  private sum(numbers: number[]): number {
+    return numbers.reduce((total, number) => total + number, 0);
   }
 
   /** Upserts the entry's lexicon pronunciations and deletes the ones it no longer has. */
@@ -157,32 +247,46 @@ export class IngestionService {
 
   // 🌎 Public Methods
 
-  /** Reads `stream` after the committed lines, skipping blank, malformed and non-English ones. */
-  async ingest({
-    batchSize,
-    identity,
-    stream,
-  }: IngestionInput): Promise<IngestionSummary> {
-    const { batches, resumedFrom } = await this.resumableLines.read({
+  /**
+   * Ingests a local snapshot after the lines already saved, skipping blank,
+   * malformed and non-English lines. A changed file starts afresh.
+   */
+  async ingestFile(
+    file: string,
+    { batchSize }: IngestionOptions = {},
+  ): Promise<IngestionSummary> {
+    const { results, resumedFrom } = await this.graphRuns.runFile({
       batchSize,
-      checkpoint: identity,
-      commit: async (lines, manager) => this.commitBatch(lines, manager),
-      stream,
+      command: "ingest",
+      commit: async (lines) =>
+        this.dataSource.transaction(async (manager) =>
+          this.commitBatch(lines, manager),
+        ),
+      file,
     });
 
-    return batches.reduce((total, batch) => addSummaries(total, batch), {
+    return results.reduce((total, batch) => this.addSummaries(total, batch), {
       ...EMPTY_SUMMARY,
       resumedFrom,
     });
   }
 
-  /**
-   * Ingests a local snapshot, named by its file name and size so another
-   * download under the same name starts afresh.
-   */
-  async ingestFile(file: string): Promise<IngestionSummary> {
-    const { identity, stream } = await openLinesFile(file);
+  /** Maps one stream line to its kind; invalid lines are `malformed`, never errors. */
+  parseLexiconLine(line: string): ParsedLine {
+    if (line.trim() === "") {
+      return { kind: "blank" };
+    }
 
-    return this.ingest({ identity, stream });
+    const entry = this.readEntry(line);
+
+    if (entry === undefined) {
+      return { kind: "malformed" };
+    }
+
+    if (entry.lang_code !== LEXICON_LANGUAGE) {
+      return { kind: "other-language" };
+    }
+
+    return { kind: "word", word: this.mapEntry(entry) };
   }
 }

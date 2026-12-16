@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { ResumableLinesService } from "../../../../../resumable-lines/resumable-lines.service";
 import { PronunciationBackfillService } from "../../pronunciation-backfill.service";
 import {
   emptyCounts,
@@ -23,6 +21,14 @@ import {
 } from "./score-wordlikeness.utilities";
 
 import type { WordlikenessModel } from "./score-wordlikeness.types";
+import type { GraphRunsService } from "@codebase/inference";
+import type { DataSource } from "@codebase/sempientor-db";
+
+// Parsing a dictionary line reads no dependency, so mocks stand in for them.
+const backfill = new PronunciationBackfillService(
+  createMock<DataSource>(),
+  createMock<GraphRunsService>(),
+);
 
 /** The genuine CMU dictionary fixture, 43 entries. */
 const DICTIONARY = path.join(
@@ -31,14 +37,11 @@ const DICTIONARY = path.join(
 );
 
 /** The model learned from every parseable fixture entry, by the learner's own functions. */
-async function fixtureModel(): Promise<WordlikenessModel> {
-  const { instance } = await buildTestingModule(PronunciationBackfillService, {
-    mocks: [ResumableLinesService],
-  });
+function fixtureModel(): WordlikenessModel {
   const counts = emptyCounts();
 
   for (const line of readFileSync(DICTIONARY, "utf8").split("\n")) {
-    const parsed = instance.parseDictionaryLine(line);
+    const parsed = backfill.parseDictionaryLine(line);
     const syllables =
       parsed.kind === "entry"
         ? parseTranscription(parsed.entry.ipa)
@@ -56,11 +59,7 @@ async function fixtureModel(): Promise<WordlikenessModel> {
 
 describe("wordlikeness scoring", () => {
   describe(scoreTranscription, () => {
-    let model: WordlikenessModel;
-
-    beforeAll(async () => {
-      model = await fixtureModel();
-    });
+    const model = fixtureModel();
 
     // cat is in the corpus; in lat every segment is seen at its position but l
     // is never followed by æ; in kit k never precedes ɪ and ɪ never precedes t;
@@ -159,12 +158,8 @@ describe("wordlikeness scoring", () => {
     it("rejects an empty transcription or one without slashes", () => {
       expect.hasAssertions();
 
-      const attempts = ["", "//", "kæt"].map(
-        (bad) => () => scoreTranscription(model, bad),
-      );
-
-      for (const attempt of attempts) {
-        expect(attempt).toThrow(ZodError);
+      for (const bad of ["", "//", "kæt"]) {
+        expect(() => scoreTranscription(model, bad)).toThrow(ZodError);
       }
     });
 

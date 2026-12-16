@@ -5,10 +5,10 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  *
  * Ratcheted down from sixteen and eleven, which is what the host measured
  * while it still held the measurement, limits, delivery and report modules.
- * Those left for `@codometer/measurement` and `@codometer/output`, and the
+ * Those left for `@codometer/core` and `@codometer/output`, and the
  * host kept only the command that composes them — so fifteen and nine are what
- * a scoped run now reports. `MeasureCommand.measureDirectory` then dropped to
- * eight callees, so breadth is gated at eight.
+ * a scoped run now reports, and leaving the old numbers would have gated
+ * nothing.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack at the limit passes, so

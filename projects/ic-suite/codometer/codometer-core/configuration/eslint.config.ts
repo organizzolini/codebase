@@ -11,14 +11,19 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // @golevelup/ts-vitest: a devDependency used only in test files, which
-          // are outside the build dependency check's scope.
-          // vitest: referenced via tsconfig "types" array; it's a devDependency and
-          // the @nx/dependency-checks rule misidentifies it as a production dependency.
+          // @codebase/observability: bundled into the library by Vite, a build-time devDependency.
+          // @golevelup/ts-vitest: a devDependency used only by test files.
+          // pino: runtime dependency of the inlined logger.
+          // pino-pretty: loaded by runtime string in LoggerService, invisible to static analysis.
+          // vitest: named in tsconfig "types"; the rule misreads it as production.
           ignoredDependencies: [
+            "@codebase/observability",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "reflect-metadata",
+            "ignore",
+            "pino",
+            "pino-pretty",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],

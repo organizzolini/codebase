@@ -14,13 +14,17 @@ import {
   toEventSelectInput,
   toView,
 } from "../use-event-pages/hooks/use-page-readers/events-api.utilities";
+import { pickOfferedGroups } from "../use-group-query/event-group-layouts.utilities";
 import { toSortLevels } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   createEventGroupFields,
   getDefaultGrouping,
   resolveEventGrouping,
 } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  readOpeningLayout,
+} from "../use-layout-parameters/layout-names.utilities";
 
 import {
   CACHED_READS,
@@ -47,6 +51,7 @@ import type {
 } from "../use-event-pages/hooks/use-page-readers/events-api.types";
 import type { EventFilterQuery } from "../use-filter-query/event-filters.types";
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type {
   CalendarData,
   CalendarEmptiness,
@@ -109,10 +114,19 @@ export async function loadCalendar(
   const { dataset, defaultFilter, facets, views } = await readBasics(visible);
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
-  const grouping = resolveGrouping(search, facets);
+  const { grouping, isDefaultGrouping, layout } = resolveGrouping(
+    search,
+    facets,
+  );
   const { events, following, page } = await readEvents(
     search,
-    toQueries(search, { filter, grouping, read }),
+    toQueries(search, {
+      filter,
+      grouping,
+      isDefaultGrouping,
+      layout,
+      read,
+    }),
     { grouping, visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
@@ -389,33 +403,47 @@ function resolveDays(search: CalendarSearch): {
 }
 
 /**
- * The grouping for any view, kept to the fields the data has, the default's
- * every tag root when the link leaves none.
+ * The grouping for any view: offered levels the data has fields for, else every tag root.
  */
 function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
-): EventGroupLevelInput[] {
+): {
+  grouping: EventGroupLevelInput[];
+  isDefaultGrouping: boolean;
+  layout: LayoutName | undefined;
+} {
+  const layout = readOpeningLayout(search.layout);
+  const named = search.group ?? [];
+  const offered =
+    layout === undefined ? named : pickOfferedGroups(named, layout);
   const fields = createEventGroupFields(facets);
-  const resolved = resolveEventGrouping(search.group ?? [], fields);
+  const resolved = resolveEventGrouping(offered, fields);
 
-  return resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved;
+  return {
+    grouping:
+      resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved,
+    isDefaultGrouping: offered.length === 0,
+    layout,
+  };
 }
 
 /**
  * The grouping the API reads: the default's first root alone on the month, week and day, which only color by it.
  */
 function toQueriedGrouping(
-  search: CalendarSearch,
-  grouping: readonly EventGroupLevelInput[],
+  context: Readonly<{
+    grouping: readonly EventGroupLevelInput[];
+    isDefaultGrouping: boolean;
+    layout: LayoutName | undefined;
+  }>,
 ): ReturnType<typeof toEventGroupingInput> {
+  const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
-    search.layout === "timeline" ||
-    search.layout === "table" ||
-    isMetricLayout(search.layout);
+    layout === "timeline" || layout === "table" || isMetricLayout(layout);
 
   return toEventGroupingInput(
-    search.group === undefined && search.layout !== undefined && !isSectioned
+    isDefaultGrouping && layout !== undefined && !isSectioned
       ? grouping.slice(0, 1)
       : grouping,
   );
@@ -459,13 +487,15 @@ function toQueries(
   context: Readonly<{
     filter: EventsReadQuery["filter"];
     grouping: readonly EventGroupLevelInput[];
+    isDefaultGrouping: boolean;
+    layout: LayoutName | undefined;
     read: DateSpan;
   }>,
 ): EventsReadQuery {
   const query = {
     days: toDays(context.read),
     filter: context.filter,
-    grouping: toQueriedGrouping(search, context.grouping),
+    grouping: toQueriedGrouping(context),
     sort: toQueriedSort(search),
   };
 

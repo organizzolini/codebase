@@ -38,16 +38,6 @@ export class DiffAffixSensesService {
 
   // 🔏 Private Methods
 
-  /** The share of all the content words of two texts that both have. */
-  private agreement(first: string, second: string): number {
-    const left = this.contentWords(first);
-    const right = this.contentWords(second);
-    const shared = [...left].filter((word) => right.has(word)).length;
-    const total = new Set([...left, ...right]).size;
-
-    return total === 0 ? 0 : shared / total;
-  }
-
   /** The distinct content words of a text, lowercased. */
   private contentWords(text: string): Set<string> {
     const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
@@ -90,45 +80,6 @@ export class DiffAffixSensesService {
     };
   }
 
-  /**
-   * Pairs induced definitions with dictionary glosses, strongest agreement first,
-   * each used once; pairs under the threshold stay unmatched on both sides.
-   */
-  private matchSenses(
-    induced: readonly InducedSense[],
-    glosses: readonly string[],
-  ): SenseMatching {
-    const usedInduced = new Set<InducedSense>();
-    const usedGlosses = new Set<number>();
-    const matches: SenseMatch[] = [];
-
-    for (const { gloss, glossIndex, score, sense } of this.rankedPairs(
-      induced,
-      glosses,
-    )) {
-      if (usedInduced.has(sense) || usedGlosses.has(glossIndex)) {
-        continue;
-      }
-
-      usedInduced.add(sense);
-      usedGlosses.add(glossIndex);
-      matches.push({
-        dictionaryGloss: gloss,
-        inducedDefinition: sense.definition,
-        inducedPosition: sense.position,
-        score,
-      });
-    }
-
-    return {
-      matches,
-      unmatchedDictionary: glosses.filter(
-        (_gloss, index) => !usedGlosses.has(index),
-      ),
-      unmatchedInduced: induced.filter((sense) => !usedInduced.has(sense)),
-    };
-  }
-
   /** Every pair that agrees enough, strongest first, ties to the earlier sense and gloss. */
   private rankedPairs(
     induced: readonly InducedSense[],
@@ -159,6 +110,16 @@ export class DiffAffixSensesService {
   }
 
   // 🌎 Public Methods
+
+  /** The share of all the content words of two texts that both have. */
+  agreement(first: string, second: string): number {
+    const left = this.contentWords(first);
+    const right = this.contentWords(second);
+    const shared = [...left].filter((word) => right.has(word)).length;
+    const total = new Set([...left, ...right]).size;
+
+    return total === 0 ? 0 : shared / total;
+  }
 
   /**
    * Diffs the induced senses of each affix against the dictionary's own
@@ -205,5 +166,44 @@ export class DiffAffixSensesService {
     const diverging = affixes.filter(({ diverges }) => diverges).length;
 
     return { affixes, agreeing: affixes.length - diverging, diverging };
+  }
+
+  /**
+   * Pairs induced definitions with dictionary glosses, strongest agreement first,
+   * each used once; pairs under the threshold stay unmatched on both sides.
+   */
+  matchSenses(
+    induced: readonly InducedSense[],
+    glosses: readonly string[],
+  ): SenseMatching {
+    const usedInduced = new Set<InducedSense>();
+    const usedGlosses = new Set<number>();
+    const matches: SenseMatch[] = [];
+
+    for (const { gloss, glossIndex, score, sense } of this.rankedPairs(
+      induced,
+      glosses,
+    )) {
+      if (usedInduced.has(sense) || usedGlosses.has(glossIndex)) {
+        continue;
+      }
+
+      usedInduced.add(sense);
+      usedGlosses.add(glossIndex);
+      matches.push({
+        dictionaryGloss: gloss,
+        inducedDefinition: sense.definition,
+        inducedPosition: sense.position,
+        score,
+      });
+    }
+
+    return {
+      matches,
+      unmatchedDictionary: glosses.filter(
+        (_gloss, index) => !usedGlosses.has(index),
+      ),
+      unmatchedInduced: induced.filter((sense) => !usedInduced.has(sense)),
+    };
   }
 }

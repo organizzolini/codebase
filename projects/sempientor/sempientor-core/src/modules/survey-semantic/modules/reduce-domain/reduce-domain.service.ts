@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { SimilarSensesService } from "../../../compose-candidates/modules/similar-senses/similar-senses.service";
+import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 
 import { ProbePointsService } from "./modules/probe-points/probe-points.service";
 import {

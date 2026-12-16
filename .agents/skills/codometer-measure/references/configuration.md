@@ -7,7 +7,7 @@ named file is never merged with another. It is always read as a plain object
 many projects gives each its own file and spreads a shared object across them.
 
 ```ts
-import { type CodometerConfiguration } from "@codometer/configuration";
+import { type CodometerConfiguration } from "@codometer/interface";
 
 const codometerConfiguration: CodometerConfiguration = {
   format: "markdown",

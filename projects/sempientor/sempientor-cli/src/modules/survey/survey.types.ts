@@ -17,14 +17,11 @@ export interface SurveyCommandOptions {
   /** The most gaps a phonotactic or semantic survey records. */
   readonly limit?: number;
 
-  /** The most bases one sense is applied to. */
-  readonly maximumCandidatesPerSense?: number;
-
   /** The most consonants closing a syllable. */
   readonly maximumCoda?: number;
 
-  /** The most affixes a candidate may carry. */
-  readonly maximumDepth?: number;
+  /** The most bases one sense is applied to. */
+  readonly maximumCoinagesPerSense?: number;
 
   /** The most segments in a syllable's nucleus. */
   readonly maximumNucleus?: number;

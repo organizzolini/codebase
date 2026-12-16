@@ -15,10 +15,12 @@ import type {
   PromptGrammar,
   PromptJudgeDistinctnessInput,
   PromptMessage,
+  PromptRejectedAffirmation,
   PromptRewriteAffirmationInput,
   PromptSourceAnalysisInput,
   PromptSourcesInput,
   PromptSubject,
+  PromptTaggedAffirmation,
   PromptTemplate,
   PromptValidateGrammarInput,
   PromptValidateSubjectInput,
@@ -41,14 +43,67 @@ export class PromptService {
 
   // 🔏 Private Methods
 
-  /** Lists each facet with its number, imagery and lesson, in order. */
-  private describeFacets(facets: readonly Facet[]): string {
+  /** Lists each facet with its number, imagery, lesson and any affirmations written from it or rejected for it, in order. */
+  private describeFacets(
+    facets: readonly Facet[],
+    affirmations: readonly PromptTaggedAffirmation[] = [],
+    rejected: readonly PromptRejectedAffirmation[] = [],
+  ): string {
     return facets
       .map(
         (facet, index) =>
-          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}`,
+          `Facet ${index + 1}: ${facet.name}\nImagery: ${facet.imagery}\nLesson: ${facet.lesson}${this.describeWritten(facet.name, affirmations)}${this.describeRejected(rejected.filter(({ facetName }) => facetName === facet.name))}`,
       )
       .join("\n\n");
+  }
+
+  /** Quotes the rejected affirmations with their reasons, or nothing when there are none. */
+  private describeRejected(
+    rejected: readonly PromptRejectedAffirmation[],
+  ): string {
+    return rejected.length === 0
+      ? ""
+      : `\nRejected for this facet. Write something clearly different that avoids each problem, not a rewording:${rejected.map(({ reason, text }) => `\n- "${text}": ${reason}`).join("")}`;
+  }
+
+  /** Quotes the affirmations already written from a facet, or nothing when there are none. */
+  private describeWritten(
+    name: string,
+    affirmations: readonly PromptTaggedAffirmation[],
+  ): string {
+    const written = affirmations
+      .filter(({ facetName }) => facetName === name)
+      .map(({ text }) => `\n- "${text}"`);
+
+    return written.length === 0
+      ? ""
+      : `\nAlready written from this facet:${written.join("")}`;
+  }
+
+  /** Names the facet to rewrite from, with what the other affirmations already say about it and the rewrites rejected so far. */
+  private facetDirection({
+    affirmations,
+    assignedFacetName,
+    rejected = [],
+    replacing,
+  }: PromptRewriteAffirmationInput): string {
+    const problems = this.describeRejected(rejected);
+
+    if (assignedFacetName === undefined) {
+      return `Write from a facet used least so far.${problems}`;
+    }
+
+    const written = this.describeWritten(
+      assignedFacetName,
+      affirmations.filter(({ text }) => text !== replacing),
+    );
+
+    const contrast =
+      written === ""
+        ? ""
+        : `${written}\nSay something they do not: another side of that image or lesson.`;
+
+    return `Write from the facet "${assignedFacetName}".${contrast}${problems}`;
   }
 
   /** The placeholders a grammar fills, as the Python prompts named them. */
@@ -128,7 +183,11 @@ export class PromptService {
       ...this.grammarValues(input.grammar),
       affirmationCount: String(input.facets.length),
       documentAnalysis: input.documentAnalysis,
-      facets: this.describeFacets(input.facets),
+      facets: this.describeFacets(
+        input.facets,
+        input.affirmations,
+        input.rejected,
+      ),
     });
   }
 
@@ -152,13 +211,13 @@ export class PromptService {
     );
   }
 
-  /** Asks which numbered affirmations repeat one core message, and which line of each group is the keeper. */
+  /** Asks which numbered affirmations repeat one core message, and which affirmation of each group is the keeper. */
   affirmationsJudgeDistinctness(
     input: PromptJudgeDistinctnessInput,
   ): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsJudgeDistinctness, {
       ...this.subjectValues(input.subject),
-      affirmations: input.lines
+      affirmations: input.affirmations
         .map(
           ({ facetName, text }, index) =>
             `- ${index + 1}${facetName === undefined ? "" : ` (facet: ${facetName})`}: ${text}`,
@@ -179,10 +238,7 @@ export class PromptService {
         .join("\n"),
       avoid: input.avoid.map((text) => `- ${text}`).join("\n"),
       documentAnalysis: input.documentAnalysis,
-      facetDirection:
-        input.assignedFacetName === undefined
-          ? "Write from a facet used least so far."
-          : `Write from the facet "${input.assignedFacetName}": no other rewrite in this round draws on it.`,
+      facetDirection: this.facetDirection(input),
       facets: this.describeFacets(input.facets),
       facetUsage: input.facetUsage
         .map(({ count, facetName }) => `- ${facetName}: used ${count} times`)
@@ -215,12 +271,13 @@ export class PromptService {
     );
   }
 
-  /** Lists a subject's facets from its thematic brief, at least one per line wanted. */
+  /** Lists a subject's facets from its thematic brief, at most one per affirmation wanted. */
   affirmationsWriteFacets(input: PromptWriteFacetsInput): PromptMessage[] {
     return this.messages(PROMPT_TEMPLATES.affirmationsWriteFacets, {
       ...this.subjectValues(input.subject),
+      affirmationsWanted: String(input.affirmationsWanted),
       documentAnalysis: input.documentAnalysis,
-      linesWanted: String(input.linesWanted),
+      minimumFacets: String(input.minimumFacets),
     });
   }
 

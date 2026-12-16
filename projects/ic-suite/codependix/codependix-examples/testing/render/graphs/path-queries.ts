@@ -1,10 +1,10 @@
-import { pathQueryService } from "../builders";
+import { pathQueryService, pathReportService } from "../builders";
 import { fence } from "../document";
 
 import { ATLAS_CHAIN, buildProjectGraph, readProjects } from "./nx-graphs";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
-import type { GraphRunContext } from "@codependix/boundaries";
+import type { GraphRunContext } from "@codependix/core";
 
 /** Builds the path-queries example document. */
 export async function buildPathQueriesDocuments(): Promise<ExampleDocument[]> {
@@ -35,7 +35,7 @@ async function buildFoundPathSection(): Promise<ExampleSection> {
     from: "atlas-application",
     to: "atlas-core",
   });
-  const output = pathQueryService.render({
+  const output = pathReportService.render({
     format: "markdown",
     results,
   });
@@ -55,7 +55,7 @@ async function buildJsonFormatSection(): Promise<ExampleSection> {
     from: "atlas-application",
     to: "atlas-core",
   });
-  const output = pathQueryService.render({
+  const output = pathReportService.render({
     format: "json",
     results,
   });
@@ -75,7 +75,7 @@ async function buildMermaidFormatSection(): Promise<ExampleSection> {
     from: "atlas-application",
     to: "atlas-core",
   });
-  const output = pathQueryService.render({
+  const output = pathReportService.render({
     format: "mermaid",
     results,
   });
@@ -95,7 +95,7 @@ async function buildNoPathSection(): Promise<ExampleSection> {
     from: "atlas-core",
     to: "atlas-application",
   });
-  const output = pathQueryService.render({
+  const output = pathReportService.render({
     format: "markdown",
     results,
   });

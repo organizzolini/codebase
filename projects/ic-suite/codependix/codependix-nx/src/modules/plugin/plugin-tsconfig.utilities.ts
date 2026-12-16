@@ -23,7 +23,7 @@ import type {
 // 🌎 Public Functions
 
 /**
- * Cache inputs for the compiler options the loader reads: the root `tsconfig.json` and every
+ * Cache inputs for the compiler options every project's tsconfig inherits: the root `tsconfig.json` and every
  * base it extends. Never throws.
  */
 export function resolveTsconfigInputs(

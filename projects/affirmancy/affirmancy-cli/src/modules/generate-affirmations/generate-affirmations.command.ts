@@ -99,7 +99,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     }
   }
 
-  /** Prints each known repeat group on one row, its quoted lines joined by a slash, below the summary. */
+  /** Prints each known repeat group on one row, its quoted affirmations joined by a slash, below the summary. */
   private logKnownRepeats(result: AffirmationGraphRun): void {
     for (const { texts } of result.distinctness.knownRepeats) {
       this.logger.info(

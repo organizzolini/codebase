@@ -1,29 +1,24 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it } from "vitest";
 
+import { GraphRunsService } from "@codebase/inference";
+import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { ResumableLinesService } from "../../../resumable-lines/resumable-lines.service";
 
 import { EMPTY_BACKFILL_SUMMARY } from "./pronunciation-backfill.constants";
 import { PronunciationBackfillService } from "./pronunciation-backfill.service";
 
+const service = new PronunciationBackfillService(
+  createMock<DataSource>(),
+  createMock<GraphRunsService>(),
+);
+
 describe(PronunciationBackfillService, () => {
-  let service: PronunciationBackfillService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(
-      PronunciationBackfillService,
-      {
-        mocks: [ResumableLinesService],
-      },
-    ));
-  });
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       PronunciationBackfillService,
       {
-        mocks: [ResumableLinesService],
+        mocks: [DataSource, GraphRunsService],
       },
     );
 

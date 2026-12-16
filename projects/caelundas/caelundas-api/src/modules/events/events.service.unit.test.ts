@@ -17,6 +17,7 @@ import { EventFilterNumbersService } from "../filtering/modules/event-filter-num
 import { EventFilterValuesService } from "../filtering/modules/event-filter-values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
@@ -66,6 +67,7 @@ async function build(
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
+      GroupingPeriodsService,
       GroupingTreeService,
       NaturalOrderService,
       GroupingService,

@@ -1,15 +1,19 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { buildWordlikenessModel } from "../../../../../core/modules/pronunciation-backfill/modules/score-wordlikeness/score-wordlikeness.utilities";
 import { ScoreWordlikenessService } from "../score-wordlikeness/score-wordlikeness.service";
-import { buildWordlikenessModel } from "../score-wordlikeness/score-wordlikeness.utilities";
 
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
+import type {
+  Inventory,
+  SlotBounds,
+} from "../../../../../core/modules/pronunciation-backfill/modules/survey-phonotactic/survey-phonotactic.types";
 import type { WordlikenessModel } from "../score-wordlikeness/score-wordlikeness.types";
-import type { Inventory, SlotBounds } from "./survey-phonotactic.types";
 import type { EntityManager } from "typeorm";
 
 const MOCKS = [DataSource, ScoreWordlikenessService];
@@ -42,6 +46,11 @@ async function build(answers: unknown[][]): Promise<SurveyPhonotacticService> {
   return instance;
 }
 
+const service = new SurveyPhonotacticService(
+  createMock<DataSource>(),
+  createMock<ScoreWordlikenessService>(),
+);
+
 /** The bounds that leave the tiny inventory's longest syllable whole. */
 const WIDE: SlotBounds = {
   maximumCoda: 2,
@@ -60,6 +69,7 @@ const SEGMENTS = [
   { segment: "s", slot: "coda", slotIndex: 1 },
 ] as const;
 
+// `s` may not precede `a`, so a lone `s` onset fails, and `ɪ` never ends a syllable.
 /** The pairs the tiny corpus shows. */
 const PAIRS = [
   ["^", "s"],
@@ -75,28 +85,19 @@ const PAIRS = [
   ["s", "$"],
 ].map(([preceding = "", following = ""]) => ({ following, preceding }));
 
+/** The forms of every syllable the inventory allows, sorted. */
+function forms(bounds: SlotBounds): string[] {
+  return [...service.enumerateSyllables(inventory(), bounds)]
+    .map((syllable) => service.formOf(syllable))
+    .toSorted();
+}
+
+/** The inventory the tiny tables describe. */
+function inventory(): Inventory {
+  return service.buildInventory(SEGMENTS, PAIRS);
+}
+
 describe(SurveyPhonotacticService, () => {
-  let service: SurveyPhonotacticService;
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(
-      SurveyPhonotacticService,
-      { mocks: MOCKS },
-    ));
-  });
-
-  /** The forms of every syllable the inventory allows, sorted. */
-  function forms(bounds: SlotBounds): string[] {
-    return [...service.enumerateSyllables(inventory(), bounds)]
-      .map((syllable) => service.formOf(syllable))
-      .toSorted();
-  }
-
-  /** The inventory the tiny tables describe. */
-  function inventory(): Inventory {
-    return service.buildInventory(SEGMENTS, PAIRS);
-  }
-
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SurveyPhonotacticService, {
       mocks: MOCKS,
@@ -119,10 +120,11 @@ describe(SurveyPhonotacticService, () => {
   it("fails clearly when the occupancy count returns no row", async () => {
     expect.hasAssertions();
 
-    const service = await build([[], [], [], [{ id: "survey" }], []]);
+    // Inventory segments, inventory pairs, one empty occupant page, the survey, the prune, then no count row.
+    const service = await build([[], [], [], [{ id: "survey" }], [], []]);
 
     await expect(service.surveyPhonotactic()).rejects.toThrow(
-      "The occupancy count returned no row",
+      "The gap count returned no row",
     );
   });
 
@@ -221,12 +223,15 @@ describe(SurveyPhonotacticService, () => {
           occupied: new Map([["/pat/", []]]),
         });
 
-        expect(ranking.attested).toStrictEqual(["/pat/"]);
+        expect(ranking.attested.map(({ form }) => form)).toStrictEqual([
+          "/pat/",
+        ]);
+        expect(ranking.attested[0]?.score).toBeGreaterThan(0);
         expect(ranking.enumerated).toBe(10);
         expect(ranking.unattested).toBe(9);
         expect(ranking.gaps.map(({ form }) => form)).not.toContain("/pat/");
         expect(
-          ranking.gaps.toSorted((a, b) => service.compareGaps(a, b)),
+          ranking.gaps.toSorted((a0, a1) => service.compareGaps(a0, a1)),
         ).toStrictEqual(ranking.gaps);
       });
 
@@ -251,6 +256,14 @@ describe(SurveyPhonotacticService, () => {
           expect(capped.gaps).toStrictEqual(all.gaps.slice(0, limit));
           expect(capped.unattested).toBe(10);
         }
+      });
+    });
+
+    describe("wordOf", () => {
+      it("picks the first word by id, and none when no word carries the sound", () => {
+        expect(service.wordOf(["b", "a"])).toBe("a");
+        expect(service.wordOf([])).toBeNull();
+        expect(service.wordOf(undefined)).toBeNull();
       });
     });
 

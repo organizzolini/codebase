@@ -95,7 +95,6 @@
     },
     {
       "options": {
-        "command": "SWC_NODE_PROJECT=\"$NX_WORKSPACE_ROOT/configuration/tsconfig.json\" node --import @swc-node/register/esm-register \"$NX_WORKSPACE_ROOT/projects/ic-suite/codometer/codometer-cli/src/codometer-cli.main.ts\"",
         "inputs": [
           "{workspaceRoot}/.gitignore",
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",
@@ -110,7 +109,6 @@
     {
       "exclude": ["package.json"],
       "options": {
-        "command": "SWC_NODE_PROJECT=\"$NX_WORKSPACE_ROOT/configuration/tsconfig.json\" node --import @swc-node/register/esm-register \"$NX_WORKSPACE_ROOT/projects/ic-suite/coinagerie/coinagerie-cli/src/coinagerie-cli.main.ts\"",
         "inputs": [
           "{workspaceRoot}/configuration/ic-suite/coinagerie.config.ts",
           "{workspaceRoot}/projects/ic-suite/coinagerie/*/src/**/!(*.test.*|*.spec.*)"
@@ -763,7 +761,7 @@
         },
         "generate": {
           "commands": [
-            "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:generate migrations/migration -d {args.module}/data-source.constants.ts",
+            "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:generate migrations/migration -d {args.module}/data-source.constants.ts",
             "nx run {projectName}:migration:extract-sql-latest",
             "nx run {projectName}:lint-code:write",
             "nx run {projectName}:format-code:write"
@@ -771,13 +769,13 @@
           "parallel": false
         },
         "revert": {
-          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:revert -d {args.module}/data-source.constants.ts"
+          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:revert -d {args.module}/data-source.constants.ts"
         },
         "run": {
-          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:run -d {args.module}/data-source.constants.ts"
+          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:run -d {args.module}/data-source.constants.ts"
         },
         "show": {
-          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:show -d {args.module}/data-source.constants.ts"
+          "command": "test -n \"{args.module}\" || { echo 'migration: set options.module to the project database module folder, for example src/modules/database' >&2; exit 1; } && SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register node_modules/typeorm/cli.js migration:show -d {args.module}/data-source.constants.ts"
         }
       },
       "description": "Generate, run, revert, or show a database project's TypeORM migrations, or extract their SQL for sqlfluff and squawk. A project opts in with `\"migration\": { \"options\": { \"module\": \"src/modules/database\" } }`, naming the folder of its own database module, which holds the command-line data source at `data-source.constants.ts`; the configurations that read the data source fail with a message when it is unset. The migrations themselves live in the project's root `migrations/` folder. Extra command-line flags are not forwarded to the commands. Never cached: every configuration reads or changes a live database.",

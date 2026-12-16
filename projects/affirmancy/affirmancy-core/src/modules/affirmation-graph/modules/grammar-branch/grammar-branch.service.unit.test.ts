@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { GenerationService } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
@@ -40,6 +40,7 @@ function branchInput(
   overrides: Partial<GrammarBranchInput> = {},
 ): GrammarBranchInput {
   return {
+    affirmations: [],
     document: "THE DOCUMENT",
     documentAnalysis: "THE BRIEF",
     facets: FACETS,
@@ -48,6 +49,7 @@ function branchInput(
     subject: { name: "Head", typeName: "Color" },
     subjectId: "subject-1",
     subjectType: "color",
+    swapFacet: () => undefined,
     threadId: "thread-1",
     ...overrides,
   };
@@ -87,14 +89,14 @@ function rejectedReview(text: string): CandidateReview {
   };
 }
 
-/** The input one rewrite of a clashing line gets from the graph. */
+/** The input one rewrite of a clashing affirmation gets from the graph. */
 function rewriteInput(
   overrides: Partial<ClashRewriteInput> = {},
 ): ClashRewriteInput {
   return {
     affirmations: [
-      { id: "line-1", text: "I hold the sea" },
-      { id: "line-2", text: "I hold the sea again" },
+      { facetName: "Ember", text: "I hold the sea" },
+      { facetName: "Tide", text: "I hold the sea again" },
     ],
     assignedFacetName: "Tide",
     avoid: ["I hold the sea"],
@@ -109,7 +111,7 @@ function rewriteInput(
     replacing: {
       facetName: "Tide",
       grammarId: "grammar-one",
-      id: "line-2",
+      id: "affirmation-2",
       rank: 2,
       text: "I hold the sea again",
     },
@@ -150,7 +152,7 @@ describe(GrammarBranchService, () => {
     expect(instance).toBeInstanceOf(GrammarBranchService);
   });
 
-  it("stores the id, grammar, rank, facet and text of every kept line", async () => {
+  it("stores the id, grammar, rank, facet and text of every kept affirmation", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -214,7 +216,7 @@ describe(GrammarBranchService, () => {
     ]);
   });
 
-  it("asks a retry only for the facets that did not pass, and tags each kept line with the facet it was written for", async () => {
+  it("asks a retry only for the facets that did not pass, and tags each kept affirmation with the facet it was written for", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -270,6 +272,125 @@ describe(GrammarBranchService, () => {
     ).toStrictEqual(["facet 0", "facet 1", "facet 2"]);
   });
 
+  it("shows a retry what was rejected and why, then writes from another facet after two rejections", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    for (const affirmations of [
+      ["I am strong", "I am calm", "I am free"],
+      ["I am still"],
+      ["I am the moon"],
+    ]) {
+      inference.generateStructured.mockResolvedValueOnce({
+        output: { affirmations },
+        usage: USAGE,
+      });
+    }
+
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return ["I am calm", "I am still"].includes(text)
+          ? rejectedReview(text)
+          : passingReview(text);
+      },
+    );
+    mock(GenerationService).addAffirmations.mockResolvedValue([
+      "id-1",
+      "id-2",
+      "id-3",
+    ]);
+
+    const swapFacet = vi.fn<GrammarBranchInput["swapFacet"]>(() => ({
+      affirmations: [
+        {
+          facetName: "Moon",
+          grammarId: "grammar-two",
+          id: "id-9",
+          rank: 1,
+          text: "I hold the moon",
+        },
+      ],
+      facet: { imagery: "i9", lesson: "l9", name: "Moon" },
+    }));
+    const update = await instance.writeGrammar(branchInput({ swapFacet }));
+    const prompts = inference.generateStructured.mock.calls.map((call) =>
+      JSON.stringify(call[2].input),
+    );
+
+    expect(prompts[0]).not.toContain("Rejected for this facet");
+    expect(prompts[1]).toContain("I am calm");
+    expect(prompts[1]).toContain("Not about the head");
+    expect(swapFacet.mock.calls).toStrictEqual([["facet 1"]]);
+    expect(prompts[2]).toContain("i9");
+    expect(prompts[2]).toContain("I hold the moon");
+    expect(prompts[2]).not.toContain("i1");
+    expect(prompts[2]).not.toContain("I am calm");
+    expect(
+      update.storedAffirmations.map(({ facetName, text }) => [facetName, text]),
+    ).toStrictEqual([
+      ["facet 0", "I am strong"],
+      ["Moon", "I am the moon"],
+      ["facet 2", "I am free"],
+    ]);
+  });
+
+  it("gives a swapped-in facet two rejections of its own, and keeps a facet when none is free", async () => {
+    expect.hasAssertions();
+
+    const inference = createMock<InferenceService>();
+
+    inference.generateStructured.mockResolvedValue({
+      output: { affirmations: ["I am strong"] },
+      usage: USAGE,
+    });
+    const { instance, mock } = await buildTestingModule(GrammarBranchService, {
+      mocks: [CandidateReviewService, GenerationService, RetryDelayService],
+      providers: [
+        PromptService,
+        { provide: InferenceService, useValue: inference },
+      ],
+    });
+
+    mock(CandidateReviewService).reviewCandidate.mockImplementation(
+      async ({ text }) => {
+        await Promise.resolve();
+        return rejectedReview(text);
+      },
+    );
+
+    const swapFacet = vi
+      .fn<GrammarBranchInput["swapFacet"]>()
+      .mockReturnValueOnce({
+        affirmations: [],
+        facet: { imagery: "i9", lesson: "l9", name: "Moon" },
+      });
+
+    const update = await instance.writeGrammar(
+      branchInput({ facets: FACETS.slice(0, 1), swapFacet }),
+    );
+
+    // Attempts 1 and 2 fail on the first facet; 3 and 4 on the second, which then stays.
+    expect(swapFacet.mock.calls).toStrictEqual([
+      ["facet 0"],
+      ["Moon"],
+      ["Moon"],
+    ]);
+    expect(update.outcomes[0]).toMatchObject({ attempts: 6, exhausted: true });
+    expect(
+      JSON.stringify(inference.generateStructured.mock.calls.at(-1)?.[2]),
+    ).toContain("i9");
+  });
+
   it("ties a candidate to its facet before dropping a text that cleans to nothing", async () => {
     expect.hasAssertions();
 
@@ -315,7 +436,7 @@ describe(GrammarBranchService, () => {
     ]);
   });
 
-  it("reports its outcome with the grammar's position, and stores nothing when no line passes", async () => {
+  it("reports its outcome with the grammar's position, and stores nothing when no affirmation passes", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -433,7 +554,7 @@ describe(GrammarBranchService, () => {
     expect(mock(RetryDelayService).wait).not.toHaveBeenCalled();
   });
 
-  it("updates the line in place and returns it with its id, grammar, rank and facet", async () => {
+  it("updates the affirmation in place and returns it with its id, grammar, rank and facet", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -454,17 +575,17 @@ describe(GrammarBranchService, () => {
       rewriteReview("I rest in the tide", true),
     );
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(mock(GenerationService).updateText).toHaveBeenCalledWith(
-      "line-2",
+      "affirmation-2",
       "I rest in the tide",
     );
     expect(update.storedAffirmations).toStrictEqual([
       {
         facetName: "Tide",
         grammarId: "grammar-one",
-        id: "line-2",
+        id: "affirmation-2",
         rank: 2,
         text: "I rest in the tide",
       },
@@ -472,7 +593,7 @@ describe(GrammarBranchService, () => {
     expect(update.rewrittenCount).toBe(1);
   });
 
-  it("tags the line with the facet the rewrite names when it is a known facet", async () => {
+  it("tags the affirmation with the facet the rewrite names when it is a known facet", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -493,7 +614,7 @@ describe(GrammarBranchService, () => {
       rewriteReview("I warm the dark", true),
     );
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(
       update.storedAffirmations.map(({ facetName }) => facetName),
@@ -521,14 +642,14 @@ describe(GrammarBranchService, () => {
       rewriteReview("I warm the dark", true),
     );
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(
       update.storedAffirmations.map(({ facetName }) => facetName),
     ).toStrictEqual(["Tide"]);
   });
 
-  it("stores the rewrite without a facet tag when neither the line nor the rewrite has a known one", async () => {
+  it("stores the rewrite without a facet tag when neither the affirmation nor the rewrite has a known one", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -549,11 +670,11 @@ describe(GrammarBranchService, () => {
       rewriteReview("I warm the dark", true),
     );
 
-    const update = await instance.rewriteLine(
+    const update = await instance.rewriteAffirmation(
       rewriteInput({
         replacing: {
           grammarId: "grammar-one",
-          id: "line-2",
+          id: "affirmation-2",
           rank: 2,
           text: "I hold the sea again",
         },
@@ -563,7 +684,7 @@ describe(GrammarBranchService, () => {
     expect(update.storedAffirmations).toStrictEqual([
       {
         grammarId: "grammar-one",
-        id: "line-2",
+        id: "affirmation-2",
         rank: 2,
         text: "I warm the dark",
       },
@@ -591,7 +712,7 @@ describe(GrammarBranchService, () => {
       rewriteReview("I hold the sea", false),
     );
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(inference.generateStructured).toHaveBeenCalledTimes(6);
     expect(mock(GenerationService).updateText).not.toHaveBeenCalled();
@@ -629,13 +750,16 @@ describe(GrammarBranchService, () => {
       )
       .mockResolvedValueOnce(rewriteReview("I rest in the tide", true));
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(mock(GenerationService).updateText).toHaveBeenCalledTimes(1);
     expect(mock(GenerationService).updateText).toHaveBeenCalledWith(
-      "line-2",
+      "affirmation-2",
       "I rest in the tide",
     );
+    expect(
+      JSON.stringify(inference.generateStructured.mock.calls.at(1)?.[2]),
+    ).toContain("Not about the head");
     expect(mock(RetryDelayService).wait).toHaveBeenCalledTimes(1);
     expect(update.rewrittenCount).toBe(1);
     expect(update.tokenUsage).toStrictEqual({
@@ -662,7 +786,7 @@ describe(GrammarBranchService, () => {
       ],
     });
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(mock(CandidateReviewService).reviewCandidate).not.toHaveBeenCalled();
     expect(update.rewrittenCount).toBe(0);
@@ -696,7 +820,9 @@ describe(GrammarBranchService, () => {
       rewriteReview("I rest in the tide", false),
     );
 
-    await instance.rewriteLine(rewriteInput({ signal: controller.signal }));
+    await instance.rewriteAffirmation(
+      rewriteInput({ signal: controller.signal }),
+    );
 
     expect(inference.generateStructured).toHaveBeenCalledTimes(1);
     expect(
@@ -708,7 +834,7 @@ describe(GrammarBranchService, () => {
     expect(mock(RetryDelayService).wait).not.toHaveBeenCalled();
   });
 
-  it("keeps the line and records the failure when the rewrite call throws", async () => {
+  it("keeps the affirmation and records the failure when the rewrite call throws", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -731,7 +857,7 @@ describe(GrammarBranchService, () => {
       rewriteReview("I hold the tide", false),
     );
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(inference.generateStructured).toHaveBeenCalledTimes(2);
     expect(mock(GenerationService).updateText).not.toHaveBeenCalled();
@@ -767,7 +893,7 @@ describe(GrammarBranchService, () => {
     });
 
     await expect(
-      instance.rewriteLine(rewriteInput({ signal: controller.signal })),
+      instance.rewriteAffirmation(rewriteInput({ signal: controller.signal })),
     ).rejects.toThrow("the model timed out");
   });
 
@@ -795,12 +921,12 @@ describe(GrammarBranchService, () => {
       new Error("database down"),
     );
 
-    await expect(instance.rewriteLine(rewriteInput())).rejects.toThrow(
+    await expect(instance.rewriteAffirmation(rewriteInput())).rejects.toThrow(
       "database down",
     );
   });
 
-  it("asks the rewrite prompt for the facet assigned to the line", async () => {
+  it("asks the rewrite prompt for the facet assigned to the affirmation", async () => {
     expect.hasAssertions();
 
     const inference = createMock<InferenceService>();
@@ -821,7 +947,9 @@ describe(GrammarBranchService, () => {
       rewriteReview("I rest in the tide", true),
     );
 
-    await instance.rewriteLine(rewriteInput({ assignedFacetName: "Tide" }));
+    await instance.rewriteAffirmation(
+      rewriteInput({ assignedFacetName: "Tide" }),
+    );
 
     expect(
       JSON.stringify(inference.generateStructured.mock.calls.at(0)?.at(2)),
@@ -1016,7 +1144,7 @@ describe(GrammarBranchService, () => {
       ],
     });
 
-    const update = await instance.rewriteLine(rewriteInput());
+    const update = await instance.rewriteAffirmation(rewriteInput());
 
     expect(update.validationFailures).toStrictEqual([
       "Rewrite of 'I hold the sea again' failed: the model timed out",

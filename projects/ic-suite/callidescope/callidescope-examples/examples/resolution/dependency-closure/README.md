@@ -10,7 +10,7 @@ nx run callidescope-examples:examples
 
 No finding — four frames is under the limit. Read the stack in
 [the section at the bottom of the package guide](../../../README.md#-callidescope),
-where the last two frames carry a `projects/ic-suite/callidescope/callidescope-configuration` path;
+where the last two frames carry a `projects/ic-suite/callidescope/callidescope-input` path;
 what it proves is asserted in
 [the test suite](../../../testing/examples.integration.test.ts).
 
@@ -18,7 +18,7 @@ The hop itself is the one
 [`injected-dependency`](../injected-dependency/README.md) already made — a
 property whose type names the declaration — except that this time the
 declaration lives in a different package. `ConfigurationService` is declared in
-`@callidescope/configuration`, which this package depends on.
+`@callidescope/input`, which this package depends on.
 
 That the call lands on a frame at all is a fact about **which projects the run
 built a program for**. A project's own `tsconfig.json` never lists the packages
@@ -31,8 +31,8 @@ call resolves into real code instead of stopping at the package boundary:
 ```text
 🚀 DependencyClosureService.allowsDepth(…): boolean [.../dependency-closure/dependency-closure.ts:32]
   └─> DependencyClosureService.readDepthLimit(…): number [.../dependency-closure/dependency-closure.ts:24]
-    └─> ConfigurationService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-configuration/.../configuration.service.ts:431]
-      └─> ConfigurationService.resolveEntryPoints(…) [projects/ic-suite/callidescope/callidescope-configuration/.../configuration.service.ts:181]
+    └─> ConfigurationService.resolveConfiguration(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts:431]
+      └─> ConfigurationService.resolveEntryPoints(…) [projects/ic-suite/callidescope/callidescope-input/.../configuration.service.ts:181]
 ```
 
 The last two `file:line` pairs are the whole point: they are in a package this
@@ -40,7 +40,7 @@ run was never pointed at.
 
 **The same stack is depth 4 with the closure and depth 2 without it**, which is
 what [the test suite](../../../testing/examples.integration.test.ts) asserts: it
-traces the fixtures a second time with `projects/ic-suite/callidescope/callidescope-configuration`
+traces the fixtures a second time with `projects/ic-suite/callidescope/callidescope-input`
 excluded, and the two dependency frames are gone. Depth is measured over the
 code a run can see, so a run that cannot see a dependency reports a stack that
 ends where the package does — an answer that is not wrong so much as scoped, and
@@ -53,8 +53,8 @@ starting roots and three arrive through the closure:
 | ------- | --------------- |
 | `projects/ic-suite/callidescope/callidescope-examples` | Named — the directory the run was pointed at |
 | `.../../examples/limits/gated-leaf` | Named — a nested project [`gated-leaf`](../../limits/gated-leaf/README.md) explains, and says why it is named rather than reached |
-| `projects/ic-suite/callidescope/callidescope-configuration` | The fixture above imports it, and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) imports a type from it |
-| `projects/ic-suite/codometer/codometer-configuration` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that this package's own [`codometer.config.ts`](../../../codometer.config.ts) spreads |
+| `projects/ic-suite/callidescope/callidescope-input` | The fixture above imports it, and [`callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts) imports a type from it |
+| `projects/ic-suite/codometer/codometer-input` | Reached through the shared `configuration/ic-suite/codometer.config.ts` that this package's own [`codometer.config.ts`](../../../codometer.config.ts) spreads |
 | `projects/common/observability` | Reached through the shared `configuration/eslint.config.ts`, which imports `@codebase/observability/eslint` |
 
 The last two arrive through the shared configuration directory the closure
@@ -75,7 +75,7 @@ gets into this run, through a shared configuration file rather than through
 anything this package declares.
 
 A type-only import is enough. `callidescope.workspace.config.ts` imports a type from
-`@callidescope/configuration` and nothing else, and the compiler reads the
+`@callidescope/input` and nothing else, and the compiler reads the
 package all the same — so the dependency would be in this closure even without
 the fixture above.
 

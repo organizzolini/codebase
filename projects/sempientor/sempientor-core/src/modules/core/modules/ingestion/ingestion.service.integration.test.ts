@@ -1,12 +1,11 @@
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Readable } from "node:stream";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
-  IngestionCheckpoint,
   Pronunciation,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
@@ -15,10 +14,15 @@ import {
   Word,
 } from "@codebase/sempientor-db";
 
+import {
+  healFile,
+  removeLineFiles,
+  writeLinesFile,
+} from "../../../../../testing/line-files";
+
 import { IngestionModule } from "./ingestion.module";
 import { IngestionService } from "./ingestion.service";
 
-import type { LineChunks } from "../../../resumable-lines/resumable-lines.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
@@ -55,24 +59,6 @@ describe(IngestionService, () => {
     return text.split("\n").filter(Boolean);
   }
 
-  /** A stream of `lines`, optionally failing once `failAfter` lines were delivered. */
-  function streamOf(
-    lines: string[],
-    failAfter = Number.POSITIVE_INFINITY,
-  ): LineChunks {
-    function* generate(): Generator<string> {
-      for (const [index, line] of lines.entries()) {
-        if (index >= failAfter) {
-          throw new Error("The connection was lost.");
-        }
-
-        yield `${line}\n`;
-      }
-    }
-
-    return Readable.from(generate());
-  }
-
   /** The fixture line for one entry, changed by `change`. */
   function changedEntry(
     word: string,
@@ -89,6 +75,20 @@ describe(IngestionService, () => {
     change(entry);
 
     return JSON.stringify(entry);
+  }
+
+  /** The line with `word` in place of its own. */
+  function withWord(line: string, word: string): string {
+    const entry = JSON.parse(line) as Record<string, unknown>;
+
+    entry["word"] = word;
+
+    return JSON.stringify(entry);
+  }
+
+  /** The line with a NUL in its word, which Postgres rejects. */
+  function withNul(line: string): string {
+    return withWord(line, "x\u0000y");
   }
 
   /** Everything written, in a stable order and without generated columns. */
@@ -129,22 +129,16 @@ describe(IngestionService, () => {
     return word;
   }
 
-  /** The committed line count of one stream, undefined when it has no checkpoint. */
-  async function committedLines(identity: string): Promise<number | undefined> {
-    const checkpoint = await database
-      .repository(IngestionCheckpoint)
-      .findOneBy({ source: identity });
-
-    return checkpoint?.committedLines;
-  }
-
   beforeAll(async () => {
     fixtureLines = await readFixtureLines();
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
       extensions: ["vector"],
-      imports: [IngestionModule],
+      imports: [
+        CheckpointerModule.forRoot({ project: "sempientor" }),
+        IngestionModule,
+      ],
       migrations: [...SEMPIENTOR_DATABASE_MIGRATIONS],
       project: "sempientor",
     });
@@ -153,22 +147,19 @@ describe(IngestionService, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, pronunciations, senses, words cascade",
+      "truncate table pronunciations, senses, words cascade",
     );
   });
 
   afterAll(async () => {
+    await removeLineFiles();
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   it("writes every entry of the fixture lexicon and summarizes the run", async () => {
     expect.hasAssertions();
 
-    const summary = await service.ingest({
-      batchSize: 8,
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    const summary = await service.ingestFile(FIXTURE, { batchSize: 8 });
 
     expect(summary).toStrictEqual({
       entriesRead: FIXTURE_ENTRIES,
@@ -189,16 +180,12 @@ describe(IngestionService, () => {
     await expect(database.repository(Pronunciation).count()).resolves.toBe(
       FIXTURE_PRONUNCIATIONS,
     );
-    await expect(committedLines("fixture")).resolves.toBe(FIXTURE_ENTRIES);
   });
 
   it("carries a word's definitions, etymology, pronunciation and hyphenation", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    await service.ingestFile(FIXTURE);
 
     const encyclopaedia = await findWord("encyclopaedia", "noun");
     const cat = await findWord("cat", "verb", 2);
@@ -231,10 +218,7 @@ describe(IngestionService, () => {
   it("keeps a homograph's numbered etymologies as separate words", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    await service.ingestFile(FIXTURE);
 
     const raptors = await database
       .repository(Word)
@@ -264,10 +248,7 @@ describe(IngestionService, () => {
   it("stores entries without a pronunciation, an etymology or a sense as what they lack", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    await service.ingestFile(FIXTURE);
 
     const unpronounced = await findWord(
       "hippopotomonstrosesquippedaliophobia",
@@ -286,10 +267,7 @@ describe(IngestionService, () => {
   it("joins nested glosses, and lets the later of two entries with one key win", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    await service.ingestFile(FIXTURE);
 
     const abolitionist = await findWord("abolitionist", "adj");
     const tables = await findWord("tables", "noun");
@@ -300,76 +278,79 @@ describe(IngestionService, () => {
     expect(tables.senses).toHaveLength(3);
   });
 
-  it("does nothing when the same stream is ingested again", async () => {
+  it("writes nothing new when the same file is ingested again", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      batchSize: 8,
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    await service.ingestFile(FIXTURE, { batchSize: 8 });
 
     const before = await snapshot();
-    const rewritten = await service.ingest({
-      batchSize: 8,
-      identity: "fixture",
-      stream: streamOf(fixtureLines),
-    });
+    const rewritten = await service.ingestFile(FIXTURE, { batchSize: 8 });
 
-    expect(rewritten).toStrictEqual({
-      entriesRead: 0,
-      linesRead: 0,
-      malformed: 0,
-      otherLanguage: 0,
-      pronunciationsWritten: 0,
-      resumedFrom: FIXTURE_ENTRIES,
-      sensesWritten: 0,
-      wordsWritten: 0,
+    expect(rewritten).toMatchObject({
+      entriesRead: FIXTURE_ENTRIES,
+      resumedFrom: 0,
     });
     await expect(snapshot()).resolves.toStrictEqual(before);
   });
 
-  it("resumes after the last committed batch of an interrupted run and ends as a clean run does", async () => {
+  it("resumes at the committed byte offset and ends as a clean run does", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      batchSize: 5,
-      identity: "clean",
-      stream: streamOf(fixtureLines),
-    });
+    const healed = fixtureLines.map((line, index) =>
+      index === 12 ? withWord(line, "x0y") : line,
+    );
+
+    await service.ingestFile(await writeLinesFile(healed), { batchSize: 5 });
 
     const clean = await snapshot();
 
     await database.dataSource.query(
-      "truncate table ingestion_checkpoints, pronunciations, senses, words cascade",
+      "truncate table pronunciations, senses, words cascade",
     );
 
-    await expect(
-      service.ingest({
-        batchSize: 5,
-        identity: "interrupted",
-        stream: streamOf(fixtureLines, 12),
-      }),
-    ).rejects.toThrow("The connection was lost.");
+    const lines = fixtureLines.map((line, index) =>
+      index === 12 ? withNul(line) : line,
+    );
+    const file = await writeLinesFile(lines);
 
-    await expect(committedLines("interrupted")).resolves.toBe(10);
+    await expect(service.ingestFile(file, { batchSize: 5 })).rejects.toThrow(
+      /0x00/u,
+    );
     await expect(database.repository(Word).count()).resolves.toBeLessThan(
       FIXTURE_WORDS,
     );
 
-    const resumed = await service.ingest({
-      batchSize: 5,
-      identity: "interrupted",
-      stream: streamOf(fixtureLines),
-    });
+    await healFile(file);
+
+    const resumed = await service.ingestFile(file, { batchSize: 5 });
 
     expect(resumed).toMatchObject({
       entriesRead: FIXTURE_ENTRIES - 10,
       linesRead: FIXTURE_ENTRIES - 10,
       resumedFrom: 10,
     });
-    await expect(committedLines("interrupted")).resolves.toBe(FIXTURE_ENTRIES);
     await expect(snapshot()).resolves.toStrictEqual(clean);
+  });
+
+  it("a changed file size starts a new thread", async () => {
+    expect.hasAssertions();
+
+    const file = await writeLinesFile(
+      fixtureLines
+        .slice(0, 12)
+        .map((line, index) => (index === 7 ? withNul(line) : line)),
+    );
+
+    await expect(service.ingestFile(file, { batchSize: 5 })).rejects.toThrow(
+      /0x00/u,
+    );
+
+    await healFile(file);
+    await appendFile(file, `${fixtureLines[12] ?? ""}\n`);
+
+    const grown = await service.ingestFile(file, { batchSize: 5 });
+
+    expect(grown).toMatchObject({ linesRead: 13, resumedFrom: 0 });
   });
 
   it("counts lines that are not entries and carries on", async () => {
@@ -387,10 +368,7 @@ describe(IngestionService, () => {
       changedEntry("able", "noun", () => undefined),
     ];
 
-    const summary = await service.ingest({
-      identity: "mixed",
-      stream: streamOf(lines),
-    });
+    const summary = await service.ingestFile(await writeLinesFile(lines));
 
     expect(summary).toMatchObject({
       entriesRead: 2,
@@ -400,16 +378,14 @@ describe(IngestionService, () => {
       wordsWritten: 2,
     });
     await expect(database.repository(Word).count()).resolves.toBe(2);
-    await expect(committedLines("mixed")).resolves.toBe(6);
   });
 
   it("prunes the senses and lexicon pronunciations a re-ingested entry no longer has", async () => {
     expect.hasAssertions();
 
-    await service.ingest({
-      identity: "first snapshot",
-      stream: streamOf([changedEntry("cat", "verb", () => undefined)]),
-    });
+    await service.ingestFile(
+      await writeLinesFile([changedEntry("cat", "verb", () => undefined)]),
+    );
 
     const before = await findWord("cat", "verb", 2);
 
@@ -420,16 +396,15 @@ describe(IngestionService, () => {
       wordId: before.id,
     });
 
-    await service.ingest({
-      identity: "second snapshot",
-      stream: streamOf([
+    await service.ingestFile(
+      await writeLinesFile([
         changedEntry("cat", "verb", (entry) => {
           entry["etymology_text"] = "Reworded.";
           entry["senses"] = (entry["senses"] as unknown[]).slice(0, 1);
           entry["sounds"] = [{ ipa: "/kæt/", tags: ["Revised"] }];
         }),
       ]),
-    });
+    );
 
     const after = await findWord("cat", "verb", 2);
 
@@ -448,46 +423,19 @@ describe(IngestionService, () => {
     ]);
   });
 
-  it("rolls a failed batch back whole and leaves the checkpoint where it was", async () => {
+  it("rolls a failed batch back whole and leaves the thread where it was", async () => {
     expect.hasAssertions();
 
     const lines = [
       changedEntry("cat", "verb", () => undefined),
       changedEntry("able", "noun", () => undefined),
-      changedEntry("able", "verb", (entry) => {
-        entry["word"] = "bad\u0000word";
-      }),
+      withNul(changedEntry("able", "verb", () => undefined)),
     ];
 
     await expect(
-      service.ingest({
-        batchSize: 3,
-        identity: "poisoned",
-        stream: streamOf(lines),
-      }),
+      service.ingestFile(await writeLinesFile(lines), { batchSize: 3 }),
     ).rejects.toThrow(/0x00/u);
 
     await expect(database.repository(Word).count()).resolves.toBe(0);
-    await expect(committedLines("poisoned")).resolves.toBeUndefined();
-  });
-
-  it("ingests a snapshot file named by its file name and size, then resumes it", async () => {
-    expect.hasAssertions();
-
-    const first = await service.ingestFile(FIXTURE);
-    const second = await service.ingestFile(FIXTURE);
-    const checkpoint = await database
-      .repository(IngestionCheckpoint)
-      .findOneByOrFail({ committedLines: FIXTURE_ENTRIES });
-
-    expect(first).toMatchObject({
-      entriesRead: FIXTURE_ENTRIES,
-      resumedFrom: 0,
-    });
-    expect(second).toMatchObject({
-      entriesRead: 0,
-      resumedFrom: FIXTURE_ENTRIES,
-    });
-    expect(checkpoint.source).toMatch(/^english-lexicon\.jsonl:\d+$/u);
   });
 });

@@ -1,4 +1,4 @@
-import { DEFAULT_JSON_INDENTATION } from "@callidescope/configuration";
+import { DEFAULT_JSON_INDENTATION } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
 import { MermaidReportService } from "../report/modules/mermaid-report/mermaid-report.service";
@@ -13,8 +13,11 @@ import type {
   RenderDepthArguments,
   RenderDepthReportsArguments,
 } from "./address-report.types";
-import type { StackFrame } from "@callidescope/core";
-import type { CallableReference, CallAddressStack } from "@callidescope/trace";
+import type {
+  CallableReference,
+  CallAddressStack,
+  StackFrame,
+} from "@callidescope/interface";
 
 /**
  * Renders `depth` and `breadth`'s findings for a terminal.

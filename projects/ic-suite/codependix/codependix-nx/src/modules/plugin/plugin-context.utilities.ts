@@ -2,8 +2,7 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
 import { MainModule } from "../../codependix-nx.module";
-import { BatchService } from "../batch/batch.service";
-import { GateService } from "../gate/gate.service";
+import { registerTranspiler } from "../gate/gate-transpiler.utilities";
 
 import {
   PLUGIN_CONTEXT_GLOBAL_KEY,
@@ -16,18 +15,33 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 // 🌎 Public Functions
 
-/** Resolves the service behind the gate executor's batch implementation. */
-export async function resolveBatchService(): Promise<BatchService> {
-  const context = await resolvePluginContext();
+/**
+ * Boots a run's context, apart from the cached one, under the transpiler hooks. Closing it
+ * unregisters them.
+ */
+export async function openRunContext(): Promise<INestApplicationContext> {
+  const unregister = registerTranspiler();
 
-  return context.get(BatchService);
-}
+  try {
+    const context = await NestFactory.createApplicationContext(
+      MainModule,
+      PLUGIN_CONTEXT_OPTIONS,
+    );
+    const close = context.close.bind(context);
 
-/** Resolves the service behind the gate executor. */
-export async function resolveGateService(): Promise<GateService> {
-  const context = await resolvePluginContext();
-
-  return context.get(GateService);
+    return Object.assign(context, {
+      close: async (): Promise<void> => {
+        try {
+          await close();
+        } finally {
+          unregister();
+        }
+      },
+    });
+  } catch (error) {
+    unregister();
+    throw error;
+  }
 }
 
 /** Resolves the service behind target inference. */

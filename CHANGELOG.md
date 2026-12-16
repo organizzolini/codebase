@@ -2,6 +2,67 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.0.0](https://github.com/organizzolini/codebase/compare/v6.43.3...v7.0.0) (2026-12-16)
+
+### ⚠ BREAKING CHANGES
+
+* **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains (#3282)
+* **ic-suite:** 💥 give every toolchain the same six packages (#3261)
+
+### 🐛 Bug Fixes
+
+* **affirmancy:** 🐛 show retries what was rejected and swap facets that keep failing ([#3274](https://github.com/organizzolini/codebase/issues/3274)) ([58b17be](https://github.com/organizzolini/codebase/commit/58b17be57ea5711f529def574f4f5e0126e44f00)), closes [#3273](https://github.com/organizzolini/codebase/issues/3273) [#3226](https://github.com/organizzolini/codebase/issues/3226) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+* **persistence:** 🐛 pull the testcontainers reaper from the mirror ([#3286](https://github.com/organizzolini/codebase/issues/3286)) ([dcf2e8d](https://github.com/organizzolini/codebase/commit/dcf2e8dafc64f0fffe0288f6efcf04d64adbbc0d)), closes [#3283](https://github.com/organizzolini/codebase/issues/3283)
+
+### 📝 Documentation
+
+* **caelundas:** 📝 redraw the tag diagrams with synodic phases under their stage ([#3276](https://github.com/organizzolini/codebase/issues/3276)) ([9fc1936](https://github.com/organizzolini/codebase/commit/9fc193675f3e315eb992be4bd3f5f13f56029d80)), closes [#3275](https://github.com/organizzolini/codebase/issues/3275) [#3269](https://github.com/organizzolini/codebase/issues/3269) [#3270](https://github.com/organizzolini/codebase/issues/3270)
+
+### ♻️ Code Refactoring
+
+* **callidescope,codependix,conformetry:** 💥 align the run contract and host wrappers across toolchains ([#3282](https://github.com/organizzolini/codebase/issues/3282)) ([05ef5ef](https://github.com/organizzolini/codebase/commit/05ef5ef3f3557b4d258a35a22744cc83e70e3d2f)), closes [#3234](https://github.com/organizzolini/codebase/issues/3234) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3281](https://github.com/organizzolini/codebase/issues/3281) [#3142](https://github.com/organizzolini/codebase/issues/3142)
+* **conformetry:** ♻️ move generic instance discovery into conformetry-core ([#3281](https://github.com/organizzolini/codebase/issues/3281)) ([7c6f3ae](https://github.com/organizzolini/codebase/commit/7c6f3ae58fbdcff11cebd1cc7c7b2f31a7bc32ef)), closes [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3262](https://github.com/organizzolini/codebase/issues/3262) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3142](https://github.com/organizzolini/codebase/issues/3142)
+* **ic-suite:** 💥 give every toolchain the same six packages ([#3261](https://github.com/organizzolini/codebase/issues/3261)) ([da02373](https://github.com/organizzolini/codebase/commit/da023738aa4b58eeaadd90e31f3b4cf21b4396d5)), closes [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3143](https://github.com/organizzolini/codebase/issues/3143) [#3142](https://github.com/organizzolini/codebase/issues/3142) [#3233](https://github.com/organizzolini/codebase/issues/3233) [#3234](https://github.com/organizzolini/codebase/issues/3234)
+
+## [6.43.3](https://github.com/organizzolini/codebase/compare/v6.43.2...v6.43.3) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **codependix,conformetry,configuration:** 🔒️ close two CodeQL alerts and two lint breaches on main ([#3272](https://github.com/organizzolini/codebase/issues/3272)) ([8319d5e](https://github.com/organizzolini/codebase/commit/8319d5ec409c3a085a6000cfabd0e4f61e4b52ee)), closes [#3271](https://github.com/organizzolini/codebase/issues/3271) [#3271](https://github.com/organizzolini/codebase/issues/3271) [#3261](https://github.com/organizzolini/codebase/issues/3261) [#3262](https://github.com/organizzolini/codebase/issues/3262) [#3266](https://github.com/organizzolini/codebase/issues/3266)
+
+## [6.43.2](https://github.com/organizzolini/codebase/compare/v6.43.1...v6.43.2) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 nest synodic phases under their stage and give each stage an icon ([#3270](https://github.com/organizzolini/codebase/issues/3270)) ([4cd79dd](https://github.com/organizzolini/codebase/commit/4cd79dd1a2c194264fa9fd512bea0014d1f85657)), closes [#3269](https://github.com/organizzolini/codebase/issues/3269)
+
+## [6.43.1](https://github.com/organizzolini/codebase/compare/v6.43.0...v6.43.1) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **deployment,caelundas:** 🐛 stop stale images shipping under a new release's version ([#3267](https://github.com/organizzolini/codebase/issues/3267)) ([f4f60cc](https://github.com/organizzolini/codebase/commit/f4f60cc443993ca0d4978a77f04440b95f7277db)), closes [#3263](https://github.com/organizzolini/codebase/issues/3263) [#3265](https://github.com/organizzolini/codebase/issues/3265) [#3263](https://github.com/organizzolini/codebase/issues/3263)
+
+### 📝 Documentation
+
+* **documentation,persistence,sempientor:** 📝 record the lessons from ranking composed words ([#3268](https://github.com/organizzolini/codebase/issues/3268)) ([e6ddde4](https://github.com/organizzolini/codebase/commit/e6ddde4aca42b3ce7053536fa3169b304037fb2c)), closes [#3100](https://github.com/organizzolini/codebase/issues/3100) [#3192](https://github.com/organizzolini/codebase/issues/3192) [#3194](https://github.com/organizzolini/codebase/issues/3194)
+* **documentation:** 📝 record the lessons from shipping date groups ([#3264](https://github.com/organizzolini/codebase/issues/3264)) ([5fd968b](https://github.com/organizzolini/codebase/commit/5fd968b063799dbc82b600af2068687fec6de69d)), closes [#3238](https://github.com/organizzolini/codebase/issues/3238) [#3263](https://github.com/organizzolini/codebase/issues/3263)
+
+## [6.43.0](https://github.com/organizzolini/codebase/compare/v6.42.2...v6.43.0) (2026-12-16)
+
+### ✨ Features
+
+* **caelundas:** ✨ show layout date groups and group by days covered ([#3263](https://github.com/organizzolini/codebase/issues/3263)) ([d4e5f70](https://github.com/organizzolini/codebase/commit/d4e5f706ca385e2b0b2a5e265ebfe19cde30233a)), closes [#3239](https://github.com/organizzolini/codebase/issues/3239) [#3238](https://github.com/organizzolini/codebase/issues/3238) [#3240](https://github.com/organizzolini/codebase/issues/3240) [#3241](https://github.com/organizzolini/codebase/issues/3241) [#3242](https://github.com/organizzolini/codebase/issues/3242) [#3243](https://github.com/organizzolini/codebase/issues/3243) [#3244](https://github.com/organizzolini/codebase/issues/3244) [#3245](https://github.com/organizzolini/codebase/issues/3245) [#3246](https://github.com/organizzolini/codebase/issues/3246)
+* **inference,sempientor:** ✨ share the resumable graph-run helper from inference ([#3194](https://github.com/organizzolini/codebase/issues/3194)) ([dc1a56f](https://github.com/organizzolini/codebase/commit/dc1a56fbe9897bc20dc3e57cb50ce1be8ecf4cf7)), closes [#3193](https://github.com/organizzolini/codebase/issues/3193) [organizzolini/codebase#3192](https://github.com/organizzolini/codebase/issues/3192) [#3101](https://github.com/organizzolini/codebase/issues/3101)
+* **sempientor,configuration:** ✨ rank every composed word on a simpler schema ([#3192](https://github.com/organizzolini/codebase/issues/3192)) ([6ee235f](https://github.com/organizzolini/codebase/commit/6ee235f3685256fa94b15d83eab643a9e83ebe35)), closes [#3101](https://github.com/organizzolini/codebase/issues/3101) [#3100](https://github.com/organizzolini/codebase/issues/3100)
+
+### 🐛 Bug Fixes
+
+* **affirmancy:** 🐛 keep a card's affirmations from repeating each other ([#3226](https://github.com/organizzolini/codebase/issues/3226)) ([74785ba](https://github.com/organizzolini/codebase/commit/74785ba4a2f77e3a78bba13ee8e65ef53c6b233d)), closes [#3225](https://github.com/organizzolini/codebase/issues/3225) [#3040](https://github.com/organizzolini/codebase/issues/3040) [#2851](https://github.com/organizzolini/codebase/issues/2851) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from reading groups one level at a time ([#3247](https://github.com/organizzolini/codebase/issues/3247)) ([090f1ce](https://github.com/organizzolini/codebase/commit/090f1cea192383d5fb9a2bd1fc22efba02cb044d)), closes [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3237](https://github.com/organizzolini/codebase/issues/3237) [#3085](https://github.com/organizzolini/codebase/issues/3085) [#3196](https://github.com/organizzolini/codebase/issues/3196) [#3224](https://github.com/organizzolini/codebase/issues/3224) [#3198](https://github.com/organizzolini/codebase/issues/3198) [#3221](https://github.com/organizzolini/codebase/issues/3221) [#3230](https://github.com/organizzolini/codebase/issues/3230) [#3232](https://github.com/organizzolini/codebase/issues/3232) [#3236](https://github.com/organizzolini/codebase/issues/3236) [#3237](https://github.com/organizzolini/codebase/issues/3237)
+
 ## [6.42.2](https://github.com/organizzolini/codebase/compare/v6.42.1...v6.42.2) (2026-12-16)
 
 ### 🐛 Bug Fixes

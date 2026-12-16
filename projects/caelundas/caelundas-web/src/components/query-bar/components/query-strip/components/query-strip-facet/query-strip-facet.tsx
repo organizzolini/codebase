@@ -2,6 +2,8 @@ import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
 import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import { QueryFacet } from "../query-facet/query-facet";
 
+import { QueryFacetLocked } from "./components/query-facet-locked/query-facet-locked";
+
 import type { QueryFacetModel, QueryMenuModel } from "../../query-strip.types";
 import type { QueryFacetSegmentProperties } from "../query-facet/components/query-facet-segment/query-facet-segment";
 import type { ReactNode } from "react";
@@ -47,7 +49,8 @@ export function QueryStripFacet(
   } = properties;
 
   // 🪝 Hooks
-  const { createPanel, createSegmentButton } = useQueryStripFacet();
+  const { createEllipsis, createPanel, createSegmentButton } =
+    useQueryStripFacet();
 
   // 🏗 Setup
   const segments: QueryFacetSegmentProperties[] = [];
@@ -77,6 +80,15 @@ export function QueryStripFacet(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (facet.lockedReason !== undefined) {
+    return (
+      <QueryFacetLocked
+        icon={facet.icon}
+        label={facet.label}
+        reason={facet.lockedReason}
+      />
+    );
+  }
 
   // 🎨 Markup
   return (
@@ -87,11 +99,7 @@ export function QueryStripFacet(
     >
       <QueryFacet
         button={{ ...createSegmentButton(facet), direction: facet.direction }}
-        ellipsis={
-          facet.ellipsis === undefined
-            ? undefined
-            : { ...facet.ellipsis, label: facet.title ?? facet.label }
-        }
+        ellipsis={createEllipsis(facet)}
         menu={
           facet.menu === undefined ? undefined : (
             <QueryMenuTree

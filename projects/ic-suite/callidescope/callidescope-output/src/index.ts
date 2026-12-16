@@ -22,11 +22,9 @@ export type {
   SyncMarkdownArguments,
   WrapInAnchorsArguments,
 } from "./modules/output-markdown/output-markdown.types";
-export { MINIMUM_STACK_FRAMES } from "./modules/project-reports/project-reports.constants";
 export { ProjectReportsModule } from "./modules/project-reports/project-reports.module";
 export { ProjectReportsService } from "./modules/project-reports/project-reports.service";
 export type {
-  BuildProjectReportsArguments,
   FindOwnedFindingsArguments,
   OwnedFindings,
 } from "./modules/project-reports/project-reports.types";

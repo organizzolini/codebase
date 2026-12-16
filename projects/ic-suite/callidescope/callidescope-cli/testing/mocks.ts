@@ -1,7 +1,7 @@
-import { buildSourceLocation } from "@callidescope/core/testing";
+import { buildSourceLocation } from "@callidescope/interface/testing";
 import { afterEach, beforeEach, vi } from "vitest";
 
-import type { CallGraphResult, StackFrame } from "@callidescope/core";
+import type { CallGraphResult, StackFrame } from "@callidescope/interface";
 
 /**
  * Default test date used across time-sensitive tests.

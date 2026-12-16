@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { createTagIndex } from "../../../../../testing/tags/tag-index";
 import { CalendarEventTagEntity } from "../../../events/events.entities";
+import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 
 import { GroupingExtrasService } from "./grouping-extras.service";
 
@@ -73,13 +74,15 @@ function group(events: EventRecord[]): GroupNode {
   };
 }
 
-const service = new GroupingExtrasService();
+const service = new GroupingExtrasService(new GroupingPeriodsService());
 
 describe(GroupingExtrasService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(GroupingExtrasService);
+    const { instance } = await buildTestingModule(GroupingExtrasService, {
+      providers: [GroupingPeriodsService],
+    });
 
     expect(instance).toBeInstanceOf(GroupingExtrasService);
   });

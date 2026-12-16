@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { SempientorAttestCandidatesService } from "@codebase/sempientor-core";
+import { SempientorLoadFrequenciesService } from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LoadFrequenciesCommand } from "./load-frequencies.command";
@@ -9,13 +9,13 @@ import { LoadFrequenciesCommand } from "./load-frequencies.command";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const MOCKS = [SempientorAttestCandidatesService];
+const MOCKS = [SempientorLoadFrequenciesService];
 
 const SUMMARY = { linesRead: 3, malformed: 1, resumedFrom: 0, rowsWritten: 2 };
 
 /** The command's testing module with its mocked service. */
 interface Built extends BuiltTestingModule<LoadFrequenciesCommand> {
-  attest: DeepMocked<SempientorAttestCandidatesService>;
+  load: DeepMocked<SempientorLoadFrequenciesService>;
 }
 
 /** The command built over a mocked service that answers with the summary. */
@@ -23,11 +23,11 @@ async function build(): Promise<Built> {
   const built = await buildTestingModule(LoadFrequenciesCommand, {
     mocks: MOCKS,
   });
-  const attest = built.mock(SempientorAttestCandidatesService);
+  const load = built.mock(SempientorLoadFrequenciesService);
 
-  attest.loadFrequenciesFile.mockResolvedValue(SUMMARY);
+  load.loadFrequenciesFile.mockResolvedValue(SUMMARY);
 
-  return { ...built, attest };
+  return { ...built, load };
 }
 
 describe(LoadFrequenciesCommand, () => {
@@ -53,11 +53,11 @@ describe(LoadFrequenciesCommand, () => {
   it("loads the file through the service and logs the counts", async () => {
     expect.hasAssertions();
 
-    const { attest, instance, logger } = await build();
+    const { instance, load, logger } = await build();
 
     await instance.run([], { file: "corpus.tsv", language: "de" });
 
-    expect(attest.loadFrequenciesFile).toHaveBeenCalledExactlyOnceWith({
+    expect(load.loadFrequenciesFile).toHaveBeenCalledExactlyOnceWith({
       language: "de",
       path: "corpus.tsv",
     });

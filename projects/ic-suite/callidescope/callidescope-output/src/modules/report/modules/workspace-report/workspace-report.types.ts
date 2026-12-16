@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { ProjectLimitsLookup } from "@callidescope/configuration";
-import type { ProjectReport } from "@callidescope/core";
+import type { ProjectLimitsLookup } from "../../../project-reports/project-reports.types";
+import type { ProjectReport } from "@callidescope/interface";
 
 /** One project's index row and the scoreboard's bucketing numbers. */
 export interface ProjectIndexRow {

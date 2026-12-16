@@ -17,6 +17,7 @@ import { FilterableService } from "../filtering/modules/filterable/filterable.se
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/grouping-labels/grouping-labels.service";
+import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingTreeService } from "../grouping/modules/grouping-tree/grouping-tree.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
@@ -49,6 +50,22 @@ const MARCH: EventFilterGroup = {
   ],
 };
 
+/** The days between two dates, as the date rule of a filter. */
+function between(first: string, last: string): EventFilterGroup {
+  return {
+    combinator: "and",
+    groups: [],
+    rules: [
+      {
+        negated: false,
+        operator: "between",
+        path: ["date"],
+        values: [first, last],
+      },
+    ],
+  };
+}
+
 const sanitizeFilter = vi.fn<(filter: unknown, index: unknown) => unknown>();
 const sanitizeGrouping = vi.fn<(index: unknown, levels: unknown) => unknown>();
 
@@ -78,6 +95,7 @@ async function build(
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
+      GroupingPeriodsService,
       GroupingTreeService,
       NaturalOrderService,
       GroupingService,
@@ -278,6 +296,196 @@ describe(MetricsService, () => {
     });
     expect(findEvents.mock.calls[1]?.[1]).toMatchObject({
       rules: [{ values: ["2026-01-29", "2026-02-28"] }],
+    });
+  });
+
+  describe("during groups", () => {
+    /** An event of three days across the turn of the month, in the groups the levels key. */
+    function turnEvent(...groups: EventRecord["groups"]): EventRecord {
+      return createEventRecord({
+        allTagIds: new Set([MARS]),
+        directTagIds: [MARS],
+        durationMinutes: 4320,
+        end: new Date("2026-04-02T12:00:00Z"),
+        groups,
+        id: "turn",
+        start: new Date("2026-03-30T12:00:00Z"),
+        temporality: "Duration",
+      });
+    }
+
+    const key = (value: string): EventRecord["groups"][number] => [
+      { key: value, label: null, path: null, rank: null },
+    ];
+    const months = [
+      { key: "2026-03", label: null, path: null, rank: null },
+      { key: "2026-04", label: null, path: null, rank: null },
+    ];
+    const dates = between("2026-03-01", "2026-04-30");
+
+    it("measures the duration inside each period, and the events whole", async () => {
+      expect.hasAssertions();
+
+      const { query, service } = await build([turnEvent(months)], "UTC");
+      const { groups, total } = await service.findMetrics(
+        query({
+          filter: dates,
+          grouping: [{ field: "during-month", tags: [] }],
+          metrics: [
+            "duration",
+            "covered-duration",
+            "events",
+            "longest-duration",
+            "median-duration",
+          ],
+        }),
+      );
+
+      expect(groups.map(({ key }) => key)).toStrictEqual([
+        "2026-03",
+        "2026-04",
+      ]);
+
+      for (const group of groups) {
+        expect(group.values.map(({ value }) => value)).toStrictEqual([
+          2160, 2160, 1, 4320, 4320,
+        ]);
+      }
+
+      expect(total[0]?.value).toBe(4320);
+    });
+
+    it("keeps the clipped span for the groups beneath, and for a tag group's previews", async () => {
+      expect.hasAssertions();
+
+      const { query, service } = await build(
+        [
+          turnEvent(months, [
+            { key: PLANET, label: "Planet", path: "Planet", rank: "Planet" },
+          ]),
+        ],
+        "UTC",
+      );
+      const { groups } = await service.findMetrics(
+        query({
+          filter: dates,
+          grouping: [
+            { field: "during-month", tags: [] },
+            { field: `tag:${PLANET}`, tags: [] },
+          ],
+          metrics: ["duration"],
+        }),
+      );
+      const [march] = groups;
+      const [planet] = march?.children ?? [];
+      const [mars] = planet?.children ?? [];
+
+      expect(planet?.values[0]?.value).toBe(2160);
+      expect(mars?.isPreview).toBe(true);
+      expect(mars?.values[0]?.value).toBe(2160);
+    });
+
+    it("divides a percentage by the part of the period its parent and the dates leave", async () => {
+      expect.hasAssertions();
+
+      const { query, service } = await build(
+        [turnEvent(months, key("2026-03-29"))],
+        "UTC",
+      );
+      const { groups } = await service.findMetrics(
+        query({
+          filter: between("2026-04-01", "2026-04-30"),
+          grouping: [
+            { field: "during-month", tags: [] },
+            { field: "during-week", tags: [] },
+          ],
+          metrics: ["covered-percent"],
+        }),
+      );
+      const april = groups.find(({ key }) => key === "2026-04");
+
+      expect(april?.children[0]?.values[0]?.value).toBe(37.5);
+    });
+
+    it("divides by the hours a clock-change day has", async () => {
+      expect.hasAssertions();
+
+      const day = createEventRecord({
+        durationMinutes: 1380,
+        end: new Date("2026-03-09T04:00:00Z"),
+        groups: [key("2026-03-08")],
+        id: "day",
+        start: new Date("2026-03-08T05:00:00Z"),
+      });
+      const { query, service } = await build([day], "America/New_York");
+      const { groups } = await service.findMetrics(
+        query({
+          grouping: [{ field: "during-day", tags: [] }],
+          metrics: ["covered-percent", "total-time-percent"],
+        }),
+      );
+
+      expect(groups[0]?.values.map(({ value }) => value)).toStrictEqual([
+        100, 100,
+      ]);
+    });
+
+    it("holds the previous period's values in the previous period's During groups", async () => {
+      expect.hasAssertions();
+
+      const { findEvents, query, service } = await build([], "UTC");
+      const current = createEventRecord({
+        durationMinutes: 60,
+        end: new Date("2026-03-02T01:00:00Z"),
+        groups: [key("2026-03")],
+        id: "current",
+        start: new Date("2026-03-02T00:00:00Z"),
+        temporality: "Duration",
+      });
+
+      findEvents.mockResolvedValueOnce([current]).mockResolvedValueOnce([
+        createEventRecord({
+          durationMinutes: 2880,
+          end: new Date("2026-03-01T12:00:00Z"),
+          groups: [key("2026-02")],
+          id: "earlier",
+          start: new Date("2026-02-27T12:00:00Z"),
+          temporality: "Duration",
+        }),
+      ]);
+
+      const { groups } = await service.findMetrics(
+        query({
+          compareToPrevious: true,
+          grouping: [{ field: "during-month", tags: [] }],
+          metrics: ["duration"],
+        }),
+      );
+
+      expect(
+        groups.map(({ key: month, values }) => [month, values[0]]),
+      ).toStrictEqual([
+        ["2026-02", { metric: "duration", previous: 2160, value: 0 }],
+        ["2026-03", { metric: "duration", previous: 0, value: 60 }],
+      ]);
+    });
+
+    it("measures a Start group's whole duration", async () => {
+      expect.hasAssertions();
+
+      const { query, service } = await build(
+        [turnEvent(key("2026-03"))],
+        "UTC",
+      );
+      const { groups } = await service.findMetrics(
+        query({
+          filter: dates,
+          grouping: [{ field: "month", tags: [] }],
+          metrics: ["duration"],
+        }),
+      );
+
+      expect(groups[0]?.values[0]?.value).toBe(4320);
     });
   });
 

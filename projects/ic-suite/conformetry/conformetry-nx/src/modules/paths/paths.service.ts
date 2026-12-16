@@ -1,10 +1,14 @@
 import path from "node:path";
 
 import {
+  InstanceDiscoveryDirectoriesService,
+  InstanceGroupService,
+  ParentService,
+} from "@conformetry/core";
+import {
   ConfigurationService,
   missingDirectoryError,
-} from "@conformetry/configuration";
-import { ParentService } from "@conformetry/generation";
+} from "@conformetry/input";
 import { Injectable } from "@nestjs/common";
 import { getProjects, readProjectConfiguration } from "@nx/devkit";
 
@@ -24,7 +28,7 @@ import type {
   AllowedDirectories,
   ResolveGenerationPathArguments,
 } from "./paths.types";
-import type { Instance } from "@conformetry/configuration";
+import type { Instance } from "@conformetry/core";
 import type { Tree } from "@nx/devkit";
 
 /**
@@ -39,6 +43,8 @@ export class PathsService {
   constructor(
     private readonly instancesService: InstancesService,
     private readonly configurationService: ConfigurationService,
+    private readonly instanceDiscoveryDirectoriesService: InstanceDiscoveryDirectoriesService,
+    private readonly instanceGroupService: InstanceGroupService,
     private readonly scopeService: ScopeService,
     private readonly patternsService: PatternsService,
     private readonly parentService: ParentService,
@@ -134,7 +140,7 @@ export class PathsService {
         return generator.name === args.generatorName;
       })?.instances ?? []
     )
-      .filter((group) => !this.configurationService.isProjectScoped(group))
+      .filter((group) => !this.instanceGroupService.isProjectScoped(group))
       .flatMap((group) => group.patterns ?? []);
 
     return patterns.length === 0
@@ -300,7 +306,9 @@ export class PathsService {
     if (args.type === undefined && firstAllowed !== undefined) {
       return path.resolve(
         args.workspaceRoot,
-        this.patternsService.staticDirectoryPrefix(firstAllowed),
+        this.instanceDiscoveryDirectoriesService.staticDirectoryPrefix(
+          firstAllowed,
+        ),
       );
     }
 

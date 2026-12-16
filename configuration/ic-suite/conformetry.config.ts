@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { ConformetryGeneratorInputDefinition } from "@conformetry/configuration";
+import type { ConformetryGeneratorInputDefinition } from "@conformetry/interface";
 import type { ConformetryNxConfiguration } from "@conformetry/nx";
 
 // The nested NestJS patterns sit behind this tag, which marks a project whose

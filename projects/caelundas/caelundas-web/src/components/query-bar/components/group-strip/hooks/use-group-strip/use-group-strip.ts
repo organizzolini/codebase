@@ -37,8 +37,12 @@ export function useGroupStrip(
     isDefault,
     onChange,
     value: levels,
-  } = useGroupQuery(data, { effectiveFilter });
-  const { fields, items } = useFacetTree({ capability: "group", facets: data });
+  } = useGroupQuery(data, { effectiveFilter, layout });
+  const { fields, items } = useFacetTree({
+    capability: "group",
+    facets: data,
+    layout,
+  });
   const { getRootGrouping } = useEventGroupFields();
   const menus = useQueryStripFacet();
   const replace = useGroupStripReplace();

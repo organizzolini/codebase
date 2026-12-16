@@ -4,23 +4,38 @@
     "url": "https://github.com/organizzolini/codebase/issues"
   },
   "dependencies": {
+    "@codometer/input": "workspace:*",
+    "@codometer/interface": "workspace:*",
+    "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
-    "reflect-metadata": "catalog:"
+    "ignore": "catalog:",
+    "mdast": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
+    "postcss": "catalog:",
+    "reflect-metadata": "catalog:",
+    "remark": "catalog:",
+    "remark-frontmatter": "catalog:",
+    "remark-gfm": "catalog:",
+    "typescript": "catalog:",
+    "yaml": "catalog:",
+    "zod": "catalog:"
   },
-  "description": "Core domain models, metrics contracts, and report shapes for the Codometer measurement toolchain",
+  "description": "Codometer's analysis: language parsers and comment analyzers, file discovery and size measurement, and the limit evaluation that holds them to their budgets",
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/mdast": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./testing/index.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -31,12 +46,16 @@
   ],
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/codometer/codometer-core#readme",
   "keywords": [
-    "code-statistics",
+    "ast",
+    "code-metrics",
     "codometer",
-    "contracts",
+    "comment-analysis",
+    "compression",
+    "file-size",
+    "languages",
+    "limits",
     "measurement",
-    "metrics",
-    "types"
+    "parsers"
   ],
   "license": "MIT",
   "main": "src/index.ts",
@@ -65,5 +84,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.129"
+  "version": "0.0.132"
 }

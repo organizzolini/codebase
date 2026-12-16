@@ -62,7 +62,7 @@ definitions. The smallest useful one names a template folder, the inputs it
 substitutes, and where its output already lives:
 
 ```ts
-import { type ConformetryConfiguration } from "@conformetry/configuration";
+import { type ConformetryConfiguration } from "@conformetry/interface";
 
 const conformetryConfiguration: ConformetryConfiguration = [
   {
@@ -96,7 +96,7 @@ Every path in the configuration is resolved against the directory the command
 runs in. This package's examples are documented as run from the workspace root,
 so each one builds its paths from a single `EXAMPLE_PATH` constant.
 
-Full reference: [`@conformetry/configuration`](../conformetry-configuration/README.md).
+Full reference: [`@conformetry/input`](../conformetry-input/README.md).
 
 ### 3. Scaffold from it
 

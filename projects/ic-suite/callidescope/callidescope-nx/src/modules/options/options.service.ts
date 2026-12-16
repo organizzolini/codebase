@@ -1,7 +1,5 @@
-import {
-  CALLIDESCOPE_OUTPUT_FORMATS,
-  ConfigurationService,
-} from "@callidescope/configuration";
+import { ConfigurationService } from "@callidescope/input";
+import { CALLIDESCOPE_OUTPUT_FORMATS } from "@callidescope/interface";
 import { Injectable } from "@nestjs/common";
 
 import {
@@ -17,7 +15,7 @@ import {
 } from "./options.constants";
 
 import type { CallidescopePluginOptions } from "./options.types";
-import type { CallidescopeOutputFormat } from "@callidescope/configuration";
+import type { CallidescopeOutputFormat } from "@callidescope/interface";
 
 /**
  * Narrows the untyped options object Nx hands a plugin.

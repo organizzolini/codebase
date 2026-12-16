@@ -1,10 +1,10 @@
 // 🏷️ Types
 
-import type { ResolvedCodependixGraphOutput } from "@codependix/configuration";
 import type {
+  CodependixExportTarget,
   CodependixRunMode,
   MarkdownSectionArguments,
-} from "@codependix/core";
+} from "@codependix/interface";
 
 /** Arguments shared by every method that delivers one file destination. */
 export interface DeliverFileArguments {
@@ -25,7 +25,14 @@ export interface DeliverGraphOutputArguments {
   markdownSection: MarkdownSectionArguments | undefined;
   mode: CodependixRunMode;
   project: DeliveryProject;
-  resolvedOutput: ResolvedCodependixGraphOutput;
+  resolvedOutput: DeliveryDestinations;
+}
+
+/** Where a graph export is delivered: the target, and each destination it may name. */
+export interface DeliveryDestinations {
+  json: undefined | { path: string };
+  markdown: undefined | { anchor: string | undefined; path: string };
+  target: CodependixExportTarget;
 }
 
 /** The project (or workspace) a graph export is delivered relative to. */

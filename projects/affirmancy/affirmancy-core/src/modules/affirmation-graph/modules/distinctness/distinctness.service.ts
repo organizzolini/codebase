@@ -24,10 +24,10 @@ import type {
   StoredAffirmation,
 } from "../../affirmation-graph.types";
 import type { ClashRewriteInput } from "../grammar-branch/grammar-branch.types";
-import type { ClashGroup, LineProfile } from "./distinctness.types";
+import type { AffirmationProfile, ClashGroup } from "./distinctness.types";
 import type { TokenUsage } from "@codebase/inference";
 
-/** Checks the stored lines for ones that clash: a duplicate check, then a model judge. */
+/** Checks the stored affirmations for ones that clash: a duplicate check, then a model judge. */
 @Injectable()
 export class DistinctnessService {
   // 🏗 Dependency Injection
@@ -43,6 +43,48 @@ export class DistinctnessService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The position of an affirmation in the list, or past the end for an unknown id so it sorts last. */
+  private affirmationIndex(
+    affirmations: readonly StoredAffirmation[],
+    id: string,
+  ): number {
+    const index = affirmations.findIndex(
+      (affirmation) => affirmation.id === id,
+    );
+
+    return index === -1 ? affirmations.length : index;
+  }
+
+  /** The least-used facet for each rewrite, never one another affirmation of its grammar has or is about to get. */
+  private assignRewriteFacets(
+    rewrites: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
+    facetUsage: readonly { count: number; facetName: string }[],
+  ): (string | undefined)[] {
+    const usage = facetUsage.map((entry) => ({ ...entry }));
+    const assigned: { facetName: string; grammarId: string }[] = [];
+
+    return rewrites.map(({ grammarId, id }) => {
+      const taken = [
+        ...affirmations.filter((affirmation) => affirmation.id !== id),
+        ...assigned,
+      ]
+        .filter((affirmation) => affirmation.grammarId === grammarId)
+        .flatMap(({ facetName }) => facetName ?? []);
+      const [facetName] = this.facetAssignment.reserveFacets(usage, 1, taken);
+      const entry = usage.find(
+        (candidate) => candidate.facetName === facetName,
+      );
+
+      if (entry !== undefined) {
+        entry.count += 1;
+        assigned.push({ facetName: entry.facetName, grammarId });
+      }
+
+      return facetName;
+    });
+  }
 
   /** Joins the ids that share a pair or a group into components, each listed once. */
   private connectedIds(links: readonly (readonly string[])[]): string[][] {
@@ -76,22 +118,24 @@ export class DistinctnessService {
     return [...components.values()].map((members) => [...members]);
   }
 
-  /** Counts the lines tagged with each facet, one entry per facet; untagged lines count for none. */
+  /** Counts the affirmations tagged with each facet, one entry per facet; untagged affirmations count for none. */
   private countFacetUsage(
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
     facets: readonly Facet[],
   ): { count: number; facetName: string }[] {
     return facets.map(({ name }) => ({
-      count: lines.filter(({ facetName }) => facetName === name).length,
+      count: affirmations.filter(({ facetName }) => facetName === name).length,
       facetName: name,
     }));
   }
 
-  /** Groups lines with equal text or enough shared content words; groups close transitively, and a group's keeper is its earliest line. */
+  /** Groups affirmations with equal text or enough shared content words; groups close transitively, and a group's keeper is its earliest affirmation. */
   private findNearDuplicateGroups(
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
   ): ClashGroup[] {
-    const profiles = lines.map((line) => this.profileOf(line));
+    const profiles = affirmations.map((affirmation) =>
+      this.profileOf(affirmation),
+    );
     const pairs: string[][] = [];
 
     profiles.forEach((first, firstIndex) => {
@@ -121,16 +165,19 @@ export class DistinctnessService {
     return keeperId === undefined ? [] : [{ keeperId, memberIds, reason }];
   }
 
-  /** The id of the line a judge's number names; numbers count from 1, and one outside the list names no line. */
+  /** The id of the affirmation a judge's number names; numbers count from 1, and one outside the list names no affirmation. */
   private idOfLabel(
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
     label: number,
   ): string | undefined {
-    return label < 1 ? undefined : lines.at(label - 1)?.id;
+    return label < 1 ? undefined : affirmations.at(label - 1)?.id;
   }
 
-  /** Whether two lines clash: equal once normalized, or their content words overlap enough. */
-  private isNearDuplicate(first: LineProfile, second: LineProfile): boolean {
+  /** Whether two affirmations clash: equal once normalized, or their content words overlap enough. */
+  private isNearDuplicate(
+    first: AffirmationProfile,
+    second: AffirmationProfile,
+  ): boolean {
     return (
       first.normalizedText === second.normalizedText ||
       this.sharedShare(first.contentWords, second.contentWords) >=
@@ -138,14 +185,14 @@ export class DistinctnessService {
     );
   }
 
-  /** Asks the judge which numbered lines clash and maps its numbers back to ids, dropping unknown ones. */
+  /** Asks the judge which numbered affirmations clash and maps its numbers back to ids, dropping unknown ones. */
   private async judgeDistinctness(
     state: AffirmationGraphState,
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
     signal: AbortSignal | undefined,
   ): Promise<{ call: ModelCall; groups: ClashGroup[]; usage: TokenUsage }> {
     const messages = this.prompts.affirmationsJudgeDistinctness({
-      lines,
+      affirmations,
       subject: state.subject,
     });
     const result = await this.inference.generateStructured(
@@ -164,9 +211,9 @@ export class DistinctnessService {
       },
       groups: result.output.groups.map(
         ({ affirmationLabels, keeperLabel, reason }) => ({
-          keeperId: this.idOfLabel(lines, keeperLabel) ?? "",
+          keeperId: this.idOfLabel(affirmations, keeperLabel) ?? "",
           memberIds: affirmationLabels.flatMap(
-            (label) => this.idOfLabel(lines, label) ?? [],
+            (label) => this.idOfLabel(affirmations, label) ?? [],
           ),
           reason,
         }),
@@ -175,26 +222,59 @@ export class DistinctnessService {
     };
   }
 
-  /** The position of a line in the list, or past the end for an unknown id so it sorts last. */
-  private lineIndex(lines: readonly StoredAffirmation[], id: string): number {
-    const index = lines.findIndex((line) => line.id === id);
+  /** Drops from the judge's groups the unchanged affirmations its last check passed, and keeps an unchanged one, so only new text is rewritten. */
+  private keepApprovals(
+    groups: readonly ClashGroup[],
+    state: AffirmationGraphState,
+  ): ClashGroup[] {
+    const judgedTexts = new Map(
+      state.judgedAffirmations.map(({ id, text }) => [id, text]),
+    );
+    const unchanged = new Set(
+      state.storedAffirmations
+        .filter(({ id, text }) => judgedTexts.get(id) === text)
+        .map(({ id }) => id),
+    );
 
-    return index === -1 ? lines.length : index;
+    return groups.map((group) => {
+      const settled = [group.keeperId, ...group.memberIds].filter(
+        (id) => unchanged.has(id) && group.memberIds.includes(id),
+      );
+      // Unchanged affirmations the last check had already grouped with each other.
+      const flagged = new Set(
+        state.clashGroups
+          .map(({ memberIds }) =>
+            memberIds.filter((id) => settled.includes(id)),
+          )
+          .filter((memberIds) => memberIds.length > 1)
+          .flat(),
+      );
+      const keeperId =
+        settled.find((id) => flagged.has(id)) ?? settled[0] ?? group.keeperId;
+
+      return {
+        ...group,
+        keeperId,
+        memberIds: group.memberIds.filter(
+          (id) => id === keeperId || !unchanged.has(id) || flagged.has(id),
+        ),
+      };
+    });
   }
 
-  /** Merges judged and deterministic groups: drops unknown ids and single-member groups, fixes keepers, joins groups sharing a line. */
+  /** Merges judged and deterministic groups: drops unknown ids and single-member groups, fixes keepers, joins groups sharing an affirmation. */
   private mergeClashGroups(
     deterministic: readonly ClashGroup[],
     judged: readonly ClashGroup[],
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
   ): ClashGroup[] {
-    const knownIds = new Set(lines.map(({ id }) => id));
+    const knownIds = new Set(affirmations.map(({ id }) => id));
     const sanitized = [...deterministic, ...judged]
       .flatMap((group) => this.sanitizeGroup(group, knownIds))
       .toSorted(
         (first, second) =>
-          this.lineIndex(lines, first.keeperId) -
-          this.lineIndex(lines, second.keeperId),
+          this.affirmationIndex(affirmations, first.keeperId) -
+          this.affirmationIndex(affirmations, second.keeperId),
       );
 
     return this.connectedIds(
@@ -206,7 +286,7 @@ export class DistinctnessService {
 
       return groups.slice(0, 1).map(({ keeperId }) => ({
         keeperId,
-        memberIds: lines
+        memberIds: affirmations
           .map(({ id }) => id)
           .filter((id) => component.includes(id)),
         reason: [...new Set(groups.map(({ reason }) => reason))].join("; "),
@@ -214,8 +294,8 @@ export class DistinctnessService {
     });
   }
 
-  /** Lists a line's words without punctuation, and the content words among them. */
-  private profileOf({ id, text }: StoredAffirmation): LineProfile {
+  /** Lists an affirmation's words without punctuation, and the content words among them. */
+  private profileOf({ id, text }: StoredAffirmation): AffirmationProfile {
     const words = text
       .toLowerCase()
       .split(/[^\p{L}\p{N}]+/u)
@@ -266,25 +346,25 @@ export class DistinctnessService {
     return combined === 0 ? 0 : shared / combined;
   }
 
-  /** Lists the lines in grammar order, then by rank, so the earliest grammar's line is the first one a group keeps. */
+  /** Lists the affirmations in grammar order, then by rank, so the earliest grammar's affirmation is the first one a group keeps. */
   private sortInGrammarOrder(
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
     grammars: readonly IdentifiedGrammar[],
   ): StoredAffirmation[] {
     const grammarPosition = (grammarId: string): number =>
       grammars.findIndex(({ id }) => id === grammarId);
 
-    return lines.toSorted(
+    return affirmations.toSorted(
       (first, second) =>
         grammarPosition(first.grammarId) - grammarPosition(second.grammarId) ||
         first.rank - second.rank,
     );
   }
 
-  /** The judge's verdict, nothing for no lines, or its failure line when the call fails; an aborted run rethrows. */
+  /** The judge's verdict, nothing for no affirmations, or the failure when the call fails; an aborted run rethrows. */
   private async tryJudgeDistinctness(
     state: AffirmationGraphState,
-    lines: readonly StoredAffirmation[],
+    affirmations: readonly StoredAffirmation[],
     signal: AbortSignal | undefined,
   ): Promise<{
     failure: string | undefined;
@@ -292,14 +372,14 @@ export class DistinctnessService {
       | Awaited<ReturnType<DistinctnessService["judgeDistinctness"]>>
       | undefined;
   }> {
-    if (lines.length === 0) {
+    if (affirmations.length === 0) {
       return { failure: undefined, judgment: undefined };
     }
 
     try {
       return {
         failure: undefined,
-        judgment: await this.judgeDistinctness(state, lines, signal),
+        judgment: await this.judgeDistinctness(state, affirmations, signal),
       };
     } catch (error) {
       if (signal?.aborted) {
@@ -315,25 +395,25 @@ export class DistinctnessService {
 
   // 🌎 Public Methods
 
-  /** The distinctness check: groups clashing lines by a duplicate check, then the judge, and records the groups without rewriting them. */
+  /** The distinctness check: groups clashing affirmations by a duplicate check, then the judge, and records the groups without rewriting them. */
   async checkDistinctness(
     state: AffirmationGraphState,
     signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
-    const lines = this.sortInGrammarOrder(
+    const affirmations = this.sortInGrammarOrder(
       state.storedAffirmations,
       state.grammars,
     );
-    const deterministic = this.findNearDuplicateGroups(lines);
+    const deterministic = this.findNearDuplicateGroups(affirmations);
     const { failure, judgment } = await this.tryJudgeDistinctness(
       state,
-      lines,
+      affirmations,
       signal,
     );
     const clashGroups = this.mergeClashGroups(
       deterministic,
-      judgment?.groups ?? [],
-      lines,
+      this.keepApprovals(judgment?.groups ?? [], state),
+      affirmations,
     );
     // A check past the last rewrite ends the loop, so whatever it still finds stays as known repeats.
     const endsLoop =
@@ -342,6 +422,7 @@ export class DistinctnessService {
     return {
       clashGroups,
       distinctnessRounds: state.distinctnessRounds + 1,
+      judgedAffirmations: judgment === undefined ? [] : affirmations,
       knownRepeats: endsLoop ? clashGroups : [],
       modelCalls: judgment === undefined ? [] : [judgment.call],
       tokenUsage: judgment?.usage ?? NO_TOKEN_USAGE,
@@ -349,14 +430,13 @@ export class DistinctnessService {
     };
   }
 
-  /** One rewrite input per non-keeper line of each clash group, each assigned its own facet. */
-  clashRewriteInputs(state: AffirmationGraphState): ClashRewriteInput[] {
+  /** One rewrite input per non-keeper affirmation of each clash group, each assigned its own facet. */
+  clashRewriteInputs(
+    state: AffirmationGraphState,
+  ): Omit<ClashRewriteInput, "affirmations">[] {
     const textOf = (id: string): string =>
-      state.storedAffirmations.find((line) => line.id === id)?.text ?? "";
-    const affirmations = state.storedAffirmations.map(({ id, text }) => ({
-      id,
-      text,
-    }));
+      state.storedAffirmations.find((affirmation) => affirmation.id === id)
+        ?.text ?? "";
     const facetUsage = this.countFacetUsage(
       state.storedAffirmations,
       state.facets,
@@ -364,28 +444,32 @@ export class DistinctnessService {
     const rewrites = state.clashGroups.flatMap((group) =>
       group.memberIds
         .filter((id) => id !== group.keeperId)
-        .map((id) => ({ group, id })),
+        .map((id) => {
+          const replacing = state.storedAffirmations.find(
+            (affirmation) => affirmation.id === id,
+          );
+          const grammar = state.grammars.find(
+            ({ id: grammarId }) => grammarId === replacing?.grammarId,
+          );
+
+          if (replacing === undefined || grammar === undefined) {
+            throw new Error(`There is no stored affirmation with the id ${id}`);
+          }
+
+          return { grammar, group, replacing };
+        }),
     );
-    const assignedFacetNames = this.facetAssignment.reserveFacets(
+    const assignedFacetNames = this.assignRewriteFacets(
+      rewrites.map(({ replacing }) => replacing),
+      state.storedAffirmations,
       facetUsage,
-      rewrites.length,
     );
 
-    return rewrites.map(({ group, id }, position) => {
-      const replacing = state.storedAffirmations.find((line) => line.id === id);
-      const grammar = state.grammars.find(
-        ({ id: grammarId }) => grammarId === replacing?.grammarId,
-      );
-
-      if (replacing === undefined || grammar === undefined) {
-        throw new Error(`There is no stored affirmation with the id ${id}`);
-      }
-
+    return rewrites.map(({ grammar, group, replacing }, position) => {
       return {
-        affirmations,
         assignedFacetName: assignedFacetNames[position],
         avoid: group.memberIds
-          .filter((memberId) => memberId !== id)
+          .filter((memberId) => memberId !== replacing.id)
           .map((memberId) => textOf(memberId)),
         document: state.document,
         documentAnalysis: state.documentAnalysis,
