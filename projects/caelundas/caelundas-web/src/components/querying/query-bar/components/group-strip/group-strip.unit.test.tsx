@@ -59,6 +59,16 @@ const FACETS = [
 
 const TYPE: EventGroupLevelInput = { field: "tag:type" };
 
+/**
+ * The names of the strip's buttons, joined: the opener, then each facet.
+ */
+function readButtonNames(): string {
+  return within(screen.getByTestId("group-strip"))
+    .getAllByRole("button")
+    .map((button) => button.textContent)
+    .join("");
+}
+
 async function renderStrip(
   grouping: EventGroupLevelInput[] = [],
   isDefaultGrouping = false,
@@ -107,15 +117,21 @@ describe(GroupStrip, () => {
   it("draws one Tags facet while the link names no grouping", async () => {
     await renderStrip([], true);
 
-    expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
+    expect(readButtonNames()).toBe("GroupTagsMonthDay");
   });
 
-  it.each(["month", "week", "day", "table", "timeline"] as const)(
-    "draws the one Tags facet on the %s too",
-    async (layout) => {
+  it.each([
+    { layout: "month", names: "GroupMonthWeekDayTags" },
+    { layout: "week", names: "GroupWeekDayTags" },
+    { layout: "day", names: "GroupDayTags" },
+    { layout: "table", names: "GroupTags" },
+    { layout: "timeline", names: "GroupTagsMonthDay" },
+  ] as const)(
+    "draws the one Tags facet on the $layout too, with the periods it sets",
+    async ({ layout, names }) => {
       await renderStrip([], true, layout);
 
-      expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
+      expect(readButtonNames()).toBe(names);
     },
   );
 
@@ -136,15 +152,13 @@ describe(GroupStrip, () => {
   it("draws one facet per level, in order, joined to the Group button", async () => {
     await renderStrip([TYPE]);
 
-    const group = screen.getByTestId("group-strip");
-
-    expect(group.textContent).toBe("GroupType");
+    expect(readButtonNames()).toBe("GroupTypeMonthDay");
   });
 
   it("labels a level that groups by a tag's children with the tag's own name", async () => {
     await renderStrip([{ field: "tag:type", parent: "aspect" }]);
 
-    expect(screen.getByTestId("group-strip").textContent).toBe("GroupAspect");
+    expect(readButtonNames()).toBe("GroupAspectMonthDay");
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 

@@ -30,12 +30,15 @@ async function openGroupBy(): Promise<HTMLElement> {
 }
 
 /**
- * The Group strip's text: its button, then one facet per level of the grouping.
+ * The Group strip's button names: its button, then one facet per level of the grouping and each period the layout sets.
  */
 async function readGrouping(): Promise<string> {
   const strip = await within(await findToolbar()).findByTestId("group-strip");
 
-  return strip.textContent;
+  return within(strip)
+    .getAllByRole("button")
+    .map((button) => button.textContent)
+    .join("");
 }
 
 // Tested through the `/` route, as the page uses it; each test needs over 5 seconds on a loaded CI runner.
@@ -178,7 +181,7 @@ describe("event grouping", () => {
 
     await expect(screen.findByTestId("layout-timeline")).resolves.toBeDefined();
 
-    await expect(readGrouping()).resolves.toBe("GroupStart / Weekday");
+    await expect(readGrouping()).resolves.toBe("GroupStart / WeekdayMonthDay");
   });
 
   it.each(["Charts", "Totals"])(
@@ -213,6 +216,6 @@ describe("event grouping", () => {
   it("colors the month by the first group, shown as Tags", async () => {
     await renderCalendarRoute("/?layout=month&layout.date=2026-03-04");
 
-    await expect(readGrouping()).resolves.toBe("GroupTags");
+    await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");
   });
 });

@@ -1,5 +1,6 @@
 import { useQueryStripFacet } from "../../../../../hooks/query-strip/use-query-strip-facet/use-query-strip-facet";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
+import { QueryFacetLocked } from "../query-facet/components/query-facet-locked/query-facet-locked";
 import { QueryFacet } from "../query-facet/query-facet";
 
 import type { QueryFacetModel, QueryMenuModel } from "../../query-strip.types";
@@ -70,6 +71,15 @@ export function QueryStripFacet(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (facet.lockedReason !== undefined) {
+    return (
+      <QueryFacetLocked
+        icon={facet.icon}
+        label={facet.label}
+        reason={facet.lockedReason}
+      />
+    );
+  }
 
   // 🎨 Markup
   return (

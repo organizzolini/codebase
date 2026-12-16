@@ -63,11 +63,18 @@ describe(useGroupStrip, () => {
     });
 
     expect(result.current).toStrictEqual({
-      facets: [expect.objectContaining({ label: "Tags" })],
+      facets: [
+        expect.objectContaining({ label: "Tags" }),
+        expect.objectContaining({
+          label: "Month",
+          lockedReason: "Set by the Timeline layout",
+        }),
+        expect.objectContaining({ label: "Day" }),
+      ],
       hint: undefined,
       icon: expect.anything(),
       menu: expect.objectContaining({ verb: "Group" }),
-      names: ["Tags"],
+      names: ["Tags", "Month", "Day"],
       title: "Group",
     });
   });
@@ -94,8 +101,11 @@ describe(useGroupStrip, () => {
   it("offers no Collapse all while no group is loaded", async () => {
     const result = await renderStrip([{ field: "tag:type" }], "month");
 
-    expect(result.facets[0]?.ellipsis?.onCollapseAll).toBeUndefined();
-    expect(result.facets[0]?.ellipsis?.onExpandAll).toBeUndefined();
+    const type = result.facets.find((item) => item.label === "Type");
+
+    expect(type?.ellipsis).toBeDefined();
+    expect(type?.ellipsis?.onCollapseAll).toBeUndefined();
+    expect(type?.ellipsis?.onExpandAll).toBeUndefined();
   });
 
   it("hands the strip's fold to each facet's ellipsis", async () => {
@@ -139,13 +149,13 @@ describe(useGroupStrip, () => {
     const month = await renderStrip(group, "month");
     const table = await renderStrip(group, "table");
 
-    expect(month.names).toStrictEqual(["Type"]);
+    expect(month.names).toStrictEqual(["Month", "Week", "Day", "Type"]);
     expect(table.names).toStrictEqual(["Start / Year", "Type"]);
   });
 
   it("reads as the default where the link names only groups the layout does not offer", async () => {
     const result = await renderStrip([{ field: "year" }], "month");
 
-    expect(result.names).toStrictEqual(["Tags"]);
+    expect(result.names).toStrictEqual(["Month", "Week", "Day", "Tags"]);
   });
 });
