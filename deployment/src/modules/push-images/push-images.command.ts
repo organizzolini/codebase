@@ -7,15 +7,15 @@ import { describeError } from "@codebase/processes";
 import { PushImagesService } from "./push-images.service";
 
 /**
- * Pushes the images the registry lacks, then writes each project's version as
+ * Pushes the images not yet released, then writes each project's version as
  * the image tag in its Helm values, before the codebase release commits them.
  *
- * `DRY_RUN=1` pushes and writes nothing. Exits with the push's code, or 1 on
- * any other failure.
+ * Steps aside when `main` moved. `DRY_RUN=1` pushes and writes nothing. Exits
+ * with the push's code, or 1 on any other failure.
  */
 @Command({
   description:
-    "Push the images the registry lacks, then write each project's version as the image tag in its Helm values file",
+    "Push the images not yet released, then write each project's version as the image tag in its Helm values file",
   name: "push-images",
 })
 @Injectable()

@@ -308,8 +308,9 @@ jobs:
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
 
-      # Pushes each image whose version the registry lacks, then writes each project's
-      # version into its Helm values, uncommitted. It runs before 🔖 Tag Codebase so no
+      # Pushes each image whose version has no release tag or is missing from the registry,
+      # unless `main` has moved, then writes each project's version into its Helm values,
+      # uncommitted. It runs before 🔖 Tag Codebase so no
       # release commit names a missing image, and images no longer wait for a codebase release.
       - name: 🐳 Push Images
         id: push-images
