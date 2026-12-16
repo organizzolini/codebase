@@ -23,12 +23,13 @@ import {
 } from "./run.constants";
 
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
-import type { MapRun, PathRun, RunRejection } from "./run.types";
+import type { MapRun, PathRun } from "./run.types";
 import type {
   CodependixRunMode,
   MapCommandOptions,
   PathCommandOptions,
   RunMode,
+  RunRejection,
 } from "@codependix/interface";
 import type {
   BoundaryReportArguments,
@@ -38,10 +39,8 @@ import type {
 /**
  * The whole run behind `codependix map` and `codependix path`.
  *
- * Takes the working directory as an argument, never logs, and hands its host what it found.
- * A user refusal comes back as a `rejection`, never a throw; only a fault in the tool throws or
- * lands in `failure`. A refusal raised before any run starts, such as the commander `--config`
- * parser's, stays the host's.
+ * Takes the working directory, never logs, and hands its host what it found. A refusal while
+ * resolving the run is returned as a `rejection`; a tool fault throws or lands in `failure`.
  */
 @Injectable()
 export class RunService {
@@ -146,10 +145,7 @@ export class RunService {
     });
   }
 
-  /**
-   * Reads a thrown user refusal as a rejection, or nothing for a fault in the tool. An
-   * `InputError` is a command-line mistake; the rest come from the configuration file or paths.
-   */
+  /** Reads a thrown refusal as a rejection, or nothing for a tool fault. */
   private readRejection(error: unknown): RunRejection | undefined {
     if (error instanceof InputError) {
       return { kind: "command-line", reasons: [error.message] };
@@ -228,11 +224,7 @@ export class RunService {
     };
   }
 
-  /**
-   * Runs whatever the command line asked for: exports, boundaries, or both. A user refusal is
-   * the `rejection`; a fault in the tool lands in `failure`, beside what ran before it, so the
-   * host reports both.
-   */
+  /** Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`. */
   async mapWorkspace(
     options: MapCommandOptions,
     workingDirectory: string,
