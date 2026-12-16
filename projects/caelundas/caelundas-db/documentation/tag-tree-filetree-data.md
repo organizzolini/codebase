@@ -1,4 +1,4 @@
-[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Sign](#sign) · [Daily](#daily-eclipse) · [Eclipse](#daily-eclipse) · [Body](#body) · [Temporality](#temporality-lunar) · [Lunar](#temporality-lunar)
+[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Eclipse](#eclipse) · [Sign](#sign) · [Daily](#daily) · [Body](#body) · [Temporality](#temporality-lunar) · [Lunar](#temporality-lunar)
 
 ## Aspect
 
@@ -32,6 +32,8 @@ Aspect [shapes] — Angles between bodies, and the patterns they form.
 │   ├── Quadruple [square] — Patterns of four bodies.
 │   │   ├── Grand Cross [square] — Four bodies in squares and oppositions: a tense cross. (also under Harmonic 4, Hard)
 │   │   └── Kite [square] — A grand trine with a fourth body opposite one of its points. (also under Soft, Harmonic 6)
+│   ├── Quintuple [pentagon] — Patterns of five bodies.
+│   │   └── Pentagram [pentagon] — Five bodies in a star of quintile and biquintile aspects. (also under Harmonic 5, Soft)
 │   ├── Sextuple [hexagon] — Patterns of six bodies.
 │   │   └── Hexagram [hexagon] — Six bodies in two interlocking grand trines, the Star of David. (also under Soft, Harmonic 6)
 │   ├── Stellium [sparkles] — Bodies bunched together, counted by how many. (also under Neutral, Harmonic 1)
@@ -77,7 +79,9 @@ Aspect [shapes] — Angles between bodies, and the patterns they form.
 │   ├── Harmonic 8 [audio-waveform] — The aspects of the 8th harmonic: the semisquare and sesquiquadrate, a circle in eighths.
 │   └── Harmonic 9 [audio-waveform] — The aspects of the 9th harmonic: the novile, a circle in ninths.
 └── Phase [hourglass] — Whether an aspect is the moment it is exact.
-    └── Exact [circle-dot] — The moment the aspect is exact.
+    ├── Exact [circle-dot] — The moment the aspect is exact.
+    ├── Forming [arrow-down-left] — The moment the aspect enters orb.
+    └── Dissolving [arrow-up-right] — The moment the aspect leaves orb.
 ```
 
 ## Yearly
@@ -140,63 +144,84 @@ Yearly [sun] — The Sun's year.
 Planetary [orbit] — The planets' own cycles.
 ├── Direction [compass] — A planet's apparent direction against the stars.
 │   ├── Retrograde [rotate-ccw] — The span a planet moves backward.
-│   └── Prograde [rotate-cw] — The span a planet moves forward.
-├── Synodic [refresh-cw] — The phases of Mercury, Venus and Mars in their cycles with the Sun.
-│   ├── Mercurian [refresh-cw] — Mercury's cycle of visibility with the Sun.
-│   │   ├── Eastern Elongation [refresh-cw] — The planet stands farthest east of the Sun.
-│   │   ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
-│   │   ├── Evening Rise [sunrise] — The planet rises in the evening.
-│   │   ├── Evening Set [sunset] — The planet sets in the evening.
-│   │   ├── Evening Visibility [refresh-cw] — The span the planet is seen in the evening.
-│   │   ├── Evening Widening [unfold-horizontal] — The span from rise to greatest elongation, as the planet widens from the Sun.
-│   │   ├── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
-│   │   ├── Morning Rise [sunrise] — The planet rises in the morning.
-│   │   ├── Morning Set [sunset] — The planet sets in the morning.
-│   │   ├── Morning Visibility [refresh-cw] — The span the planet is seen in the morning.
-│   │   ├── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
-│   │   ├── Western Brightest [refresh-cw] — The planet shines brightest in the morning sky.
-│   │   └── Western Elongation [refresh-cw] — The planet stands farthest west of the Sun.
-│   ├── Venusian [refresh-cw] — Venus's cycle of visibility with the Sun.
-│   │   ├── Eastern Brightest [refresh-cw] — The planet shines brightest in the evening sky.
-│   │   ├── Eastern Elongation [refresh-cw] — The planet stands farthest east of the Sun.
-│   │   ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
-│   │   ├── Evening Rise [sunrise] — The planet rises in the evening.
-│   │   ├── Evening Set [sunset] — The planet sets in the evening.
-│   │   ├── Evening Visibility [refresh-cw] — The span the planet is seen in the evening.
-│   │   ├── Evening Widening [unfold-horizontal] — The span from rise to greatest elongation, as the planet widens from the Sun.
-│   │   ├── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
-│   │   ├── Morning Rise [sunrise] — The planet rises in the morning.
-│   │   ├── Morning Visibility [refresh-cw] — The span the planet is seen in the morning.
-│   │   ├── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
-│   │   └── Western Brightest [refresh-cw] — The planet shines brightest in the morning sky.
-│   └── Martian [refresh-cw] — Mars's cycle of visibility with the Sun.
-│       ├── Morning Rise [sunrise] — The planet rises in the morning.
-│       └── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
-└── Synodic Stage [milestone] — A planet's stage in its cycle with the Sun.
-    ├── Mercury [milestone] — Mercury's stages in its cycle with the Sun.
-    │   ├── Brightest [milestone] — The planet shines at its brightest.
-    │   ├── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
-    │   ├── Conjunction [milestone] — The planet lines up with the Sun.
-    │   ├── Elongation [milestone] — The planet stands farthest from the Sun.
-    │   ├── Rise and set [milestone] — The planet rises or sets with the Sun's light.
-    │   ├── Visibility [milestone] — The span the planet is seen at one end of the day.
-    │   └── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
-    ├── Venus [milestone] — Venus's stages in its cycle with the Sun.
-    │   ├── Brightest [milestone] — The planet shines at its brightest.
-    │   ├── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
-    │   ├── Conjunction [milestone] — The planet lines up with the Sun.
-    │   ├── Elongation [milestone] — The planet stands farthest from the Sun.
-    │   ├── Rise and set [milestone] — The planet rises or sets with the Sun's light.
-    │   ├── Visibility [milestone] — The span the planet is seen at one end of the day.
-    │   └── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
-    └── Mars [milestone] — Mars's stages in its cycle with the Sun.
-        ├── Brightest [milestone] — The planet shines at its brightest.
-        ├── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
-        ├── Conjunction [milestone] — The planet lines up with the Sun.
-        ├── Opposition [milestone] — The planet is opposite the Sun.
-        ├── Rise and set [milestone] — The planet rises or sets with the Sun's light.
-        ├── Visibility [milestone] — The span the planet is seen at one end of the day.
-        └── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
+│   ├── Prograde [rotate-cw] — The span a planet moves forward.
+│   └── Station [circle-dot] — The instant a planet turns from one direction to the other.
+│       ├── Retrograde [rotate-ccw] — The planet turns to move backward.
+│       └── Prograde [rotate-cw] — The planet turns to move forward.
+└── Synodic [refresh-cw] — The phases of Mercury, Venus and Mars in their cycles with the Sun.
+    ├── Mercurian [refresh-cw] — Mercury's cycle of visibility with the Sun.
+    │   ├── Rise and set [sun-moon] — The planet rises or sets with the Sun's light.
+    │   │   ├── Evening Rise [sunrise] — The planet rises in the evening.
+    │   │   ├── Evening Set [sunset] — The planet sets in the evening.
+    │   │   ├── Morning Rise [sunrise] — The planet rises in the morning.
+    │   │   └── Morning Set [sunset] — The planet sets in the morning.
+    │   ├── Visibility [eye] — The span the planet is seen at one end of the day.
+    │   │   ├── Evening Visibility [eye] — The span the planet is seen in the evening.
+    │   │   └── Morning Visibility [eye] — The span the planet is seen in the morning.
+    │   ├── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
+    │   │   ├── Evening Widening [unfold-horizontal] — The span from rise to greatest elongation, as the planet widens from the Sun.
+    │   │   └── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
+    │   ├── Elongation [move-horizontal] — The planet stands farthest from the Sun.
+    │   │   ├── Eastern Elongation [move-horizontal] — The planet stands farthest east of the Sun.
+    │   │   └── Western Elongation [move-horizontal] — The planet stands farthest west of the Sun.
+    │   ├── Brightest [sparkles] — The planet shines at its brightest.
+    │   │   ├── Eastern Brightest [sparkles] — The planet shines brightest in the evening sky.
+    │   │   └── Western Brightest [sparkles] — The planet shines brightest in the morning sky.
+    │   └── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
+    │       ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
+    │       └── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
+    ├── Venusian [refresh-cw] — Venus's cycle of visibility with the Sun.
+    │   ├── Rise and set [sun-moon] — The planet rises or sets with the Sun's light.
+    │   │   ├── Evening Rise [sunrise] — The planet rises in the evening.
+    │   │   ├── Evening Set [sunset] — The planet sets in the evening.
+    │   │   ├── Morning Rise [sunrise] — The planet rises in the morning.
+    │   │   └── Morning Set [sunset] — The planet sets in the morning.
+    │   ├── Visibility [eye] — The span the planet is seen at one end of the day.
+    │   │   ├── Evening Visibility [eye] — The span the planet is seen in the evening.
+    │   │   └── Morning Visibility [eye] — The span the planet is seen in the morning.
+    │   ├── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
+    │   │   ├── Evening Widening [unfold-horizontal] — The span from rise to greatest elongation, as the planet widens from the Sun.
+    │   │   └── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
+    │   ├── Elongation [move-horizontal] — The planet stands farthest from the Sun.
+    │   │   ├── Eastern Elongation [move-horizontal] — The planet stands farthest east of the Sun.
+    │   │   └── Western Elongation [move-horizontal] — The planet stands farthest west of the Sun.
+    │   ├── Brightest [sparkles] — The planet shines at its brightest.
+    │   │   ├── Eastern Brightest [sparkles] — The planet shines brightest in the evening sky.
+    │   │   └── Western Brightest [sparkles] — The planet shines brightest in the morning sky.
+    │   └── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
+    │       ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
+    │       └── Morning Closing [fold-horizontal] — The span from greatest elongation to set, as the planet closes on the Sun.
+    └── Martian [refresh-cw] — Mars's cycle of visibility with the Sun.
+        ├── Rise and set [sun-moon] — The planet rises or sets with the Sun's light.
+        │   ├── Evening Set [sunset] — The planet sets in the evening.
+        │   └── Morning Rise [sunrise] — The planet rises in the morning.
+        ├── Widening [unfold-horizontal] — The span the planet widens from the Sun, from rise to greatest elongation or opposition.
+        │   └── Morning Widening [unfold-horizontal] — The span from rise to greatest elongation, or Mars's opposition, as the planet widens from the Sun.
+        ├── Opposition [refresh-cw] — The planet is opposite the Sun and at its nearest.
+        └── Closing [fold-horizontal] — The span the planet closes on the Sun, from greatest elongation or opposition to set.
+            └── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
+```
+
+## Eclipse
+
+```text
+Eclipse [eclipse] — Solar and lunar eclipses.
+├── Solar [sun] — The Moon covers the Sun.
+│   ├── Hybrid [sun]
+│   ├── Total [circle] — The Moon covers the whole Sun.
+│   ├── Annular [sun] — The Moon is too far to cover the Sun, leaving a ring.
+│   └── Partial [contrast] — The Moon covers only part of the Sun.
+├── Lunar [moon] — The Earth's shadow falls on the Moon.
+│   ├── Penumbral [moon]
+│   ├── Total [circle] — The whole Moon enters the Earth's shadow.
+│   └── Partial [contrast] — Only part of the Moon enters the Earth's shadow.
+├── Frame [scan] — What an eclipse is measured from.
+│   ├── Geocentric [globe] — From the Earth's center.
+│   └── Topocentric [map-pin] — From the observer's place.
+└── Phase [hourglass] — Where an eclipse is: beginning, maximum or ending.
+    ├── Beginning [circle-play] — The eclipse begins.
+    ├── Maximum [maximize] — The eclipse is at its greatest.
+    └── Ending [circle-stop] — The eclipse ends.
 ```
 
 ## Sign
@@ -245,7 +270,7 @@ Sign [star] — The signs and what they imply.
     └── Peregrine [compass] — The planet holds no dignity or debility in the sign.
 ```
 
-## Daily, Eclipse
+## Daily
 
 ```text
 Daily [clock] — Events that repeat every day.
@@ -272,21 +297,6 @@ Daily [clock] — Events that repeat every day.
     ├── Astronomical Dusk [sunset] — The Sun is 18° below the horizon, setting: the sky is fully dark.
     ├── Astronomical Twilight [cloud-sun] — The span between 18° and 12° below the horizon.
     └── Nautical Twilight [cloud-sun] — The span between 12° and 6° below the horizon.
-Eclipse [eclipse] — Solar and lunar eclipses.
-├── Solar [sun] — The Moon covers the Sun.
-│   ├── Total [circle] — The Moon covers the whole Sun.
-│   ├── Annular [sun] — The Moon is too far to cover the Sun, leaving a ring.
-│   └── Partial [contrast] — The Moon covers only part of the Sun.
-├── Lunar [moon] — The Earth's shadow falls on the Moon.
-│   ├── Total [circle] — The whole Moon enters the Earth's shadow.
-│   └── Partial [contrast] — Only part of the Moon enters the Earth's shadow.
-├── Frame [scan] — What an eclipse is measured from.
-│   ├── Geocentric [globe] — From the Earth's center.
-│   └── Topocentric [map-pin] — From the observer's place.
-└── Phase [hourglass] — Where an eclipse is: beginning, maximum or ending.
-    ├── Beginning [circle-play] — The eclipse begins.
-    ├── Maximum [maximize] — The eclipse is at its greatest.
-    └── Ending [circle-stop] — The eclipse ends.
 ```
 
 ## Body
@@ -329,13 +339,13 @@ Body [globe] — The bodies an event involves, grouped by class.
 ```text
 Temporality [timer] — Whether an event is an instant or progresses over time.
 ├── Perfective [zap] — An instant in time.
+│   └── Boundary [ban] — A moment a span starts or ends on, or a station. Stored, but left out of the built-in views.
 └── Progressive [hourglass] — Progressing over a duration of time; its tags say how long, by the largest unit it reaches.
     ├── Minutes [timer] — A minute to under an hour.
     ├── Hours [clock] — An hour to under a day.
     ├── Days [sun] — A day to under a week.
     ├── Weeks [calendar-days] — A week to under thirty days.
     ├── Months [calendar-range] — Thirty days to under ninety-one.
-    ├── Quarters [calendar-clock] — Ninety-one days to under a year of 365.
     ├── Years [calendar] — A year of 365 days to under ten years.
     ├── Decades [history] — Ten years to under a hundred.
     └── Centuries [landmark] — A hundred years or more.
