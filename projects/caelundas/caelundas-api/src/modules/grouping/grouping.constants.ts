@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 
-import type { CoveredPeriod, EventGroupLevel } from "./grouping.types";
+import type { EventGroupLevel } from "./grouping.types";
 
 // 🔐 Private Constants
 
@@ -20,16 +20,11 @@ export const DEFAULT_GROUP_LABEL = "Tags";
 /** The prefix that makes a derived field read an event's end, not its start. */
 export const END_FIELD_PREFIX = "end-";
 
-/** The prefix of a field that puts an event in every period it covers. */
+/** The prefix of the fields that group by every period covered. */
 export const DURING_FIELD_PREFIX = "during-";
 
-/** The periods a During field covers, each a key per period. */
-export const COVERED_PERIODS: readonly CoveredPeriod[] = [
-  "day",
-  "month",
-  "week",
-  "year",
-];
+/** The periods a During field groups by, one key each. */
+export const COVERED_PERIODS = ["day", "month", "week", "year"] as const;
 
 /** Milliseconds in a day, for stepping through local days in UTC. */
 export const MILLISECONDS_PER_DAY = 86_400_000;

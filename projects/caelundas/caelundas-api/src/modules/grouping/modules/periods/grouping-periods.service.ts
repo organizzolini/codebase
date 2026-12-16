@@ -27,82 +27,86 @@ export class GroupingPeriodsService {
   // 🔏 Private Methods
 
   /**
-   * The day a period's key begins on, the key itself for a day or week.
+   * The day a period's key begins on: the key itself for a day or week.
    */
   private dayOfKey(period: CoveredPeriod, key: string): string {
-    return {
-      day: key,
-      month: `${key}-01`,
-      week: key,
-      year: `${key}-01-01`,
-    }[period];
+    if (period === "month") {
+      return `${key}-01`;
+    }
+
+    if (period === "year") {
+      return `${key}-01-01`;
+    }
+
+    return key;
   }
 
   /**
    * The key a period beginning on a day is named by.
    */
   private keyOf(period: CoveredPeriod, start: string): string {
-    return {
-      day: start,
-      month: start.slice(0, 7),
-      week: start,
-      year: start.slice(0, 4),
-    }[period];
+    if (period === "month") {
+      return start.slice(0, 7);
+    }
+
+    if (period === "year") {
+      return start.slice(0, 4);
+    }
+
+    return start;
   }
 
   /**
    * The first day of the period after the one beginning on a day.
    */
   private nextStart(period: CoveredPeriod, start: string): string {
-    const year = Number(start.slice(0, 4));
-    const month = Number(start.slice(5, 7));
-
-    return {
-      day: this.writeDay(this.readDay(start) + MILLISECONDS_PER_DAY),
-      month: this.writeDay(Date.UTC(year, month, 1)),
-      week: this.writeDay(
-        this.readDay(start) + DAYS_PER_WEEK * MILLISECONDS_PER_DAY,
-      ),
-      year: this.writeDay(Date.UTC(year + 1, 0, 1)),
-    }[period];
-  }
-
-  /**
-   * The period a During field names, or null for any other field.
-   */
-  private periodOf(field: string): CoveredPeriod | null {
-    if (!field.startsWith(DURING_FIELD_PREFIX)) {
-      return null;
+    if (period === "month") {
+      return this.writeDay(
+        Date.UTC(Number(start.slice(0, 4)), Number(start.slice(5, 7)), 1),
+      );
     }
 
-    const name = field.slice(DURING_FIELD_PREFIX.length);
+    if (period === "year") {
+      return this.writeDay(Date.UTC(Number(start.slice(0, 4)) + 1, 0, 1));
+    }
 
-    return COVERED_PERIODS.find((period) => period === name) ?? null;
+    const step = period === "week" ? DAYS_PER_WEEK : 1;
+
+    return this.writeDay(this.readDay(start) + step * MILLISECONDS_PER_DAY);
   }
 
   /**
-   * The UTC midnight a YYYY-MM-DD day begins at.
+   * The UTC midnight a YYYY-MM-DD day begins at, or NaN for a malformed day.
    */
   private readDay(day: string): number {
     return Date.parse(`${day}T00:00:00Z`);
   }
 
   /**
-   * The first day of the period a day falls in, as YYYY-MM-DD.
+   * The first day of the period a day falls in.
    */
   private startOf(period: CoveredPeriod, day: string): string {
-    const weekday = new Date(this.readDay(day)).getUTCDay();
+    if (period === "month") {
+      return `${day.slice(0, 7)}-01`;
+    }
 
-    return {
-      day,
-      month: `${day.slice(0, 7)}-01`,
-      week: this.writeDay(this.readDay(day) - weekday * MILLISECONDS_PER_DAY),
-      year: `${day.slice(0, 4)}-01-01`,
-    }[period];
+    if (period === "year") {
+      return `${day.slice(0, 4)}-01-01`;
+    }
+
+    if (period === "week") {
+      const instant = this.readDay(day);
+
+      return this.writeDay(
+        instant - new Date(instant).getUTCDay() * MILLISECONDS_PER_DAY,
+      );
+    }
+
+    return day;
   }
 
   /**
-   * The YYYY-MM-DD day a UTC midnight begins, from its instant.
+   * The YYYY-MM-DD day a UTC midnight begins.
    */
   private writeDay(instant: number): string {
     return new Date(instant).toISOString().slice(0, 10);
@@ -129,8 +133,21 @@ export class GroupingPeriodsService {
   }
 
   /**
+   * The period a During field groups by, or null for any other field.
+   */
+  public periodOf(field: string): CoveredPeriod | null {
+    if (!field.startsWith(DURING_FIELD_PREFIX)) {
+      return null;
+    }
+
+    const name = field.slice(DURING_FIELD_PREFIX.length);
+
+    return COVERED_PERIODS.find((period) => period === name) ?? null;
+  }
+
+  /**
    * The first and last local day a During key stands for, or null for a field
-   * that is not a During field.
+   * that is not a During field or a key that is no period of its kind.
    */
   public toDays(field: string, key: string): DateRange | null {
     const period = this.periodOf(field);
@@ -139,11 +156,24 @@ export class GroupingPeriodsService {
       return null;
     }
 
-    const first = this.startOf(period, this.dayOfKey(period, key));
-    const last = this.writeDay(
-      this.readDay(this.nextStart(period, first)) - MILLISECONDS_PER_DAY,
-    );
+    const day = this.dayOfKey(period, key);
+    const instant = this.readDay(day);
 
-    return [first, last];
+    if (!Number.isFinite(instant) || this.writeDay(instant) !== day) {
+      return null;
+    }
+
+    const start = this.startOf(period, day);
+
+    if (this.keyOf(period, start) !== key) {
+      return null;
+    }
+
+    return [
+      start,
+      this.writeDay(
+        this.readDay(this.nextStart(period, start)) - MILLISECONDS_PER_DAY,
+      ),
+    ];
   }
 }

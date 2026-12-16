@@ -11,8 +11,10 @@ export interface CellReader {
   index: TagIndex;
 }
 
-/** A period a During field puts an event in: each day, week, month or year it covers. */
-export type CoveredPeriod = "day" | "month" | "week" | "year";
+import type { COVERED_PERIODS } from "./grouping.constants";
+
+/** A period a During field groups by. */
+export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
 
 /** How many events of a group fall on one local day. */
 export interface DayCount {

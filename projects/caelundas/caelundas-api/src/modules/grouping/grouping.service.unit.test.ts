@@ -303,14 +303,47 @@ describe(GroupingService, () => {
       ]);
     });
 
-    it("lists the same days the day counts do for an event ending at midnight", async () => {
+    it("keeps During keys up to the last date asked for", async () => {
       expect.hasAssertions();
 
       const subject = event({
-        end: new Date("2026-04-03T04:00:00.000Z"),
         endLocalDay: "2026-04-03",
         startLocalDay: "2026-03-30",
-        timezone: "America/New_York",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-03-31", "2026-04-01"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]?.map(({ key }) => key)).toStrictEqual([
+        "2026-03-31",
+        "2026-04-01",
+      ]);
+    });
+
+    it("answers no During keys for an event wholly outside the dates", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
+      });
+
+      service.annotate([subject], [level("during-day")], {
+        dates: ["2026-05-01", "2026-05-31"],
+        index: await INDEX,
+      });
+
+      expect(subject.groups[0]).toStrictEqual([]);
+    });
+
+    it("lists the same days the day counts do, the end day included", async () => {
+      expect.hasAssertions();
+
+      const subject = event({
+        endLocalDay: "2026-04-03",
+        startLocalDay: "2026-03-30",
       });
       const days = [
         "2026-03-30",

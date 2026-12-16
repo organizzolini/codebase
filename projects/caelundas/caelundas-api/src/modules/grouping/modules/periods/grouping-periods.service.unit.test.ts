@@ -88,5 +88,57 @@ describe(GroupingPeriodsService, () => {
       ]);
       expect(service.toDays("month", "2026-02")).toBeNull();
     });
+
+    it("reads a leap day as the last day of February", () => {
+      expect.hasAssertions();
+
+      expect(service.toDays("during-month", "2028-02")).toStrictEqual([
+        "2028-02-01",
+        "2028-02-29",
+      ]);
+    });
+
+    it.each(["abc", "2026-2", "2026-13", "2026-02-01"])(
+      "answers null for the malformed month key %s",
+      (key) => {
+        expect.hasAssertions();
+
+        expect(service.toDays("during-month", key)).toBeNull();
+      },
+    );
+
+    it.each(["abc", "2026-02-30"])(
+      "answers null for the malformed day key %s",
+      (key) => {
+        expect.hasAssertions();
+
+        expect(service.toDays("during-day", key)).toBeNull();
+      },
+    );
+
+    it.each(["2026-03-30", "2026-02-31"])(
+      "answers null for the week key %s, which is no Sunday",
+      (key) => {
+        expect.hasAssertions();
+
+        expect(service.toDays("during-week", key)).toBeNull();
+      },
+    );
+
+    it("answers null for a year key that is not a year", () => {
+      expect.hasAssertions();
+
+      expect(service.toDays("during-year", "abc")).toBeNull();
+    });
+  });
+
+  describe("periodOf", () => {
+    it("reads the period a During field names, and none for any other", () => {
+      expect.hasAssertions();
+
+      expect(service.periodOf("during-week")).toBe("week");
+      expect(service.periodOf("during-hour")).toBeNull();
+      expect(service.periodOf("week")).toBeNull();
+    });
   });
 });

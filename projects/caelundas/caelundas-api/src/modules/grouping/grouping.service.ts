@@ -6,8 +6,6 @@ import { NaturalOrderService } from "../tags/modules/natural-order/natural-order
 
 import {
   CALENDAR_GROUP_IDS,
-  COVERED_PERIODS,
-  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   TAG_PREFIX,
@@ -101,11 +99,9 @@ export class GroupingService {
       return [];
     }
 
-    const during = COVERED_PERIODS.find(
-      (period) => id === `${DURING_FIELD_PREFIX}${period}`,
-    );
+    const during = this.periodsService.periodOf(id);
 
-    if (during !== undefined) {
+    if (during !== null) {
       return this.periodsService
         .listKeys(during, this.coveredDays(event, dates))
         .map((key) => ({ key, label: null, path: null, rank: null }));
