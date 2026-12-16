@@ -619,7 +619,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   class), or with `leaves` to the leaf tags beneath those it lists (Aspects: each
   kind, then each pattern), a level that finds none of its tags being left out,
   and `sort` by its tag order. The date, layout and display are untouched, and the
-  facet reads Custom once the three stop matching one view.
+  facet reads Custom once the three stop matching one view. A link with none of
+  `filter`, `group` and `sort` opens on Signs (`OPENING_VIEW_ID`): once the facets
+  hold its tags, `useViewQuery` writes its three in place of the link's entry, so
+  the first load still reads the API's Highlights filter before Signs replaces it.
 - A tag field's value button opens the same tree as the
   Filter menu, scoped to that field. Picking a parent selects that tag alone,
   not its descendants; a branch's ellipsis can pick its children, descendants,

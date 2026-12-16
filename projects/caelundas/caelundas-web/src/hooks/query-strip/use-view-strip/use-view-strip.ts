@@ -8,6 +8,7 @@ import { toUrlSorts } from "../../../components/querying/query-bar/components/qu
 import {
   CUSTOM_ID,
   CUSTOM_VIEW_ICON,
+  OPENING_VIEW_ID,
   SEARCH_PLACEHOLDER,
   TITLE,
   VIEWS,
@@ -18,7 +19,11 @@ import { useGroupQuery } from "../../query/use-group-query/use-group-query";
 import { useSortQuery } from "../../query/use-sort-query/use-sort-query";
 import { useViewQuery } from "../../query/use-view-query/use-view-query";
 
-import { listPickedTagIds, toViewFilter } from "./use-view-strip.utilities";
+import {
+  getViewSelection,
+  listPickedTagIds,
+  toViewFilter,
+} from "./use-view-strip.utilities";
 
 import type { QueryMenuModel } from "../../../components/controls/query-strip/query-strip.types";
 import type {
@@ -57,7 +62,7 @@ export function useViewStrip(
   const { effectiveFilter = EMPTY_EVENT_FILTER, facets } = properties;
 
   // 🪝 Hooks
-  const views = resolveViews(facets);
+  const { opening, views } = resolveViews(facets);
   const { isDefault: isDefaultFilter, value: filter } = useFilterQuery({
     effectiveFilter,
   });
@@ -65,7 +70,8 @@ export function useViewStrip(
   const { isDefault, value: grouping } = useGroupQuery(facets, {
     effectiveFilter,
   });
-  const { onChange: handleViewSelect } = useViewQuery();
+  // A link with no filter, group or sort opens on this view, once the data has it.
+  const { onChange: handleViewSelect } = useViewQuery(opening);
 
   // 🏗 Setup
   const activeId = findActiveViewId(
@@ -209,20 +215,6 @@ function findTag(
   for (const value of facet.values) {
     if (value.path === path) {
       return value;
-    }
-  }
-
-  return undefined;
-}
-
-/** What a view writes to the link, or nothing for a view the data lacks. */
-function getViewSelection(
-  views: readonly ViewMatch[],
-  id: string | undefined,
-): undefined | ViewSelection {
-  for (const view of views) {
-    if (view.id === id) {
-      return { filter: view.filter, group: view.group, sort: view.sort };
     }
   }
 
@@ -447,15 +439,19 @@ function resolveSort(
   return sort.length === 0 ? undefined : sort;
 }
 
-/** The views the data can show, in menu order, leaving out any whose tags it lacks. */
-function resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] {
+/** The views the data can show, in menu order, leaving out any whose tags it lacks, and the opening one among them. */
+function resolveViews(facets: readonly FacetFieldsFragment[]): {
+  opening: undefined | ViewMatch;
+  views: ViewMatch[];
+} {
   const views: ViewMatch[] = [];
+  let opening: undefined | ViewMatch;
 
   for (const definition of VIEWS) {
     const rules = resolveRules(definition, facets);
 
     if (definition.filter.length === 0 || rules.length > 0) {
-      views.push({
+      const view: ViewMatch = {
         description: definition.description,
         filter: toViewFilter(
           definition.id,
@@ -467,11 +463,14 @@ function resolveViews(facets: readonly FacetFieldsFragment[]): ViewMatch[] {
         id: definition.id,
         name: definition.name,
         sort: resolveSort(definition, facets),
-      });
+      };
+
+      views.push(view);
+      opening = definition.id === OPENING_VIEW_ID ? view : opening;
     }
   }
 
-  return views;
+  return { opening, views };
 }
 
 /** The link's filter, group and sort as a view writes them: the opening filter for none, no group for the default. */

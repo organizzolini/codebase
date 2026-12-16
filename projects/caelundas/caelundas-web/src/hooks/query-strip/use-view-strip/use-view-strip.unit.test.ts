@@ -81,19 +81,45 @@ interface PickedView {
   sort: ReturnType<RenderedSearch["getSearch"]>["sort"];
 }
 
+const COUNT_SORT = [{ direction: "desc", key: "count" }];
+
+const SIGN_FACETS: FacetFieldsFragment[] = [
+  facet({
+    id: "sign",
+    name: "Sign",
+    values: [
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "full",
+        name: "Full",
+        path: "Transit / Full",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "aries",
+        name: "Aries",
+        path: "Zodiac / Aries",
+      }),
+    ],
+  }),
+];
+
 /**
  * The views the hook offers over some facets, each as the link it writes when picked.
  */
 async function viewsOf(
   facets: readonly FacetFieldsFragment[],
 ): Promise<PickedView[]> {
-  const { wrapper } = await createSearchWrapper({});
+  // A sort keeps each link off the opening view, so only the pick writes it.
+  const { wrapper } = await createSearchWrapper({ sort: COUNT_SORT });
   const { result } = renderHook(() => useViewStrip({ facets }), { wrapper });
   const ids = result.current.menu.items.map((item) => item.value);
   const views: PickedView[] = [];
 
   for (const id of ids) {
-    const picked = await createSearchWrapper({});
+    const picked = await createSearchWrapper({ sort: COUNT_SORT });
     const { result: strip } = renderHook(() => useViewStrip({ facets }), {
       wrapper: picked.wrapper,
     });
@@ -245,6 +271,41 @@ describe(useViewStrip, () => {
     result.current.menu.onValueChange(["narnia"]);
 
     expect(getSearch()).toStrictEqual(before);
+  });
+
+  it("opens a link with no filter, group or sort on Signs, in place of its entry", async () => {
+    const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper(
+      {},
+    );
+    const before = getHistoryLength();
+
+    renderHook(() => useViewStrip({ facets: SIGN_FACETS }), { wrapper });
+
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([
+        { field: "tag:sign", tags: ["aries"] },
+      ]);
+    });
+
+    expect(getSearch().sort).toStrictEqual([
+      { direction: "asc", key: "tag", tag: "tag:sign" },
+    ]);
+    expect(getHistoryLength()).toBe(before);
+  });
+
+  it("leaves a link that names a filter as it is", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper({
+      filter: EMPTY_EVENT_FILTER,
+    });
+    const { result } = renderHook(() => useViewStrip({ facets: SIGN_FACETS }), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.facets[0]?.label).toBe("All Events");
+    });
+
+    expect(getSearch().group).toBeUndefined();
   });
 
   describe("the views the data can show", () => {

@@ -6,7 +6,25 @@ import type {
   EventFilterNode,
   EventFilterQuery,
 } from "../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
-import type { ViewLevelReference } from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
+import type {
+  ViewLevelReference,
+  ViewMatch,
+  ViewSelection,
+} from "../../../components/querying/query-bar/components/view-strip/view-strip.types";
+
+/** What a view writes to the link, or nothing for a view the data lacks. */
+export function getViewSelection(
+  views: readonly ViewMatch[],
+  id: string | undefined,
+): undefined | ViewSelection {
+  for (const view of views) {
+    if (view.id === id) {
+      return { filter: view.filter, group: view.group, sort: view.sort };
+    }
+  }
+
+  return undefined;
+}
 
 /** The ids a group level picks, in path order: each path's tag, or with `leaves` the leaf tags beneath it, once each. */
 export function listPickedTagIds(

@@ -95,6 +95,9 @@ export const ALL_EVENTS_ID = "all-events";
 
 export const CUSTOM_ID = "custom";
 
+/** The view a link with no filter, group or sort opens on. */
+export const OPENING_VIEW_ID = "signs";
+
 /** The icon of the facet while the link matches no view. */
 export const CUSTOM_VIEW_ICON = "pencil-ruler";
 
