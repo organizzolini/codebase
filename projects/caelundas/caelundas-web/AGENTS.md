@@ -445,7 +445,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **Groups load one level at a time.** `useGroupLevels` (`src/components/layout-groups-provider/hooks/use-group-levels/`)
   reads the API's `eventGroupPages` for the top level and the children of each open group, keeps
   each level by its parent id, and reads `eventPage` with a `parent` for an open leaf's events; it
-  sends no whole-tree request (`eventGroups` is gone from the web's operations). Nothing is open
+  sends no whole-tree request (the API has none). Nothing is open
   at first: the open ids live in `LayoutGroupsContext`, written to the link's `open` and shared by every
   layout (`useLayoutOpen`, whose `read` names the groups to read, with no place), and `useLayoutSync` registers the groups drawn, answers Expand all with one read of
   every level beneath the top, and hands the top level's page to the page strip. A failed read is

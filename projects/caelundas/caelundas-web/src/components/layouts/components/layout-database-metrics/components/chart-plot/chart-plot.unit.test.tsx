@@ -18,7 +18,7 @@ vi.mock("@codebase/presentation", async () => {
   const sizing =
     await import("../../../../../../../testing/metrics/chart-size");
 
-  return sizing.mockChartContainer({
+  return sizing.mockChartTooltip({
     active: true,
     label: "/0:alpha",
     payload: [{ name: "0", value: 4 }],

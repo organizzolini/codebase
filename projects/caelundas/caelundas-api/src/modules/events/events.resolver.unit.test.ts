@@ -30,10 +30,7 @@ import { SortingService } from "./modules/sorting/sorting.service";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
-import type {
-  EventGroupNodeEntity,
-  EventsDatasetEntity,
-} from "./events.entities";
+import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -58,10 +55,6 @@ const describeDataset =
 const findFacets =
   vi.fn<
     (...parameters: unknown[]) => Promise<GraphQLData<EventFacetEntity>[]>
-  >();
-const findGroups =
-  vi.fn<
-    (...parameters: unknown[]) => Promise<GraphQLData<EventGroupNodeEntity>[]>
   >();
 const orderEvents = vi.fn<(...parameters: unknown[]) => EventRecord[]>();
 const findEvents =
@@ -134,7 +127,6 @@ describe(EventsResolver, () => {
             describeDataset,
             findEvents,
             findFacets,
-            findGroups,
             orderEvents,
             orderGroups,
             readOrdered,
@@ -197,7 +189,6 @@ describe(EventsResolver, () => {
     expect.hasAssertions();
 
     await expect(resolver.events({})).rejects.toThrow(/date filter/u);
-    await expect(resolver.eventGroups({})).rejects.toThrow(/date filter/u);
     await expect(resolver.eventPage({})).rejects.toThrow(/date filter/u);
   });
 
@@ -410,40 +401,6 @@ describe(EventsResolver, () => {
     expect(orderEvents).toHaveBeenLastCalledWith(read, levels, index);
   });
 
-  it("answers the eventGroups query with the groups of the grouping, without the color level, in the sort's order", async () => {
-    expect.hasAssertions();
-
-    const levels = [{ direction: "asc", key: "count" }];
-    const groups = [{ id: "g" }] as GraphQLData<EventGroupNodeEntity>[];
-
-    findGroups.mockResolvedValue(groups);
-    sanitizeSort.mockReturnValueOnce(levels);
-
-    await expect(
-      resolver.eventGroups({
-        filter: DATE_FILTER,
-        grouping: {
-          colorBy: { field: "hour" },
-          levels: [{ field: "year" }],
-        },
-        sort: [{ metric: "count", sortKey: "metric" }],
-      }),
-    ).resolves.toBe(groups);
-    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
-      grouping: [{ field: "year", tags: [] }],
-      index,
-      sort: levels,
-    });
-
-    await resolver.eventGroups({ filter: DATE_FILTER });
-
-    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
-      grouping: [],
-      index,
-      sort: [],
-    });
-  });
-
   it("selects of each event what the select argument names, after the order", async () => {
     expect.hasAssertions();
 
@@ -464,29 +421,6 @@ describe(EventsResolver, () => {
       index,
     );
     expect(applySelection).toHaveBeenLastCalledWith(read, selection);
-  });
-
-  it("never lets the selection change the groups: eventGroups reads the same with or without it", async () => {
-    expect.hasAssertions();
-
-    const grouping = { levels: [{ field: "year" }] };
-    const groups = [{ id: "g" }] as GraphQLData<EventGroupNodeEntity>[];
-
-    findGroups.mockResolvedValue(groups);
-    sanitizeSelection.mockClear();
-
-    await resolver.eventGroups({ filter: DATE_FILTER, grouping });
-
-    const without = findGroups.mock.lastCall;
-
-    await resolver.eventGroups({
-      filter: DATE_FILTER,
-      grouping,
-      select: { columns: ["name"], tags: [] },
-    });
-
-    expect(findGroups.mock.lastCall).toStrictEqual(without);
-    expect(sanitizeSelection).not.toHaveBeenCalled();
   });
 
   describe("eventPage", () => {
@@ -518,7 +452,6 @@ describe(EventsResolver, () => {
       });
 
       expect(result).toStrictEqual({
-        groups: [],
         nodes: [toEvent("c")],
         pageInfo: { count: 2, limit: 2, page: 2 },
         totalCount: 3,
@@ -567,7 +500,6 @@ describe(EventsResolver, () => {
         page: { limit: 1, page: 1 },
       });
 
-      expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);
       expect(result.nodes).toStrictEqual([c]);
       expect(result).toMatchObject({
         pageInfo: { count: 2, limit: 1, page: 1 },
@@ -590,7 +522,6 @@ describe(EventsResolver, () => {
         page: { flat: true, limit: 2, page: 1 },
       });
 
-      expect(result.groups).toStrictEqual([]);
       expect(result.nodes).toStrictEqual([toEvent("a"), toEvent("b")]);
       expect(result).toMatchObject({ pageInfo: { count: 2 }, totalCount: 3 });
       expect(readOrdered.mock.lastCall?.[2]).toMatchObject({
@@ -622,7 +553,6 @@ describe(EventsResolver, () => {
       );
 
       expect(result).toStrictEqual({
-        groups: [],
         nodes: [b],
         pageInfo: { count: 2, limit: 1, page: 2 },
         totalCount: 2,

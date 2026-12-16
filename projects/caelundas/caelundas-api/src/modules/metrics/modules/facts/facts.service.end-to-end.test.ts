@@ -7,28 +7,18 @@ import {
   seedEvents,
   startEventsApplication,
 } from "../../../../../testing/events-application";
+import { measureGroups } from "../../../../../testing/metric-groups";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
+import type {
+  MeasuredGroup,
+  MeasuredValue,
+} from "../../../../../testing/metric-groups";
 
-/** One group of a response. */
-interface GroupResponse {
-  id: string;
-  key: null | string;
-  label: string;
-  values: ValueResponse[];
-}
-
-/** The `metrics` result of a response. */
+/** The whole set and the groups of one measurement. */
 interface MetricsResponse {
-  groups: GroupResponse[];
-  total: ValueResponse[];
-}
-
-/** One metric's value in a response. */
-interface ValueResponse {
-  metric: string;
-  previous: null | number;
-  value: null | number;
+  groups: MeasuredGroup[];
+  total: MeasuredValue[];
 }
 
 /** The metrics the stored measures answer, so the facts measure them. */
@@ -49,7 +39,6 @@ const QUERY = `
   query Metrics($input: MetricsInput!) {
     metrics(input: $input) {
       total { ...Values }
-      groups { id key label values { ...Values } }
     }
   }
 `;
@@ -80,14 +69,20 @@ describe("metrics facts end-to-end suite", { timeout: 60_000 }, () => {
     last: string;
     metrics: string[];
   }): Promise<MetricsResponse> {
-    const { first, last, ...rest } = input;
-    const body = await application.query(QUERY, {
-      input: { filter: dates(first, last), ...rest },
-    });
+    const { first, grouping = [], last, ...rest } = input;
+    const asked = { filter: dates(first, last), ...rest };
+    const body = await application.query(QUERY, { input: asked });
 
     expect(body.errors).toBeUndefined();
 
-    return (body.data as { metrics: MetricsResponse }).metrics;
+    const { metrics } = body.data as {
+      metrics: Pick<MetricsResponse, "total">;
+    };
+
+    return {
+      groups: await measureGroups(application, { ...asked, grouping }),
+      total: metrics.total,
+    };
   }
 
   /** The stored metrics from the facts and from the events, restricted to the stored ones. */

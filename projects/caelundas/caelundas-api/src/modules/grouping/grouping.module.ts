@@ -14,7 +14,7 @@ import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
  */
 @Module({
   controllers: [],
-  exports: [GroupableService, GroupingService],
+  exports: [GroupableService, GroupingLabelsService, GroupingService],
   imports: [TagsModule],
   providers: [
     GroupableService,

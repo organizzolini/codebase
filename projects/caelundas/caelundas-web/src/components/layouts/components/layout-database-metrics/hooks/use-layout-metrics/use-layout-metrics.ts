@@ -44,8 +44,6 @@ export function useLayoutMetrics(
   const metrics = useMetrics({
     compareToPrevious: query.compare,
     filter: withDateRule(toEventFilterInput(query.filter), read.days),
-    // The groups are read one level at a time beside it, so this read is of the whole set only.
-    grouping: null,
     metrics: read.metrics,
   });
   // The totals of the metrics shown only, the others having been read to sort by.

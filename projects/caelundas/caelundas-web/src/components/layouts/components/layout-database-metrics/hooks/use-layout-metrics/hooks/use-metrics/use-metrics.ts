@@ -30,7 +30,7 @@ export function useMetrics(input: Readonly<MetricsInput>): UseMetricsResult {
   const key = JSON.stringify(input);
   const readKey = `${key}#${String(attempt)}`;
 
-  // Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
+  // Reads a period's event metrics, with the previous period's when asked.
   const findMetrics = useCallback(
     async (metricsInput: MetricsInput): Promise<MetricsData> => {
       const { metrics } = await queryApi(MetricsDocument, {

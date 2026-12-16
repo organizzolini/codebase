@@ -1,8 +1,7 @@
 import type { Page } from "../events/modules/paging/paging.types";
 import type { EventSelection } from "../events/modules/selecting/selecting.types";
-import type { MetricGroupEntity } from "../metrics/modules/results/metric-group.entities";
+import type { MetricGroupNode } from "../metrics/modules/tree/metrics-tree.types";
 import type { TagIndex } from "../tags/tags.types";
-import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -16,7 +15,7 @@ export interface GroupPagesContext {
   depth: number;
   index: TagIndex;
   /** The metric groups by id; null when no metrics are asked for. */
-  metricGroups: null | ReadonlyMap<string, GraphQLData<MetricGroupEntity>>;
+  metricGroups: null | ReadonlyMap<string, MetricGroupNode>;
   /** The page every level but the requested one starts at, and its size. */
   page: Page;
   selection: EventSelection;

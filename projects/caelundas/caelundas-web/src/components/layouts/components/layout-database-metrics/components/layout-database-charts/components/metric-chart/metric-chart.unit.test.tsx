@@ -13,7 +13,7 @@ vi.mock("@codebase/presentation", async () => {
   const sizing =
     await import("../../../../../../../../../testing/metrics/chart-size");
 
-  return sizing.mockChartContainer();
+  return sizing.mockChartTooltip();
 });
 
 function createProperties(

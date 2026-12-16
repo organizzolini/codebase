@@ -1,13 +1,12 @@
 import { Field, ID, InputType } from "@nestjs/graphql";
 
 import { EventFilterGroupInputEntity } from "../../../filtering/modules/rules/event-filter.entities";
-import { EventGroupLevelEntity } from "../../../grouping/event-group-level.entities";
 
 // 📥 Inputs
 
 /**
  * What to measure: the events that meet a filter, whose date rule names the
- * days, grouped, and the metrics to compute for each group.
+ * days, and the metrics to compute over them.
  */
 @InputType("MetricsInput")
 export class MetricsInputEntity {
@@ -26,16 +25,9 @@ export class MetricsInputEntity {
   })
   filter?: EventFilterGroupInputEntity | null;
 
-  @Field(() => [EventGroupLevelEntity], {
-    description:
-      "The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level.",
-    nullable: true,
-  })
-  grouping?: EventGroupLevelEntity[] | null;
-
   @Field(() => [String], {
     description:
-      "The slugs of the metrics to compute for the whole set and each group, as the metricCatalog query lists them, such as duration.",
+      "The slugs of the metrics to compute, as the metricCatalog query lists them, such as duration.",
   })
   metrics!: string[];
 

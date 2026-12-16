@@ -16,7 +16,6 @@ const INPUT: MetricsInput = {
     combinator: "AND",
     rules: [{ filterOperator: "BETWEEN", path: ["date"], values: DAYS }],
   },
-  grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
   metrics: ["events"],
 };
 
@@ -73,10 +72,6 @@ describe(useMetrics, () => {
 
     expect(result.current.data?.total).toStrictEqual([
       { metric: "events", previous: null, value: 10 },
-    ]);
-    expect(result.current.data?.groups.map((group) => group.id)).toStrictEqual([
-      "/0:alpha",
-      "/0:beta",
     ]);
   });
 
@@ -138,7 +133,7 @@ describe(useMetrics, () => {
       expect(result.current.status).toBe("ready");
     });
 
-    rerender({ ...INPUT, grouping: [...(INPUT.grouping ?? [])] });
+    rerender({ ...INPUT, metrics: [...INPUT.metrics] });
 
     expect(result.current.status).toBe("ready");
     expect(api.requests.metrics).toHaveLength(1);

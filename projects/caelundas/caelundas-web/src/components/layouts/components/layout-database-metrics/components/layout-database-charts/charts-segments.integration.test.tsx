@@ -16,7 +16,7 @@ vi.mock("@codebase/presentation", async () => {
   const sizing =
     await import("../../../../../../../testing/metrics/chart-size");
 
-  return sizing.mockChartContainer();
+  return sizing.mockChartTooltip();
 });
 
 // Each test renders the strip and the chart under one provider, which a loaded

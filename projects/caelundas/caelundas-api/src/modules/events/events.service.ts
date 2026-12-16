@@ -13,7 +13,7 @@ import { DURATION, INSTANT, MILLISECONDS_PER_MINUTE } from "./events.constants";
 import { SortingService } from "./modules/sorting/sorting.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
+import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { EventsDatasetEntity } from "./events.entities";
@@ -221,31 +221,6 @@ export class EventsService {
 
     return this.tagsService.toFacets(
       this.tagsService.toFacetRows(index, this.tagsService.countEvents(events)),
-    );
-  }
-
-  /**
-   * The groups the events in a range fall in, as a tree a level each, with every level ordered by the sort; each group counts its distinct events.
-   */
-  public async findGroups(
-    range: EventsRange,
-    filter: EventFilterGroup | null | undefined,
-    options: Readonly<{
-      grouping: readonly EventGroupLevel[];
-      index: TagIndex;
-      sort: readonly SortLevel[];
-    }>,
-  ): Promise<GroupNode[]> {
-    const { grouping, index, sort } = options;
-
-    if (grouping.length === 0) {
-      return [];
-    }
-
-    return this.orderGroups(
-      await this.findEvents(range, filter, { grouping, index }),
-      sort,
-      { grouping, index },
     );
   }
 

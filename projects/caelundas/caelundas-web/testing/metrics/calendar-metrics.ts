@@ -4,7 +4,7 @@ import type {
   MetricsQuery,
 } from "../../src/graphql/generated/operations";
 
-// A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1); two levels answer the first two, and a grouping of exactly three levels also splits Alpha's first group (3 and 1).
+// A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1), and Alpha's first group in two more (3 and 1).
 
 /**
  * What the metrics query answers.
@@ -26,8 +26,6 @@ interface Share {
  * One metric's value in the answer.
  */
 type Value = Answer["total"][number];
-
-const DEEP_GROUPING = 3;
 
 const FIRST_START_MILLISECONDS = Date.UTC(2026, 2, 1, 12);
 
@@ -61,7 +59,7 @@ const TREE: readonly Share[] = [
 ];
 
 /**
- * The tree as the nodes the group pages answer, so an open id finds its group there as in the metrics' answers.
+ * The tree as the nodes the group pages answer, so an open id finds its group there.
  */
 export function toMetricGroupNodes(
   parts: readonly Share[] = TREE,
@@ -111,23 +109,15 @@ const WITH_COMPARE_ONLY: readonly Share[] = [
 ];
 
 /**
- * The metrics the mocked API answers for a request: the total and a group per level asked, with empty groups among them if asked.
+ * The metrics the mocked API answers for a request: the total.
  */
-export function findMetrics(
-  input: MetricsInput,
-  withEmptyGroups = false,
-  withCompareOnly = false,
-): Answer {
-  const asked = input.grouping?.length ?? 0;
-  const levels = asked === DEEP_GROUPING ? DEEP_GROUPING : Math.min(asked, 2);
-  const compare = input.compareToPrevious === true;
-  const tree = listMetricParts(withEmptyGroups, withCompareOnly);
-
+export function findMetrics(input: MetricsInput): Answer {
   return {
-    groups:
-      levels === 0 ? [] : tree.map((part) => toGroup(part, input, levels)),
     timezone: "America/New_York",
-    total: toValues(input.metrics, { compare, share: 10 }),
+    total: toValues(input.metrics, {
+      compare: input.compareToPrevious === true,
+      share: 10,
+    }),
   };
 }
 
@@ -177,50 +167,6 @@ function measure(metric: string, share: number): number {
   return metric === "last-start"
     ? FIRST_START_MILLISECONDS + 86_400_000
     : share * (metric === "events" ? 1 : 2);
-}
-
-/**
- * A group of the tree and the subgroups beneath it down to the levels asked.
- */
-function toGroup(
-  part: Share,
-  input: MetricsInput,
-  levels: number,
-): Answer["groups"][number] {
-  const compare = input.compareToPrevious === true;
-  const level = part.id.split("/").length - 2;
-  const key = part.id.split(":").at(-1) ?? "";
-
-  return {
-    // A group the levels asked do not split carries its subgroups one level, as previews.
-    children:
-      level + 1 < levels
-        ? part.parts.map((child) => toGroup(child, input, levels))
-        : part.parts.map((child) => toPreview(child, input)),
-    id: part.id,
-    isPreview: false,
-    key,
-    label: part.label,
-    level,
-    path: null,
-    rank: key,
-    values: toValues(input.metrics, {
-      compare,
-      previousShare: part.previousShare,
-      share: part.share,
-    }),
-  };
-}
-
-/**
- * A group's subgroup as the preview the API adds beneath it: no subgroups of its own.
- */
-function toPreview(part: Share, input: MetricsInput): Answer["groups"][number] {
-  return {
-    ...toGroup({ ...part, parts: [] }, input, 0),
-    children: [],
-    isPreview: true,
-  };
 }
 
 /**

@@ -19,7 +19,7 @@ interface SelectedEvent {
 }
 
 /**
- * Sends the events and eventGroups queries with a selection over HTTP to the
+ * Sends the events and eventGroupPages queries with a selection over HTTP to the
  * events module on a Postgres built by the real migration, reading what each
  * event keeps and that the groups do not change.
  */
@@ -45,7 +45,7 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
     return ((body.data ?? {}) as { events: SelectedEvent[] }).events;
   }
 
-  /** The group tree, as JSON, with or without a selection. */
+  /** The top two levels of groups, as JSON, with or without a selection. */
   async function groups(
     selection: null | Record<string, unknown>,
   ): Promise<unknown> {
@@ -55,8 +55,10 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
         $grouping: EventGroupingInput
         $select: EventSelectionInput
       ) {
-        eventGroups(filter: $filter, grouping: $grouping, select: $select) {
-          id key label count children { id }
+        eventGroupPages(
+          filter: $filter, grouping: $grouping, select: $select, depth: 2
+        ) {
+          nodes { id key label count childPage { nodes { id } } }
         }
       }`,
       {

@@ -6,10 +6,15 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
+/** One group of the tree, with its subgroups or previews in order. */
+export type MetricGroupNode = GraphQLData<MetricGroupEntity> & {
+  children: MetricGroupNode[];
+};
+
 /** A group in the making: both slots' values. */
 export interface MetricsDraft {
   current: (null | number)[] | undefined;
-  entity: GraphQLData<MetricGroupEntity>;
+  entity: MetricGroupNode;
   parentId: string;
   previous: (null | number)[] | undefined;
 }
@@ -21,8 +26,5 @@ export interface MetricsTreeSource {
   compare: boolean;
   levels: readonly EventGroupLevel[];
   metrics: readonly CatalogMetric[];
-  names: ReadonlyMap<string, string>;
   rows: readonly (readonly MetricsRow[])[];
-  /** Keeps every group of a parent, not only the first it may hold. */
-  uncapped?: boolean;
 }

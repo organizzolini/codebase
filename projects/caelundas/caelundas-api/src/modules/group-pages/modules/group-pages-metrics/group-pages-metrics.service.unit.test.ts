@@ -5,15 +5,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { GroupPagesMetricsService } from "./group-pages-metrics.service";
 
 import type { GroupNode } from "../../../grouping/grouping.types";
-import type { MetricGroupEntity } from "../../../metrics/modules/results/metric-group.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { MetricGroupNode } from "../../../metrics/modules/tree/metrics-tree.types";
 
 /** A metric group, a preview or not, with the groups beneath it. */
 function toGroup(
   id: string,
-  children: GraphQLData<MetricGroupEntity>[] = [],
+  children: MetricGroupNode[] = [],
   isPreview = false,
-): GraphQLData<MetricGroupEntity> {
+): MetricGroupNode {
   return {
     children,
     id,

@@ -355,11 +355,7 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({
-        metrics: findMetrics(
-          variables.input,
-          options.emptyGroups,
-          options.compareOnlyGroups,
-        ),
+        metrics: findMetrics(variables.input),
       }));
     }),
     caelundasApi.query(TagRootsDocument, async ({ variables }) => {

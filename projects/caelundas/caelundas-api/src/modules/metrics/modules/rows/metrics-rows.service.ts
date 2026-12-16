@@ -102,7 +102,7 @@ export class MetricsRowsService {
   }
 
   /**
-   * A group as one slot's row; a derived key has no label, a tag its own.
+   * A group as one slot's row, labelled as the event tree labels it.
    */
   private toRow(
     node: GroupNode,
@@ -115,7 +115,7 @@ export class MetricsRowsService {
     return {
       id: node.id,
       key: node.key,
-      label: isTag ? node.label : null,
+      label: node.label,
       parentId: parent,
       path: isTag ? tagPath : null,
       rank: isTag ? node.rank : null,

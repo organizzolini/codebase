@@ -46,7 +46,6 @@ export class PagingService {
       return {
         count: cut.count,
         events: cut.rows,
-        groups: [],
         limit: cut.limit,
         page: cut.page,
         total: cut.total,
@@ -65,7 +64,6 @@ export class PagingService {
     return {
       count: cut.count,
       events: events.filter((event) => ids.has(event.id)),
-      groups: cut.rows,
       limit: cut.limit,
       page: cut.page,
       total: cut.total,

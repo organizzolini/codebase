@@ -1,5 +1,13 @@
 import moment from "moment-timezone";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   CaelundasDatabaseService,
@@ -351,6 +359,72 @@ describe(FactsService, () => {
     await database.dataSource.query(
       `update measures set aggregate = 'max' where slug = 'last-start'`,
     );
+  });
+
+  it("deletes only the facts whose sum fell to zero, at the day and at each tag", async () => {
+    expect.hasAssertions();
+
+    const readFacts = async (): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ fact: string }[]>(
+        `select concat_ws(' ', m.slug, coalesce(t.slug, 'day')) as fact
+        from calendar_event_facts r
+        join measures m on m.id = r.measure_id
+        join filters f on f.id = r.filter_id
+        left join tags t on t.id = f.tag_id`,
+      );
+
+      return rows.map(({ fact }) => fact).toSorted();
+    };
+    const facts = (measures: string[]): string[] =>
+      measures
+        .flatMap((measure) =>
+          ["day", "mars", "planet", "retrograde"].map(
+            (filter) => `${measure} ${filter}`,
+          ),
+        )
+        .toSorted();
+    const kept = ["events", "first-start", "last-start"];
+
+    await refresh();
+
+    await expect(readFacts()).resolves.toStrictEqual(
+      facts([...kept, "duration", "progressive-events"]),
+    );
+
+    await database
+      .repository(CalendarEvent)
+      .update({ id: event.id }, { end: event.start });
+    await refresh();
+
+    await expect(readFacts()).resolves.toStrictEqual(
+      facts([...kept, "perfective-events"]),
+    );
+  });
+
+  it("deletes the gone facts with an anti-join, never by reading every measured filter again for each fact", async () => {
+    expect.hasAssertions();
+
+    const logQuery = vi.spyOn(database.dataSource.logger, "logQuery");
+    await refresh();
+    const deletes = logQuery.mock.calls.filter(([query]) =>
+      /^DELETE FROM .*"calendar_event_facts" WHERE "?measure_id"? = /u.test(
+        query,
+      ),
+    );
+    logQuery.mockRestore();
+
+    expect(deletes).toHaveLength(6);
+
+    for (const [query, parameters] of deletes) {
+      const rows = await database.dataSource.query<{ "QUERY PLAN": string }[]>(
+        `explain ${query}`,
+        parameters,
+      );
+      const plan = rows.map((row) => row["QUERY PLAN"]).join("\n");
+
+      expect(plan).toContain("Anti Join");
+      expect(plan).not.toContain("SubPlan");
+    }
   });
 
   it("counts a phase boundary event like any other", async () => {

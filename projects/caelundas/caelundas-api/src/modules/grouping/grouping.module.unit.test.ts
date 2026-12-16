@@ -8,6 +8,7 @@ import {
 import { GroupingModule } from "./grouping.module";
 import { GroupingService } from "./grouping.service";
 import { GroupableService } from "./modules/groupable/groupable.service";
+import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
 
 describe(GroupingModule, () => {
   it("provides its services", () => {
@@ -15,6 +16,11 @@ describe(GroupingModule, () => {
   });
 
   it("exports its services", () => {
-    expectModuleExports(GroupingModule, GroupingService, GroupableService);
+    expectModuleExports(
+      GroupingModule,
+      GroupingService,
+      GroupableService,
+      GroupingLabelsService,
+    );
   });
 });

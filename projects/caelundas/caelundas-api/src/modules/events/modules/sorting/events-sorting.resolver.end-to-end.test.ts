@@ -11,9 +11,9 @@ import {
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 
-/** One group of the tree the eventGroups query returns. */
+/** One group of a page the eventGroupPages query returns. */
 interface GroupNode {
-  children: GroupNode[];
+  childPage: null | { nodes: GroupNode[] };
   count: number;
   id: string;
   key: null | string;
@@ -34,7 +34,7 @@ const MOON_CONJUNCT_MARS = "Moon Conjunct Mars";
 const SUN_ENTERS_ARIES = "Sun Enters Aries";
 
 /**
- * Sends the events and eventGroups queries with a sort over HTTP to the
+ * Sends the events and eventGroupPages queries with a sort over HTTP to the
  * events module on a Postgres built by the real migration, reading the order
  * of a seeded fixture's events and groups.
  */
@@ -58,7 +58,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
     return events.map(({ name }) => name);
   }
 
-  /** The group tree by the fields, in the order the query returns it. */
+  /** The top two levels of groups by the fields, in the order the query returns them. */
   async function groups(
     fields: string[],
     sort: null | SortVariable[],
@@ -69,9 +69,13 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         $grouping: EventGroupingInput
         $sort: [EventSortLevelInput!]
       ) {
-        eventGroups(filter: $filter, grouping: $grouping, sort: $sort) {
-          id key label count
-          children { id key label count children { id } }
+        eventGroupPages(
+          filter: $filter, grouping: $grouping, sort: $sort, depth: 2
+        ) {
+          nodes {
+            id key label count
+            childPage { nodes { id key label count } }
+          }
         }
       }`,
       {
@@ -83,7 +87,11 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
 
     expect(body.errors).toBeUndefined();
 
-    return ((body.data ?? {}) as { eventGroups: GroupNode[] }).eventGroups;
+    const { eventGroupPages } = (body.data ?? {}) as {
+      eventGroupPages: { nodes: GroupNode[] }[];
+    };
+
+    return eventGroupPages.flatMap(({ nodes }) => nodes);
   }
 
   /** The keys of a list of groups. */
@@ -284,12 +292,12 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       );
 
       expect(month).toMatchObject({ count: 4, key: "2026-03" });
-      expect(keysOf(month?.children ?? [])).toStrictEqual([
+      expect(keysOf(month?.childPage?.nodes ?? [])).toStrictEqual([
         "2026-03-20",
         "2026-03-04",
         "2026-03-10",
       ]);
-      expect(month?.children[0]?.id).toBe("/0:2026-03/1:2026-03-20");
+      expect(month?.childPage?.nodes[0]?.id).toBe("/0:2026-03/1:2026-03-20");
     });
 
     it("returns no groups for no grouping", async () => {
@@ -310,7 +318,7 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       const body = await application.query(
         `query Events($filter: EventFilterGroupInput!, $sort: [EventSortLevelInput!]) {
           events(filter: $filter, sort: $sort) { name }
-          eventGroups(filter: $filter, sort: $sort) { id }
+          eventGroupPages(filter: $filter, sort: $sort) { totalCount }
         }`,
         {
           filter: MARCH_FILTER,

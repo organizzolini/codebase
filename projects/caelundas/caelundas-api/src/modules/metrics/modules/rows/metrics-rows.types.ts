@@ -12,7 +12,7 @@ export type MetricsMeasurer = (
 export interface MetricsRow {
   id: string;
   key: null | string;
-  label: null | string;
+  label: string;
   parentId: string;
   path: null | string;
   rank: null | string;

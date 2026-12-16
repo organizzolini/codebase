@@ -14,7 +14,7 @@ import { MetricValueEntity } from "../metrics/modules/results/metric-value.entit
  */
 @ObjectType("EventGroupPageNode", {
   description:
-    "One group of a page. Its children are always empty: ask again with the group as a parent for its pages of children.",
+    "One group of a page. A closed one says only whether it has children: ask again with the group as a parent for its pages of them.",
 })
 export class EventGroupPageNodeEntity extends EventGroupNodeEntity {
   @Field(() => EventGroupPageNumberedEntity, {
@@ -51,7 +51,7 @@ export class EventGroupPageNodeEntity extends EventGroupNodeEntity {
  */
 @ObjectType("EventGroupPage", {
   description:
-    "One page of the groups of one level of the tree. Each group's children stay empty: its next level is its childPage.",
+    "One page of the groups of one level of the tree. The next level of each group is its childPage.",
 })
 export class EventGroupPageNumberedEntity extends Numbered(
   EventGroupPageNodeEntity,

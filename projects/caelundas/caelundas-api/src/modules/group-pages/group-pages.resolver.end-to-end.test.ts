@@ -14,7 +14,6 @@ import type { Tag } from "@codebase/caelundas-db";
 /** One group of a page, as the eventGroupPages query answers it. */
 interface NodeAnswer {
   childPage: null | PageAnswer;
-  children: unknown[];
   columnCounts: null | number[];
   count: number;
   dayCounts: null | { count: number; day: string }[];
@@ -45,7 +44,7 @@ interface PageInfoAnswer {
 }
 
 const NODE = `
-  id key level count hasChildren children { id }
+  id key level count hasChildren
   columnCounts dayCounts { day count }
   eventPage { totalCount pageInfo { count limit page } nodes { name } }
 `;
@@ -146,11 +145,20 @@ describe("group pages end-to-end suite", { timeout: 60_000 }, () => {
     expect(month.level).toBe(0);
     expect(month.count).toBe(4);
     expect(month.hasChildren).toBe(true);
-    expect(month.children).toStrictEqual([]);
     expect(month.childPage).toBeNull();
     expect(month.eventPage).toBeNull();
     expect(month.columnCounts).toBeNull();
     expect(month.dayCounts).toBeNull();
+  });
+
+  it("rejects a query for a group's nested children, which its child page replaced", async () => {
+    expect.hasAssertions();
+
+    const body = await application.query(
+      "{ eventGroupPages { nodes { children { id } } } }",
+    );
+
+    expect(body.errors?.[0]?.message).toMatch(/Cannot query field "children"/u);
   });
 
   it("answers one parent's children as the page of that parent", async () => {

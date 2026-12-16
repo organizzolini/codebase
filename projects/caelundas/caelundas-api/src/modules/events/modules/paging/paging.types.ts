@@ -1,4 +1,3 @@
-import type { GroupNode } from "../../../grouping/grouping.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -33,8 +32,6 @@ export interface PagedRows {
   count: number;
   /** The events of the page's rows, in the order they came in. */
   events: GraphQLData<CalendarEventEntity>[];
-  /** The page's top-level groups with everything beneath them. */
-  groups: GroupNode[];
   limit: number;
   /** The page's place, kept within the pages there are. */
   page: number;

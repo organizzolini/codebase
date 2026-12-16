@@ -1,19 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 
-import {
-  DURATION_RANKS,
-  MAXIMUM_METRIC_GROUPS,
-  RANK_SEPARATOR,
-} from "./metrics-tree.constants";
+import { DURATION_RANKS, RANK_SEPARATOR } from "./metrics-tree.constants";
 
 import type { CatalogMetric } from "../measures/measures.types";
-import type { MetricGroupEntity } from "../results/metric-group.entities";
 import type { MetricValueEntity } from "../results/metric-value.entities";
 import type { MetricsRow } from "../rows/metrics-rows.types";
-import type { MetricsDraft, MetricsTreeSource } from "./metrics-tree.types";
+import type {
+  MetricGroupNode,
+  MetricsDraft,
+  MetricsTreeSource,
+} from "./metrics-tree.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -84,10 +82,7 @@ export class MetricsTreeService {
   /**
    * Orders two groups by their ranks, the group with no rank last.
    */
-  private compareGroups(
-    left: GraphQLData<MetricGroupEntity>,
-    right: GraphQLData<MetricGroupEntity>,
-  ): number {
+  private compareGroups(left: MetricGroupNode, right: MetricGroupNode): number {
     if (left.rank === null || right.rank === null) {
       return Number(left.rank === null) - Number(right.rank === null);
     }
@@ -129,35 +124,6 @@ export class MetricsTreeService {
   }
 
   /**
-   * Orders the groups and keeps the first of them, as many as a group may have, or all when uncapped.
-   */
-  private limit(
-    groups: GraphQLData<MetricGroupEntity>[],
-    uncapped: boolean,
-  ): GraphQLData<MetricGroupEntity>[] {
-    const ordered = groups.toSorted((left, right) =>
-      this.compareGroups(left, right),
-    );
-
-    return uncapped ? ordered : ordered.slice(0, MAXIMUM_METRIC_GROUPS);
-  }
-
-  /**
-   * The name the group with no key at a level is called after.
-   */
-  private nameLevel(source: MetricsTreeSource, level: number): string {
-    const group = source.levels[level];
-
-    if (!group?.field.startsWith(TAG_FIELD_PREFIX)) {
-      return group?.field ?? "group";
-    }
-
-    const id = group.parent ?? group.field.slice(TAG_FIELD_PREFIX.length);
-
-    return source.names.get(id) ?? "tag";
-  }
-
-  /**
    * A group's rank: a tag's own, or a derived value's.
    */
   private rankOf(
@@ -188,11 +154,6 @@ export class MetricsTreeService {
   ): MetricsDraft {
     const { isPreview, level } = position;
 
-    const label =
-      row.key === null
-        ? `No ${this.nameLevel(source, level)}`
-        : (row.label ?? row.key);
-
     return {
       current: undefined,
       entity: {
@@ -200,7 +161,7 @@ export class MetricsTreeService {
         id: row.id,
         isPreview,
         key: row.key,
-        label,
+        label: row.label,
         level,
         path: row.path,
         rank: this.rankOf(row, source, level),
@@ -217,11 +178,9 @@ export class MetricsTreeService {
    * Builds the tree of groups from each level's rows, each group in the order
    * of its key beneath the group that holds it.
    */
-  public buildMetricTree(
-    source: MetricsTreeSource,
-  ): GraphQLData<MetricGroupEntity>[] {
+  public buildMetricTree(source: MetricsTreeSource): MetricGroupNode[] {
     const drafts = this.collectGroups(source);
-    const roots: GraphQLData<MetricGroupEntity>[] = [];
+    const roots: MetricGroupNode[] = [];
 
     this.collectChildren(source, drafts);
 
@@ -235,10 +194,12 @@ export class MetricsTreeService {
     }
 
     for (const { entity } of drafts.values()) {
-      entity.children = this.limit(entity.children, source.uncapped === true);
+      entity.children = entity.children.toSorted((left, right) =>
+        this.compareGroups(left, right),
+      );
     }
 
-    return this.limit(roots, source.uncapped === true);
+    return roots.toSorted((left, right) => this.compareGroups(left, right));
   }
 
   /**

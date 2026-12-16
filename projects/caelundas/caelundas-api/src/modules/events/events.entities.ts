@@ -64,16 +64,10 @@ export class EventGroupingEntity {
 }
 
 /**
- * One group of the tree a grouping makes, with the groups beneath it; the
- * events stay in the events query.
+ * What a group of the tree a grouping makes says of itself, which a group of a page extends.
  */
-@ObjectType("EventGroupNode")
+@ObjectType({ isAbstract: true })
 export class EventGroupNodeEntity {
-  @Field(() => [EventGroupNodeEntity], {
-    description: "The groups of the next level inside this one, in order.",
-  })
-  children!: EventGroupNodeEntity[];
-
   @Field(() => [Int], {
     description:
       "How many distinct values the group shows in each column the query named, in that order; absent when none were named.",
@@ -95,7 +89,7 @@ export class EventGroupNodeEntity {
 
   @Field(() => Boolean, {
     description:
-      "Whether the group has children in the whole tree, even where the children are left out.",
+      "Whether the group has children, even where its child page is left out.",
   })
   hasChildren!: boolean;
 
@@ -272,7 +266,7 @@ export class EventSortLevelEntity {
 }
 
 /**
- * What the events and eventGroups queries read: the filter, with its date
+ * What the events and eventGroupPages queries read: the filter, with its date
  * facet, then the grouping, sort and selection that shape the events.
  */
 @ArgumentsType()

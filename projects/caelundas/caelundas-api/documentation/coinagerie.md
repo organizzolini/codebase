@@ -84,7 +84,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **tuesday**: Test name for a count of events that fall on a Tuesday.
-- **uncap**: Option of a metrics query that keeps every group of a parent, not only the first it may hold.
 - **under**:
 - **unlabelled**:
 - **unnamed**:

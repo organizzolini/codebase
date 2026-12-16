@@ -7,20 +7,17 @@ import {
   seedMetrics,
 } from "../../../../../testing/metric-catalog";
 
-import { MAXIMUM_METRIC_GROUPS } from "./metrics-tree.constants";
-
 import type { MetricsRow } from "../rows/metrics-rows.types";
 import type { MetricsTreeSource } from "./metrics-tree.types";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
-const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const METRICS = seedMetrics(createSeedCatalog(), "events", "median-duration");
 
 /** A row for a tag group, the optional parts defaulted. */
 function row(parts: Partial<MetricsRow> & { id: string }): MetricsRow {
   return {
     key: null,
-    label: null,
+    label: "",
     parentId: "",
     path: null,
     rank: null,
@@ -40,7 +37,6 @@ function source(
     compare: false,
     levels: [{ field: `tag:${ROOT}`, tags: [] }],
     metrics: METRICS,
-    names: new Map([[ROOT, "Planet"]]),
     rows,
     ...rest,
   };
@@ -181,12 +177,19 @@ describe(MetricsTreeService, () => {
                   rank: "00000:A",
                 }),
               ],
-              [row({ id: "/0:a/1:2026", key: "2026", parentId: "/0:a" })],
+              [
+                row({
+                  id: "/0:a/1:2026-03",
+                  key: "2026-03",
+                  label: "March 2026",
+                  parentId: "/0:a",
+                }),
+              ],
             ],
             {
               levels: [
                 { field: `tag:${ROOT}`, tags: [] },
-                { field: "year", tags: [] },
+                { field: "month", tags: [] },
               ],
             },
           ),
@@ -200,21 +203,21 @@ describe(MetricsTreeService, () => {
           path: "Planet / A",
         });
         expect(tree[0]?.children[0]).toMatchObject({
-          key: "2026",
-          label: "2026",
+          key: "2026-03",
+          label: "March 2026",
           level: 1,
-          rank: "2026",
+          rank: "2026-03",
         });
       });
 
-      it("calls the group of events with no key after what the level splits, last", () => {
+      it("holds the group of events with no key last", () => {
         expect.hasAssertions();
 
         const tree = service.buildMetricTree(
           source(
             [
               [
-                row({ id: "/0:", key: null }),
+                row({ id: "/0:", key: null, label: "No Planet" }),
                 row({
                   id: "/0:a",
                   key: "a",
@@ -233,33 +236,6 @@ describe(MetricsTreeService, () => {
           "No Planet",
         ]);
         expect(tree[1]).toMatchObject({ key: null, rank: null });
-      });
-
-      it("names the no-key group after the parent tag, a derived field or a generic group", () => {
-        expect.hasAssertions();
-
-        const names = new Map([[MARS, "Mars"]]);
-        const none = row({ id: "/0:" });
-        const parent = service.buildMetricTree(
-          source([[none]], {
-            levels: [{ field: `tag:${ROOT}`, parent: MARS, tags: [] }],
-            names,
-          }),
-        );
-        const unnamed = service.buildMetricTree(
-          source([[none]], { names: new Map() }),
-        );
-        const derived = service.buildMetricTree(
-          source([[none]], { levels: [{ field: "weekday", tags: [] }] }),
-        );
-        const missing = service.buildMetricTree(
-          source([[none]], { levels: [] }),
-        );
-
-        expect(parent[0]?.label).toBe("No Mars");
-        expect(unnamed[0]?.label).toBe("No tag");
-        expect(derived[0]?.label).toBe("No weekday");
-        expect(missing[0]?.label).toBe("No group");
       });
 
       it("orders a tag by its rank, a duration by its bucket and a tag without a rank by its path", () => {
@@ -394,47 +370,6 @@ describe(MetricsTreeService, () => {
           { metric: "events", previous: 2, value: 0 },
           { metric: "median-duration", previous: 10, value: null },
         ]);
-      });
-
-      it("returns at most the first groups a group may hold", () => {
-        expect.hasAssertions();
-
-        const rows = Array.from(
-          { length: MAXIMUM_METRIC_GROUPS + 1 },
-          (_, index) =>
-            row({
-              id: `/0:${String(index)}`,
-              key: String(index),
-              label: String(index),
-              path: "P",
-              rank: String(index).padStart(4, "0"),
-            }),
-        );
-        const tree = service.buildMetricTree(source([rows]));
-
-        expect(tree).toHaveLength(MAXIMUM_METRIC_GROUPS);
-        expect(tree.at(-1)?.key).toBe(String(MAXIMUM_METRIC_GROUPS - 1));
-      });
-
-      it("returns every group of a parent when uncapped", () => {
-        expect.hasAssertions();
-
-        const rows = Array.from(
-          { length: MAXIMUM_METRIC_GROUPS + 1 },
-          (_, index) =>
-            row({
-              id: `/0:${String(index)}`,
-              key: String(index),
-              label: String(index),
-              path: "P",
-              rank: String(index).padStart(4, "0"),
-            }),
-        );
-        const tree = service.buildMetricTree(
-          source([rows], { uncapped: true }),
-        );
-
-        expect(tree).toHaveLength(MAXIMUM_METRIC_GROUPS + 1);
       });
 
       it("holds a group without a known parent at the top", () => {

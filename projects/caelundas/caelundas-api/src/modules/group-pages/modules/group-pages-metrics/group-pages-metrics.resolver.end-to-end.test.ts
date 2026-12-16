@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
+  inMarch,
   insertCalendarEvent,
   MARCH_FILTER,
   refreshTagViews,
@@ -18,24 +20,15 @@ import type {
 } from "../../../../../testing/events-application";
 import type { Tag } from "@codebase/caelundas-db";
 
-/** One group of the metrics query. */
-interface MetricGroupAnswer {
-  children: MetricGroupAnswer[];
-  id: string;
-  isPreview: boolean;
-  label: string;
-  level: number;
-  values: ValueAnswer[];
-}
-
 /** One group of a page, with its values and previews. */
 interface NodeAnswer {
   childPage: null | PageAnswer;
   count: number;
   hasChildren: boolean;
   id: string;
+  key: null | string;
   label: string;
-  previews: MetricGroupAnswer[] | null;
+  previews: null | PreviewAnswer[];
   values: null | ValueAnswer[];
 }
 
@@ -45,6 +38,15 @@ interface PageAnswer {
   pageInfo: { count: number; limit: number; page: number };
   parent: null | string;
   totalCount: number;
+}
+
+/** One preview of a group. */
+interface PreviewAnswer {
+  id: string;
+  isPreview: boolean;
+  label: string;
+  level: number;
+  values: ValueAnswer[];
 }
 
 /** One metric's value, as a response holds it. */
@@ -57,14 +59,14 @@ interface ValueAnswer {
 const VALUES = "metric value previous";
 const PREVIEW = `id isPreview label level values { ${VALUES} }`;
 const NODE = `
-  id label count hasChildren values { ${VALUES} } previews { ${PREVIEW} }
+  id key label count hasChildren values { ${VALUES} } previews { ${PREVIEW} }
 `;
 const METRICS = ["events", "duration", "average-duration"];
 
 /**
  * Sends the eventGroupPages query with metric extras over HTTP to a Postgres
  * built by the real migration, and compares what each group carries with what
- * the metrics query answers for the same group.
+ * the metrics query answers over the events of that group's tag alone.
  */
 describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
@@ -105,25 +107,28 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
       .eventGroupPages;
   }
 
-  /** The metric tree the metrics query answers, every group by id. */
+  /** The metrics of the whole set of events under one planet tag. */
   async function measure(
-    levels: unknown[],
-    compareToPrevious: boolean,
-  ): Promise<Map<string, MetricGroupAnswer>> {
+    tag: null | string,
+    compareToPrevious = false,
+  ): Promise<ValueAnswer[]> {
     const body = await application.query(
       `query Metrics($input: MetricsInput!) {
-        metrics(input: $input) {
-          groups {
-            ${PREVIEW}
-            children { ${PREVIEW} children { ${PREVIEW} } }
-          }
-        }
+        metrics(input: $input) { total { ${VALUES} } }
       }`,
       {
         input: {
           compareToPrevious,
-          filter: MARCH_FILTER,
-          grouping: levels,
+          filter: inMarch({
+            combinator: "AND",
+            rules: [
+              {
+                filterOperator: "IS_ANY_OF",
+                path: [planetField],
+                values: [tag],
+              },
+            ],
+          }),
           metrics: METRICS,
         },
       },
@@ -131,20 +136,8 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     expect(body.errors).toBeUndefined();
 
-    const groups = (
-      (body.data ?? {}) as { metrics: { groups: MetricGroupAnswer[] } }
-    ).metrics.groups;
-    const found = new Map<string, MetricGroupAnswer>();
-    const walk = (list: MetricGroupAnswer[]): void => {
-      for (const group of list) {
-        found.set(group.id, group);
-        walk(group.children);
-      }
-    };
-
-    walk(groups);
-
-    return found;
+    return ((body.data ?? {}) as { metrics: { total: ValueAnswer[] } }).metrics
+      .total;
   }
 
   /** The node with a label on a page. */
@@ -207,26 +200,20 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
   });
 
   it.each([false, true])(
-    "gives each group the values the metrics query gives it, compare %s",
+    "gives each group the values the metrics query gives its events, compare %s",
     async (compare) => {
       expect.hasAssertions();
 
-      const levels = [{ field: planetField }, { field: "month" }];
-      const measured = await measure(levels, compare);
       const [page] = await read({
-        depth: 2,
         extras: { compareToPrevious: compare, metrics: METRICS },
-        grouping: { levels },
+        grouping: { levels: [{ field: planetField }] },
       });
+      const tagged = (page?.nodes ?? []).filter(({ key }) => key !== null);
 
-      expect(page?.nodes.length).toBeGreaterThan(0);
+      expect(tagged.length).toBeGreaterThan(1);
 
-      for (const node of page?.nodes ?? []) {
-        expect(node.values).toStrictEqual(measured.get(node.id)?.values);
-
-        for (const child of node.childPage?.nodes ?? []) {
-          expect(child.values).toStrictEqual(measured.get(child.id)?.values);
-        }
+      for (const node of tagged) {
+        expect(node.values).toStrictEqual(await measure(node.key, compare));
       }
     },
   );
@@ -235,65 +222,73 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const levels = [{ field: planetField }];
-    const measured = await measure(levels, false);
-    const [page] = await read({
-      depth: 2,
-      extras: { metrics: METRICS },
+    const variables = { depth: 2, extras: { metrics: METRICS } };
+    const [plain] = await read({ ...variables, grouping: { levels } });
+    const [colored] = await read({
+      ...variables,
       grouping: { colorBy: { field: "month" }, levels },
     });
 
-    expect(page?.nodes.length).toBeGreaterThan(0);
-
-    for (const node of page?.nodes ?? []) {
-      expect(node.childPage?.nodes ?? []).toHaveLength(0);
-      expect(node.values).toStrictEqual(measured.get(node.id)?.values);
-    }
+    expect(colored?.nodes.length).toBeGreaterThan(0);
+    expect(colored?.nodes.every(({ childPage }) => childPage === null)).toBe(
+      true,
+    );
+    expect(colored).toStrictEqual(plain);
   });
 
   it("gives a child page the values of its groups", async () => {
     expect.hasAssertions();
 
-    const levels = [{ field: planetField }, { field: "month" }];
-    const measured = await measure(levels, true);
-    const [top] = await read({ grouping: { levels } });
-    const mars = find(top, "Mars");
-    const [children] = await read({
+    const variables = {
       extras: { compareToPrevious: true, metrics: METRICS },
-      grouping: { levels },
-      parents: [mars.id],
-    });
+      grouping: { levels: [{ field: planetField }, { field: "month" }] },
+    };
+    const [top] = await read({ ...variables, depth: 2 });
+    const mars = find(top, "Mars");
+    const [children] = await read({ ...variables, parents: [mars.id] });
 
-    expect(children?.nodes.length).toBeGreaterThan(0);
-
-    for (const node of children?.nodes ?? []) {
-      expect(node.values).toStrictEqual(measured.get(node.id)?.values);
-    }
+    expect(
+      children?.nodes.map(({ key, values }) => [
+        key,
+        values?.map(({ previous, value }) => [previous, value]),
+      ]),
+    ).toStrictEqual([
+      [
+        "2026-02",
+        [
+          [1, 0],
+          [120, 0],
+          [120, null],
+        ],
+      ],
+      [
+        "2026-03",
+        [
+          [0, 2],
+          [0, 90],
+          [null, 90],
+        ],
+      ],
+    ]);
+    expect(children?.nodes.map(({ values }) => values)).toStrictEqual(
+      mars.childPage?.nodes.map(({ values }) => values),
+    );
   });
 
   it("gives a group the grouping does not split its child tags as previews", async () => {
     expect.hasAssertions();
 
-    const levels = [{ field: planetField }];
-    const measured = await measure(levels, false);
     const [page] = await read({
       extras: { metrics: METRICS },
-      grouping: { levels },
+      grouping: { levels: [{ field: planetField }] },
     });
-    const mars = find(page, "Mars");
+    const { previews } = find(page, "Mars");
 
-    expect(mars.previews).toMatchObject([
+    expect(previews).toMatchObject([
       { isPreview: true, label: "Retrograde", level: 1 },
     ]);
-    expect(mars.previews).toStrictEqual(
-      measured
-        .get(mars.id)
-        ?.children.map(({ id, isPreview, label, level, values }) => ({
-          id,
-          isPreview,
-          label,
-          level,
-          values,
-        })),
+    expect(previews?.[0]?.values).toStrictEqual(
+      await measure(base["retrograde"]?.id ?? null),
     );
     expect(find(page, "Moon").previews).toStrictEqual([]);
   });
@@ -320,4 +315,65 @@ describe("group pages metrics end-to-end suite", { timeout: 60_000 }, () => {
       venus.values?.find(({ metric }) => metric === "events"),
     ).toStrictEqual({ metric: "events", previous: 1, value: 0 });
   });
+
+  // The facts answer "events"; "unique-names" sends the query to the events.
+  describe.each(["events", "unique-names"])(
+    "labels of the groups only the previous days had, measuring %s",
+    (metric) => {
+      it.each([
+        {
+          field: "day",
+          labels: ["Monday, February 9, 2026", "Saturday, February 14, 2026"],
+        },
+        { field: "week", labels: ["Week of February 8, 2026"] },
+        { field: "month", labels: ["February 2026"] },
+        { field: "weekday", labels: ["Monday", "Saturday"] },
+        { field: "hour", labels: ["7 PM"] },
+        {
+          field: "end-day",
+          labels: ["Monday, February 9, 2026", "Saturday, February 14, 2026"],
+        },
+        { field: "end-week", labels: ["Week of February 8, 2026"] },
+        { field: "end-month", labels: ["February 2026"] },
+        { field: "end-weekday", labels: ["Monday"] },
+        { field: "end-hour", labels: ["7 PM", "9 PM"] },
+      ])("writes $field as $labels", async ({ field, labels }) => {
+        expect.hasAssertions();
+
+        const [page] = await read({
+          extras: { compareToPrevious: true, metrics: [metric] },
+          grouping: { levels: [{ field }] },
+        });
+
+        expect(
+          page?.nodes
+            .filter(({ count }) => count === 0)
+            .map(({ label }) => label),
+        ).toStrictEqual(labels);
+      });
+
+      it("names the group with no tag as the event tree does", async () => {
+        expect.hasAssertions();
+
+        const tags = [base["retrograde"], base["conjunct"], filterTags.aries];
+        const variables = {
+          extras: { compareToPrevious: true, metrics: [metric] },
+          grouping: {
+            levels: [{ field: "tag:*", tags: tags.map((tag) => tag?.id) }],
+          },
+        };
+        const [compared] = await read(variables);
+        const [previous] = await read({
+          ...variables,
+          filter: dateFilter("2026-02-01", "2026-02-28"),
+        });
+        const none = compared?.nodes.find(({ key }) => key === null);
+
+        expect(none).toMatchObject({ count: 0, label: "No Tags" });
+        expect(previous?.nodes.find(({ key }) => key === null)?.label).toBe(
+          none?.label,
+        );
+      });
+    },
+  );
 });
