@@ -152,12 +152,6 @@ export interface CodependixJsonOutput {
   path: string;
 }
 
-/** Markdown export; with `anchor`, spliced into that block of `path`. */
-export interface CodependixMarkdownOutput {
-  anchor?: string | undefined;
-  path?: string | undefined;
-}
-
 /** How the NestJS module graph finds the applications it explores. */
 export interface CodependixNestjsModulesConfiguration {
   /**
@@ -315,3 +309,9 @@ export interface StaleExport {
 
 /** What differs between the current destination and the fresh export. */
 export type StaleExportDifference = "formatting" | "graph";
+
+/** Markdown export; with `anchor`, spliced into that block of `path`. */
+interface CodependixMarkdownOutput {
+  anchor?: string | undefined;
+  path?: string | undefined;
+}
