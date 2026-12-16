@@ -7,7 +7,7 @@ import { FacetAssignmentModule } from "../facet-assignment/facet-assignment.modu
 
 import { DistinctnessService } from "./distinctness.service";
 
-/** Owns the distinctness check: which stored lines say the same thing. */
+/** Owns the distinctness check: which stored affirmations say the same thing. */
 @Module({
   controllers: [],
   exports: [DistinctnessService],

@@ -84,6 +84,7 @@ describe(PromptService, () => {
 
     expect(
       service.affirmationsGenerateAffirmations({
+        affirmations: [],
         documentAnalysis: "BRIEF TEXT",
         facets: FACET_INPUTS,
         grammar: GRAMMAR_INPUTS.firstSingular,
@@ -92,9 +93,13 @@ describe(PromptService, () => {
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateAffirmations);
   });
 
-  it("lists every assigned facet in order", async () => {
+  it("lists every assigned facet in order, with the affirmations already written from it", async () => {
     const service = await buildService();
     const [, user] = service.affirmationsGenerateAffirmations({
+      affirmations: [
+        { facetName: "SECOND FACET", text: "SECOND WRITTEN" },
+        { facetName: "ANOTHER FACET", text: "UNRELATED WRITTEN" },
+      ],
       documentAnalysis: "BRIEF TEXT",
       facets: [
         {
@@ -121,6 +126,11 @@ describe(PromptService, () => {
     expect(content).toContain("FIRST IMAGERY");
     expect(content).toContain("SECOND IMAGERY");
     expect(content).toContain("THIRD IMAGERY");
+    expect(content).toContain(
+      'Lesson: SECOND LESSON\nAlready written from this facet:\n- "SECOND WRITTEN"',
+    );
+    expect(content).not.toContain("UNRELATED WRITTEN");
+    expect(content.match(/Already written from this facet/gu)).toHaveLength(1);
     expect(content.indexOf("FIRST FACET")).toBeGreaterThan(-1);
     expect(content.indexOf("FIRST FACET")).toBeLessThan(
       content.indexOf("SECOND FACET"),
@@ -130,26 +140,25 @@ describe(PromptService, () => {
     );
   });
 
-  it("asks for up to as many facets as lines wanted, taken only from the brief", async () => {
+  it("asks for a minimum of facets and at most one per affirmation, taken only from the brief", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsWriteFacets({
+      affirmationsWanted: 48,
       documentAnalysis: "BRIEF TEXT",
-      linesWanted: 48,
+      minimumFacets: 24,
       subject: SUBJECT,
     });
 
-    expect(user?.content).toContain("List up to 48 facets");
+    expect(user?.content).toContain("List at least 24 and at most 48 facets");
     expect(user?.content).toContain("BRIEF TEXT");
     expect(user?.content).toContain("Never invent");
-    expect(system?.content).toContain(
-      "Fewer facets are better than invented ones",
-    );
+    expect(system?.content).toContain("never one you add");
   });
 
   it("lists each affirmation under a short number, with its facet when it has one", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsJudgeDistinctness({
-      lines: [
+      affirmations: [
         { facetName: "The leap", text: "I trust the unknown" },
         { text: "I will trust the unknown" },
       ],
@@ -167,7 +176,7 @@ describe(PromptService, () => {
   it("tells the judge a clash is a paraphrase, not a shared theme or facet", async () => {
     const service = await buildService();
     const [system, user] = service.affirmationsJudgeDistinctness({
-      lines: [{ text: "I trust the unknown" }],
+      affirmations: [{ text: "I trust the unknown" }],
       subject: SUBJECT,
     });
     const both = `${system?.content}\n${user?.content}`;
@@ -220,8 +229,9 @@ describe(PromptService, () => {
     const service = await buildService();
     const [, user] = service.affirmationsRewriteAffirmation({
       affirmations: [
-        { id: "row-1", text: "CURRENT LINE ONE" },
-        { id: "row-2", text: "CURRENT LINE TWO" },
+        { facetName: "FIRST FACET", text: "CURRENT AFFIRMATION ONE" },
+        { facetName: "SECOND FACET", text: "CURRENT AFFIRMATION TWO" },
+        { facetName: "SECOND FACET", text: "REPLACED WORDING" },
       ],
       assignedFacetName: "SECOND FACET",
       avoid: ["AVOIDED WORDING"],
@@ -251,10 +261,12 @@ describe(PromptService, () => {
     expect(content).toContain("FIRST IMAGERY");
     expect(content).toContain("SECOND IMAGERY");
     expect(content).toContain("- FIRST FACET: used 2 times");
-    expect(content).toContain('Write from the facet "SECOND FACET"');
+    expect(content).toContain(
+      'Write from the facet "SECOND FACET".\nAlready written from this facet:\n- "CURRENT AFFIRMATION TWO"\n',
+    );
     expect(content).toContain("- SECOND FACET: used 0 times");
     expect(content).toContain("AVOIDED WORDING");
-    expect(content).toContain("CURRENT LINE ONE");
+    expect(content).toContain("CURRENT AFFIRMATION ONE");
     expect(content).toContain('"REPLACED WORDING"');
   });
 

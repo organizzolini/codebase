@@ -18,7 +18,6 @@ import {
   generatedAffirmationsSchema,
   ResearchService,
   validationResultSchema,
-  writtenFacetsSchema,
 } from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
@@ -211,15 +210,6 @@ function succeedingStubs({ inference, research }: Stubs): void {
     async (_tier, schema) => {
       await Promise.resolve();
 
-      if (schema === writtenFacetsSchema) {
-        return {
-          output: {
-            facets: [{ imagery: "warmth", lesson: "gratitude", name: "Glow" }],
-          },
-          usage: NO_USAGE,
-        };
-      }
-
       if (schema === facetAssignmentSchema) {
         return { output: { assignments: [] }, usage: NO_USAGE };
       }
@@ -236,7 +226,13 @@ function succeedingStubs({ inference, research }: Stubs): void {
         return { output: { valid: true }, usage: VALIDATION_USAGE };
       }
 
-      throw new Error("The fake inference has no answer for this schema");
+      // The facet schema is built per run, so it is the one left.
+      return {
+        output: {
+          facets: [{ imagery: "warmth", lesson: "gratitude", name: "Glow" }],
+        },
+        usage: NO_USAGE,
+      };
     },
   );
 }

@@ -8,7 +8,10 @@ import { FacetAssignmentService } from "../facet-assignment/facet-assignment.ser
 
 import { DistinctnessService } from "./distinctness.service";
 
-import type { AffirmationGraphState } from "../../affirmation-graph-node.types";
+import type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "../../affirmation-graph-node.types";
 import type {
   IdentifiedGrammar,
   StoredAffirmation,
@@ -31,6 +34,7 @@ function distinctnessState(
     facets: [],
     grammarFacets: [],
     grammars: [],
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],
@@ -50,7 +54,7 @@ function distinctnessState(
   };
 }
 
-/** A stored line of the given grammar with the given id, rank and text. */
+/** A stored affirmation of the given grammar with the given id, rank and text. */
 function stored(
   id: string,
   grammarId: string,
@@ -70,7 +74,7 @@ describe(DistinctnessService, () => {
     expect(instance).toBeInstanceOf(DistinctnessService);
   });
 
-  it("returns no groups for 48 distinct lines and still counts the round", async () => {
+  it("returns no groups for 48 distinct affirmations and still counts the round", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -164,7 +168,7 @@ describe(DistinctnessService, () => {
     ]);
   });
 
-  it("drops a label that names no line and falls back to the first member as keeper", async () => {
+  it("drops a label that names no affirmation and falls back to the first member as keeper", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -202,7 +206,7 @@ describe(DistinctnessService, () => {
     ]);
   });
 
-  it("skips the judge with no stored lines and still counts the round", async () => {
+  it("skips the judge with no stored affirmations and still counts the round", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(
@@ -338,7 +342,7 @@ describe(DistinctnessService, () => {
   });
 
   describe("the duplicate check", () => {
-    /** The groups the duplicate check finds in the lines, with a judge that finds none. */
+    /** The groups the duplicate check finds in the affirmations, with a judge that finds none. */
     async function groupsOf(
       storedAffirmations: StoredAffirmation[],
       grammars: IdentifiedGrammar[] = [],
@@ -360,7 +364,7 @@ describe(DistinctnessService, () => {
       return update.clashGroups;
     }
 
-    it('groups the repeated "We trust the unknown together" lines (two ids, keeper the earlier one)', async () => {
+    it('groups the repeated "We trust the unknown together" affirmations (two ids, keeper the earlier one)', async () => {
       expect.hasAssertions();
 
       await expect(
@@ -373,7 +377,7 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it('groups lines with the same content words ("I trust the unknown" and "I will trust the unknown")', async () => {
+    it('groups affirmations with the same content words ("I trust the unknown" and "I will trust the unknown")', async () => {
       expect.hasAssertions();
 
       await expect(
@@ -390,7 +394,7 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it("groups lines that only differ by grammar words, which the unfiltered overlap would miss", async () => {
+    it("groups affirmations that only differ by grammar words, which the unfiltered overlap would miss", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -418,7 +422,7 @@ describe(DistinctnessService, () => {
       ).resolves.toStrictEqual([]);
     });
 
-    it("groups two lines that share exactly the overlap threshold, three content words of five", async () => {
+    it("groups two affirmations that share exactly the overlap threshold, three content words of five", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -435,7 +439,7 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it("puts three lines in one group when the first matches the second and the second the third, but the first not the third", async () => {
+    it("puts three affirmations in one group when the first matches the second and the second the third, but the first not the third", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -453,7 +457,7 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it("leaves distinct lines alone (the dog, the cliff, the white rose)", async () => {
+    it("leaves distinct affirmations alone (the dog, the cliff, the white rose)", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -465,7 +469,7 @@ describe(DistinctnessService, () => {
       ).resolves.toStrictEqual([]);
     });
 
-    it("keeps the line of the earlier grammar, then the lower rank, as the keeper", async () => {
+    it("keeps the affirmation of the earlier grammar, then the lower rank, as the keeper", async () => {
       expect.hasAssertions();
 
       const grammars = [
@@ -493,8 +497,122 @@ describe(DistinctnessService, () => {
     });
   });
 
+  describe("keeping the judge's approvals", () => {
+    const before = [
+      stored("a", "one", 1, "first of all"),
+      stored("b", "one", 2, "second to none"),
+      stored("c", "one", 3, "third time lucky"),
+    ];
+    const rewritten = [
+      ...before.slice(0, 2),
+      stored("c", "one", 3, "a quiet stone remembers"),
+    ];
+
+    /** What a check after the given state finds, when the judge groups the given labels. */
+    async function checkAfter(
+      state: Partial<AffirmationGraphState>,
+      affirmationLabels: number[],
+      keeperLabel: number,
+    ): Promise<AffirmationGraphUpdate> {
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockResolvedValueOnce({
+        output: {
+          groups: [{ affirmationLabels, keeperLabel, reason: "same" }],
+        },
+        usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      });
+
+      return instance.checkDistinctness(
+        distinctnessState({ judgedAffirmations: before, ...state }),
+      );
+    }
+
+    it("drops a pair the last check passed when neither text changed", async () => {
+      expect.hasAssertions();
+
+      const update = await checkAfter(
+        { storedAffirmations: rewritten },
+        [1, 2],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual([]);
+      expect(update.judgedAffirmations).toStrictEqual(rewritten);
+    });
+
+    it("keeps a pair the last check flagged, though neither text changed", async () => {
+      expect.hasAssertions();
+
+      const clashGroups = [
+        { keeperId: "a", memberIds: ["a", "b"], reason: "same" },
+      ];
+      const update = await checkAfter(
+        { clashGroups, storedAffirmations: before },
+        [1, 2],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual(clashGroups);
+    });
+
+    it("keeps a flagged pair when the judge adds an affirmation that had passed", async () => {
+      expect.hasAssertions();
+
+      const clashGroups = [
+        { keeperId: "b", memberIds: ["b", "c"], reason: "same" },
+      ];
+      const update = await checkAfter(
+        { clashGroups, storedAffirmations: before },
+        [1, 2, 3],
+        1,
+      );
+
+      expect(update.clashGroups).toStrictEqual(clashGroups);
+    });
+
+    it("rewrites only the new text when it repeats affirmations that had passed", async () => {
+      expect.hasAssertions();
+
+      const update = await checkAfter(
+        { storedAffirmations: rewritten },
+        [1, 2, 3],
+        3,
+      );
+
+      expect(update.clashGroups).toStrictEqual([
+        { keeperId: "a", memberIds: ["a", "c"], reason: "same" },
+      ]);
+    });
+
+    it("approves nothing when the judge fails", async () => {
+      expect.hasAssertions();
+
+      const { instance, mock } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+
+      mock(InferenceService).generateStructured.mockRejectedValueOnce(
+        new Error("the model timed out"),
+      );
+
+      const update = await instance.checkDistinctness(
+        distinctnessState({
+          judgedAffirmations: before,
+          storedAffirmations: before,
+        }),
+      );
+
+      expect(update.judgedAffirmations).toStrictEqual([]);
+    });
+  });
+
   describe("merging the judge's groups", () => {
-    /** The groups checking the lines gives, when the judge answers with the given groups. */
+    /** The groups checking the affirmations gives, when the judge answers with the given groups. */
     async function mergedGroups(
       storedAffirmations: StoredAffirmation[],
       judged: {
@@ -520,7 +638,7 @@ describe(DistinctnessService, () => {
       return update.clashGroups;
     }
 
-    const lines = [
+    const affirmations = [
       stored("a", "one", 1, "first of all"),
       stored("b", "one", 2, "second to none"),
       stored("c", "one", 3, "third time lucky"),
@@ -531,7 +649,7 @@ describe(DistinctnessService, () => {
       expect.hasAssertions();
 
       await expect(
-        mergedGroups(lines, [
+        mergedGroups(affirmations, [
           { affirmationLabels: [1, 2, 99], keeperLabel: 4, reason: "r1" },
           { affirmationLabels: [3, 98], keeperLabel: 3, reason: "r2" },
         ]),
@@ -540,7 +658,7 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it("merges a judged group and a deterministic group that share a line", async () => {
+    it("merges a judged group and a deterministic group that share an affirmation", async () => {
       expect.hasAssertions();
 
       await expect(
@@ -600,7 +718,44 @@ describe(DistinctnessService, () => {
       ]);
     });
 
-    it("counts tagged lines per facet, and skips untagged ones", async () => {
+    it("never gives a rewrite a facet another affirmation of its grammar has", async () => {
+      expect.hasAssertions();
+
+      const { instance } = await buildTestingModule(
+        DistinctnessService,
+        moduleOptions,
+      );
+      const inputs = instance.clashRewriteInputs(
+        distinctnessState({
+          clashGroups: [
+            { keeperId: "d", memberIds: ["d", "a", "b"], reason: "same" },
+          ],
+          facets: [
+            { imagery: "i0", lesson: "l0", name: "Ember" },
+            { imagery: "i1", lesson: "l1", name: "Tide" },
+            { imagery: "i2", lesson: "l2", name: "Stone" },
+          ],
+          grammars: [
+            { emoji: "1", examples: [], id: "one", name: "One", note: "n" },
+            { emoji: "2", examples: [], id: "two", name: "Two", note: "n" },
+          ],
+          storedAffirmations: [
+            { ...stored("a", "one", 1, "I glow"), facetName: "Ember" },
+            { ...stored("b", "one", 2, "I flow"), facetName: "Tide" },
+            { ...stored("c", "one", 3, "I stand"), facetName: "Stone" },
+            { ...stored("d", "two", 1, "We glow"), facetName: "Ember" },
+            { ...stored("e", "two", 2, "We burn"), facetName: "Ember" },
+          ],
+        }),
+      );
+
+      // Tide and Stone are used least, but the first grammar has both.
+      expect(
+        inputs.map(({ assignedFacetName }) => assignedFacetName),
+      ).toStrictEqual(["Ember", "Tide"]);
+    });
+
+    it("counts tagged affirmations per facet, and skips untagged ones", async () => {
       expect.hasAssertions();
 
       const { instance } = await buildTestingModule(
@@ -664,7 +819,7 @@ describe(DistinctnessService, () => {
       ).toStrictEqual([undefined, undefined]);
     });
 
-    it("fails for a clash group that names a line with no stored affirmation", async () => {
+    it("fails for a clash group that names an id with no stored affirmation", async () => {
       expect.hasAssertions();
 
       const { instance } = await buildTestingModule(
@@ -711,7 +866,7 @@ describe(DistinctnessService, () => {
     ]);
   });
 
-  it("keeps lines apart that have no content words at all", async () => {
+  it("keeps affirmations apart that have no content words at all", async () => {
     expect.hasAssertions();
 
     const { instance, mock } = await buildTestingModule(

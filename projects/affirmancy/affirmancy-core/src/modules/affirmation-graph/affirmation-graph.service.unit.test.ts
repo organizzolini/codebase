@@ -12,8 +12,8 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  distinctnessVerdictSchema,
   facetAssignmentSchema,
-  writtenFacetsSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
@@ -22,9 +22,14 @@ import { AFFIRMATION_RECURSION_LIMIT } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
-import type { AffirmationGraphState } from "./affirmation-graph-node.types";
+import type { Facet } from "../prompt/prompt.types";
+import type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "./affirmation-graph-node.types";
 import type { StoredAffirmation } from "./affirmation-graph.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -40,6 +45,7 @@ const moduleOptions = {
   providers: [
     DistinctnessService,
     FacetAssignmentService,
+    FacetTurnService,
     { provide: getRepositoryToken(Grammar), useValue: createMock() },
     { provide: getRepositoryToken(GrammarExample), useValue: createMock() },
   ],
@@ -55,6 +61,7 @@ function emptyState(): AffirmationGraphState {
     facets: [],
     grammarFacets: [],
     grammars: [],
+    judgedAffirmations: [],
     knownRepeats: [],
     modelCalls: [],
     outcomes: [],
@@ -99,9 +106,9 @@ const THREAD_FACETS = [
   { imagery: "imagery 1", lesson: "lesson 1", name: "facet 1" },
 ];
 
-/** Builds the service over a thread whose grammars wrote the given lines; a rewrite passes only for `rewrittenIds`. */
+/** Builds the service over a thread whose grammars wrote the given affirmations; a rewrite passes only for `rewrittenIds`. */
 async function buildThread(
-  linesByGrammar: Record<string, StoredAffirmation[]>,
+  affirmationsByGrammar: Record<string, StoredAffirmation[]>,
   rewrittenIds: readonly string[] = [],
 ): Promise<BuiltTestingModule<AffirmationGraphService>> {
   const built = await buildTestingModule(
@@ -117,7 +124,7 @@ async function buildThread(
   const inference = built.mock(InferenceService);
 
   grammars.find.mockResolvedValue(
-    Object.keys(linesByGrammar).map((id) => grammarRow(id)),
+    Object.keys(affirmationsByGrammar).map((id) => grammarRow(id)),
   );
   examples.find.mockResolvedValue([]);
   built.mock(ResearchGraphService).beginThread.mockResolvedValue({
@@ -139,19 +146,19 @@ async function buildThread(
   inference.generateStructured.mockImplementation(async (_tier, schema) => {
     await Promise.resolve();
 
-    if (schema === writtenFacetsSchema) {
-      return { output: { facets: THREAD_FACETS }, usage: THREAD_USAGE };
+    if (schema === distinctnessVerdictSchema) {
+      return { output: { groups: [] }, usage: THREAD_USAGE };
     }
 
     return schema === facetAssignmentSchema
       ? { output: { assignments: [] }, usage: THREAD_USAGE }
-      : { output: { groups: [] }, usage: THREAD_USAGE };
+      : { output: { facets: THREAD_FACETS }, usage: THREAD_USAGE };
   });
   built
     .mock(GrammarBranchService)
     .writeGrammar.mockImplementation(async ({ grammar, grammarIndex }) => {
       await Promise.resolve();
-      const lines = linesByGrammar[grammar.id] ?? [];
+      const affirmations = affirmationsByGrammar[grammar.id] ?? [];
 
       return {
         modelCalls: [],
@@ -161,19 +168,19 @@ async function buildThread(
             exhausted: false,
             grammarId: grammar.id,
             grammarIndex,
-            keptCount: lines.length,
+            keptCount: affirmations.length,
             rejectedCount: 0,
           },
         ],
         reviews: [],
-        storedAffirmations: lines,
+        storedAffirmations: affirmations,
         tokenUsage: THREAD_USAGE,
         validationFailures: [],
       };
     });
   built
     .mock(GrammarBranchService)
-    .rewriteLine.mockImplementation(async ({ replacing }) => {
+    .rewriteAffirmation.mockImplementation(async ({ replacing }) => {
       await Promise.resolve();
       const passed = rewrittenIds.includes(replacing.id);
 
@@ -202,67 +209,95 @@ describe(AffirmationGraphService, () => {
     expect(instance).toBeInstanceOf(AffirmationGraphService);
   });
 
-  it("writeFacets records the model call and returns only the facets", async () => {
-    expect.hasAssertions();
+  describe("writeFacets", () => {
+    const usage = { inputTokens: 300, outputTokens: 80, totalTokens: 380 };
 
-    const { instance, mock } = await buildTestingModule(
-      AffirmationGraphService,
-      {
-        ...moduleOptions,
-        mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
-        providers: [...moduleOptions.providers, PromptService],
+    /** Writes facets for `grammarCount` grammars with the model answering `facets`. */
+    async function writeWith(
+      facets: readonly Facet[],
+      grammarCount: number,
+    ): Promise<{
+      accepts: (count: number) => boolean;
+      update: AffirmationGraphUpdate;
+    }> {
+      const { instance, mock } = await buildTestingModule(
+        AffirmationGraphService,
+        {
+          ...moduleOptions,
+          mocks: [GrammarBranchService, InferenceService, ResearchGraphService],
+          providers: [...moduleOptions.providers, PromptService],
+        },
+      );
+      const inference = mock(InferenceService);
+
+      inference.generateStructured.mockResolvedValueOnce({
+        output: { facets },
+        usage,
+      });
+
+      const update = await instance.writeFacets({
+        ...emptyState(),
+        grammars: Array.from({ length: grammarCount }, (_, index) => ({
+          emoji: "1",
+          examples: [],
+          id: `grammar-${index}`,
+          name: "One",
+          note: "first",
+        })),
+      });
+      const schema = inference.generateStructured.mock.calls[0]?.[1];
+
+      return {
+        accepts: (count) =>
+          schema?.safeParse({ facets: facetsOf(count) }).success === true,
+        update,
+      };
+    }
+
+    /** The facets `facet 0` to `facet <count - 1>`. */
+    function facetsOf(count: number): Facet[] {
+      return Array.from({ length: count }, (_, index) => ({
+        imagery: `imagery ${index}`,
+        lesson: `lesson ${index}`,
+        name: `facet ${index}`,
+      }));
+    }
+
+    it("records the model call and returns only the facets", async () => {
+      expect.hasAssertions();
+
+      const { update } = await writeWith(facetsOf(5), 2);
+
+      expect(update.facets).toStrictEqual(facetsOf(5));
+      expect(update.grammarFacets).toBeUndefined();
+      expect(update.modelCalls).toStrictEqual([
+        expect.objectContaining({ stage: "write_facets", tier: "analytical" }),
+      ]);
+      expect(update.tokenUsage).toStrictEqual(usage);
+    });
+
+    it.each([
+      [16, 24],
+      [1, 3],
+    ])(
+      "refuses an answer for %i grammars with fewer than %i facets",
+      async (grammarCount, minimum) => {
+        expect.hasAssertions();
+
+        const { accepts } = await writeWith(facetsOf(minimum), grammarCount);
+
+        expect(accepts(minimum - 1)).toBe(false);
+        expect(accepts(minimum)).toBe(true);
       },
     );
-    const facets = Array.from({ length: 5 }, (_, index) => ({
-      imagery: `imagery ${index}`,
-      lesson: `lesson ${index}`,
-      name: `facet ${index}`,
-    }));
-    const usage = { inputTokens: 300, outputTokens: 80, totalTokens: 380 };
-    const grammar = {
-      emoji: "1",
-      examples: [],
-      id: "one",
-      name: "One",
-      note: "first",
-    };
 
-    mock(InferenceService).generateStructured.mockResolvedValueOnce({
-      output: { facets },
-      usage,
+    it("keeps the first of two facets with one name", async () => {
+      expect.hasAssertions();
+
+      const { update } = await writeWith([...facetsOf(3), ...facetsOf(1)], 1);
+
+      expect(update.facets).toStrictEqual(facetsOf(3));
     });
-
-    const update = await instance.writeFacets({
-      clashGroups: [],
-      distinctnessRounds: 0,
-      document: "",
-      documentAnalysis: "THE BRIEF",
-      facets: [],
-      grammarFacets: [],
-      grammars: [grammar, { ...grammar, id: "two" }],
-      knownRepeats: [],
-      modelCalls: [],
-      outcomes: [],
-      query: "",
-      reviews: [],
-      rewrittenCount: 0,
-      sourceAnalysis: "",
-      sources: "",
-      storedAffirmations: [],
-      subject: { name: "Head", typeName: "Color" },
-      subjectId: "subject-1",
-      subjectType: "color",
-      threadId: "thread-1",
-      tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
-      validationFailures: [],
-    });
-
-    expect(update.facets).toStrictEqual(facets);
-    expect(update.grammarFacets).toBeUndefined();
-    expect(update.modelCalls).toStrictEqual([
-      expect.objectContaining({ stage: "write_facets", tier: "analytical" }),
-    ]);
-    expect(update.tokenUsage).toStrictEqual(usage);
   });
 
   it("run fails before the thread starts when the database has no grammar", async () => {
@@ -302,6 +337,66 @@ describe(AffirmationGraphService, () => {
       rewrittenCount: 1,
       rounds: 4,
     });
+  });
+
+  it("run shows a grammar what another wrote from a facet they share, and a rewrite what its round has written", async () => {
+    expect.hasAssertions();
+
+    const written: StoredAffirmation[] = ["grammar-1", "grammar-2"].map(
+      (grammarId) => ({
+        facetName: "facet 0",
+        grammarId,
+        id: grammarId,
+        rank: 1,
+        text: "I am steady",
+      }),
+    );
+    const built = await buildThread(
+      { "grammar-1": written.slice(0, 1), "grammar-2": written.slice(1) },
+      ["grammar-2"],
+    );
+
+    await built.instance.run({
+      subjectId: "subject-1",
+      subjectType: "color",
+    });
+
+    const branch = built.mock(GrammarBranchService);
+    const [first, second] = branch.writeGrammar.mock.calls;
+
+    // Both grammars have both facets, so the second waits for the first.
+    expect(first?.[0].affirmations).toStrictEqual([]);
+    expect(second?.[0].affirmations).toStrictEqual(
+      written.filter(({ grammarId }) => grammarId === first?.[0].grammar.id),
+    );
+    expect(
+      branch.rewriteAffirmation.mock.calls[0]?.[0].affirmations,
+    ).toHaveLength(2);
+  });
+
+  it("run writes the grammars in a shuffled order", async () => {
+    expect.hasAssertions();
+
+    const built = await buildThread({ "grammar-1": [], "grammar-2": [] });
+
+    vi.spyOn(built.module.get(FacetTurnService), "shuffle").mockImplementation(
+      (items) => items.toReversed(),
+    );
+
+    const result = await built.instance.run({
+      subjectId: "subject-1",
+      subjectType: "color",
+    });
+
+    expect(
+      built
+        .mock(GrammarBranchService)
+        .writeGrammar.mock.calls.map(([{ grammar }]) => grammar.id),
+    ).toStrictEqual(["grammar-2", "grammar-1"]);
+    expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual([
+      "grammar-1",
+      "grammar-2",
+    ]);
   });
 
   it("run reports one distinctness round and no known repeats for a single grammar", async () => {
@@ -409,7 +504,7 @@ describe(AffirmationGraphService, () => {
     );
   });
 
-  it("run maps each known repeat to the final texts of its lines, skipping an id with no stored line", async () => {
+  it("run maps each known repeat to the final texts of its affirmations, skipping an id with no stored affirmation", async () => {
     expect.hasAssertions();
 
     const built = await buildThread({

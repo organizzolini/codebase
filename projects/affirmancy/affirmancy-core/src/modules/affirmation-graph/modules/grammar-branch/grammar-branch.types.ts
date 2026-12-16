@@ -1,4 +1,8 @@
-import type { Facet, PromptSubject } from "../../../prompt/prompt.types";
+import type {
+  Facet,
+  PromptSubject,
+  PromptTaggedAffirmation,
+} from "../../../prompt/prompt.types";
 import type { ModelCall } from "../../../research-graph/research-graph-call.types";
 import type {
   AffirmationReview,
@@ -11,10 +15,10 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** What one rewrite of a clashing line needs. */
+/** What one rewrite of a clashing affirmation needs. */
 export interface ClashRewriteInput {
-  /** Every current line, by id and text. */
-  readonly affirmations: readonly { id: string; text: string }[];
+  /** Every affirmation as it reads when the rewrite starts. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   /** The facet to write from, given to no other rewrite of the round; none when there are no facets. */
   readonly assignedFacetName: string | undefined;
   /** The other group members' texts, to avoid. */
@@ -22,10 +26,10 @@ export interface ClashRewriteInput {
   readonly document: string;
   readonly documentAnalysis: string;
   readonly facets: readonly Facet[];
-  /** How many lines each facet has, in facet order. */
+  /** How many affirmations each facet has, in facet order. */
   readonly facetUsage: readonly { count: number; facetName: string }[];
   readonly grammar: IdentifiedGrammar;
-  /** The line to rewrite; its id, grammar, rank and facet stay with it. */
+  /** The affirmation to rewrite; its id, grammar, rank and facet stay with it. */
   readonly replacing: StoredAffirmation;
   /** Aborts when the run fails, so no new model call starts. */
   readonly signal?: AbortSignal | undefined;
@@ -49,7 +53,7 @@ export interface GeneratedCandidates {
   readonly usage: TokenUsage;
 }
 
-/** One attempt's kept lines and validator results. */
+/** One attempt's kept affirmations and validator results. */
 export interface GrammarBranchAttempt {
   readonly calls: readonly ModelCall[];
   readonly failures: readonly string[];
@@ -61,9 +65,11 @@ export interface GrammarBranchAttempt {
 
 /** What one grammar's branch needs from the parent thread. */
 export interface GrammarBranchInput {
+  /** Every affirmation stored when the branch starts. */
+  readonly affirmations: readonly PromptTaggedAffirmation[];
   readonly document: string;
   readonly documentAnalysis: string;
-  /** The facets this grammar gets, one per line. */
+  /** The facets this grammar gets, one per affirmation. */
   readonly facets: readonly Facet[];
   readonly grammar: IdentifiedGrammar;
   readonly grammarIndex: number;
@@ -93,7 +99,7 @@ export interface PendingFacet {
 
 /** How the write loop asks for texts, given what passed. */
 export interface WriteLoop {
-  /** What the validators need to know about the lines. */
+  /** What the validators need to know about the affirmations. */
   readonly context: Pick<
     GrammarBranchInput,
     "document" | "grammar" | "signal" | "subject"
@@ -104,7 +110,7 @@ export interface WriteLoop {
   readonly generate: (
     kept: readonly WrittenAffirmation[],
   ) => Promise<GeneratedCandidates>;
-  /** How many more lines are wanted; none ends the loop. */
+  /** How many more affirmations are wanted; none ends the loop. */
   readonly wanted: (kept: readonly WrittenAffirmation[]) => number;
 }
 

@@ -19,13 +19,14 @@ import { invokeThread } from "../research-graph/research-graph.utilities";
 import {
   AFFIRMATION_GRAPH_NODES,
   AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_CONCURRENCY,
   AFFIRMATION_MAXIMUM_DISTINCTNESS_ROUNDS,
   AFFIRMATION_RECURSION_LIMIT,
+  AFFIRMATIONS_PER_FACET,
   AFFIRMATIONS_PER_GRAMMAR,
 } from "./affirmation-graph.constants";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 
 import type { Facet, PromptGrammarValue } from "../prompt/prompt.types";
@@ -53,7 +54,7 @@ import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { Repository } from "typeorm";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facets, one parallel branch per grammar, then a distinctness check that rewrites clashing lines for up to three rounds. Checkpoints are saved under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph: source search, the reference document, facets, one parallel branch per grammar, then a distinctness check that rewrites clashing affirmations for up to three rounds. Checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -70,6 +71,7 @@ export class AffirmationGraphService {
     private readonly grammarBranch: GrammarBranchService,
     private readonly distinctness: DistinctnessService,
     private readonly facetAssignment: FacetAssignmentService,
+    private readonly facetTurn: FacetTurnService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(AffirmationGraphService.name);
@@ -80,6 +82,32 @@ export class AffirmationGraphService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The facets without any that repeats an earlier one's name, since a name is what tells two apart. */
+  private distinctFacets(facets: readonly Facet[]): Facet[] {
+    return facets.filter(
+      ({ name }, index) =>
+        facets.findIndex((facet) => facet.name === name) === index,
+    );
+  }
+
+  /** One `write_grammar` branch per grammar, in a shuffled order. */
+  private grammarSends(state: AffirmationGraphState): Send[] {
+    return this.facetTurn.shuffle([...state.grammars.entries()]).map(
+      ([grammarIndex, grammar]) =>
+        new Send(AFFIRMATION_GRAPH_NODES.writeGrammar, {
+          document: state.document,
+          documentAnalysis: state.documentAnalysis,
+          facets: this.facetsOfGrammar(state, grammarIndex),
+          grammar,
+          grammarIndex,
+          subject: state.subject,
+          subjectId: state.subjectId,
+          subjectType: state.subjectType,
+          threadId: state.threadId,
+        }),
+    );
+  }
 
   /** Loads the grammars to write for, each with its axis values and examples. */
   private async loadGrammars(
@@ -178,16 +206,18 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Maps each clashing group to the final texts of its lines, in member order; an id with no stored line is skipped. */
+  /** Maps each clashing group to the final texts of its affirmations, in member order; an id with no stored affirmation is skipped. */
   private toKnownRepeats(
     groups: readonly ClashGroup[],
     storedAffirmations: readonly StoredAffirmation[],
   ): KnownRepeat[] {
     return groups.map(({ memberIds }) => ({
       texts: memberIds.flatMap((id) => {
-        const line = storedAffirmations.find((stored) => stored.id === id);
+        const affirmation = storedAffirmations.find(
+          (stored) => stored.id === id,
+        );
 
-        return line === undefined ? [] : [line.text];
+        return affirmation === undefined ? [] : [affirmation.text];
       }),
     }));
   }
@@ -310,6 +340,8 @@ export class AffirmationGraphService {
     } = await this.researchGraph.beginThread(subjectReference, "affirmations");
     const grammars = await this.loadGrammars(options.grammarIds);
     const nodes = AFFIRMATION_GRAPH_NODES;
+    // Branches of one fan-out cannot read each other's state, so they share this record.
+    const turns = this.facetTurn.openTurns();
 
     const graph = new StateGraph(AFFIRMATION_GRAPH_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
@@ -330,14 +362,38 @@ export class AffirmationGraphService {
       .addNode(nodes.assignFacets, async (state, config) =>
         this.facetAssignment.assignFacets(state, config.signal),
       )
-      .addNode(nodes.writeGrammar, async (input: GrammarBranchInput, config) =>
-        this.grammarBranch.writeGrammar({ ...input, signal: config.signal }),
+      .addNode(
+        nodes.writeGrammar,
+        async (input: Omit<GrammarBranchInput, "affirmations">, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.facets.map(({ name }) => name),
+            async (affirmations) =>
+              this.grammarBranch.writeGrammar({
+                ...input,
+                affirmations,
+                signal: config.signal,
+              }),
+          ),
       )
       .addNode(nodes.checkDistinctness, async (state, config) =>
         this.distinctness.checkDistinctness(state, config.signal),
       )
-      .addNode(nodes.rewriteClashes, async (input: ClashRewriteInput, config) =>
-        this.grammarBranch.rewriteLine({ ...input, signal: config.signal }),
+      .addNode(
+        nodes.rewriteClashes,
+        async (input: Omit<ClashRewriteInput, "affirmations">, config) =>
+          this.facetTurn.takeTurn(
+            turns,
+            input.assignedFacetName === undefined
+              ? []
+              : [input.assignedFacetName],
+            async (affirmations) =>
+              this.grammarBranch.rewriteAffirmation({
+                ...input,
+                affirmations,
+                signal: config.signal,
+              }),
+          ),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, nodes.analyzeSources)
@@ -347,21 +403,7 @@ export class AffirmationGraphService {
       .addEdge(nodes.writeFacets, nodes.assignFacets)
       .addConditionalEdges(
         nodes.assignFacets,
-        (state) =>
-          state.grammars.map(
-            (grammar, grammarIndex) =>
-              new Send(nodes.writeGrammar, {
-                document: state.document,
-                documentAnalysis: state.documentAnalysis,
-                facets: this.facetsOfGrammar(state, grammarIndex),
-                grammar,
-                grammarIndex,
-                subject: state.subject,
-                subjectId: state.subjectId,
-                subjectType: state.subjectType,
-                threadId: state.threadId,
-              }),
-          ),
+        (state) => this.grammarSends(state),
         [nodes.writeGrammar],
       )
       .addEdge(nodes.writeGrammar, nodes.checkDistinctness)
@@ -383,7 +425,6 @@ export class AffirmationGraphService {
         { grammars, subject, subjectId, subjectType, threadId },
         {
           ...configuration,
-          maxConcurrency: AFFIRMATION_MAXIMUM_CONCURRENCY,
           recursionLimit: AFFIRMATION_RECURSION_LIMIT,
         },
       ),
@@ -405,24 +446,34 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Asks the analytical tier for the subject's facets; `assign_facets` hands them to the grammars. */
+  /** Asks the analytical tier for the subject's facets; an answer with too few counts as a miss. */
   async writeFacets(
     state: AffirmationGraphState,
     signal?: AbortSignal,
   ): Promise<AffirmationGraphUpdate> {
+    const affirmationsWanted = AFFIRMATIONS_PER_GRAMMAR * state.grammars.length;
+    // Never fewer than one grammar's affirmations, so each can have its own facet.
+    const minimumFacets = Math.max(
+      AFFIRMATIONS_PER_GRAMMAR,
+      Math.ceil(affirmationsWanted / AFFIRMATIONS_PER_FACET),
+    );
     const messages = this.prompts.affirmationsWriteFacets({
+      affirmationsWanted,
       documentAnalysis: state.documentAnalysis,
-      linesWanted: AFFIRMATIONS_PER_GRAMMAR * state.grammars.length,
+      minimumFacets,
       subject: state.subject,
     });
     const result = await this.inference.generateStructured(
       "analytical",
-      writtenFacetsSchema,
+      // A refinement stays out of the JSON Schema, where some providers refuse a minimum length.
+      writtenFacetsSchema.refine(
+        ({ facets }) => this.distinctFacets(facets).length >= minimumFacets,
+      ),
       { input: messages, signal },
     );
 
     return {
-      facets: result.output.facets,
+      facets: this.distinctFacets(result.output.facets),
       modelCalls: [
         {
           answer: JSON.stringify(result.output),

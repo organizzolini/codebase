@@ -32,7 +32,6 @@ import {
   generatedAffirmationsSchema,
   rewrittenAffirmationSchema,
   validationResultSchema,
-  writtenFacetsSchema,
 } from "../prompt/prompt.constants";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
@@ -45,6 +44,7 @@ import { AffirmationGraphService } from "./affirmation-graph.service";
 import { CandidateReviewService } from "./modules/candidate-review/candidate-review.service";
 import { DistinctnessService } from "./modules/distinctness/distinctness.service";
 import { FacetAssignmentService } from "./modules/facet-assignment/facet-assignment.service";
+import { FacetTurnService } from "./modules/facet-turn/facet-turn.service";
 import { GrammarBranchService } from "./modules/grammar-branch/grammar-branch.service";
 import { RetryDelayService } from "./modules/retry-delay/retry-delay.service";
 
@@ -77,8 +77,8 @@ const PLANNING_USAGE = {
   outputTokens: 90,
   totalTokens: 590,
 };
-/** The facet writer's answer in every test. */
-const PLANNED_FACETS = Array.from({ length: 5 }, (_, index) => ({
+/** The facet writer's answer: enough that two grammars share none. */
+const PLANNED_FACETS = Array.from({ length: 6 }, (_, index) => ({
   imagery: `imagery ${index}`,
   lesson: `lesson ${index}`,
   name: `facet ${index}`,
@@ -209,7 +209,7 @@ async function callCounts(threadId: string): Promise<Record<string, number>> {
   return counts;
 }
 
-/** The distinctness judge's answer when no lines clash; it costs nothing, so token totals stay the generation's. */
+/** The distinctness judge's answer when no affirmations clash; it costs nothing, so token totals stay the generation's. */
 function judgesNothing(): {
   output: { groups: never[] };
   usage: { inputTokens: number; outputTokens: number; totalTokens: number };
@@ -279,7 +279,7 @@ interface SlotAnswers {
 }
 
 /**
- * Answers generation by line slot; validators reject only rewrites.
+ * Answers generation by affirmation slot; validators reject only rewrites.
  */
 function answerWithSlots(
   textOfSlot: (slot: number) => string,
@@ -319,7 +319,7 @@ function answerWithSlots(
   );
 }
 
-/** What the rewrite answers: a text no other line has, so a rewritten line clashes with nothing. */
+/** What the rewrite answers: a text no other affirmation has, so a rewritten affirmation clashes with nothing. */
 function rewritten(): {
   output: { affirmation: string; facetName: string };
   usage: typeof GENERATION_USAGE;
@@ -361,6 +361,7 @@ describe(AffirmationGraphService, () => {
         CandidateReviewService,
         DistinctnessService,
         FacetAssignmentService,
+        FacetTurnService,
         GenerationService,
         GrammarBranchService,
         GrammarService,
@@ -555,7 +556,8 @@ describe(AffirmationGraphService, () => {
           schema,
         ]),
       ).toStrictEqual([
-        ["analytical", writtenFacetsSchema],
+        // The facet schema is built per run, with the minimum for its grammars.
+        ["analytical", expect.any(Object)],
         ["analytical", facetAssignmentSchema],
         ["creative", generatedAffirmationsSchema],
         ...Array.from({ length: 6 }, () => [
@@ -781,7 +783,7 @@ describe(AffirmationGraphService, () => {
       ]);
       expect(result.validationFailures).toHaveLength(18);
       expect(waitedAfterAttempts()).toStrictEqual([1, 2, 3, 4, 5]);
-      // No line was stored, so the distinctness judge is skipped.
+      // No affirmation was stored, so the distinctness judge is skipped.
       expect(inference.generateStructured).toHaveBeenCalledTimes(44);
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual(
         [],
@@ -822,7 +824,7 @@ describe(AffirmationGraphService, () => {
       ]);
     });
 
-    it("writes every grammar and stores three lines each", async () => {
+    it("writes every grammar and stores three affirmations each", async () => {
       expect.hasAssertions();
 
       answerEveryGrammar();
@@ -847,7 +849,7 @@ describe(AffirmationGraphService, () => {
       for (const grammarId of chosen) {
         expect(
           stored
-            .filter((line) => line.grammarId === grammarId)
+            .filter((affirmation) => affirmation.grammarId === grammarId)
             .map(({ rank }) => rank),
         ).toStrictEqual([1, 2, 3]);
       }
@@ -926,7 +928,7 @@ describe(AffirmationGraphService, () => {
       );
     });
 
-    it("a grammar that exhausts its attempts stores fewer lines and does not stop the others", async () => {
+    it("a grammar that exhausts its attempts stores fewer affirmations and does not stop the others", async () => {
       expect.hasAssertions();
 
       const first = await database
@@ -1011,7 +1013,7 @@ describe(AffirmationGraphService, () => {
         });
 
       answerEveryGrammar();
-      // The second grammar fails only after the first has stored its lines.
+      // The second grammar fails only after the first has stored its affirmations.
       inference.generateStructured.mockImplementation(
         async (_tier, schema, messages) => {
           if (
@@ -1188,7 +1190,7 @@ describe(AffirmationGraphService, () => {
       expect(stored.map(({ text }) => text)).toContain(rewrittenCalls[0]?.[1]);
     });
 
-    it("a thread with two identical lines ends with 48 rows, the duplicate replaced, ranks unchanged", async () => {
+    it("a thread with two identical affirmations ends with 48 rows, the duplicate replaced, ranks unchanged", async () => {
       expect.hasAssertions();
 
       answerWithSlots(duplicateAtSlotThree);
@@ -1209,7 +1211,7 @@ describe(AffirmationGraphService, () => {
       for (const grammarId of grammarIds) {
         expect(
           stored
-            .filter((line) => line.grammarId === grammarId)
+            .filter((affirmation) => affirmation.grammarId === grammarId)
             .map(({ rank }) => rank),
         ).toStrictEqual([1, 2, 3]);
       }
@@ -1237,7 +1239,7 @@ describe(AffirmationGraphService, () => {
       expect(counts["rewrite_affirmation"]).toBe(1);
     });
 
-    it("stops after three rounds with groups left and keeps all lines", async () => {
+    it("stops after three rounds with groups left and keeps all affirmations", async () => {
       expect.hasAssertions();
 
       answerWithSlots(duplicateAtSlotThree, {
@@ -1304,7 +1306,7 @@ describe(AffirmationGraphService, () => {
       ).toHaveLength(2);
     });
 
-    it("keeps the line and finishes the run when its rewrite call fails", async () => {
+    it("keeps the affirmation and finishes the run when its rewrite call fails", async () => {
       expect.hasAssertions();
 
       answerWithSlots(duplicateAtSlotThree, {

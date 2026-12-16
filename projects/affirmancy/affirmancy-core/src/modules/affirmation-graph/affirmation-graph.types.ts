@@ -12,7 +12,7 @@ export interface AffirmationGraphOptions {
 
 /** What `AffirmationGraphService.run` made: the thread id and how each grammar went. */
 export interface AffirmationGraphRun {
-  /** What the distinctness pass did to the lines. */
+  /** What the distinctness pass did to the affirmations. */
   readonly distinctness: DistinctnessReport;
   /** One outcome per grammar, in the order they ran. */
   readonly outcomes: readonly GrammarOutcome[];
@@ -48,7 +48,7 @@ export interface CandidateReview {
 export interface DistinctnessReport {
   /** Clashing groups still there after the last round, left as written. */
   readonly knownRepeats: readonly KnownRepeat[];
-  /** Lines the rewrites changed, summed over the rounds. */
+  /** Affirmations the rewrites changed, summed over the rounds. */
   readonly rewrittenCount: number;
   /** Distinctness checks run, from 1. */
   readonly rounds: number;
@@ -77,9 +77,9 @@ export interface IndexedGrammarOutcome extends GrammarOutcome {
   readonly grammarIndex: number;
 }
 
-/** A group of lines that still clash, by their final texts. */
+/** A group of affirmations that still clash, by their final texts. */
 export interface KnownRepeat {
-  /** The final texts of the group's lines, in line order. */
+  /** The final texts of the group's affirmations, in grammar order. */
   readonly texts: readonly string[];
 }
 

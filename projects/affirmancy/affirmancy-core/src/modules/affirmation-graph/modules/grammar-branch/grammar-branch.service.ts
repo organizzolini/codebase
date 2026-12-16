@@ -33,7 +33,7 @@ import type {
 } from "./grammar-branch.types";
 import type { TokenUsage } from "@codebase/inference";
 
-/** Writes one grammar's affirmations, or rewrites one clashing line, with one loop: generate, validate, retry, then store the kept texts. */
+/** Writes one grammar's affirmations, or rewrites one clashing affirmation, with one loop: generate, validate, retry, then store the kept texts. */
 @Injectable()
 export class GrammarBranchService {
   // 🏗 Dependency Injection
@@ -78,6 +78,7 @@ export class GrammarBranchService {
     pending: readonly PendingFacet[],
   ): Promise<GeneratedCandidates> {
     const messages = this.prompts.affirmationsGenerateAffirmations({
+      affirmations: input.affirmations,
       documentAnalysis: input.documentAnalysis,
       facets: pending.map(({ facet }) => facet),
       grammar: input.grammar,
@@ -113,7 +114,7 @@ export class GrammarBranchService {
     };
   }
 
-  /** Asks the creative tier to rewrite the clashing line from its assigned facet; the candidate names the facet the model wrote from. */
+  /** Asks the creative tier to rewrite the clashing affirmation from its assigned facet; the candidate names the facet the model wrote from. */
   private async generateRewrite(
     input: ClashRewriteInput,
   ): Promise<GeneratedCandidates> {
@@ -143,7 +144,7 @@ export class GrammarBranchService {
         tier: "creative",
         usage: result.usage,
       },
-      // A rewrite has one line and no facet position, so the index is not read.
+      // A rewrite has one affirmation and no facet position, so the index is not read.
       candidates:
         text === ""
           ? []
@@ -152,7 +153,7 @@ export class GrammarBranchService {
     };
   }
 
-  /** The facets no kept line was written for yet, with their positions, in the grammar's facet order. */
+  /** The facets no kept affirmation was written for yet, with their positions, in the grammar's facet order. */
   private pendingFacets(
     facets: readonly Facet[],
     kept: readonly WrittenAffirmation[],
@@ -188,7 +189,7 @@ export class GrammarBranchService {
     return reviews;
   }
 
-  /** Stores the kept lines in the grammar's facet order in one call and returns them with their ids, ranks and facets. */
+  /** Stores the kept affirmations in the grammar's facet order in one call and returns them with their ids, ranks and facets. */
   private async storeKept(
     input: GrammarBranchInput,
     kept: readonly WrittenAffirmation[],
@@ -335,8 +336,10 @@ export class GrammarBranchService {
 
   // 🌎 Public Methods
 
-  /** Rewrites one clashing line until a rewrite passes both validators, then updates its row. */
-  async rewriteLine(input: ClashRewriteInput): Promise<ClashRewriteUpdate> {
+  /** Rewrites one clashing affirmation until a rewrite passes both validators, then updates its row. */
+  async rewriteAffirmation(
+    input: ClashRewriteInput,
+  ): Promise<ClashRewriteUpdate> {
     const { attempts, failure, kept } = await this.writeUntilDone({
       context: input,
       describeFailure: (error) =>
@@ -350,7 +353,7 @@ export class GrammarBranchService {
       await this.generation.updateText(input.replacing.id, rewrite.text);
     }
 
-    // The line takes the facet the rewrite named when it is a known one, otherwise keeps its tag.
+    // The affirmation takes the facet the rewrite named when it is a known one, otherwise keeps its tag.
     const facetName = input.facets.some(
       ({ name }) => name === rewrite?.facetName,
     )

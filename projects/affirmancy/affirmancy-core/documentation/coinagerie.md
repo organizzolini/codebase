@@ -40,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **saver**: LangGraph's name for the store that keeps checkpoints, here a `PostgresSaver`; `CheckpointerService.saver()` resolves it and `ResearchThreadStart.checkpointer` carries it to the graph being compiled.
 - **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
 - **shortfall**: How many affirmations an attempt wrote fewer than the facets it was asked for; `GrammarBranchService` records it in `validationFailures` with the rejections through `describeMissingAffirmations`.
+- **shuffle**: Putting the grammars in a random order before their branches start, so the same ones are not always second on a shared facet; `FacetTurnService.shuffle` does it.
 - **subnet**: A range of IP addresses given by a network address and a prefix length. `FORBIDDEN_ADDRESS_RANGES` in `source-download.constants.ts` lists the ones a download must never reach.
 - **unclosed**: A `script` or `style` element with no closing tag. `visibleTextOf` remembers the name once and treats later ones as ordinary tags, which keeps its scan linear.
 - **unspecified**: An axis a grammar leaves to the model, held as null or absent on a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` leaves it out of the name, the specifiers and the rules.

@@ -47,7 +47,7 @@ export function describeSubject(subject: SelectedSubject): string {
   return `${describeSubjectType(subject.subjectType)} / ${subject.name} (${subject.subjectType}/${subject.slug})`;
 }
 
-/** What a thread kept and changed: kept affirmations, exhausted grammars, rewritten lines and known repeat groups. */
+/** What a thread kept and changed: kept affirmations, exhausted grammars, rewritten affirmations and known repeat groups. */
 export function summarizeResult(result: AffirmationGraphRun): {
   readonly exhaustedGrammars: number;
   readonly keptAffirmations: number;
