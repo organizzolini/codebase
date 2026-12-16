@@ -97,9 +97,6 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ "layout.date": "2026-03-01" })).not.toBe(
         desktop,
       );
-      expect(getCalendarReloadKey({ layout: "week" })).toBe(
-        getCalendarReloadKey({ layout: "week" }),
-      );
 
       const phone = getCalendarReloadKey({ layout: "week" });
 

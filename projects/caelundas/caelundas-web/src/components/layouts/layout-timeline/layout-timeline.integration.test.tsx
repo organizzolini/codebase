@@ -675,6 +675,15 @@ describe("calendar timeline", () => {
       expect(periods.some((name) => name.startsWith("Weekday"))).toBe(true);
       expect(periods.some((name) => name.startsWith("Hour"))).toBe(true);
       expect(periods.some((name) => name.startsWith("Year"))).toBe(false);
+
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^End/u }));
+
+      const endRows = await screen.findAllByRole("treeitem");
+      const endPeriods = endRows.map((row) => row.textContent);
+
+      expect(endPeriods.some((name) => name.startsWith("Weekday"))).toBe(true);
+      expect(endPeriods.some((name) => name.startsWith("Hour"))).toBe(true);
+      expect(endPeriods.some((name) => name.startsWith("Year"))).toBe(false);
     });
 
     it("keeps to three levels when a timing is picked past the third", async () => {
@@ -699,6 +708,12 @@ describe("calendar timeline", () => {
       }
 
       await openBarMenu(/^Busy Event 1/u);
+
+      const router: ReturnType<typeof getRouter> | undefined = vi
+        .mocked(getRouter)
+        .mock.results.at(-1)?.value;
+      const startLength = router?.history.length ?? 0;
+
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Group by" }),
       );
@@ -706,15 +721,17 @@ describe("calendar timeline", () => {
         await screen.findByRole("menuitemcheckbox", { name: /^End · Hour/u }),
       );
 
-      const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
-
+      // The link starts with three levels, so wait for the pick to be handled: its menu closing and the history gaining an entry.
       await waitFor(() => {
-        expect(router?.state.location.search.group).toHaveLength(3);
+        expect(screen.queryByRole("menuitem", { name: "Group by" })).toBeNull();
+        expect(router?.history.length).toBeGreaterThan(startLength);
       });
 
-      expect(JSON.stringify(router?.state.location.search.group)).not.toContain(
-        "end-hour",
-      );
+      expect(router?.state.location.search.group).toStrictEqual([
+        { field: "weekday" },
+        { field: "hour" },
+        { field: "tag:tag-planetary", tags: ["tag-direction"] },
+      ]);
     });
   });
 });

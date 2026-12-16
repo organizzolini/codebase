@@ -155,7 +155,7 @@ export function describeRoot(facet: FacetFieldsFragment): string {
 }
 
 /**
- * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, and for the layout the page opens on at its width.
+ * The route reloads for a calendar search change, and for the layout its width opens on, not a sky or strip one.
  */
 export function getCalendarReloadKey(
   search: Readonly<Record<string, unknown>>,
