@@ -1,17 +1,14 @@
-import {
-  MissingDirectoryError,
-  RemovedGeneratorOptionError,
-  RunService,
-  UnknownTemplateError,
-} from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import { ConfigurationService } from "@conformetry/input";
-import { InputError } from "@conformetry/interface";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CONFIGURATION_FLAG_SURFACE } from "../../conformetry-cli.constants.js";
+import {
+  CONFIGURATION_FLAG_SURFACE,
+  reportRejection,
+} from "../../conformetry-cli.constants.js";
 
 import type { GenerateCommandOptions } from "./generate.types";
 
@@ -44,60 +41,6 @@ export class GenerateCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Resolves the template's inputs and writes its files. */
-  private async generate(
-    passedParameters: readonly string[],
-    options: GenerateCommandOptions,
-  ): Promise<void> {
-    const result = await this.runService.generate({
-      configurationPath: options.config,
-      directory: options.directory,
-      rawArguments: [...passedParameters, ...process.argv.slice(2)],
-      template: options.template,
-      workingDirectory: process.cwd(),
-    });
-
-    this.logger.debug("🏗 Generating a conformetry instance", undefined, {
-      template: result.templateName,
-    });
-    // The file list is what the caller asked for, so it goes to stdout; the
-    // log line carries the same facts as data a telemetry backend can group.
-    process.stdout.write(
-      `${result.generatedFilePaths.map((filePath) => `  ${filePath}`).join("\n")}\n`,
-    );
-    this.logger.info("✨ Generated instance files", undefined, {
-      count: result.generatedFilePaths.length,
-      outputDirectoryPath: result.outputDirectoryPath,
-    });
-  }
-
-  /** Logs a refusal the run raised, so the reader sees what was rejected. */
-  private logRejection(error: unknown): void {
-    if (error instanceof UnknownTemplateError) {
-      this.logger.error("🚫 Rejected an unknown template", undefined, {
-        template: error.templateName,
-      });
-    } else if (error instanceof MissingDirectoryError) {
-      this.logger.error("🚫 Rejected a run with no directory", undefined, {
-        template: error.generatorName,
-      });
-    } else if (error instanceof RemovedGeneratorOptionError) {
-      this.logger.error("🚫 Rejected a removed option", undefined, {
-        option: "--generator",
-      });
-    }
-  }
-
-  /**
-   * Logs a refused command line and fails the run, rather than crashing on it.
-   */
-  private rejectCommandLine(error: Error): void {
-    this.logger.error("🚫 Rejected the command line", undefined, {
-      reason: error.message,
-    });
-    process.exitCode = 1;
-  }
 
   // 🌎 Public Methods
 
@@ -136,28 +79,36 @@ export class GenerateCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /**
-   * Renders the template, reporting a refused command line as one.
-   *
-   * Only an `InputError` is caught; other failures keep their stack.
-   */
+  /** Resolves the template's inputs and writes its files, or reports why it was refused. */
   public async run(
     passedParameters: string[],
     options: GenerateCommandOptions,
   ): Promise<void> {
-    try {
-      await this.generate(passedParameters, options);
-    } catch (error) {
-      this.logRejection(error);
+    const outcome = await this.runService.generate({
+      configurationPath: options.config,
+      directory: options.directory,
+      rawArguments: [...passedParameters, ...process.argv.slice(2)],
+      template: options.template,
+      workingDirectory: process.cwd(),
+    });
 
-      if (
-        !(error instanceof InputError) &&
-        !(error instanceof MissingDirectoryError)
-      ) {
-        throw error;
-      }
+    if (outcome.kind === "rejected") {
+      reportRejection(this.logger, outcome.rejection);
 
-      this.rejectCommandLine(error);
+      return;
     }
+
+    this.logger.debug("🏗 Generating a conformetry instance", undefined, {
+      template: outcome.templateName,
+    });
+    // The file list is what the caller asked for, so it goes to stdout; the
+    // log line carries the same facts as data a telemetry backend can group.
+    process.stdout.write(
+      `${outcome.generatedFilePaths.map((filePath) => `  ${filePath}`).join("\n")}\n`,
+    );
+    this.logger.info("✨ Generated instance files", undefined, {
+      count: outcome.generatedFilePaths.length,
+      outputDirectoryPath: outcome.outputDirectoryPath,
+    });
   }
 }

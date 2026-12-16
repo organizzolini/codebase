@@ -106,6 +106,23 @@ describe(TemplatesCommand, () => {
         { instanceFilter: ["packages/*"] },
       );
     });
+
+    it("reports a refused configuration, writes no listing, and fails", async () => {
+      vi.mocked(runService.listTemplates).mockResolvedValue({
+        kind: "rejected",
+        rejection: { kind: "configuration", reasons: ["ENOENT"] },
+      });
+
+      await command.run([], { config: CONFIGURATION_PATH });
+
+      expect(output).toStrictEqual([]);
+      expect(readExitCode()).toBe(1);
+      expect(commandLogger.error).toHaveBeenCalledWith(
+        "🚫 Rejected the configuration",
+        undefined,
+        { reason: "ENOENT" },
+      );
+    });
   });
 
   describe("option parsing", () => {

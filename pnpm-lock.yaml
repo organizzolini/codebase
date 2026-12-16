@@ -3955,9 +3955,6 @@ importers:
       '@conformetry/input':
         specifier: workspace:*
         version: link:../conformetry-input
-      '@conformetry/interface':
-        specifier: workspace:*
-        version: link:../conformetry-interface
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)

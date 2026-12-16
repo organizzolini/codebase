@@ -1,4 +1,4 @@
-import { RunService, UnknownTemplateError } from "@conformetry/core";
+import { RunService } from "@conformetry/core";
 import {
   ALL_TEMPLATES_SELECTION,
   ConfigurationService,
@@ -8,7 +8,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CONFIGURATION_FLAG_SURFACE } from "../../conformetry-cli.constants.js";
+import {
+  CONFIGURATION_FLAG_SURFACE,
+  reportRejection,
+} from "../../conformetry-cli.constants.js";
 
 import type { ValidateCommandOptions } from "./validate.types.js";
 import type { EmptySelection, ValidatedRun } from "@conformetry/core";
@@ -70,7 +73,7 @@ export class ValidateCommand extends CommandRunner {
       unmatchedCount: run.unmatchedCount,
     });
 
-    if (!run.ok) {
+    if (run.failed) {
       process.exitCode = 1;
       this.logger.warn("⚠️ Rejected non-conforming instances", undefined, {
         failedCount: run.failedCount,
@@ -147,24 +150,20 @@ export class ValidateCommand extends CommandRunner {
       instanceFilter: options.instances,
     });
 
-    const outcome = await this.runService
-      .validate({
-        configurationPath: options.config,
-        instanceGlobs: options.instances,
-        languageNames: options.languages,
-        templateNames: options.templates,
-        threshold: options.threshold,
-        workingDirectory: process.cwd(),
-      })
-      .catch((error: unknown) => {
-        if (error instanceof UnknownTemplateError) {
-          this.logger.error("🚫 Rejected an unknown template", undefined, {
-            template: error.templateName,
-          });
-        }
+    const outcome = await this.runService.validate({
+      configurationPath: options.config,
+      instanceGlobs: options.instances,
+      languageNames: options.languages,
+      templateNames: options.templates,
+      threshold: options.threshold,
+      workingDirectory: process.cwd(),
+    });
 
-        throw error;
-      });
+    if (outcome.kind === "rejected") {
+      reportRejection(this.logger, outcome.rejection);
+
+      return;
+    }
 
     if (outcome.kind === "empty") {
       this.reportEmptySelection(outcome);
