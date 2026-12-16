@@ -131,6 +131,39 @@ describe(InduceDefinitionsService, () => {
     );
   }
 
+  /** A model whose requests time out: those for `prompt`, or all of them. */
+  function timingOut(prompt?: string): RecordingModel {
+    const model = recording();
+    const ask = model.generateStructured.bind(model);
+
+    model.generateStructured = async (tier, schema, asked) => {
+      if (prompt === undefined || asked === prompt) {
+        throw new DOMException("The operation timed out", "TimeoutError");
+      }
+
+      return ask(tier, schema, asked);
+    };
+
+    return model;
+  }
+
+  /** Splits the three negative words on one more prefix, narrower than `un-`, as split `split`. */
+  async function addPrefix(form: string, split: number): Promise<void> {
+    await database.dataSource.query(
+      `insert into morphemes (language, form, kind, word_count)
+       values ('en', $1, 'prefix', 3)`,
+      [form],
+    );
+    await database.dataSource.query(
+      `insert into word_morphemes (word_id, split, position, morpheme_id)
+       select m.word_id, $2, m.position,
+              case m.position when 0 then (select id from morphemes where form = $1) else m.morpheme_id end
+         from word_morphemes m join words w on w.id = m.word_id
+        where w.lemma in ('unfair', 'unhappy', 'unkind') and m.split = 0`,
+      [form, split],
+    );
+  }
+
   /** The stored senses of `un-`, in position order. */
   async function storedUn(): Promise<Stored[]> {
     return database.dataSource.query<Stored[]>(
@@ -478,17 +511,7 @@ describe(InduceDefinitionsService, () => {
     expect.hasAssertions();
 
     // A second prefix on three of the words, narrower than un-, so it comes after it.
-    await database.dataSource.query(
-      `insert into morphemes (language, form, kind, word_count)
-       values ('en', 'dis', 'prefix', 3)`,
-    );
-    await database.dataSource.query(
-      `insert into word_morphemes (word_id, split, position, morpheme_id)
-       select m.word_id, 5, m.position,
-              case m.position when 0 then (select id from morphemes where form = 'dis') else m.morpheme_id end
-         from word_morphemes m join words w on w.id = m.word_id
-        where w.lemma in ('unfair', 'unhappy', 'unkind') and m.split = 0`,
-    );
+    await addPrefix("dis", 5);
     capture("reverses an action", "not");
 
     const stopped = await serviceWith(recording(2, "less")).induceDefinitions();
@@ -531,6 +554,75 @@ describe(InduceDefinitionsService, () => {
       { definition: "reverses an action", form: "un" },
       { definition: "not", form: "un" },
     ]);
+  });
+
+  it("skips a sense whose requests keep timing out, writes the others and finishes", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const summary = await serviceWith(
+      timingOut(definitionPrompt(evidence.reversive)),
+    ).induceDefinitions({ form: "un" });
+
+    expect(summary).toMatchObject({ finished: true, induced: 1, morphemes: 1 });
+    expect(
+      summary.failures.map(({ position, reason }) => [position, reason]),
+    ).toStrictEqual([[0, "The model kept timing out"]]);
+    await expect(storedUn()).resolves.toMatchObject([
+      { definition: null },
+      { definition: "not" },
+    ]);
+  });
+
+  it("stops after five timeouts in a row across morphemes, leaving the last to resume", async () => {
+    expect.hasAssertions();
+
+    // Three more prefixes of one sense each, so un-'s two senses and theirs make five.
+    for (const [index, form] of ["dis", "mis", "non"].entries()) {
+      await addPrefix(form, 5 + index);
+    }
+
+    await expect(serviceWith(timingOut()).induceDefinitions()).rejects.toThrow(
+      "timed out",
+    );
+
+    const resumed = recording(undefined, "less");
+    const summary = await serviceWith(resumed).induceDefinitions();
+
+    expect(summary).toMatchObject({
+      finished: true,
+      induced: 1,
+      resumed: true,
+    });
+    expect(resumed.prompts).toHaveLength(1);
+  });
+
+  it("keeps a morpheme's finished definitions when the quota is spent partway, and asks only for the rest", async () => {
+    expect.hasAssertions();
+
+    capture("reverses an action", "not");
+
+    const stopped = await serviceWith(recording(1)).induceDefinitions({
+      form: "un",
+    });
+
+    expect(stopped).toMatchObject({
+      finished: false,
+      induced: 1,
+      morphemes: 0,
+      quotaExhausted: true,
+    });
+    await expect(storedUn()).resolves.toMatchObject([
+      { definition: "reverses an action" },
+      { definition: null },
+    ]);
+
+    const model = recording();
+    const resumed = await serviceWith(model).induceDefinitions({ form: "un" });
+
+    expect(resumed).toMatchObject({ finished: true, induced: 1, skipped: 1 });
+    expect(model.prompts).toStrictEqual([definitionPrompt(evidence.negative)]);
   });
 
   it("keys the run by the embedding model it resolved, so a run without the flag resumes under it", async () => {

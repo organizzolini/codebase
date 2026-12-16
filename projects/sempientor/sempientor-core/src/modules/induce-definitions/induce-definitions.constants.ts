@@ -21,6 +21,9 @@ export const MAX_GLOSS_LENGTH = 120;
 /** Characters a stored definition may have at most. */
 export const MAX_DEFINITION_LENGTH = 200;
 
+/** Timeouts in a row that mean the model is down. */
+export const MAX_TIMEOUTS_IN_A_ROW = 5;
+
 /** Bump when the prompt text changes, so older definitions are recognizable. */
 export const INDUCTION_PROMPT_VERSION = "prompt-2";
 
@@ -76,4 +79,5 @@ export const SENSE_WORDS_SQL = `
 /** Why a sense was left without a definition. */
 export const FAILURE_REASONS = {
   badResponse: "The model's response did not match the schema",
+  timeout: "The model kept timing out",
 } as const;

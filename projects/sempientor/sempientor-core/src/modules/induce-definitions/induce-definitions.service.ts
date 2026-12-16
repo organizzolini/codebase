@@ -17,11 +17,13 @@ import {
   FAILURE_REASONS,
   induceDefinitionsInputSchema,
   MAX_GLOSSES_PER_WORD,
+  MAX_TIMEOUTS_IN_A_ROW,
   SENSE_WORDS_SQL,
 } from "./induce-definitions.constants";
 import {
   definitionPrompt,
   inducedVersion,
+  isTimeout,
   shortenGloss,
 } from "./induce-definitions.utilities";
 
@@ -29,6 +31,7 @@ import type {
   MorphemePlan,
   PlannedCluster,
   SenseDefinition,
+  WrittenPlan,
 } from "../cluster-affix-senses/cluster-affix-senses.types";
 import type { Model } from "../model/model.types";
 import type {
@@ -44,8 +47,8 @@ import type { BatchResult, BatchState } from "@codebase/inference";
  * Clusters each morpheme's words into senses, merges near-duplicates, and
  * writes a definition for each from its attested words and glosses.
  *
- * A morpheme is written only once all its definitions are in. A defined sense
- * is left alone unless forced.
+ * A run stopped partway through a morpheme writes the definitions it has, and
+ * the next run asks for the rest. A defined sense is left alone unless forced.
  */
 @Injectable()
 export class InduceDefinitionsService {
@@ -64,10 +67,15 @@ export class InduceDefinitionsService {
 
   // 🔏 Private Methods
 
-  /** Asks the model for the definition; the reason when the answer is unusable. */
+  /** Asks the model for the definition; the reason when none is usable. Repeated timeouts throw. */
   private async ask(
     prompt: string,
+    tally: Tally,
   ): Promise<{ definition: string } | { reason: string }> {
+    const { timeouts } = tally;
+
+    tally.timeouts = 0;
+
     try {
       const { output } = await this.model.generateStructured(
         "analytical",
@@ -84,17 +92,24 @@ export class InduceDefinitionsService {
         return { reason: FAILURE_REASONS.badResponse };
       }
 
+      if (isTimeout(error)) {
+        tally.timeouts = timeouts + 1;
+
+        if (tally.timeouts < MAX_TIMEOUTS_IN_A_ROW) {
+          return { reason: FAILURE_REASONS.timeout };
+        }
+      }
+
       throw error;
     }
   }
 
-  /** Defines each planned cluster that lacks a definition, or all when forced; a spent quota throws. */
-  private async defineClusters(
+  /** Yields a definition for each planned cluster that lacks one, or for all when forced; a spent quota throws. */
+  private async *defineClusters(
     plan: MorphemePlan,
     { exampleWords, force }: CheckedInduceDefinitionsInput,
     tally: Tally,
-  ): Promise<Map<string, SenseDefinition>> {
-    const definitions = new Map<string, SenseDefinition>();
+  ): AsyncGenerator<[signature: string, definition: SenseDefinition]> {
     const { form, id: morphemeId, kind } = plan.morpheme;
 
     for (const planned of plan.planned) {
@@ -107,7 +122,7 @@ export class InduceDefinitionsService {
 
       tally.asked = true;
 
-      const outcome = await this.ask(definitionPrompt(evidence));
+      const outcome = await this.ask(definitionPrompt(evidence), tally);
 
       if ("reason" in outcome) {
         tally.failures.push({
@@ -120,14 +135,15 @@ export class InduceDefinitionsService {
         continue;
       }
 
-      definitions.set(planned.signature, {
-        definition: outcome.definition,
-        model: this.model.generationModel,
-        version: inducedVersion(this.model.generationVersion),
-      });
+      yield [
+        planned.signature,
+        {
+          definition: outcome.definition,
+          model: this.model.generationModel,
+          version: inducedVersion(this.model.generationVersion),
+        },
+      ];
     }
-
-    return definitions;
   }
 
   /** The cluster's morpheme, and up to `exampleWords` of its words with the glosses of the senses they used. */
@@ -195,24 +211,39 @@ export class InduceDefinitionsService {
         maximumSenses: checked.maximumSenses,
       }),
     );
-    const batch: Tally = {
-      asked: false,
-      failures: [],
-      induced: 0,
-      morphemes: 0,
-      skipped: 0,
-    };
-    const definitions = await this.defineClusters(plan, checked, batch);
-    const { clustering, definitionsWritten } = await this.cluster.writePlan(
-      plan,
-      { definitions, force: checked.force },
-    );
+    const definitions = new Map<string, SenseDefinition>();
+    const write = async (): Promise<WrittenPlan> => {
+      const written = await this.cluster.writePlan(plan, {
+        definitions,
+        force: checked.force,
+      });
 
-    tally.asked ||= batch.asked;
-    tally.failures.push(...batch.failures);
-    tally.induced += definitionsWritten;
+      tally.induced += written.definitionsWritten;
+      tally.skipped += definitions.size - written.definitionsWritten;
+
+      return written;
+    };
+
+    try {
+      for await (const [signature, definition] of this.defineClusters(
+        plan,
+        checked,
+        tally,
+      )) {
+        definitions.set(signature, definition);
+      }
+    } catch (error) {
+      // 💾 Keep the answers already paid for; the cursor stays, so a rerun asks for the rest.
+      if (definitions.size > 0) {
+        await write();
+      }
+
+      throw error;
+    }
+
+    const { clustering } = await write();
+
     tally.morphemes += clustering.skipped ? 0 : 1;
-    tally.skipped += batch.skipped + definitions.size - definitionsWritten;
 
     return {
       cursor: JSON.stringify({
@@ -249,7 +280,7 @@ export class InduceDefinitionsService {
 
   /**
    * Defines morphemes, most words first, up to `limit` per call. A spent quota
-   * leaves the run to resume; unusable answers are never stored.
+   * leaves the run to resume; timed-out senses are skipped.
    */
   async induceDefinitions(
     input: InduceDefinitionsInput = {},
@@ -264,6 +295,7 @@ export class InduceDefinitionsService {
       induced: 0,
       morphemes: 0,
       skipped: 0,
+      timeouts: 0,
     };
 
     if (embeddingModel === null) {
