@@ -1,3 +1,4 @@
+import { print } from "graphql";
 import * as z from "zod/mini";
 
 import {
@@ -6,9 +7,9 @@ import {
 } from "../../graphql/generated/operations";
 import { matchForms } from "../lexeme-card/lexeme-card.utilities";
 
-import { queryApi } from "./lexico-api.utilities";
 import {
   connectionSchema,
+  DEFAULT_LEXICO_API_URL,
   MATCH_KINDS,
   SEARCH_PAGE_SIZE,
 } from "./search-api.constants";
@@ -19,7 +20,8 @@ import type {
   LexemeMatchInfo,
   LexemeResult,
 } from "../lexeme-card/lexeme-card.types";
-import type { ResultNode } from "./search.types";
+import type { ApiResponse, ResultNode } from "./search-page.types";
+import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
 
@@ -45,6 +47,33 @@ export function describeMatch(match: {
   }
 
   return { kind: MATCH_KINDS[source] ?? "contains" };
+}
+
+/**
+ * Runs one GraphQL query against the lexico API and returns its data.
+ */
+export async function queryApi<
+  TResult,
+  TVariables extends Record<string, unknown>,
+>(
+  document: TypedDocumentNode<TResult, TVariables>,
+  variables: TVariables,
+): Promise<TResult> {
+  const response = await fetch(
+    process.env["LEXICO_API_URL"] ?? DEFAULT_LEXICO_API_URL,
+    {
+      body: JSON.stringify({ query: print(document), variables }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    },
+  );
+  const body = (await response.json()) as ApiResponse;
+
+  if (body.errors?.[0] !== undefined) {
+    throw new Error(body.errors[0].message);
+  }
+
+  return z.custom<TResult>().parse(body.data);
 }
 
 /**

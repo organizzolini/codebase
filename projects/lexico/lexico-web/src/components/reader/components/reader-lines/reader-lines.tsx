@@ -120,6 +120,7 @@ export function ReaderLines(
       {lines.edges.map((edge) => (
         <ReaderLine
           key={edge.node.id}
+          className="flex"
           focus={focus}
           isHistoryOpen={isHistoryOpen}
           line={edge.node}

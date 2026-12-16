@@ -61,6 +61,19 @@ describe(LibraryPage, () => {
     search = {};
   });
 
+  it("applies its class name", () => {
+    render(
+      <LibraryPage
+        className="library-page"
+        data={{ facets, library }}
+        navigate={navigate}
+        search={search}
+      />,
+    );
+
+    expect(screen.getByTestId("library-page").className).toBe("library-page");
+  });
+
   it("shows the grid and its pages when the library has authors", () => {
     renderPage();
 

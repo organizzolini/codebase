@@ -15,6 +15,18 @@ import type {
 } from "./library-page.types";
 import type { ReactNode } from "react";
 
+// 🔖 Type
+
+/**
+ * The properties LibraryPage accepts.
+ */
+export interface LibraryPageProperties {
+  className?: string;
+  data: { facets: LibraryFacetsResult; library: LibraryPageResult };
+  navigate: LibraryNavigate;
+  search: LibrarySearchParameters;
+}
+
 // 🧩 Component
 
 /**
@@ -22,13 +34,9 @@ import type { ReactNode } from "react";
  * authors, with numbered pages beneath.
  */
 export function LibraryPage(
-  properties: Readonly<{
-    data: { facets: LibraryFacetsResult; library: LibraryPageResult };
-    navigate: LibraryNavigate;
-    search: LibrarySearchParameters;
-  }>,
+  properties: Readonly<LibraryPageProperties>,
 ): ReactNode {
-  const { navigate } = properties;
+  const { className, navigate } = properties;
   const { facets, library } = properties.data;
   const {
     group,
@@ -64,7 +72,10 @@ export function LibraryPage(
 
   // 🎨 Markup
   return (
-    <div className="space-y-6">
+    <div
+      className={className}
+      data-testid="library-page"
+    >
       <LibraryToolbar
         facets={facets}
         filters={filters}

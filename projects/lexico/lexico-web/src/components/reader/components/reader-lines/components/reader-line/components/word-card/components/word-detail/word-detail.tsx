@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
  */
 export interface WordDetailProperties {
   candidate: WordCandidate;
+  className?: string;
 }
 
 // 🧩 Component
@@ -20,7 +21,7 @@ export interface WordDetailProperties {
 export function WordDetail(
   properties: Readonly<WordDetailProperties>,
 ): ReactNode {
-  const { candidate } = properties;
+  const { candidate, className } = properties;
 
   // 🪝 Hooks
 
@@ -35,7 +36,7 @@ export function WordDetail(
   // 🎨 Markup
   return (
     <div
-      className="space-y-1"
+      className={className}
       data-testid="word-detail"
     >
       <p className="font-medium">

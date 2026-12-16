@@ -14,19 +14,27 @@ import type {
 import type { SearchNavigate } from "./search-page.types";
 import type { ReactNode } from "react";
 
+// 🔖 Type
+
+/**
+ * The properties SearchPage accepts.
+ */
+export interface SearchPageProperties {
+  className?: string;
+  navigate: SearchNavigate;
+  query: string;
+  results: LexemeResult[];
+}
+
 // 🧩 Component
 
 /**
  * The search page: a search bar over either the landing logo or the results.
  */
 export function SearchPage(
-  properties: Readonly<{
-    navigate: SearchNavigate;
-    query: string;
-    results: LexemeResult[];
-  }>,
+  properties: Readonly<SearchPageProperties>,
 ): ReactNode {
-  const { navigate, query, results } = properties;
+  const { className, navigate, query, results } = properties;
 
   // 🪝 Hooks
   const { recordSearch } = useLookupHistory();
@@ -71,22 +79,27 @@ export function SearchPage(
   // 🎨 Markup
   return (
     <div
-      className={`space-y-4 ${query === "" ? "flex min-h-[calc(100svh-2rem)] flex-col" : ""}`}
+      className={className}
+      data-testid="search-page"
     >
-      <SearchBar
-        initialQuery={query}
-        isLoading={isLoading}
-        onSearch={handleSearch}
-      />
-      {query === "" ? (
-        <SearchLanding className="flex flex-1 items-center justify-center" />
-      ) : (
-        <SearchResults
-          loadForms={handleLoadForms}
-          query={query}
-          results={results}
+      <div
+        className={`space-y-4 ${query === "" ? "flex min-h-[calc(100svh-2rem)] flex-col" : ""}`}
+      >
+        <SearchBar
+          initialQuery={query}
+          isLoading={isLoading}
+          onSearch={handleSearch}
         />
-      )}
+        {query === "" ? (
+          <SearchLanding className="flex flex-1 items-center justify-center" />
+        ) : (
+          <SearchResults
+            loadForms={handleLoadForms}
+            query={query}
+            results={results}
+          />
+        )}
+      </div>
     </div>
   );
 }

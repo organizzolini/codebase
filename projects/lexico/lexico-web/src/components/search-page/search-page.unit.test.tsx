@@ -43,6 +43,19 @@ describe(SearchPage, () => {
     recordSearch.mockClear();
   });
 
+  it("applies its class name", () => {
+    render(
+      <SearchPage
+        className="search-page"
+        navigate={navigate}
+        query=""
+        results={results}
+      />,
+    );
+
+    expect(screen.getByTestId("search-page").className).toBe("search-page");
+  });
+
   it("shows the landing and records nothing without a query", () => {
     render(
       <SearchPage

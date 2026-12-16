@@ -1,11 +1,16 @@
 import * as z from "zod/mini";
 
 import type { LexemeMatchKind } from "../lexeme-card/lexeme-card.types";
-import type { ResultNode } from "./search.types";
+import type { ResultNode } from "./search-page.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/**
+ * Where the lexico API serves GraphQL when `LEXICO_API_URL` is not set.
+ */
+export const DEFAULT_LEXICO_API_URL = "http://localhost:5003/graphql";
 
 /**
  * The most lexemes one language's search is asked for.

@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LibraryFacetsDocument } from "../../graphql/generated/operations";
 
-import { DEFAULT_LEXICO_API_URL } from "./lexico-api.constants";
-import { queryApi } from "./lexico-api.utilities";
+import { DEFAULT_LEXICO_API_URL } from "./search-api.constants";
+import * as utilities from "./search-page.utilities";
+import { queryApi } from "./search-page.utilities";
 
 /** Stands in for `fetch`, answering with the body a GraphQL API would. */
 function answerWith(body: unknown): ReturnType<typeof vi.fn> {
@@ -13,9 +14,13 @@ function answerWith(body: unknown): ReturnType<typeof vi.fn> {
   return fetchStandIn;
 }
 
-describe("lexico-api", () => {
+describe("search-page", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("exposes its public functions", () => {
+    expect(utilities).toBeDefined();
   });
 
   describe(queryApi, () => {

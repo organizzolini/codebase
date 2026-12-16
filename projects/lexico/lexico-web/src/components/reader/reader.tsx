@@ -16,16 +16,25 @@ import { DEFAULT_FONT_SIZE, FONT_SIZE_CLASSES } from "./reader.constants";
 import type { FontSize, ReaderFocus, ReaderText } from "./reader.types";
 import type { ReactNode } from "react";
 
+// 🔖 Type
+
+/**
+ * The properties Reader accepts.
+ */
+export interface ReaderProperties {
+  className?: string;
+  line?: number | undefined;
+  text: ReaderText;
+}
+
 // 🧩 Component
 
 /**
  * One text laid out for reading: header, controls, lines, and adjacent texts,
  * as cells of the page's grid, beside the history sidebar.
  */
-export function Reader(
-  properties: Readonly<{ line?: number | undefined; text: ReaderText }>,
-): ReactNode {
-  const { line, text } = properties;
+export function Reader(properties: Readonly<ReaderProperties>): ReactNode {
+  const { className, line, text } = properties;
 
   // 🪝 Hooks
   const { readFontSize, writeFontSize } = useFontSize();
@@ -65,7 +74,10 @@ export function Reader(
 
   // 🎨 Markup
   return (
-    <>
+    <div
+      className={className}
+      data-testid="reader"
+    >
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4">
         <ReaderHeader text={text} />
         <div className="flex items-center justify-between gap-2">
@@ -109,6 +121,6 @@ export function Reader(
         onFocusEntry={handleFocusEntry}
         onOpenEntry={handleOpenEntry}
       />
-    </>
+    </div>
   );
 }

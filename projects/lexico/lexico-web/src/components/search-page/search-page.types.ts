@@ -1,4 +1,42 @@
+import type {
+  LexemeFormRow,
+  LexemeInflection,
+} from "../lexeme-card/lexeme-card.types";
+
 // 🏷️ Types
+
+/**
+ * What the API answers a query with.
+ */
+export interface ApiResponse {
+  data?: unknown;
+  errors?: { message: string }[];
+}
+
+/**
+ * One result as the GraphQL API returns it.
+ */
+export interface ResultNode {
+  distance: null | number;
+  enclitic: null | string;
+  identifiers: string[];
+  lexeme: {
+    etymology: null | string;
+    id: string;
+    inflection: LexemeInflection | null;
+    lemma: string;
+    partOfSpeech: string;
+    principalParts: NodeEdges<{ text: string[] }>;
+    pronunciations: NodeEdges<{
+      phonetic: null | string;
+      variant: string;
+    }> | null;
+    translations: NodeEdges<{ data: string }> | null;
+    wordForms: NodeEdges<FormNode> | null;
+  };
+  score: number;
+  source: string;
+}
 
 /** What the page calls to change the search URL. */
 export type SearchNavigate = (options: {
@@ -11,4 +49,18 @@ export type SearchNavigate = (options: {
  */
 export interface SearchParameters {
   query?: string | undefined;
+}
+
+/** A lexeme form as the GraphQL API returns it. */
+interface FormNode {
+  form: Omit<LexemeFormRow, "id" | "kind" | "word"> & { __typename: string };
+  id: string;
+  word: string;
+}
+
+/**
+ * Relay connection edges carrying nodes of one shape.
+ */
+interface NodeEdges<Node> {
+  edges: { node: Node }[];
 }

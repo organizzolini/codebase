@@ -9,7 +9,7 @@ import {
   LibrarySortDirection,
   LibrarySortField,
 } from "../../graphql/generated/operations";
-import { queryApi } from "../lexico-api/lexico-api.utilities";
+import { queryApi } from "../search-page/search-page.utilities";
 
 import { toFilters, toSort } from "./library-page.utilities";
 

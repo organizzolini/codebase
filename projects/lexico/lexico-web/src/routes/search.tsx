@@ -95,6 +95,7 @@ function SearchPage(): ReactNode {
     <section>
       <h1 className="sr-only">Search</h1>
       <SearchPageContent
+        className="contents"
         navigate={navigate}
         query={query ?? ""}
         results={results}

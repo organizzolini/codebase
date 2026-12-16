@@ -21,6 +21,17 @@ const ARMA: WordCandidate = {
 };
 
 describe(WordDetail, () => {
+  it("applies its class name", () => {
+    render(
+      <WordDetail
+        candidate={ARMA}
+        className="word-detail"
+      />,
+    );
+
+    expect(screen.getByTestId("word-detail").className).toBe("word-detail");
+  });
+
   it("lists the lemma, form, translations, and an entry link", () => {
     render(<WordDetail candidate={ARMA} />);
 

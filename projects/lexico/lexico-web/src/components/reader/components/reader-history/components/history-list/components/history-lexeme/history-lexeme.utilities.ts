@@ -1,14 +1,14 @@
 import * as z from "zod/mini";
 
 import { LexemeCardDocument } from "../../../../../../../../graphql/generated/operations";
-import { queryApi } from "../../../../../../../lexico-api/lexico-api.utilities";
 import {
+  queryApi,
   searchDictionary,
   toLexemeResult,
-} from "../../../../../../../lexico-api/search.utilities";
+} from "../../../../../../../search-page/search-page.utilities";
 
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
-import type { ResultNode } from "../../../../../../../lexico-api/search.types";
+import type { ResultNode } from "../../../../../../../search-page/search-page.types";
 import type { HistoryLexemeInput } from "./history-lexeme.types";
 
 // 🌎 Public Functions

@@ -68,6 +68,17 @@ describe(Reader, () => {
     writeFontSize.mockReset();
   });
 
+  it("applies its class name", () => {
+    render(
+      <Reader
+        className="reader"
+        text={text}
+      />,
+    );
+
+    expect(screen.getByTestId("reader").className).toBe("reader");
+  });
+
   it("lays out the header, hint, lines, navigation, and history", () => {
     render(
       <Reader

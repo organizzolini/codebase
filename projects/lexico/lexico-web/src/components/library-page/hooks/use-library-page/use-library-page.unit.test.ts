@@ -18,6 +18,20 @@ function applied(
 }
 
 describe(useLibraryPage, () => {
+  it("returns its result", () => {
+    const navigate = vi.fn<(options: unknown) => void>();
+    const { result } = renderHook(() => useLibraryPage(navigate));
+
+    expect(result.current).toStrictEqual({
+      handleFilters: expect.any(Function) as unknown,
+      handleGroups: expect.any(Function) as unknown,
+      handleLimit: expect.any(Function) as unknown,
+      handlePage: expect.any(Function) as unknown,
+      handleSearch: expect.any(Function) as unknown,
+      handleSorts: expect.any(Function) as unknown,
+    });
+  });
+
   it("keeps handleSearch the same across renders while navigate is the same", () => {
     const navigate = vi.fn<(options: unknown) => void>();
     const { rerender, result } = renderHook(() => useLibraryPage(navigate));

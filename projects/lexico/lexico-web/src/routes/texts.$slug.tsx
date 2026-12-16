@@ -99,6 +99,7 @@ function TextsSlugPage(): ReactNode {
       </h1>
       <Reader
         key={text.slug}
+        className="contents"
         line={line}
         text={text}
       />

@@ -144,7 +144,12 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
                 ))}
             </ul>
           ) : null}
-          {selected === undefined ? null : <WordDetail candidate={selected} />}
+          {selected === undefined ? null : (
+            <WordDetail
+              candidate={selected}
+              className="space-y-1"
+            />
+          )}
         </PopoverContent>
       </Popover>
     </div>
