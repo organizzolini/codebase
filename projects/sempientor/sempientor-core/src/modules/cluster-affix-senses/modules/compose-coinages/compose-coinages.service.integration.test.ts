@@ -313,6 +313,31 @@ describe(ComposeCoinagesService, () => {
     expect(surveys?.count).toBe("1");
   });
 
+  it("leaves the planner counting the new survey's readings, not only those of earlier surveys", async () => {
+    expect.hasAssertions();
+
+    await service.composeCoinages({ maximumCoinagesPerSense: 1 });
+    await database.dataSource.query("analyze coinages, coinage_parts");
+    await service.composeCoinages();
+
+    const [counts] = await database.dataSource.query<
+      Record<
+        "parts" | "plannedParts" | "plannedReadings" | "readings",
+        number
+      >[]
+    >(
+      `select (select count(*)::int from coinages) as readings,
+              (select count(*)::int from coinage_parts) as parts,
+              (select reltuples::int from pg_class
+                where oid = 'coinages'::regclass) as "plannedReadings",
+              (select reltuples::int from pg_class
+                where oid = 'coinage_parts'::regclass) as "plannedParts"`,
+    );
+
+    expect(counts?.plannedReadings).toBe(counts?.readings);
+    expect(counts?.plannedParts).toBe(counts?.parts);
+  });
+
   it("composes only the affix asked for, as a survey of its own", async () => {
     expect.hasAssertions();
 

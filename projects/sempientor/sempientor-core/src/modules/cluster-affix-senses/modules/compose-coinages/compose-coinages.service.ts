@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { DataSource } from "@codebase/sempientor-db";
 
 import {
+  ANALYZE_READINGS_SQL,
   BATCH_SIZE,
   composeCoinagesInputSchema,
   READING_BASES_SQL,
@@ -149,6 +150,8 @@ export class ComposeCoinagesService {
         parts.map(({ senseId }) => senseId),
       ]);
     }
+
+    await manager.query(ANALYZE_READINGS_SQL);
   }
 
   // 🌎 Public Methods

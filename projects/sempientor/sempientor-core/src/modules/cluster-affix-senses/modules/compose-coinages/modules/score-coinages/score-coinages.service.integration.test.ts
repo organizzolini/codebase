@@ -36,6 +36,8 @@ import { ComposeCoinagesService } from "../../compose-coinages.service";
 import {
   FAMILIARITY_SATURATION,
   PRODUCTIVITY_SATURATION,
+  RESCORE_SQL,
+  SCORE_WEIGHTS,
   SENSE_COUNT_SATURATION,
 } from "./score-coinages.constants";
 import { ScoreCoinagesModule } from "./score-coinages.module";
@@ -365,6 +367,32 @@ describe(ScoreCoinagesService, () => {
       Math.log(3) / Math.log(1 + SENSE_COUNT_SATURATION),
       9,
     );
+  });
+
+  it("looks up every affix's word counts in one pass, not once for each affix", async () => {
+    expect.hasAssertions();
+
+    const plan = await database.dataSource.query<
+      Record<"QUERY PLAN", string>[]
+    >(`explain ${RESCORE_SQL}`, [
+      surveyId,
+      null,
+      PRODUCTIVITY_SATURATION,
+      FAMILIARITY_SATURATION,
+      SENSE_COUNT_SATURATION,
+      ...Object.values(SCORE_WEIGHTS),
+    ]);
+    const lines = plan.map((row) => row["QUERY PLAN"]);
+    const lookup = lines.findIndex((line) =>
+      line.includes("on morpheme_speech_parts"),
+    );
+    // The nearest heading above a node names the part of the query that runs it; a SubPlan runs once for each row.
+    const heading = lines
+      .slice(0, lookup)
+      .findLast((line) => /^\s*(?:CTE|SubPlan) \S+$/u.test(line));
+
+    expect(lookup).toBeGreaterThan(0);
+    expect(heading ?? "").not.toContain("SubPlan");
   });
 
   it("writes the weighted sum of the components as the score, judging an unjudged reading at one half", async () => {
