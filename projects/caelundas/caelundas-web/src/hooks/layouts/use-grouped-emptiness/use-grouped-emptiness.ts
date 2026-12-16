@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { describeEmptiness } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.utilities";
 
+import { NO_TOP_PAGE } from "./use-grouped-emptiness.constants";
+
 import type { PageData } from "../../../components/querying/query-bar/components/query-data/components/data-api/events-api.types";
 import type { EmptinessContext } from "../../../components/querying/query-bar/components/query-data/components/data-loader/calendar-loader.types";
 import type {
   GroupedEmptiness,
+  HeldTopPage,
   UseGroupedEmptinessResult,
 } from "./use-grouped-emptiness.types";
 
@@ -16,26 +19,23 @@ import type {
  */
 export function useGroupedEmptiness(
   settle: EmptinessContext | null,
+  isReloading: boolean,
 ): UseGroupedEmptinessResult {
   // 🪝 Hooks
   const [read, setRead] = useState<GroupedEmptiness | null>(null);
-  const [topPage, setTopPage] = useState<null | PageData>(null);
-  const [isCurrent, setIsCurrent] = useState(false);
-  const [lastSettle, setLastSettle] = useState(settle);
+  const [held, setHeld] = useState<HeldTopPage>(NO_TOP_PAGE);
 
   // 🏗 Setup
-  // A new load makes the held page stale until the layout reads its top level again; the strip keeps it, the notice does not.
-  if (settle !== lastSettle) {
-    setLastSettle(settle);
-    setIsCurrent(false);
+  // A page is claimed by the load it answers: the one shown, or the one still running when it arrived, as the layout reads the link at once.
+  if (held.answers === undefined && !isReloading) {
+    setHeld({ answers: settle, page: held.page });
   }
 
-  const isEmpty = isCurrent && topPage?.total === 0;
+  const isEmpty = held.answers === settle && held.page?.total === 0;
 
   // 💪 Handlers
   const onTopPageChange = useCallback((page: PageData): void => {
-    setTopPage(page);
-    setIsCurrent(true);
+    setHeld({ answers: undefined, page });
   }, []);
 
   // ♻️ Lifecycle
@@ -58,11 +58,8 @@ export function useGroupedEmptiness(
 
   // 🎁 Result
   return {
-    emptiness:
-      isEmpty && read !== null && read.settle === settle
-        ? read.emptiness
-        : null,
+    emptiness: isEmpty && read?.settle === settle ? read.emptiness : null,
     onTopPageChange,
-    topPage,
+    topPage: held.page,
   };
 }

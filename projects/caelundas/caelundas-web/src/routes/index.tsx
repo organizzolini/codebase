@@ -293,7 +293,11 @@ function IndexPage(): ReactNode {
     subscribeToViewport,
   } = useIndexParts();
   const loaded = useEventPages(Route.useLoaderData());
-  const grouped = useGroupedEmptiness(loaded.groupsSettle);
+  // While a reload runs, the notice of why the window was empty waits for the new answer.
+  const isFetching = Route.useMatch({
+    select: (match) => match.isFetching !== false,
+  });
+  const grouped = useGroupedEmptiness(loaded.groupsSettle, isFetching);
   const { columns, filter, group, sort } = Route.useSearch({
     select: (search) => ({
       columns: search["select.columns"],
@@ -310,10 +314,6 @@ function IndexPage(): ReactNode {
   useWidthReload({
     isLayoutNamed: layoutHandlers.params.layout !== undefined,
     isWide,
-  });
-  // While a reload runs, the notice of why the window was empty waits for the new answer.
-  const isReloading = Route.useMatch({
-    select: (match) => match.isFetching !== false || loaded.isLoadingMore,
   });
 
   // 🏗 Setup
@@ -348,7 +348,7 @@ function IndexPage(): ReactNode {
   // 🎨 Markup
   return (
     <section
-      aria-busy={isReloading}
+      aria-busy={isFetching || loaded.isLoadingMore}
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
@@ -361,7 +361,7 @@ function IndexPage(): ReactNode {
         loaded={loaded}
         timeZone={timeZone}
       />
-      {emptiness === null || isReloading ? null : (
+      {emptiness === null || isFetching || loaded.isLoadingMore ? null : (
         <IndexEmptiness
           effectiveFilter={loaded.filter}
           emptiness={emptiness}
