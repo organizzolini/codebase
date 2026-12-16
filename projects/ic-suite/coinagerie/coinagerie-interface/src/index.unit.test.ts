@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import * as core from "./index";
 import {
-  COINAGERIE_EMOJI,
   COINAGERIE_END_ANCHOR,
   COINAGERIE_HEADING,
   COINAGERIE_START_ANCHOR,
@@ -15,7 +14,6 @@ describe("coinagerie-interface index", () => {
   it("exports the expected constants, module, and errors", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
-        "COINAGERIE_EMOJI",
         "COINAGERIE_END_ANCHOR",
         "COINAGERIE_HEADING",
         "COINAGERIE_START_ANCHOR",
@@ -39,7 +37,6 @@ describe("coinagerie-interface index", () => {
   });
 
   it.each([
-    [COINAGERIE_EMOJI, "🪙"],
     [COINAGERIE_START_ANCHOR, "<!-- coinagerie:start -->"],
     [COINAGERIE_END_ANCHOR, "<!-- coinagerie:end -->"],
     [COINAGERIE_HEADING, "## 🪙 Coinagerie"],
