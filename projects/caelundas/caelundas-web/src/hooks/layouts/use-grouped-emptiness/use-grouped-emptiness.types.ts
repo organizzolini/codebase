@@ -15,6 +15,14 @@ export interface GroupedEmptiness {
 }
 
 /**
+ * The top page and the load it answers, unclaimed while undefined.
+ */
+export interface HeldTopPage {
+  answers: EmptinessContext | null | undefined;
+  page: null | PageData;
+}
+
+/**
  * What an empty grouped top level gives: its notice and page state.
  */
 export interface UseGroupedEmptinessResult {

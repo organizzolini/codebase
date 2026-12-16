@@ -1,3 +1,4 @@
+import { useViews } from "../../../../../hooks/query-strip/use-view-strip/hooks/use-views/use-views";
 import { useViewStrip } from "../../../../../hooks/query-strip/use-view-strip/use-view-strip";
 import { QueryStripView } from "../../../../controls/query-strip/query-strip-view";
 
@@ -26,7 +27,9 @@ export function ViewStrip(
   const { className, effectiveFilter, facets } = properties;
 
   // 🪝 Hooks
-  const model = useViewStrip({ effectiveFilter, facets });
+  // The views resolve here, not in useViewStrip, to keep its call stacks shallow.
+  const views = useViews({ facets });
+  const model = useViewStrip({ ...views, effectiveFilter, facets });
 
   // 🏗 Setup
 
