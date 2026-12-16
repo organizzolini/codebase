@@ -13,18 +13,13 @@ import { TemplateDiscoveryService } from "../template-discovery/template-discove
 import { ValidationService } from "../validation/validation.service";
 
 import { RunSelectionService } from "./run-selection.service";
-import {
-  MissingDirectoryError,
-  RemovedGeneratorOptionError,
-  UnknownTemplateError,
-} from "./run.constants";
 import { RunService } from "./run.service";
 
 import type { FormatterAdapter } from "../generation/generation.types";
 import type { Instance } from "../instance-discovery/instance-discovery.types";
 import type { TemplateDefinition } from "../template-discovery/template-discovery.types";
 import type { RunValidationResult } from "../validation/validation.types";
-import type { EmptySelection } from "./run.types";
+import type { EmptySelection, RejectedRun } from "./run.types";
 import type {
   ConformetryConfiguration,
   ConformetryGeneratorDefinition,
@@ -35,6 +30,19 @@ import type {
 } from "@conformetry/interface";
 
 const WORKING_DIRECTORY = "/w";
+
+const commandLineRejection = (reason: string): RejectedRun => ({
+  kind: "rejected",
+  rejection: { kind: "command-line", reasons: [reason] },
+});
+
+const listingOf = (outcome: RejectedRun | string): string =>
+  typeof outcome === "string" ? outcome : outcome.rejection.reasons.join(" ");
+
+const configurationRejection = (reason: string): RejectedRun => ({
+  kind: "rejected",
+  rejection: { kind: "configuration", reasons: [reason] },
+});
 const CONFIGURATION_PATH = "/w/configuration/conformetry.config.ts";
 
 const WIDGET_DEFINITION: ConformetryGeneratorDefinition = {
@@ -206,10 +214,10 @@ describe(RunService, () => {
     it("validates the selected instances and reports the outcome", async () => {
       await expect(service.validate(run)).resolves.toStrictEqual({
         checkedCount: 0,
+        failed: false,
         failedCount: 0,
         failureMessage: undefined,
         kind: "validated",
-        ok: true,
         report: "the report",
         unmatchedCount: 0,
       });
@@ -306,6 +314,38 @@ describe(RunService, () => {
       });
       expect(validationService.validate).toHaveBeenCalledTimes(1);
     });
+
+    it.each([
+      ["a missing file", new Error("ENOENT: no such file")],
+      ["an unreadable module", new Error("Cannot find module './x'")],
+      ["a syntax error", new SyntaxError("Unexpected token")],
+      ["a value that is no error", "not an Error"],
+    ])(
+      "returns a configuration rejection for %s",
+      async (_name, thrown: unknown) => {
+        vi.mocked(
+          configurationService.loadConformetryConfiguration,
+        ).mockRejectedValue(thrown);
+
+        await expect(service.validate(run)).resolves.toStrictEqual(
+          configurationRejection(
+            thrown instanceof Error ? thrown.message : String(thrown),
+          ),
+        );
+        expect(runSelectionService.selectTemplates).not.toHaveBeenCalled();
+      },
+    );
+
+    it("returns the rejection selection raised for an unknown template", async () => {
+      vi.mocked(runSelectionService.selectTemplates).mockResolvedValue(
+        commandLineRejection("Unknown template"),
+      );
+
+      await expect(
+        service.validate({ ...run, templateNames: ["nope"] }),
+      ).resolves.toStrictEqual(commandLineRejection("Unknown template"));
+      expect(validationService.validate).not.toHaveBeenCalled();
+    });
   });
 
   describe("validateInstances", () => {
@@ -331,10 +371,10 @@ describe(RunService, () => {
 
       expect(service.validateInstances(run)).toMatchObject({
         checkedCount: 1,
+        failed: true,
         failedCount: 1,
         failureMessage:
           "Validation failed: /w/gears scored 75% against widget (threshold 100%).",
-        ok: false,
         unmatchedCount: 0,
       });
     });
@@ -369,6 +409,7 @@ describe(RunService, () => {
     it("renders the named template and reports what it wrote", async () => {
       await expect(service.generate(run)).resolves.toStrictEqual({
         generatedFilePaths: ["/w/generated/widget/my-widget.ts"],
+        kind: "generated",
         outputDirectoryPath: "/w/generated/widget",
         templateName: "widget",
       });
@@ -399,21 +440,40 @@ describe(RunService, () => {
         "nope",
       );
 
-      const rejection = service.generate({ ...run, template: "nope" });
+      await expect(
+        service.generate({ ...run, template: "nope" }),
+      ).resolves.toStrictEqual(
+        commandLineRejection('Unknown template "nope". Available: widget'),
+      );
+      expect(generationService.runGenerator).not.toHaveBeenCalled();
+    });
 
-      await expect(rejection).rejects.toThrow(UnknownTemplateError);
-      await expect(rejection).rejects.toThrow(
-        'Unknown template "nope". Available: widget',
+    it("returns the rejection template resolution raised", async () => {
+      vi.mocked(runSelectionService.resolveTemplateName).mockResolvedValue(
+        commandLineRejection("No template was selected."),
+      );
+
+      await expect(
+        service.generate({ ...run, template: undefined }),
+      ).resolves.toStrictEqual(
+        commandLineRejection("No template was selected."),
       );
     });
 
     it("refuses a run that names no directory, before asking for inputs", async () => {
-      const rejection = service.generate({ ...run, directory: undefined });
+      const outcome = await service.generate({ ...run, directory: undefined });
 
-      await expect(rejection).rejects.toThrow(MissingDirectoryError);
-      await expect(rejection).rejects.toThrow(
-        "Generator widget cannot tell where to write its output",
-      );
+      expect(outcome).toMatchObject({
+        kind: "rejected",
+        rejection: {
+          kind: "command-line",
+          reasons: [
+            expect.stringContaining(
+              "Generator widget cannot tell where to write its output",
+            ) as string,
+          ],
+        },
+      });
       expect(
         configurationService.resolveGeneratorInputs,
       ).not.toHaveBeenCalled();
@@ -427,10 +487,29 @@ describe(RunService, () => {
       async (argument) => {
         await expect(
           service.generate({ ...run, rawArguments: [argument] }),
-        ).rejects.toThrow(RemovedGeneratorOptionError);
+        ).resolves.toMatchObject({
+          kind: "rejected",
+          rejection: {
+            kind: "command-line",
+            reasons: [
+              expect.stringContaining("--generator was removed") as string,
+            ],
+          },
+        });
         expect(generationService.runGenerator).not.toHaveBeenCalled();
       },
     );
+
+    it("returns a configuration rejection for a configuration that cannot be loaded", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockRejectedValue(new Error("ENOENT: no such file"));
+
+      await expect(service.generate(run)).resolves.toStrictEqual(
+        configurationRejection("ENOENT: no such file"),
+      );
+      expect(runSelectionService.resolveTemplateName).not.toHaveBeenCalled();
+    });
 
     // Every input is required: mustache renders a missing placeholder as
     // empty, so an optional input would silently leave a hole.
@@ -466,12 +545,19 @@ describe(RunService, () => {
       });
     });
 
-    it("lets a failure of the input layer propagate", async () => {
+    it.each<[string, () => Error]>([
+      ["an input nobody could be asked for", () => new InputError("no name")],
+      ["an input that fails validation", () => new Error("bad name")],
+    ])("returns a command-line rejection for %s", async (_name, refuse) => {
+      const refusal = refuse();
+
       vi.mocked(configurationService.resolveGeneratorInputs).mockRejectedValue(
-        new InputError("name is required"),
+        refusal,
       );
 
-      await expect(service.generate(run)).rejects.toThrow("name is required");
+      await expect(service.generate(run)).resolves.toStrictEqual(
+        commandLineRejection(refusal.message),
+      );
       expect(generationService.runGenerator).not.toHaveBeenCalled();
     });
   });
@@ -559,6 +645,16 @@ describe(RunService, () => {
       ).toHaveBeenCalledWith("custom/conformetry.config.ts");
     });
 
+    it("returns a configuration rejection for a configuration that cannot be loaded", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockRejectedValue(new Error("ENOENT: no such file"));
+
+      await expect(service.listInstances(run)).resolves.toStrictEqual(
+        configurationRejection("ENOENT: no such file"),
+      );
+    });
+
     it("passes the template filter through", async () => {
       await service.listInstances({ ...run, templateNames: ["widget"] });
 
@@ -574,7 +670,7 @@ describe(RunService, () => {
     it("writes parseable output carrying every instance", async () => {
       const listing = await service.listInstances({ ...run, json: true });
 
-      expect(JSON.parse(listing)).toStrictEqual([
+      expect(JSON.parse(listingOf(listing))).toStrictEqual([
         { ...GEARS, path: "packages/widgets/src/modules/gears" },
       ]);
     });
@@ -610,6 +706,16 @@ describe(RunService, () => {
       vi.mocked(
         instanceDiscoveryService.resolveInventoriedTemplates,
       ).mockReturnValue([WIDGET]);
+    });
+
+    it("returns a configuration rejection for a configuration that cannot be loaded", async () => {
+      vi.mocked(
+        configurationService.loadConformetryConfiguration,
+      ).mockRejectedValue(new Error("ENOENT: no such file"));
+
+      await expect(service.listTemplates(run)).resolves.toStrictEqual(
+        configurationRejection("ENOENT: no such file"),
+      );
     });
 
     it("names every declared template with its description and folder", async () => {
@@ -649,7 +755,7 @@ describe(RunService, () => {
     it("writes parseable output carrying every template", async () => {
       const listing = await service.listTemplates({ ...run, json: true });
 
-      expect(JSON.parse(listing)).toStrictEqual([
+      expect(JSON.parse(listingOf(listing))).toStrictEqual([
         {
           ...WIDGET,
           instances: [

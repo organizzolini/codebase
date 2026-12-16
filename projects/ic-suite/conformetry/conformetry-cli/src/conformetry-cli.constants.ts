@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { LoggerService } from "@codebase/observability";
 
+import type { RunRejection } from "@conformetry/core";
 import type { CommandFactory } from "nest-commander";
 
 // 🔐 Private Constants
@@ -27,6 +28,21 @@ export const createCommandFactoryOptions = (): Readonly<
       process.exitCode = 1;
     },
   };
+};
+
+/** Logs why a run was refused, and fails the command. */
+export const reportRejection = (
+  logger: LoggerService,
+  rejection: RunRejection,
+): void => {
+  logger.error(
+    rejection.kind === "command-line"
+      ? "🚫 Rejected the command line"
+      : "🚫 Rejected the configuration",
+    undefined,
+    { reason: rejection.reasons.join(" ") },
+  );
+  process.exitCode = 1;
 };
 
 /** The `--config` flag's name, as refusals print it. */

@@ -434,9 +434,9 @@ export class PluginService {
     });
 
     this.logger.info("👔 Validated conformetry instances", undefined, {
-      ok: result.ok,
+      ok: !result.failed,
     });
 
-    return { ok: result.ok, report: result.report };
+    return { ok: !result.failed, report: result.report };
   }
 }

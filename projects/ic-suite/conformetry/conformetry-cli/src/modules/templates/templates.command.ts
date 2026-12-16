@@ -5,7 +5,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { CONFIGURATION_FLAG_SURFACE } from "../../conformetry-cli.constants.js";
+import {
+  CONFIGURATION_FLAG_SURFACE,
+  reportRejection,
+} from "../../conformetry-cli.constants.js";
 
 import type { TemplatesCommandOptions } from "./templates.types.js";
 
@@ -89,13 +92,17 @@ export class TemplatesCommand extends CommandRunner {
       instanceFilter: options.instances,
     });
 
-    console.info(
-      await this.runService.listTemplates({
-        configurationPath: options.config,
-        instancePatterns: options.instances,
-        json: options.json,
-        workingDirectory: process.cwd(),
-      }),
-    );
+    const listing = await this.runService.listTemplates({
+      configurationPath: options.config,
+      instancePatterns: options.instances,
+      json: options.json,
+      workingDirectory: process.cwd(),
+    });
+
+    if (typeof listing === "string") {
+      console.info(listing);
+    } else {
+      reportRejection(this.logger, listing.rejection);
+    }
   }
 }

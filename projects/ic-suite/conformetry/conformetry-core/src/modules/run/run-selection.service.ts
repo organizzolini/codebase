@@ -6,12 +6,17 @@ import { Injectable } from "@nestjs/common";
 
 import { InstanceDiscoveryService } from "../instance-discovery/instance-discovery.service";
 
-import { missingTemplateError, UnknownTemplateError } from "./run.constants";
+import { rejectMissingTemplate, rejectUnknownTemplate } from "./run.constants";
 
 import type { Instance } from "../instance-discovery/instance-discovery.types";
-import type { EmptySelection, SelectInstancesArguments } from "./run.types";
+import type {
+  EmptySelection,
+  RejectedRun,
+  SelectInstancesArguments,
+} from "./run.types";
 import type {
   ConformetryConfiguration,
+  ConformetryGeneratorDefinition,
   ConformetryInstanceGroup,
 } from "@conformetry/interface";
 
@@ -121,14 +126,14 @@ export class RunSelectionService {
   }
 
   /**
-   * Settles which template to render, or none.
+   * Settles which template to render, or refuses when none was chosen.
    *
    * Prompts only at a terminal: a non-terminal stdin once hung a CI job.
    */
   public async resolveTemplateName(args: {
     configuration: ConformetryConfiguration;
     templateName: string | undefined;
-  }): Promise<string> {
+  }): Promise<RejectedRun | string> {
     if (args.templateName !== undefined) {
       return args.templateName;
     }
@@ -138,7 +143,7 @@ export class RunSelectionService {
     });
 
     if (!this.configurationService.isAtTerminal()) {
-      throw missingTemplateError(availableNames);
+      return rejectMissingTemplate(availableNames);
     }
 
     // The loaded configuration is handed over as-is: a definition already
@@ -149,7 +154,7 @@ export class RunSelectionService {
     );
 
     if (chosenName === undefined) {
-      throw missingTemplateError(availableNames);
+      return rejectMissingTemplate(availableNames);
     }
 
     return chosenName;
@@ -193,12 +198,12 @@ export class RunSelectionService {
   /**
    * Narrows the run to the selected templates, or leaves it whole.
    *
-   * `undefined` means no narrowing, not an empty selection.
+   * `undefined` means no narrowing; an unknown name is refused.
    */
   public async selectTemplates(args: {
     configuration: ConformetryConfiguration;
     templateNames: string[] | undefined;
-  }): Promise<ConformetryConfiguration | undefined> {
+  }): Promise<ConformetryConfiguration | RejectedRun | undefined> {
     const selectedNames =
       args.templateNames ??
       (await this.promptForTemplateNames(args.configuration));
@@ -210,13 +215,15 @@ export class RunSelectionService {
       return undefined;
     }
 
-    return selectedNames.map((templateName) => {
+    const selected: ConformetryGeneratorDefinition[] = [];
+
+    for (const templateName of selectedNames) {
       const definition = args.configuration.find((generator) => {
         return generator.name === templateName;
       });
 
       if (definition === undefined) {
-        throw new UnknownTemplateError({
+        return rejectUnknownTemplate({
           availableTemplateNames: args.configuration.map((generator) => {
             return generator.name;
           }),
@@ -224,7 +231,9 @@ export class RunSelectionService {
         });
       }
 
-      return definition;
-    });
+      selected.push(definition);
+    }
+
+    return selected;
   }
 }
