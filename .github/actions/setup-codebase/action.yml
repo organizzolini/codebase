@@ -269,13 +269,17 @@ runs:
         tflint_version: v0.66.0
         tflint_wrapper: false
 
-    # BuildKit comes from Google's mirror: Docker Hub rate-limits the shared
-    # runners' anonymous pulls, which failed every release.
+    # BuildKit, and every Docker Hub image a build pulls, come from Google's
+    # mirror first: Docker Hub rate-limits the shared runners' anonymous pulls,
+    # which failed every release.
     - name: 🔧 Setup Docker Buildx
       if: inputs.deployment == 'true'
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       with:
         driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+        buildkitd-config-inline: |
+          [registry."docker.io"]
+            mirrors = ["mirror.gcr.io"]
 
     # The token is the workflow's own, read from the `github` context rather
     # than passed in, so a caller never handles it.
